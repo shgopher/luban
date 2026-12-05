@@ -4,6 +4,7 @@
 
 | 节 | 目录 | 跑法 | 复现什么 |
 |---|---|---|---|
+| [0.1 复杂度分析](../../v2/内功/0-内功/0.1-复杂度分析.md) | `0.1-complexity/` | `go run .`；`go test -run '^$' -bench . -benchmem -count=3` | O(n) vs O(n²) 的次数账、cap 跳变、均摊 vs 最坏、预分配 |
 | [0.12 过度设计与模式反模式](../../v2/内功/0-内功/0.12-过度设计与模式反模式.md) | `0.12-price/` | `go test ./bencher -bench . -benchmem -count=3` | 计价三版 18/18/29 行的分派与分配 |
 | 同上（后半段） | `0.12-orderid/` | `go test -race ./...`；`go test -tags v0broken -race -run TestV0` | 订单号从无锁到可测的重构；缺陷复现 |
 | [0.14 文本处理范式](../../v2/内功/0-内功/0.14-文本处理范式.md) | `0.14-minitpl/` | `go run .` | 词法 → 语法两段流水线 |
