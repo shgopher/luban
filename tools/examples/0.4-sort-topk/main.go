@@ -305,4 +305,8 @@ func main() {
 
 	// ⑦ 小数据追踪：每一步的堆状态，能对着手算核对
 	topKTrace([]int{5, 3, 8, 1, 9, 2, 7}, 3)
+
+	// ⑧⑨ 五种经典排序：小数组长什么样、不同 n 下差多少
+	classicDemo()
+	classicBench()
 }

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="440" viewBox="0 0 1000 440" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1000" height="440" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="28" font-weight="700" fill="#172033">Top-K 的堆：堆顶是「第 k 名」，不是「第 1 名」</text>
+  <text x="40" y="80" font-size="15" fill="#667085">k=3，堆里只留 3 个候选；新元素先和堆顶比，打不过就直接丢</text>
+
+  <!-- 左：当前堆 -->
+  <text x="220" y="112" font-size="14" font-weight="700" fill="#b91c1c" text-anchor="middle">守门员（堆顶 = 当前第 3 名）</text>
+  <line x1="220" y1="176" x2="140" y2="226" stroke="#c9c4b8" stroke-width="2"/>
+  <line x1="220" y1="176" x2="300" y2="226" stroke="#c9c4b8" stroke-width="2"/>
+
+  <circle cx="220" cy="150" r="26" fill="#fbe9e7" stroke="#d9776b" stroke-width="2"/>
+  <text x="220" y="157" font-size="19" font-weight="700" fill="#b91c1c" text-anchor="middle">3</text>
+  <circle cx="140" cy="250" r="26" fill="#ffffff" stroke="#d8d5cc" stroke-width="2"/>
+  <text x="140" y="257" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">5</text>
+  <circle cx="300" cy="250" r="26" fill="#ffffff" stroke="#d8d5cc" stroke-width="2"/>
+  <text x="300" y="257" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">8</text>
+  <text x="220" y="320" font-size="14" fill="#667085" text-anchor="middle">当前前 3 名：3、5、8</text>
+
+  <!-- 中间：新元素与判断 -->
+  <rect x="380" y="118" width="240" height="90" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="500" y="150" font-size="16" fill="#172033" text-anchor="middle">新元素 <tspan font-weight="700" fill="#0f766e" font-size="20">9</tspan> 来了</text>
+  <text x="500" y="180" font-size="15" fill="#334155" text-anchor="middle">9 &gt; 堆顶 3：打得过</text>
+  <text x="500" y="228" font-size="14" fill="#667085" text-anchor="middle">用 9 覆盖堆顶，再下滤</text>
+  <path d="M 620 160 L 660 160" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <!-- 右：替换后的堆 -->
+  <text x="780" y="112" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">替换并下滤后的堆</text>
+  <line x1="780" y1="176" x2="700" y2="226" stroke="#c9c4b8" stroke-width="2"/>
+  <line x1="780" y1="176" x2="860" y2="226" stroke="#c9c4b8" stroke-width="2"/>
+  <circle cx="780" cy="150" r="26" fill="#e7f3ef" stroke="#9ccfc4" stroke-width="2"/>
+  <text x="780" y="157" font-size="19" font-weight="700" fill="#0f766e" text-anchor="middle">5</text>
+  <circle cx="700" cy="250" r="26" fill="#fdf1e3" stroke="#e0a15c" stroke-width="2"/>
+  <text x="700" y="257" font-size="19" font-weight="700" fill="#b45309" text-anchor="middle">9</text>
+  <circle cx="860" cy="250" r="26" fill="#ffffff" stroke="#d8d5cc" stroke-width="2"/>
+  <text x="860" y="257" font-size="19" font-weight="700" fill="#172033" text-anchor="middle">8</text>
+  <text x="780" y="320" font-size="14" fill="#667085" text-anchor="middle">新的前 3 名：5、8、9，堆顶换成 5</text>
+
+  <!-- 底部结论 -->
+  <rect x="40" y="356" width="920" height="56" rx="12" fill="#f0ede4"/>
+  <text x="500" y="390" font-size="15" fill="#334155" text-anchor="middle">打不过堆顶 → 一次比较就跳过；打得过 → 覆盖堆顶、下滤 O(log k)。堆里永远只有 k 个，所以内存是 O(k)。</text>
+</svg>

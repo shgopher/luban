@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1100" height="560" fill="#fcfbf8"/>
+  <text x="44" y="52" font-size="28" font-weight="700" fill="#172033">问题 → 四个判据：先问能不能拆，再问能不能证</text>
+  <text x="44" y="80" font-size="14" fill="#667085">从一个问题出发，按顺序问这四个问题；答「是」就停，四个都答「否」才考虑近似或限规模。</text>
+
+  <!-- Q1 -->
+  <g>
+    <rect x="44" y="104" width="448" height="68" rx="12" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <circle cx="78" cy="138" r="16" fill="#0f766e"/>
+    <text x="78" y="144" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="106" y="144" font-size="15.5" font-weight="700" fill="#172033">能拆成互相独立的子问题，并且结果可合并？</text>
+    <path d="M492 138 H612" stroke="#9aa4b2" stroke-width="2" fill="none"/>
+    <path d="M612 138 l-9 -5 v10 z" fill="#9aa4b2"/>
+    <text x="552" y="128" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">是</text>
+  </g>
+
+  <!-- A1 -->
+  <g>
+    <rect x="620" y="104" width="436" height="68" rx="12" fill="#e7f3ef" stroke="#9ccfc4" stroke-width="1.6"/>
+    <text x="644" y="128" font-size="18" font-weight="700" fill="#0f766e">分治 / 分片</text>
+    <text x="644" y="148" font-size="12.5" fill="#334155">子问题独立 + 合并语义成立</text>
+    <text x="644" y="164" font-size="11.5" fill="#0f766e">8 核求和实际只有 2.0–2.5×（内存带宽先到顶）</text>
+  </g>
+
+  <!-- 否 1 -> 2 -->
+  <path d="M268 172 V194" stroke="#b45309" stroke-width="2" fill="none"/>
+  <path d="M268 196 l-5 -9 h10 z" fill="#b45309"/>
+  <text x="282" y="190" font-size="12.5" font-weight="700" fill="#b45309">否</text>
+
+  <!-- Q2 -->
+  <g>
+    <rect x="44" y="196" width="448" height="68" rx="12" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <circle cx="78" cy="230" r="16" fill="#b45309"/>
+    <text x="78" y="236" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="106" y="236" font-size="15.5" font-weight="700" fill="#172033">每一步局部最优，能证明出全局最优？</text>
+    <path d="M492 230 H612" stroke="#9aa4b2" stroke-width="2" fill="none"/>
+    <path d="M612 230 l-9 -5 v10 z" fill="#9aa4b2"/>
+    <text x="552" y="220" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">是</text>
+  </g>
+
+  <!-- A2 -->
+  <g>
+    <rect x="620" y="196" width="436" height="68" rx="12" fill="#fdf1e3" stroke="#e0a15c" stroke-width="1.6"/>
+    <text x="644" y="220" font-size="18" font-weight="700" fill="#b45309">贪心</text>
+    <text x="644" y="240" font-size="12.5" fill="#334155">交换论证：每步都不排除最优解</text>
+    <text x="644" y="256" font-size="11.5" fill="#b45309">背包最差少赚 12.5%，且压测/灰度测不出来</text>
+  </g>
+
+  <!-- 否 2 -> 3 -->
+  <path d="M268 264 V286" stroke="#b45309" stroke-width="2" fill="none"/>
+  <path d="M268 288 l-5 -9 h10 z" fill="#b45309"/>
+  <text x="282" y="282" font-size="12.5" font-weight="700" fill="#b45309">否</text>
+
+  <!-- Q3 -->
+  <g>
+    <rect x="44" y="288" width="448" height="68" rx="12" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <circle cx="78" cy="322" r="16" fill="#1d4ed8"/>
+    <text x="78" y="328" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+    <text x="106" y="328" font-size="15.5" font-weight="700" fill="#172033">状态数可控吗（n×W、n×V 这类）？</text>
+    <path d="M492 322 H612" stroke="#9aa4b2" stroke-width="2" fill="none"/>
+    <path d="M612 322 l-9 -5 v10 z" fill="#9aa4b2"/>
+    <text x="552" y="312" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">是</text>
+  </g>
+
+  <!-- A3 -->
+  <g>
+    <rect x="620" y="288" width="436" height="68" rx="12" fill="#eef2ff" stroke="#93a8f5" stroke-width="1.6"/>
+    <text x="644" y="312" font-size="18" font-weight="700" fill="#1d4ed8">动态规划（DP）</text>
+    <text x="644" y="332" font-size="12.5" fill="#334155">状态数 × 转移代价；无后效性才压得掉状态</text>
+    <text x="644" y="348" font-size="11.5" fill="#1d4ed8">1e9 个状态 ≈ 1 秒，容量按「亿」算就死了</text>
+  </g>
+
+  <!-- 否 3 -> 4 -->
+  <path d="M268 356 V378" stroke="#b45309" stroke-width="2" fill="none"/>
+  <path d="M268 380 l-5 -9 h10 z" fill="#b45309"/>
+  <text x="282" y="374" font-size="12.5" font-weight="700" fill="#b45309">否</text>
+
+  <!-- Q4 -->
+  <g>
+    <rect x="44" y="380" width="448" height="68" rx="12" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <circle cx="78" cy="414" r="16" fill="#6d28d9"/>
+    <text x="78" y="420" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+    <text x="106" y="420" font-size="15.5" font-weight="700" fill="#172033">约束足够强，规模能设上限吗？</text>
+    <path d="M492 414 H612" stroke="#9aa4b2" stroke-width="2" fill="none"/>
+    <path d="M612 414 l-9 -5 v10 z" fill="#9aa4b2"/>
+    <text x="552" y="404" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">是</text>
+  </g>
+
+  <!-- A4 -->
+  <g>
+    <rect x="620" y="380" width="436" height="68" rx="12" fill="#f3e8ff" stroke="#b794f6" stroke-width="1.6"/>
+    <text x="644" y="404" font-size="18" font-weight="700" fill="#6d28d9">回溯 + 剪枝</text>
+    <text x="644" y="424" font-size="12.5" fill="#334155">冲突前置，每一层 O(1) 判定</text>
+    <text x="644" y="440" font-size="11.5" fill="#6d28d9">N=12：节点少 559 倍、耗时差 417 倍（判定越早，砍得越多）</text>
+  </g>
+
+  <!-- 否 4 -> 都不行 -->
+  <path d="M268 448 V508 H612" stroke="#b91c1c" stroke-width="2" fill="none"/>
+  <path d="M612 508 l-9 -5 v10 z" fill="#b91c1c"/>
+  <text x="282" y="480" font-size="12.5" font-weight="700" fill="#b91c1c">都不行</text>
+
+  <g>
+    <rect x="620" y="478" width="436" height="58" rx="12" fill="#172033"/>
+    <text x="644" y="503" font-size="17" font-weight="700" fill="#ffffff">近似 / 限规模</text>
+    <text x="644" y="524" font-size="11.5" fill="#c8d2e0">采样、LP 松弛、只算到二级资源：先在合同上写清误差和上限</text>
+  </g>
+</svg>

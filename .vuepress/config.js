@@ -1,3 +1,6 @@
+const path = require('path')
+const CopyWebpackPlugin = require('copy-webpack-plugin')
+
 module.exports = {
   // 站点配置
 
@@ -10,6 +13,17 @@ module.exports = {
   base:'/luban/',
   port: 8083,
   dest: '.vuepress/dist',
+  // 章节里的图片用相对路径引用（GitHub 和本地编辑器都能直接看）。
+  // VuePress 1 不会把 md 里的相对图片自动打进 dist，这里把各节的 assets 目录原样拷过去。
+  configureWebpack: () => ({
+    plugins: [
+      new CopyWebpackPlugin([
+        { from: 'v2/**/assets/**/*', to: '[path][name].[ext]', context: path.resolve(__dirname, '..') },
+        // 章节里链接的交互式动画是独立 HTML，也原样拷进站点，点开就是完整页面
+        { from: 'tools/**/viz/*.html', to: '[path][name].[ext]', context: path.resolve(__dirname, '..') },
+      ]),
+    ],
+  }),
   plugins: [
     ['vuepress-plugin-container',
       {

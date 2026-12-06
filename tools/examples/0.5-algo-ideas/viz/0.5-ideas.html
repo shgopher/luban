@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0.5 算法思想动画：分片求和 / 区间调度 / N 皇后剪枝</title>
+<style>
+  :root{
+    --paper:#fbfaf6; --card:#ffffff; --ink:#172033; --muted:#667085;
+    --line:#d8d5cc; --soft:#f0ede4; --accent:#0f766e; --warm:#b45309;
+    --blue:#1d4ed8; --red:#b91c1c; --purple:#6d28d9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+  body{padding:26px 28px 40px;max-width:1280px;margin:0 auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-size:22px;margin:0;letter-spacing:.02em}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;color:var(--accent);border:1px solid #b7d9d2;background:#eef8f5;
+    padding:4px 10px;border-radius:999px;white-space:nowrap}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:8px 15px;border-radius:999px;font-size:14px;cursor:pointer;transition:.15s}
+  nav button:hover{border-color:#9aa4b2}
+  nav button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+    box-shadow:0 10px 30px rgba(23,32,51,.05)}
+  canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fcfbf8}
+  .caption{min-height:56px;margin-top:10px;padding:10px 12px;border-radius:10px;
+    background:var(--soft);color:#334155;font-size:14px;line-height:1.65}
+  .caption b{color:var(--ink)}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;
+    box-shadow:0 10px 30px rgba(23,32,51,.05)}
+  aside h2{font-size:17px;margin:0 0 8px}
+  aside p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.7}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+  .controls button{border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:7px 11px;border-radius:9px;font-size:13px;cursor:pointer}
+  .controls button:hover{border-color:#9aa4b2}
+  .controls button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);
+    border-top:1px dashed var(--line);padding-top:10px;margin-top:8px}
+  .legend{font-size:12px;color:var(--muted);line-height:1.9}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;
+    vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
+  .tip{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff7e6;
+    border:1px solid #f1d9a7;color:#7c4a03;font-size:12.5px;line-height:1.7}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    background:#f3f1ea;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>0.5 算法思想：分治、贪心、DP、回溯的架构落点</h1>
+    <p>分片求和 · 区间调度 · N 皇后剪枝（三组数据都和正文手算一致）</p>
+  </div>
+  <div class="badges">
+    <span class="badge">动画数据与正文手算一致</span>
+    <span class="badge">纯前端 · 无外部依赖 · 可离线</span>
+  </div>
+</header>
+
+<nav id="tabs" role="tablist"></nav>
+
+<div class="wrap">
+  <section class="stage">
+    <canvas id="cv" width="2000" height="1160" aria-label="算法思想动画画布"></canvas>
+    <div class="caption" id="caption"></div>
+  </section>
+
+  <aside>
+    <h2 id="asideTitle">说明</h2>
+    <p id="asideText"></p>
+    <div class="controls">
+      <button class="primary" id="play">播放</button>
+      <button id="prev">上一步</button>
+      <button id="next">下一步</button>
+      <button id="reset">重置</button>
+    </div>
+    <div class="controls">
+      <button id="speed">速度 ×1</button>
+    </div>
+    <div class="meta"><span id="counter">第 1 / 1 步</span><span id="progress"></span></div>
+    <div class="legend" id="legend" style="margin-top:14px"></div>
+    <div class="tip">键盘：<span class="kbd">空格</span> 播放/暂停，<span class="kbd">←</span> <span class="kbd">→</span> 单步，<span class="kbd">R</span> 重置。</div>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* ============ 画布与配色 ============ */
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const DPR = 2;
+const W = cv.width / DPR, H = cv.height / DPR;
+ctx.scale(DPR, DPR);
+
+const C = {
+  paper:"#fcfbf8", ink:"#172033", muted:"#667085", line:"#d8d5cc",
+  accent:"#0f766e", accentSoft:"#e7f3ef", accentLine:"#9ccfc4",
+  warm:"#b45309", warmSoft:"#fdf1e3", warmLine:"#e0a15c",
+  red:"#b91c1c", redSoft:"#fbe9e7", redLine:"#d9776b",
+  blue:"#1d4ed8", blueSoft:"#eef2ff", blueLine:"#93a8f5",
+  purple:"#6d28d9", purpleSoft:"#f3e8ff", purpleLine:"#b794f6",
+  dead:"#f2f0ea", deadInk:"#a8a29e"
+};
+
+function clear(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = C.paper; ctx.fillRect(0,0,W,H);
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function box(x,y,w,h,{fill="#fff",stroke=C.line,lw=1.6,text="",ink=C.ink,size=22,bold=true,r=10}={}){
+  roundRect(x,y,w,h,r);
+  ctx.fillStyle=fill; ctx.fill();
+  ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();
+  if(text!==""){
+    ctx.fillStyle=ink;
+    ctx.font = `${bold?700:400} ${size}px "PingFang SC","Microsoft YaHei",sans-serif`;
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(String(text), x+w/2, y+h/2+1);
+  }
+}
+function label(text,x,y,{ink=C.muted,size=14,align="center",bold=false}={}){
+  ctx.fillStyle=ink;
+  ctx.font=`${bold?700:400} ${size}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  ctx.textAlign=align; ctx.textBaseline="middle";
+  ctx.fillText(text,x,y);
+}
+function arrow(x1,y1,x2,y2,color=C.muted,width=2){
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=width;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const ang=Math.atan2(y2-y1,x2-x1), s=7;
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-s*Math.cos(ang-0.4), y2-s*Math.sin(ang-0.4));
+  ctx.lineTo(x2-s*Math.cos(ang+0.4), y2-s*Math.sin(ang+0.4));
+  ctx.closePath(); ctx.fill();
+}
+function title(text){
+  label(text, 40, 36, {size:20, ink:C.ink, bold:true, align:"left"});
+}
+function legendRow(items, y=68){
+  let x = 40;
+  for(const it of items){
+    roundRect(x, y-8, 14, 14, 4);
+    ctx.fillStyle=it.fill; ctx.fill();
+    ctx.strokeStyle=it.stroke||"rgba(0,0,0,.10)"; ctx.lineWidth=1.2; ctx.stroke();
+    ctx.fillStyle=C.muted;
+    ctx.font=`400 12.5px "PingFang SC","Microsoft YaHei",sans-serif`;
+    ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.fillText(it.text, x+20, y+1);
+    x += 20 + ctx.measureText(it.text).width + 26;
+  }
+}
+function dashLine(x1,y1,x2,y2,color,width=1.6,dash=[6,5]){
+  ctx.save(); ctx.setLineDash(dash);
+  ctx.strokeStyle=color; ctx.lineWidth=width;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.restore();
+}
+function check(x,y,r,color,bg){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=bg; ctx.fill();
+  ctx.strokeStyle=color; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.strokeStyle=color; ctx.lineWidth=2.2; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(x-r*0.45,y+r*0.05); ctx.lineTo(x-r*0.08,y+r*0.42);
+  ctx.lineTo(x+r*0.48,y-r*0.38); ctx.stroke();
+  ctx.lineCap="butt";
+}
+function cross(x,y,r,color,bg){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=bg; ctx.fill();
+  ctx.strokeStyle=color; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.strokeStyle=color; ctx.lineWidth=2.2; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(x-r*0.4,y-r*0.4); ctx.lineTo(x+r*0.4,y+r*0.4);
+  ctx.moveTo(x+r*0.4,y-r*0.4); ctx.lineTo(x-r*0.4,y+r*0.4); ctx.stroke();
+  ctx.lineCap="butt";
+}
+
+/* ==================================================================
+   一、分片求和：a = [3 1 4 1 5 9 2 6]，4 片，各片和 [4 5 14 8]，合并 31
+   ================================================================== */
+const A = [3,1,4,1,5,9,2,6];
+const SHARD = [[0,1],[2,3],[4,5],[6,7]];
+const BW = 70, BGAP = 20, BASE = 296;
+
+function barX(i){
+  const total = 8*BW + 7*BGAP;
+  const x0 = W/2 - total/2;
+  return x0 + i*(BW+BGAP);
+}
+function framesDivide(){
+  const mk = (o) => Object.assign({shards:true, sums:[null,null,null,null], active:-1,
+    merge:false, arrows:false, stage:"accum"}, o);
+  return [
+    mk({shards:false, stage:"init",
+      cap:'输入：<b>a = [3 1 4 1 5 9 2 6]</b>，切成 <b>4 片</b>、每片 2 个元素，总和 31。图例：白=待处理元素，橙=当前分片正在累加，绿=该片的部分和已写进自己的槽，深绿=合并。判据只有一句：每个分片只用自己的数据，就能算出最终结果的一部分。'}),
+    mk({stage:"shards",
+      cap:'先切 4 刀：[3 1] [4 1] [5 9] [2 6]。片与片之间没有共享元素，也没有共享状态——这就是「子问题互相独立」。'}),
+    mk({active:0, sums:[4,null,null,null],
+      cap:'片 0：<b>3+1 = 4</b>，只写 <b>res[0]</b>。别的槽一个字节都不碰，所以合并时不需要锁。'}),
+    mk({active:1, sums:[4,5,null,null],
+      cap:'片 1：<b>4+1 = 5</b>，写 <b>res[1]</b>。它和片 0 同时跑，互不等待。'}),
+    mk({active:2, sums:[4,5,14,null],
+      cap:'片 2：<b>5+9 = 14</b>，写 <b>res[2]</b>。注意 14 比别的部分和大——分片倾斜会让某一片成为短板。'}),
+    mk({active:3, sums:[4,5,14,8],
+      cap:'片 3：<b>2+6 = 8</b>，写 <b>res[3]</b>。4 个槽现在各自有了值：<b>[4 5 14 8]</b>。'}),
+    mk({sums:[4,5,14,8], merge:true, stage:"merge",
+      cap:'4 片都算完了，但还没有全局和。下一步只有一件事：把这 4 个数加起来。'}),
+    mk({sums:[4,5,14,8], merge:true, arrows:true, stage:"merge",
+      cap:'合并：<b>4+5+14+8 = 31</b>。合并成本是一个加法，和分片数成正比；真正花的钱在「各片先扫一遍」，也就是 O(n)。'}),
+    mk({stage:"conclusion",
+      cap:'结论：<b>片间无依赖 → 合并只是一次加法</b>；代价是<b>合并语义必须成立</b>。求和满足结合律所以能合并；P99、中位数、全局唯一性不满足，分片再快也合不出正确答案。'})
+  ];
+}
+
+function drawDivide(f){
+  clear();
+  title("分片求和：切成 4 片，各算各的，最后加一次");
+  legendRow([
+    {fill:"#fff", stroke:C.line, text:"待处理"},
+    {fill:C.warmSoft, stroke:C.warmLine, text:"当前分片正在累加"},
+    {fill:C.accentSoft, stroke:C.accentLine, text:"该片的部分和已写入"},
+    {fill:C.accent, stroke:C.accent, text:"合并"}
+  ]);
+
+  if(f.stage==="conclusion"){
+    label("判据：每个分片只用自己的数据，能算出最终结果的一部分", 60, 130, {align:"left", size:17, ink:C.ink, bold:true});
+    box(60, 160, 880, 210, {fill:"#fff", stroke:C.line, r:14});
+    label("✅ 可合并：sum / count / max / min / topk（各片取 k 个再归并）", 90, 198, {align:"left", size:16, ink:C.accent, bold:true});
+    label("❌ 不能只传一个数：全局唯一性判定 / P99 / 中位数 / 全局排序 / JOIN", 90, 238, {align:"left", size:16, ink:C.red, bold:true});
+    label("这些要分片返回直方图或草图再合并——P99 不是不能分片，是不能只传一个数。", 90, 280, {align:"left", size:15, ink:C.muted});
+    label("求和的实际加速：8 核 M1、16MB 数据只有 2.0–2.5×，不是 8×——瓶颈是内存带宽，不是核数。", 90, 318, {align:"left", size:15, ink:C.muted});
+
+    box(60, 404, 880, 108, {fill:"#172033", stroke:"#172033", r:14});
+    label("片间无依赖，合并只是一次加法；代价是合并语义必须成立。", 500, 440, {size:19, ink:"#fff", bold:true});
+    label("先问「能不能合并」，再问「能并行几倍」。", 500, 476, {size:15, ink:"#d7dce6"});
+    return;
+  }
+
+  label("输入数组 a（8 个元素，总和 31）", 40, 104, {align:"left", size:14, ink:C.ink, bold:true});
+
+  for(let i=0;i<A.length;i++){
+    const v = A[i], x = barX(i), h = 24 + v*14, y = BASE - h;
+    const s = i >> 1;
+    let fill="#fff", stroke=C.line;
+    if(f.sums[s]!==null){ fill=C.accentSoft; stroke=C.accentLine; }
+    if(f.active===s){ fill=C.warmSoft; stroke=C.warmLine; }
+    roundRect(x, y, BW, h, 8);
+    ctx.fillStyle=fill; ctx.fill();
+    ctx.strokeStyle=stroke; ctx.lineWidth= f.active===s ? 2.4 : 1.6; ctx.stroke();
+    label(String(v), x+BW/2, y-15, {size:19, ink:C.ink, bold:true});
+    label(String(i), x+BW/2, BASE+18, {size:12, ink:"#94a3b8"});
+  }
+  label("下标", barX(0)-16, BASE+18, {align:"right", size:12});
+
+  if(f.shards){
+    SHARD.forEach(([a,b], s)=>{
+      const bx = barX(a)-9, bw = (BW+BGAP)*(b-a+1)-BGAP+18;
+      const active = f.active===s;
+      roundRect(bx, 334, bw, 40, 9);
+      ctx.fillStyle = active ? C.warmSoft : "#fff";
+      ctx.fill();
+      ctx.strokeStyle = active ? C.warmLine : C.accentLine;
+      ctx.lineWidth = active ? 2 : 1.4;
+      ctx.stroke();
+      label(`分片 ${s}`, bx+13, 355, {align:"left", size:13,
+        ink: active?C.warm:C.accent, bold:true});
+      if(f.sums[s]!==null){
+        label(`${A[a]}+${A[b]} = ${f.sums[s]}`, bx+bw-13, 355, {align:"right", size:13,
+          ink: active?C.warm:C.accent, bold:true});
+      }else if(active){
+        label("累加中…", bx+bw-13, 355, {align:"right", size:12, ink:C.warm});
+      }
+    });
+  }
+
+  label("部分和 res[0..3]（每个分片只写自己的槽）", 40, 396, {align:"left", size:14, ink:C.ink, bold:true});
+  const SLW = 130, SLG = 18, SLX = W/2 - (4*SLW+3*SLG)/2;
+  for(let s=0;s<4;s++){
+    const x = SLX + s*(SLW+SLG), y = 412, h = 58;
+    const active = f.active===s;
+    const done = f.sums[s]!==null;
+    roundRect(x, y, SLW, h, 10);
+    ctx.fillStyle = active ? C.warmSoft : (done ? C.accentSoft : "#fff");
+    ctx.fill();
+    ctx.strokeStyle = active ? C.warmLine : (done ? C.accentLine : C.line);
+    ctx.lineWidth = active ? 2.4 : 1.6;
+    ctx.stroke();
+    label(done ? String(f.sums[s]) : "–", x+SLW/2, y+23, {
+      size:26, ink: active?C.warm:C.accent, bold:true
+    });
+    label(done ? `res[${s}]` : `res[${s}] 空着`, x+SLW/2, y+45, {size:11, ink:C.muted});
+  }
+
+  if(f.merge){
+    if(f.arrows){
+      for(let s=0;s<4;s++){
+        const sx = SLX + s*(SLW+SLG) + SLW/2;
+        const tx = W/2 - 60 + s*40;
+        arrow(sx, 474, tx, 496, C.accentLine, 2);
+      }
+      box(W/2-90, 500, 180, 62, {fill:C.accent, stroke:C.accent, r:12});
+      label("31", W/2, 527, {size:30, ink:"#fff", bold:true});
+      label("4+5+14+8", W/2, 550, {size:10.5, ink:"#d9f0ea"});
+    }else{
+      label("合并：res[0] + res[1] + res[2] + res[3]", W/2, 520, {size:16, ink:C.accent, bold:true});
+    }
+  }
+}
+
+/* ==================================================================
+   二、区间调度：[1,10] [2,3] [3,5] [5,8] [6,7]，时间轴 0..11
+   ================================================================== */
+const IV = {
+  A:{s:1,e:10}, B:{s:2,e:3}, C:{s:3,e:5}, D:{s:5,e:8}, E:{s:6,e:7}
+};
+const IDS = ["A","B","C","D","E"];
+const TX0 = 110, TSTEP = (940-110)/11;
+const tx = t => TX0 + t*TSTEP;
+const rowY = i => 150 + i*42;
+
+function framesInterval(){
+  const orderEnd = ["B","C","E","D","A"];
+  const orderStart = ["A","B","C","D","E"];
+  const orderLen = ["B","E","C","D","A"];
+  const base = {mode:"end", order:orderEnd, idx:-1, selected:[], conflict:[],
+    last:null, showOrder:false, done:false, note:"", cap:""};
+  const mk = o => Object.assign({}, base, o);
+  return [
+    mk({order:IDS, showOrder:true, orderLabel:"按输入顺序（还没排序）", cap:'输入：5 个区间 <b>A[1,10] B[2,3] C[3,5] D[5,8] E[6,7]</b>，时间轴 0–11。目标：选出最多的互不重叠区间。图例：绿=已选，橙=当前步，红=冲突跳过，白=未处理。判据：<b>t.s ≥ last</b> 才算不重叠——首尾相接（3 与 3）不算冲突。'}),
+    mk({showOrder:true,
+      cap:'第一步不是选，是<b>排序</b>：按结束时间升序 B[2,3] → C[3,5] → D[5,8] → E[6,7] → A[1,10]。贪心只承诺「每一步都选当前结束最早的合法区间」。'}),
+    mk({showOrder:true, idx:0, selected:["B"], last:3,
+      cap:'选 <b>B[2,3]</b>：它结束得最早（e=3），先占住。last = 3，之后只接受 s ≥ 3 的区间。'}),
+    mk({showOrder:true, idx:1, selected:["B","C"], last:5,
+      cap:'看 <b>C[3,5]</b>：s=3，<b>3 ≥ last(3)</b>，首尾相接不算重叠 → 选。last 变成 5。'}),
+    mk({showOrder:true, idx:2, selected:["B","C","E"], last:7,
+      cap:'看 <b>E[6,7]</b>：s=6 ≥ last(5) → 选。E 开始得比 D 晚，但结束得更早（7 < 8），按结束时间排序就排在 D 前面。last 变成 7。'}),
+    mk({showOrder:true, idx:3, selected:["B","C","E"], conflict:["D"], last:7,
+      cap:'看 <b>D[5,8]</b>：s=5 < last(7)，和 E 重叠 → 跳过。如果先选结束更晚的 D，就再也选不到 E 了。'}),
+    mk({showOrder:true, idx:4, selected:["B","C","E"], conflict:["D","A"], last:7,
+      cap:'看 <b>A[1,10]</b>：s=1 < last(7) → 跳过。它横跨整条时间轴，但只能算一个，选它不划算。'}),
+    mk({showOrder:true, idx:5, selected:["B","C","E"], conflict:["D","A"], last:7, done:true,
+      note:"答案 3 个：B[2,3]、C[3,5]、E[6,7]",
+      cap:'结果：<b>3 个</b>（B、C、E），而且可以证明这是最多的。交换论证：设最优解第一个区间是 A′，贪心选的是结束最早的 B，则 B.e ≤ A′.e，把 A′ 换成 B 不会和后面任何区间冲突——所以贪心不劣于最优。'}),
+    mk({mode:"start", order:orderStart, idx:5, selected:["A"],
+      conflict:["B","C","E","D"], last:10, showOrder:true, done:true,
+      note:"同一个问题、同一组区间，只换了排序键",
+      cap:'对照：按<b>开始时间最早</b>排，第一个是 A[1,10]，选完 last=10，其余 4 个全部冲突 → 只选到 <b>1 个</b>。同一个问题，只换了贪心键。'}),
+    mk({mode:"len", order:orderLen, idx:5, selected:["B","E"],
+      conflict:["C","D","A"], last:7, showOrder:true, done:true,
+      note:"长度最短：先选 B[2,3]、E[6,7]，C/D 被挤掉",
+      cap:'对照：按<b>长度最短</b>排，先选 B[2,3]（长度 1），再选 E[6,7]（长度 1），C[3,5] 和 D[5,8] 都因为和 E 重叠被跳过 → 只选到 <b>2 个</b>。'}),
+    mk({mode:"end", conclusion:true,
+      cap:'三种键都「看着合理」，只有按结束时间最早能证明最优：<b>3 / 1 / 2</b>。架构里的定时任务、延迟消息也按「到期时间最早」取，用的是同一个判据。'})
+  ];
+}
+
+function drawInterval(f){
+  clear();
+  title("区间调度：三种「看着合理」的贪心键，结果差一倍");
+  legendRow([
+    {fill:C.accentSoft, stroke:C.accentLine, text:"已选"},
+    {fill:C.warmSoft, stroke:C.warmLine, text:"当前步（刚处理）"},
+    {fill:C.redSoft, stroke:C.redLine, text:"冲突跳过"},
+    {fill:"#fff", stroke:C.line, text:"未处理"}
+  ]);
+
+  if(f.conclusion){
+    const cards = [
+      {name:"按结束时间最早", n:3, list:"[2,3] → [3,5] → [6,7]", ok:true,
+       verdict:"✅ 交换论证可证最优"},
+      {name:"按开始时间最早", n:1, list:"[1,10]", ok:false,
+       verdict:"❌ 少选 2 个（只到最优的 1/3）"},
+      {name:"按长度最短", n:2, list:"[2,3]、[6,7]", ok:false,
+       verdict:"❌ 少选 1 个（只到最优的 2/3）"}
+    ];
+    cards.forEach((c,i)=>{
+      const x = 50 + i*312, y = 140, w = 276, h = 250;
+      roundRect(x, y, w, h, 14);
+      ctx.fillStyle="#fff"; ctx.fill();
+      ctx.strokeStyle = c.ok ? C.accent : C.line;
+      ctx.lineWidth = c.ok ? 2.4 : 1.6; ctx.stroke();
+      label(c.name, x+24, y+36, {align:"left", size:16, ink:C.ink, bold:true});
+      label(String(c.n), x+24, y+112, {align:"left", size:56,
+        ink: c.ok?C.accent:C.red, bold:true});
+      label("个区间", x+24, y+152, {align:"left", size:13, ink:C.muted});
+      label(c.list, x+24, y+196, {align:"left", size:14, ink:C.ink});
+      label(c.verdict, x+24, y+228, {align:"left", size:13.5,
+        ink: c.ok?C.accent:C.red, bold:true});
+    });
+    box(50, 412, 900, 104, {fill:"#172033", stroke:"#172033", r:14});
+    label("关键不是「哪种排序更快」，而是哪种排序键能被证明：只有结束时间最早可以。", 500, 446, {size:16.5, ink:"#fff", bold:true});
+    label("证明只有一句：B.e ≤ A′.e，把 A′ 换成 B，后面不会多出任何冲突。", 500, 484, {size:14.5, ink:"#c8d2e0"});
+    return;
+  }
+
+  const modeLabel = f.mode==="end" ? "按结束时间最早"
+    : f.mode==="start" ? "按开始时间最早" : "按长度最短";
+  const orderLabel = f.orderLabel || modeLabel;
+
+  // 时间轴
+  label(`时间轴（当前顺序：${modeLabel}）`, 40, 94, {align:"left", size:13, ink:C.ink, bold:true});
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.moveTo(tx(0)-10, 112); ctx.lineTo(tx(11)+10, 112); ctx.stroke();
+  for(let t=0;t<=11;t++){
+    const x = tx(t);
+    dashLine(x, 112, x, 360, "#ece9e1", 1, [3,4]);
+    ctx.strokeStyle = C.line; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(x, 112); ctx.lineTo(x, 118); ctx.stroke();
+    label(String(t), x, 130, {size:11, ink:"#94a3b8"});
+  }
+
+  const currentId = (f.idx>=0 && f.idx<f.order.length) ? f.order[f.idx] : null;
+  const lastX = f.last===null ? null : tx(f.last);
+  if(lastX!==null){
+    dashLine(lastX, 140, lastX, 356, C.accent, 2, [7,5]);
+    label(`last = ${f.last}`, lastX, 374, {size:12, ink:C.accent, bold:true});
+  }
+
+  IDS.forEach((id, i)=>{
+    const iv = IV[id], y = rowY(i), h = 28;
+    const selected = f.selected.includes(id);
+    const conflict = f.conflict.includes(id);
+    const current = id===currentId;
+    const x = tx(iv.s), w = tx(iv.e) - tx(iv.s);
+
+    let fill="#fff", stroke=C.line, ink=C.ink, lw=1.6;
+    if(selected){ fill=C.accent; stroke=C.accent; ink="#fff"; lw=1.8; }
+    if(conflict){ fill=C.redSoft; stroke=C.redLine; ink=C.red; lw=1.6; }
+    if(current){ stroke=C.warm; lw=3; }
+
+    // 左侧标识
+    label(id, 30, y+10, {align:"left", size:14, ink: selected?C.accent : conflict?C.red : current?C.warm : C.ink, bold:true});
+    label(`[${iv.s},${iv.e}]`, 48, y+10, {align:"left", size:11, ink:C.muted});
+
+    roundRect(x, y, w, h, 8);
+    ctx.fillStyle=fill; ctx.fill();
+    if(conflict){ ctx.save(); ctx.setLineDash([5,4]); }
+    ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();
+    if(conflict) ctx.restore();
+    if(w>100){
+      label(`${iv.s}–${iv.e}`, x+w/2, y+h/2+1, {size:12, ink:ink, bold:true});
+    }
+    if(selected) check(tx(iv.e)+26, y+h/2, 9, C.accent, "#fff");
+    if(conflict) cross(tx(iv.e)+26, y+h/2, 9, C.red, "#fff");
+  });
+
+  // 底部：处理顺序
+  if(f.showOrder){
+    label(`处理顺序（${orderLabel}）`, 40, 388, {align:"left", size:13, ink:C.ink, bold:true});
+    const CW = 118, CG = 12;
+    f.order.forEach((id, s)=>{
+      const x = 40 + s*(CW+CG), y = 400, w = CW, h = 44;
+      const selected = f.selected.includes(id);
+      const conflict = f.conflict.includes(id);
+      const current = id===currentId;
+      roundRect(x, y, w, h, 9);
+      ctx.fillStyle = current ? C.warmSoft : selected ? C.accentSoft : conflict ? C.redSoft : "#fff";
+      ctx.fill();
+      ctx.strokeStyle = current ? C.warmLine : selected ? C.accentLine : conflict ? C.redLine : C.line;
+      ctx.lineWidth = current ? 2.2 : 1.3;
+      ctx.stroke();
+      label(`${id} [${IV[id].s},${IV[id].e}]`, x+w/2, y+15, {size:12.5, ink:C.ink, bold:true});
+      const status = (current ? "▸ " : "") + (selected ? "已选" : conflict ? "跳过" : "待处理");
+      label(status, x+w/2, y+32, {size:11,
+        ink: current?C.warm : selected?C.accent : conflict?C.red : C.muted});
+    });
+  }
+
+  // 右下：计数卡片
+  roundRect(762, 396, 188, 92, 12);
+  ctx.fillStyle="#fff"; ctx.fill();
+  ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+  label("已选区间", 782, 420, {align:"left", size:12, ink:C.muted});
+  label(String(f.selected.length), 782, 456, {align:"left", size:38, ink:C.accent, bold:true});
+  label("个", 782 + ctx.measureText(String(f.selected.length)).width + 8, 458, {align:"left", size:13, ink:C.muted});
+
+  label(f.note || "判据：t.s ≥ last 才算不重叠（首尾相接不算冲突）",
+    W/2, 528, {size:13.5, ink: f.note?C.ink:C.muted, bold: !!f.note});
+}
+
+/* ==================================================================
+   三、N 皇后剪枝：4×4 真实 DFS，前 14 个事件 + 汇总帧
+   ================================================================== */
+const REASON = {
+  col:{soft:C.blueSoft, line:C.blueLine, ink:C.blue, name:"同列"},
+  d1:{soft:C.warmSoft, line:C.warmLine, ink:C.warm, name:"主对角"},
+  d2:{soft:C.purpleSoft, line:C.purpleLine, ink:C.purple, name:"副对角"}
+};
+
+function framesNQueens(){
+  const n = 4;
+  const pos = new Array(n).fill(-1);
+  const colUsed = new Array(n).fill(false);
+  const d1 = new Array(2*n).fill(false);
+  const d2 = new Array(2*n).fill(false);
+  const F = [];
+  let nodes = 0, prunes = 0;
+  const sols = [];
+  const queensNow = () => pos.map((c,r)=>c>=0?{r,c}:null).filter(Boolean);
+  const reasonName = r => r==="col" ? "同列" : r==="d1" ? "主对角" : "副对角";
+  const qlist = qn => qn.length ? qn.map(q=>`(${q.r},${q.c})`).join(" ") : "空";
+  const intro = '输入：<b>4×4 棋盘</b>，逐行放皇后（每行恰好一个）。图例：绿=已放皇后，蓝=同列冲突，橙=主对角冲突，紫=副对角冲突，灰=回退。判定是三个 O(1) 查表：<b>cols[c]</b> / <b>row+col</b> / <b>row-col</b>。<br>';
+  function capFor(type, row, col, reason, attackers){
+    const qn = queensNow();
+    const head = F.length===0 ? intro : "";
+    if(type==="try"){
+      if(qn.length===0) return head + `尝试第 <b>${row}</b> 行第 <b>${col}</b> 列：棋盘还是空的，从这一格开始落脚。`;
+      return head + `尝试第 <b>${row}</b> 行第 <b>${col}</b> 列：棋盘上已有 ${qn.length} 个皇后（${qlist(qn)}），先看这一格能不能落脚。`;
+    }
+    if(type==="prune"){
+      const who = attackers.map(q=>`(${q.r},${q.c})`).join("、");
+      return `第 <b>${row}</b> 行第 <b>${col}</b> 列与 ${who} 在<b>${reasonName(reason)}</b>上冲突 → 剪枝。丢掉的不是这一格，是它下面的整棵子树；剪枝计数 +1。`;
+    }
+    if(type==="place") return `第 <b>${row}</b> 行第 <b>${col}</b> 列不冲突 → 放下皇后，递归进入第 ${row+1} 行。三个 bool 数组同时置位，下一层的判定仍然 O(1)。`;
+    return `第 ${row} 行所有列都试完了 → <b>回退</b>：拿走 (${row},${col})，回到上一行换下一列。三个数组必须一起复位，漏一个就少解。`;
+  }
+  const push = o => F.push(Object.assign({queens:queensNow(), nodes, prunes, sols:sols.length,
+    cap: capFor(o.type, o.row, o.col, o.reason, o.attackers || [])}, o));
+
+  function dfs(row){
+    nodes++;
+    if(row===n){
+      sols.push(pos.slice());
+      push({type:"solution"});
+      return;
+    }
+    for(let c=0;c<n;c++){
+      push({type:"try", row, col:c});
+      let reason = null;
+      if(colUsed[c]) reason = "col";
+      else if(d1[row+c]) reason = "d1";
+      else if(d2[row-c+n]) reason = "d2";
+      if(reason){
+        const attackers = queensNow().filter(q=>{
+          if(reason==="col") return q.c===c;
+          if(reason==="d1") return q.r+q.c===row+c;
+          return q.r-q.c===row-c;
+        });
+        prunes++;
+        push({type:"prune", row, col:c, reason, attackers});
+        continue;
+      }
+      colUsed[c] = d1[row+c] = d2[row-c+n] = true;
+      pos[row] = c;
+      push({type:"place", row, col:c});
+      dfs(row+1);
+      colUsed[c] = d1[row+c] = d2[row-c+n] = false;
+      pos[row] = -1;
+      push({type:"back", row, col:c});
+    }
+  }
+  dfs(0);
+  const frames = F.slice(0, 14);
+  frames.push({summary:true, sols, nodes, prunes,
+    cap:'结果：<b>4 皇后共 2 个解</b>——[1,3,0,2] 和 [2,0,3,1]（按行给出列号）。全树 <b>17 个节点、44 次剪枝</b>；前 14 帧只走完搜索树的一小半，但剪枝的密度已经能看出来：每 3 次尝试就有 2 次被 O(1) 判定当场砍掉。'});
+  return frames;
+}
+
+function crown(cx,cy,s,fill){
+  ctx.beginPath();
+  ctx.moveTo(cx-s*0.62, cy+s*0.40);
+  ctx.lineTo(cx-s*0.74, cy-s*0.20);
+  ctx.lineTo(cx-s*0.37, cy+s*0.08);
+  ctx.lineTo(cx, cy-s*0.50);
+  ctx.lineTo(cx+s*0.37, cy+s*0.08);
+  ctx.lineTo(cx+s*0.74, cy-s*0.20);
+  ctx.lineTo(cx+s*0.62, cy+s*0.40);
+  ctx.closePath();
+  ctx.fillStyle=fill; ctx.fill();
+  ctx.strokeStyle="#ffffff"; ctx.lineWidth=2; ctx.stroke();
+  roundRect(cx-s*0.66, cy+s*0.44, s*1.32, s*0.14, 4);
+  ctx.fillStyle=fill; ctx.fill();
+}
+
+function nqBoard(x0,y0,cell,queens,opts={}){
+  const n = 4;
+  const {ghost=null, target=null, attackers=[], reason=null, placed=null} = opts;
+  for(let r=0;r<n;r++){
+    for(let c=0;c<n;c++){
+      const x = x0 + c*cell, y = y0 + r*cell;
+      ctx.fillStyle = (r+c)%2 ? "#faf8f2" : "#ffffff";
+      ctx.fillRect(x,y,cell,cell);
+      ctx.strokeStyle="#e6e1d6"; ctx.lineWidth=1; ctx.strokeRect(x+0.5,y+0.5,cell-1,cell-1);
+    }
+  }
+  // 试图/冲突格
+  if(target && reason){
+    const x = x0 + target.c*cell, y = y0 + target.r*cell;
+    const rs = REASON[reason];
+    ctx.fillStyle = rs.soft; ctx.fillRect(x+2,y+2,cell-4,cell-4);
+  }
+  // 冲突连线
+  if(target && reason && attackers.length){
+    const rs = REASON[reason];
+    const cx = x0 + target.c*cell + cell/2, cy = y0 + target.r*cell + cell/2;
+    attackers.forEach(q=>{
+      const qx = x0 + q.c*cell + cell/2, qy = y0 + q.r*cell + cell/2;
+      dashLine(qx, qy, cx, cy, rs.line, 2.2, [7,5]);
+    });
+  }
+  // 皇后
+  queens.forEach(q=>{
+    const cx = x0 + q.c*cell + cell/2, cy = y0 + q.r*cell + cell/2;
+    if(reason && attackers.some(a=>a.r===q.r && a.c===q.c)){
+      ctx.strokeStyle = REASON[reason].line; ctx.lineWidth = 3;
+      ctx.strokeRect(x0 + q.c*cell + 4, y0 + q.r*cell + 4, cell-8, cell-8);
+    }
+    crown(cx, cy, cell*0.30, C.accent);
+    if(placed && placed.r===q.r && placed.c===q.c){
+      ctx.beginPath(); ctx.arc(cx, cy, cell*0.36, 0, Math.PI*2);
+      ctx.strokeStyle=C.accent; ctx.lineWidth=3; ctx.stroke();
+    }
+  });
+  // 回退的幽灵
+  if(ghost){
+    const x = x0 + ghost.c*cell, y = y0 + ghost.r*cell;
+    roundRect(x+4, y+4, cell-8, cell-8, 8);
+    ctx.fillStyle="rgba(242,240,234,.85)"; ctx.fill();
+    ctx.save(); ctx.setLineDash([6,4]);
+    ctx.strokeStyle=C.deadInk; ctx.lineWidth=1.8; ctx.stroke(); ctx.restore();
+    crown(x+cell/2, y+cell/2, cell*0.28, "#d6d0c4");
+    cross(x+cell-16, y+16, 8, C.deadInk, "#fff");
+  }
+  // 目标格描边
+  if(target){
+    const x = x0 + target.c*cell, y = y0 + target.r*cell;
+    const isPlace = !!placed;
+    ctx.save();
+    if(!isPlace) ctx.setLineDash([8,5]);
+    ctx.strokeStyle = reason ? REASON[reason].ink : (placed?C.accent:C.warm);
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x+2, y+2, cell-4, cell-4);
+    ctx.restore();
+  }
+  // 行列标号
+  ctx.font='400 12px "PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.fillStyle="#94a3b8"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  for(let c=0;c<n;c++) ctx.fillText(String(c), x0+c*cell+cell/2, y0-14);
+  for(let r=0;r<n;r++) ctx.fillText(String(r), x0-18, y0+r*cell+cell/2);
+}
+
+function drawNQueens(f){
+  clear();
+  title("N 皇后：冲突判定放在每一层，剪掉的是一整棵子树");
+  legendRow([
+    {fill:C.accent, stroke:C.accent, text:"已放的皇后"},
+    {fill:C.blueSoft, stroke:C.blueLine, text:"同列冲突"},
+    {fill:C.warmSoft, stroke:C.warmLine, text:"主对角冲突"},
+    {fill:C.purpleSoft, stroke:C.purpleLine, text:"副对角冲突"},
+    {fill:"#f2f0ea", stroke:C.deadInk, text:"回退"}
+  ]);
+
+  if(f.summary){
+    label("4×4 的真实搜索树：17 个节点、44 次剪枝，最终 2 个解", 40, 104, {align:"left", size:15, ink:C.ink, bold:true});
+    const cell = 64, y0 = 168, xs = [230, 610];
+    f.sols.forEach((sol, k)=>{
+      const x0 = xs[k];
+      nqBoard(x0, y0, cell, sol.map((c,r)=>({r,c})));
+      label(`解 ${k+1}：[${sol.join(",")}]（按行给出列号）`, x0+128, 452, {size:14, ink:C.accent, bold:true});
+    });
+    label("2 个解互为镜像：4×4 的两个解其实是同一个解的左右翻转。", 40, 496, {align:"left", size:13.5, ink:C.muted});
+    box(40, 516, 920, 52, {fill:"#172033", stroke:"#172032", r:12});
+    label("4 皇后共 2 个解。若把冲突检查推到放满整行之后，就要枚举 4! = 24 个排列——4×4 差别还小，12 皇后耗时差 417 倍。", 500, 542, {size:14.5, ink:"#fff", bold:true});
+    return;
+  }
+
+  const cell = 84, x0 = 90, y0 = 146;
+  const opts = {target:{r:f.row, c:f.col}};
+  if(f.type==="prune"){ opts.reason = f.reason; opts.attackers = f.attackers || []; }
+  if(f.type==="place"){ opts.placed = {r:f.row, c:f.col}; opts.target = {r:f.row, c:f.col}; }
+  if(f.type==="back"){ opts.ghost = {r:f.row, c:f.col}; opts.target = null; }
+  nqBoard(x0, y0, cell, f.queens, opts);
+
+  // 右侧说明
+  label("当前事件", 500, 136, {align:"left", size:12, ink:C.muted});
+  const titles = {
+    try:"尝试：第 "+f.row+" 行第 "+f.col+" 列",
+    prune:"剪枝：第 "+f.row+" 行第 "+f.col+" 列",
+    place:"放置：第 "+f.row+" 行第 "+f.col+" 列",
+    back:"回退：拿走第 "+f.row+" 行第 "+f.col+" 列"
+  };
+  label(titles[f.type] || "", 500, 170, {align:"left", size:22, ink:C.ink, bold:true});
+
+  let d1 = "", d2 = "";
+  if(f.type==="try"){
+    d1 = f.row===0 ? "棋盘还是空的：从第 0 行第 0 列开始试。" : `前 ${f.row} 行已经放好，现在看第 ${f.row} 行第 ${f.col} 列能不能落脚。`;
+    d2 = "判定是 O(1) 的：查同列、row+col、row-col 三个数组。";
+  }else if(f.type==="prune"){
+    const who = (f.attackers||[]).map(q=>`第 ${q.r} 行第 ${q.c} 列`).join("、");
+    const why = f.reason==="col" ? "同列" : f.reason==="d1" ? "主对角（row+col 相同）" : "副对角（row-col 相同）";
+    d1 = `与${who}在${why}上冲突。`;
+    d2 = "这一格放不了，但真正省下的是它下面的整棵子树。";
+  }else if(f.type==="place"){
+    d1 = `这一格不冲突，放下皇后，递归进入第 ${f.row+1} 行。`;
+    d2 = "三个 bool 数组同时置位，下一层判定才能 O(1)。";
+  }else if(f.type==="back"){
+    d1 = "这一行所有列都试完了，退回上一行换下一列。";
+    d2 = "回退要把三个数组复位——漏一个，后面就会少解。";
+  }
+  label(d1, 500, 212, {align:"left", size:14.5, ink:"#334155"});
+  label(d2, 500, 240, {align:"left", size:14.5, ink:"#334155"});
+
+  if(f.type==="prune"){
+    const rs = REASON[f.reason];
+    roundRect(500, 268, 176, 36, 18);
+    ctx.fillStyle = rs.soft; ctx.fill();
+    ctx.strokeStyle = rs.line; ctx.lineWidth = 1.6; ctx.stroke();
+    label(`${rs.name}冲突 → 剪枝`, 588, 287, {size:13, ink:rs.ink, bold:true});
+    label("不同颜色对应不同冲突来源，棋盘上连了虚线。", 500, 326, {align:"left", size:12, ink:C.muted});
+  }
+
+  // 计数卡片
+  roundRect(500, 350, 450, 150, 12);
+  ctx.fillStyle="#fbfaf6"; ctx.fill();
+  ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+  const rows = [
+    ["已访问节点（递归次数）", f.nodes],
+    ["已剪枝（丢弃的子树）", f.prunes],
+    ["已找到解", f.sols]
+  ];
+  rows.forEach(([name,val], i)=>{
+    const y = 384 + i*38;
+    label(name, 524, y, {align:"left", size:13, ink:C.muted});
+    label(String(val), 926, y, {align:"right", size:20, ink:C.ink, bold:true});
+    if(i<2){ ctx.strokeStyle="#e8e3d8"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(524, y+19); ctx.lineTo(926, y+19); ctx.stroke(); }
+  });
+  label("计数是这一帧为止的真实累计值；最后一帧给全树总数。", 500, 528, {align:"left", size:12, ink:C.muted});
+}
+
+/* ============ 场景注册 ============ */
+const TABS = [
+  {
+    id:"divide-sum", label:"分片求和",
+    title:"分片求和（分治）",
+    text:"分治的判据是「子问题独立 + 结果可合并」。8 个元素切 4 片，各片只读自己的 2 个元素、只写自己的 res[i]，最后把 4 个部分和加一次。注意：真正并行时快不到 4 倍——求和是内存带宽活，8 核实测只有 2.2–2.4×。",
+    frames: framesDivide(),
+    draw: drawDivide,
+    legend:[
+      {fill:"#fff", stroke:C.line, text:"待处理元素"},
+      {fill:C.warmSoft, stroke:C.warmLine, text:"当前分片正在累加"},
+      {fill:C.accentSoft, stroke:C.accentLine, text:"部分和已写入自己的槽"},
+      {fill:C.accent, stroke:C.accent, text:"合并结果"}
+    ]
+  },
+  {
+    id:"interval-greedy", label:"区间调度",
+    title:"区间调度（贪心）",
+    text:"按结束时间最早排，交换论证可证最优；按开始时间最早、按长度最短都只是「看着合理」。首尾相接（t.s == last）不算重叠，所以 [2,3] 和 [3,5] 可以同时选。三种键在同一组区间上是 3 / 1 / 2。",
+    frames: framesInterval(),
+    draw: drawInterval,
+    legend:[
+      {fill:C.accentSoft, stroke:C.accentLine, text:"已选区间"},
+      {fill:C.warmSoft, stroke:C.warmLine, text:"当前步（刚处理）"},
+      {fill:C.redSoft, stroke:C.redLine, text:"冲突跳过"},
+      {fill:"#fff", stroke:C.line, text:"未处理"}
+    ]
+  },
+  {
+    id:"nqueens", label:"N 皇后剪枝",
+    title:"N 皇后剪枝（回溯）",
+    text:"回溯跑不跑得完，取决于冲突判定放在第几层。4×4 全树只有 17 个节点、44 次剪枝；每一层先用 O(1) 判同列和两个对角，冲突就丢掉整棵子树。前 14 帧是搜索树的前 14 个真实事件，最后一帧给出 2 个解。",
+    frames: framesNQueens(),
+    draw: drawNQueens,
+    legend:[
+      {fill:C.accent, stroke:C.accent, text:"已放的皇后"},
+      {fill:C.blueSoft, stroke:C.blueLine, text:"同列冲突"},
+      {fill:C.warmSoft, stroke:C.warmLine, text:"主对角冲突"},
+      {fill:C.purpleSoft, stroke:C.purpleLine, text:"副对角冲突"},
+      {fill:"#f2f0ea", stroke:C.deadInk, text:"回退"}
+    ]
+  }
+];
+
+/* ============ 交互 ============ */
+let tabIndex = (new URLSearchParams(location.search).get("tab")|0) || 0;
+if(tabIndex<0 || tabIndex>=TABS.length) tabIndex = 0;
+let step = 0;
+let playing = false;
+let speed = 1;
+let timer = null;
+
+const nav = document.getElementById("tabs");
+TABS.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.textContent=t.label; b.setAttribute("role","tab");
+  b.onclick=()=>selectTab(i);
+  nav.appendChild(b);
+});
+
+const capEl=document.getElementById("caption");
+const counterEl=document.getElementById("counter");
+const progressEl=document.getElementById("progress");
+const asideTitle=document.getElementById("asideTitle");
+const asideText=document.getElementById("asideText");
+const legendEl=document.getElementById("legend");
+const playBtn=document.getElementById("play");
+
+function selectTab(i){
+  tabIndex=i; step=0; playing=false; clearTimer();
+  [...nav.children].forEach((b,k)=>b.setAttribute("aria-selected", k===i?"true":"false"));
+  const t=TABS[i];
+  asideTitle.textContent=t.title;
+  asideText.textContent=t.text;
+  legendEl.innerHTML = t.legend.map(l=>
+    `<div><i style="background:${l.fill};border-color:${l.stroke}"></i>${l.text}</div>`
+  ).join("");
+  render();
+}
+function curFrame(){ return TABS[tabIndex].frames[step]; }
+function render(){
+  const t=TABS[tabIndex];
+  t.draw(curFrame());
+  capEl.innerHTML = curFrame().cap || "";
+  counterEl.textContent = `第 ${step+1} / ${t.frames.length} 步`;
+  progressEl.textContent = "▮".repeat(step+1) + "▯".repeat(Math.max(0,t.frames.length-step-1));
+  playBtn.textContent = playing? "暂停" : "播放";
+}
+function nextStep(){
+  const t=TABS[tabIndex];
+  if(step < t.frames.length-1){ step++; render(); return true; }
+  return false;
+}
+function prevStep(){ if(step>0){ step--; render(); } }
+function clearTimer(){ if(timer){ clearInterval(timer); timer=null; } }
+function play(){
+  if(playing){ playing=false; clearTimer(); render(); return; }
+  playing=true;
+  if(step===TABS[tabIndex].frames.length-1) step=0;
+  clearTimer();
+  timer=setInterval(()=>{
+    if(!nextStep()){ playing=false; clearTimer(); render(); }
+  }, 900/speed);
+  render();
+}
+
+document.getElementById("play").onclick=play;
+document.getElementById("next").onclick=()=>{ playing=false; clearTimer(); nextStep(); render(); };
+document.getElementById("prev").onclick=()=>{ playing=false; clearTimer(); prevStep(); render(); };
+document.getElementById("reset").onclick=()=>{ playing=false; clearTimer(); step=0; render(); };
+document.getElementById("speed").onclick=(e)=>{
+  speed = speed===1? 1.5 : speed===1.5? 2 : 1;
+  e.target.textContent = `速度 ×${speed}`;
+  if(playing){ playing=false; play(); }
+};
+window.addEventListener("keydown",(e)=>{
+  if(e.code==="Space"){ e.preventDefault(); play(); }
+  else if(e.key==="ArrowRight"){ playing=false; clearTimer(); nextStep(); render(); }
+  else if(e.key==="ArrowLeft"){ playing=false; clearTimer(); prevStep(); render(); }
+  else if(e.key==="r"||e.key==="R"){ step=0; playing=false; clearTimer(); render(); }
+});
+
+/* 给截图脚本用的接口：不依赖播放计时 */
+window.vizAPI = {
+  tabs: TABS.map((t,i)=>({index:i,id:t.id,label:t.label,steps:t.frames.length})),
+  select(i){ selectTab(i); return TABS[i].frames.length; },
+  goto(k){ step = Math.max(0, Math.min(k, TABS[tabIndex].frames.length-1)); render(); },
+  step(){ return step; },
+  total(){ return TABS[tabIndex].frames.length; },
+  canvas(){ return document.getElementById("cv"); }
+};
+
+selectTab(tabIndex);
+</script>
+</body>
+</html>

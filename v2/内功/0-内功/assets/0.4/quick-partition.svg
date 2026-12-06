@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1000" height="420" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="28" font-weight="700" fill="#172033">快速排序的一次分区：基准归位，左边全小、右边全大</text>
+  <text x="40" y="80" font-size="15" fill="#667085">输入 [5, 3, 8, 1, 9, 2, 7]，拿最后一个元素 7 当基准</text>
+
+  <!-- 上方：分区前 -->
+  <rect x="228" y="104" width="164" height="64" rx="12" fill="#e7f3ef"/>
+  <text x="236" y="98" font-size="13" font-weight="700" fill="#0f766e">小于区（扫到现在有 2 个）</text>
+
+  <g font-size="20" font-weight="700" text-anchor="middle">
+    <rect x="234" y="110" width="64" height="52" rx="10" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.6"/>
+    <text x="266" y="143" fill="#172033">5</text>
+    <rect x="312" y="110" width="64" height="52" rx="10" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.6"/>
+    <text x="344" y="143" fill="#172033">3</text>
+    <rect x="390" y="110" width="64" height="52" rx="10" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.6"/>
+    <text x="422" y="143" fill="#172033">8</text>
+    <rect x="468" y="110" width="64" height="52" rx="10" fill="#fdf1e3" stroke="#e0a15c" stroke-width="2"/>
+    <text x="500" y="143" fill="#b45309">1</text>
+    <rect x="546" y="110" width="64" height="52" rx="10" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.6"/>
+    <text x="578" y="143" fill="#172033">9</text>
+    <rect x="624" y="110" width="64" height="52" rx="10" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.6"/>
+    <text x="656" y="143" fill="#172033">2</text>
+    <rect x="702" y="110" width="64" height="52" rx="10" fill="#fbe9e7" stroke="#d9776b" stroke-width="2"/>
+    <text x="734" y="143" fill="#b91c1c">7</text>
+  </g>
+  <g font-size="12" fill="#94a3b8" text-anchor="middle">
+    <text x="266" y="182">0</text><text x="344" y="182">1</text><text x="422" y="182">2</text>
+    <text x="500" y="182">3</text><text x="578" y="182">4</text><text x="656" y="182">5</text><text x="734" y="182">6</text>
+  </g>
+  <text x="734" y="98" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">基准 pivot</text>
+
+  <!-- 指针 -->
+  <path d="M 422 200 L 414 212 L 430 212 Z" fill="#0f766e"/>
+  <text x="422" y="230" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">i（小于区边界）</text>
+  <path d="M 500 244 L 492 256 L 508 256 Z" fill="#1d4ed8"/>
+  <text x="500" y="274" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">j（正在扫描）</text>
+
+  <!-- 中间箭头 -->
+  <path d="M 500 288 L 500 316" stroke="#667085" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#667085"/>
+    </marker>
+  </defs>
+  <text x="516" y="306" font-size="14" fill="#667085">一次分区</text>
+
+  <!-- 下方：分区后 -->
+  <g font-size="20" font-weight="700" text-anchor="middle">
+    <rect x="220" y="324" width="64" height="52" rx="10" fill="#e7f3ef" stroke="#9ccfc4" stroke-width="1.6"/>
+    <text x="252" y="357" fill="#0f766e">5</text>
+    <rect x="298" y="324" width="64" height="52" rx="10" fill="#e7f3ef" stroke="#9ccfc4" stroke-width="1.6"/>
+    <text x="330" y="357" fill="#0f766e">3</text>
+    <rect x="376" y="324" width="64" height="52" rx="10" fill="#e7f3ef" stroke="#9ccfc4" stroke-width="1.6"/>
+    <text x="408" y="357" fill="#0f766e">1</text>
+    <rect x="454" y="324" width="64" height="52" rx="10" fill="#e7f3ef" stroke="#9ccfc4" stroke-width="1.6"/>
+    <text x="486" y="357" fill="#0f766e">2</text>
+
+    <rect x="546" y="324" width="64" height="52" rx="10" fill="#fbe9e7" stroke="#d9776b" stroke-width="2"/>
+    <text x="578" y="357" fill="#b91c1c">7</text>
+
+    <rect x="638" y="324" width="64" height="52" rx="10" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.6"/>
+    <text x="670" y="357" fill="#172033">8</text>
+    <rect x="716" y="324" width="64" height="52" rx="10" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.6"/>
+    <text x="748" y="357" fill="#172033">9</text>
+  </g>
+
+  <!-- 括号注解 -->
+  <path d="M 220 392 L 518 392" stroke="#0f766e" stroke-width="1.6" fill="none"/>
+  <text x="369" y="410" font-size="13" fill="#0f766e" text-anchor="middle">全 &lt; 7（4 个）</text>
+  <text x="578" y="410" font-size="13" fill="#b91c1c" text-anchor="middle">已归位</text>
+  <path d="M 638 392 L 780 392" stroke="#667085" stroke-width="1.6" fill="none"/>
+  <text x="709" y="410" font-size="13" fill="#667085" text-anchor="middle">全 &gt; 7（2 个）</text>
+</svg>
