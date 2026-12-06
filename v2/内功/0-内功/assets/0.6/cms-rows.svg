@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1100" height="560" fill="#fcfbf8"/>
+  <text x="40" y="48" font-size="26" font-weight="700" fill="#172033">Count-Min：d=4 行 × w=8，取最小，误差只往上偏</text>
+  <text x="40" y="76" font-size="13.5" fill="#667085">key x 在 4 行里各落一个格子；真实计数 3，别的 key 撞进来至少 +2——四行读数 5 / 6 / 5 / 7。</text>
+
+  <!-- 列号 -->
+  <g font-size="11" fill="#94a3b8" text-anchor="middle">
+    <text x="211" y="108">列 0</text>
+    <text x="293" y="108">列 1</text>
+    <text x="375" y="108">列 2</text>
+    <text x="457" y="108">列 3</text>
+    <text x="539" y="108">列 4</text>
+    <text x="621" y="108">列 5</text>
+    <text x="703" y="108">列 6</text>
+    <text x="785" y="108">列 7</text>
+  </g>
+
+  <!-- 行标签 -->
+  <g>
+    <text x="40" y="144" font-size="14" font-weight="700" fill="#172033">行 0</text>
+    <text x="40" y="162" font-size="10.5" fill="#667085">h₀(x) = 1</text>
+    <text x="40" y="206" font-size="14" font-weight="700" fill="#172033">行 1</text>
+    <text x="40" y="224" font-size="10.5" fill="#667085">h₁(x) = 3</text>
+    <text x="40" y="268" font-size="14" font-weight="700" fill="#172033">行 2</text>
+    <text x="40" y="286" font-size="10.5" fill="#667085">h₂(x) = 0</text>
+    <text x="40" y="330" font-size="14" font-weight="700" fill="#172033">行 3</text>
+    <text x="40" y="348" font-size="10.5" fill="#667085">h₃(x) = 6</text>
+  </g>
+
+  <!-- 第 0 行 -->
+  <g font-size="15" text-anchor="middle">
+    <rect x="172" y="120" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="211" y="154" fill="#334155">1</text>
+    <rect x="254" y="120" width="78" height="58" rx="7" fill="#e7f3ef" stroke="#0f766e" stroke-width="2.4"/>
+    <text x="293" y="155" font-size="21" font-weight="700" fill="#0f766e">5</text>
+    <rect x="336" y="120" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="375" y="154" fill="#334155">2</text>
+    <rect x="418" y="120" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="457" y="154" fill="#b8b2a6">0</text>
+    <rect x="500" y="120" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="539" y="154" fill="#334155">3</text>
+    <rect x="582" y="120" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="621" y="154" fill="#334155">1</text>
+    <rect x="664" y="120" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="703" y="154" fill="#b8b2a6">0</text>
+    <rect x="746" y="120" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="785" y="154" fill="#334155">2</text>
+  </g>
+
+  <!-- 第 1 行 -->
+  <g font-size="15" text-anchor="middle">
+    <rect x="172" y="182" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="211" y="216" fill="#334155">2</text>
+    <rect x="254" y="182" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="293" y="216" fill="#334155">1</text>
+    <rect x="336" y="182" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="375" y="216" fill="#334155">4</text>
+    <rect x="418" y="182" width="78" height="58" rx="7" fill="#e7f3ef" stroke="#0f766e" stroke-width="2.4"/>
+    <text x="457" y="217" font-size="21" font-weight="700" fill="#0f766e">6</text>
+    <rect x="500" y="182" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="539" y="216" fill="#b8b2a6">0</text>
+    <rect x="582" y="182" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="621" y="216" fill="#334155">2</text>
+    <rect x="664" y="182" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="703" y="216" fill="#334155">3</text>
+    <rect x="746" y="182" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="785" y="216" fill="#334155">1</text>
+  </g>
+
+  <!-- 第 2 行 -->
+  <g font-size="15" text-anchor="middle">
+    <rect x="172" y="244" width="78" height="58" rx="7" fill="#e7f3ef" stroke="#0f766e" stroke-width="2.4"/>
+    <text x="211" y="279" font-size="21" font-weight="700" fill="#0f766e">5</text>
+    <rect x="254" y="244" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="293" y="278" fill="#b8b2a6">0</text>
+    <rect x="336" y="244" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="375" y="278" fill="#334155">2</text>
+    <rect x="418" y="244" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="457" y="278" fill="#334155">1</text>
+    <rect x="500" y="244" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="539" y="278" fill="#334155">3</text>
+    <rect x="582" y="244" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="621" y="278" fill="#334155">2</text>
+    <rect x="664" y="244" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="703" y="278" fill="#334155">1</text>
+    <rect x="746" y="244" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="785" y="278" fill="#334155">4</text>
+  </g>
+
+  <!-- 第 3 行 -->
+  <g font-size="15" text-anchor="middle">
+    <rect x="172" y="306" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="211" y="340" fill="#334155">1</text>
+    <rect x="254" y="306" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="293" y="340" fill="#334155">2</text>
+    <rect x="336" y="306" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="375" y="340" fill="#b8b2a6">0</text>
+    <rect x="418" y="306" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="457" y="340" fill="#334155">3</text>
+    <rect x="500" y="306" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="539" y="340" fill="#334155">1</text>
+    <rect x="582" y="306" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="621" y="340" fill="#b8b2a6">0</text>
+    <rect x="664" y="306" width="78" height="58" rx="7" fill="#e7f3ef" stroke="#0f766e" stroke-width="2.4"/>
+    <text x="703" y="341" font-size="21" font-weight="700" fill="#0f766e">7</text>
+    <rect x="746" y="306" width="78" height="58" rx="7" fill="#faf8f2" stroke="#e6e1d6"/>
+    <text x="785" y="340" fill="#334155">2</text>
+  </g>
+
+  <!-- 右：读数面板 -->
+  <g>
+    <rect x="852" y="118" width="208" height="246" rx="12" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <text x="868" y="143" font-size="12.5" font-weight="700" fill="#172033">key x 的 4 行读数</text>
+    <g font-size="12.5">
+      <text x="868" y="171" fill="#667085">行 0</text><text x="1038" y="171" font-size="15" font-weight="700" fill="#0f766e" text-anchor="end">5</text>
+      <text x="868" y="196" fill="#667085">行 1</text><text x="1038" y="196" font-size="15" font-weight="700" fill="#0f766e" text-anchor="end">6</text>
+      <text x="868" y="221" fill="#667085">行 2</text><text x="1038" y="221" font-size="15" font-weight="700" fill="#0f766e" text-anchor="end">5</text>
+      <text x="868" y="246" fill="#667085">行 3</text><text x="1038" y="246" font-size="15" font-weight="700" fill="#0f766e" text-anchor="end">7</text>
+    </g>
+    <line x1="868" y1="260" x2="1038" y2="260" stroke="#e8e3d8"/>
+    <text x="868" y="285" font-size="12.5" fill="#667085">取最小</text>
+    <text x="1038" y="289" font-size="30" font-weight="700" fill="#0f766e" text-anchor="end">5</text>
+    <text x="868" y="314" font-size="11.5" fill="#334155">真实计数 3 · 高估 +2</text>
+    <text x="868" y="338" font-size="11.5" fill="#b45309">上界：min ≥ 3</text>
+    <text x="868" y="356" font-size="10.5" fill="#94a3b8">碰撞只加不减，所以只会高估</text>
+  </g>
+
+  <!-- 底部解释 -->
+  <g>
+    <rect x="40" y="390" width="620" height="96" rx="12" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.4"/>
+    <text x="64" y="416" font-size="14.5" font-weight="700" fill="#0f766e">每行只高估，不会低估</text>
+    <text x="64" y="438" font-size="12" fill="#334155">格子里的数 = 真实计数 3 + 所有撞进来的其他 key；碰撞只会加，不会减。</text>
+    <text x="64" y="458" font-size="12" fill="#334155">行 1 读到 6（多撞了 +3），行 3 读到 7（多撞了 +4）——不是每行都只脏 +2。</text>
+    <text x="64" y="478" font-size="12" font-weight="700" fill="#0f766e">取最小 = 5，正好是污染最轻的那一行，高估只有 +2。</text>
+  </g>
+  <g>
+    <rect x="680" y="390" width="380" height="96" rx="12" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.4"/>
+    <text x="704" y="416" font-size="14.5" font-weight="700" fill="#172033">取最小最接近</text>
+    <text x="704" y="440" font-size="14.5" font-weight="700" fill="#0f766e">ĉ(x) = min(5, 6, 5, 7) = 5</text>
+    <text x="704" y="462" font-size="12" fill="#334155">误差上界：+2（真实 3）</text>
+    <text x="704" y="480" font-size="11.5" fill="#667085">行数 d 越多，最小值越接近真实值。</text>
+  </g>
+
+  <!-- 结论条 -->
+  <rect x="40" y="500" width="1020" height="46" rx="11" fill="#172033"/>
+  <text x="550" y="528" font-size="14.5" font-weight="700" fill="#ffffff" text-anchor="middle">保证：只高估、不低估；取最小，是把上界收紧到最接近真实值的那一行。</text>
+</svg>
