@@ -163,4 +163,9 @@ func main() {
 	fmt.Printf("校验命中位置一致：二分 %d，map %d\n", p/1000, q/1000)
 	fmt.Printf("数组本体 %.0f MB；map 建表额外占 %.0f MB（%.1f B/条）\n",
 		float64(n*8)/1e6, mapMB, mapMB*1e6/float64(n))
+
+	fmt.Println()
+	btreeDemo()
+	lsmDemo()
+	invertedDemo()
 }

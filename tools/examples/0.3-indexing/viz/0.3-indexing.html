@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0.3 查找与索引动画：二分 / B+ 树 / LSM / 倒排 / 跳表</title>
+<style>
+  :root{
+    --paper:#fbfaf6; --card:#ffffff; --ink:#172033; --muted:#667085;
+    --line:#d8d5cc; --soft:#f0ede4; --accent:#0f766e; --warm:#b45309;
+    --blue:#1d4ed8; --red:#b91c1c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+  body{padding:26px 28px 40px;max-width:1280px;margin:0 auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-size:22px;margin:0;letter-spacing:.02em}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  .badge{font-size:12px;color:var(--accent);border:1px solid #b7d9d2;background:#eef8f5;
+    padding:4px 10px;border-radius:999px;white-space:nowrap}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:8px 15px;border-radius:999px;font-size:14px;cursor:pointer;transition:.15s}
+  nav button:hover{border-color:#9aa4b2}
+  nav button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;align-items:start}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+    box-shadow:0 10px 30px rgba(23,32,51,.05)}
+  canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fcfbf8}
+  .caption{min-height:52px;margin-top:10px;padding:10px 12px;border-radius:10px;
+    background:var(--soft);color:#334155;font-size:14px;line-height:1.65}
+  .caption b{color:var(--ink)}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;
+    box-shadow:0 10px 30px rgba(23,32,51,.05)}
+  aside h2{font-size:17px;margin:0 0 8px}
+  aside p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.7}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+  .controls button{border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:7px 11px;border-radius:9px;font-size:13px;cursor:pointer}
+  .controls button:hover:not(:disabled){border-color:#94a3b8}
+  .controls button:disabled{opacity:.35;cursor:not-allowed}
+  #play{background:var(--accent);border-color:var(--accent);color:#fff;min-width:82px}
+  .speed{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-left:auto}
+  select{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 6px;font-size:13px;color:var(--ink)}
+  .meter{height:6px;border-radius:99px;background:#eceae2;overflow:hidden;margin:10px 0 6px}
+  .meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+  .step{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+  .legend{display:flex;flex-direction:column;gap:7px;margin:16px 0 0;font-size:12.5px;color:var(--muted)}
+  .legend span{display:flex;align-items:center;gap:8px}
+  .dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+  .hint{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line);font-size:12px;color:#8a8f9c;line-height:1.7}
+  footer{margin-top:16px;font-size:12px;color:#8a8f9c;line-height:1.7}
+  @media (max-width:900px){.wrap{grid-template-columns:1fr}body{padding:18px}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>0.3 查找与索引动画</h1>
+    <p>二分怎么缩区间、B+ 树怎么查页、LSM 怎么合并、倒排怎么求交？逐步看一遍。</p>
+  </div>
+  <span class="badge">纯前端 · 无外部依赖 · 可离线打开</span>
+</header>
+
+<nav id="tabs" role="tablist" aria-label="选择数据结构"></nav>
+
+<div class="wrap">
+  <section class="stage">
+    <canvas id="cv" width="960" height="520" aria-label="数据结构动画画布"></canvas>
+    <div class="caption" id="caption"></div>
+  </section>
+
+  <aside>
+    <h2 id="title"></h2>
+    <p id="blurb"></p>
+    <div class="controls">
+      <button id="play" type="button">▶ 播放</button>
+      <button id="prev" type="button">上一步</button>
+      <button id="next" type="button">下一步</button>
+      <button id="reset" type="button">重置</button>
+      <label class="speed">速度
+        <select id="speed">
+          <option value="1700">慢</option>
+          <option value="1100" selected>中</option>
+          <option value="650">快</option>
+        </select>
+      </label>
+    </div>
+    <div class="meter"><i id="bar"></i></div>
+    <div class="step"><span id="stepLabel"></span><span id="stepHint">← → 单步 · 空格播放</span></div>
+    <div class="legend" id="legend"></div>
+    <div class="hint">图是简化版：真实实现还有扩容、锁、页管理和并发处理。动画只演示“数据怎么动、指针怎么改”。</div>
+  </aside>
+</div>
+
+<footer>对应《0.3 查找与索引》 · 每个结构 4–5 步 · 可反复播放 · 跳表动画与 0.2 一致</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  const cv = document.getElementById("cv");
+  const g = cv.getContext("2d");
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = 960 * DPR;
+  cv.height = 520 * DPR;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const INK = "#172033", MUTED = "#667085", LINE = "#c9c5ba", SOFT = "#f0ede4";
+  const ACCENT = "#0f766e", WARM = "#b45309", BLUE = "#1d4ed8", RED = "#b91c1c";
+  const FONT = '-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif';
+
+  // ---------- 基础绘图 ----------
+  function clear() {
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.clearRect(0, 0, 960, 520);
+    g.fillStyle = "#fcfbf8";
+    g.fillRect(0, 0, 960, 520);
+  }
+
+  function rr(x, y, w, h, r) {
+    const k = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + k, y);
+    g.arcTo(x + w, y, x + w, y + h, k);
+    g.arcTo(x + w, y + h, x, y + h, k);
+    g.arcTo(x, y + h, x, y, k);
+    g.arcTo(x, y, x + w, y, k);
+    g.closePath();
+  }
+
+  function box(x, y, w, h, text, opt) {
+    opt = opt || {};
+    g.save();
+    g.lineWidth = opt.lw || 2;
+    g.strokeStyle = opt.stroke || LINE;
+    g.fillStyle = opt.fill || "#ffffff";
+    if (opt.shadow) {
+      g.shadowColor = "rgba(23,32,51,.12)";
+      g.shadowBlur = 12;
+      g.shadowOffsetY = 4;
+    }
+    rr(x, y, w, h, opt.r == null ? 10 : opt.r);
+    g.fill();
+    g.shadowColor = "transparent";
+    g.stroke();
+    g.restore();
+    if (text) {
+      g.save();
+      g.fillStyle = opt.color || INK;
+      g.font = (opt.bold ? "600 " : "") + (opt.size || 17) + "px " + FONT;
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(text, x + w / 2, y + h / 2 + (opt.dy || 0));
+      g.restore();
+    }
+  }
+
+  function text(s, x, y, opt) {
+    opt = opt || {};
+    g.save();
+    g.fillStyle = opt.color || INK;
+    g.font = (opt.bold ? "600 " : "") + (opt.size || 15) + "px " + FONT;
+    g.textAlign = opt.align || "left";
+    g.textBaseline = opt.base || "middle";
+    if (opt.maxWidth) g.fillText(s, x, y, opt.maxWidth);
+    else g.fillText(s, x, y);
+    g.restore();
+  }
+
+  function line(x1, y1, x2, y2, opt) {
+    opt = opt || {};
+    g.save();
+    g.strokeStyle = opt.color || LINE;
+    g.lineWidth = opt.width || 2;
+    if (opt.dash) g.setLineDash(opt.dash);
+    if (opt.arrow) {
+      const ang = Math.atan2(y2 - y1, x2 - x1);
+      const h = opt.head || 8;
+      const tx = x2 - Math.cos(ang) * 6;
+      const ty = y2 - Math.sin(ang) * 6;
+      g.beginPath();
+      g.moveTo(x1, y1);
+      g.lineTo(tx, ty);
+      g.stroke();
+      g.beginPath();
+      g.fillStyle = opt.color || LINE;
+      g.moveTo(x2, y2);
+      g.lineTo(x2 - h * Math.cos(ang - Math.PI / 6), y2 - h * Math.sin(ang - Math.PI / 6));
+      g.lineTo(x2 - h * Math.cos(ang + Math.PI / 6), y2 - h * Math.sin(ang + Math.PI / 6));
+      g.closePath();
+      g.fill();
+    } else {
+      g.beginPath();
+      g.moveTo(x1, y1);
+      g.lineTo(x2, y2);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function title(s, sub) {
+    text(s, 34, 38, { size: 20, bold: true });
+    if (sub) text(sub, 34, 64, { size: 13, color: MUTED });
+  }
+
+  // ---------- 数组：中间插入 ----------
+  function buildArray() {
+    const frames = [];
+    const base = [10, 20, 30, 40, 50];
+    const X = 92, Y = 232, W = 122, H = 78, GAP = 14;
+    const cells = (vals, opt) => {
+      for (let i = 0; i < 6; i++) {
+        const x = X + i * (W + GAP);
+        const v = vals[i];
+        const hl = opt.highlight && opt.highlight.includes(i);
+        box(x, Y, W, H, v == null ? "" : String(v), {
+          fill: hl ? (opt.hot ? "#fff3e8" : "#e8f4ff") : "#fff",
+          stroke: hl ? (opt.hot ? WARM : BLUE) : LINE,
+          lw: hl ? 3 : 2,
+          color: hl && opt.hot ? WARM : INK,
+          bold: true,
+          size: 26
+        });
+        text(String(i), x + W / 2, Y + H + 26, { size: 13, color: MUTED, align: "center" });
+      }
+      text("下标", X - 34, Y + H + 26, { size: 13, color: MUTED });
+    };
+    const add = (caption, vals, hl, hot) => frames.push({
+      caption,
+      render: () => {
+        title("数组：在下标 2 插入 25", "连续内存；腾位置要从后往前挪");
+        text("内存", X - 34, Y - 18, { size: 13, color: MUTED });
+        cells(vals, { highlight: hl, hot });
+        if (hot && hl && hl.length) {
+          const x0 = X + Math.min.apply(null, hl) * (W + GAP);
+          const x1 = X + Math.max.apply(null, hl) * (W + GAP) + W;
+          line(x0 + 10, Y - 26, x1 - 10, Y - 26, { color: WARM, width: 2, arrow: true, head: 7 });
+          text("整体右移", (x0 + x1) / 2, Y - 42, { size: 12, color: WARM, align: "center" });
+        }
+      }
+    });
+    add("初始：5 个元素紧挨着放在连续内存里。现在要在下标 2（30 前面）插入 25。", base, [], false);
+    add("从最后一位开始腾位置：50、40、30 要依次右移，给 25 让出下标 2。", base, [2, 3, 4], true);
+    add("腾出下标 2 的空位：50、40、30 各右移一格，30 现在在下标 3。", [10, 20, null, 30, 40, 50], [2], false);
+    add("把 25 放进空位。插入完成，但为了一个元素挪动了 3 个元素——这就是数组插入 O(n) 的来源。", [10, 20, 25, 30, 40, 50], [2], false);
+    return frames;
+  }
+
+  // ---------- 链表：在已持有节点后插入 ----------
+  function buildList() {
+    const frames = [];
+    const W = 150, H = 64, Y = 222;
+    const pos = { A: 56, B: 244, C: 432, D: 620 };
+    const vals = { A: 10, B: 20, C: 30, D: 40 };
+    const X = { x: 338, y: 342, w: 130, h: 52 };
+
+    function node(key, opt) {
+      opt = opt || {};
+      const x = pos[key];
+      box(x, Y, W, H, "", { fill: opt.fill || "#fff", stroke: opt.stroke || LINE, lw: opt.lw || 2 });
+      line(x + W - 46, Y, x + W - 46, Y + H, { color: opt.stroke || LINE, width: 1 });
+      text(String(vals[key]), x + (W - 46) / 2, Y + H / 2, { size: 24, bold: true, align: "center", color: opt.color || INK });
+      text("•", x + W - 23, Y + H / 2, { size: 20, align: "center", color: opt.stroke || MUTED });
+      text("next", x + W - 23, Y + H + 16, { size: 10, align: "center", color: MUTED });
+      return { x: x + W - 23, y: Y + H / 2, left: x };
+    }
+    function link(from, to, opt) {
+      const tx = to.left != null ? to.left - 10 : to.x - 12;
+      line(from.x, from.y, tx, to.y, Object.assign({ arrow: true, head: 7 }, opt || {}));
+    }
+    function chain(keys, opt) {
+      opt = opt || [];
+      for (let i = 0; i < keys.length - 1; i++) link(node(keys[i], opt[i] || {}), node(keys[i + 1], opt[i + 1] || {}), opt.line);
+    }
+    function newNode(opt) {
+      box(X.x, X.y, X.w, X.h, "", { fill: opt.fill || "#fff", stroke: opt.stroke || LINE, lw: opt.lw || 2 });
+      text("25", X.x + 46, X.y + X.h / 2, { size: 20, bold: true, align: "center", color: opt.color || INK });
+      line(X.x + 76, X.y, X.x + 76, X.y + X.h, { color: opt.stroke || LINE, width: 1 });
+      text("next", X.x + 102, X.y + X.h + 14, { size: 10, align: "center", color: MUTED });
+      return { x: X.x + 102, y: X.y + X.h / 2, left: X.x };
+    }
+    const add = (caption, render) => frames.push({ caption, render });
+    add("初始：A → B → C → D，每个节点是一块独立内存，next 存下一块的地址。", () => {
+      title("链表：在 B 之后插入 25", "先找位置 O(n)，改指针 O(1)");
+      chain(["A", "B", "C", "D"]);
+    });
+    add("先从头找 B：A → B。链表不能按下标跳，这一步是 O(n)。", () => {
+      title("链表：在 B 之后插入 25", "先找位置 O(n)，改指针 O(1)");
+      chain(["A", "B", "C", "D"], [
+        { fill: "#fff3e8", stroke: WARM, lw: 3 },
+        { fill: "#fff3e8", stroke: WARM, lw: 3 },
+        {}, {}
+      ]);
+      text("查找路径", pos.A + W / 2, Y - 26, { size: 12, color: WARM, align: "center" });
+    });
+    add("已经持有 B 的指针。新建节点 25，让 25.next 指向 C；旧的 B → C 先留着。", () => {
+      title("链表：在 B 之后插入 25", "先找位置 O(n)，改指针 O(1)");
+      const a = node("A");
+      const b = node("B", { fill: "#fff3e8", stroke: WARM, lw: 3 });
+      const c = node("C");
+      const d = node("D");
+      link(a, b);
+      link({ x: pos.B + W - 23, y: Y + H / 2 }, { x: pos.C, y: Y + H / 2 }, { color: "#b9b5aa", dash: [6, 6] });
+      link(c, d);
+      const nx = newNode({ stroke: BLUE, lw: 3 });
+      link(nx, { x: pos.C, y: Y + H / 2 + 1 }, { color: BLUE, width: 2.5 });
+      text("旧指针先不动", (pos.B + pos.C) / 2 + 40, Y - 26, { size: 12, color: MUTED, align: "center" });
+    });
+    add("改一根指针：B.next 指向 25。插入完成，没有挪动任何元素。", () => {
+      title("链表：在 B 之后插入 25", "先找位置 O(n)，改指针 O(1)");
+      const a = node("A");
+      const b = node("B", { fill: "#fff3e8", stroke: WARM, lw: 3 });
+      const c = node("C");
+      const d = node("D");
+      link(a, b);
+      link(c, d);
+      const nx = newNode({ stroke: BLUE, lw: 3 });
+      link(b, nx, { color: WARM, width: 2.5 });
+      link(nx, { x: pos.C, y: Y + H / 2 + 1 }, { color: BLUE, width: 2.5 });
+      text("B.next 改指 25", (pos.B + pos.C) / 2, Y + 96, { size: 12, color: WARM, align: "center" });
+    });
+    add("最终链：A → B → 25 → C → D。代价是找位置 O(n) + 改指针 O(1)，不是整个插入 O(1)。", () => {
+      title("链表：在 B 之后插入 25", "先找位置 O(n)，改指针 O(1)");
+      const a = node("A");
+      const b = node("B", { fill: "#fff3e8", stroke: WARM, lw: 3 });
+      const c = node("C");
+      const d = node("D");
+      link(a, b);
+      link(c, d);
+      const nx = newNode({ stroke: BLUE, lw: 3 });
+      link(b, nx, { color: WARM, width: 2.5 });
+      link(nx, { x: pos.C, y: Y + H / 2 + 1 }, { color: BLUE, width: 2.5 });
+      text("A → B → 25 → C → D", 480, 468, { size: 14, color: MUTED, align: "center" });
+    });
+    return frames;
+  }
+
+  // ---------- 哈希：冲突与链地址法 ----------
+  function buildHash() {
+    const frames = [];
+    const N = 8, X0 = 48, BW = 100, GAP = 8, BY = 196, BH = 54;
+    const data = { apple: 3, banana: 3, cherry: 0, date: 5 };
+    const bucketX = i => X0 + i * (BW + GAP);
+    function buckets(opt) {
+      opt = opt || {};
+      for (let i = 0; i < N; i++) {
+        const x = bucketX(i);
+        const active = opt.active === i;
+        box(x, BY, BW, BH, "", {
+          fill: active ? "#e8f4ff" : "#fff",
+          stroke: active ? BLUE : LINE,
+          lw: active ? 3 : 2
+        });
+        text("桶 " + i, x + BW / 2, BY - 16, { size: 12, color: active ? BLUE : MUTED, align: "center" });
+      }
+    }
+    function chain(bucket, keys, opt) {
+      opt = opt || {};
+      const x = bucketX(bucket) + (BW - 86) / 2;
+      keys.forEach((k, j) => {
+        const y = BY + BH + 20 + j * 46;
+        const hot = opt.highlight && opt.highlight.includes(k);
+        box(x, y, 86, 34, k, {
+          fill: hot ? "#e8f4ff" : "#fff",
+          stroke: hot ? BLUE : LINE,
+          lw: hot ? 3 : 2,
+          size: 14,
+          bold: true
+        });
+        if (j === 0) line(x + 43, BY + BH, x + 43, y, { color: hot ? BLUE : LINE, width: 2 });
+        else line(x + 43, y - 12, x + 43, y, { color: LINE, width: 2 });
+      });
+    }
+    function formula(s, color) {
+      text(s, 480, 104, { size: 16, color: color || INK, align: "center", bold: true });
+    }
+    const add = (caption, render) => frames.push({ caption, render });
+    add("初始：8 个桶，key 先经哈希函数算成整数，再对 8 取余，决定去哪个桶。", () => {
+      title("哈希表：冲突了怎么办", "同一个桶里挂链，叫链地址法");
+      buckets();
+      formula('hash("apple") = 3  →  3 % 8 = 3', MUTED);
+    });
+    add("插入 apple：算出 3，直接去 3 号桶，桶是空的。", () => {
+      title("哈希表：冲突了怎么办", "同一个桶里挂链，叫链地址法");
+      buckets({ active: 3 });
+      formula('hash("apple") = 3  →  3 % 8 = 3', BLUE);
+      chain(3, [], {});
+    });
+    add("apple 放进 3 号桶。等值查询只要算一次哈希就能定位。", () => {
+      title("哈希表：冲突了怎么办", "同一个桶里挂链，叫链地址法");
+      buckets({ active: 3 });
+      chain(3, ["apple"], { highlight: ["apple"] });
+      formula('hash("apple") = 3  →  3 % 8 = 3', BLUE);
+    });
+    add('插入 banana：哈希也落在 3 号桶——冲突了。在 3 号桶后面挂一个节点。', () => {
+      title("哈希表：冲突了怎么办", "同一个桶里挂链，叫链地址法");
+      buckets({ active: 3 });
+      chain(3, ["apple", "banana"], { highlight: ["banana"] });
+      formula('hash("banana") = 11  →  11 % 8 = 3', WARM);
+    });
+    add('再插入 cherry（0 号）和 date（5 号）：不同桶各就各位，冲突只发生在 3 号桶。', () => {
+      title("哈希表：冲突了怎么办", "同一个桶里挂链，叫链地址法");
+      buckets();
+      chain(3, ["apple", "banana"], {});
+      chain(0, ["cherry"], { highlight: ["cherry"] });
+      chain(5, ["date"], { highlight: ["date"] });
+      formula("冲突不影响其他桶；桶内链变长，查询变慢", MUTED);
+    });
+    add('查 banana：算哈希去 3 号桶，先比 apple（不等），再比 banana（命中）。', () => {
+      title("哈希表：冲突了怎么办", "同一个桶里挂链，叫链地址法");
+      buckets({ active: 3 });
+      chain(3, ["apple", "banana"], { highlight: ["apple", "banana"] });
+      chain(0, ["cherry"], {});
+      chain(5, ["date"], {});
+      formula('hash("banana") = 3  →  桶内比较 2 次', BLUE);
+      text("冲突越多，桶内链越长；这就是哈希表最坏退化的地方。", 480, 486, { size: 13, color: MUTED, align: "center" });
+    });
+    return frames;
+  }
+
+  // ---------- 树：二叉搜索树查找 ----------
+  function buildTree() {
+    const frames = [];
+    const P = {
+      8: [480, 104], 3: [300, 220], 10: [660, 220],
+      1: [196, 336], 6: [404, 336], 9: [576, 336], 12: [744, 336]
+    };
+    const edges = [[8, 3], [8, 10], [3, 1], [3, 6], [10, 9], [10, 12]];
+    function draw(opt) {
+      opt = opt || {};
+      const hot = opt.hot || [], path = opt.path || [];
+      edges.forEach(([a, b]) => {
+        const on = path.includes(a) && path.includes(b);
+        line(P[a][0], P[a][1] + 30, P[b][0], P[b][1] - 30, {
+          color: on ? WARM : LINE, width: on ? 3 : 2
+        });
+      });
+      Object.keys(P).forEach(k => {
+        const [x, y] = P[k];
+        const active = hot.includes(+k);
+        box(x - 34, y - 30, 68, 60, k, {
+          fill: active ? "#fff3e8" : "#fff",
+          stroke: active ? WARM : LINE,
+          lw: active ? 3 : 2,
+          size: 20, bold: true
+        });
+      });
+    }
+    const add = (caption, render) => frames.push({ caption, render });
+    add("初始：一棵二叉搜索树，左边都比 8 小，右边都比 8 大。目标：查 6。", () => {
+      title("树：查找 6", "每比较一次，砍掉一半候选");
+      draw();
+    });
+    add("从根 8 开始：8 > 6，目标在左子树。", () => {
+      title("树：查找 6", "每比较一次，砍掉一半候选");
+      draw({ hot: [8], path: [8] });
+    });
+    add("到 3：3 < 6，目标在右子树。", () => {
+      title("树：查找 6", "每比较一次，砍掉一半候选");
+      draw({ hot: [3], path: [8, 3] });
+    });
+    add("到 6：相等，命中。一共比较 3 次；树越高，最坏比较次数越多。", () => {
+      title("树：查找 6", "每比较一次，砍掉一半候选");
+      draw({ hot: [6], path: [8, 3, 6] });
+    });
+    return frames;
+  }
+
+  // ---------- 堆：push 上浮 ----------
+  function buildHeap() {
+    const frames = [];
+    const P = [[480, 100], [300, 216], [660, 216], [196, 332], [404, 332], [576, 332]];
+    const arrayY = 440, CW = 96, CG = 10, AX = 60;
+    function draw(arr, opt) {
+      opt = opt || {};
+      const hot = opt.hot || [];
+      // edges
+      for (let i = 1; i < arr.length; i++) {
+        const p = Math.floor((i - 1) / 2);
+        const on = hot.includes(i) && hot.includes(p);
+        line(P[p][0], P[p][1] + 28, P[i][0], P[i][1] - 28, {
+          color: on ? WARM : LINE, width: on ? 3 : 2
+        });
+      }
+      for (let i = 0; i < arr.length; i++) {
+        const [x, y] = P[i];
+        const active = hot.includes(i);
+        box(x - 32, y - 28, 64, 56, String(arr[i]), {
+          fill: active ? "#fff3e8" : "#fff",
+          stroke: active ? WARM : LINE,
+          lw: active ? 3 : 2,
+          size: 20, bold: true
+        });
+        text(String(i), x, y + 44, { size: 11, color: MUTED, align: "center" });
+      }
+      text("数组", AX - 38, arrayY + 22, { size: 13, color: MUTED });
+      for (let i = 0; i < arr.length; i++) {
+        const x = AX + i * (CW + CG);
+        const active = hot.includes(i);
+        box(x, arrayY, CW, 44, String(arr[i]), {
+          fill: active ? "#fff3e8" : "#fff",
+          stroke: active ? WARM : LINE,
+          lw: active ? 3 : 2,
+          size: 17, bold: true
+        });
+        text(String(i), x + CW / 2, arrayY + 60, { size: 11, color: MUTED, align: "center" });
+      }
+    }
+    const add = (caption, arr, hot) => frames.push({
+      caption,
+      render: () => {
+        title("堆：push(2) 后上浮", "只保证堆顶最小，不保证整体有序");
+        draw(arr, { hot });
+      }
+    });
+    add("初始：数组 [3, 8, 10, 15, 20] 是一棵最小堆，父亲总不大于孩子。现在 push 2。", [3, 8, 10, 15, 20], []);
+    add("2 先放到数组末尾下标 5，也就是 10 的右孩子；2 < 10，要交换。", [3, 8, 10, 15, 20, 2], [5, 2]);
+    add("2 和父节点 10 交换后，2 到了下标 2；新的父节点是根 3，继续比。", [3, 8, 2, 15, 20, 10], [2, 0]);
+    add("2 < 3，再交换一次：2 到根，堆序恢复。上浮 2 层，O(log n)。", [2, 8, 3, 15, 20, 10], [0]);
+    add("最终数组 [2, 8, 3, 15, 20, 10]：堆只保证 2 最小，8 和 3 谁先谁后并不保证。", [2, 8, 3, 15, 20, 10], []);
+    return frames;
+  }
+
+  // ---------- 跳表：逐层查找 ----------
+  function buildSkip() {
+    const frames = [];
+    const X = { 1: 190, 4: 330, 6: 440, 8: 560, 10: 680 };
+    const HEAD = 74, NW = 62, NH = 42;
+    const L = { 3: 108, 2: 200, 1: 292 };
+    const levels = { 3: [8], 2: [4, 8], 1: [1, 4, 6, 8, 10] };
+    const headX = lvl => HEAD;
+    function node(key, lvl, opt) {
+      opt = opt || {};
+      const x = X[key], y = L[lvl];
+      box(x - NW / 2, y - NH / 2, NW, NH, String(key), {
+        fill: opt.fill || "#fff",
+        stroke: opt.stroke || LINE,
+        lw: opt.lw || 2,
+        size: 17, bold: true
+      });
+    }
+    function levelLabel(lvl, s) {
+      text("L" + lvl, 24, L[lvl], { size: 13, color: MUTED, bold: true });
+      if (s) text(s, 480, L[lvl] - 38, { size: 12, color: MUTED, align: "center" });
+    }
+    function draw(opt) {
+      opt = opt || {};
+      const hot = opt.hot || [];
+      const arrows = opt.arrows || [];
+      Object.keys(levels).forEach(k => {
+        const lvl = +k;
+        levelLabel(lvl);
+        // head
+        box(headX(lvl) - 34, L[lvl] - NH / 2, 68, NH, "head", { size: 12, color: MUTED, fill: SOFT, stroke: LINE });
+        let prev = headX(lvl) + 34;
+        levels[k].forEach((key, j) => {
+          const x = X[key] - NW / 2;
+          const active = hot.includes(key + ":" + lvl);
+          const a = arrows.find(a => a.from === (j === 0 ? "head" : levels[k][j - 1]) && a.to === key && a.lvl === lvl);
+          line(prev, L[lvl], x - 8, L[lvl], {
+            color: a ? (a.done ? ACCENT : WARM) : LINE,
+            width: a ? 3 : 2,
+            arrow: true,
+            head: 7
+          });
+          const isFound = opt.found === key;
+          node(key, lvl, {
+            fill: isFound ? "#e7f6f0" : (active ? "#e8f4ff" : "#fff"),
+            stroke: isFound ? ACCENT : (active ? BLUE : LINE),
+            lw: (isFound || active) ? 3 : 2
+          });
+          prev = X[key] + NW / 2;
+        });
+        line(prev, L[lvl], 906, L[lvl], { color: "#d9d5cb", width: 2, arrow: true, head: 6 });
+      });
+      // descend arrows
+      (opt.descend || []).forEach(d => {
+        line(X[d.key], L[d.from] + NH / 2, X[d.key], L[d.to] - NH / 2, {
+          color: BLUE, width: 2.5, dash: [5, 5], arrow: true, head: 6
+        });
+      });
+    }
+    const add = (caption, render) => frames.push({ caption, render });
+    add("初始：L1 是包含全部 key 的有序链表，L2、L3 是随机抽出来的“快车道”。目标：查 6。", () => {
+      title("跳表：查找 6", "从最高层往右跳，过头就下一层");
+      draw();
+    });
+    add("L3 从 head 直接跳到 8。8 > 6，不能过去，落到 L2。", () => {
+      title("跳表：查找 6", "从最高层往右跳，过头就下一层");
+      draw({ hot: ["8:3"], arrows: [{ from: "head", to: 8, lvl: 3 }], descend: [{ key: 8, from: 3, to: 2 }] });
+    });
+    add("L2 从 head 到 4，4 < 6，继续往右；下一个是 8，8 > 6，落到 L1。", () => {
+      title("跳表：查找 6", "从最高层往右跳，过头就下一层");
+      draw({
+        hot: ["4:2", "8:2"],
+        arrows: [{ from: "head", to: 4, lvl: 2 }, { from: 4, to: 8, lvl: 2 }],
+        descend: [{ key: 8, from: 2, to: 1 }]
+      });
+    });
+    add("L1 从 head 逐个走：1、4，都小于 6；下一个正好是 6。", () => {
+      title("跳表：查找 6", "从最高层往右跳，过头就下一层");
+      draw({
+        hot: ["1:1", "4:1", "6:1"],
+        arrows: [{ from: "head", to: 1, lvl: 1 }, { from: 1, to: 4, lvl: 1 }, { from: 4, to: 6, lvl: 1 }]
+      });
+    });
+    add("命中。跳表把“逐条走”换成了“先坐快车、再换慢车”；代价是每层多存指针，插入时用随机层高决定上几层。", () => {
+      title("跳表：查找 6", "从最高层往右跳，过头就下一层");
+      draw({
+        hot: ["6:1"],
+        found: 6,
+        arrows: [
+          { from: "head", to: 1, lvl: 1 },
+          { from: 1, to: 4, lvl: 1 },
+          { from: 4, to: 6, lvl: 1, done: true }
+        ]
+      });
+    });
+    return frames;
+  }
+
+  // ---------- 二分 ----------
+  function buildBinary() {
+    const arr = [1, 3, 5, 7, 9, 11, 13, 15];
+    const X = 46, Y = 252, W = 108, GAP = 6, H = 72;
+    const frames = [];
+    const xOf = i => X + i * (W + GAP);
+    function draw(lo, hi, mid, found) {
+      title("二分：在有序数组里找 7", "每次把候选区间砍一半");
+      arr.forEach((v, i) => {
+        const out = i < lo || i >= hi;
+        const active = mid === i;
+        box(xOf(i), Y, W, H, String(v), {
+          fill: active ? "#fff3e8" : (out ? "#f2efe7" : "#fff"),
+          stroke: active ? (found ? ACCENT : WARM) : (out ? LINE : LINE),
+          color: out && !active ? "#9aa0aa" : INK,
+          lw: active ? 3 : 2,
+          bold: true,
+          size: 24
+        });
+        text(String(i), xOf(i) + W / 2, Y + H + 24, { size: 12, color: MUTED, align: "center" });
+      });
+      text("lo=" + lo, xOf(Math.min(lo, arr.length - 1)) + 10, Y - 22, { size: 12, color: BLUE });
+      text("hi=" + hi, hi >= arr.length ? xOf(arr.length - 1) + W - 6 : xOf(hi), Y - 22, { size: 12, color: BLUE, align: hi >= arr.length ? "right" : "left" });
+      if (mid != null) {
+        line(xOf(mid) + W / 2, Y - 8, xOf(mid) + W / 2, Y + H + 4, { color: found ? ACCENT : WARM, width: 2, arrow: true, head: 6 });
+        text("mid=" + mid, xOf(mid) + W / 2, Y + H + 46, { size: 12, color: found ? ACCENT : WARM, align: "center" });
+      }
+      if (found) text("命中", xOf(mid) + W / 2, Y + H + 70, { size: 13, color: ACCENT, align: "center", bold: true });
+    }
+    const add = (cap, lo, hi, mid, found) => frames.push({ caption: cap, render: () => draw(lo, hi, mid, found) });
+    add("初始：8 个元素有序。找 7，候选区间是整个数组 [0, 8)。", 0, 8, null, false);
+    add("mid=4，a[4]=9 > 7：目标在左半，丢掉右半，hi=4。", 0, 8, 4, false);
+    add("新区间 [0, 4)，mid=2，a[2]=5 < 7：目标在右半，lo=3。", 0, 4, 2, false);
+    add("区间缩到 [3, 4)，mid=3，a[3]=7：命中。3 次比较，8 个元素砍到 1 个。", 3, 4, 3, true);
+    add("二分只对有序数据成立；每次只保留一半，所以最多 log₂n 次比较。", 3, 4, 3, true);
+    return frames;
+  }
+
+  // ---------- B+ 树 ----------
+  function buildBTree() {
+    const frames = [];
+    const pages = {
+      root: { x: 420, y: 92, w: 120, h: 54, label: "[12]" },
+      i1: { x: 250, y: 210, w: 150, h: 54, label: "[6 10]" },
+      i2: { x: 650, y: 210, w: 110, h: 54, label: "[20]" },
+      l0: { x: 80, y: 338, w: 120, h: 54, label: "[3 4 5]" },
+      l1: { x: 230, y: 338, w: 110, h: 54, label: "[6 7]" },
+      l2: { x: 370, y: 338, w: 86, h: 54, label: "[10]" },
+      l3: { x: 486, y: 338, w: 150, h: 54, label: "[12 15 17]" },
+      l4: { x: 666, y: 338, w: 150, h: 54, label: "[20 25 30]" }
+    };
+    const edges = [["root", "i1"], ["root", "i2"], ["i1", "l0"], ["i1", "l1"], ["i1", "l2"], ["i2", "l3"], ["i2", "l4"]];
+    function page(k, opt) {
+      opt = opt || {};
+      const p = pages[k];
+      box(p.x, p.y, p.w, p.h, p.label, {
+        fill: opt.fill || "#fff",
+        stroke: opt.stroke || LINE,
+        lw: opt.lw || 2,
+        size: 15,
+        bold: true
+      });
+      return p;
+    }
+    function draw(opt) {
+      opt = opt || {};
+      const hot = opt.hot || [];
+      title("B+ 树：页内多路，叶子串成链表", "12 个 key，每页最多 3 个 key");
+      edges.forEach(([a, b]) => {
+        const p = pages[a], c = pages[b];
+        line(p.x + p.w / 2, p.y + p.h, c.x + c.w / 2, c.y, {
+          color: (hot.includes(a) && hot.includes(b)) ? WARM : LINE,
+          width: (hot.includes(a) && hot.includes(b)) ? 3 : 2
+        });
+      });
+      const leafOrder = ["l0", "l1", "l2", "l3", "l4"];
+      for (let i = 0; i < leafOrder.length - 1; i++) {
+        const a = pages[leafOrder[i]], b = pages[leafOrder[i + 1]];
+        const on = opt.range && i < 3;
+        line(a.x + a.w, a.y + a.h / 2, b.x - 8, b.y + b.h / 2, {
+          color: on ? ACCENT : "#d9d5cb",
+          width: on ? 3 : 1.5,
+          arrow: true,
+          head: 6,
+          dash: on ? [] : [5, 5]
+        });
+      }
+      ["root", "i1", "i2", "l0", "l1", "l2", "l3", "l4"].forEach(k => {
+        const active = hot.includes(k);
+        page(k, {
+          fill: active ? "#fff3e8" : (k.startsWith("l") && opt.range && ["l1", "l2", "l3"].includes(k) ? "#e7f6f0" : "#fff"),
+          stroke: active ? WARM : (k.startsWith("l") && opt.range && ["l1", "l2", "l3"].includes(k) ? ACCENT : LINE),
+          lw: active || (k.startsWith("l") && opt.range && ["l1", "l2", "l3"].includes(k)) ? 3 : 2
+        });
+      });
+      text("内部页只存分隔 key；所有数据在叶子", 480, 430, { size: 13, color: MUTED, align: "center" });
+    }
+    const add = (cap, opt) => frames.push({ caption: cap, render: () => draw(opt) });
+    add("先把形状认清楚：根页 [12]；左子树都小于 12，右子树都大于等于 12；数据全在叶子页，叶子页之间用链表串起来。", {});
+    add("查 7：根 [12]，7 < 12 走左；[6 10]，6 < 7 ≤ 10 走中间；叶子 [6 7] 命中。每一步都是一次页读 + 页内二分。", { hot: ["root", "i1", "l1"] });
+    add("范围 [6, 20)：先定位到叶子 [6 7]，然后顺着叶子链表往右扫：[6 7] → [10] → [12 15 17]，到 20 停。", { range: true, hot: ["l1", "l2", "l3"] });
+    add("所以 B+ 树不是“更胖的二叉树”：它用页换 I/O 次数，用叶子链表换范围扫描。", { range: true, hot: ["l1", "l2", "l3"] });
+    return frames;
+  }
+
+  // ---------- LSM ----------
+  function buildLSM() {
+    const frames = [];
+    function memBox(items, active) {
+      box(70, 96, 380, 70, "", { fill: active ? "#fff3e8" : "#fff", stroke: active ? WARM : LINE, lw: active ? 3 : 2 });
+      text("memtable（内存）", 88, 116, { size: 12, color: MUTED });
+      text(items.length ? items.join("  ") : "（空）", 260, 144, { size: 15, bold: true, align: "center", color: INK });
+    }
+    function table(i, label, items, active) {
+      const x = 540, y = 96 + i * 100;
+      box(x, y, 340, 72, "", { fill: active ? "#e8f4ff" : "#fff", stroke: active ? BLUE : LINE, lw: active ? 3 : 2 });
+      text(label, x + 14, y + 20, { size: 12, color: MUTED });
+      text(items.length ? items.join("  ") : "（空）", x + 170, y + 48, { size: 13, bold: true, align: "center" });
+    }
+    function draw(mem, tables, opt) {
+      opt = opt || {};
+      title("LSM：先写内存，再合并", "写是顺序追加，读要从新到旧查");
+      memBox(mem, opt.memHot);
+      tables.forEach((t, i) => table(i, t.name, t.items, opt.tableHot === i));
+      line(450, 131, 532, 131, { color: ACCENT, width: 3, arrow: true, head: 7 });
+      text("满则刷盘", 490, 116, { size: 11, color: ACCENT, align: "center" });
+      if (opt.read) {
+        text(opt.read, 480, 430, { size: 13, color: BLUE, align: "center" });
+      }
+      tables.forEach((t, i) => {
+        if (i < tables.length - 1) {
+          line(710, 168 + i * 100, 710, 196 + i * 100, { color: "#c9c5ba", width: 2, arrow: true, head: 6 });
+        }
+      });
+    }
+    const add = (cap, mem, tables, opt) => frames.push({ caption: cap, render: () => draw(mem, tables, opt) });
+    add("写 1、2、3：先全进 memtable，内存里是 map，写入不碰磁盘。", ["1:10", "2:20", "3:30"], [], { memHot: true });
+    add("memtable 满了，按 key 排序刷成 SSTable0；这一层叫 L0。", [], [{ name: "SSTable0（L0，新）", items: ["1:10", "2:20", "3:30"] }], { tableHot: 0 });
+    add("再写 4、5、6，刷成新的 SSTable0；旧的往后挪成 SSTable1。", [], [{ name: "SSTable0（L0，新）", items: ["4:40", "5:50", "6:60"] }, { name: "SSTable1（L0，旧）", items: ["1:10", "2:20", "3:30"] }]);
+    add("覆盖 2:22、删除 3（写 -1）、写 7:70：新表里能看到 tombstone，旧值还在老表里。", [], [{ name: "SSTable0（新）", items: ["2:22", "3:-1", "7:70"] }, { name: "SSTable1", items: ["4:40", "5:50", "6:60"] }, { name: "SSTable2（旧）", items: ["1:10", "2:20", "3:30"] }], { tableHot: 0 });
+    add("读 2：先 memtable，再从新到旧查 SSTable0，命中 22，停。读 5 要翻到更老的 SSTable1；读 3 撞到 -1，直接返回不存在。", [], [{ name: "SSTable0（新）", items: ["2:22", "3:-1", "7:70"] }, { name: "SSTable1", items: ["4:40", "5:50", "6:60"] }, { name: "SSTable2（旧）", items: ["1:10", "2:20", "3:30"] }], { read: "读 2 → SSTable0；读 5 → SSTable1；读 3 → tombstone" });
+    add("compaction：把三张表合成一张，新值覆盖旧值，tombstone 丢掉。读放大降下来，代价是后台反复重写。", [], [{ name: "SSTable0（合并后）", items: ["1:10", "2:22", "4:40", "5:50", "6:60", "7:70"] }]);
+    return frames;
+  }
+
+  // ---------- 倒排 ----------
+  function buildInverted() {
+    const frames = [];
+    const docs = [
+      "doc0: go map hash table",
+      "doc1: go slice array",
+      "doc2: b+ tree index",
+      "doc3: inverted index search",
+      "doc4: go index range scan",
+      "doc5: sql b+ tree range"
+    ];
+    const terms = [
+      ["go", "[0 1 4]"],
+      ["index", "[2 3 4]"],
+      ["inverted", "[3]"],
+      ["map", "[0]"],
+      ["tree", "[2 5]"]
+    ];
+    function draw(opt) {
+      opt = opt || {};
+      title("倒排：term → posting list", "词表有序，posting 按 docID 升序");
+      box(46, 92, 330, 300, "", { fill: "#fff" });
+      text("文档", 66, 116, { size: 13, bold: true });
+      docs.forEach((d, i) => text(d, 66, 146 + i * 36, { size: 12, color: i === opt.doc ? WARM : MUTED }));
+      box(420, 92, 470, 300, "", { fill: "#fff" });
+      text("term dictionary + posting list", 440, 116, { size: 13, bold: true });
+      terms.forEach(([t, p], i) => {
+        const hot = opt.terms && opt.terms.includes(t);
+        const y = 152 + i * 40;
+        if (hot) box(440, y - 15, 430, 30, "", { fill: "#fff3e8", stroke: WARM, lw: 2 });
+        text(t, 456, y, { size: 14, bold: true, color: hot ? WARM : INK });
+        text("→ " + p, 570, y, { size: 14, color: hot ? WARM : INK });
+      });
+      if (opt.result) {
+        text(opt.result, 650, 360, { size: 16, color: ACCENT, bold: true, align: "center" });
+      }
+    }
+    const add = (cap, opt) => frames.push({ caption: cap, render: () => draw(opt) });
+    add("先有 6 篇文档。倒排要做的，是反过来记“每个词出现在哪些文档里”。", {});
+    add("扫描文档、分词、归一化，得到词表：go → [0 1 4]，index → [2 3 4]，map → [0]，tree → [2 5]。", { terms: ["go", "index", "map", "tree"] });
+    add("查 go AND index：两个 posting list 都是升序，用归并求交：0 < 2 跳过 0，1 < 2 跳过 1，2 跳过，3 跳过，4 命中 → [4]。", { terms: ["go", "index"], result: "go ∩ index = [4]" });
+    add("前缀 in*：词表按字典序排好，二分到第一个以 in 开头的词，再连续往后扫，得到 inverted、index。", { terms: ["index", "inverted"], result: "in* → [index inverted]" });
+    return frames;
+  }
+
+  // ---------- 跳表（0.3 版） ----------
+  function buildSkip03() {
+    const frames = [];
+    const X = { 1: 190, 4: 330, 6: 440, 8: 560, 10: 680 };
+    const HEAD = 74, NW = 62, NH = 42;
+    const L = { 3: 116, 2: 214, 1: 312 };
+    const levels = { 3: [8], 2: [4, 8], 1: [1, 4, 6, 8, 10] };
+    function draw(opt) {
+      opt = opt || {};
+      const hot = opt.hot || [];
+      title("跳表：查找 6", "从最高层往右跳，过头就下一层");
+      Object.keys(levels).forEach(k => {
+        const lvl = +k;
+        text("L" + lvl, 26, L[lvl], { size: 13, color: MUTED, bold: true });
+        box(HEAD - 34, L[lvl] - NH / 2, 68, NH, "head", { size: 12, color: MUTED, fill: SOFT, stroke: LINE });
+        let prev = HEAD + 34;
+        levels[k].forEach((key, j) => {
+          const x = X[key] - NW / 2;
+          const active = hot.includes(key + ":" + lvl);
+          const on = opt.path && opt.path.some(([a, b, l]) => l === lvl && a === (j === 0 ? "head" : levels[k][j - 1]) && b === key);
+          line(prev, L[lvl], x - 8, L[lvl], { color: on ? WARM : LINE, width: on ? 3 : 2, arrow: true, head: 6 });
+          box(x, L[lvl] - NH / 2, NW, NH, String(key), {
+            fill: active ? "#e8f4ff" : "#fff",
+            stroke: active ? (opt.found === key ? ACCENT : BLUE) : LINE,
+            lw: active ? 3 : 2,
+            size: 17, bold: true
+          });
+          prev = X[key] + NW / 2;
+        });
+        line(prev, L[lvl], 906, L[lvl], { color: "#d9d5cb", width: 2, arrow: true, head: 5 });
+      });
+      (opt.descend || []).forEach(d => line(X[d.key], L[d.from] + NH / 2, X[d.key], L[d.to] - NH / 2, { color: BLUE, width: 2.5, dash: [5, 5], arrow: true, head: 6 }));
+    }
+    const add = (cap, opt) => frames.push({ caption: cap, render: () => draw(opt) });
+    add("L1 是全量有序链表，L2、L3 是随机抽出来的快车道。查 6。", {});
+    add("L3：head 跳到 8，8 > 6，不能过去，落到 L2。", { hot: ["8:3"], path: [["head", 8, 3]], descend: [{ key: 8, from: 3, to: 2 }] });
+    add("L2：head 到 4，4 < 6 继续；下一个 8 > 6，落到 L1。", { hot: ["4:2", "8:2"], path: [["head", 4, 2], [4, 8, 2]], descend: [{ key: 8, from: 2, to: 1 }] });
+    add("L1：head → 1 → 4 → 6，命中。跳表用“多层索引”换查找步数，插入时随机决定层高。", { hot: ["1:1", "4:1", "6:1"], found: 6, path: [["head", 1, 1], [1, 4, 1], [4, 6, 1]] });
+    return frames;
+  }
+
+  const anims = {
+    binary: {
+      label: "二分",
+      title: "二分：在有序数组里找 7",
+      blurb: "每次拿中间元素比一下，丢掉不可能的一半。lo/hi 是候选区间的左右边界。",
+      legend: [["橙色", WARM, "当前 mid"], ["灰色", "#9aa0aa", "已被排除"], ["绿色", ACCENT, "命中"]],
+      build: buildBinary
+    },
+    btree: {
+      label: "B+ 树",
+      title: "B+ 树：页内多路，叶子成链",
+      blurb: "内部页只存分隔 key，数据全在叶子；点查走 3–4 层页，范围扫顺着叶子链表走。",
+      legend: [["橙色", WARM, "查找路径"], ["绿色", ACCENT, "范围命中的叶子"]],
+      build: buildBTree
+    },
+    lsm: {
+      label: "LSM",
+      title: "LSM：先写内存，再合并",
+      blurb: "写先进 memtable，满了刷成 SSTable；读从新到旧查，compaction 在后台合并。",
+      legend: [["橙色", WARM, "正在写入的 memtable"], ["蓝色", BLUE, "正在读的表"]],
+      build: buildLSM
+    },
+    inverted: {
+      label: "倒排",
+      title: "倒排：term → posting list",
+      blurb: "词表有序，posting list 按 docID 升序；AND 就是两个有序列表归并求交。",
+      legend: [["橙色", WARM, "参与查询的 term"], ["绿色", ACCENT, "求交结果"]],
+      build: buildInverted
+    },
+    skip: {
+      label: "跳表",
+      title: "跳表：查找 6",
+      blurb: "有序链表加多层索引，从最高层往右跳，过头就下一层。",
+      legend: [["橙色", WARM, "往右跳"], ["蓝色", BLUE, "下一层"], ["绿色", ACCENT, "命中"]],
+      build: buildSkip03
+    }
+  };
+
+  // ---------- 控制逻辑 ----------
+  const order = ["binary", "btree", "lsm", "inverted", "skip"];
+  const tabs = document.getElementById("tabs");
+  const capEl = document.getElementById("caption");
+  const titleEl = document.getElementById("title");
+  const blurbEl = document.getElementById("blurb");
+  const legendEl = document.getElementById("legend");
+  const barEl = document.getElementById("bar");
+  const stepLabel = document.getElementById("stepLabel");
+  const playBtn = document.getElementById("play");
+  const prevBtn = document.getElementById("prev");
+  const nextBtn = document.getElementById("next");
+  const resetBtn = document.getElementById("reset");
+  const speedEl = document.getElementById("speed");
+  const cache = {};
+  let current = "array";
+  let idx = 0;
+  let timer = null;
+
+  order.forEach(key => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = anims[key].label;
+    b.dataset.key = key;
+    b.setAttribute("role", "tab");
+    b.addEventListener("click", () => select(key));
+    tabs.appendChild(b);
+  });
+
+  function frames() {
+    if (!cache[current]) cache[current] = anims[current].build();
+    return cache[current];
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    playBtn.textContent = "▶ 播放";
+  }
+
+  function render() {
+    stop();
+    const fs = frames();
+    idx = Math.max(0, Math.min(idx, fs.length - 1));
+    clear();
+    fs[idx].render();
+    capEl.textContent = fs[idx].caption;
+    stepLabel.textContent = "第 " + (idx + 1) + " / " + fs.length + " 步";
+    barEl.style.width = ((idx + 1) / fs.length * 100) + "%";
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === fs.length - 1;
+  }
+
+  function select(key) {
+    stop();
+    current = key;
+    idx = 0;
+    Array.from(tabs.children).forEach(b => b.setAttribute("aria-selected", b.dataset.key === key ? "true" : "false"));
+    titleEl.textContent = anims[key].title;
+    blurbEl.textContent = anims[key].blurb;
+    legendEl.innerHTML = anims[key].legend.map(([name, color, desc]) =>
+      '<span><i class="dot" style="background:' + color + '"></i>' + desc + "</span>"
+    ).join("");
+    render();
+  }
+
+  function play() {
+    if (timer) { stop(); return; }
+    if (idx >= frames().length - 1) {
+      idx = 0;
+      renderKeepTimer();
+    }
+    playBtn.textContent = "❚❚ 暂停";
+    timer = setInterval(() => {
+      if (idx >= frames().length - 1) { stop(); return; }
+      idx++;
+      renderKeepTimer();
+    }, +speedEl.value);
+  }
+
+  function renderKeepTimer() {
+    const fs = frames();
+    clear();
+    fs[idx].render();
+    capEl.textContent = fs[idx].caption;
+    stepLabel.textContent = "第 " + (idx + 1) + " / " + fs.length + " 步";
+    barEl.style.width = ((idx + 1) / fs.length * 100) + "%";
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === fs.length - 1;
+  }
+
+  playBtn.addEventListener("click", play);
+  nextBtn.addEventListener("click", () => { stop(); idx++; render(); });
+  prevBtn.addEventListener("click", () => { stop(); idx--; render(); });
+  resetBtn.addEventListener("click", () => { stop(); idx = 0; render(); });
+  speedEl.addEventListener("change", () => { if (timer) { stop(); play(); } });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") { e.preventDefault(); stop(); idx++; render(); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); stop(); idx--; render(); }
+    if (e.key === " ") { e.preventDefault(); play(); }
+  });
+
+  select("binary");
+})();
+</script>
+</body>
+</html>
