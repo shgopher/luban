@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="600" viewBox="0 0 1120 600" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1120" height="600" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">六种范式：标准化的对象不同，控制权的位置也不同</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">上面四种能排在「Control 在谁手里」这根轴上；泛型和原型标准化的是另外两样东西，不在轴上。</text>
+
+  <!-- 轴 -->
+  <line x1="80" y1="360" x2="1040" y2="360" stroke="#94a3b8" stroke-width="2"/>
+  <path d="M1040 360 L1028 355 L1028 365 z" fill="#94a3b8"/>
+  <path d="M80 360 L92 355 L92 365 z" fill="#94a3b8"/>
+  <text x="80" y="392" font-size="13" font-weight="700" fill="#b45309">指令式：Control 在你手里</text>
+  <text x="80" y="410" font-size="11.5" fill="#667085">一行一行说「怎么做」</text>
+  <text x="950" y="392" font-size="13" font-weight="700" fill="#3b5bdb" text-anchor="end">声明式：Control 交给运行时</text>
+  <text x="1040" y="410" font-size="11.5" fill="#667085" text-anchor="end">只说「要什么」</text>
+
+  <!-- 轴上的四种 -->
+  <g>
+    <rect x="96" y="200" width="200" height="140" rx="10" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="114" y="230" font-size="16" font-weight="700" fill="#172033">过程式</text>
+    <text x="114" y="256" font-size="12" fill="#4b5b6b">标准化：没有</text>
+    <text x="114" y="278" font-size="12" fill="#4b5b6b">控制流就是业务，</text>
+    <text x="114" y="298" font-size="12" fill="#4b5b6b">改流程 = 改业务</text>
+    <text x="114" y="322" font-size="11.5" fill="#b45309">C、Pascal、Go 的直写</text>
+
+    <rect x="330" y="200" width="200" height="140" rx="10" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="348" y="230" font-size="16" font-weight="700" fill="#172033">面向对象</text>
+    <text x="348" y="256" font-size="12" fill="#4b5b6b">标准化：名词的</text>
+    <text x="348" y="278" font-size="12" fill="#4b5b6b">边界与契约</text>
+    <text x="348" y="298" font-size="12" fill="#4b5b6b">接口即协议</text>
+    <text x="348" y="322" font-size="11.5" fill="#b45309">Java、C++、Go interface</text>
+
+    <rect x="564" y="200" width="200" height="140" rx="10" fill="#fff" stroke="#3b5bdb" stroke-width="1.5"/>
+    <text x="582" y="230" font-size="16" font-weight="700" fill="#172033">函数式</text>
+    <text x="582" y="256" font-size="12" fill="#4b5b6b">标准化：控制流</text>
+    <text x="582" y="278" font-size="12" fill="#4b5b6b">用组合代替步骤</text>
+    <text x="582" y="298" font-size="12" fill="#4b5b6b">无状态、不可变</text>
+    <text x="582" y="322" font-size="11.5" fill="#b45309">Haskell、Clojure、Go 的函数值</text>
+
+    <rect x="798" y="200" width="200" height="140" rx="10" fill="#fff" stroke="#6d28d9" stroke-width="1.5"/>
+    <text x="816" y="230" font-size="16" font-weight="700" fill="#172033">逻辑</text>
+    <text x="816" y="256" font-size="12" fill="#4b5b6b">标准化：求解过程</text>
+    <text x="816" y="278" font-size="12" fill="#4b5b6b">规则 + 事实 + 回溯</text>
+    <text x="816" y="298" font-size="12" fill="#4b5b6b">引擎替你做匹配</text>
+    <text x="816" y="322" font-size="11.5" fill="#b45309">Prolog、规则引擎</text>
+  </g>
+
+  <!-- 轴外两种 -->
+  <rect x="96" y="446" width="440" height="112" rx="10" fill="#e8eefb" stroke="#3b5bdb" stroke-width="1.4"/>
+  <text x="116" y="476" font-size="16" font-weight="700" fill="#172033">泛型 · 标准化的是「类型」</text>
+  <text x="116" y="502" font-size="12.5" fill="#4b5b6b">把类型的内存访问、运算、容器操作、序列化抽象成约束；</text>
+  <text x="116" y="522" font-size="12.5" fill="#4b5b6b">算法只依赖这组约束，就能用于所有类型。</text>
+  <text x="116" y="544" font-size="11.5" fill="#3b5bdb">与「控制权在谁手里」正交：Go 泛型照样是命令式代码</text>
+
+  <rect x="564" y="446" width="476" height="112" rx="10" fill="#f3ecfb" stroke="#6d28d9" stroke-width="1.4"/>
+  <text x="584" y="476" font-size="16" font-weight="700" fill="#172033">原型 · 标准化的是「对象链接」</text>
+  <text x="584" y="502" font-size="12.5" fill="#4b5b6b">用委托替代分类：找不到就往链上找，运行时还能换实现；</text>
+  <text x="584" y="522" font-size="12.5" fill="#4b5b6b">代价是没有静态契约，拼错名字要到运行时才炸。</text>
+  <text x="584" y="544" font-size="11.5" fill="#6d28d9">代表：JavaScript；Go 的嵌入只是编译期委托</text>
+</svg>

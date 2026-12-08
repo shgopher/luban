@@ -35,7 +35,7 @@ func memoize(f func(int) int) func(int) int {
 
 type Counter struct{ n int }
 
-func (c *Counter) Inc() { c.n++ }
+func (c *Counter) Inc()   { c.n++ }
 func (c *Counter) N() int { return c.n }
 
 // LoggingCounter 嵌入 Counter：Inc/N 被"提升"，调用方看到的是同一组方法。
@@ -96,4 +96,13 @@ func runParadigm() {
 	fmt.Printf("fib(%d) 朴素递归              = %-8d 耗时 %v\n", n, v, naive)
 	fmt.Printf("fib(%d) memoize(fibNaive) 套壳 = %-8d 耗时 %v  ← 白套，递归绕过了 cache\n", n, v2, wrongCost)
 	fmt.Printf("fib(%d) 自引用 memoize         = %-8d 耗时 %v  ← 线性\n", n, v3, rightCost)
+
+	// 撤销栈：置 nil 占位后，Undo 仍能按「最近的先撤」推进，且不会越界。
+	applied := []int{1, 2} // 已经执行的两步
+	s := &UndoStack{}
+	s.Do(func() { applied = applied[:0] }) // 先注册：撤销第 1 步
+	s.Do(func() { applied = applied[:1] }) // 后注册：撤销第 2 步
+	fmt.Printf("  撤销一次 = %v，剩余操作 = %v\n", s.Undo(), applied)
+	fmt.Printf("  再撤销一次 = %v，剩余操作 = %v\n", s.Undo(), applied)
+	fmt.Printf("  第三次撤销 = %v（没有可撤的了，返回 false）\n", s.Undo())
 }

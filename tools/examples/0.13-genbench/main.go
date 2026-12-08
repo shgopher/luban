@@ -1,5 +1,5 @@
 // 对比三种「求和」写法的开销：具体类型 / 泛型 / interface{} 断言。
-// 数据规模 1000 个 int64，重复 1e6 次。
+// 数据规模 1000 个 int64；重复次数由 testing.Benchmark 自动定。
 package main
 
 import (
@@ -43,6 +43,14 @@ func sumAny(xs []any) int64 {
 
 func main() {
 	runParadigm()
+	fmt.Println()
+	runRetry()
+	fmt.Println()
+	runColor()
+	fmt.Println()
+	runRules()
+	fmt.Println()
+	runStateMachine()
 	fmt.Println()
 	fmt.Println("具体类型 []int64   ", testing.Benchmark(func(b *testing.B) {
 		for i := 0; i < b.N; i++ {
