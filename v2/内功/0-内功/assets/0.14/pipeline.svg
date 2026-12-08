@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="arrow14a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5b6b"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="620" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">一条流水线，三段，各自只认一件事</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">同一个输入 a=1; port=8080; 走完全程：字符先变成 Token，Token 再变成结构，结构才被拿去做动作。</text>
+
+  <!-- 输入 -->
+  <rect x="40" y="100" width="180" height="344" rx="12" fill="#f4f1e8" stroke="#c9b98a" stroke-width="1.6"/>
+  <text x="60" y="130" font-size="15" font-weight="700" fill="#5b4a1e">字节流</text>
+  <text x="60" y="154" font-size="12" fill="#5b4a1e">磁盘 / 网络里的一串字节</text>
+  <text x="60" y="182" font-size="13" fill="#172033" font-family="ui-monospace, 'SF Mono', Menlo, monospace">a=1; port=8080;</text>
+  <text x="60" y="230" font-size="12" fill="#5b4a1e">对程序来说，它只是</text>
+  <text x="60" y="250" font-size="12" fill="#5b4a1e">一堆数字，没有「键」</text>
+  <text x="60" y="270" font-size="12" fill="#5b4a1e">也没有「值」。</text>
+  <text x="60" y="314" font-size="12" fill="#5b4a1e">整章要解决的问题：</text>
+  <text x="60" y="334" font-size="12" fill="#5b4a1e">这堆字节，怎么变成</text>
+  <text x="60" y="354" font-size="12" fill="#5b4a1e">能让业务代码直接用的</text>
+  <text x="60" y="374" font-size="12" fill="#5b4a1e">字段。</text>
+
+  <path d="M226 272 L262 272" stroke="#4b5b6b" stroke-width="2" marker-end="url(#arrow14a)"/>
+
+  <!-- 第一段 Scanner -->
+  <rect x="270" y="100" width="252" height="344" rx="12" fill="#e7f3ef" stroke="#0f766e" stroke-width="2"/>
+  <text x="290" y="132" font-size="16" font-weight="700" fill="#0f766e">① 词法 · Scanner</text>
+  <text x="290" y="154" font-size="12" fill="#33524d">问题：这一串字符里，哪些是「词」？</text>
+  <text x="290" y="182" font-size="12" font-weight="700" fill="#172033">输出：Token 流</text>
+  <text x="290" y="204" font-size="11.5" fill="#172033" font-family="ui-monospace, 'SF Mono', Menlo, monospace">IDENT(a) ASSIGN(=)</text>
+  <text x="290" y="222" font-size="11.5" fill="#172033" font-family="ui-monospace, 'SF Mono', Menlo, monospace">NUMBER(1) SEMI(;)</text>
+  <text x="290" y="240" font-size="11.5" fill="#172033" font-family="ui-monospace, 'SF Mono', Menlo, monospace">IDENT(port) … EOF()</text>
+  <text x="290" y="274" font-size="12" font-weight="700" fill="#172033">只认字符规则</text>
+  <text x="290" y="296" font-size="12" fill="#4b5b6b">空格直接丢、= 和 ; 是符号、</text>
+  <text x="290" y="314" font-size="12" fill="#4b5b6b">连续数字是一个数、字母开头</text>
+  <text x="290" y="332" font-size="12" fill="#4b5b6b">的连续串是一个名字、# 到</text>
+  <text x="290" y="350" font-size="12" fill="#4b5b6b">行尾是注释。</text>
+  <text x="290" y="386" font-size="11.5" fill="#0f766e">它不知道「键」「值」是什么</text>
+  <text x="290" y="404" font-size="11.5" fill="#0f766e">——那是下一段的事。</text>
+  <text x="290" y="428" font-size="11.5" fill="#b45309">会变的东西：注释符、引号、</text>
+  <text x="290" y="444" font-size="11.5" fill="#b45309">数字格式</text>
+
+  <path d="M528 272 L564 272" stroke="#4b5b6b" stroke-width="2" marker-end="url(#arrow14a)"/>
+
+  <!-- 第二段 Parser -->
+  <rect x="572" y="100" width="252" height="344" rx="12" fill="#eef2fb" stroke="#2952a3" stroke-width="2"/>
+  <text x="592" y="132" font-size="16" font-weight="700" fill="#2952a3">② 语法 · Parser</text>
+  <text x="592" y="154" font-size="12" fill="#33406b">问题：这些 Token 按什么顺序才算合法？</text>
+  <text x="592" y="182" font-size="12" font-weight="700" fill="#172033">输出：结构（这里是最小 DOM）</text>
+  <text x="592" y="204" font-size="11.5" fill="#172033" font-family="ui-monospace, 'SF Mono', Menlo, monospace">[]kv{{a,1,true},</text>
+  <text x="592" y="222" font-size="11.5" fill="#172033" font-family="ui-monospace, 'SF Mono', Menlo, monospace">     {port,8080,true}}</text>
+  <text x="592" y="256" font-size="12" font-weight="700" fill="#172033">只认结构规则</text>
+  <text x="592" y="278" font-size="12" fill="#4b5b6b">一个条目 = 键名 + 等号 +</text>
+  <text x="592" y="296" font-size="12" fill="#4b5b6b">值 + 分号；条目可以重复；</text>
+  <text x="592" y="314" font-size="12" fill="#4b5b6b">少了分号就报错，并说清</text>
+  <text x="592" y="332" font-size="12" fill="#4b5b6b">错在第几个 Token。</text>
+  <text x="592" y="368" font-size="11.5" fill="#2952a3">它看不到字符：不管注释是</text>
+  <text x="592" y="386" font-size="11.5" fill="#2952a3"># 还是 //，到这里都一样。</text>
+  <text x="592" y="410" font-size="11.5" fill="#b45309">会变的东西：嵌套、可选、</text>
+  <text x="592" y="426" font-size="11.5" fill="#b45309">条目之间的分隔方式</text>
+
+  <path d="M830 272 L866 272" stroke="#4b5b6b" stroke-width="2" marker-end="url(#arrow14a)"/>
+
+  <!-- 第三段 语义 -->
+  <rect x="874" y="100" width="206" height="344" rx="12" fill="#fdf0ef" stroke="#b91c1c" stroke-width="2"/>
+  <text x="894" y="132" font-size="16" font-weight="700" fill="#b91c1c">③ 语义 · 动作</text>
+  <text x="894" y="154" font-size="12" fill="#7f1d1d">问题：拿到结构之后干什么？</text>
+  <text x="894" y="182" font-size="12" font-weight="700" fill="#172033">输出：副作用</text>
+  <text x="894" y="206" font-size="11.5" fill="#172033" font-family="ui-monospace, 'SF Mono', Menlo, monospace">a    = 1 (int)</text>
+  <text x="894" y="224" font-size="11.5" fill="#172033" font-family="ui-monospace, 'SF Mono', Menlo, monospace">port = 8080 (int)</text>
+  <text x="894" y="258" font-size="12" font-weight="700" fill="#172033">只认业务动作</text>
+  <text x="894" y="280" font-size="12" fill="#4b5b6b">打印、校验、入库、生成</text>
+  <text x="894" y="298" font-size="12" fill="#4b5b6b">代码、渲染页面……</text>
+  <text x="894" y="332" font-size="11.5" fill="#b91c1c">它不知道格式：不碰逗号，</text>
+  <text x="894" y="350" font-size="11.5" fill="#b91c1c">也不碰分号。</text>
+  <text x="894" y="374" font-size="11.5" fill="#b45309">会变的东西：业务规则</text>
+  <text x="894" y="392" font-size="11.5" fill="#b45309">本身</text>
+
+  <!-- 底部结论 -->
+  <rect x="40" y="466" width="1040" height="124" rx="12" fill="#fff" stroke="#c9b98a" stroke-width="1.4"/>
+  <text x="60" y="494" font-size="14.5" font-weight="700" fill="#172033">为什么不是一段，而是两段？</text>
+  <text x="60" y="520" font-size="13" fill="#4b5b6b">因为「词怎么构成」和「词怎么排列」是两种变化：给配置加 <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace"># 注释</tspan>，只改第 ① 段；允许条目嵌套成 <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace">[a=1;]</tspan>，主要改第 ② 段。</text>
+  <text x="60" y="546" font-size="13" fill="#4b5b6b">焊成一段的后果很具体：加一个注释符，要动「结构」那段代码；改一条结构规则，又要回头碰字符判断——两件不相关的事被绑死，回归面翻倍。</text>
+  <text x="60" y="574" font-size="13" font-weight="700" fill="#0f766e">这条分界就是本章说的「把格式从代码里赶出去」：前两段装格式，第三段装业务；业务代码不再出现 Split、IndexOf、substr。</text>
+</svg>
