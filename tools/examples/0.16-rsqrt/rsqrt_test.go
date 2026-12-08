@@ -58,7 +58,7 @@ func TestAccuracy(t *testing.T) {
 		v    uint32
 	}{
 		{"0x5f3759df(Quake)", MagicQuake},
-		{"0x5f37642f(最小误差)", MagicMinErr},
+		{"0x5f37642f(最小初值误差)", MagicMinErr},
 		{"0x5f375a86(迭代后最优)", MagicBestAfterNwt},
 	}
 	// 在 [0.01, 1000] 上按对数均匀取点，避免大数主导统计
@@ -117,14 +117,42 @@ var benchInputs = func() []float32 {
 	return s
 }()
 
+// benchSink 用来吃掉计算结果，防止编译器把整段计算当死代码删掉。
+// 不加它时，两个 benchmark 都会掉到 0.5 ns/op——测的其实是空循环。
+var benchSink float32
+
 func BenchmarkFast1Slice(b *testing.B) {
+	var s float32
 	for i := 0; i < b.N; i++ {
-		_ = FastInvSqrt(benchInputs[i&1023], MagicQuake)
+		s += FastInvSqrt(benchInputs[i&1023], MagicQuake)
 	}
+	benchSink = s
 }
 
 func BenchmarkExactSlice(b *testing.B) {
+	var s float32
 	for i := 0; i < b.N; i++ {
-		_ = Exact(benchInputs[i&1023])
+		s += Exact(benchInputs[i&1023])
 	}
+	benchSink = s
 }
+
+// TestTrace 把 x=4 的整条链路逐步打印出来，方便正文手算与代码输出逐行对齐。
+// 选 4 是因为 1/√4 = 0.5，结果是干净数，读者一眼能看出哪一步偏了多少。
+func TestTrace(t *testing.T) {
+	const x float32 = 4
+	ix := math.Float32bits(x)
+	shifted := ix >> 1
+	iy := MagicQuake - shifted
+	y0 := math.Float32frombits(iy)
+	y1 := y0 * (1.5 - 0.5*x*y0*y0)
+	y2 := y1 * (1.5 - 0.5*x*y1*y1)
+	t.Logf("x=%v bits(x)=0x%08X  (%d)", x, ix, ix)
+	t.Logf("ix>>1        =0x%08X  (%d)", shifted, shifted)
+	t.Logf("I_y=magic-ix>>1 =0x%08X  (%d)", iy, iy)
+	t.Logf("y0           =%.9f  相对误差=%.3e", y0, relErr(float64(y0), 0.5))
+	t.Logf("y1           =%.9f  相对误差=%.3e", y1, relErr(float64(y1), 0.5))
+	t.Logf("y2           =%.9f  相对误差=%.3e", y2, relErr(float64(y2), 0.5))
+}
+
+func relErr(got, want float64) float64 { return (got - want) / want }
