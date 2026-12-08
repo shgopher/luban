@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="620" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">创建型只回答四个问题，第五个是「装配」问题</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">左边一列是你会遇到的问题，不是模式名。先认出问题，再决定要不要上模式；每一行右边的代价都是本机实测（go1.27.1 / Apple M1）。</text>
+
+  <g font-size="11.5" fill="#94a3b8">
+    <text x="46" y="108">你会问的问题</text>
+    <text x="196" y="108">判据：什么时候才需要它</text>
+    <text x="500" y="108">Go 里最轻的写法</text>
+    <text x="790" y="108">代价 / 约束</text>
+    <text x="960" y="108">失败长什么样</text>
+  </g>
+
+  <!-- 行 1 -->
+  <g>
+    <rect x="40" y="120" width="140" height="82" rx="10" fill="#e7f3ef" stroke="#0f766e" stroke-width="2"/>
+    <text x="110" y="152" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">造几个？</text>
+    <text x="110" y="174" font-size="11.5" fill="#4b5b6b" text-anchor="middle">单例</text>
+    <text x="196" y="150" font-size="12.5" fill="#172033">进程内只该有一份、且必须共享状态</text>
+    <text x="196" y="172" font-size="11.5" fill="#667085">连接池、配置、注册表、指标</text>
+    <text x="500" y="150" font-size="13" fill="#172033">sync.Once + 包级变量</text>
+    <text x="500" y="172" font-size="11.5" fill="#667085">初始化一次，其余 goroutine 阻塞等</text>
+    <text x="790" y="150" font-size="13" font-weight="700" fill="#0f766e">1.2 ns / 读</text>
+    <text x="790" y="172" font-size="11.5" fill="#667085">0 分配；但不可重置</text>
+    <text x="960" y="150" font-size="11.5" fill="#4b5b6b">if nil 检查：</text>
+    <text x="960" y="170" font-size="11.5" fill="#b91c1c">实测 1000 次</text>
+  </g>
+
+  <!-- 行 2 -->
+  <g>
+    <rect x="40" y="216" width="140" height="82" rx="10" fill="#e8eefb" stroke="#3b5bdb" stroke-width="2"/>
+    <text x="110" y="248" font-size="14" font-weight="700" fill="#3b5bdb" text-anchor="middle">谁来造？</text>
+    <text x="110" y="270" font-size="11.5" fill="#4b5b6b" text-anchor="middle">工厂</text>
+    <text x="196" y="246" font-size="12.5" fill="#172033">调用方不该知道、也不该依赖具体类型</text>
+    <text x="196" y="268" font-size="11.5" fill="#667085">多种存储 / 驱动 / 协议实现</text>
+    <text x="500" y="246" font-size="13" fill="#172033">返回接口的 NewX + 注册表</text>
+    <text x="500" y="268" font-size="11.5" fill="#667085">注册按名字查，扩展不用改 switch</text>
+    <text x="790" y="246" font-size="13" font-weight="700" fill="#3b5bdb">19 ns / 0 分配</text>
+    <text x="790" y="268" font-size="11.5" fill="#667085">逃逸时 80 ns / 344 B</text>
+    <text x="960" y="246" font-size="11.5" fill="#4b5b6b">只有一个实现</text>
+    <text x="960" y="266" font-size="11.5" fill="#b91c1c">多一层永远不换的间接</text>
+  </g>
+
+  <!-- 行 3 -->
+  <g>
+    <rect x="40" y="312" width="140" height="82" rx="10" fill="#fdf6ec" stroke="#d9b382" stroke-width="2"/>
+    <text x="110" y="344" font-size="14" font-weight="700" fill="#a16207" text-anchor="middle">可选参数怎么传？</text>
+    <text x="110" y="366" font-size="11.5" fill="#4b5b6b" text-anchor="middle">建造者</text>
+    <text x="196" y="342" font-size="12.5" fill="#172033">参数 ≥5、大部分调用只传前几个</text>
+    <text x="196" y="364" font-size="11.5" fill="#667085">还必须校验必填项 / 互斥项</text>
+    <text x="500" y="342" font-size="13" fill="#172033">functional options（首选）</text>
+    <text x="500" y="364" font-size="11.5" fill="#667085">需要集中校验时用链式 Builder</text>
+    <text x="790" y="342" font-size="13" font-weight="700" fill="#a16207">+7 ns</text>
+    <text x="790" y="364" font-size="11.5" fill="#667085">比位置参数贵 7 ns，不省变量</text>
+    <text x="960" y="342" font-size="11.5" fill="#4b5b6b">用 options 表达必填</text>
+    <text x="960" y="362" font-size="11.5" fill="#b91c1c">漏传静默取零值</text>
+  </g>
+
+  <!-- 行 4 -->
+  <g>
+    <rect x="40" y="408" width="140" height="82" rx="10" fill="#f4eefb" stroke="#7048b6" stroke-width="2"/>
+    <text x="110" y="440" font-size="14" font-weight="700" fill="#7048b6" text-anchor="middle">已有对象怎么复制？</text>
+    <text x="110" y="462" font-size="11.5" fill="#4b5b6b" text-anchor="middle">原型</text>
+    <text x="196" y="438" font-size="12.5" fill="#172033">从一份模板派生多个变体</text>
+    <text x="196" y="460" font-size="11.5" fill="#667085">副本要能独立改，不能互相污染</text>
+    <text x="500" y="438" font-size="13" fill="#172033">Clone() + 手写深拷贝</text>
+    <text x="500" y="460" font-size="11.5" fill="#667085">字段多了改用 DeepCopy 生成</text>
+    <text x="790" y="438" font-size="13" font-weight="700" fill="#7048b6">一次 make + 复制</text>
+    <text x="790" y="460" font-size="11.5" fill="#667085">切片 / map / 指针都要重分配</text>
+    <text x="960" y="438" font-size="11.5" fill="#4b5b6b">只写 *t 浅拷贝</text>
+    <text x="960" y="458" font-size="11.5" fill="#b91c1c">改副本污染原件，且不报错</text>
+  </g>
+
+  <!-- 行 5 -->
+  <g>
+    <rect x="40" y="504" width="140" height="82" rx="10" fill="#eef6fb" stroke="#0b6fa4" stroke-width="2"/>
+    <text x="110" y="536" font-size="14" font-weight="700" fill="#0b6fa4" text-anchor="middle">依赖怎么进来？</text>
+    <text x="110" y="558" font-size="11.5" fill="#4b5b6b" text-anchor="middle">依赖注入</text>
+    <text x="196" y="534" font-size="12.5" fill="#172033">组件要能换替身、要能单独测</text>
+    <text x="196" y="556" font-size="11.5" fill="#667085">装配代码开始比业务代码难读</text>
+    <text x="500" y="534" font-size="13" fill="#172033">写成构造函数参数</text>
+    <text x="500" y="556" font-size="11.5" fill="#667085">装配上百行再上 wire 生成</text>
+    <text x="790" y="534" font-size="13" font-weight="700" fill="#0b6fa4">0 运行时开销</text>
+    <text x="790" y="556" font-size="11.5" fill="#667085">代价是 main 里多几十行</text>
+    <text x="960" y="534" font-size="11.5" fill="#4b5b6b">反射容器</text>
+    <text x="960" y="554" font-size="11.5" fill="#b91c1c">启动才报 no provider</text>
+  </g>
+
+  <text x="40" y="604" font-size="11.5" fill="#94a3b8">前三行管「造」，第四行管「复制」，第五行不是 GoF 模式：它管「谁把造好的东西递进来」。五行的共同判据只有一条——变化点会不会真的来。</text>
+</svg>
