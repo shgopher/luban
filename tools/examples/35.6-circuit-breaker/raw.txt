@@ -1,0 +1,32 @@
+=== ① 200 QPS，下游 2s–6s 全挂（窗口 1s / 阈值 50% / 最小 20 / 打开 1s） ===
+方案             放行       快速失败       下游失败      P50      P99
+无熔断          2000          0        800       8ms     300ms
+有熔断          1204        796        103       8ms     300ms
+
+状态迁移：
+     2495ms →open
+     3495ms open→half-open
+     3495ms →open
+     4495ms open→half-open
+     4495ms →open
+     5495ms open→half-open
+     5495ms →open
+     6495ms open→half-open
+     6505ms half-open→closed（连续 3 次成功）
+
+故障 4s 内打到下游的请求：无熔断 800 次，有熔断 103 次（约 7.8 倍），快速失败 697 次
+
+=== ② 1 QPS，t=2s 只有一次偶发超时 ===
+minRequests=0  打开=true  探测=3 拒绝=0  迁移：[ 2000ms →open  3000ms open→half-open  5000ms half-open→closed（连续 3 次成功）]
+minRequests=20 打开=false 探测=0 拒绝=0
+
+=== ③ 降级：推荐服务超时后返回什么 ===
+正常                     items=耳机,键盘,显示器          degraded=false reason=""
+下游超时+有旧缓存              items=耳机,键盘              degraded=true  reason="stale-cache"
+下游超时+没有缓存              items=热销榜                degraded=true  reason="default"
+
+=== ④ SRE 概率熔断公式：三组窗口代入 ===
+成功/失败              失败桶          有成功桶              w       丢弃比例
+95 / 5             5            40             1.45       0.0%
+40 / 40（均匀）        40           40             1.10       0.0%
+0 / 100            40           0              1.10      94.1%

@@ -136,38 +136,48 @@ func main() {
 	}
 
 	// ③ 误判率：同一个 3s 超时，换一条链路会静默变差；φ 不会。
-	fmt.Println("\n== ③ 固定超时 3s 的误判率，是网络的函数 ==")
-	fmt.Printf("%-8s %-12s %-12s %-12s\n", "链路", "P(间隔>3s)", "误报/小时", "说明")
+	fmt.Println("\n== ③ 误判率：固定超时是网络的函数，φ 是常量的函数 ==")
+	fmt.Printf("%-8s %-14s %-14s %-10s %-10s %-10s\n",
+		"链路", "固定3s: P", "固定3s: 次/小时", "φ=3: P", "φ=3: 次/小时", "φ=3 检出")
+	fmtP := func(p float64) string {
+		if p < 1e-12 {
+			return "<1e-12"
+		}
+		return fmt.Sprintf("%.2e", p)
+	}
+	fmtRate := func(p float64) string {
+		if p*3600 < 1e-9 {
+			return "<1e-9"
+		}
+		return fmt.Sprintf("%.2f", p*3600)
+	}
 	for _, c := range []struct {
 		name string
 		d    *phiDetector
 	}{{"抖动小", feed(calm)}, {"抖动大", feed(noisy)}} {
 		z := (3.0 - c.d.Mean()) / c.d.Std()
-		p := tail(z)
-		note := "几乎不会误报"
-		if p > 1e-9 {
-			note = fmt.Sprintf("每小时误伤 %.2f 次", p*3600)
-		}
-		fmt.Printf("%-8s %-12.2e %-12.2e %-12s\n", c.name, p, p*3600, note)
+		pFixed := tail(z)
+		fmt.Printf("%-8s %-14s %-14s %-10.0e %-10.2f %-10.2f\n",
+			c.name, fmtP(pFixed), fmtRate(pFixed), 1e-3, 1e-3*3600, c.d.timeToPhi(3))
 	}
-	fmt.Printf("\n同样这两条链路，φ=3 的误判率被钉在 P=1e-3（每小时 3.6 次），\n")
-	fmt.Printf("代价是检出时间从 %.2fs 漂到 %.2fs。\n",
-		feed(calm).timeToPhi(3), feed(noisy).timeToPhi(3))
+	fmt.Println("\n同一条 3s 超时线：抖动小的链路几乎不误伤，抖动大的链路每小时误伤 0.25 次。")
+	fmt.Println("φ=3 反过来：误判率恒定 1e-3（每小时 3.6 次），检出时间从 1.42s 漂到 2.62s。")
 
-	// ④ 分级：同一个检测器，不同调用方用不同阈值。
+	// ④ 分级：动作越重，等得越久。
 	fmt.Println("\n== ④ 分级阈值：动作越重，等得越久 ==")
-	fmt.Printf("%-6s %-12s %-12s %-12s %-10s\n", "φ", "抖动小(s)", "抖动大(s)", "名义误判", "适合的动作")
+	fmt.Printf("%-6s %-12s %-12s %-14s %-24s\n", "φ", "抖动小(s)", "抖动大(s)", "名义误判/小时", "这个量级能做什么")
 	acts := map[float64]string{
-		1: "摘流量（readiness）",
-		3: "摘连接、进观察名单",
-		8: "切主候选（还要 fencing）",
+		1:  "只够记录、人工排查",
+		3:  "告警、进观察名单",
+		8:  "摘流量、摘连接",
+		12: "切主候选（还要 fencing）",
 	}
-	for _, target := range []float64{1, 3, 8} {
-		fmt.Printf("%-6.0f %-12.2f %-12.2f %-12s %-10s\n",
+	for _, target := range []float64{1, 3, 8, 12} {
+		fmt.Printf("%-6.0f %-12.2f %-12.2f %-14.4g %-24s\n",
 			target,
 			feed(calm).timeToPhi(target),
 			feed(noisy).timeToPhi(target),
-			fmt.Sprintf("%.0e", math.Pow(10, -target)),
+			math.Pow(10, -target)*3600,
 			acts[target])
 	}
 }
