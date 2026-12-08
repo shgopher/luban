@@ -1,6 +1,6 @@
 # 0.12-price：计价三版对照
 
-[0.12 过度设计与模式反模式](../../../v2/内功/0-内功/0.12-过度设计与模式反模式.md) 的配套代码：同一个计价需求，三种写法各占 18 / 18 / 29 行。
+[0.12 过度设计与模式反模式](../../../v2/内功/0-内功/0.12-过度设计与模式反模式.md) 的配套代码：同一个计价需求，三种写法各占 17 / 17 / 28 行。
 
 | 目录 | 版本 | 说明 |
 |---|---|---|
@@ -20,11 +20,11 @@ go test ./bencher -bench . -benchmem -count=3
 期望输出（go1.27.1 darwin/arm64，Apple M1；不同时段重测差约 10%）：
 
 ```text
-BenchmarkPlain-8       2.43–2.74 ns/op    0 B/op    0 allocs/op
-BenchmarkStrategy-8   10.71–11.03 ns/op   0 B/op    0 allocs/op
-BenchmarkFactory-8    14.72–15.16 ns/op   8 B/op    1 allocs/op
+BenchmarkPlain-8       2.42–2.46 ns/op    0 B/op    0 allocs/op
+BenchmarkStrategy-8   10.76–10.80 ns/op   0 B/op    0 allocs/op
+BenchmarkFactory-8    14.31–14.51 ns/op   8 B/op    1 allocs/op
 ```
 
-三版的相对关系是稳定的：策略版约 4.4 倍、工厂版约 6.1 倍，绝对差 8–13 ns；工厂版每次调用多 8 B / 1 次分配，来自 `&ratePricer{}` 逃逸到堆。
+三版的相对关系是稳定的：策略版约 4.4 倍、工厂版约 5.9 倍，绝对差 8–12 ns；工厂版每次调用多 8 B / 1 次分配，来自 `&ratePricer{}` 逃逸到堆。
 
 复现注意：`bencher` 用 `-count=3` 看区间，单次结果会被 CPU 频率与后台负载带偏；这组代码不吃时钟，所以比 0.12 后半段的订单号基准稳定。
