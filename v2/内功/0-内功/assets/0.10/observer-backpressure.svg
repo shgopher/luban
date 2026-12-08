@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="640" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">观察者：channel 只是管子，背压才是设计</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">同一份 1000 条事件、消费者 1 ms/条，三种背压策略给出三种完全不同的结果。</text>
+
+  <!-- 发布方 -->
+  <rect x="40" y="220" width="190" height="130" rx="12" fill="#e8eefb" stroke="#3b5bdb" stroke-width="2"/>
+  <text x="135" y="256" font-size="16" font-weight="700" text-anchor="middle" fill="#172033">发布方</text>
+  <text x="135" y="282" font-size="12" text-anchor="middle" fill="#4b5b6b">循环发 1000 条</text>
+  <text x="135" y="304" font-size="12" text-anchor="middle" fill="#4b5b6b">不允许被一个慢订阅者</text>
+  <text x="135" y="322" font-size="12" text-anchor="middle" fill="#4b5b6b">拖住整个进程</text>
+
+  <!-- 行 1：丢弃 -->
+  <rect x="300" y="130" width="230" height="86" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="318" y="158" font-size="14" font-weight="700" fill="#0f766e">丢弃 + 计数</text>
+  <text x="318" y="180" font-size="12" fill="#4b5b6b">buffer = 8</text>
+  <text x="318" y="200" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#172033">select { case ch&lt;-e: default: }</text>
+
+  <line x1="230" y1="250" x2="296" y2="180" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <rect x="580" y="130" width="500" height="86" rx="10" fill="#e7f3ef" stroke="#0f766e" stroke-width="1.4"/>
+  <text x="600" y="158" font-size="13" fill="#172033">发布 <tspan font-weight="700">14 µs</tspan>，收到 <tspan font-weight="700">8</tspan>，丢弃 <tspan font-weight="700">992</tspan></text>
+  <text x="600" y="182" font-size="12" fill="#4b5b6b">适合：指标、日志、可丢的埋点</text>
+  <text x="600" y="202" font-size="12" fill="#b45309">代价：必须显式计数，否则丢了没人知道</text>
+
+  <!-- 行 2：阻塞 -->
+  <rect x="300" y="260" width="230" height="86" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+  <text x="318" y="288" font-size="14" font-weight="700" fill="#b45309">阻塞</text>
+  <text x="318" y="310" font-size="12" fill="#4b5b6b">无缓冲</text>
+  <text x="318" y="330" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#172033">ch &lt;- e</text>
+
+  <line x1="230" y1="275" x2="296" y2="295" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <rect x="580" y="260" width="500" height="86" rx="10" fill="#fff4e6" stroke="#b45309" stroke-width="1.4"/>
+  <text x="600" y="288" font-size="13" fill="#172033">发布 <tspan font-weight="700">1.142 s</tspan>，收到 <tspan font-weight="700">1000</tspan></text>
+  <text x="600" y="312" font-size="12" fill="#4b5b6b">适合：不允许丢、且允许拖慢发布方</text>
+  <text x="600" y="332" font-size="12" fill="#b45309">代价：一个慢订阅者就把发布方拖到它的速度</text>
+
+  <!-- 行 3：合并 -->
+  <rect x="300" y="390" width="230" height="86" rx="10" fill="#ffffff" stroke="#3b5bdb" stroke-width="1.6"/>
+  <text x="318" y="418" font-size="14" font-weight="700" fill="#3b5bdb">合并最新</text>
+  <text x="318" y="440" font-size="12" fill="#4b5b6b">atomic.Store 只留最后一个值</text>
+  <text x="318" y="460" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#172033">latest.Store(e)</text>
+
+  <line x1="230" y1="300" x2="296" y2="410" stroke="#64748b" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <rect x="580" y="390" width="500" height="86" rx="10" fill="#e8eefb" stroke="#3b5bdb" stroke-width="1.4"/>
+  <text x="600" y="418" font-size="13" fill="#172033">发布 <tspan font-weight="700">9 µs</tspan>，收到 <tspan font-weight="700">1</tspan></text>
+  <text x="600" y="442" font-size="12" fill="#4b5b6b">适合：状态快照，只要最终值</text>
+  <text x="600" y="462" font-size="12" fill="#b45309">代价：中间态全部消失，不能拿来做审计</text>
+
+  <!-- 取消 -->
+  <rect x="40" y="508" width="1040" height="94" rx="10" fill="#fdecec" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="60" y="536" font-size="14" font-weight="700" fill="#b91c1c">第二个死穴：发布方退出后，订阅者还挂在 channel 上</text>
+  <text x="60" y="560" font-size="12.5" fill="#172033">监听 ctx.Done() 的 100 个订阅者：goroutine 1 → 1</text>
+  <text x="60" y="582" font-size="12.5" fill="#172033">不监听退出的 100 个：goroutine 1 → 101（泄漏 100 个，WaitGroup 永不归零）</text>
+  <text x="720" y="582" font-size="12" font-weight="700" fill="#b91c1c">select 必须同时有数据分支和 ctx.Done() 分支</text>
+</svg>

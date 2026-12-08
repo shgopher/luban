@@ -69,7 +69,7 @@ env: go1.27.1 darwin/arm64 GOMAXPROCS=8
    链式管道输出：[11 21 31 41 51]
    同一个算子换个组合复用：[10 20]
 
-⑦ 桥接：2 种形状 × 2 种渲染，写成 2 个接口而不是 4 个类
+⑦ 桥接：2 种形状 × 2 种渲染，写成 2 个接口而不是 4 个类型
    (ascii circle r=3) | (ascii rect 4x2)
    <circle r=3/> | <rect width=4 height=2/>
 

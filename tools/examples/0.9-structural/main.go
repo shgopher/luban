@@ -120,7 +120,7 @@ func demoPipeline() {
 }
 
 func demoBridge() {
-	fmt.Println("⑦ 桥接：2 种形状 × 2 种渲染，写成 2 个接口而不是 4 个类")
+	fmt.Println("⑦ 桥接：2 种形状 × 2 种渲染，写成 2 个接口而不是 4 个类型")
 	for _, r := range []Renderer{asciiRenderer{}, svgRenderer{}} {
 		fmt.Printf("   %s | %s\n", Circle{r: 3, d: r}.Draw(), Rect{w: 4, h: 2, d: r}.Draw())
 	}
