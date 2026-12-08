@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ar15b" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="640" fill="#fcfbf8"/>
+  <text x="40" y="44" font-size="25" font-weight="700" fill="#172033">(a+)+$ 匹配 aaa! 时，引擎到底在试什么</text>
+  <text x="40" y="72" font-size="13.5" fill="#667085">外层 + 决定「切成几组」，内层 a+ 决定「每组几个」。同一个 aaa，可以有四套切法。</text>
+
+  <!-- 输入 -->
+  <rect x="470" y="96" width="180" height="56" rx="10" fill="#f4f1e8" stroke="#c9b98a" stroke-width="1.6"/>
+  <text x="496" y="120" font-size="13" fill="#5b4a1e">输入（必然失配）</text>
+  <text x="496" y="142" font-size="17" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">a a a !</text>
+
+  <!-- 三个分支：箭头不再压字，分支名放进各自的卡片 -->
+  <path d="M520 156 C440 190 320 190 245 212" stroke="#b45309" stroke-width="1.6" fill="none" marker-end="url(#ar15b)"/>
+  <path d="M560 156 L560 212" stroke="#b45309" stroke-width="1.6" fill="none" marker-end="url(#ar15b)"/>
+  <path d="M600 156 C680 190 800 190 875 212" stroke="#b45309" stroke-width="1.6" fill="none" marker-end="url(#ar15b)"/>
+
+  <rect x="60" y="216" width="250" height="234" rx="10" fill="#fdf3f2" stroke="#b42318" stroke-width="1.5"/>
+  <text x="76" y="242" font-size="12.5" font-weight="700" fill="#b42318">① 第一组吃 1 个 a</text>
+  <text x="76" y="270" font-size="12.5" font-weight="700" fill="#172033">还能接着切：</text>
+  <text x="76" y="298" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">(a)(a)(a)</text>
+  <text x="76" y="322" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">(a)(a a)</text>
+  <text x="76" y="348" font-size="12.5" fill="#7a2e28">两条都试过 → 都失配</text>
+  <text x="76" y="376" font-size="12" fill="#7a2e28">三组吃完 3 个 a 之后，</text>
+  <text x="76" y="394" font-size="12" fill="#7a2e28">最后一个字符是 !，</text>
+  <text x="76" y="412" font-size="12" fill="#7a2e28">$ 无法满足 → 退回上一格</text>
+  <text x="76" y="436" font-size="11.5" fill="#b42318">两条路径，全部作废</text>
+
+  <rect x="330" y="216" width="250" height="234" rx="10" fill="#fdf3f2" stroke="#b42318" stroke-width="1.5"/>
+  <text x="346" y="242" font-size="12.5" font-weight="700" fill="#b42318">② 第一组吃 2 个 a</text>
+  <text x="346" y="270" font-size="12.5" font-weight="700" fill="#172033">剩下的 1 个 a：</text>
+  <text x="346" y="298" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">(a a)(a)</text>
+  <text x="346" y="324" font-size="12.5" fill="#7a2e28">只剩这一种切法</text>
+  <text x="346" y="344" font-size="12.5" fill="#7a2e28">同样停在 ! 前 → 失配</text>
+  <text x="346" y="374" font-size="12" fill="#7a2e28">代价不是「一条路径有多长」，</text>
+  <text x="346" y="392" font-size="12" fill="#7a2e28">而是「有多少条路径要一条条试」。</text>
+  <text x="346" y="436" font-size="11.5" fill="#b42318">一条路径，作废</text>
+
+  <rect x="600" y="216" width="250" height="234" rx="10" fill="#fdf3f2" stroke="#b42318" stroke-width="1.5"/>
+  <text x="616" y="242" font-size="12.5" font-weight="700" fill="#b42318">③ 第一组吃 3 个 a</text>
+  <text x="616" y="270" font-size="12.5" font-weight="700" fill="#172033">下一组必须非空：</text>
+  <text x="616" y="298" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">(a a a)</text>
+  <text x="616" y="324" font-size="12.5" fill="#7a2e28">a 已吃完，要再吃一组，</text>
+  <text x="616" y="344" font-size="12.5" fill="#7a2e28">但下一个是 ! → 立刻失败</text>
+  <text x="616" y="374" font-size="12" fill="#7a2e28">这条最短，先失败；</text>
+  <text x="616" y="392" font-size="12" fill="#7a2e28">①② 是「走到头才发现」。</text>
+  <text x="616" y="436" font-size="11.5" fill="#b42318">一条路径，作废</text>
+
+  <!-- 结论 -->
+  <rect x="860" y="216" width="220" height="230" rx="10" fill="#eef2fb" stroke="#2952a3" stroke-width="1.6"/>
+  <text x="878" y="244" font-size="13.5" font-weight="700" fill="#2952a3">切法总数</text>
+  <text x="878" y="276" font-size="13" fill="#172033">3 个 a → 4 种切法</text>
+  <text x="878" y="300" font-size="11.5" fill="#33406b">(1,1,1) (1,2) (2,1) (3)</text>
+  <text x="878" y="336" font-size="13" font-weight="700" fill="#172033">公式</text>
+  <text x="878" y="360" font-size="13" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">2ⁿ⁻¹</text>
+  <text x="878" y="384" font-size="11.5" fill="#33406b">n 个 a 的切法总数</text>
+  <text x="878" y="408" font-size="11.5" fill="#33406b">n=3 → 4；n=28 → 1.34 亿</text>
+  <text x="878" y="432" font-size="11.5" fill="#0f766e">这就是「指数」的实物</text>
+
+  <!-- 手算表 -->
+  <text x="40" y="490" font-size="14.5" font-weight="700" fill="#172033">同样的问题，换个规模再看一次</text>
+  <text x="40" y="516" font-size="12.5" fill="#4b5b6b">下面每一行都能用第四节的示例代码自己验证：文本是 n 个 a 加一个 !，正则固定为 (a+)+$。</text>
+
+  <rect x="40" y="532" width="1040" height="76" rx="10" fill="#f7f5ef" stroke="#d9d2c2" stroke-width="1.2"/>
+  <text x="62" y="558" font-size="12.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">n=16  切法 2¹⁵≈3.3 万      实测 2.97ms</text>
+  <text x="432" y="558" font-size="12.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">n=20  切法 2¹⁹≈52 万      实测 46.55ms</text>
+  <text x="782" y="558" font-size="12.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">n=24  切法 2²³≈839 万     实测 801.58ms</text>
+  <text x="62" y="590" font-size="12.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">n=26  切法 2²⁵≈3355 万     实测 3075.02ms</text>
+  <text x="482" y="590" font-size="12.5" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">n=28  切法 2²⁷≈1.34 亿     实测 11780.94ms</text>
+</svg>
