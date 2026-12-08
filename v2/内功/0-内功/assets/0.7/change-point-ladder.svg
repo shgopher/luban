@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="600" viewBox="0 0 1100 600" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1100" height="600" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">变化点隔离：把会变的挪到稳定代码后面，三档隔板差 6 倍价钱</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">同一个「结算」需求，中间那层隔板可以很薄（函数值）、可以厚一点（接口）、也可以很厚（工厂 + 注册表）；右边永远是那个会变的东西。</text>
+
+  <!-- 列标题 -->
+  <g font-size="11.5" fill="#94a3b8">
+    <text x="46" y="106">稳定：调用方</text>
+    <text x="300" y="106">隔板：变化点被挡在这里</text>
+    <text x="616" y="106">易变：需求一改就动这里</text>
+    <text x="930" y="106">代价（本机实测）</text>
+  </g>
+
+  <!-- 一档 -->
+  <g>
+    <rect x="40" y="120" width="220" height="96" rx="10" fill="#f1f5f9" stroke="#dbe3ec"/>
+    <text x="150" y="158" font-size="14.5" font-weight="700" fill="#172033" text-anchor="middle">结算 handler</text>
+    <text x="150" y="182" font-size="12" fill="#667085" text-anchor="middle">只知道 func(int) int</text>
+    <text x="150" y="200" font-size="12" fill="#667085" text-anchor="middle">不知道有几档、几折</text>
+
+    <path d="M266 168 L292 168" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="300" y="120" width="290" height="96" rx="10" fill="#e7f3ef" stroke="#0f766e" stroke-width="2.4"/>
+    <text x="445" y="150" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">一档 · 函数值</text>
+    <text x="445" y="174" font-size="13.5" fill="#172033" text-anchor="middle">type ruleFunc func(amount int) int</text>
+    <text x="445" y="196" font-size="11.5" fill="#4b5b6b" text-anchor="middle">一个签名，就是全部抽象</text>
+
+    <path d="M596 168 L622 168" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="630" y="120" width="270" height="96" rx="10" fill="#fdf6ec" stroke="#d9b382" stroke-dasharray="6 4"/>
+    <text x="765" y="150" font-size="13" font-weight="700" fill="#a16207" text-anchor="middle">折扣规则（闭包里）</text>
+    <text x="765" y="174" font-size="12" fill="#4b5b6b" text-anchor="middle">加一档 = 配置加一行</text>
+    <text x="765" y="196" font-size="12" fill="#4b5b6b" text-anchor="middle">不改代码、不发版</text>
+
+    <text x="930" y="158" font-size="14" font-weight="700" fill="#0f766e">1.3 ns</text>
+    <text x="930" y="180" font-size="11.5" fill="#667085">0 B / 0 次分配</text>
+    <text x="930" y="200" font-size="11.5" fill="#667085">默认选它</text>
+  </g>
+
+  <!-- 二档 -->
+  <g>
+    <rect x="40" y="240" width="220" height="96" rx="10" fill="#f1f5f9" stroke="#dbe3ec"/>
+    <text x="150" y="278" font-size="14.5" font-weight="700" fill="#172033" text-anchor="middle">结算 handler</text>
+    <text x="150" y="302" font-size="12" fill="#667085" text-anchor="middle">只知道 Rule 接口</text>
+    <text x="150" y="320" font-size="12" fill="#667085" text-anchor="middle">要 mock、要分叉才升</text>
+
+    <path d="M266 288 L292 288" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="300" y="240" width="290" height="96" rx="10" fill="#e8eefb" stroke="#3b5bdb" stroke-width="2.4"/>
+    <text x="445" y="270" font-size="13" font-weight="700" fill="#3b5bdb" text-anchor="middle">二档 · 接口</text>
+    <text x="445" y="294" font-size="13.5" fill="#172033" text-anchor="middle">Apply(amount int) int</text>
+    <text x="445" y="316" font-size="11.5" fill="#4b5b6b" text-anchor="middle">一个接口 + N 个带字段的类型</text>
+
+    <path d="M596 288 L622 288" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="630" y="240" width="270" height="96" rx="10" fill="#fdf6ec" stroke="#d9b382" stroke-dasharray="6 4"/>
+    <text x="765" y="270" font-size="13" font-weight="700" fill="#a16207" text-anchor="middle">rateRule / 满减规则…</text>
+    <text x="765" y="294" font-size="12" fill="#4b5b6b" text-anchor="middle">加一档 = 新类型 + 注册</text>
+    <text x="765" y="316" font-size="12" fill="#4b5b6b" text-anchor="middle">带状态就别每请求 new</text>
+
+    <text x="930" y="278" font-size="14" font-weight="700" fill="#3b5bdb">2.3 ns</text>
+    <text x="930" y="300" font-size="11.5" fill="#667085">0 B / 0 次分配</text>
+    <text x="930" y="320" font-size="11.5" fill="#667085">每请求新建则 +24 B</text>
+  </g>
+
+  <!-- 三档 -->
+  <g>
+    <rect x="40" y="360" width="220" height="96" rx="10" fill="#f1f5f9" stroke="#dbe3ec"/>
+    <text x="150" y="398" font-size="14.5" font-weight="700" fill="#172033" text-anchor="middle">整个订单域</text>
+    <text x="150" y="422" font-size="12" fill="#667085" text-anchor="middle">只认识工厂与接口族</text>
+    <text x="150" y="440" font-size="12" fill="#667085" text-anchor="middle">一整族对象一起换</text>
+
+    <path d="M266 408 L292 408" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="300" y="360" width="290" height="96" rx="10" fill="#fbeee6" stroke="#c2410c" stroke-width="2.4"/>
+    <text x="445" y="390" font-size="13" font-weight="700" fill="#c2410c" text-anchor="middle">三档 · 抽象工厂 + 注册表</text>
+    <text x="445" y="414" font-size="12.5" fill="#172033" text-anchor="middle">接口族 + 按名字查的注册表</text>
+    <text x="445" y="436" font-size="11.5" fill="#4b5b6b" text-anchor="middle">多出生命周期要管</text>
+
+    <path d="M596 408 L622 408" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="630" y="360" width="270" height="96" rx="10" fill="#fdf6ec" stroke="#d9b382" stroke-dasharray="6 4"/>
+    <text x="765" y="390" font-size="13" font-weight="700" fill="#a16207" text-anchor="middle">存储 / 签名器 / SDK 整套</text>
+    <text x="765" y="414" font-size="12" fill="#4b5b6b" text-anchor="middle">混搭会错，才配得上这层</text>
+    <text x="765" y="436" font-size="12" fill="#4b5b6b" text-anchor="middle">「以后可能换」不配</text>
+
+    <text x="930" y="398" font-size="14" font-weight="700" fill="#c2410c">+8 ns</text>
+    <text x="930" y="420" font-size="11.5" fill="#667085">一次注册表查找</text>
+    <text x="930" y="440" font-size="11.5" fill="#667085">外加一层新类型体系</text>
+  </g>
+
+  <!-- 底部判据 -->
+  <rect x="40" y="486" width="1020" height="76" rx="10" fill="#f7f4ec" stroke="#e6e1d6"/>
+  <text x="60" y="514" font-size="13.5" font-weight="700" fill="#172033">升档前先过两道闸：① 指得出「哪一行会因为需求变化而改」吗？指不出，一行都别加。</text>
+  <text x="60" y="542" font-size="13.5" fill="#172033">② 过去 12 个月这里改过 ≥2 次吗？git log 是证据，直觉不是。<tspan font-weight="700" fill="#0f766e">两道都过，才轮到挑哪一档。</tspan></text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+</svg>
