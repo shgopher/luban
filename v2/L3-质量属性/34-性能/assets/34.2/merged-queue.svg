@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="470" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">同样的 4 台机器：各自排队 40ms，共享队列 7.46ms</text>
+  <text x="40" y="80" font-size="14" fill="#667085">总吞吐 320 QPS、每台利用率 80%、S=10ms；差别只在「空闲的服务台能不能接别人的积压」</text>
+
+  <rect x="40" y="110" width="400" height="330" rx="12" fill="#ffffff" stroke="#e6e3da" stroke-width="1.5"/>
+  <text x="60" y="142" font-size="17" font-weight="600" fill="#b45309">各自排队：4 个 M/M/1</text>
+  <text x="60" y="166" font-size="13" fill="#667085">每个 worker 一个队列，自己的队自己排</text>
+  <rect x="70" y="190" width="70" height="90" rx="8" fill="#b45309" opacity="0.08" stroke="#b45309"/>
+  <rect x="84" y="198" width="42" height="14" rx="3" fill="#b45309" opacity="0.5"/>
+  <rect x="84" y="218" width="42" height="14" rx="3" fill="#b45309" opacity="0.5"/>
+  <rect x="84" y="238" width="42" height="14" rx="3" fill="#b45309" opacity="0.5"/>
+  <text x="105" y="298" font-size="12" fill="#667085" text-anchor="middle">worker 1</text>
+  <rect x="162" y="190" width="70" height="90" rx="8" fill="#b45309" opacity="0.08" stroke="#b45309"/>
+  <text x="197" y="238" font-size="12" fill="#667085" text-anchor="middle">空闲</text>
+  <text x="197" y="298" font-size="12" fill="#667085" text-anchor="middle">worker 2</text>
+  <rect x="254" y="190" width="70" height="90" rx="8" fill="#b45309" opacity="0.08" stroke="#b45309"/>
+  <rect x="268" y="198" width="42" height="14" rx="3" fill="#b45309" opacity="0.5"/>
+  <rect x="268" y="218" width="42" height="14" rx="3" fill="#b45309" opacity="0.5"/>
+  <rect x="268" y="238" width="42" height="14" rx="3" fill="#b45309" opacity="0.5"/>
+  <rect x="268" y="258" width="42" height="14" rx="3" fill="#b45309" opacity="0.5"/>
+  <text x="289" y="298" font-size="12" fill="#667085" text-anchor="middle">worker 3</text>
+  <rect x="346" y="190" width="70" height="90" rx="8" fill="#b45309" opacity="0.08" stroke="#b45309"/>
+  <rect x="360" y="198" width="42" height="14" rx="3" fill="#b45309" opacity="0.5"/>
+  <text x="381" y="298" font-size="12" fill="#667085" text-anchor="middle">worker 4</text>
+  <text x="70" y="340" font-size="13" fill="#172033">第 2 台空闲，但第 3 台的队不能过去</text>
+  <text x="70" y="392" font-size="26" font-weight="700" fill="#b45309">Wq = 40.0ms</text>
+  <text x="70" y="418" font-size="12" fill="#667085">4 个独立 M/M/1，每个 80 QPS、ρ=0.8</text>
+  <rect x="520" y="110" width="400" height="330" rx="12" fill="#ffffff" stroke="#e6e3da" stroke-width="1.5"/>
+  <text x="540" y="142" font-size="17" font-weight="600" fill="#0f766e">共享队列：1 个 M/M/4</text>
+  <text x="540" y="166" font-size="13" fill="#667085">一个大蛇形队，谁空了谁接下一个</text>
+  <text x="550" y="184" font-size="12" fill="#667085">公共队列</text>
+  <rect x="550" y="192" width="90" height="120" rx="8" fill="#0f766e" opacity="0.08" stroke="#0f766e"/>
+  <rect x="564" y="200" width="62" height="15" rx="3" fill="#0f766e" opacity="0.45"/>
+  <rect x="564" y="221" width="62" height="15" rx="3" fill="#0f766e" opacity="0.45"/>
+  <rect x="564" y="242" width="62" height="15" rx="3" fill="#0f766e" opacity="0.45"/>
+  <rect x="564" y="263" width="62" height="15" rx="3" fill="#0f766e" opacity="0.45"/>
+  <rect x="564" y="284" width="62" height="15" rx="3" fill="#0f766e" opacity="0.45"/>
+  <rect x="700" y="192" width="86" height="34" rx="6" fill="#0f766e" opacity="0.16" stroke="#0f766e"/>
+  <text x="743" y="214" font-size="12" fill="#0f766e" text-anchor="middle">服务台 1</text>
+  <line x1="642" y1="209" x2="696" y2="209" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="700" y="242" width="86" height="34" rx="6" fill="#0f766e" opacity="0.16" stroke="#0f766e"/>
+  <text x="743" y="264" font-size="12" fill="#0f766e" text-anchor="middle">服务台 2</text>
+  <line x1="642" y1="259" x2="696" y2="259" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="808" y="192" width="86" height="34" rx="6" fill="#0f766e" opacity="0.16" stroke="#0f766e"/>
+  <text x="851" y="214" font-size="12" fill="#0f766e" text-anchor="middle">服务台 3</text>
+  <line x1="642" y1="209" x2="804" y2="209" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="808" y="242" width="86" height="34" rx="6" fill="#0f766e" opacity="0.16" stroke="#0f766e"/>
+  <text x="851" y="264" font-size="12" fill="#0f766e" text-anchor="middle">服务台 4</text>
+  <line x1="642" y1="259" x2="804" y2="259" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="550" y="336" font-size="13" fill="#172033">空闲的台立刻接走队头，不浪费</text>
+  <text x="550" y="392" font-size="26" font-weight="700" fill="#0f766e">Wq = 7.46ms</text>
+  <text x="550" y="418" font-size="12" fill="#667085">1 个 M/M/4，总 320 QPS、ρ=0.8</text>
+  <text x="40" y="464" font-size="13" fill="#667085">同样的机器、同样的总利用率：只把「各自排队」换成「共享队列」，Wq 降到 1/5.4。</text>
+</svg>
