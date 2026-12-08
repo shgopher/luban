@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"runtime"
+	"sync"
 )
 
 func main() {
@@ -39,4 +40,32 @@ func main() {
 	})
 	h := Chain(final, WithTrace("鉴权"), WithTrace("限流"), WithTrace("日志"))
 	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodGet, "/pay", nil))
+
+	fmt.Println("\n⑤ 适配器：方法名从 WriteLine 翻译成 Log，调用方只认识 Logger")
+	var lg Logger = logAdapter{sdk: legacySDK{prefix: "[sdk]"}}
+	lg.Log("下单成功")
+
+	fmt.Println("\n⑥ 代理：同一个 Query 接口，权限与懒加载都在代理里")
+	px := &dbProxy{inner: &realDB{}}
+	fmt.Println("  无 token:", px.Query("select 1"))
+	px.token = "admin"
+	fmt.Println("  有 token:", px.Query("select 1"))
+
+	fmt.Println("\n⑦ 门面：调用方只认识 Checkout.PlaceOrder")
+	c := Checkout{}
+	fmt.Println("  正常下单:", c.PlaceOrder("sku-1", 9900))
+	fmt.Println("  卖完了: ", c.PlaceOrder("sold-out", 9900))
+
+	fmt.Println("\n⑧ 组合：文件与目录实现同一个 Size，一段递归求和")
+	tree := dir{children: []node{file{3}, dir{children: []node{file{5}, file{7}}}}}
+	fmt.Println("  总大小:", tree.Size())
+
+	fmt.Println("\n⑨ 单例：8 个 goroutine 抢初始化，只跑一次")
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() { defer wg.Done(); _ = Config() }()
+	}
+	wg.Wait()
+	fmt.Println("  初始化执行次数:", initRuns, "· 拿到同一个对象:", Config() == shared)
 }

@@ -2,7 +2,7 @@
 
 [0.7 模式解决的是 "变化点"：23 种模式的 Go 取舍索引](../../../v2/内功/0-内功/0.7-模式解决的是变化点.md) 的配套代码。
 
-正文给了一个需求：按会员档位算结算金额，档位参数（折扣率、满减、门槛）来自配置，运营会加档。这里把同一个需求用三种写法实现，并用基准测试量出「派发」「查表」「逃逸」三笔钱分别是多少。
+正文给了一个需求：按会员档位算结算金额，档位参数（折扣率、满减、门槛）来自配置，运营会加档。这里把同一个需求用三种写法实现，并用基准测试量出「派发」「查表」「逃逸」三笔钱分别是多少；另外把「七个高频」里的七个模式各写一个能跑的最小实现。
 
 ## 跑法
 
@@ -48,6 +48,23 @@ env: go1.27.1 darwin/arm64 GOMAXPROCS=8
   离开 日志
   离开 限流
   离开 鉴权
+
+⑤ 适配器：方法名从 WriteLine 翻译成 Log，调用方只认识 Logger
+[sdk] [app] 下单成功
+
+⑥ 代理：同一个 Query 接口，权限与懒加载都在代理里
+  无 token: permission denied
+  有 token: rows(select 1)
+
+⑦ 门面：调用方只认识 Checkout.PlaceOrder
+  正常下单: 下单成功
+  卖完了:  库存不足
+
+⑧ 组合：文件与目录实现同一个 Size，一段递归求和
+  总大小: 15
+
+⑨ 单例：8 个 goroutine 抢初始化，只跑一次
+  初始化执行次数: 1 · 拿到同一个对象: true
 ```
 
 ② 是这一节真正想说的话：**变化点没被隔离时，改配置不生效，你必须改代码再发版**；函数值和接口两列只是「隔离得多厚」的差别。④ 是「中间件 = 装饰器 + 责任链」的实物：注册顺序就是执行顺序，进出方向相反。
@@ -72,7 +89,8 @@ BenchmarkIfaceEscape-8     100000000         12.580 ns/op       24 B/op    1 all
 | `rules.go` | 三种写法：`priceIfElse`（switch）、`ruleFunc` + `buildFuncRules`（函数值）、`Rule` + `rateRule` + `buildIfaceRules`（接口），以及 `NewRule` |
 | `options.go` | functional options：`Server`、`Option`、四个 `WithXxx`、`NewServer` |
 | `middleware.go` | 中间件：`Middleware`、`WithTrace`、`Chain`（从后往前包） |
-| `main.go` | ① 结果对账、② 加一档时各写法动不动代码、③ options 默认值、④ 中间件洋葱顺序 |
+| `freq.go` | 另外五个高频落地：适配器、代理、门面、组合、单例 |
+| `main.go` | ① 结果对账、② 加一档时各写法动不动代码、③ options 默认值、④ 中间件洋葱顺序、⑤–⑨ 另外五个模式 |
 | `bench_test.go` | 六个基准：派发本身（Resolved）、派发 + map 查找（Lookup）、每请求新建并逃逸（Escape） |
 
 ## 一处需要知道的口径
