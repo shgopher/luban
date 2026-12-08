@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package charge.v1;
+
+option go_package = "rpcstubdemo/gen;chargev1";
+
+// ChargeService 是一个最小的支付服务：一个正常调用、一个慢调用、
+// 一个会失败的调用、一个大消息回显，用来分别验证 Stub 的四条路径。
+service ChargeService {
+  rpc Charge(ChargeRequest) returns (ChargeReply);
+  rpc Slow(SlowRequest) returns (SlowReply);
+  rpc Flaky(FlakyRequest) returns (FlakyReply);
+  rpc Echo(EchoRequest) returns (EchoReply);
+}
+
+message ChargeRequest {
+  string order_id = 1;
+  int64 amount_cents = 2;
+  string idempotency_key = 3;
+}
+
+message ChargeReply {
+  string charge_id = 1;
+  int64 amount_cents = 2;
+  bool deduped = 3;
+}
+
+message SlowRequest { int64 msleep = 1; }
+message SlowReply { string note = 1; }
+
+message FlakyRequest { string key = 1; }
+message FlakyReply { int32 attempt_on_server = 1; }
+
+message EchoRequest { bytes payload = 1; }
+message EchoReply { int64 size = 1; }

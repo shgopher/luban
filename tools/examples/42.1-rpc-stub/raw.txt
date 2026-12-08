@@ -1,0 +1,31 @@
+== ① 生成 Stub 的真实调用 ==
+Charge(order-1, 1999) → charge_id=ch_order-1 amount=1999 deduped=false
+单次耗时：0.13 ms
+线上字节：200 次共 37490 B → 每次 187 B；protobuf 载荷 请求 20 B + 响应 15 B
+每次调用的固定开销约 152 B（HTTP/2 帧头 + HPACK 头 + gRPC 5 B 消息头）
+
+== ② 同一个对象：protobuf vs JSON ==
+protobuf 20 B；JSON 69 B（3.5 倍）
+JSON：{"order_id":"order-1","amount_cents":1999,"idempotency_key":"idem-1"}
+
+== ③ deadline 传播：客户端 100ms，服务端睡 300ms ==
+client err：rpc error: code = DeadlineExceeded desc = context deadline exceeded（耗时 101 ms）
+server 侧 ctx.Err()：context deadline exceeded
+
+== ④ 重试 + 预算：服务端前 2 次返回 Unavailable ==
+client 共尝试 3 次，最终 err=<nil>，attempt_on_server=3（耗时 93 ms）
+不可重试错误（InvalidArgument）：client 只尝试 1 次 → rpc error: code = InvalidArgument desc = amount must be positive
+
+== ⑤ 幂等键：同一个 key 调 2 次 ==
+第 1 次 deduped=false charge_id=ch_order-2；第 2 次 deduped=true charge_id=ch_order-2；服务端真正扣款 1 次
+
+== ⑥ 默认 4 MiB 收包上限：发 5 MiB ==
+client 尝试 1 次（消息超限被归为不可重试）
+err：rpc error: code = ResourceExhausted desc = grpc: received message larger than max (5242885 vs. 4194304)
+code=ResourceExhausted（这是服务端默认 4 MiB 收包上限的保护，不是网络错误）
+
+== ⑦ 可观测：request id 跟着 metadata 进到服务端 ==
+server 侧读到的 x-request-id：req-7f3a
+
+== ⑧ 服务端视角的连接级统计 ==
+上述全部调用共用 1 条 TCP 连接，累计线上字节 105156 B

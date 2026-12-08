@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1080" height="620" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">写后失效：广播到了就立刻删，漏了就等 TTL</text>
+  <text x="40" y="82" font-size="14" fill="#667085">示例：写 DB 21ms → DEL L2 → PUBLISH；B 停掉订阅后 100ms 仍读到旧值，1s TTL 到期才回源</text>
+  <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#667085"/></marker></defs>
+  <text x="60" y="150" font-size="17" font-weight="700" fill="#172033">广播正常：A、B 都收到</text>
+  <line x1="110" y1="300" x2="980" y2="300" stroke="#e6e3da" stroke-width="2"/>
+  <line x1="110.0" y1="300" x2="110.0" y2="307" stroke="#e6e3da" stroke-width="2"/>
+  <text x="110.0" y="328" font-size="12" fill="#667085" text-anchor="middle">0ms</text>
+  <line x1="505.45454545454544" y1="300" x2="505.45454545454544" y2="307" stroke="#e6e3da" stroke-width="2"/>
+  <text x="505.45454545454544" y="328" font-size="12" fill="#667085" text-anchor="middle">500ms</text>
+  <line x1="900.9090909090909" y1="300" x2="900.9090909090909" y2="307" stroke="#e6e3da" stroke-width="2"/>
+  <text x="900.9090909090909" y="328" font-size="12" fill="#667085" text-anchor="middle">1000ms</text>
+  <circle cx="110.0" cy="300" r="6" fill="#1d4ed8"/>
+  <text x="120.0" y="252" font-size="12.5" fill="#667085">0–22ms：写 DB（21ms）→ DEL L2 → PUBLISH</text>
+  <circle cx="128.1909090909091" cy="300" r="6" fill="#0f766e"/>
+  <text x="138.1909090909091" y="280" font-size="12.5" fill="#0f766e">A/B 删 L1（约 1ms）</text>
+  <text x="228.63636363636363" y="360" font-size="13" fill="#172033">之后读：L1 miss → L2/DB 拿到新值</text>
+  <text x="60" y="390" font-size="17" font-weight="700" fill="#172033">B 漏掉广播：只能等 TTL</text>
+  <line x1="110" y1="510" x2="980" y2="510" stroke="#e6e3da" stroke-width="2"/>
+  <line x1="110.0" y1="510" x2="110.0" y2="517" stroke="#e6e3da" stroke-width="2"/>
+  <text x="110.0" y="538" font-size="12" fill="#667085" text-anchor="middle">0ms</text>
+  <line x1="505.45454545454544" y1="510" x2="505.45454545454544" y2="517" stroke="#e6e3da" stroke-width="2"/>
+  <text x="505.45454545454544" y="538" font-size="12" fill="#667085" text-anchor="middle">500ms</text>
+  <line x1="900.9090909090909" y1="510" x2="900.9090909090909" y2="517" stroke="#e6e3da" stroke-width="2"/>
+  <text x="900.9090909090909" y="538" font-size="12" fill="#667085" text-anchor="middle">1000ms</text>
+  <circle cx="110.0" cy="510" r="6" fill="#1d4ed8"/>
+  <text x="120.0" y="462" font-size="12.5" fill="#667085">同样写：DB → DEL L2 → PUBLISH（B 没收到）</text>
+  <circle cx="189.0909090909091" cy="510" r="6" fill="#b45309"/>
+  <text x="199.0909090909091" y="490" font-size="12.5" fill="#b45309">B 读 L1：仍是旧值 89</text>
+  <line x1="900.9090909090909" y1="450" x2="900.9090909090909" y2="560" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="892.9090909090909" y="440" font-size="12.5" font-weight="600" fill="#b91c1c" text-anchor="end">L1 TTL 1s 到期</text>
+  <circle cx="917.5181818181818" cy="510" r="6" fill="#0f766e"/>
+  <text x="909.5181818181818" y="576" font-size="12.5" fill="#0f766e" text-anchor="end">TTL 到期后回源：79（21.5ms）</text>
+  <text x="60" y="600" font-size="13" fill="#172033">结论：广播把不一致窗口从「TTL 长度」压到「一条消息的延迟」；TTL 只负责兜住广播丢失与实例重启。</text>
+</svg>

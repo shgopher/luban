@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="640" viewBox="0 0 1080 640" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1080" height="640" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">两级缓存：L1 在进程里，L2 与真相在进程外</text>
+  <text x="40" y="82" font-size="14" fill="#667085">本机实测 L1 58ns、L2 70µs、DB 21.32ms；写路径先删 L2，再广播删所有实例的 L1</text>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#667085"/></marker><marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/></marker></defs>
+  <rect x="60" y="150" width="260" height="130" rx="10" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="190.0" y="178" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">Pod A</text>
+  <text x="190.0" y="202" font-size="12.5" fill="#667085" text-anchor="middle">L1：LRU + TTL(1s)</text>
+  <text x="190.0" y="222" font-size="12.5" fill="#667085" text-anchor="middle">命中 58ns</text>
+  <rect x="60" y="390" width="260" height="130" rx="10" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="190.0" y="418" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">Pod B</text>
+  <text x="190.0" y="442" font-size="12.5" fill="#667085" text-anchor="middle">L1：LRU + TTL(1s)</text>
+  <text x="190.0" y="462" font-size="12.5" fill="#667085" text-anchor="middle">各自一份副本</text>
+  <rect x="470" y="250" width="230" height="170" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="585.0" y="278" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">Redis L2</text>
+  <text x="585.0" y="302" font-size="12.5" fill="#667085" text-anchor="middle">共享一份</text>
+  <text x="585.0" y="322" font-size="12.5" fill="#667085" text-anchor="middle">命中 70µs</text>
+  <text x="585.0" y="342" font-size="12.5" fill="#667085" text-anchor="middle">TTL 30s</text>
+  <rect x="850" y="250" width="180" height="170" rx="10" fill="#fef2f2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="940.0" y="278" font-size="16" font-weight="700" fill="#172033" text-anchor="middle">数据库</text>
+  <text x="940.0" y="302" font-size="12.5" fill="#667085" text-anchor="middle">唯一真相</text>
+  <text x="940.0" y="322" font-size="12.5" fill="#667085" text-anchor="middle">回源 21.32ms</text>
+  <line x1="320" y1="215" x2="468" y2="290" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="320" y1="455" x2="468" y2="380" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="700" y1="315" x2="848" y2="315" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="706" y="300" font-size="12" fill="#667085">L2 miss，回源</text>
+  <line x1="848" y1="355" x2="702" y2="355" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="706" y="378" font-size="12" fill="#667085">回填</text>
+  <line x1="468" y1="300" x2="322" y2="235" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+  <line x1="468" y1="360" x2="322" y2="455" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+  <text x="350" y="330" font-size="12.5" font-weight="600" fill="#b45309">PUBLISH 失效</text>
+  <text x="60" y="120" font-size="13" fill="#667085">读：请求先到本实例 L1 → 未命中查 L2 → 再未命中回源 DB，并逐层回填。</text>
+  <text x="60" y="590" font-size="13" fill="#172033">写：先写 DB，再 DEL L2，最后 PUBLISH；A、B 收到消息各自删 L1，没收到的靠 TTL 过期兜底。</text>
+</svg>
