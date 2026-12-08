@@ -55,7 +55,7 @@ func main() {
 			switch {
 			case o > 1.000001:
 				verdict = "被打满→雪崩"
-			case math.Abs(o-1) <= 1e-9:
+			case math.Abs(o-1) < 0.0001:
 				verdict = "正好卡在100%，抖动即挂"
 			case o >= 0.9:
 				verdict = "可接管但没余量"
@@ -77,10 +77,12 @@ func main() {
 		base    float64
 		switchS int
 	}
+	// sw 是单次切换秒数：主备人工切换 30 分钟，双活/三单元 10 秒。
+	// 三单元各承担 1/3，坏一个后剩 2/3 容量，所以基线取 2/3 时接管后正好 100%。
 	for _, f := range []form{
-		{"主备", 2, 0.50, 1800},
+		{"主备", 2, 0.50, 30 * 60},
 		{"双活", 2, 0.50, 10},
-		{"三单元互备", 3, 0.667, 10},
+		{"三单元互备", 3, 2.0 / 3, 10},
 	} {
 		down := time.Duration(4*(120+f.switchS)) * time.Second
 		a := 1 - down.Hours()/(365*24)
