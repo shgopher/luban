@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 640" role="img" aria-labelledby="t d">
+<title id="t">告警链路：症状进告警、原因进看板，经规则与 Alertmanager 后只叫该叫的人</title>
+<desc id="d">左起四段：信号源把用户可感知的症状（错误率、P99、成交率）送进告警，原因类信号（CPU、GC、单机磁盘）只上看板，只有不可逆的未来症状例外；规则段用窗口、for、从 SLO 反推的阈值把信号变成告警；Alertmanager 段做分组、抑制、带过期的静默与分级路由；最后按 P1 电话、P2 IM、P3 工单通知人，并配上 15 分钟能止血的 runbook。底部是判别句式。</desc>
+<rect width="1120" height="640" fill="#ffffff"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5"
+ markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+ <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280"/></marker></defs>
+<text x="40" y="44" font-size="21" font-weight="700" fill="#111827" text-anchor="start">告警链路：只有「用户已经在疼」的信号，才允许叫醒人</text>
+<text x="40" y="70" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">一条告警从指标到人，中间有四道闸门；任何一道写错，结果都是「该响的没响」或「不该响的响了」。</text>
+<text x="40" y="116" font-size="15" font-weight="700" fill="#374151" text-anchor="start">① 信号</text>
+<text x="320" y="116" font-size="15" font-weight="700" fill="#374151" text-anchor="start">② 规则</text>
+<text x="600" y="116" font-size="15" font-weight="700" fill="#374151" text-anchor="start">③ Alertmanager</text>
+<text x="880" y="116" font-size="15" font-weight="700" fill="#374151" text-anchor="start">④ 人</text>
+<rect x="40" y="130" width="250" height="78" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="58" y="156" font-size="13" font-weight="700" fill="#065f46" text-anchor="start">症状：用户已在受苦</text>
+<text x="58" y="178" font-size="11.5" font-weight="400" fill="#065f46" text-anchor="start">错误率 / P99 / 队列等待 / 成交率</text>
+<text x="58" y="197" font-size="12" font-weight="700" fill="#047857" text-anchor="start">→ 进告警</text>
+<rect x="40" y="220" width="250" height="74" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="58" y="246" font-size="13" font-weight="700" fill="#374151" text-anchor="start">原因：可能马上受苦</text>
+<text x="58" y="267" font-size="11.5" font-weight="400" fill="#4b5563" text-anchor="start">CPU / GC / 单机磁盘 / 线程池</text>
+<text x="58" y="285" font-size="12" font-weight="700" fill="#4b5563" text-anchor="start">→ 上看板，挂在症状下</text>
+<rect x="40" y="308" width="250" height="74" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="58" y="334" font-size="13" font-weight="700" fill="#92400e" text-anchor="start">未来症状：越界不可逆</text>
+<text x="58" y="355" font-size="11.5" font-weight="400" fill="#78350f" text-anchor="start">磁盘写满 / 证书过期 / binlog 追不上</text>
+<text x="58" y="373" font-size="12" font-weight="700" fill="#b45309" text-anchor="start">→ 进告警，写「还剩多久」</text>
+<rect x="320" y="130" width="240" height="252" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+<text x="338" y="158" font-size="13" font-weight="700" fill="#312e81" text-anchor="start">三个旋钮决定误报/漏报</text>
+<text x="338" y="182" font-size="12.5" font-weight="700" fill="#3730a3" text-anchor="start">窗口</text>
+<text x="378" y="182" font-size="12" font-weight="400" fill="#1e1b4b" text-anchor="start">≥ 4 × 抓取间隔</text>
+<text x="378" y="200" font-size="11" font-weight="400" fill="#4c1d95" text-anchor="start">15s 抓取 → 至少 1m</text>
+<text x="338" y="234" font-size="12.5" font-weight="700" fill="#3730a3" text-anchor="start">for</text>
+<text x="378" y="234" font-size="12" font-weight="400" fill="#1e1b4b" text-anchor="start">按燃烧速度</text>
+<text x="378" y="252" font-size="11" font-weight="400" fill="#4c1d95" text-anchor="start">P1 2–5m，P2 30m</text>
+<text x="338" y="286" font-size="12.5" font-weight="700" fill="#3730a3" text-anchor="start">阈值</text>
+<text x="378" y="286" font-size="12" font-weight="400" fill="#1e1b4b" text-anchor="start">从 SLO 反推</text>
+<text x="378" y="304" font-size="11" font-weight="400" fill="#4c1d95" text-anchor="start">99.9% → 1.44% / BR 14.4</text>
+<text x="338" y="366" font-size="10.8" font-weight="400" fill="#4338ca" text-anchor="start">多窗口：长窗看趋势，短窗确认还在烧</text>
+<rect x="600" y="130" width="240" height="252" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+<text x="618" y="158" font-size="13" font-weight="700" fill="#831843" text-anchor="start">四件套只管「怎么发」</text>
+<text x="618" y="184" font-size="12.5" font-weight="700" fill="#9d174d" text-anchor="start">分组</text>
+<text x="668" y="184" font-size="11.2" font-weight="400" fill="#500724" text-anchor="start">同名 + 同故障域 → 1 条</text>
+<text x="618" y="228" font-size="12.5" font-weight="700" fill="#9d174d" text-anchor="start">抑制</text>
+<text x="668" y="228" font-size="11.2" font-weight="400" fill="#500724" text-anchor="start">上游挂了，下游静音</text>
+<text x="618" y="272" font-size="12.5" font-weight="700" fill="#9d174d" text-anchor="start">静默</text>
+<text x="668" y="272" font-size="11.2" font-weight="400" fill="#500724" text-anchor="start">必须带过期时间</text>
+<text x="618" y="316" font-size="12.5" font-weight="700" fill="#9d174d" text-anchor="start">分级路由</text>
+<text x="668" y="316" font-size="11.2" font-weight="400" fill="#500724" text-anchor="start">P1 电话，P3 工单</text>
+<text x="618" y="362" font-size="11" font-weight="400" fill="#831843" text-anchor="start">分流键：severity + 故障域</text>
+<rect x="880" y="130" width="200" height="118" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="898" y="156" font-size="13" font-weight="700" fill="#1e3a8a" text-anchor="start">按级别叫人</text>
+<text x="898" y="180" font-size="11.5" font-weight="400" fill="#1e40af" text-anchor="start">P0/P1 电话 + IM</text>
+<text x="898" y="200" font-size="11.5" font-weight="400" fill="#1e40af" text-anchor="start">P2 工作时间 IM</text>
+<text x="898" y="220" font-size="11.5" font-weight="400" fill="#1e40af" text-anchor="start">P3 工单 / 只看板</text>
+<rect x="880" y="262" width="200" height="120" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+<text x="898" y="288" font-size="13" font-weight="700" fill="#9a3412" text-anchor="start">runbook</text>
+<text x="898" y="311" font-size="11.2" font-weight="400" fill="#7c2d12" text-anchor="start">含义 + 3 条查询</text>
+<text x="898" y="331" font-size="11.2" font-weight="400" fill="#7c2d12" text-anchor="start">止血动作（可退）</text>
+<text x="898" y="351" font-size="11.2" font-weight="400" fill="#7c2d12" text-anchor="start">owner / 升级路径</text>
+<text x="898" y="372" font-size="11" font-weight="700" fill="#c2410c" text-anchor="start">标准：15 分钟止血</text>
+<line x1="290" y1="230" x2="318" y2="230" stroke="#6b7280" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="560" y1="230" x2="598" y2="230" stroke="#6b7280" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="840" y1="230" x2="878" y2="230" stroke="#6b7280" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="40" y="404" width="1040" height="100" rx="10" fill="#f9fafb" stroke="#d1d5db" stroke-width="1.5"/>
+<text x="60" y="432" font-size="14" font-weight="700" fill="#111827" text-anchor="start">判别句式（一句话决定该不该叫人）</text>
+<text x="60" y="460" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">「用户现在疼吗？」疼 → 症状，叫人    「用户快疼了吗？」快 → 未来症状，提前叫人</text>
+<text x="60" y="484" font-size="12.5" font-weight="400" fill="#374151" text-anchor="start">「这可能是疼的原因」→ 原因，上板；例外只有一种：越界后不可逆（磁盘写满、证书过期），此时原因就是未来症状。</text>
+<text x="40" y="540" font-size="12.5" font-weight="400" fill="#4b5563" text-anchor="start">代价：窗口和 for 都会推迟发现。本机实测：注入 100% 错误 → 2 分 27 秒后 P1 落地（for: 2m + 求值对齐）。</text>
+<text x="40" y="566" font-size="12.5" font-weight="400" fill="#4b5563" text-anchor="start">一个反例：数据库挂了，12 条下游 P2 同时响；不抑制就要发 17 次通知，抑制后 3 次，但抑制范围写错会连异机房的真故障一起吞掉。</text>
+</svg>

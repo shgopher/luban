@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 660" role="img" aria-labelledby="title desc">
+  <title id="title">OTel 的四层契约：业务库只依赖 API，SDK 在 main 里装配，数据经 OTLP 到 Collector，再由 exporter 送去后端</title>
+  <desc id="desc">左框是应用进程：上层是业务/库代码，只 import API，没装 SDK 时是 no-op；下层是 main 装配的 SDK，决定采样率、资源属性、批量与 exporter 地址；出口是 OTLP 客户端。中间是 Collector：receiver 接收、processor 做脱敏/采样/属性映射、exporter 同时写旧后端与新后端（双写）。右侧是三个后端。箭头标注：换后端只改 exporter 那一格，业务代码一行不改。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563"/></marker>
+  </defs>
+  <rect width="1080" height="660" fill="#ffffff"/>
+  <text x="40" y="44" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#111827">四层契约：换后端只动最右两格，左边一行不改</text>
+  <g font-family="-apple-system, 'PingFang SC', sans-serif">
+
+    <!-- 应用进程 -->
+    <rect x="40" y="80" width="300" height="400" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="60" y="108" font-size="14" font-weight="700" fill="#475569">① 应用进程</text>
+
+    <rect x="60" y="124" width="260" height="104" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="190" y="152" text-anchor="middle" font-size="15" font-weight="700" fill="#312e81">业务 / 库代码</text>
+    <text x="190" y="176" text-anchor="middle" font-size="12.5" fill="#312e81">只 import API：otel.Tracer</text>
+    <text x="190" y="198" text-anchor="middle" font-size="12.5" fill="#312e81">没装 SDK 时 = no-op</text>
+
+    <line x1="190" y1="228" x2="190" y2="258" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+    <text x="202" y="248" font-size="11.5" fill="#4b5563">SetTracerProvider(tp)</text>
+
+    <rect x="60" y="260" width="260" height="116" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="190" y="288" text-anchor="middle" font-size="15" font-weight="700" fill="#065f46">main：装配 SDK</text>
+    <text x="190" y="312" text-anchor="middle" font-size="12.5" fill="#065f46">采样率 · 资源属性 · 批量</text>
+    <text x="190" y="334" text-anchor="middle" font-size="12.5" fill="#065f46">决定数据导出到谁</text>
+    <text x="190" y="358" text-anchor="middle" font-size="11.5" fill="#047857">（这一格和库无关）</text>
+
+    <line x1="190" y1="376" x2="190" y2="404" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="60" y="406" width="260" height="52" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+    <text x="190" y="428" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">OTLP 客户端 :4317 / :4318</text>
+    <text x="190" y="448" text-anchor="middle" font-size="11.5" fill="#475569">协议在这里固定，换后端不换协议</text>
+
+    <!-- OTLP 箭头 -->
+    <line x1="320" y1="432" x2="392" y2="432" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="356" y="418" text-anchor="middle" font-size="11.5" fill="#4b5563">OTLP</text>
+
+    <!-- Collector -->
+    <rect x="394" y="80" width="300" height="400" rx="14" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+    <text x="414" y="108" font-size="14" font-weight="700" fill="#92400e">② Collector（把"换"收在一处）</text>
+
+    <rect x="414" y="124" width="260" height="62" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="544" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">receiver</text>
+    <text x="544" y="172" text-anchor="middle" font-size="12" fill="#92400e">接收 otlp / prometheus / filelog</text>
+
+    <line x1="544" y1="186" x2="544" y2="208" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="414" y="210" width="260" height="86" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="544" y="236" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">processor</text>
+    <text x="544" y="258" text-anchor="middle" font-size="12" fill="#92400e">脱敏 · 采样 · 属性名映射 · 批量</text>
+    <text x="544" y="280" text-anchor="middle" font-size="12" fill="#92400e">属性名在这里被改写成统一规范</text>
+
+    <line x1="544" y1="296" x2="544" y2="318" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="414" y="320" width="260" height="70" rx="10" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+    <text x="544" y="346" text-anchor="middle" font-size="14" font-weight="700" fill="#78350f">exporter（双写）</text>
+    <text x="544" y="368" text-anchor="middle" font-size="12" fill="#92400e">旧后端 + 新后端，两个都写</text>
+
+    <text x="544" y="420" text-anchor="middle" font-size="12" fill="#92400e">迁移期双写，迁完删一行 exporter 即可回退</text>
+
+    <!-- 到后端 -->
+    <line x1="694" y1="340" x2="760" y2="216" stroke="#4b5563" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="694" y1="352" x2="760" y2="352" stroke="#4b5563" stroke-width="1.8" marker-end="url(#arr)"/>
+    <line x1="694" y1="366" x2="760" y2="486" stroke="#4b5563" stroke-width="1.8" marker-end="url(#arr)"/>
+
+    <!-- 后端 -->
+    <rect x="762" y="176" width="276" height="76" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+    <text x="900" y="204" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">旧后端：Jaeger / 现有 APM</text>
+    <text x="900" y="228" text-anchor="middle" font-size="12" fill="#475569">迁移期间照常出图，不中断</text>
+
+    <rect x="762" y="316" width="276" height="76" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="900" y="344" text-anchor="middle" font-size="15" font-weight="700" fill="#312e81">新后端：Tempo / Prometheus</text>
+    <text x="900" y="368" text-anchor="middle" font-size="12" fill="#3730a3">迁移目标，与旧后端并行一段时间</text>
+
+    <rect x="762" y="450" width="276" height="76" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="900" y="478" text-anchor="middle" font-size="15" font-weight="700" fill="#065f46">Loki / 对象存储</text>
+    <text x="900" y="502" text-anchor="middle" font-size="12" fill="#047857">日志与冷存储，同一个出口</text>
+
+    <!-- 右边标注 -->
+    <text x="762" y="146" font-size="12.5" font-weight="700" fill="#b91c1c">只改这里 → 业务代码 0 改动</text>
+    <line x1="762" y1="156" x2="740" y2="330" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4 4"/>
+
+    <!-- 底部对照 -->
+    <rect x="40" y="552" width="998" height="84" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="60" y="582" font-size="13" fill="#334155">和 Go 里的 database/sql 是同一个套路：业务只认接口，驱动在 main 注册，换库只改一个字符串。</text>
+    <text x="60" y="610" font-size="12.5" fill="#475569">sql.Open("mysql", dsn) ↔ otel.Tracer() ｜ 驱动 ↔ SDK+Exporter ｜ 驱动协议 ↔ OTLP ｜ 连接池中间件 ↔ Collector</text>
+  </g>
+</svg>

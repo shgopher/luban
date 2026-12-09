@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" role="img" aria-labelledby="title desc">
+  <title id="title">两个实例的 P99 不能取平均：分位数是排序位置，必须先逐桶相加再算</title>
+  <desc id="desc">三块面板。实例 A：98% 的请求在 8 毫秒内，2% 在 115 毫秒左右，累积桶到 120 毫秒时为 100%，查询算出的 P99 是 110 毫秒。实例 B：97% 的请求在 8 毫秒内，3% 在 290 毫秒左右，P99 是 284 毫秒。把两台合并后：97.5% 在 8 毫秒内，1% 在 115 毫秒，1.5% 在 290 毫秒，真实 P99 是 290 毫秒，查询算出 267 毫秒。底部对比：把两个 P99 取平均得到 190 毫秒，比真实值低 34%；先合并桶再算得到 267 毫秒，只低 8%。图上的百分比来自本机实测，桶边界经过简化。</desc>
+  <rect width="1120" height="620" fill="#ffffff"/>
+  <text x="40" y="42" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#111827">P99 是「第 99% 个样本落在哪」，不是「可以相加的数」</text>
+  <g font-family="-apple-system, 'PingFang SC', sans-serif">
+
+    <!-- 面板 A -->
+    <rect x="40" y="80" width="300" height="250" rx="12" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="60" y="112" font-size="16" font-weight="700" fill="#312e81">实例 A · 细桶</text>
+    <text x="60" y="136" font-size="12" fill="#4c1d95">98% 的请求 8ms；每 50 个有 1 个慢 115ms</text>
+    <g font-size="13" fill="#312e81">
+      <text x="60" y="174">≤ 8ms</text><text x="250" y="174" text-anchor="end" font-weight="700">98.0%</text>
+      <line x1="60" y1="184" x2="320" y2="184" stroke="#c7d2fe"/>
+      <text x="60" y="208">≤ 120ms</text><text x="250" y="208" text-anchor="end" font-weight="700">100%</text>
+      <line x1="60" y1="218" x2="320" y2="218" stroke="#c7d2fe"/>
+      <text x="60" y="242">≤ 300ms</text><text x="250" y="242" text-anchor="end" font-weight="700">100%</text>
+    </g>
+    <rect x="60" y="266" width="260" height="44" rx="8" fill="#ffffff" stroke="#4f46e5" stroke-width="1.2"/>
+    <text x="72" y="288" font-size="12" fill="#3730a3">查询算出 P99</text>
+    <text x="300" y="293" text-anchor="end" font-size="17" font-weight="700" fill="#312e81">110ms</text>
+    <text x="72" y="303" font-size="10.5" fill="#6b7280">真实值 ≈ 115ms（落在 100–120ms 桶内）</text>
+
+    <!-- 面板 B -->
+    <rect x="410" y="80" width="300" height="250" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="430" y="112" font-size="16" font-weight="700" fill="#065f46">实例 B · 细桶</text>
+    <text x="430" y="136" font-size="12" fill="#065f46">97% 的请求 8ms；每 33 个有 1 个慢 290ms</text>
+    <g font-size="13" fill="#065f46">
+      <text x="430" y="174">≤ 8ms</text><text x="620" y="174" text-anchor="end" font-weight="700">97.0%</text>
+      <line x1="430" y1="184" x2="690" y2="184" stroke="#a7f3d0"/>
+      <text x="430" y="208">≤ 120ms</text><text x="620" y="208" text-anchor="end" font-weight="700">97.0%</text>
+      <line x1="430" y1="218" x2="690" y2="218" stroke="#a7f3d0"/>
+      <text x="430" y="242">≤ 300ms</text><text x="620" y="242" text-anchor="end" font-weight="700">100%</text>
+    </g>
+    <rect x="430" y="266" width="260" height="44" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.2"/>
+    <text x="442" y="288" font-size="12" fill="#065f46">查询算出 P99</text>
+    <text x="670" y="293" text-anchor="end" font-size="17" font-weight="700" fill="#065f46">284ms</text>
+    <text x="442" y="303" font-size="10.5" fill="#6b7280">真实值 ≈ 290ms（落在 250–300ms 桶内）</text>
+
+    <!-- 面板 合并 -->
+    <rect x="780" y="80" width="300" height="250" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="800" y="112" font-size="16" font-weight="700" fill="#92400e">A + B 合并 · 同权重</text>
+    <text x="800" y="136" font-size="12" fill="#92400e">两台共 2.5% 慢请求，99% 落进 B 的慢桶</text>
+    <g font-size="13" fill="#92400e">
+      <text x="800" y="174">≤ 8ms</text><text x="990" y="174" text-anchor="end" font-weight="700">97.5%</text>
+      <line x1="800" y1="184" x2="1060" y2="184" stroke="#fcd34d"/>
+      <text x="800" y="208">≤ 120ms</text><text x="990" y="208" text-anchor="end" font-weight="700">98.5%</text>
+      <line x1="800" y1="218" x2="1060" y2="218" stroke="#fcd34d"/>
+      <text x="800" y="242">≤ 300ms</text><text x="990" y="242" text-anchor="end" font-weight="700">100%</text>
+    </g>
+    <rect x="800" y="266" width="260" height="44" rx="8" fill="#ffffff" stroke="#d97706" stroke-width="1.2"/>
+    <text x="812" y="288" font-size="12" fill="#92400e">合并桶后 P99</text>
+    <text x="1040" y="293" text-anchor="end" font-size="17" font-weight="700" fill="#92400e">267ms</text>
+    <text x="812" y="303" font-size="10.5" fill="#6b7280">真实值 ≈ 290ms；-8% 是桶内插值的残差</text>
+
+    <!-- 结论条 -->
+    <rect x="40" y="370" width="510" height="96" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="60" y="400" font-size="15" font-weight="700" fill="#991b1b">✗ 把两个 P99 取平均：(110 + 284) / 2 = 190ms</text>
+    <text x="60" y="426" font-size="13" fill="#7f1d1d">真实 P99 是 290ms，平均法低估 34%。分位数没有「平均」这个运算。</text>
+    <text x="60" y="450" font-size="12" fill="#991b1b">两台流量不同时，平均法还会把大实例和小实例等权，错得更没边。</text>
+
+    <rect x="570" y="370" width="510" height="96" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="590" y="400" font-size="15" font-weight="700" fill="#065f46">✓ 先逐桶相加，再算分位：267ms</text>
+    <text x="590" y="426" font-size="13" fill="#065f46">桶计数可加（每个桶都是一条序列），且天然按流量加权。</text>
+    <text x="590" y="450" font-size="12" fill="#047857">剩余 8% 误差来自桶内均匀分布的假设：桶越粗，误差越大。</text>
+
+    <!-- 底部要点 -->
+    <text x="40" y="514" font-size="14" font-weight="700" fill="#111827">为什么不能平均：分位数回答的是「排序后的位置」，两台实例的 110ms 和 284ms 不是同一件事。</text>
+    <text x="40" y="542" font-size="13" fill="#374151">可以相加的只有桶计数：<tspan font-family="ui-monospace, Menlo, monospace" fill="#1f2937">_bucket{le="0.12"}</tspan> 在 A 是 100%、在 B 是 97%，相加后是两台合计的 98.5%。</text>
+    <text x="40" y="570" font-size="13" fill="#374151">桶边界必须一致：把「粗桶实例 C」并进同一条 <tspan font-family="ui-monospace, Menlo, monospace" fill="#1f2937">sum by (le)</tspan> 后，本机查询从 267ms 跳到 400ms——两套 le 取并集，累积计数就不成立了。</text>
+    <text x="40" y="598" font-size="11" fill="#9ca3af">数据：本机 Prometheus 3.5.0 + client_golang 1.25.0 实验，重复运行会在 ±5% 内漂移；桶边界为便于阅读做了合并。</text>
+  </g>
+</svg>

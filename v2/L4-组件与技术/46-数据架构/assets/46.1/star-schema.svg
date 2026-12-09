@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="800" viewBox="0 0 1220 800" font-family="PingFang SC, Noto Sans CJK SC, Source Han Sans SC, sans-serif">
+  <rect width="1220" height="800" fill="#ffffff"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#1f2d3d">图 1｜星型模型：一张事实表，围着它放维度表</text>
+  <text x="40" y="84" font-size="15" fill="#5b6b7c">事实表只存“代理键 + 度量”，维度表存“代理键 + 描述属性”。读报表时按代理键 join，最多 1–3 次。</text>
+
+  <!-- 事实表 -->
+  <rect x="430" y="300" width="360" height="230" rx="10" fill="#eef6ff" stroke="#2f6fd0" stroke-width="2"/>
+  <text x="450" y="332" font-size="19" font-weight="700" fill="#1b4f9c">fact_sales（事实表）</text>
+  <text x="450" y="360" font-size="14" fill="#30475e">order_no       ← 退化维度，单号不建维</text>
+  <text x="450" y="386" font-size="14" fill="#30475e">product_key  ← 外键，指向维度的那一版</text>
+  <text x="450" y="412" font-size="14" fill="#30475e">date_key      ← 外键，指向日期维</text>
+  <text x="450" y="438" font-size="14" fill="#30475e">store_key     ← 外键，指向门店维</text>
+  <text x="450" y="468" font-size="14" font-weight="700" fill="#1b4f9c">amount（金额）← 度量，可加</text>
+  <text x="450" y="500" font-size="13" fill="#7a8a99">没有 category、没有店名——描述都不在这里</text>
+
+  <!-- 商品维度 -->
+  <rect x="50" y="250" width="330" height="290" rx="10" fill="#f4fff6" stroke="#2f9c5b" stroke-width="2"/>
+  <text x="70" y="282" font-size="18" font-weight="700" fill="#1c6b3d">dim_product（商品维）</text>
+  <text x="70" y="312" font-size="14" fill="#30475e">product_key PK ← 代理键，每版一个</text>
+  <text x="70" y="338" font-size="14" fill="#30475e">product_id    ← 业务键，ERP 编码</text>
+  <text x="70" y="364" font-size="14" fill="#30475e">name / category</text>
+  <text x="70" y="390" font-size="14" fill="#30475e">valid_from / valid_to</text>
+  <text x="70" y="416" font-size="14" fill="#30475e">is_current</text>
+  <text x="70" y="442" font-size="14" fill="#30475e">version</text>
+  <text x="70" y="478" font-size="13" fill="#1c6b3d">P-100 有两行：2023-01-01 手机 →</text>
+  <text x="70" y="498" font-size="13" fill="#1c6b3d">2024-06-01 智能设备</text>
+  <text x="70" y="522" font-size="13" fill="#7a8a99">同一个商品，两个代理键</text>
+
+  <!-- 日期维度 -->
+  <rect x="470" y="120" width="280" height="130" rx="10" fill="#fff8e8" stroke="#c98a12" stroke-width="2"/>
+  <text x="490" y="152" font-size="17" font-weight="700" fill="#8a5a00">dim_date（日期维）</text>
+  <text x="490" y="180" font-size="14" fill="#30475e">date_key PK</text>
+  <text x="490" y="204" font-size="14" fill="#30475e">年 / 季 / 月 / 周</text>
+  <text x="490" y="228" font-size="14" fill="#30475e">是否节假日 / 财年</text>
+
+  <!-- 门店维度 -->
+  <rect x="850" y="250" width="320" height="230" rx="10" fill="#fdf2fb" stroke="#b551a0" stroke-width="2"/>
+  <text x="870" y="282" font-size="17" font-weight="700" fill="#8a2f78">dim_store（门店维）</text>
+  <text x="870" y="312" font-size="14" fill="#30475e">store_key PK</text>
+  <text x="870" y="338" font-size="14" fill="#30475e">门店名 / 城市 / 大区</text>
+  <text x="870" y="364" font-size="14" fill="#30475e">店型 / 开业日期</text>
+  <text x="870" y="396" font-size="13" fill="#7a8a99">属性变了也走 SCD-2</text>
+  <text x="870" y="418" font-size="13" fill="#7a8a99">只是变更频率比商品低</text>
+
+  <!-- 连线 -->
+  <line x1="380" y1="395" x2="428" y2="395" stroke="#2f9c5b" stroke-width="3"/>
+  <polygon points="428,395 416,389 416,401" fill="#2f9c5b"/>
+  
+  <line x1="610" y1="250" x2="610" y2="298" stroke="#c98a12" stroke-width="3"/>
+  <polygon points="610,298 604,286 616,286" fill="#c98a12"/>
+  <text x="620" y="280" font-size="12" fill="#8a5a00">date_key</text>
+
+  <line x1="850" y1="365" x2="792" y2="365" stroke="#b551a0" stroke-width="3"/>
+  <polygon points="792,365 804,359 804,371" fill="#b551a0"/>
+  
+  <!-- 底部：两种读法 -->
+  <rect x="50" y="600" width="500" height="150" rx="10" fill="#f7fafc" stroke="#c3d0dc"/>
+  <text x="70" y="632" font-size="16" font-weight="700" fill="#1f2d3d">读法 A：按“当时”</text>
+  <text x="70" y="660" font-size="14" fill="#30475e">fact JOIN dim ON product_key（锁定的那一版）</text>
+  <text x="70" y="686" font-size="14" fill="#30475e">→ 2024-03 的 100 元记在“手机”</text>
+  <text x="70" y="716" font-size="13" fill="#7a8a99">财务、绩效、监管报送用这一种</text>
+
+  <rect x="620" y="600" width="550" height="150" rx="10" fill="#f7fafc" stroke="#c3d0dc"/>
+  <text x="640" y="632" font-size="16" font-weight="700" fill="#1f2d3d">读法 B：按“当前”</text>
+  <text x="640" y="660" font-size="14" fill="#30475e">先取业务键，再回溯 is_current=1 的那一版</text>
+  <text x="640" y="686" font-size="14" fill="#30475e">→ 同一笔 100 元改记到“智能设备”</text>
+  <text x="640" y="716" font-size="13" fill="#7a8a99">运营看趋势、做预算用这一种</text>
+</svg>

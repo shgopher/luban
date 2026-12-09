@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1100" height="560" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="26" font-weight="700" fill="#172033">为什么是 2^-M：桶里多一个 0，分母就少一半</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">桶里存的 M 是「见过的最长连续 0 + 1」；M 每加 1，这个桶对分母的贡献就减半。</text>
+
+  <!-- 左：4 个桶的贡献条 -->
+  <g>
+    <rect x="40" y="96" width="620" height="316" rx="14" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <text x="64" y="124" font-size="15" font-weight="700" fill="#172033">4 个桶的贡献：2^-M</text>
+    <text x="64" y="148" font-size="11.5" fill="#667085">同一组参数下，只比较分母里的这一项；条长就是 2^-M。</text>
+    <text x="64" y="174" font-size="11" fill="#94a3b8">桶里存的 M</text>
+    <text x="500" y="174" font-size="11" fill="#94a3b8" text-anchor="middle">贡献 2^-M</text>
+
+    <!-- M=0 -->
+    <text x="64" y="194" font-size="14" font-weight="700" fill="#172033">M = 0</text>
+    <text x="64" y="210" font-size="10.5" fill="#667085">秩 0</text>
+    <rect x="150" y="184" width="340" height="24" rx="6" fill="#0f766e" stroke="#0b5f58" stroke-width="1"/>
+    <text x="505" y="200" font-size="13" font-weight="700" fill="#0f766e">1</text>
+
+    <!-- M=1 -->
+    <text x="64" y="242" font-size="14" font-weight="700" fill="#172033">M = 1</text>
+    <text x="64" y="258" font-size="10.5" fill="#667085">秩 1</text>
+    <rect x="150" y="232" width="170" height="24" rx="6" fill="#2f8f85" stroke="#23766e" stroke-width="1"/>
+    <text x="505" y="248" font-size="13" font-weight="700" fill="#172033">0.5</text>
+
+    <!-- M=2 -->
+    <text x="64" y="290" font-size="14" font-weight="700" fill="#172033">M = 2</text>
+    <text x="64" y="306" font-size="10.5" fill="#667085">秩 2</text>
+    <rect x="150" y="280" width="85" height="24" rx="6" fill="#6fb3a8" stroke="#55998f" stroke-width="1"/>
+    <text x="505" y="296" font-size="13" font-weight="700" fill="#172033">0.25</text>
+
+    <!-- M=3 -->
+    <text x="64" y="338" font-size="14" font-weight="700" fill="#172033">M = 3</text>
+    <text x="64" y="354" font-size="10.5" fill="#667085">秩 3</text>
+    <rect x="150" y="328" width="42.5" height="24" rx="6" fill="#a8cfc7" stroke="#86b5ab" stroke-width="1"/>
+    <text x="505" y="344" font-size="13" font-weight="700" fill="#172033">0.125</text>
+
+    <!-- 轴 -->
+    <line x1="150" y1="372" x2="490" y2="372" stroke="#d8d5cc" stroke-width="1.2"/>
+    <g font-size="10" fill="#94a3b8" text-anchor="middle">
+      <text x="150" y="388">0</text>
+      <text x="235" y="388">0.25</text>
+      <text x="320" y="388">0.5</text>
+      <text x="490" y="388">1</text>
+    </g>
+    <text x="64" y="388" font-size="10.5" fill="#667085">条长</text>
+    <text x="500" y="388" font-size="10.5" fill="#667085">M 每 +1，贡献减半</text>
+  </g>
+
+  <!-- 右：两桶对比 -->
+  <g>
+    <rect x="680" y="96" width="380" height="316" rx="14" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <text x="704" y="124" font-size="15" font-weight="700" fill="#172033">两桶对比：贡献差 4 倍</text>
+    <text x="704" y="148" font-size="11.5" fill="#667085">只比较这两个桶的 2^-M，不含空桶与 α。</text>
+
+    <rect x="700" y="164" width="340" height="82" rx="10" fill="#f7fbf9" stroke="#b7d9d2" stroke-width="1.2"/>
+    <text x="720" y="190" font-size="14.5" font-weight="700" fill="#172033">M = [1, 1]</text>
+    <text x="720" y="219" font-size="16" font-weight="700" fill="#0f766e">1/2 + 1/2 = 1</text>
+    <text x="720" y="238" font-size="10.5" fill="#667085">两个桶的贡献和</text>
+
+    <rect x="700" y="256" width="340" height="82" rx="10" fill="#fffaf3" stroke="#e0a15c" stroke-width="1.2"/>
+    <text x="720" y="282" font-size="14.5" font-weight="700" fill="#172033">M = [3, 3]</text>
+    <text x="720" y="311" font-size="16" font-weight="700" fill="#b45309">1/8 + 1/8 = 0.25</text>
+    <text x="720" y="330" font-size="10.5" fill="#667085">两个桶的贡献和</text>
+
+    <rect x="700" y="350" width="340" height="54" rx="10" fill="#fdf1e3" stroke="#e0a15c" stroke-width="1.2"/>
+    <text x="870" y="370" font-size="12.5" font-weight="700" fill="#b45309" text-anchor="middle">桶值差 2，贡献差 4 倍；</text>
+    <text x="870" y="389" font-size="10.8" fill="#7c4a03" text-anchor="middle">分母越小，估计值越大（秩每多 1，元素大约翻倍）</text>
+  </g>
+
+  <!-- 结论条 -->
+  <rect x="40" y="438" width="1020" height="76" rx="12" fill="#172033"/>
+  <text x="550" y="468" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">M 越大 → 2^-M 越小 → 分母越小 → 估计值越大；</text>
+  <text x="550" y="496" font-size="14" fill="#d7dce6" text-anchor="middle">这和「连续 0 越长，见过的人越多」一致。</text>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="470" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">请求在排队系统里待多久：W = Wq + Ws</text>
+  <text x="40" y="80" font-size="14" fill="#667085">上面是结构（到达 → 队列 → c 个服务台 → 离开），下面是同一个请求的时间轴</text>
+
+  <text x="40" y="130" font-size="13" fill="#667085">请求到达 λ</text>
+  <line x1="40" y1="158" x2="120" y2="158" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="40" y1="184" x2="120" y2="184" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="40" y1="210" x2="120" y2="210" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="40" y1="236" x2="120" y2="236" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#0f766e"/></marker></defs>
+  <rect x="130" y="144" width="300" height="150" rx="10" fill="none" stroke="#e6e3da" stroke-width="2"/>
+  <text x="145" y="164" font-size="13" fill="#667085">等待区（队列，长度 K）</text>
+  <rect x="150" y="180" width="48" height="48" rx="6" fill="#b45309" opacity="0.14" stroke="#b45309"/>
+  <text x="174" y="210" font-size="18" fill="#b45309" text-anchor="middle">人</text>
+  <rect x="214" y="180" width="48" height="48" rx="6" fill="#b45309" opacity="0.14" stroke="#b45309"/>
+  <text x="238" y="210" font-size="18" fill="#b45309" text-anchor="middle">人</text>
+  <rect x="278" y="180" width="48" height="48" rx="6" fill="#b45309" opacity="0.14" stroke="#b45309"/>
+  <text x="302" y="210" font-size="18" fill="#b45309" text-anchor="middle">人</text>
+  <rect x="342" y="180" width="48" height="48" rx="6" fill="#b45309" opacity="0.14" stroke="#b45309"/>
+  <text x="366" y="210" font-size="18" fill="#b45309" text-anchor="middle">人</text>
+  <text x="150" y="256" font-size="13" fill="#b45309">排队时间 Wq：取决于利用率 ρ 和波动</text>
+  <text x="470" y="164" font-size="13" fill="#667085">c 个服务台</text>
+  <rect x="470" y="174" width="86" height="30" rx="6" fill="#0f766e" opacity="0.12" stroke="#0f766e"/>
+  <text x="513" y="194" font-size="13" fill="#0f766e" text-anchor="middle">服务台 1</text>
+  <rect x="470" y="212" width="86" height="30" rx="6" fill="#0f766e" opacity="0.12" stroke="#0f766e"/>
+  <text x="513" y="232" font-size="13" fill="#0f766e" text-anchor="middle">服务台 2</text>
+  <rect x="470" y="250" width="86" height="30" rx="6" fill="#0f766e" opacity="0.12" stroke="#0f766e"/>
+  <text x="513" y="270" font-size="13" fill="#0f766e" text-anchor="middle">服务台 3</text>
+  <line x1="430" y1="204" x2="466" y2="204" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="556" y1="189" x2="640" y2="189" stroke="#667085" stroke-width="1.5" marker-end="url(#b)"/>
+  <line x1="556" y1="227" x2="640" y2="227" stroke="#667085" stroke-width="1.5" marker-end="url(#b)"/>
+  <line x1="556" y1="265" x2="640" y2="265" stroke="#667085" stroke-width="1.5" marker-end="url(#b)"/>
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#667085"/></marker></defs>
+  <text x="648" y="208" font-size="13" fill="#667085">离开（完成）</text>
+  <text x="648" y="230" font-size="13" fill="#667085">吞吐 X = 每秒完成数</text>
+  <line x1="80" y1="370" x2="880" y2="370" stroke="#172033" stroke-width="2" marker-end="url(#c)"/>
+  <defs><marker id="c" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#172033"/></marker></defs>
+  <text x="880" y="394" font-size="12" fill="#667085" text-anchor="end">时间</text>
+  <rect x="120" y="336" width="240" height="34" fill="#b45309" opacity="0.22"/>
+  <rect x="360" y="336" width="340" height="34" fill="#0f766e" opacity="0.22"/>
+  <line x1="120" y1="326" x2="120" y2="380" stroke="#172033" stroke-width="2"/>
+  <text x="120" y="398" font-size="12" fill="#172033" text-anchor="middle">到达</text>
+  <line x1="360" y1="326" x2="360" y2="380" stroke="#172033" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="360" y="398" font-size="12" fill="#172033" text-anchor="middle">开始被处理</text>
+  <line x1="700" y1="326" x2="700" y2="380" stroke="#172033" stroke-width="2"/>
+  <text x="700" y="398" font-size="12" fill="#172033" text-anchor="middle">完成</text>
+  <text x="240.0" y="324" font-size="14" fill="#b45309" text-anchor="middle">Wq 排队</text>
+  <text x="530.0" y="324" font-size="14" fill="#0f766e" text-anchor="middle">Ws 服务</text>
+  <path d="M120 422 L120 434 L700 434 L700 422" fill="none" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="410.0" y="454" font-size="14" fill="#1d4ed8" text-anchor="middle">W = 停留时间（监控上的「平均延迟」就是它）</text>
+</svg>

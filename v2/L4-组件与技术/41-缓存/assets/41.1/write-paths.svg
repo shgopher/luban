@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="760" viewBox="0 0 1080 760" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1080" height="760" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">一次读写，四种模式把“返回”放在哪</text>
+  <text x="40" y="82" font-size="14" fill="#667085">DB 操作 1.0ms、缓存操作 0.1ms（模拟值）；前三行是写，最后一行是读</text>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#667085"/></marker></defs>
+  <text x="40" y="140" font-size="18" font-weight="700" fill="#172033">Cache-Aside</text>
+  <text x="40" y="164" font-size="13" fill="#667085">写库 → 删缓存 → 返回</text>
+  <rect x="300" y="106" width="150" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="375.0" y="132" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">应用</text>
+  <text x="375.0" y="152" font-size="12" fill="#667085" text-anchor="middle">发起写</text>
+  <rect x="474" y="106" width="150" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="549.0" y="132" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">DB 写</text>
+  <text x="549.0" y="152" font-size="12" fill="#667085" text-anchor="middle">1.0ms，先落盘</text>
+  <line x1="450" y1="137" x2="472" y2="137" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="648" y="106" width="150" height="62" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="723.0" y="132" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">缓存删</text>
+  <text x="723.0" y="152" font-size="12" fill="#667085" text-anchor="middle">0.1ms，删掉旧副本</text>
+  <line x1="624" y1="137" x2="646" y2="137" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="822" y="106" width="150" height="62" rx="8" fill="#ffffff" stroke="#667085" stroke-width="2"/>
+  <text x="897.0" y="132" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">返回</text>
+  <text x="897.0" y="152" font-size="12" fill="#667085" text-anchor="middle">1.1ms，此时库是新的</text>
+  <line x1="798" y1="137" x2="820" y2="137" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="40" y="270" font-size="18" font-weight="700" fill="#172033">Write-Through</text>
+  <text x="40" y="294" font-size="13" fill="#667085">写库 → 写缓存 → 返回</text>
+  <rect x="300" y="236" width="150" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="375.0" y="262" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">应用</text>
+  <text x="375.0" y="282" font-size="12" fill="#667085" text-anchor="middle">发起写</text>
+  <rect x="474" y="236" width="150" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="549.0" y="262" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">DB 写</text>
+  <text x="549.0" y="282" font-size="12" fill="#667085" text-anchor="middle">1.0ms，先落盘</text>
+  <line x1="450" y1="267" x2="472" y2="267" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="648" y="236" width="150" height="62" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="723.0" y="262" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">缓存写</text>
+  <text x="723.0" y="282" font-size="12" fill="#667085" text-anchor="middle">0.1ms，同步写新值</text>
+  <line x1="624" y1="267" x2="646" y2="267" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="822" y="236" width="150" height="62" rx="8" fill="#ffffff" stroke="#667085" stroke-width="2"/>
+  <text x="897.0" y="262" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">返回</text>
+  <text x="897.0" y="282" font-size="12" fill="#667085" text-anchor="middle">1.1ms，缓存也是新的</text>
+  <line x1="798" y1="267" x2="820" y2="267" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="40" y="400" font-size="18" font-weight="700" fill="#172033">Write-Behind</text>
+  <text x="40" y="424" font-size="13" fill="#667085">只写缓存 → 立即返回</text>
+  <rect x="300" y="366" width="150" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="375.0" y="392" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">应用</text>
+  <text x="375.0" y="412" font-size="12" fill="#667085" text-anchor="middle">发起写</text>
+  <rect x="474" y="366" width="150" height="62" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="549.0" y="392" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">缓存写</text>
+  <text x="549.0" y="412" font-size="12" fill="#667085" text-anchor="middle">0.1ms，标脏</text>
+  <line x1="450" y1="397" x2="472" y2="397" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="648" y="366" width="150" height="62" rx="8" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+  <text x="723.0" y="392" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">返回</text>
+  <text x="723.0" y="412" font-size="12" fill="#667085" text-anchor="middle">0.1ms，不等数据库</text>
+  <line x1="624" y1="397" x2="646" y2="397" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="300" y="468" font-size="13" fill="#b91c1c">后台：按刷盘间隔批量写 DB（本例 50ms），每条 1.0ms；这段时间崩溃就丢</text>
+  <text x="300" y="490" font-size="12.5" fill="#667085">崩溃丢数窗口 = 一个刷盘间隔；本行一次写碰 DB 0 次、缓存 1 次</text>
+  <text x="40" y="550" font-size="18" font-weight="700" fill="#172033">Read-Through</text>
+  <text x="40" y="574" font-size="13" fill="#667085">读路径：miss 由缓存层加载</text>
+  <rect x="300" y="516" width="150" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="375.0" y="542" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">应用</text>
+  <text x="375.0" y="562" font-size="12" fill="#667085" text-anchor="middle">只调 Get</text>
+  <rect x="474" y="516" width="150" height="62" rx="8" fill="#ffffff" stroke="#667085" stroke-width="2"/>
+  <text x="549.0" y="542" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">缓存层</text>
+  <text x="549.0" y="562" font-size="12" fill="#667085" text-anchor="middle">miss 时调 loader</text>
+  <line x1="450" y1="547" x2="472" y2="547" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="648" y="516" width="150" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="723.0" y="542" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">DB 读</text>
+  <text x="723.0" y="562" font-size="12" fill="#667085" text-anchor="middle">1.0ms，加载</text>
+  <line x1="624" y1="547" x2="646" y2="547" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="822" y="516" width="150" height="62" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="897.0" y="542" font-size="15" font-weight="600" fill="#172033" text-anchor="middle">回填 + 返回</text>
+  <text x="897.0" y="562" font-size="12" fill="#667085" text-anchor="middle">0.1ms，下次命中</text>
+  <line x1="798" y1="547" x2="820" y2="547" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="40" y="726" font-size="13" fill="#667085">图里每行的第一格是调用方，最后一格是“调用返回”的时刻；写回是唯一一行“返回”在 DB 之前。</text>
+</svg>

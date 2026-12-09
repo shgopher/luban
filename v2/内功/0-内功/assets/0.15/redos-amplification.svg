@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ar15c" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="620" fill="#fcfbf8"/>
+  <text x="40" y="44" font-size="25" font-weight="700" fill="#172033">29 个字节，怎么换掉一个核</text>
+  <text x="40" y="72" font-size="13.5" fill="#667085">放大发生在三处：输入很短、正则很普通、每次匹配都很慢。三者叠在一起，才是 ReDoS。</text>
+
+  <!-- 第一格 -->
+  <rect x="40" y="104" width="230" height="188" rx="12" fill="#fdf3f2" stroke="#b42318" stroke-width="1.6"/>
+  <text x="60" y="132" font-size="12" fill="#7a2e28">攻击者发出的</text>
+  <text x="60" y="160" font-size="15" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">aaaa…a!</text>
+  <text x="60" y="184" font-size="12.5" fill="#7a2e28">28 个 a + 1 个感叹号</text>
+  <text x="60" y="206" font-size="12.5" fill="#7a2e28">共 29 字节</text>
+  <text x="60" y="240" font-size="12" fill="#b42318">不超长、不含特殊字符、</text>
+  <text x="60" y="258" font-size="12" fill="#b42318">任何长度和字符集检查都放行</text>
+  <text x="60" y="280" font-size="12" fill="#7a2e28">它只是「一个看起来像名字的串」</text>
+
+  <path d="M276 198 L306 198" stroke="#b45309" stroke-width="2" marker-end="url(#ar15c)"/>
+
+  <!-- 第二格 -->
+  <rect x="312" y="104" width="250" height="188" rx="12" fill="#fff8ea" stroke="#b45309" stroke-width="1.6"/>
+  <text x="332" y="132" font-size="12" fill="#7a4a12">服务端那条校验正则</text>
+  <text x="332" y="160" font-size="16" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">^(\w+\s?)*$</text>
+  <text x="332" y="186" font-size="12.5" fill="#7a4a12">或 (a+)+$、(.*)* 这类</text>
+  <text x="332" y="208" font-size="12.5" fill="#7a4a12">「量词套量词」的形状</text>
+  <text x="332" y="242" font-size="12" fill="#b45309">单次匹配：11.78 秒 CPU</text>
+  <text x="332" y="262" font-size="12" fill="#7a4a12">期间这个核什么也做不了</text>
+  <text x="332" y="282" font-size="12" fill="#7a4a12">——不是「慢」，是「占住」</text>
+
+  <path d="M568 198 L598 198" stroke="#b45309" stroke-width="2" marker-end="url(#ar15c)"/>
+
+  <!-- 第三格 -->
+  <rect x="604" y="104" width="250" height="188" rx="12" fill="#fdf3f2" stroke="#b42318" stroke-width="1.6"/>
+  <text x="624" y="132" font-size="12" fill="#7a2e28">攻击者每秒发 20 个请求</text>
+  <text x="624" y="162" font-size="15" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">20 × 11.78 ≈ 235</text>
+  <text x="624" y="186" font-size="12" fill="#7a2e28">核·秒 / 秒</text>
+  <text x="624" y="218" font-size="12.5" fill="#7a2e28">20 rps 对绝大多数网关都不算</text>
+  <text x="624" y="238" font-size="12.5" fill="#7a2e28">异常，限流阈值一般也不会拦</text>
+  <text x="624" y="266" font-size="12" fill="#b42318">要想稳住，得准备约 235 个核</text>
+
+  <path d="M860 198 L890 198" stroke="#b45309" stroke-width="2" marker-end="url(#ar15c)"/>
+
+  <!-- 第四格 -->
+  <rect x="896" y="104" width="184" height="188" rx="12" fill="#e9f5f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="914" y="132" font-size="12" fill="#2c5a52">同一段输入的 Go 版</text>
+  <text x="914" y="162" font-size="15" font-family="ui-monospace, 'SF Mono', Menlo, monospace" fill="#172033">33.7µs</text>
+  <text x="914" y="186" font-size="12" fill="#2c5a52">（RE2，不回溯）</text>
+  <text x="914" y="218" font-size="12" fill="#2c5a52">同样的 20 rps：</text>
+  <text x="914" y="240" font-size="12" fill="#0f766e">占用 0.0007 个核</text>
+  <text x="914" y="268" font-size="12" fill="#2c5a52">差约 35 万倍</text>
+
+  <!-- 下面：为什么常规防线看不见它 -->
+  <text x="40" y="348" font-size="17" font-weight="700" fill="#172033">为什么常规防线看不见它</text>
+  <text x="40" y="378" font-size="13" fill="#4b5b6b">下面三条是同一个原因的三个侧面：所有以「请求数量」为口径的防线，都对「单个请求很慢」不敏感。</text>
+
+  <rect x="40" y="400" width="330" height="150" rx="10" fill="#f7f5ef" stroke="#d9d2c2" stroke-width="1.2"/>
+  <text x="60" y="428" font-size="13" font-weight="700" fill="#172033">① 限流看 QPS，不看 CPU</text>
+  <text x="60" y="456" font-size="12" fill="#4b5b6b">20 rps 在阈值以内，计数器</text>
+  <text x="60" y="476" font-size="12" fill="#4b5b6b">一切正常；真正被吃掉的</text>
+  <text x="60" y="496" font-size="12" fill="#4b5b6b">是 CPU 时间，不是请求数。</text>
+  <text x="60" y="526" font-size="12" fill="#b45309">→ 要按「匹配耗时」限，不是按次数</text>
+
+  <rect x="394" y="400" width="330" height="150" rx="10" fill="#f7f5ef" stroke="#d9d2c2" stroke-width="1.2"/>
+  <text x="414" y="428" font-size="13" font-weight="700" fill="#172033">② 长度检查看字节，不看结构</text>
+  <text x="414" y="456" font-size="12" fill="#4b5b6b">29 字节在任何上限之内。</text>
+  <text x="414" y="476" font-size="12" fill="#4b5b6b">决定复杂度的不是长度，</text>
+  <text x="414" y="496" font-size="12" fill="#4b5b6b">是「切分方式的个数」。</text>
+  <text x="414" y="526" font-size="12" fill="#b45309">→ 要限制的是表达式，不是输入</text>
+
+  <rect x="748" y="400" width="332" height="150" rx="10" fill="#f7f5ef" stroke="#d9d2c2" stroke-width="1.2"/>
+  <text x="768" y="428" font-size="13" font-weight="700" fill="#172033">③ 超时看响应，不看线程</text>
+  <text x="768" y="456" font-size="12" fill="#4b5b6b">匹配卡在 CPU 上时，连接</text>
+  <text x="768" y="476" font-size="12" fill="#4b5b6b">已经建立、请求已经收下，</text>
+  <text x="768" y="496" font-size="12" fill="#4b5b6b">后端线程仍然被占着。</text>
+  <text x="768" y="526" font-size="12" fill="#b45309">→ 要么线性引擎，要么真的能中断</text>
+
+  <text x="40" y="592" font-size="13" fill="#172033">结论：ReDoS 的防线不在「输入」，在「表达式 + 引擎 + 匹配的上界」。这三样都不在你的网关配置里。</text>
+</svg>

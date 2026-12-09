@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="ar16b" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#b42318"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="660" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">log₂(1+m) 是条曲线，但可以用直线 m + σ 顶替</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">m 是尾数的小数部分，取值 [0, 1)。直线与原曲线最多差 0.045——这就是初值 3.4% 误差的来源。</text>
+
+  <!-- 坐标轴 -->
+  <line x1="100" y1="520" x2="940" y2="520" stroke="#475467" stroke-width="1.5"/>
+  <line x1="100" y1="520" x2="100" y2="110" stroke="#475467" stroke-width="1.5"/>
+  <text x="850" y="548" font-size="12" fill="#667085">m（尾数小数部分）</text>
+  <text x="66" y="122" font-size="12" fill="#667085">对数值</text>
+
+  <!-- 刻度 -->
+  <text x="96" y="542" font-size="11.5" fill="#98a2b3">0</text>
+  <text x="290" y="542" font-size="11.5" fill="#98a2b3">0.25</text>
+  <text x="488" y="542" font-size="11.5" fill="#98a2b3">0.5</text>
+  <text x="686" y="542" font-size="11.5" fill="#98a2b3">0.75</text>
+  <text x="915" y="542" font-size="11.5" fill="#98a2b3">1</text>
+  <text x="72" y="524" font-size="11.5" fill="#98a2b3">0</text>
+  <text x="62" y="334" font-size="11.5" fill="#98a2b3">0.5</text>
+  <text x="72" y="144" font-size="11.5" fill="#98a2b3">1</text>
+  <line x1="100" y1="330" x2="106" y2="330" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="100" y1="140" x2="106" y2="140" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- 误差填充：曲线与直线之间 -->
+  <polygon points="100.0,520.0 141.0,493.3 182.0,467.7 223.0,443.4 264.0,420.0 305.0,397.7 346.0,376.2 387.0,355.5 428.0,335.5 469.0,316.3 510.0,297.7 551.0,279.7 592.0,262.3 633.0,245.5 674.0,229.1 715.0,213.2 756.0,197.8 797.0,182.7 838.0,168.1 879.0,153.9 920.0,140.0 920,122.9 100,502.9" fill="#f6cfcf" opacity="0.9"/>
+
+  <!-- 曲线 -->
+  <polyline points="100.0,520.0 141.0,493.3 182.0,467.7 223.0,443.4 264.0,420.0 305.0,397.7 346.0,376.2 387.0,355.5 428.0,335.5 469.0,316.3 510.0,297.7 551.0,279.7 592.0,262.3 633.0,245.5 674.0,229.1 715.0,213.2 756.0,197.8 797.0,182.7 838.0,168.1 879.0,153.9 920.0,140.0" fill="none" stroke="#b42318" stroke-width="2.8"/>
+  <!-- 直线 -->
+  <line x1="100" y1="502.9" x2="920" y2="122.9" stroke="#0f766e" stroke-width="2.8"/>
+
+  <!-- 图例（左上空白区） -->
+  <line x1="140" y1="164" x2="184" y2="164" stroke="#0f766e" stroke-width="3.2"/>
+  <text x="194" y="169" font-size="13.5" font-weight="700" fill="#0f766e">直线 m + σ</text>
+  <text x="300" y="169" font-size="12" fill="#2c5a52">斜率固定为 1，只挪截距 σ</text>
+  <line x1="140" y1="194" x2="184" y2="194" stroke="#b42318" stroke-width="3.2"/>
+  <text x="194" y="199" font-size="13.5" font-weight="700" fill="#b42318">曲线 log₂(1+m)</text>
+
+  <!-- 误差注释 -->
+  <text x="140" y="262" font-size="12.5" fill="#b42318">m 靠近两端：直线比曲线高 0.045</text>
+  <line x1="150" y1="272" x2="116" y2="492" stroke="#b42318" stroke-width="1.4" marker-end="url(#ar16b)"/>
+
+  <text x="600" y="448" font-size="12.5" fill="#b42318">m 在中间：曲线比直线高约 0.041</text>
+  <line x1="600" y1="436" x2="600" y2="286" stroke="#b42318" stroke-width="1.4" marker-end="url(#ar16b)"/>
+
+  <circle cx="100" cy="502.9" r="4.5" fill="#0f766e"/>
+
+  <!-- 说明 -->
+  <rect x="40" y="576" width="920" height="60" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="58" y="601" font-size="12.5" fill="#334155">σ 是这条直线的截距：把它往上抬，两端误差变小、中间误差变大；往下压则相反。</text>
+  <text x="58" y="622" font-size="12.5" fill="#334155">Quake 选的 σ ≈ 0.045047，对应魔数 0x5f3759df。换一个魔数，本质只是换一个截距。</text>
+</svg>

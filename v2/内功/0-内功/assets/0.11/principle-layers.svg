@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="580" viewBox="0 0 1120 580" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="d" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="580" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">原则优先：先定位在哪一层，再决定改什么</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">同一段烂代码，可能是类型切错、抽象不该存在、模式选错、规范不一致，或只是需要重构。层找错了，改法一定错。</text>
+
+  <!-- 五层 -->
+  <g font-size="13">
+    <rect x="40" y="104" width="620" height="70" rx="10" fill="#e7f3ef" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="58" y="132" font-size="15" font-weight="700" fill="#172033">1. 类型与边界（OO）</text>
+    <text x="58" y="156" fill="#4b5b6b">类型怎么切、职责放哪：结构体 + 方法 + 隐式接口</text>
+
+    <rect x="40" y="186" width="620" height="70" rx="10" fill="#e8eefb" stroke="#3b5bdb" stroke-width="1.6"/>
+    <text x="58" y="214" font-size="15" font-weight="700" fill="#172033">2. 设计原则</text>
+    <text x="58" y="238" fill="#4b5b6b">这层抽象该不该加：SOLID、接口最小化、组合优于继承</text>
+
+    <rect x="40" y="268" width="620" height="70" rx="10" fill="#f3ecfb" stroke="#6d28d9" stroke-width="1.6"/>
+    <text x="58" y="296" font-size="15" font-weight="700" fill="#172033">3. 设计模式</text>
+    <text x="58" y="320" fill="#4b5b6b">这类变化的标准解法：函数值、表、接口、channel</text>
+
+    <rect x="40" y="350" width="620" height="70" rx="10" fill="#fff4e6" stroke="#b45309" stroke-width="1.6"/>
+    <text x="58" y="378" font-size="15" font-weight="700" fill="#172033">4. 编程规范</text>
+    <text x="58" y="402" fill="#4b5b6b">同一件事大家怎么写：gofmt / go vet / 命名与包边界</text>
+
+    <rect x="40" y="432" width="620" height="70" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.6"/>
+    <text x="58" y="460" font-size="15" font-weight="700" fill="#172033">5. 重构</text>
+    <text x="58" y="484" fill="#4b5b6b">已有代码怎么安全地改：小步 + 测试 + 从外往里删抽象</text>
+  </g>
+
+  <!-- 箭头 -->
+  <line x1="330" y1="510" x2="330" y2="522" stroke="#64748b" stroke-width="1.6"/>
+  <text x="345" y="526" font-size="12" fill="#64748b">排查顺序：从上往下；只有前四层都对了，剩下的才是重构</text>
+
+  <!-- 右侧症状 -->
+  <g>
+    <rect x="700" y="104" width="380" height="398" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="720" y="134" font-size="15" font-weight="700" fill="#172033">症状 → 真实层（最容易看错的地方）</text>
+
+    <text x="720" y="170" font-size="12.5" fill="#b91c1c">「这里需要加个模式」</text>
+    <text x="720" y="190" font-size="12" fill="#4b5b6b">→ 多半是类型切错：一个类型管了两件事</text>
+
+    <text x="720" y="226" font-size="12.5" fill="#b91c1c">「模式没选对」</text>
+    <text x="720" y="246" font-size="12" fill="#4b5b6b">→ 多半是原则问题：抽象本来就不该存在</text>
+
+    <text x="720" y="282" font-size="12.5" fill="#b91c1c">「代码不规范」</text>
+    <text x="720" y="302" font-size="12" fill="#4b5b6b">→ 多半是模式与需求不匹配，规范救不了</text>
+
+    <text x="720" y="338" font-size="12.5" fill="#b91c1c">「先重构再说」</text>
+    <text x="720" y="358" font-size="12" fill="#4b5b6b">→ 先把前四层定位清楚，否则重构只是搬代码</text>
+
+    <text x="720" y="404" font-size="12.5" font-weight="700" fill="#0f766e">判据：先问「变化发生过几次」</text>
+    <text x="720" y="426" font-size="12" fill="#4b5b6b">0 次：别加抽象；1 次：等第二次；</text>
+    <text x="720" y="446" font-size="12" fill="#4b5b6b">2 次以上：才轮到模式回答「怎么隔离」。</text>
+    <text x="720" y="478" font-size="11.5" fill="#667085">原则是判据，模式是答案；顺序反了，就是先背答案再找题。</text>
+  </g>
+</svg>

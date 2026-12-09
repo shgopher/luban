@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0.4 排序与 Top-K 动画：插入 / 归并 / 快排 / 堆排 / Top-K</title>
+<style>
+  :root{
+    --paper:#fbfaf6; --card:#ffffff; --ink:#172033; --muted:#667085;
+    --line:#d8d5cc; --soft:#f0ede4; --accent:#0f766e; --warm:#b45309;
+    --blue:#1d4ed8; --red:#b91c1c;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+  body{padding:26px 28px 40px;max-width:1280px;margin:0 auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-size:22px;margin:0;letter-spacing:.02em}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  .badge{font-size:12px;color:var(--accent);border:1px solid #b7d9d2;background:#eef8f5;
+    padding:4px 10px;border-radius:999px;white-space:nowrap}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:8px 15px;border-radius:999px;font-size:14px;cursor:pointer;transition:.15s}
+  nav button:hover{border-color:#9aa4b2}
+  nav button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+    box-shadow:0 10px 30px rgba(23,32,51,.05)}
+  canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fcfbf8}
+  .caption{min-height:56px;margin-top:10px;padding:10px 12px;border-radius:10px;
+    background:var(--soft);color:#334155;font-size:14px;line-height:1.65}
+  .caption b{color:var(--ink)}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;
+    box-shadow:0 10px 30px rgba(23,32,51,.05)}
+  aside h2{font-size:17px;margin:0 0 8px}
+  aside p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.7}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+  .controls button{border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:7px 11px;border-radius:9px;font-size:13px;cursor:pointer}
+  .controls button:hover{border-color:#9aa4b2}
+  .controls button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);
+    border-top:1px dashed var(--line);padding-top:10px;margin-top:8px}
+  .legend{font-size:12px;color:var(--muted);line-height:1.9}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;
+    vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
+  .tip{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff7e6;
+    border:1px solid #f1d9a7;color:#7c4a03;font-size:12.5px;line-height:1.7}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    background:#f3f1ea;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>0.4 排序与 Top-K：五段可以单步走的动画</h1>
+    <p>插入 · 归并 · 快排 · 堆排 · Top-K 小顶堆（数据和正文里的手算例子完全一致）</p>
+  </div>
+  <span class="badge">纯前端 · 无外部依赖 · 可离线</span>
+</header>
+
+<nav id="tabs" role="tablist"></nav>
+
+<div class="wrap">
+  <section class="stage">
+    <canvas id="cv" width="2000" height="800" aria-label="算法动画画布"></canvas>
+    <div class="caption" id="caption"></div>
+  </section>
+
+  <aside>
+    <h2 id="asideTitle">说明</h2>
+    <p id="asideText"></p>
+    <div class="controls">
+      <button class="primary" id="play">播放</button>
+      <button id="prev">上一步</button>
+      <button id="next">下一步</button>
+      <button id="reset">重置</button>
+    </div>
+    <div class="controls">
+      <button id="speed">速度 ×1</button>
+    </div>
+    <div class="meta"><span id="counter">第 1 / 1 步</span><span id="progress"></span></div>
+    <div class="legend" style="margin-top:14px">
+      <div><i style="background:#e7f3ef;border-color:#9ccfc4"></i>已排好 / 已归位</div>
+      <div><i style="background:#0f766e;border-color:#0f766e"></i>当前操作</div>
+      <div><i style="background:#fdf1e3;border-color:#e0a15c"></i>正在比较</div>
+      <div><i style="background:#fbe9e7;border-color:#d9776b"></i>基准 / 堆顶守门员</div>
+      <div><i style="background:#f2f0ea;border-color:#d8d5cc"></i>已出局</div>
+    </div>
+    <div class="tip">键盘：<span class="kbd">空格</span> 播放/暂停，<span class="kbd">←</span> <span class="kbd">→</span> 单步，<span class="kbd">R</span> 重置。</div>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* ============ 画布与配色 ============ */
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const DPR = 2;
+const W = cv.width / DPR, H = cv.height / DPR;
+ctx.scale(DPR, DPR);
+
+const C = {
+  paper:"#fcfbf8", ink:"#172033", muted:"#667085", line:"#d8d5cc",
+  accent:"#0f766e", accentSoft:"#e7f3ef", accentLine:"#9ccfc4",
+  warm:"#b45309", warmSoft:"#fdf1e3", warmLine:"#e0a15c",
+  red:"#b91c1c", redSoft:"#fbe9e7", redLine:"#d9776b",
+  blue:"#1d4ed8", blueSoft:"#eef2ff",
+  dead:"#f2f0ea", deadInk:"#a8a29e"
+};
+
+function clear(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = C.paper; ctx.fillRect(0,0,W,H);
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function box(x,y,w,h,{fill="#fff",stroke=C.line,lw=1.6,text="",ink=C.ink,size=22,bold=true}={}){
+  roundRect(x,y,w,h,10);
+  ctx.fillStyle=fill; ctx.fill();
+  ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();
+  if(text!==""){
+    ctx.fillStyle=ink;
+    ctx.font = `${bold?700:400} ${size}px "PingFang SC","Microsoft YaHei",sans-serif`;
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(String(text), x+w/2, y+h/2+1);
+  }
+}
+function label(text,x,y,{ink=C.muted,size=14,align="center",bold=false}={}){
+  ctx.fillStyle=ink;
+  ctx.font=`${bold?700:400} ${size}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  ctx.textAlign=align; ctx.textBaseline="middle";
+  ctx.fillText(text,x,y);
+}
+function arrow(x1,y1,x2,y2,color=C.muted,width=2){
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=width;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const ang=Math.atan2(y2-y1,x2-x1), s=7;
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-s*Math.cos(ang-0.4), y2-s*Math.sin(ang-0.4));
+  ctx.lineTo(x2-s*Math.cos(ang+0.4), y2-s*Math.sin(ang+0.4));
+  ctx.closePath(); ctx.fill();
+}
+
+/* ============ 通用：一行方块 ============ */
+const BW=62, BH=52, GAP=12;
+function rowWidth(n){ return n*BW + (n-1)*GAP; }
+function drawRow(arr, cx, y, opts={}){
+  const {styles={}, labels={}, size=22, showIndex=true, deadFrom=-1} = opts;
+  const total = rowWidth(arr.length);
+  const x0 = cx - total/2;
+  arr.forEach((v,i)=>{
+    const x = x0 + i*(BW+GAP);
+    const st = styles[i] || {};
+    box(x,y,BW,BH,{
+      fill: st.fill || (i>=deadFrom && deadFrom>=0 ? C.dead : "#fff"),
+      stroke: st.stroke || (i>=deadFrom && deadFrom>=0 ? C.dead : C.line),
+      text: v,
+      ink: st.ink || (i>=deadFrom && deadFrom>=0 ? C.deadInk : C.ink),
+      size
+    });
+    if(showIndex) label(String(i), x+BW/2, y+BH+16, {size:12, ink:"#94a3b8"});
+    if(labels[i]!==undefined) label(labels[i], x+BW/2, y-16, {size:13, ink:styles[i]?.ink||C.muted, bold:true});
+    if(st.badge) {
+      const bx=x+BW-8, by=y-8;
+      ctx.beginPath(); ctx.arc(bx,by,11,0,Math.PI*2);
+      ctx.fillStyle=st.badgeColor||C.accent; ctx.fill();
+      label(String(st.badge), bx, by+1, {size:11, ink:"#fff", bold:true});
+    }
+  });
+  return {x0, y, w: total};
+}
+
+/* ============ 五个场景的帧生成（与正文手算一致） ============ */
+const BASE = [5,3,8,1,9,2,7];
+
+function framesInsertion(a0){
+  const b = a0.slice(), F = [];
+  F.push({a:b.slice(), sorted:1, cap:"初始：第一个元素 5 自己就构成一段有序区。"});
+  for(let i=1;i<b.length;i++){
+    const v = b[i];
+    let j = i-1, hole = i; // hole 是空位：v 被抽走后，左边比 v 大的牌依次右移，空位往左走
+    F.push({a:b.slice(), sorted:i, hole, v, cap:`抽出第 ${i} 个元素 <b>${v}</b>，左边 ${i} 个已经有序，准备从右往左找位置。`});
+    while(j>=0 && b[j] > v){
+      F.push({a:b.slice(), sorted:i, hole, cmp:j, v, cap:`比较：<b>${b[j]} > ${v}</b>，所以 ${b[j]} 要往右挪一格。`});
+      b[j+1] = b[j];
+      hole = j;
+      F.push({a:b.slice(), sorted:i, hole, v, cap:`${b[j]} 挪到第 ${j+2} 格，空位挪到第 ${j+1} 格。`});
+      j--;
+    }
+    b[j+1] = v;
+    F.push({a:b.slice(), sorted:i+1, inserted:j+1, cap:`<b>${v}</b> 插进第 ${j+2} 格；前 ${i+1} 个元素有序。`});
+  }
+  F.push({a:b.slice(), sorted:b.length, cap:"全部有序。左边永远是一手排好的牌，这就是「插入排序」。"});
+  return F;
+}
+
+function framesMerge(){
+  const x=[3,5,8], y=[1,2,7,9];
+  const out=[];
+  const F=[];
+  F.push({x:x.slice(), y:y.slice(), out:out.slice(), i:0, j:0, cap:"两段各自已经有序：左 [3 5 8]，右 [1 2 7 9]。两个队头各站一个人。"});
+  let i=0,j=0;
+  while(i<x.length && j<y.length){
+    if(x[i] <= y[j]){
+      F.push({x:x.slice(),y:y.slice(),out:out.slice(),i,j,cmp:["x",i],cap:`比较队头 <b>${x[i]} 和 ${y[j]}</b>：${x[i]} 更小，取左边的 ${x[i]}。`});
+      out.push(x[i]); i++;
+    }else{
+      F.push({x:x.slice(),y:y.slice(),out:out.slice(),i,j,cmp:["y",j],cap:`比较队头 <b>${x[i]} 和 ${y[j]}</b>：${y[j]} 更小，取右边的 ${y[j]}。`});
+      out.push(y[j]); j++;
+    }
+    F.push({x:x.slice(),y:y.slice(),out:out.slice(),i,j,cap:`${out[out.length-1]} 进结果队，结果队现在有 ${out.length} 个。`});
+  }
+  while(i<x.length){ out.push(x[i]); i++;
+    F.push({x:x.slice(),y:y.slice(),out:out.slice(),i,j,cap:`右边先空：左边的 ${out[out.length-1]} 直接接上。`}); }
+  while(j<y.length){ out.push(y[j]); j++;
+    F.push({x:x.slice(),y:y.slice(),out:out.slice(),i,j,cap:`左边先空：右边的 ${out[out.length-1]} 直接接上。`}); }
+  F.push({x:x.slice(),y:y.slice(),out:out.slice(),i,j,cap:"合并完成。每层都做一次这样的合并，就是归并排序。"});
+  return F;
+}
+
+function framesQuick(){
+  const b=BASE.slice(), F=[];
+  let i=0, j=0;
+  const p=b.length-1;
+  F.push({a:b.slice(), pivot:p, i:0, j:0, cap:`选最后一个元素 <b>7</b> 当基准（pivot）。i 是「小于区」的下一个空位，j 从头开始扫。`});
+  for(j=0;j<b.length-1;j++){
+    if(b[j] < b[p]){
+      F.push({a:b.slice(), pivot:p, i, j, cmp:j, cap:`<b>${b[j]} < 7</b>：它属于左边，和位置 i 的元素交换。`});
+      [b[i],b[j]]=[b[j],b[i]];
+      i++;
+      F.push({a:b.slice(), pivot:p, i, j, cap:`交换完成，i 右移到 ${i}；左边现在有 ${i} 个比基准小。`});
+    }else{
+      F.push({a:b.slice(), pivot:p, i, j, cmp:j, cap:`<b>${b[j]} ≥ 7</b>：留在右边，j 继续往后走。`});
+    }
+  }
+  F.push({a:b.slice(), pivot:p, i, j:p, cap:`扫完了：位置 ${i} 以左全 < 7。把基准换到位置 ${i}。`});
+  [b[i],b[p]]=[b[p],b[i]];
+  F.push({a:b.slice(), pivot:i, i, j:p, cap:`基准归位：左边全比 7 小，右边全比 7 大。左右两段各自再重复这个过程。`});
+  return F;
+}
+
+function siftDownSteps(a, start, n, F, meta){
+  let i=start;
+  while(true){
+    const l=2*i+1;
+    if(l>=n) break;
+    let m=l;
+    if(l+1<n && a[l+1]>a[l]) m=l+1;
+    const need = a[i] < a[m];
+    F.push({a:a.slice(), n, active:i, child:m,
+      cap: need ? `节点 ${a[i]} 比子节点 ${a[m]} 小：不满足大顶堆，需要下滤。`
+                : `节点 ${a[i]} 已经不小于子节点 ${a[m]}：堆合法，停在这里。`});
+    if(!need) break;
+    [a[i],a[m]]=[a[m],a[i]];
+    F.push({a:a.slice(), n, active:m, cap:`交换后 ${a[m]} 上浮、${a[i]} 下沉到位置 ${m}。`});
+    i=m;
+  }
+}
+
+function framesHeap(){
+  const a=[9,5,8,1,3,2,7];
+  const F=[];
+  F.push({a:a.slice(), n:a.length, cap:"先建一个大顶堆：每个父节点都不小于子节点，所以堆顶 9 是最大值。"});
+  for(let end=a.length-1; end>0; end--){
+    F.push({a:a.slice(), n:end+1, active:0, cap:`堆顶 ${a[0]} 是当前最大，把它和末尾的 ${a[end]} 交换，${a[0]} 就落到最终位置。`});
+    [a[0],a[end]]=[a[end],a[0]];
+    F.push({a:a.slice(), n:end, active:0, cap:`${a[end]} 归位。堆缩小到 ${end} 个元素，重新维护。`});
+    siftDownSteps(a, 0, end, F);
+  }
+  F.push({a:a.slice(), n:0, cap:"堆缩到空，数组就有序了。堆排最坏也是 O(n log n)，但缓存不友好。"});
+  return F;
+}
+
+/* Top-K：最小堆，堆顶是「当前第 k 名」 */
+function framesTopK(k){
+  const a=BASE.slice();
+  const F=[];
+  const h=a.slice(0,k);
+  // 建最小堆
+  for(let i=Math.floor(k/2)-1;i>=0;i--){
+    let x=i;
+    while(true){
+      const l=2*x+1; if(l>=k) break;
+      let m=l; if(l+1<k && h[l+1]<h[l]) m=l+1;
+      if(h[x]<=h[m]) break;
+      [h[x],h[m]]=[h[m],h[x]]; x=m;
+    }
+  }
+  let read=k;
+  F.push({a:a.slice(), h:h.slice(), read, top:h[0], cap:`前 ${k} 个直接入堆，堆化后 <b>${h.join(" ")}</b>；堆顶 ${h[0]} 就是「当前第 ${k} 名」，负责守门。`});
+  while(read<a.length){
+    const v=a[read];
+    if(v>h[0]){
+      F.push({a:a.slice(), h:h.slice(), read, cmp:read, top:h[0], cap:`读到 <b>${v} > 守门员 ${h[0]}</b>：它比第 ${k} 名强，替换堆顶。`});
+      h[0]=v;
+      let x=0;
+      while(true){
+        const l=2*x+1; if(l>=k) break;
+        let m=l; if(l+1<k && h[l+1]<h[l]) m=l+1;
+        if(h[x]<=h[m]) break;
+        [h[x],h[m]]=[h[m],h[x]]; x=m;
+      }
+      F.push({a:a.slice(), h:h.slice(), read:read+1, top:h[0], cap:`下滤后堆里是 <b>${h.join(" ")}</b>，守门员换成 ${h[0]}。`});
+    }else{
+      F.push({a:a.slice(), h:h.slice(), read, cmp:read, top:h[0], cap:`读到 <b>${v} ≤ 守门员 ${h[0]}</b>：打不过第 ${k} 名，一次比较就跳过。`});
+    }
+    read++;
+  }
+  const out=h.slice().sort((x,y)=>x-y);
+  F.push({a:a.slice(), h:h.slice(), read, top:h[0], out, cap:`结束：堆里 ${h.join(" ")} 就是前 ${k} 大（倒出来排一次得到 ${out.join(" ")}）。`});
+  return F;
+}
+
+/* ============ 每个标签的绘制 ============ */
+function drawInsertion(f){
+  clear();
+  label("插入排序：左边永远是一手排好的牌", W/2, 40, {size:18, ink:C.ink, bold:true});
+  const styles={};
+  for(let i=0;i<f.a.length;i++){
+    if(i<f.sorted) styles[i]={fill:C.accentSoft, stroke:C.accentLine};
+    if(f.cmp===i) styles[i]={fill:C.warmSoft, stroke:C.warmLine};
+    if(f.inserted===i) styles[i]={fill:C.accent, stroke:C.accent, ink:"#fff"};
+  }
+  const total=rowWidth(f.a.length), x0=W/2-total/2;
+  drawRow(f.a, W/2, 190, {styles});
+
+  // 空位：用虚线框表示「这里被抽空了」，不显示数组里的旧值
+  if(f.hole>=0){
+    const x=x0+f.hole*(BW+GAP);
+    roundRect(x,190,BW,BH,10);
+    ctx.fillStyle="#fff"; ctx.fill();
+    ctx.setLineDash([7,5]); ctx.strokeStyle=C.warmLine; ctx.lineWidth=2; ctx.stroke();
+    ctx.setLineDash([]);
+    label("空位", x+BW/2, 190+BH/2+1, {size:14, ink:C.warm});
+  }
+  // 手里那张牌：浮在空位（或刚插入的位置）上方
+  if(f.v!==undefined){
+    const pos = f.hole>=0 ? f.hole : (f.inserted ?? 0);
+    const x=x0+pos*(BW+GAP)+BW/2;
+    roundRect(x-38, 112, 76, 50, 9);
+    ctx.fillStyle="#ffffff"; ctx.fill();
+    ctx.strokeStyle=C.accent; ctx.lineWidth=2; ctx.stroke();
+    label(String(f.v), x, 138, {size:22, ink:C.accent, bold:true});
+    label("手里这张", x, 96, {size:13, ink:C.accent});
+    arrow(x, 168, x, 184, C.accent, 1.6);
+  }
+  label(`有序区：前 ${f.sorted} 个`, W/2, 300, {size:14});
+}
+
+function drawMerge(f){
+  clear();
+  label("归并排序：两队各自站好，每次取更矮的队头", W/2, 34, {size:18, ink:C.ink, bold:true});
+  label("左段（已有序）", 96, 88, {align:"left", size:13});
+  const stylesX={};
+  if(f.i<f.x.length) stylesX[f.i]={fill:C.accent, stroke:C.accent, ink:"#fff"};
+  if(f.cmp && f.cmp[0]==="x") stylesX[f.cmp[1]]={fill:C.warmSoft, stroke:C.warmLine};
+  drawRow(f.x, W/2, 108, {styles:stylesX});
+
+  label("右段（已有序）", 96, 200, {align:"left", size:13});
+  const stylesY={};
+  if(f.j<f.y.length) stylesY[f.j]={fill:C.accent, stroke:C.accent, ink:"#fff"};
+  if(f.cmp && f.cmp[0]==="y") stylesY[f.cmp[1]]={fill:C.warmSoft, stroke:C.warmLine};
+  drawRow(f.y, W/2, 220, {styles:stylesY});
+
+  label(`结果队（${f.out.length} 个）`, W/2, 306, {size:13});
+  const total=rowWidth(f.a? f.a.length: f.x.length+f.y.length);
+  const n=f.x.length+f.y.length;
+  const slots=[];
+  for(let i=0;i<n;i++) slots.push(i<f.out.length?f.out[i]:"");
+  const stylesO={};
+  for(let i=0;i<n;i++) stylesO[i]={fill: i<f.out.length?C.accentSoft:"#fff", stroke: i<f.out.length?C.accentLine:C.line, ink: i<f.out.length?C.ink:C.deadInk};
+  drawRow(slots, W/2, 326, {styles:stylesO, showIndex:false});
+}
+
+function triUp(x,y,color){
+  ctx.fillStyle=color; ctx.beginPath();
+  ctx.moveTo(x,y-9); ctx.lineTo(x-7,y+2); ctx.lineTo(x+7,y+2); ctx.closePath(); ctx.fill();
+}
+function drawQuick(f){
+  clear();
+  label("快速排序：挑一个基准，把数组分成两堆", W/2, 40, {size:18, ink:C.ink, bold:true});
+  const styles={};
+  for(let i=0;i<f.a.length;i++){
+    if(i===f.pivot) styles[i]={fill:C.redSoft, stroke:C.redLine};
+    if(f.cmp===i) styles[i]={fill:C.warmSoft, stroke:C.warmLine};
+  }
+  const total=rowWidth(f.a.length), x0=W/2-total/2;
+  const px=(idx)=>x0+idx*(BW+GAP)+BW/2;
+
+  // 小于区色带（画在方块下面，先画）
+  if(f.i>0){
+    const x2 = x0 + f.i*(BW+GAP) - GAP + 6;
+    roundRect(x0-6, 172, x2-(x0-6), 68, 12);
+    ctx.fillStyle=C.accentSoft; ctx.fill();
+    label(`小于区（${f.i} 个）`, x0, 152, {size:13, ink:C.accent, bold:true, align:"left"});
+  }
+  if(f.pivot!==undefined) label("基准", px(f.pivot), 152, {size:13, ink:C.red, bold:true});
+
+  drawRow(f.a, W/2, 180, {styles});
+
+  // i：小于区边界，画在下方
+  triUp(px(f.i), 268, C.accent);
+  label("i（边界）", px(f.i), 286, {size:13, ink:C.accent, bold:true});
+  // j：扫描指针，画得更下面，避免和 i 叠在一起
+  if(f.j!==undefined && f.j<f.a.length){
+    triUp(px(f.j), 312, C.blue);
+    label("j（扫描）", px(f.j), 330, {size:13, ink:C.blue, bold:true});
+  }
+}
+
+// 7 个节点的固定位置：缩堆时节点不挪窝，只消失，读者更容易看出「堆在变小」
+const POS7=[[500,96],[350,176],[650,176],[275,256],[425,256],[575,256],[725,256]];
+function nodePos(i){ return {x:POS7[i][0], y:POS7[i][1]}; }
+function drawTree(a, n, cx, top, opts={}){
+  const {deadFrom=-1, active=-1, child=-1, guard=-1} = opts;
+  for(let i=0;i<n;i++){
+    const l=2*i+1, r=2*i+2;
+    const p=nodePos(i);
+    for(const c of [l,r]){
+      if(c<n){
+        const q=nodePos(c);
+        ctx.strokeStyle="#c9c4b8"; ctx.lineWidth=1.6;
+        ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
+      }
+    }
+  }
+  for(let i=0;i<n;i++){
+    const p=nodePos(i);
+    let fill="#fff", stroke=C.line, ink=C.ink;
+    if(i===guard){ fill=C.redSoft; stroke=C.redLine; }
+    if(i===active){ fill=C.accent; stroke=C.accent; ink="#fff"; }
+    if(i===child){ fill=C.warmSoft; stroke=C.warmLine; }
+    ctx.beginPath(); ctx.arc(p.x,p.y,24,0,Math.PI*2);
+    ctx.fillStyle=fill; ctx.fill(); ctx.strokeStyle=stroke; ctx.lineWidth=1.8; ctx.stroke();
+    label(String(a[i]), p.x, p.y+1, {size:17, ink, bold:true});
+  }
+}
+
+function drawHeap(f){
+  clear();
+  label("堆排序：先把堆顶（最大值）换到末尾，再缩小堆", W/2, 34, {size:18, ink:C.ink, bold:true});
+  const n = f.n ?? f.a.length;
+  drawTree(f.a, Math.max(n,1), W/2, 96, {active:f.active ?? -1, child:f.child ?? -1});
+  const styles={};
+  for(let i=0;i<f.a.length;i++){
+    if(i>=n) styles[i]={fill:C.accentSoft, stroke:C.accentLine, ink:C.ink};
+    if(f.active===i) styles[i]={fill:C.accent, stroke:C.accent, ink:"#fff"};
+    if(f.child===i) styles[i]={fill:C.warmSoft, stroke:C.warmLine};
+  }
+  label("下面是对应的数组；绿色 = 已经归位（不再参与堆）", W/2, 292, {size:13});
+  drawRow(f.a, W/2, 308, {styles});
+}
+
+function drawTopK(f){
+  clear();
+  label("Top-K：只留 k 个候选，堆顶就是「第 k 名」", W/2, 34, {size:18, ink:C.ink, bold:true});
+  // 输入流
+  const n=f.a.length;
+  const total=rowWidth(n), x0=W/2-total/2;
+  label("输入流（只读）", 92, 86, {align:"left", size:13});
+  for(let i=0;i<n;i++){
+    const x=x0+i*(BW+GAP);
+    const read = i<f.read;
+    const styles = read? {fill:"#f6f4ee", stroke:C.line} : {};
+    box(x, 100, BW, 44, {fill:styles.fill||"#fff", stroke:styles.stroke||C.line, text:f.a[i],
+      ink: read?C.muted:C.ink, size:20});
+    if(i===f.read) box(x,100,BW,44,{fill:"#fff", stroke:C.accent, lw:2.4, text:f.a[i], size:20});
+    if(f.cmp===i) box(x,100,BW,44,{fill:C.warmSoft, stroke:C.warmLine, lw:2.4, text:f.a[i], size:20});
+    label(String(i), x+BW/2, 158, {size:11, ink:"#94a3b8"});
+  }
+  label("守门员（堆顶）", W/2, 200, {size:13});
+  // 堆树 k=3
+  const h=f.h;
+  const nodes=[[W/2,262],[W/2-110,330],[W/2+110,330]];
+  ctx.strokeStyle="#c9c4b8"; ctx.lineWidth=1.6;
+  ctx.beginPath(); ctx.moveTo(nodes[0][0],nodes[0][1]); ctx.lineTo(nodes[1][0],nodes[1][1]); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(nodes[0][0],nodes[0][1]); ctx.lineTo(nodes[2][0],nodes[2][1]); ctx.stroke();
+  for(let i=0;i<h.length;i++){
+    const [x,y]=nodes[i];
+    ctx.beginPath(); ctx.arc(x,y,24,0,Math.PI*2);
+    ctx.fillStyle = i===0? C.redSoft : "#fff";
+    ctx.fill(); ctx.strokeStyle=i===0?C.redLine:C.line; ctx.lineWidth=2; ctx.stroke();
+    label(String(h[i]), x, y+1, {size:17, ink:i===0?C.red:C.ink, bold:true});
+    if(i===0) label("第 k 名", x, y-34, {size:12, ink:C.red, bold:true});
+  }
+  // 输出
+  const out = f.out;
+  label(out? `倒出来排序：${out.join(" ")}` : "倒出来之前：堆里只有 k 个，没有顺序", W/2, 372, {size:14, ink: out?C.accent:C.muted, bold:!!out});
+}
+
+/* ============ 场景注册 ============ */
+const TABS = [
+  {
+    id:"insertion", label:"插入排序",
+    title:"插入排序",
+    text:"左边永远是一手排好的牌。每次抽一张，从右往左比，比它大的往右挪，挪到空位插进去。数据越接近有序越快；完全逆序时是 O(n²)。",
+    frames: framesInsertion(BASE),
+    draw: drawInsertion
+  },
+  {
+    id:"merge", label:"归并排序",
+    title:"归并排序",
+    text:"两段各自有序，每次从两个队头取更小的那个进结果队。稳定、最坏也是 O(n log n)，代价是要一块和原数组同量级的额外内存。",
+    frames: framesMerge(),
+    draw: drawMerge
+  },
+  {
+    id:"quick", label:"快速排序",
+    title:"快速排序",
+    text:"选一个基准，把比它小的换到左边、大的留在右边，基准归位后再对两段重复。平均 O(n log n)，但基准选得差会退化到 O(n²)。",
+    frames: framesQuick(),
+    draw: drawQuick
+  },
+  {
+    id:"heap", label:"堆排序",
+    title:"堆排序",
+    text:"先建大顶堆，堆顶最大；把堆顶换到末尾（归位），堆缩小一格再下滤。最坏 O(n log n)、额外内存 O(1)，但不稳定、缓存不友好。",
+    frames: framesHeap(),
+    draw: drawHeap
+  },
+  {
+    id:"topk", label:"Top-K 小顶堆",
+    title:"Top-K 小顶堆",
+    text:"只留 k 个候选的小顶堆，堆顶是这 k 个里最小的，也就是「当前第 k 名」。新元素打不过堆顶就跳过，打得过就替换并下滤。",
+    frames: framesTopK(3),
+    draw: drawTopK
+  }
+];
+
+/* ============ 交互 ============ */
+let tabIndex = (new URLSearchParams(location.search).get("tab")|0) || 0;
+if(tabIndex<0 || tabIndex>=TABS.length) tabIndex = 0;
+let step = 0;
+let playing = false;
+let speed = 1;
+let timer = null;
+
+const nav = document.getElementById("tabs");
+TABS.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.textContent=t.label; b.setAttribute("role","tab");
+  b.onclick=()=>selectTab(i);
+  nav.appendChild(b);
+});
+
+const capEl=document.getElementById("caption");
+const counterEl=document.getElementById("counter");
+const progressEl=document.getElementById("progress");
+const asideTitle=document.getElementById("asideTitle");
+const asideText=document.getElementById("asideText");
+const playBtn=document.getElementById("play");
+
+function selectTab(i){
+  tabIndex=i; step=0; playing=false; clearTimer();
+  [...nav.children].forEach((b,k)=>b.setAttribute("aria-selected", k===i?"true":"false"));
+  const t=TABS[i];
+  asideTitle.textContent=t.title;
+  asideText.textContent=t.text;
+  render();
+}
+function curFrame(){ return TABS[tabIndex].frames[step]; }
+function render(){
+  const t=TABS[tabIndex];
+  t.draw(curFrame());
+  capEl.innerHTML = curFrame().cap || "";
+  counterEl.textContent = `第 ${step+1} / ${t.frames.length} 步`;
+  progressEl.textContent = "▮".repeat(step+1) + "▯".repeat(Math.max(0,t.frames.length-step-1));
+  playBtn.textContent = playing? "暂停" : "播放";
+}
+function nextStep(){
+  const t=TABS[tabIndex];
+  if(step < t.frames.length-1){ step++; render(); return true; }
+  return false;
+}
+function prevStep(){ if(step>0){ step--; render(); } }
+function clearTimer(){ if(timer){ clearInterval(timer); timer=null; } }
+function play(){
+  if(playing){ playing=false; clearTimer(); render(); return; }
+  playing=true;
+  if(step===TABS[tabIndex].frames.length-1) step=0;
+  clearTimer();
+  timer=setInterval(()=>{
+    if(!nextStep()){ playing=false; clearTimer(); render(); }
+  }, 900/speed);
+  render();
+}
+
+document.getElementById("play").onclick=play;
+document.getElementById("next").onclick=()=>{ playing=false; clearTimer(); nextStep(); render(); };
+document.getElementById("prev").onclick=()=>{ playing=false; clearTimer(); prevStep(); render(); };
+document.getElementById("reset").onclick=()=>{ playing=false; clearTimer(); step=0; render(); };
+document.getElementById("speed").onclick=(e)=>{
+  speed = speed===1? 1.5 : speed===1.5? 2 : 1;
+  e.target.textContent = `速度 ×${speed}`;
+  if(playing){ playing=false; play(); }
+};
+window.addEventListener("keydown",(e)=>{
+  if(e.code==="Space"){ e.preventDefault(); play(); }
+  else if(e.key==="ArrowRight"){ playing=false; clearTimer(); nextStep(); render(); }
+  else if(e.key==="ArrowLeft"){ playing=false; clearTimer(); prevStep(); render(); }
+  else if(e.key==="r"||e.key==="R"){ step=0; playing=false; clearTimer(); render(); }
+});
+
+/* 给截图脚本用的接口：不依赖播放计时 */
+window.vizAPI = {
+  tabs: TABS.map((t,i)=>({index:i,id:t.id,label:t.label,steps:t.frames.length})),
+  select(i){ selectTab(i); return TABS[i].frames.length; },
+  goto(k){ step = Math.max(0, Math.min(k, TABS[tabIndex].frames.length-1)); render(); },
+  step(){ return step; },
+  total(){ return TABS[tabIndex].frames.length; },
+  canvas(){ return document.getElementById("cv"); }
+};
+
+selectTab(tabIndex);
+</script>
+</body>
+</html>

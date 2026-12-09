@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="a1" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="a2" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="500" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">同样 1000 个 goroutine，差别只在「谁在门口等」</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">慢操作（建连接、拉配置）把窗口拉到 10 ms。上面的写法把窗口当成了「还没建好」，下面的写法把窗口里的人拦在门口。</text>
+
+  <!-- 上：if nil -->
+  <g>
+    <rect x="40" y="112" width="1020" height="150" rx="12" fill="#fdf1f1" stroke="#e7b6b6"/>
+    <text x="60" y="140" font-size="14" font-weight="700" fill="#b91c1c">写法 A：if db == nil { db = new() }</text>
+    <text x="60" y="162" font-size="11.5" fill="#7a4a4a">检查与赋值之间隔着一整个慢操作，等于没有互斥</text>
+
+    <text x="305" y="186" font-size="11.5" fill="#b08a8a" text-anchor="middle">T0 · 同时起跑</text>
+    <text x="545" y="186" font-size="11.5" fill="#b08a8a" text-anchor="middle">T1 · 都还没赋值</text>
+    <text x="800" y="186" font-size="11.5" fill="#b08a8a" text-anchor="middle">T2 · 慢操作进行中</text>
+    <text x="1000" y="186" font-size="11.5" fill="#b08a8a" text-anchor="middle">T3 · 落库</text>
+
+    <rect x="230" y="196" width="150" height="54" rx="8" fill="#ffffff" stroke="#d9a5a5"/>
+    <text x="305" y="218" font-size="12" fill="#172033" text-anchor="middle">1000 个 goroutine</text>
+    <text x="305" y="238" font-size="11.5" fill="#b91c1c" text-anchor="middle">全部读到 nil</text>
+
+    <path d="M388 223 L452 223" stroke="#b91c1c" stroke-width="2" marker-end="url(#a2)"/>
+
+    <rect x="460" y="196" width="170" height="54" rx="8" fill="#ffffff" stroke="#d9a5a5"/>
+    <text x="545" y="218" font-size="12" fill="#172033" text-anchor="middle">1000 个都进慢操作</text>
+    <text x="545" y="238" font-size="11.5" fill="#b91c1c" text-anchor="middle">1000 次建连 / 拉配置</text>
+
+    <path d="M638 223 L702 223" stroke="#b91c1c" stroke-width="2" marker-end="url(#a2)"/>
+
+    <rect x="710" y="196" width="180" height="54" rx="8" fill="#ffffff" stroke="#d9a5a5"/>
+    <text x="800" y="218" font-size="12" fill="#172033" text-anchor="middle">各自赋值，后写的覆盖</text>
+    <text x="800" y="238" font-size="11.5" fill="#b91c1c" text-anchor="middle">落到 1000 条连接</text>
+
+    <text x="920" y="218" font-size="12" font-weight="700" fill="#b91c1c">实测 1000 次</text>
+    <text x="920" y="238" font-size="11.5" fill="#7a4a4a">几乎没有一次是 1</text>
+  </g>
+
+  <!-- 下：once -->
+  <g>
+    <rect x="40" y="276" width="1020" height="150" rx="12" fill="#eef7f3" stroke="#9ccfbd"/>
+    <text x="60" y="304" font-size="14" font-weight="700" fill="#0f766e">写法 B：sync.Once 的 Do(func(){ ... })</text>
+    <text x="60" y="326" font-size="11.5" fill="#3f6459">Do 里有一把互斥锁和一个完成标志：进不去的在门口等，不进去查</text>
+
+    <text x="305" y="350" font-size="11.5" fill="#7aa89a" text-anchor="middle">T0 · 同时到达</text>
+    <text x="545" y="350" font-size="11.5" fill="#7aa89a" text-anchor="middle">T1 · 门口排队</text>
+    <text x="800" y="350" font-size="11.5" fill="#7aa89a" text-anchor="middle">T2 · 只有它进去</text>
+    <text x="1000" y="350" font-size="11.5" fill="#7aa89a" text-anchor="middle">T3 · 全部拿到</text>
+
+    <rect x="230" y="360" width="150" height="54" rx="8" fill="#ffffff" stroke="#9ccfbd"/>
+    <text x="305" y="382" font-size="12" fill="#172033" text-anchor="middle">1 个抢到 Do</text>
+    <text x="305" y="402" font-size="11.5" fill="#0f766e" text-anchor="middle">999 个在门口阻塞</text>
+
+    <path d="M388 387 L452 387" stroke="#0f766e" stroke-width="2" marker-end="url(#a1)"/>
+
+    <rect x="460" y="360" width="170" height="54" rx="8" fill="#ffffff" stroke="#9ccfbd"/>
+    <text x="545" y="382" font-size="12" fill="#172033" text-anchor="middle">只有它做慢操作</text>
+    <text x="545" y="402" font-size="11.5" fill="#0f766e" text-anchor="middle">1 次建连 / 拉配置</text>
+
+    <path d="M638 387 L702 387" stroke="#0f766e" stroke-width="2" marker-end="url(#a1)"/>
+
+    <rect x="710" y="360" width="180" height="54" rx="8" fill="#ffffff" stroke="#9ccfbd"/>
+    <text x="800" y="382" font-size="12" fill="#172033" text-anchor="middle">完成后唤醒全部</text>
+    <text x="800" y="402" font-size="11.5" fill="#0f766e" text-anchor="middle">拿到同一个实例</text>
+
+    <text x="920" y="382" font-size="12" font-weight="700" fill="#0f766e">实测 1 次</text>
+    <text x="920" y="402" font-size="11.5" fill="#3f6459">1000 个读到非 nil</text>
+  </g>
+
+  <text x="40" y="456" font-size="11.5" fill="#94a3b8">关键不是「只创建一次」这句结论，而是 T1 到 T3 之间那段时间：写法 A 在这段时间里对所有人开绿灯，写法 B 让所有人排队。</text>
+  <text x="40" y="480" font-size="11.5" fill="#94a3b8">窗口越宽（建连越慢、配置越远），写法 A 的重复次数越接近 goroutine 总数；这也解释了为什么它「几乎必然全量重复」，不是「偶尔两次」。</text>
+</svg>

@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="560" viewBox="0 0 1100 560" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1100" height="560" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="26" font-weight="700" fill="#172033">HLL 的 6 bit 秩：跨字节时，读要拼两个字节</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">桶 5 的 6 bit 从全局 bit 30 开始，到 bit 35 结束：从字节 3 的 bit 6 横跨到字节 4 的 bit 3。</text>
+
+  <!-- 字节 3 -->
+  <text x="40" y="108" font-size="14" font-weight="700" fill="#172033">字节 3（全局 bit 24–31）</text>
+  <g font-size="15" text-anchor="middle">
+    <rect x="40" y="118" width="58" height="64" rx="7" fill="#e7f3ef" stroke="#0f766e" stroke-width="1.8"/>
+    <text x="69" y="134" font-size="9.5" fill="#0f766e">bit 7</text>
+    <text x="69" y="159" font-size="24" font-weight="700" fill="#0f766e">0</text>
+    <text x="69" y="175" font-size="8.5" fill="#0f766e">g31</text>
+
+    <rect x="102" y="118" width="58" height="64" rx="7" fill="#e7f3ef" stroke="#0f766e" stroke-width="1.8"/>
+    <text x="131" y="134" font-size="9.5" fill="#0f766e">bit 6</text>
+    <text x="131" y="159" font-size="24" font-weight="700" fill="#0f766e">1</text>
+    <text x="131" y="175" font-size="8.5" fill="#0f766e">g30</text>
+
+    <rect x="164" y="118" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="193" y="134" font-size="9.5" fill="#94a3b8">bit 5</text>
+    <text x="193" y="159" font-size="24" fill="#b8b2a6">0</text>
+
+    <rect x="226" y="118" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="255" y="134" font-size="9.5" fill="#94a3b8">bit 4</text>
+    <text x="255" y="159" font-size="24" fill="#b8b2a6">1</text>
+
+    <rect x="288" y="118" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="317" y="134" font-size="9.5" fill="#94a3b8">bit 3</text>
+    <text x="317" y="159" font-size="24" fill="#b8b2a6">1</text>
+
+    <rect x="350" y="118" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="379" y="134" font-size="9.5" fill="#94a3b8">bit 2</text>
+    <text x="379" y="159" font-size="24" fill="#b8b2a6">0</text>
+
+    <rect x="412" y="118" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="441" y="134" font-size="9.5" fill="#94a3b8">bit 1</text>
+    <text x="441" y="159" font-size="24" fill="#b8b2a6">0</text>
+
+    <rect x="474" y="118" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="503" y="134" font-size="9.5" fill="#94a3b8">bit 0</text>
+    <text x="503" y="159" font-size="24" fill="#b8b2a6">1</text>
+  </g>
+  <path d="M40 190 V196 H160 V190" fill="none" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="40" y="214" font-size="12" font-weight="700" fill="#0f766e">低 2 位 = 01（全局 bit 31–30）</text>
+
+  <!-- 字节 4 -->
+  <text x="40" y="246" font-size="14" font-weight="700" fill="#172033">字节 4（全局 bit 32–39）</text>
+  <g font-size="15" text-anchor="middle">
+    <rect x="40" y="256" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="69" y="272" font-size="9.5" fill="#94a3b8">bit 7</text>
+    <text x="69" y="297" font-size="24" fill="#b8b2a6">1</text>
+
+    <rect x="102" y="256" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="131" y="272" font-size="9.5" fill="#94a3b8">bit 6</text>
+    <text x="131" y="297" font-size="24" fill="#b8b2a6">0</text>
+
+    <rect x="164" y="256" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="193" y="272" font-size="9.5" fill="#94a3b8">bit 5</text>
+    <text x="193" y="297" font-size="24" fill="#b8b2a6">1</text>
+
+    <rect x="226" y="256" width="58" height="64" rx="7" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1"/>
+    <text x="255" y="272" font-size="9.5" fill="#94a3b8">bit 4</text>
+    <text x="255" y="297" font-size="24" fill="#b8b2a6">1</text>
+
+    <rect x="288" y="256" width="58" height="64" rx="7" fill="#fdf1e3" stroke="#b45309" stroke-width="1.8"/>
+    <text x="317" y="272" font-size="9.5" fill="#b45309">bit 3</text>
+    <text x="317" y="297" font-size="24" font-weight="700" fill="#b45309">0</text>
+    <text x="317" y="313" font-size="8.5" fill="#b45309">g35</text>
+
+    <rect x="350" y="256" width="58" height="64" rx="7" fill="#fdf1e3" stroke="#b45309" stroke-width="1.8"/>
+    <text x="379" y="272" font-size="9.5" fill="#b45309">bit 2</text>
+    <text x="379" y="297" font-size="24" font-weight="700" fill="#b45309">0</text>
+    <text x="379" y="313" font-size="8.5" fill="#b45309">g34</text>
+
+    <rect x="412" y="256" width="58" height="64" rx="7" fill="#fdf1e3" stroke="#b45309" stroke-width="1.8"/>
+    <text x="441" y="272" font-size="9.5" fill="#b45309">bit 1</text>
+    <text x="441" y="297" font-size="24" font-weight="700" fill="#b45309">1</text>
+    <text x="441" y="313" font-size="8.5" fill="#b45309">g33</text>
+
+    <rect x="474" y="256" width="58" height="64" rx="7" fill="#fdf1e3" stroke="#b45309" stroke-width="1.8"/>
+    <text x="503" y="272" font-size="9.5" fill="#b45309">bit 0</text>
+    <text x="503" y="297" font-size="24" font-weight="700" fill="#b45309">1</text>
+    <text x="503" y="313" font-size="8.5" fill="#b45309">g32</text>
+  </g>
+  <path d="M288 330 V336 H532 V330" fill="none" stroke="#b45309" stroke-width="1.5"/>
+  <text x="288" y="354" font-size="12" font-weight="700" fill="#b45309">高 4 位 = 0011（全局 bit 35–32）</text>
+
+  <!-- 图例 -->
+  <g font-size="11">
+    <rect x="40" y="378" width="14" height="14" rx="3" fill="#e7f3ef" stroke="#0f766e"/>
+    <text x="60" y="389" fill="#334155">字节 3：低 2 位</text>
+    <rect x="230" y="378" width="14" height="14" rx="3" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="250" y="389" fill="#334155">字节 4：高 4 位</text>
+    <rect x="402" y="378" width="14" height="14" rx="3" fill="#f7f5ef" stroke="#c7c2b6"/>
+    <text x="422" y="389" fill="#667085">灰色 = 属于别的桶</text>
+  </g>
+
+  <!-- 右：读取式 -->
+  <g>
+    <rect x="580" y="96" width="480" height="330" rx="14" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <text x="604" y="124" font-size="15" font-weight="700" fill="#172033">读取式：拼两个字节</text>
+    <rect x="930" y="104" width="106" height="28" rx="14" fill="#e7f3ef" stroke="#9ccfc4" stroke-width="1.2"/>
+    <text x="983" y="122" font-size="11.5" font-weight="700" fill="#0f766e" text-anchor="middle">rank = 13</text>
+    <text x="604" y="148" font-size="11.5" fill="#667085">低 2 位在字节 3，高 4 位在字节 4。</text>
+
+    <rect x="600" y="162" width="440" height="148" rx="10" fill="#f7f5ef" stroke="#e6e1d6" stroke-width="1.2"/>
+    <g font-family="ui-monospace, Menlo, monospace" font-size="14.5" fill="#172033">
+      <text x="618" y="192">(reg[3] &gt;&gt; 6) | (reg[4] &lt;&lt; 2)</text>
+      <text x="618" y="220" fill="#334155">= 01 | (0011 &lt;&lt; 2)</text>
+      <text x="618" y="248" fill="#334155">= 01 | 1100</text>
+      <text x="618" y="280" font-size="18" font-weight="700" fill="#0f766e">= 13</text>
+    </g>
+
+    <text x="604" y="334" font-size="12" fill="#334155">字节 3 的 bit 7..6 = 01 → 低位</text>
+    <text x="604" y="358" font-size="12" fill="#334155">字节 4 的 bit 3..0 = 0011 → 高位</text>
+    <text x="604" y="382" font-size="11.5" fill="#667085">高位左移 2 位，再与低位按位或。</text>
+    <text x="604" y="408" font-size="13" font-weight="700" fill="#0f766e">拼出的秩 = 001101 = 13</text>
+  </g>
+
+  <!-- 结论条 -->
+  <rect x="40" y="452" width="1020" height="76" rx="12" fill="#172033"/>
+  <text x="550" y="481" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">6 个 bit 从 bit 30 横跨到 bit 35；</text>
+  <text x="550" y="508" font-size="14" fill="#d7dce6" text-anchor="middle">不跨字节时可以只读一个字节，跨了就要拼两个。</text>
+</svg>

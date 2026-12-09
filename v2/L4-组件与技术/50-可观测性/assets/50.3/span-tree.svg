@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 580" role="img" aria-labelledby="title desc">
+  <title id="title">一次结账请求跨三个服务：每一跳都把 traceparent 的 trace_id 与 span_id 传下去，下游按父节点挂到同一棵树</title>
+  <desc id="desc">上方：gateway 调 order，order 调 inventory，两条箭头上标出 traceparent 携带的 trace_id 与上游 span_id。下方：还原出的 span 树，共 6 个 span：根是 gateway 的 server span（12.9ms），下挂 gateway 的 client span（11.8ms），再下挂 order 的 server span（10.0ms）；order server 下面并排两个子节点 SELECT orders（1.0ms）与 order 的 client span（8.9ms），client span 下挂 inventory 的 server span（2.0ms）。六个 span 共享同一个 trace_id。</desc>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563"/></marker></defs>
+  <rect width="1120" height="580" fill="#ffffff"/>
+  <text x="40" y="40" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#111827">上下文传播：每一跳 inject 一次、extract 一次，才拼得出下面这棵树</text>
+  <g font-family="-apple-system, 'PingFang SC', sans-serif">
+    <rect x="60" y="80" width="210" height="76" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="165" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#312e81">gateway</text>
+    <text x="165" y="134" text-anchor="middle" font-size="12" fill="#312e81">server: POST /checkout</text>
+    <rect x="330" y="80" width="210" height="76" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="435" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#065f46">order</text>
+    <text x="435" y="134" text-anchor="middle" font-size="12" fill="#065f46">server: POST /order</text>
+    <rect x="600" y="80" width="210" height="76" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="705" y="110" text-anchor="middle" font-size="16" font-weight="700" fill="#92400e">inventory</text>
+    <text x="705" y="134" text-anchor="middle" font-size="12" fill="#92400e">server: GET /stock</text>
+    <line x1="272" y1="118" x2="324" y2="118" stroke="#4b5563" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="542" y1="118" x2="594" y2="118" stroke="#4b5563" stroke-width="2" marker-end="url(#a)"/>
+    <text x="298" y="66" text-anchor="middle" font-size="11" fill="#6b7280">traceparent</text>
+    <text x="298" y="172" text-anchor="middle" font-size="11" fill="#6b7280">trace_id + span_id</text>
+    <text x="568" y="66" text-anchor="middle" font-size="11" fill="#6b7280">traceparent</text>
+    <text x="568" y="172" text-anchor="middle" font-size="11" fill="#6b7280">trace_id + span_id</text>
+    <text x="40" y="212" font-size="13" fill="#374151">同一条 trace_id=4bf92f35…（32 位十六进制）串起下面 6 个 span；每个 span 的 parent 就是上一跳的 span_id。</text>
+    <rect x="400" y="280" width="300" height="40" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
+    <text x="412" y="305" font-size="11.5" fill="#312e81">gateway · POST /checkout · server · 12.9ms</text>
+    <rect x="440" y="336" width="300" height="40" rx="8" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.4"/>
+    <text x="452" y="361" font-size="11.5" fill="#312e81">gateway · POST /checkout · client · 11.8ms</text>
+    <rect x="480" y="392" width="300" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+    <text x="492" y="417" font-size="11.5" fill="#065f46">order · POST /order · server · 10.0ms</text>
+    <rect x="390" y="448" width="250" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+    <text x="402" y="473" font-size="11.5" fill="#065f46">order · SELECT orders · internal · 1.0ms</text>
+    <rect x="660" y="448" width="250" height="40" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
+    <text x="672" y="473" font-size="11.5" fill="#065f46">order · POST /order · client · 8.9ms</text>
+    <rect x="660" y="504" width="250" height="40" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.4"/>
+    <text x="672" y="529" font-size="11.5" fill="#92400e">inventory · GET /stock · server · 2.0ms</text>
+    <path d="M 550 320 L 550 330 L 590 330 L 590 336" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+    <path d="M 590 376 L 590 386 L 630 386 L 630 392" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+    <path d="M 630 432 L 630 436 L 515 436 L 515 448" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+    <path d="M 630 432 L 630 440 L 785 440 L 785 448" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+    <path d="M 785 488 L 785 504" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+    <text x="928" y="305" font-size="11" fill="#6b7280">根：parent 为空</text>
+    <text x="928" y="361" font-size="11" fill="#6b7280">parent = 根（同一进程）</text>
+    <text x="928" y="417" font-size="11" fill="#6b7280">parent = 上一行（跨进程）</text>
+    <text x="928" y="473" font-size="11" fill="#6b7280">parent = order 的 server span</text>
+    <text x="928" y="529" font-size="11" fill="#6b7280">parent = order 的 client span</text>
+  </g>
+</svg>

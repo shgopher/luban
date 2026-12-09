@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1000" height="620" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">同一秒的判死：A 是虚惊，B 是真的死了</text>
+  <text x="40" y="82" font-size="14" fill="#667085">第 1.0 秒时两条时间线掌握的证据完全一样；固定超时只能在这里猜，φ 把动作推到 1.42s</text>
+
+  <text x="90" y="112" font-size="17" font-weight="600" fill="#172033">A 只是慢：GC / STW 卡了 1.20s，心跳随后到达</text>
+  <line x1="90" y1="230" x2="940" y2="230" stroke="#e6e3da" stroke-width="2"/>
+  <line x1="90.0" y1="230" x2="90.0" y2="237" stroke="#e6e3da" stroke-width="2"/>
+  <text x="80.0" y="256" font-size="12" fill="#667085">0s</text>
+  <line x1="292.3809523809524" y1="230" x2="292.3809523809524" y2="237" stroke="#e6e3da" stroke-width="2"/>
+  <text x="282.3809523809524" y="256" font-size="12" fill="#667085">1s</text>
+  <line x1="494.76190476190476" y1="230" x2="494.76190476190476" y2="237" stroke="#e6e3da" stroke-width="2"/>
+  <text x="484.76190476190476" y="256" font-size="12" fill="#667085">2s</text>
+  <line x1="697.1428571428571" y1="230" x2="697.1428571428571" y2="237" stroke="#e6e3da" stroke-width="2"/>
+  <text x="687.1428571428571" y="256" font-size="12" fill="#667085">3s</text>
+  <line x1="899.5238095238095" y1="230" x2="899.5238095238095" y2="237" stroke="#e6e3da" stroke-width="2"/>
+  <text x="889.5238095238095" y="256" font-size="12" fill="#667085">4s</text>
+  <line x1="90.0" y1="188" x2="90.0" y2="238" stroke="#667085" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="90.0" cy="230" r="6.5" fill="#0f766e"/>
+  <text x="102.0" y="214" font-size="12" fill="#667085">最后一次心跳 t=0</text>
+  <line x1="292.3809523809524" y1="194" x2="292.3809523809524" y2="230" stroke="#b91c1c" stroke-width="2.5"/>
+  <text x="284.3809523809524" y="186" font-size="13" font-weight="600" fill="#b91c1c" text-anchor="end">固定 T=1s,k=1,n=1：1.0s 判死</text>
+  <line x1="378.39285714285717" y1="154" x2="378.39285714285717" y2="230" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="386.39285714285717" y="146" font-size="13" font-weight="600" fill="#0f766e">φ=3：1.42s 才到阈值</text>
+  <circle cx="332.85714285714283" cy="230" r="6.5" fill="#0f766e"/>
+  <text x="314.85714285714283" y="292" font-size="12" fill="#0f766e">1.20s 心跳到达</text>
+  <text x="90" y="318" font-size="13.5" fill="#172033">→ 1.20s 心跳到达 → 摘掉的是活节点，流量白白转移</text>
+  <text x="90" y="352" font-size="17" font-weight="600" fill="#172033">B 真死了：0s 那次心跳是最后一次</text>
+  <line x1="90" y1="470" x2="940" y2="470" stroke="#e6e3da" stroke-width="2"/>
+  <line x1="90.0" y1="470" x2="90.0" y2="477" stroke="#e6e3da" stroke-width="2"/>
+  <text x="80.0" y="496" font-size="12" fill="#667085">0s</text>
+  <line x1="292.3809523809524" y1="470" x2="292.3809523809524" y2="477" stroke="#e6e3da" stroke-width="2"/>
+  <text x="282.3809523809524" y="496" font-size="12" fill="#667085">1s</text>
+  <line x1="494.76190476190476" y1="470" x2="494.76190476190476" y2="477" stroke="#e6e3da" stroke-width="2"/>
+  <text x="484.76190476190476" y="496" font-size="12" fill="#667085">2s</text>
+  <line x1="697.1428571428571" y1="470" x2="697.1428571428571" y2="477" stroke="#e6e3da" stroke-width="2"/>
+  <text x="687.1428571428571" y="496" font-size="12" fill="#667085">3s</text>
+  <line x1="899.5238095238095" y1="470" x2="899.5238095238095" y2="477" stroke="#e6e3da" stroke-width="2"/>
+  <text x="889.5238095238095" y="496" font-size="12" fill="#667085">4s</text>
+  <line x1="90.0" y1="428" x2="90.0" y2="478" stroke="#667085" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <circle cx="90.0" cy="470" r="6.5" fill="#b91c1c"/>
+  <text x="102.0" y="454" font-size="12" fill="#667085">最后一次心跳 t=0</text>
+  <line x1="292.3809523809524" y1="434" x2="292.3809523809524" y2="470" stroke="#b91c1c" stroke-width="2.5"/>
+  <text x="284.3809523809524" y="426" font-size="13" font-weight="600" fill="#b91c1c" text-anchor="end">固定 T=1s,k=1,n=1：1.0s 判死</text>
+  <line x1="378.39285714285717" y1="394" x2="378.39285714285717" y2="470" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <text x="386.39285714285717" y="386" font-size="13" font-weight="600" fill="#0f766e">φ=3：1.42s 才到阈值</text>
+  <line x1="100.11904761904762" y1="470" x2="940" y2="470" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="3 7" opacity="0.5"/>
+  <text x="932" y="456" font-size="12" fill="#b91c1c" text-anchor="end">此后没有任何心跳</text>
+  <text x="90" y="558" font-size="13.5" fill="#172033">→ 1.42s 才到阈值 → 进入观察 / 切换流程（还差租约与 fencing）</text>
+  <text x="90" y="576" font-size="14" fill="#172033">到第 1.0 秒，A 和 B 能观测到的事实一模一样：距上次心跳 1.0s，之后什么都没有。</text>
+  <text x="90" y="602" font-size="14" fill="#667085">“它死了”是推断，不是观测；固定超时把推断当结论，φ 只是把推断的把握程度量化。</text>
+</svg>

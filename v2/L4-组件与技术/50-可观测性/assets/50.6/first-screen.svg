@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="t d">
+<title id="t">值班首屏六格：按决策顺序排列，左上结论、中上目标差、右上变更，下一行 RED 与饱和度</title>
+<desc id="d">六块面板：错误预算剩余 96.95%、错误率 0.003% 与 0.1% 阈值线、最近变更 v3.2.1 发布于 5 分钟前、入口流量 209.9 每秒、延迟 P50/P95/P99 为 23/70/87 毫秒、数据库连接池饱和度 86.5%。每块面板下方标注它回答的决策；布局对应排障顺序：先看结论，再看与目标的差，再看最近的变量，最后看 RED 与饱和度。</desc>
+<rect width="1200" height="760" fill="#f9fafb"/>
+<text x="48" y="54" font-size="21" font-weight="700" fill="#111827" text-anchor="start">值班首屏：布局不是审美，是决策顺序</text>
+<text x="48" y="82" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">30 秒内回答四个问题：是不是我们的问题、影响多大、从几点开始、刚才改了什么。</text>
+<text x="1152" y="54" font-size="11" font-weight="400" fill="#6b7280" text-anchor="end">截图同源：2026-12-09 本机实测</text>
+
+<g>
+  <rect x="48" y="112" width="352" height="196" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <rect x="48" y="112" width="5" height="196" rx="2.5" fill="#059669"/>
+  <circle cx="78" cy="142" r="13" fill="#059669" opacity="0.14"/>
+  <text x="78" y="147" font-size="13" font-weight="700" fill="#059669" text-anchor="middle">1</text>
+  <text x="100" y="147" font-size="14" font-weight="700" fill="#111827" text-anchor="start">错误预算剩余</text>
+  <text x="72" y="196" font-size="26" font-weight="700" fill="#111827" text-anchor="start">96.95%</text>
+  <text x="72" y="224" font-size="11.5" font-weight="400" fill="#4b5563" text-anchor="start">本月还剩 96.95% · 1 小时错误率 0.003%</text>
+  <line x1="72" y1="244" x2="376" y2="244" stroke="#e5e7eb"/>
+  <text x="72" y="266" font-size="11.5" font-weight="600" fill="#374151" text-anchor="start">决策 ①：今天还能不能烧？</text>
+</g>
+
+<g>
+  <rect x="424" y="112" width="352" height="196" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <rect x="424" y="112" width="5" height="196" rx="2.5" fill="#dc2626"/>
+  <circle cx="454" cy="142" r="13" fill="#dc2626" opacity="0.14"/>
+  <text x="454" y="147" font-size="13" font-weight="700" fill="#dc2626" text-anchor="middle">2</text>
+  <text x="476" y="147" font-size="14" font-weight="700" fill="#111827" text-anchor="start">结算错误率（5m）vs SLO 线</text>
+  <text x="448" y="196" font-size="26" font-weight="700" fill="#111827" text-anchor="start">0.003%</text>
+  <text x="448" y="224" font-size="11.5" font-weight="400" fill="#4b5563" text-anchor="start">阈值线 0.1%（SLO 99.9%）· 当前未越线</text>
+  <line x1="448" y1="244" x2="752" y2="244" stroke="#e5e7eb"/>
+  <text x="448" y="266" font-size="11.5" font-weight="600" fill="#374151" text-anchor="start">决策 ②：越过 SLO 线了吗？</text>
+</g>
+
+<g>
+  <rect x="800" y="112" width="352" height="196" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <rect x="800" y="112" width="5" height="196" rx="2.5" fill="#d97706"/>
+  <circle cx="830" cy="142" r="13" fill="#d97706" opacity="0.14"/>
+  <text x="830" y="147" font-size="13" font-weight="700" fill="#d97706" text-anchor="middle">3</text>
+  <text x="852" y="147" font-size="14" font-weight="700" fill="#111827" text-anchor="start">最近变更</text>
+  <text x="824" y="196" font-size="26" font-weight="700" fill="#111827" text-anchor="start">v3.2.1</text>
+  <text x="824" y="224" font-size="11.5" font-weight="400" fill="#4b5563" text-anchor="start">5 分钟前发布 · 发布后 /checkout 延迟未见台阶</text>
+  <line x1="824" y1="244" x2="1128" y2="244" stroke="#e5e7eb"/>
+  <text x="824" y="266" font-size="11.5" font-weight="600" fill="#374151" text-anchor="start">决策 ③：刚才改了什么？</text>
+</g>
+
+<g>
+  <rect x="48" y="332" width="352" height="196" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <rect x="48" y="332" width="5" height="196" rx="2.5" fill="#2563eb"/>
+  <circle cx="78" cy="362" r="13" fill="#2563eb" opacity="0.14"/>
+  <text x="78" y="367" font-size="13" font-weight="700" fill="#2563eb" text-anchor="middle">4</text>
+  <text x="100" y="367" font-size="14" font-weight="700" fill="#111827" text-anchor="start">入口流量 RPS</text>
+  <text x="72" y="416" font-size="26" font-weight="700" fill="#111827" text-anchor="start">209.9 /s</text>
+  <text x="72" y="444" font-size="11.5" font-weight="400" fill="#4b5563" text-anchor="start">三实例合计 · 未超过容量线</text>
+  <line x1="72" y1="464" x2="376" y2="464" stroke="#e5e7eb"/>
+  <text x="72" y="486" font-size="11.5" font-weight="600" fill="#374151" text-anchor="start">决策 ④：流量是否异常？</text>
+</g>
+
+<g>
+  <rect x="424" y="332" width="352" height="196" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <rect x="424" y="332" width="5" height="196" rx="2.5" fill="#7c3aed"/>
+  <circle cx="454" cy="362" r="13" fill="#7c3aed" opacity="0.14"/>
+  <text x="454" y="367" font-size="13" font-weight="700" fill="#7c3aed" text-anchor="middle">5</text>
+  <text x="476" y="367" font-size="14" font-weight="700" fill="#111827" text-anchor="start">延迟 P50 / P95 / P99</text>
+  <text x="448" y="416" font-size="26" font-weight="700" fill="#111827" text-anchor="start">23 / 70 / 87 ms</text>
+  <text x="448" y="444" font-size="11.5" font-weight="400" fill="#4b5563" text-anchor="start">P50 / P95 / P99 · 长尾未见双峰</text>
+  <line x1="448" y1="464" x2="752" y2="464" stroke="#e5e7eb"/>
+  <text x="448" y="486" font-size="11.5" font-weight="600" fill="#374151" text-anchor="start">决策 ⑤：慢在长尾还是整体？</text>
+</g>
+
+<g>
+  <rect x="800" y="332" width="352" height="196" rx="10" fill="#ffffff" stroke="#d1d5db" stroke-width="1.5"/>
+  <rect x="800" y="332" width="5" height="196" rx="2.5" fill="#0891b2"/>
+  <circle cx="830" cy="362" r="13" fill="#0891b2" opacity="0.14"/>
+  <text x="830" y="367" font-size="13" font-weight="700" fill="#0891b2" text-anchor="middle">6</text>
+  <text x="852" y="367" font-size="14" font-weight="700" fill="#111827" text-anchor="start">数据库连接池饱和度</text>
+  <text x="824" y="416" font-size="26" font-weight="700" fill="#111827" text-anchor="start">86.5%</text>
+  <text x="824" y="444" font-size="11.5" font-weight="400" fill="#4b5563" text-anchor="start">上限 100 · 已越过 85% 预警线 1.5 个点</text>
+  <line x1="824" y1="464" x2="1128" y2="464" stroke="#e5e7eb"/>
+  <text x="824" y="486" font-size="11.5" font-weight="600" fill="#374151" text-anchor="start">决策 ⑥：资源会不会先撑爆？</text>
+</g>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6b7280"/></marker></defs>
+<text x="48" y="580" font-size="13" font-weight="700" fill="#374151" text-anchor="start">阅读顺序（也是排障顺序）</text>
+<rect x="48" y="598" width="232" height="46" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+<text x="62" y="627" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">结论：还能不能烧</text>
+<line x1="286" y1="621" x2="308" y2="621" stroke="#6b7280" marker-end="url(#ar)"/>
+<rect x="316" y="598" width="232" height="46" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+<text x="330" y="627" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">与目标的差：越线没有</text>
+<line x1="554" y1="621" x2="576" y2="621" stroke="#6b7280" marker-end="url(#ar)"/>
+<rect x="584" y="598" width="232" height="46" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+<text x="598" y="627" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">最近的变量：改了什么</text>
+<line x1="822" y1="621" x2="844" y2="621" stroke="#6b7280" marker-end="url(#ar)"/>
+<rect x="852" y="598" width="300" height="46" rx="8" fill="#ffffff" stroke="#9ca3af"/>
+<text x="866" y="627" font-size="12.5" font-weight="600" fill="#111827" text-anchor="start">RED + 饱和：用户与资源</text>
+<text x="48" y="690" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">为什么只有六格：一屏超过六块，异常信号被稀释；每块至少一条查询，214 格一次刷新 = 214 次查询（本机串行 886ms，六格 22ms）。</text>
+<text x="48" y="714" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">为什么原因类指标不进来：CPU、GC、磁盘只是可能的原因，用户还没疼；它们挂在服务详情 / 资源详情里供下钻。</text>
+</svg>

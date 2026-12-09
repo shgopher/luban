@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0.6 概率与近似动画：布隆过滤器 / 蓄水池采样</title>
+<style>
+  :root{
+    --paper:#fbfaf6; --card:#ffffff; --ink:#172033; --muted:#667085;
+    --line:#d8d5cc; --soft:#f0ede4; --accent:#0f766e; --warm:#b45309;
+    --blue:#1d4ed8; --red:#b91c1c; --purple:#6d28d9;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;}
+  body{padding:26px 28px 40px;max-width:1280px;margin:0 auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-size:22px;margin:0;letter-spacing:.02em}
+  header p{margin:0;color:var(--muted);font-size:13px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;color:var(--accent);border:1px solid #b7d9d2;background:#eef8f5;
+    padding:4px 10px;border-radius:999px;white-space:nowrap}
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    padding:8px 15px;border-radius:999px;font-size:14px;cursor:pointer;transition:.15s}
+  nav button:hover{border-color:#9aa4b2}
+  nav button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  .stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;
+    box-shadow:0 10px 30px rgba(23,32,51,.05)}
+  canvas{display:block;width:100%;height:auto;border-radius:10px;background:#fcfbf8}
+  .caption{min-height:56px;margin-top:10px;padding:10px 12px;border-radius:10px;
+    background:var(--soft);color:#334155;font-size:14px;line-height:1.65}
+  .caption b{color:var(--ink)}
+  aside{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;
+    box-shadow:0 10px 30px rgba(23,32,51,.05)}
+  aside h2{font-size:17px;margin:0 0 8px}
+  aside p{margin:0 0 14px;color:var(--muted);font-size:13px;line-height:1.7}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+  .controls button{border:1px solid var(--line);background:#fff;color:var(--ink);
+    padding:7px 11px;border-radius:9px;font-size:13px;cursor:pointer}
+  .controls button:hover{border-color:#9aa4b2}
+  .controls button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);
+    border-top:1px dashed var(--line);padding-top:10px;margin-top:8px}
+  .legend{font-size:12px;color:var(--muted);line-height:1.9}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;
+    vertical-align:-1px;border:1px solid rgba(0,0,0,.08)}
+  .tip{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff7e6;
+    border:1px solid #f1d9a7;color:#7c4a03;font-size:12.5px;line-height:1.7}
+  .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
+    background:#f3f1ea;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>0.6 概率与近似：布隆、Count-Min、HyperLogLog、采样</h1>
+    <p>布隆过滤器的假阳性 · 蓄水池采样的公平性（数据与正文手算一致）</p>
+  </div>
+  <div class="badges">
+    <span class="badge">动画数据与正文手算一致</span>
+    <span class="badge">纯前端 · 无外部依赖 · 可离线</span>
+  </div>
+</header>
+
+<nav id="tabs" role="tablist"></nav>
+
+<div class="wrap">
+  <section class="stage">
+    <canvas id="cv" width="2000" height="1160" aria-label="概率与近似算法动画画布"></canvas>
+    <div class="caption" id="caption"></div>
+  </section>
+
+  <aside>
+    <h2 id="asideTitle">说明</h2>
+    <p id="asideText"></p>
+    <div class="controls">
+      <button class="primary" id="play">播放</button>
+      <button id="prev">上一步</button>
+      <button id="next">下一步</button>
+      <button id="reset">重置</button>
+    </div>
+    <div class="controls">
+      <button id="speed">速度 ×1</button>
+    </div>
+    <div class="meta"><span id="counter">第 1 / 1 步</span><span id="progress"></span></div>
+    <div class="legend" id="legend" style="margin-top:14px"></div>
+    <div class="tip">键盘：<span class="kbd">空格</span> 播放/暂停，<span class="kbd">←</span> <span class="kbd">→</span> 单步，<span class="kbd">R</span> 重置。</div>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* ============ 画布与配色 ============ */
+const cv = document.getElementById("cv");
+const ctx = cv.getContext("2d");
+const DPR = 2;
+const W = cv.width / DPR, H = cv.height / DPR;
+ctx.scale(DPR, DPR);
+
+const C = {
+  paper:"#fcfbf8", ink:"#172033", muted:"#667085", line:"#d8d5cc",
+  accent:"#0f766e", accentSoft:"#e7f3ef", accentLine:"#9ccfc4",
+  warm:"#b45309", warmSoft:"#fdf1e3", warmLine:"#e0a15c",
+  red:"#b91c1c", redSoft:"#fbe9e7", redLine:"#d9776b",
+  blue:"#1d4ed8", blueSoft:"#eef2ff", blueLine:"#93a8f5",
+  purple:"#6d28d9", purpleSoft:"#f3e8ff", purpleLine:"#b794f6",
+  dead:"#f2f0ea", deadInk:"#a8a29e"
+};
+
+function clear(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = C.paper; ctx.fillRect(0,0,W,H);
+}
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function box(x,y,w,h,{fill="#fff",stroke=C.line,lw=1.6,text="",ink=C.ink,size=22,bold=true,r=10}={}){
+  roundRect(x,y,w,h,r);
+  ctx.fillStyle=fill; ctx.fill();
+  ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();
+  if(text!==""){
+    ctx.fillStyle=ink;
+    ctx.font = `${bold?700:400} ${size}px "PingFang SC","Microsoft YaHei",sans-serif`;
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(String(text), x+w/2, y+h/2+1);
+  }
+}
+function label(text,x,y,{ink=C.muted,size=14,align="center",bold=false}={}){
+  ctx.fillStyle=ink;
+  ctx.font=`${bold?700:400} ${size}px "PingFang SC","Microsoft YaHei",sans-serif`;
+  ctx.textAlign=align; ctx.textBaseline="middle";
+  ctx.fillText(text,x,y);
+}
+function arrow(x1,y1,x2,y2,color=C.muted,width=2){
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=width;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const ang=Math.atan2(y2-y1,x2-x1), s=7;
+  ctx.beginPath();
+  ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-s*Math.cos(ang-0.4), y2-s*Math.sin(ang-0.4));
+  ctx.lineTo(x2-s*Math.cos(ang+0.4), y2-s*Math.sin(ang+0.4));
+  ctx.closePath(); ctx.fill();
+}
+function title(text){
+  label(text, 40, 36, {size:20, ink:C.ink, bold:true, align:"left"});
+}
+function legendRow(items, y=68){
+  let x = 40;
+  for(const it of items){
+    roundRect(x, y-8, 14, 14, 4);
+    ctx.fillStyle=it.fill; ctx.fill();
+    ctx.strokeStyle=it.stroke||"rgba(0,0,0,.10)"; ctx.lineWidth=1.2; ctx.stroke();
+    ctx.fillStyle=C.muted;
+    ctx.font=`400 12.5px "PingFang SC","Microsoft YaHei",sans-serif`;
+    ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.fillText(it.text, x+20, y+1);
+    x += 20 + ctx.measureText(it.text).width + 26;
+  }
+}
+function dashLine(x1,y1,x2,y2,color,width=1.6,dash=[6,5]){
+  ctx.save(); ctx.setLineDash(dash);
+  ctx.strokeStyle=color; ctx.lineWidth=width;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  ctx.restore();
+}
+function check(x,y,r,color,bg){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=bg; ctx.fill();
+  ctx.strokeStyle=color; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.strokeStyle=color; ctx.lineWidth=2.2; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(x-r*0.45,y+r*0.05); ctx.lineTo(x-r*0.08,y+r*0.42);
+  ctx.lineTo(x+r*0.48,y-r*0.38); ctx.stroke();
+  ctx.lineCap="butt";
+}
+function cross(x,y,r,color,bg){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=bg; ctx.fill();
+  ctx.strokeStyle=color; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.strokeStyle=color; ctx.lineWidth=2.2; ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(x-r*0.4,y-r*0.4); ctx.lineTo(x+r*0.4,y+r*0.4);
+  ctx.moveTo(x+r*0.4,y-r*0.4); ctx.lineTo(x-r*0.4,y+r*0.4); ctx.stroke();
+  ctx.lineCap="butt";
+}
+function pill(text,x,y,w,h,{fill=C.soft,stroke=C.line,ink=C.ink,size=12,bold=true}={}){
+  roundRect(x,y,w,h,Math.min(h/2,18));
+  ctx.fillStyle=fill; ctx.fill();
+  ctx.strokeStyle=stroke; ctx.lineWidth=1.3; ctx.stroke();
+  label(text,x+w/2,y+h/2+0.5,{size,ink,bold});
+}
+
+/* ==================================================================
+   Tab 1：布隆过滤器（m=12，k=2）
+   A→{1,4}  B→{4,7}  C→{1,7}
+   ================================================================== */
+const BKEY = {
+  A:{bits:[1,4]},
+  B:{bits:[4,7]},
+  C:{bits:[1,7]}
+};
+const BKEYS = ["A","B","C"];
+
+function framesBloom(){
+  const owners = Array.from({length:12},()=>[]);
+  const setBits = (key,bits)=>bits.forEach(b=>{
+    if(!owners[b].includes(key)) owners[b].push(key);
+  });
+  const F=[];
+  const snap = () => owners.map(a=>a.slice());
+  let inserted = [];
+  const push = o => F.push(Object.assign({
+    owners:snap(), inserted:inserted.slice(), ring:[], result:"", warn:false,
+    current:null, collision:[], banner:"", sub:"", points:[], cap:""
+  }, o));
+
+  push({
+    banner:"初始：12 个位全是 0，还没有插入任何 key",
+    sub:"固定映射 A→{1,4}、B→{4,7}、C→{1,7}；没有元素能读到「谁置的位」",
+    points:[
+      "插入 key：把它的两个哈希位置从 0 置成 1，只置不清。",
+      "查询 key：读这两个位，只要有一个是 0 就返回「不在」。",
+      "位数组只记录「有没有被置过」，不记录「被谁置过」——假阳性的根就在这。"
+    ],
+    cap:'空位数组：<b>m = 12</b> 个位全是 0，<b>k = 2</b> 个哈希。固定映射：<b>A → {1,4}</b>、<b>B → {4,7}</b>、<b>C → {1,7}</b>。插入 key 就是把它的两个位置 1；查询就是看这两个位是不是都为 1。'
+  });
+
+  setBits("A",[1,4]); inserted.push("A");
+  push({
+    current:{type:"add",key:"A",bits:[1,4],color:C.accent},
+    banner:"Add(A)：把 bit[1] 和 bit[4] 从 0 置成 1",
+    sub:"A 的两个哈希位置都变了；位数组没有任何「删除」操作",
+    points:[
+      "A 的 h1 = 1、h2 = 4，两格都从 0 变成 1。",
+      "置位是幂等的：同一位置再置一次还是 1，不会变成 2。",
+      "从现在起，任何两个位置包含 1 和 4 的 key 都会被误判成「在」。"
+    ],
+    cap:'Add(A)：A 的两个位置是 1 和 4，把它们从 0 置成 1。位数组只会「置 1」，从不主动清零。'
+  });
+
+  push({
+    current:{type:"query",key:"A",bits:[1,4],color:C.purple},
+    ring:[1,4], result:"在（可能）",
+    banner:"Query(A)：bit[1] = 1 且 bit[4] = 1 → 返回「在」",
+    sub:"查询只读不改；A 确实插入过，这次是真阳性",
+    points:[
+      "布隆过滤器只回答「可能在」或「一定不在」，不回答「确定在」。",
+      "A 插入过 → 它的两位一定都是 1，所以布隆没有假阴性。",
+      "代价：这次「在」只能说明两位都亮，不能证明就是 A 置的。"
+    ],
+    cap:'Query(A)：读 bit[1] 和 bit[4]，两位都是 1 → 返回「在」。A 确实插入过，这次答对了；查询只读，不改任何位。'
+  });
+
+  setBits("B",[4,7]); inserted.push("B");
+  push({
+    current:{type:"add",key:"B",bits:[4,7],color:C.warm},
+    collision:[4],
+    banner:"Add(B)：bit[7] 从 0 变 1；bit[4] 早已是 1 → 撞位",
+    sub:"bit[4] 上 A、B 的标记叠在一起，但值仍然只是 1",
+    points:[
+      "B 的 h1 = 4：这一位已经被 A 置过，重复置 1 不产生任何变化。",
+      "只有 bit[7] 是这次新点亮的，位数组里「B 的痕迹」只有这一位。",
+      "撞位不报错、不警告——布隆过滤器根本没有地方记这件事。"
+    ],
+    cap:'Add(B)：B 的两个位置是 4 和 7。bit[4] 已经被 A 置成 1——这就是<b>撞位</b>；只有 bit[7] 从 0 变 1。'
+  });
+
+  push({
+    current:{type:"query",key:"B",bits:[4,7],color:C.purple},
+    ring:[4,7], result:"在（可能）",
+    banner:"Query(B)：bit[4] = 1 且 bit[7] = 1 → 返回「在」",
+    sub:"B 确实插入过；两位分别由 A、B 置 1，但查询只关心值",
+    points:[
+      "B 插入过 → 两位一定都为 1，所以这里不会漏。",
+      "即使 bit[4] 是 A 置的，也不影响 B 的判定：查询只看 0/1。",
+      "这正是布隆省内存的原因：不存 key，只存「哪些位置被动过」。"
+    ],
+    cap:'Query(B)：bit[4]=1、bit[7]=1 → 返回「在」。B 也答对了。'
+  });
+
+  push({
+    current:{type:"hash",key:"C",bits:[1,7],color:C.purple},
+    ring:[1,7],
+    banner:"Query(C) 之前：先算位置，C → {1,7}，但 C 从没插入",
+    sub:"这两个位置现在都亮着：bit[1] 是 A 置的，bit[7] 是 B 置的",
+    points:[
+      "C 一次 Add 都没做过，位数组里没有任何一格是 C 点亮的。",
+      "可它要查的 bit[1] 和 bit[7] 恰好都被别的 key 占了。",
+      "下一步查询会看到两个 1——假阳性已经注定，和 C 做没做过无关。"
+    ],
+    cap:'Query(C) 之前先算位置：C → {1,7}。C <b>从没插入</b>，但这两个位置现在都亮着：1 是 A 置的，7 是 B 置的。'
+  });
+
+  push({
+    current:{type:"query",key:"C",bits:[1,7],color:C.red},
+    ring:[1,7], result:"在（误判）", warn:true,
+    banner:"Query(C)：bit[1] = 1 且 bit[7] = 1 → 返回「在」",
+    sub:"但 C 从没插入：两位都亮，没有一位是 C 置的",
+    points:[
+      "C 没插入过，正确结果应该是「不在」，布隆却回答了「在」。",
+      "这叫假阳性（false positive）：把不在的判成在。",
+      "布隆不会把在的判成不在——假阴性为零，是它能用的前提。"
+    ],
+    cap:'Query(C)：bit[1]=1、bit[7]=1 → 返回「在」。可是 C <b>从没插入</b>——这就是<b>假阳性</b>。'
+  });
+
+  push({
+    current:{type:"falsepos",key:"C",bits:[1,7],color:C.red},
+    ring:[1,7], warn:true,
+    banner:"假阳性：bit[1] 是 A 的，bit[7] 是 B 的，C 只是路过",
+    sub:"两位都被别人撞上了——位数组无法区分「C 置的」和「别人置的」",
+    points:[
+      "bit[1] ← A（A → {1,4}）；bit[7] ← B（B → {4,7}）。",
+      "C 的两个位置正好落在这两个已亮的位上，纯属巧合。",
+      "要降假阳性只能加位（m）或加哈希（k）；已经置 1 的位没法反悔。"
+    ],
+    cap:'假阳性拆开看：bit[1] 是 A 占的，bit[7] 是 B 占的，C 自己的两个位置<b>都被别人撞上了</b>。布隆没有假阴性，但一定有假阳性。'
+  });
+
+  push({
+    phase:"conclusion", inserted:inserted.slice(),
+    cap:'结论：<b>不在 = 一定不在</b>（没插入过的 key 至少有一位是 0）；<b>在 = 可能在</b>（两位可能都被别人占了）。它用假阳性换内存。'
+  });
+
+  return F;
+}
+
+function drawBloomBits(f){
+  const x0 = 50, cw = 64, gap = 12, y = 210, ch = 84;
+  label("位数组 bit[0..11]（m = 12）：格内是 0/1，格下标注「谁置过」", 40, 198,
+    {align:"left", size:13, ink:C.ink, bold:true});
+  for(let i=0;i<12;i++){
+    const x = x0 + i*(cw+gap);
+    const own = f.owners[i];
+    let fill="#fff", stroke=C.line, lw=1.5;
+    if(own.length){
+      if(own.length>1){ fill=C.blueSoft; stroke=C.blueLine; }
+      else if(own[0]==="A"){ fill=C.accentSoft; stroke=C.accentLine; }
+      else { fill=C.warmSoft; stroke=C.warmLine; }
+    }
+    if(f.current && f.current.type==="add" && f.current.bits.includes(i)){
+      stroke = f.current.key==="A" ? C.accent : C.warm; lw = 2.8;
+    }
+    if(f.ring.includes(i)){ stroke = f.warn ? C.red : C.purple; lw = 2.2; }
+    roundRect(x, y, cw, ch, 10);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke();
+    label(`bit ${i}`, x+cw/2, y+15, {size:10.5, ink:C.muted});
+    label(own.length ? "1" : "0", x+cw/2, y+46,
+      {size:30, ink: own.length ? (own.length>1?C.blue:own[0]==="A"?C.accent:C.warm) : "#b8b2a6", bold:true});
+    if(own.length){
+      label(own.join("+"), x+cw/2, y+70, {size:11.5,
+        ink: own.length>1?C.blue:own[0]==="A"?C.accent:C.warm, bold:true});
+    }
+    if(f.ring.includes(i)){
+      ctx.save(); ctx.setLineDash([6,4]);
+      roundRect(x-4, y-4, cw+8, ch+8, 13);
+      ctx.strokeStyle = f.warn ? C.red : C.purple;
+      ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
+    }
+    if(f.collision.includes(i)){
+      roundRect(x+8, y+ch+8, 48, 19, 9);
+      ctx.fillStyle=C.redSoft; ctx.fill();
+      ctx.strokeStyle=C.redLine; ctx.lineWidth=1.2; ctx.stroke();
+      label("撞位", x+cw/2, y+ch+17.5, {size:10.5, ink:C.red, bold:true});
+    }
+  }
+}
+
+function drawBloom(f){
+  clear();
+  title("布隆过滤器：12 个位、2 个哈希，用「撞位」换内存");
+  legendRow([
+    {fill:"#fff", stroke:C.line, text:"位 = 0（空）"},
+    {fill:C.accentSoft, stroke:C.accentLine, text:"A 置的位"},
+    {fill:C.warmSoft, stroke:C.warmLine, text:"B 置的位"},
+    {fill:C.blueSoft, stroke:C.blueLine, text:"A、B 都置过"},
+    {fill:"#fff", stroke:C.purple, text:"本次查询的两位"}
+  ]);
+
+  // 固定映射卡
+  roundRect(40, 92, 920, 88, 14);
+  ctx.fillStyle="#fff"; ctx.fill();
+  ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+  label("固定映射（k = 2，每个 key 两个位置）", 60, 112, {align:"left", size:12.5, ink:C.muted, bold:true});
+  BKEYS.forEach((key,i)=>{
+    const x = 60 + i*300, y = 122, w = 280, h = 42;
+    const isCur = f.current && f.current.key===key;
+    let status, sInk;
+    if(isCur && f.current.type==="add"){ status="插入中"; sInk=C.warm; }
+    else if(isCur){ status="查询中"; sInk=C.purple; }
+    else if(f.inserted.includes(key)){ status="已插入"; sInk=C.accent; }
+    else { status="未插入"; sInk=C.muted; }
+    const fill = isCur ? (f.current.type==="add" ? C.warmSoft : C.purpleSoft) : "#fcfbf8";
+    const stroke = isCur ? (f.current.type==="add" ? C.warmLine : C.purpleLine) : C.line;
+    roundRect(x, y, w, h, 9);
+    ctx.fillStyle=fill; ctx.fill();
+    ctx.strokeStyle=stroke; ctx.lineWidth = isCur ? 2 : 1.4; ctx.stroke();
+    label(`${key} → { ${BKEY[key].bits.join(", ")} }`, x+14, y+h/2, {align:"left", size:15, ink:C.ink, bold:true});
+    label(status, x+w-14, y+h/2, {align:"right", size:12, ink:sInk, bold:true});
+  });
+
+  drawBloomBits(f);
+
+  if(f.phase==="conclusion"){
+    // 两张结论卡
+    const cards = [
+      {x:40, fill:C.accentSoft, stroke:C.accentLine, ink:C.accent,
+       head:"查询返回「不在」", verdict:"→ 一定不在",
+       lines:["没插入过的 key，至少有一位还是 0。","这一位保证它不可能被误判成「在」。","布隆过滤器没有假阴性。"],
+       note:"可以放心用它挡掉不存在的 key"},
+      {x:510, fill:C.warmSoft, stroke:C.warmLine, ink:C.warm,
+       head:"查询返回「在」", verdict:"→ 可能在（不确定）",
+       lines:["两位都可能被别的 key 撞上，像 C 那样。","假阳性率随插入量上升；要降就加位、加哈希。","已经置 1 的位，没法回退。"],
+       note:"只能当「筛子」，不能当「证明」"}
+    ];
+    cards.forEach(c=>{
+      roundRect(c.x, 322, 450, 156, 14);
+      ctx.fillStyle=c.fill; ctx.fill();
+      ctx.strokeStyle=c.stroke; ctx.lineWidth=1.8; ctx.stroke();
+      label(c.head, c.x+24, 350, {align:"left", size:14, ink:C.muted, bold:true});
+      pill(c.note, c.x+218, 330, 212, 26, {fill:"#fff", stroke:c.stroke, ink:c.ink, size:10.5});
+      label(c.verdict, c.x+24, 382, {align:"left", size:24, ink:c.ink, bold:true});
+      c.lines.forEach((ln,i)=>label(ln, c.x+24, 412+i*23, {align:"left", size:12.5, ink:"#334155", bold:i===c.lines.length-1}));
+    });
+    roundRect(40, 492, 920, 64, 14);
+    ctx.fillStyle="#172033"; ctx.fill();
+    label("不在 = 一定不在；在 = 可能在。", 500, 516, {size:19, ink:"#fff", bold:true});
+    label("它只证明「不在」，不证明「在」——用假阳性换内存。", 500, 542, {size:13.5, ink:"#d7dce6"});
+    return;
+  }
+
+  // 状态条
+  const warn = f.warn;
+  const bannerFill = warn ? C.redSoft : f.current && f.current.type==="add"
+    ? (f.current.key==="A"?C.accentSoft:C.warmSoft)
+    : f.current ? C.purpleSoft : C.soft;
+  const bannerStroke = warn ? C.redLine : f.current && f.current.type==="add"
+    ? (f.current.key==="A"?C.accentLine:C.warmLine)
+    : f.current ? C.purpleLine : C.line;
+  const bannerInk = warn ? C.red : f.current && f.current.type==="add"
+    ? (f.current.key==="A"?C.accent:C.warm)
+    : f.current ? C.purple : C.ink;
+  roundRect(40, 322, 920, 62, 12);
+  ctx.fillStyle=bannerFill; ctx.fill();
+  ctx.strokeStyle=bannerStroke; ctx.lineWidth=1.6; ctx.stroke();
+  label(f.banner, 60, 344, {align:"left", size:15, ink:bannerInk, bold:true});
+  label(f.sub, 60, 367, {align:"left", size:12, ink:"#475569"});
+  if(f.result){
+    pill(f.result, 812, 336, 128, 34, {
+      fill: warn ? "#fff" : "#fff", stroke: warn ? C.red : C.purple,
+      ink: warn ? C.red : C.purple, size:12.5
+    });
+  }
+
+  // 说明卡
+  roundRect(40, 396, 920, 148, 14);
+  ctx.fillStyle="#fff"; ctx.fill();
+  ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+  label("这一帧发生了什么", 60, 420, {align:"left", size:12.5, ink:C.muted, bold:true});
+  if(warn){
+    pill("假阳性：可能是别人撞上的", 738, 406, 202, 28, {
+      fill:C.redSoft, stroke:C.redLine, ink:C.red, size:12
+    });
+  }
+  f.points.forEach((p,i)=>{
+    label("·", 60, 447+i*26, {align:"left", size:16, ink:C.accent, bold:true});
+    label(p, 76, 447+i*26, {align:"left", size:13.5, ink:"#334155"});
+  });
+}
+
+/* ==================================================================
+   Tab 2：蓄水池采样（流 a..h，k=3，随机数写死）
+   ================================================================== */
+const STREAM = ["a","b","c","d","e","f","g","h"];
+const K = 3;
+
+function framesReservoir(){
+  const base = {read:0, pool:[null,null,null], current:null, idx:-1,
+    prob:null, r:null, j:null, replace:null, slot:-1, old:null,
+    fillAll:false, phase:"step", cap:""};
+  const mk = o => Object.assign({}, base, o);
+  return [
+    mk({phase:"init",
+      cap:'输入流 a b c d e f g h，蓄水池只留 <b>k = 3</b> 个。前 3 个先直接进池；从第 4 个（d）开始，每个元素都做一次随机替换。'}),
+    mk({phase:"fill", read:3, pool:["a","b","c"], fillAll:true,
+      cap:'前 3 个 a、b、c <b>不需要随机数</b>，直接放进 3 个位置——这一步是 100% 入选。'}),
+    mk({read:4, pool:["a","d","c"], current:"d", idx:3, prob:0.75, r:0.42, j:1,
+      replace:true, slot:1, old:"a",
+      cap:'第 4 个 d（i=3）：以 3/4 的概率替换池中一个位置。预先写死 r=0.42，抽到 j=1 → 位置 1 的 a 被 d 换掉，池子变成 <b>[a d c]</b>。'}),
+    mk({read:5, pool:["e","d","c"], current:"e", idx:4, prob:0.6, r:0.13, j:0,
+      replace:true, slot:0, old:"a",
+      cap:'第 5 个 e（i=4）：概率 3/5，r=0.13 → j=0 → 位置 0 的 a 被 e 换掉，池子变成 <b>[e d c]</b>。'}),
+    mk({read:6, pool:["e","d","c"], current:"f", idx:5, prob:0.5, r:0.83, j:4,
+      replace:false,
+      cap:'第 6 个 f（i=5）：概率 3/6=0.5，r=0.83 → j=4，<b>j ≥ k</b>，这次没抽中，池子保持 [e d c]。'}),
+    mk({read:7, pool:["e","d","g"], current:"g", idx:6, prob:3/7, r:0.35, j:2,
+      replace:true, slot:2, old:"c",
+      cap:'第 7 个 g（i=6）：概率 3/7≈0.429，r=0.35 → j=2 → 位置 2 的 c 被 g 换掉，池子变成 <b>[e d g]</b>。'}),
+    mk({read:8, pool:["e","d","g"], current:"h", idx:7, prob:0.375, r:0.55, j:4,
+      replace:false,
+      cap:'第 8 个 h（i=7）：概率 3/8=0.375，r=0.55 → j=4 ≥ k，不替换。流读完，最终池子是 <b>[e d g]</b>。'}),
+    mk({phase:"uniform", read:8, pool:["e","d","g"],
+      cap:'公平性验算：d 以 3/4 进池，但后面 e、f、g、h 每个都有机会把它换掉；算到底，每个元素最终留下的概率都是 <b>k/N = 3/8 = 37.5%</b>。'}),
+    mk({phase:"conclusion", read:8, pool:["e","d","g"],
+      cap:'结论：<b>每个元素入选概率 = k/N</b>，和它出现在流的哪个位置无关；直接取前 k 个，只有前段 100%、后段 0%。'})
+  ];
+}
+
+function drawReservoirStream(f){
+  label("输入流（N = 8，k = 3）：每个元素只读一次，读完就丢", 40, 96,
+    {align:"left", size:13, ink:C.ink, bold:true});
+  const x0 = 40, bw = 88, gap = 20, y = 108, bh = 58;
+  for(let i=0;i<STREAM.length;i++){
+    const x = x0 + i*(bw+gap);
+    const isCur = f.current && i===f.idx;
+    let fill="#fff", stroke=C.line, lw=1.5, ink=C.ink;
+    if(i<f.read){ fill=C.accentSoft; stroke=C.accentLine; }
+    if(isCur){ fill=C.warmSoft; stroke=C.warm; lw=2.5; }
+    roundRect(x, y, bw, bh, 10);
+    ctx.fillStyle=fill; ctx.fill();
+    ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();
+    label(STREAM[i], x+bw/2, y+24, {size:22, ink: isCur?C.warm:ink, bold:true});
+    label(`i=${i}`, x+bw/2, y+45, {size:10, ink: isCur?C.warm:C.muted});
+  }
+  label("N = 8", 946, 137, {align:"right", size:12, ink:C.muted, bold:true});
+}
+
+function probText(f){
+  if(f.idx===-1) return "—";
+  const n = f.idx+1;
+  const frac = f.idx===3 ? "3/4" : f.idx===4 ? "3/5" : f.idx===5 ? "3/6"
+    : f.idx===6 ? "3/7" : "3/8";
+  const dec = f.idx===3 ? "0.75" : f.idx===4 ? "0.60" : f.idx===5 ? "0.50"
+    : f.idx===6 ? "≈0.429" : "0.375";
+  return `${frac} = ${dec}`;
+}
+
+function drawReservoirPool(f){
+  roundRect(40, 188, 540, 152, 14);
+  ctx.fillStyle="#fff"; ctx.fill();
+  ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+  label("蓄水池（k = 3）", 60, 214, {align:"left", size:13.5, ink:C.ink, bold:true});
+  if(f.phase==="step" && f.replace===false){
+    label("这次不替换 → 池子不变", 560, 214, {align:"right", size:11.5, ink:C.muted});
+  }
+  const sx = [60,216,372], sy = 228, sw = 140, sh = 78;
+  for(let p=0;p<3;p++){
+    const x = sx[p];
+    const v = f.pool[p];
+    const replaced = f.replace && f.slot===p;
+    let fill="#fff", stroke=C.line, lw=1.5, ink=C.ink;
+    if(v!==null){ fill=C.accentSoft; stroke=C.accentLine; ink=C.accent; }
+    if(f.fillAll){ fill=C.accentSoft; stroke=C.accentLine; ink=C.accent; }
+    if(replaced){ fill=C.warmSoft; stroke=C.warm; lw=2.6; ink=C.warm; }
+    if(v===null){
+      ctx.save(); ctx.setLineDash([6,4]);
+    }
+    roundRect(x, sy, sw, sh, 10);
+    ctx.fillStyle=fill; ctx.fill();
+    ctx.strokeStyle=stroke; ctx.lineWidth=lw; ctx.stroke();
+    if(v===null) ctx.restore();
+    label(`位置 ${p}`, x+sw/2, sy+17, {size:10.5, ink: replaced?C.warm:C.muted});
+    label(v===null?"—":v, x+sw/2, sy+44, {size:27, ink, bold:true});
+    if(replaced){
+      label(`原 ${f.old}`, x+sw/2, sy+66, {size:10.5, ink:C.warm, bold:true});
+    }else if(f.fillAll && v!==null){
+      label("直接入池", x+sw/2, sy+66, {size:10, ink:C.accent});
+    }else if(v!==null){
+      label("在池中", x+sw/2, sy+66, {size:10, ink:C.muted});
+    }
+  }
+}
+
+function drawReservoirDecision(f){
+  roundRect(600, 188, 360, 152, 14);
+  ctx.fillStyle="#fff"; ctx.fill();
+  ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+  label("这一步怎么判", 620, 214, {align:"left", size:13, ink:C.ink, bold:true});
+  const rows = [];
+  if(f.phase==="init"){
+    rows.push(["当前元素","—","—"]);
+    rows.push(["概率","—","—"]);
+    rows.push(["抽到","—","—"]);
+    rows.push(["结论","等待读入","—"]);
+  }else if(f.phase==="fill"){
+    rows.push(["当前元素","a、b、c（前 3 个）",C.ink]);
+    rows.push(["概率","100%",C.accent]);
+    rows.push(["抽到","不需要随机数",C.muted]);
+    rows.push(["结论","直接入池",C.accent]);
+  }else{
+    rows.push(["当前元素",`${f.current}（第 ${f.idx+1} 个，i=${f.idx}）`,C.ink]);
+    rows.push(["概率",`k/(i+1) = ${probText(f)}`,C.ink]);
+    rows.push(["抽到",`r=${f.r} → j=${f.j}`,C.ink]);
+    rows.push(["结论", f.replace ? `j=${f.j} < ${K} → 替换位置 ${f.slot}` : `j=${f.j} ≥ ${K} → 不替换`,
+      f.replace ? C.warm : C.muted]);
+  }
+  rows.forEach(([k,v,ink],i)=>{
+    const y = 240 + i*25;
+    label(k, 620, y, {align:"left", size:11.5, ink:C.muted});
+    label(v, 940, y, {align:"right", size:12, ink: ink||C.ink, bold:i>=1});
+  });
+}
+
+function drawProbBar(f){
+  roundRect(40, 352, 920, 110, 14);
+  ctx.fillStyle="#fff"; ctx.fill();
+  ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+  label("概率尺：j = ⌊r × (i+1)⌋，只有 j < k 才替换", 60, 374,
+    {align:"left", size:12.5, ink:C.ink, bold:true});
+  if(f.phase==="init" || f.phase==="fill"){
+    label(f.phase==="fill" ? "前 3 个直接占满池子，不消耗随机数。" : "从第 4 个开始，每读一个元素才需要一次随机数。",
+      500, 410, {size:15, ink:C.muted, bold:true});
+    label("随机数 r 已预先写死，所以每一帧、每次播放都完全一样。", 500, 440,
+      {size:12.5, ink:"#94a3b8"});
+    return;
+  }
+  const bx = 60, by = 400, bw = 880, bh = 16;
+  const px = bx + f.prob*bw, rx = bx + f.r*bw;
+  roundRect(bx, by, bw, bh, 8);
+  ctx.fillStyle="#ece9e1"; ctx.fill();
+  // 阈值内填充
+  roundRect(bx, by, Math.max(12, f.prob*bw), bh, 8);
+  ctx.fillStyle=C.accentSoft; ctx.fill();
+  ctx.strokeStyle=C.accentLine; ctx.lineWidth=1.3; ctx.stroke();
+  // 阈值线
+  ctx.strokeStyle=C.accent; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(px, by-6); ctx.lineTo(px, by+bh+6); ctx.stroke();
+  // r 标记
+  ctx.strokeStyle=C.red; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(rx, by-9); ctx.lineTo(rx, by+bh+9); ctx.stroke();
+  ctx.fillStyle=C.red;
+  ctx.beginPath(); ctx.moveTo(rx, by-9); ctx.lineTo(rx-6, by-19); ctx.lineTo(rx+6, by-19); ctx.closePath(); ctx.fill();
+  label(`r = ${f.r}`, Math.min(920, Math.max(80, rx)), by-27, {size:12, ink:C.red, bold:true});
+  label("0", bx, by+30, {size:11, ink:C.muted});
+  label(`k/(i+1) = ${probText(f)}`, Math.min(880, Math.max(120, px)), by+30, {size:11, ink:C.accent, bold:true});
+  label("1", bx+bw, by+30, {size:11, ink:C.muted});
+  const verdict = f.replace
+    ? `r=${f.r} 落在阈值内 → 抽中 j=${f.j}，替换位置 ${f.slot}`
+    : `r=${f.r} 落在阈值外 → 抽到 j=${f.j} ≥ k，这次没抽中`;
+  label(verdict, 500, by+55, {size:13.5, ink: f.replace?C.warm:C.muted, bold:true});
+}
+
+function insightFor(f){
+  if(f.phase==="init") return "前 k 个不需要随机：池子空着，直接放。";
+  if(f.phase==="fill") return "池子满 3 个之后，从 d 开始每一次读取都要掷一次骰子。";
+  if(f.current==="d") return "d 换掉位置 1 的 a；另外两个位置原样不动，池子变成 [a d c]。";
+  if(f.current==="e") return "e 换掉位置 0 的 a；池子变成 [e d c]，两个原元素仍在。";
+  if(f.current==="f") return "f 没抽中，池子完全不变——这次读取白读，但概率是对的。";
+  if(f.current==="g") return "g 换掉位置 2 的 c；池子变成 [e d g]，读到这里已经换过三次。";
+  if(f.current==="h") return "h 也没抽中；流读完，最终池子是 [e d g]。";
+  return "";
+}
+
+function drawReservoir(f){
+  clear();
+  title("蓄水池采样：只留 k 个，但每个元素被选中的概率一样");
+  legendRow([
+    {fill:C.accentSoft, stroke:C.accentLine, text:"已读 / 在池中"},
+    {fill:C.warmSoft, stroke:C.warmLine, text:"当前元素 / 刚被替换"},
+    {fill:"#fff", stroke:C.line, text:"还没读到"},
+    {fill:"#fff", stroke:C.redLine, text:"这次没抽中（池子不变）"}
+  ]);
+
+  if(f.phase==="conclusion"){
+    drawReservoirStream(f);
+    // 左：直接取前 3 个
+    roundRect(40, 188, 450, 280, 14);
+    ctx.fillStyle="#fff"; ctx.fill();
+    ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+    label("直接取前 3 个", 64, 218, {align:"left", size:17, ink:C.ink, bold:true});
+    pill("前段 100%，后段 0%", 292, 202, 176, 30, {fill:C.redSoft, stroke:C.redLine, ink:C.red, size:11.5});
+    label("只看位置，不看概率——不是随机样本", 64, 246, {align:"left", size:12, ink:C.muted});
+    for(let i=0;i<8;i++){
+      const col = i%4, row = (i/4)|0;
+      const x = 64 + col*102, y = 262 + row*70;
+      const inPool = i<3;
+      roundRect(x, y, 90, 54, 9);
+      ctx.fillStyle = inPool ? C.accentSoft : C.redSoft; ctx.fill();
+      ctx.strokeStyle = inPool ? C.accentLine : C.redLine; ctx.lineWidth=1.4; ctx.stroke();
+      label(STREAM[i], x+45, y+19, {size:17, ink: inPool?C.accent:C.red, bold:true});
+      label(inPool?"100%":"0%", x+45, y+39, {size:11, ink: inPool?C.accent:C.red, bold:true});
+    }
+    label("a b c 永远在池里；d~h 永远进不来。", 64, 420, {align:"left", size:13, ink:C.red, bold:true});
+    label("不管流有多长，答案都只反映开头。", 64, 444, {align:"left", size:12, ink:C.muted});
+
+    // 右：蓄水池
+    roundRect(510, 188, 450, 280, 14);
+    ctx.fillStyle="#fff"; ctx.fill();
+    ctx.strokeStyle=C.accentLine; ctx.lineWidth=2; ctx.stroke();
+    label("蓄水池采样", 534, 218, {align:"left", size:17, ink:C.ink, bold:true});
+    pill("每个 3/8 = 37.5%", 770, 202, 166, 30, {fill:C.accentSoft, stroke:C.accentLine, ink:C.accent, size:11.5});
+    label("位置不影响概率——是均匀随机样本", 534, 246, {align:"left", size:12, ink:C.muted});
+    for(let i=0;i<8;i++){
+      const col = i%4, row = (i/4)|0;
+      const x = 534 + col*102, y = 262 + row*70;
+      roundRect(x, y, 90, 54, 9);
+      ctx.fillStyle=C.accentSoft; ctx.fill();
+      ctx.strokeStyle=C.accentLine; ctx.lineWidth=1.4; ctx.stroke();
+      label(STREAM[i], x+45, y+19, {size:17, ink:C.accent, bold:true});
+      label("3/8", x+45, y+39, {size:11, ink:C.accent, bold:true});
+    }
+    label("8 个元素一视同仁，每个都有 3/8 的机会留下。", 534, 420, {align:"left", size:13, ink:C.accent, bold:true});
+    label("内存只有 k 个位置，和 N 无关。", 534, 444, {align:"left", size:12, ink:C.muted});
+
+    roundRect(40, 486, 920, 74, 14);
+    ctx.fillStyle="#172033"; ctx.fill();
+    label("每个元素入选概率 = k/N；取前 k 个只有前段 100%。", 500, 514, {size:18, ink:"#fff", bold:true});
+    label("k=3、N=8 → 3/8 = 37.5%：均匀样本，内存只有 k 个位置。", 500, 542, {size:13, ink:"#d7dce6"});
+    return;
+  }
+
+  drawReservoirStream(f);
+
+  if(f.phase==="uniform"){
+    roundRect(40, 188, 920, 244, 14);
+    ctx.fillStyle="#fff"; ctx.fill();
+    ctx.strokeStyle=C.line; ctx.lineWidth=1.5; ctx.stroke();
+    label("公平性验算：每个元素最终留下的概率都是 k/N", 60, 218, {align:"left", size:16, ink:C.ink, bold:true});
+    label("N = 8，k = 3 → 3/8 = 37.5%，与它出现在流的第几位无关", 60, 242, {align:"left", size:12, ink:C.muted});
+    for(let i=0;i<8;i++){
+      const x = 60 + i*112, y = 258, w = 96, h = 64;
+      roundRect(x, y, w, h, 10);
+      ctx.fillStyle=C.accentSoft; ctx.fill();
+      ctx.strokeStyle=C.accentLine; ctx.lineWidth=1.4; ctx.stroke();
+      label(STREAM[i], x+w/2, y+20, {size:19, ink:C.accent, bold:true});
+      label("3/8", x+w/2, y+42, {size:11.5, ink:C.accent, bold:true});
+      label("37.5%", x+w/2, y+56, {size:9.5, ink:C.muted});
+    }
+    label("d 以 3/4 进池；e 以 3/5 有机会换掉它；g 以 3/7……每一步的随机数独立。", 60, 352,
+      {align:"left", size:13, ink:"#334155"});
+    label("把「d 一直活到最后」的所有路径乘起来，正好等于 k/N = 3/8。", 60, 380,
+      {align:"left", size:13, ink:"#334155"});
+    label("直觉：池里每个位置被新元素挤掉的概率是 1/(i+1)，所以谁都不占便宜。", 60, 408,
+      {align:"left", size:13, ink:C.accent, bold:true});
+    roundRect(40, 460, 920, 64, 14);
+    ctx.fillStyle="#172033"; ctx.fill();
+    label("样本是均匀的，才有资格拿它去估计整体。", 500, 484, {size:17, ink:"#fff", bold:true});
+    label("否则你测到的是「流的前段」，不是「流」。", 500, 508, {size:12.5, ink:"#d7dce6"});
+    return;
+  }
+
+  drawReservoirPool(f);
+  drawReservoirDecision(f);
+  drawProbBar(f);
+  label(insightFor(f), 500, 481, {size:13.5, ink:"#334155", bold:true});
+  roundRect(40, 502, 920, 54, 14);
+  ctx.fillStyle="#172033"; ctx.fill();
+  const bottom = (f.phase==="init" || f.phase==="fill")
+    ? "前 k 个直接入池；之后每个元素以 k/(i+1) 的概率替换池中一个位置。"
+    : "j = ⌊r × (i+1)⌋；j < k 才替换池中第 j 个，否则丢弃当前元素。";
+  label(bottom, 500, 529, {size:14.5, ink:"#fff", bold:true});
+}
+
+/* ============ 场景注册 ============ */
+const TABS = [
+  {
+    id:"bloom", label:"布隆过滤器",
+    title:"布隆过滤器（m=12，k=2）",
+    text:"位数组只记「哪些位置被动过」，不记「谁动的」。所以「不在」一定准，而「在」可能只是两个位都被别人撞上了——C 从没插入，却因为 A 占了 bit[1]、B 占了 bit[7] 被误判成在。假阳性不是 bug，是用内存换来的代价。",
+    frames: framesBloom(),
+    draw: drawBloom,
+    legend:[
+      {fill:"#fff", stroke:C.line, text:"位 = 0（空）"},
+      {fill:C.accentSoft, stroke:C.accentLine, text:"A 置的位"},
+      {fill:C.warmSoft, stroke:C.warmLine, text:"B 置的位"},
+      {fill:C.blueSoft, stroke:C.blueLine, text:"A、B 都置过"},
+      {fill:"#fff", stroke:C.purple, text:"本次查询的两位"}
+    ]
+  },
+  {
+    id:"reservoir", label:"蓄水池采样",
+    title:"蓄水池采样（k=3，N=8）",
+    text:"每个元素只读一次，池子固定 k 个位置。第 i+1 个元素以 k/(i+1) 的概率替换池中一个随机位置：前面的元素有机会被换掉，后面的元素有机会挤进来，最终每个元素的入选概率都等于 k/N。直接取前 k 个则只有前段 100%。",
+    frames: framesReservoir(),
+    draw: drawReservoir,
+    legend:[
+      {fill:C.accentSoft, stroke:C.accentLine, text:"已读 / 在池中"},
+      {fill:C.warmSoft, stroke:C.warmLine, text:"当前元素 / 刚被替换"},
+      {fill:"#fff", stroke:C.line, text:"还没读到"},
+      {fill:"#fff", stroke:C.redLine, text:"这次没抽中（池子不变）"}
+    ]
+  }
+];
+
+/* ============ 交互 ============ */
+let tabIndex = (new URLSearchParams(location.search).get("tab")|0) || 0;
+if(tabIndex<0 || tabIndex>=TABS.length) tabIndex = 0;
+let step = 0;
+let playing = false;
+let speed = 1;
+let timer = null;
+
+const nav = document.getElementById("tabs");
+TABS.forEach((t,i)=>{
+  const b=document.createElement("button");
+  b.textContent=t.label; b.setAttribute("role","tab");
+  b.onclick=()=>selectTab(i);
+  nav.appendChild(b);
+});
+
+const capEl=document.getElementById("caption");
+const counterEl=document.getElementById("counter");
+const progressEl=document.getElementById("progress");
+const asideTitle=document.getElementById("asideTitle");
+const asideText=document.getElementById("asideText");
+const legendEl=document.getElementById("legend");
+const playBtn=document.getElementById("play");
+
+function selectTab(i){
+  tabIndex=i; step=0; playing=false; clearTimer();
+  [...nav.children].forEach((b,k)=>b.setAttribute("aria-selected", k===i?"true":"false"));
+  const t=TABS[i];
+  asideTitle.textContent=t.title;
+  asideText.textContent=t.text;
+  legendEl.innerHTML = t.legend.map(l=>
+    `<div><i style="background:${l.fill};border-color:${l.stroke}"></i>${l.text}</div>`
+  ).join("");
+  render();
+}
+function curFrame(){ return TABS[tabIndex].frames[step]; }
+function render(){
+  const t=TABS[tabIndex];
+  t.draw(curFrame());
+  capEl.innerHTML = curFrame().cap || "";
+  counterEl.textContent = `第 ${step+1} / ${t.frames.length} 步`;
+  progressEl.textContent = "▮".repeat(step+1) + "▯".repeat(Math.max(0,t.frames.length-step-1));
+  playBtn.textContent = playing? "暂停" : "播放";
+}
+function nextStep(){
+  const t=TABS[tabIndex];
+  if(step < t.frames.length-1){ step++; render(); return true; }
+  return false;
+}
+function prevStep(){ if(step>0){ step--; render(); } }
+function clearTimer(){ if(timer){ clearInterval(timer); timer=null; } }
+function play(){
+  if(playing){ playing=false; clearTimer(); render(); return; }
+  playing=true;
+  if(step===TABS[tabIndex].frames.length-1) step=0;
+  clearTimer();
+  timer=setInterval(()=>{
+    if(!nextStep()){ playing=false; clearTimer(); render(); }
+  }, 1000/speed);
+  render();
+}
+
+document.getElementById("play").onclick=play;
+document.getElementById("next").onclick=()=>{ playing=false; clearTimer(); nextStep(); render(); };
+document.getElementById("prev").onclick=()=>{ playing=false; clearTimer(); prevStep(); render(); };
+document.getElementById("reset").onclick=()=>{ playing=false; clearTimer(); step=0; render(); };
+document.getElementById("speed").onclick=(e)=>{
+  speed = speed===1? 1.5 : speed===1.5? 2 : 1;
+  e.target.textContent = `速度 ×${speed}`;
+  if(playing){ playing=false; play(); }
+};
+window.addEventListener("keydown",(e)=>{
+  if(e.code==="Space"){ e.preventDefault(); play(); }
+  else if(e.key==="ArrowRight"){ playing=false; clearTimer(); nextStep(); render(); }
+  else if(e.key==="ArrowLeft"){ playing=false; clearTimer(); prevStep(); render(); }
+  else if(e.key==="r"||e.key==="R"){ step=0; playing=false; clearTimer(); render(); }
+});
+
+/* 给截图脚本用的接口：不依赖播放计时 */
+window.vizAPI = {
+  tabs: TABS.map((t,i)=>({index:i,id:t.id,label:t.label,steps:t.frames.length})),
+  select(i){ selectTab(i); return TABS[i].frames.length; },
+  goto(k){ step = Math.max(0, Math.min(k, TABS[tabIndex].frames.length-1)); render(); },
+  step(){ return step; },
+  total(){ return TABS[tabIndex].frames.length; },
+  canvas(){ return document.getElementById("cv"); }
+};
+
+selectTab(tabIndex);
+</script>
+</body>
+</html>

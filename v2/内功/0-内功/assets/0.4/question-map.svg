@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420" viewBox="0 0 1000 420" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1000" height="420" fill="#fcfbf8"/>
+  <text x="40" y="58" font-size="30" font-weight="700" fill="#172033">三问决定代价：从 67.6 ms 到 0.53 ms</text>
+  <text x="40" y="88" font-size="15" fill="#667085">同一份 100 万条数据，问对三句话，排序成本可以差两个数量级</text>
+
+  <!-- 卡片 1 -->
+  <g>
+    <rect x="40" y="108" width="290" height="224" rx="14" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <circle cx="76" cy="148" r="17" fill="#0f766e"/>
+    <text x="76" y="154" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+    <text x="104" y="155" font-size="21" font-weight="700" fill="#172033">要不要全序？</text>
+    <text x="64" y="196" font-size="14" fill="#667085">你的情况</text>
+    <text x="64" y="222" font-size="17" fill="#172033">页面只展示前 100 名</text>
+    <text x="64" y="274" font-size="38" font-weight="700" fill="#0f766e">0.53 ms</text>
+    <text x="64" y="300" font-size="15" fill="#334155">大小 k 的最小堆，内存 O(k)</text>
+    <text x="64" y="322" font-size="14" font-weight="700" fill="#b45309">比全排序省 127 倍</text>
+  </g>
+
+  <!-- 卡片 2 -->
+  <g>
+    <rect x="355" y="108" width="290" height="224" rx="14" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <circle cx="391" cy="148" r="17" fill="#0f766e"/>
+    <text x="391" y="154" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+    <text x="419" y="155" font-size="21" font-weight="700" fill="#172033">键是窄整数吗？</text>
+    <text x="379" y="196" font-size="14" fill="#667085">你的情况</text>
+    <text x="379" y="222" font-size="17" fill="#172033">年龄、状态码、评分</text>
+    <text x="379" y="274" font-size="38" font-weight="700" fill="#0f766e">8.1 ms</text>
+    <text x="379" y="300" font-size="15" fill="#334155">计数排序（1e7 条，0–120）</text>
+    <text x="379" y="322" font-size="14" font-weight="700" fill="#b45309">比比较排序省 28 倍</text>
+  </g>
+
+  <!-- 卡片 3 -->
+  <g>
+    <rect x="670" y="108" width="290" height="224" rx="14" fill="#ffffff" stroke="#d8d5cc" stroke-width="1.5"/>
+    <circle cx="706" cy="148" r="17" fill="#0f766e"/>
+    <text x="706" y="154" font-size="17" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+    <text x="734" y="155" font-size="21" font-weight="700" fill="#172033">装得下内存吗？</text>
+    <text x="694" y="196" font-size="14" fill="#667085">你的情况</text>
+    <text x="694" y="222" font-size="17" fill="#172033">数据比内存大</text>
+    <text x="694" y="274" font-size="38" font-weight="700" fill="#b45309">看 IO</text>
+    <text x="694" y="300" font-size="15" fill="#334155">切块排好，再 k 路归并</text>
+    <text x="694" y="322" font-size="14" font-weight="700" fill="#334155">成本 ≈ 3 趟数据量</text>
+  </g>
+
+  <!-- 底部结论条 -->
+  <rect x="40" y="352" width="920" height="52" rx="12" fill="#172033"/>
+  <text x="500" y="384" font-size="16" fill="#ffffff" text-anchor="middle">三问都躲不开，才轮到比较排序（67.6 ms）—— 它应该是最后的选择，不是默认的选择</text>
+</svg>

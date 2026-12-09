@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="690" viewBox="0 0 960 690" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="690" fill="#fcfbf8"/>
+  <text x="40" y="48" font-size="26" font-weight="700" fill="#172033">火焰图的宽度是样本占比，不是时间轴</text>
+  <text x="40" y="76" font-size="14" fill="#667085">同一组折叠数据（合计 1000 个样本）画出来的图；横轴 460 就表示 460 个样本落在该栈上</text>
+  <text x="110" y="112" font-size="13" fill="#172033">纵轴 = 调用深度；最上面是叶子——采样时真正在执行的那一帧</text>
+  <rect x="600" y="99" width="12" height="12" rx="2" fill="#94a3b8"/>
+  <text x="618" y="110" font-size="12" fill="#667085">灰块：runtime.netpoll / epollwait 60</text>
+  <rect x="110.0" y="263" width="600.4" height="34" rx="3" fill="#334155" opacity="0.9"/>
+  <text x="118.0" y="280" font-size="12.5" fill="#ffffff" font-weight="600">main.handleOrder</text>
+  <text x="118.0" y="294" font-size="11" fill="#ffffff" opacity="0.85">760 个样本（76%）</text>
+  <rect x="710.4" y="263" width="47.4" height="34" rx="3" fill="#334155" opacity="0.9"/>
+  <rect x="757.8" y="263" width="142.2" height="34" rx="3" fill="#334155" opacity="0.9"/>
+  <text x="765.8" y="280" font-size="12.5" fill="#ffffff" font-weight="600">bg.refresh</text>
+  <text x="765.8" y="294" font-size="11" fill="#ffffff" opacity="0.85">180</text>
+  <rect x="110.0" y="226" width="110.6" height="34" rx="3" fill="#0f766e" opacity="0.9"/>
+  <text x="118.0" y="243" font-size="12.5" fill="#ffffff" font-weight="600">decodeJSON</text>
+  <text x="118.0" y="257" font-size="11" fill="#ffffff" opacity="0.85">140</text>
+  <rect x="220.6" y="226" width="363.4" height="34" rx="3" fill="#b45309" opacity="0.9"/>
+  <text x="228.6" y="243" font-size="12.5" fill="#ffffff" font-weight="600">db.Query</text>
+  <text x="228.6" y="257" font-size="11" fill="#ffffff" opacity="0.85">460 = 46%</text>
+  <rect x="584.0" y="226" width="79.0" height="34" rx="3" fill="#7c3aed" opacity="0.9"/>
+  <text x="592.0" y="243" font-size="12.5" fill="#ffffff" font-weight="600">renderTpl</text>
+  <text x="592.0" y="257" font-size="11" fill="#ffffff" opacity="0.85">100</text>
+  <rect x="663.0" y="226" width="47.4" height="34" rx="3" fill="#64748b" opacity="0.9"/>
+  <rect x="710.4" y="226" width="47.4" height="34" rx="3" fill="#94a3b8" opacity="0.9"/>
+  <rect x="757.8" y="226" width="142.2" height="34" rx="3" fill="#be123c" opacity="0.9"/>
+  <text x="765.8" y="243" font-size="12.5" fill="#ffffff" font-weight="600">sync.(*Mutex).Lock</text>
+  <text x="765.8" y="257" font-size="11" fill="#ffffff" opacity="0.85">180</text>
+  <rect x="110.0" y="189" width="110.6" height="34" rx="3" fill="#5eead4"/>
+  <text x="118.0" y="211" font-size="12.5" fill="#172033" font-weight="600">json.Unmarshal</text>
+  <rect x="220.6" y="189" width="363.4" height="34" rx="3" fill="#fed7aa"/>
+  <text x="228.6" y="211" font-size="12.5" fill="#172033" font-weight="600">driver.readRows</text>
+  <rect x="584.0" y="189" width="79.0" height="34" rx="3" fill="#ddd6fe"/>
+  <text x="592.0" y="211" font-size="12.5" fill="#172033" font-weight="600">html/template.Execute</text>
+  <text x="96" y="285" font-size="12" fill="#667085" text-anchor="end">深度 0</text>
+  <text x="96" y="248" font-size="12" fill="#667085" text-anchor="end">深度 1</text>
+  <text x="96" y="211" font-size="12" fill="#667085" text-anchor="end">深度 2</text>
+  <line x1="110" y1="300" x2="900" y2="300" stroke="#172033" stroke-width="1.6"/>
+  <text x="505.0" y="332" font-size="13" fill="#172033" text-anchor="middle">横轴 = 聚合后的样本数（满宽 1000 个样本）</text>
+  <text x="505.0" y="355" font-size="13" fill="#667085" text-anchor="middle">db.Query 的宽度 460/1000 = 46%，表示 46% 的样本里有这一帧；左邻右舍没有先后含义</text>
+  <line x1="40" y1="408" x2="920" y2="408" stroke="#e6e3da" stroke-width="1"/>
+  <text x="40" y="438" font-size="17" font-weight="700" fill="#172033">三种形状，三种下一步</text>
+  <text x="70" y="474" font-size="14" font-weight="700" fill="#172033">宽平顶</text>
+  <text x="70" y="496" font-size="11.5" fill="#667085">单个函数占 60% 以上 → CPU-bound 热点</text>
+  <rect x="70.0" y="602" width="170.0" height="20" rx="2" fill="#b45309" opacity="0.9"/>
+  <text x="75.0" y="616" font-size="10.5" fill="#fff">hotHash</text>
+  <rect x="70.0" y="625" width="170.0" height="20" rx="2" fill="#334155" opacity="0.9"/>
+  <text x="75.0" y="639" font-size="10.5" fill="#fff">handleOrder</text>
+  <line x1="70" y1="668" x2="240" y2="668" stroke="#172033" stroke-width="1"/>
+  <text x="380" y="474" font-size="14" font-weight="700" fill="#172033">高瘦塔</text>
+  <text x="380" y="496" font-size="11.5" fill="#667085">深递归 / 层层框架 → 栈与拦截器开销</text>
+  <rect x="380.0" y="556" width="93.5" height="20" rx="2" fill="#7c3aed" opacity="0.9"/>
+  <text x="385.0" y="570" font-size="10.5" fill="#fff">reflect.Value.Call</text>
+  <rect x="380.0" y="579" width="110.5" height="20" rx="2" fill="#7c3aed" opacity="0.9"/>
+  <text x="385.0" y="593" font-size="10.5" fill="#fff">interceptor</text>
+  <rect x="380.0" y="602" width="136.0" height="20" rx="2" fill="#334155" opacity="0.9"/>
+  <text x="385.0" y="616" font-size="10.5" fill="#fff">handler</text>
+  <rect x="380.0" y="625" width="153.0" height="20" rx="2" fill="#334155" opacity="0.9"/>
+  <text x="385.0" y="639" font-size="10.5" fill="#fff">entry</text>
+  <line x1="380" y1="668" x2="550" y2="668" stroke="#172033" stroke-width="1"/>
+  <text x="690" y="474" font-size="14" font-weight="700" fill="#172033">中间断层</text>
+  <text x="690" y="496" font-size="11.5" fill="#667085">栈缺符号或在等 IO → 补符号 / 换 off-CPU</text>
+  <rect x="690.0" y="579" width="85.0" height="20" rx="2" fill="#94a3b8" opacity="0.9"/>
+  <text x="695.0" y="593" font-size="10.5" fill="#fff">[unknown]</text>
+  <rect x="690.0" y="602" width="144.5" height="20" rx="2" fill="#334155" opacity="0.9"/>
+  <text x="695.0" y="616" font-size="10.5" fill="#fff">handleOrder</text>
+  <rect x="690.0" y="625" width="170.0" height="20" rx="2" fill="#334155" opacity="0.9"/>
+  <text x="695.0" y="639" font-size="10.5" fill="#fff">entry</text>
+  <line x1="690" y1="668" x2="860" y2="668" stroke="#172033" stroke-width="1"/>
+</svg>

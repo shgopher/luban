@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1120" height="640" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">7 种结构型，只有 3 个动作</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">先看「对接口做了什么」，再看「失败语义会不会变」。模式名是索引，动作才是你要在代码里做的决定。</text>
+
+  <!-- 列 1：换接口 -->
+  <rect x="40" y="100" width="320" height="470" rx="14" fill="#e7f3ef" stroke="#0f766e" stroke-width="2"/>
+  <text x="64" y="136" font-size="18" font-weight="700" fill="#0f766e">动作一：换接口</text>
+  <text x="64" y="162" font-size="12.5" fill="#4b5b6b">两边本来对不上，加一个中间层做翻译</text>
+
+  <rect x="64" y="184" width="272" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="84" y="212" font-size="16" font-weight="700" fill="#172033">适配器</text>
+  <text x="84" y="238" font-size="12.5" fill="#4b5b6b">源接口 → 目标接口</text>
+  <text x="84" y="260" font-size="12.5" fill="#4b5b6b">Go：函数类型 + 一个方法</text>
+  <text x="84" y="282" font-size="12.5" fill="#4b5b6b">例：[]string → io.Reader</text>
+  <text x="84" y="310" font-size="12.5" font-weight="700" fill="#b45309">失败语义：转换失败要报错</text>
+
+  <text x="64" y="380" font-size="12.5" fill="#667085">判据：两边语义兼容，只是类型不兼容。</text>
+  <text x="64" y="404" font-size="12.5" fill="#667085">一旦在里面做业务转换，它就不是适配器了，</text>
+  <text x="64" y="428" font-size="12.5" fill="#667085">而是「每次调用都分配内存的装饰器」。</text>
+
+  <!-- 列 2：包一层 -->
+  <rect x="392" y="100" width="320" height="470" rx="14" fill="#e8eefb" stroke="#3b5bdb" stroke-width="2"/>
+  <text x="416" y="136" font-size="18" font-weight="700" fill="#3b5bdb">动作二：包一层</text>
+  <text x="416" y="162" font-size="12.5" fill="#4b5b6b">接口一个字不改，行为在进出时被改写</text>
+
+  <rect x="416" y="184" width="272" height="150" rx="10" fill="#ffffff" stroke="#3b5bdb" stroke-width="1.5"/>
+  <text x="436" y="212" font-size="16" font-weight="700" fill="#172033">装饰器</text>
+  <text x="436" y="238" font-size="12.5" fill="#4b5b6b">叠加职责：日志、指标、耗时</text>
+  <text x="436" y="260" font-size="12.5" fill="#4b5b6b">Go：func(Handler) Handler</text>
+  <text x="436" y="282" font-size="12.5" fill="#4b5b6b">成败必须透传</text>
+  <text x="436" y="310" font-size="12.5" font-weight="700" fill="#0f766e">失败语义：不该变</text>
+
+  <rect x="416" y="352" width="272" height="150" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="436" y="380" font-size="16" font-weight="700" fill="#172033">代理</text>
+  <text x="436" y="406" font-size="12.5" fill="#4b5b6b">控制访问：缓存、鉴权、懒加载</text>
+  <text x="436" y="428" font-size="12.5" fill="#4b5b6b">可以短路，不调下游</text>
+  <text x="436" y="450" font-size="12.5" fill="#4b5b6b">例：命中缓存直接返回</text>
+  <text x="436" y="478" font-size="12.5" font-weight="700" fill="#b91c1c">失败语义：可以变，但必须显式</text>
+
+  <!-- 列 3：改形状 -->
+  <rect x="744" y="100" width="336" height="470" rx="14" fill="#f3ecfb" stroke="#6d28d9" stroke-width="2"/>
+  <text x="768" y="136" font-size="18" font-weight="700" fill="#6d28d9">动作三：改结构</text>
+  <text x="768" y="162" font-size="12.5" fill="#4b5b6b">改的是对象的数量与关系</text>
+
+  <g font-size="12.5" fill="#172033">
+    <rect x="768" y="182" width="288" height="66" rx="9" fill="#ffffff" stroke="#6d28d9" stroke-width="1.2"/>
+    <text x="786" y="207" font-size="15" font-weight="700">组合</text>
+    <text x="786" y="231">叶子与容器同一接口，递归聚合</text>
+
+    <rect x="768" y="260" width="288" height="66" rx="9" fill="#ffffff" stroke="#6d28d9" stroke-width="1.2"/>
+    <text x="786" y="285" font-size="15" font-weight="700">门面</text>
+    <text x="786" y="309">五个子系统收成一个入口</text>
+
+    <rect x="768" y="338" width="288" height="66" rx="9" fill="#ffffff" stroke="#6d28d9" stroke-width="1.2"/>
+    <text x="786" y="363" font-size="15" font-weight="700">桥接</text>
+    <text x="786" y="387">两条独立扩展的轴，组合代替继承</text>
+
+    <rect x="768" y="416" width="288" height="66" rx="9" fill="#ffffff" stroke="#6d28d9" stroke-width="1.2"/>
+    <text x="786" y="441" font-size="15" font-weight="700">享元</text>
+    <text x="786" y="465">不可变部分按 key 共享</text>
+  </g>
+
+  <text x="768" y="512" font-size="12.5" fill="#667085">判据：形状变了，调用方看到的接口可以不变，</text>
+  <text x="768" y="536" font-size="12.5" fill="#667085">但对象数量、层级、生命周期会变。</text>
+
+  <!-- 底部结论 -->
+  <rect x="40" y="592" width="1040" height="34" rx="8" fill="#fff4e6" stroke="#b45309" stroke-width="1.2"/>
+  <text x="56" y="614" font-size="13" font-weight="700" fill="#b45309">三种动作共同的危险：接口没变，语义变了；代码形状一模一样，出事时却找不到哪一层改的。</text>
+</svg>

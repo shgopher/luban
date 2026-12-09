@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="s" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="r" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="560" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">状态：4 个状态、3 个事件，表里没有的边就是非法</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">合法转移用实线，非法转移用红色虚线。表没写 ok=true 的边，fire 就返回 error。</text>
+
+  <!-- 非法边：走上方，避免和 close 曲线打架 -->
+  <path d="M 665 200 C 665 150, 405 150, 405 200" fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#r)"/>
+  <text x="535" y="138" font-size="12.5" font-weight="700" text-anchor="middle" fill="#b91c1c">✕ pay（已发货不能再支付）</text>
+  <text x="535" y="158" font-size="11.5" text-anchor="middle" fill="#b91c1c">fire 返回 error，状态不变</text>
+
+  <!-- 节点 -->
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="60" y="200" width="170" height="80" rx="12" fill="#e7f3ef" stroke="#0f766e" stroke-width="2"/>
+    <text x="145" y="232" fill="#172033">created</text>
+    <text x="145" y="256" font-size="11" font-weight="400" fill="#667085">刚创建</text>
+
+    <rect x="320" y="200" width="170" height="80" rx="12" fill="#e8eefb" stroke="#3b5bdb" stroke-width="2"/>
+    <text x="405" y="232" fill="#172033">paid</text>
+    <text x="405" y="256" font-size="11" font-weight="400" fill="#667085">已支付</text>
+
+    <rect x="580" y="200" width="170" height="80" rx="12" fill="#f3ecfb" stroke="#6d28d9" stroke-width="2"/>
+    <text x="665" y="232" fill="#172033">shipped</text>
+    <text x="665" y="256" font-size="11" font-weight="400" fill="#667085">已发货</text>
+
+    <rect x="840" y="200" width="170" height="80" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="2"/>
+    <text x="925" y="232" fill="#172033">closed</text>
+    <text x="925" y="256" font-size="11" font-weight="400" fill="#667085">终态</text>
+  </g>
+
+  <!-- 合法边：主链 -->
+  <line x1="230" y1="240" x2="316" y2="240" stroke="#0f766e" stroke-width="2" marker-end="url(#s)"/>
+  <text x="273" y="228" font-size="12" text-anchor="middle" fill="#0f766e">pay</text>
+
+  <line x1="490" y1="240" x2="576" y2="240" stroke="#0f766e" stroke-width="2" marker-end="url(#s)"/>
+  <text x="533" y="228" font-size="12" text-anchor="middle" fill="#0f766e">ship</text>
+
+  <line x1="750" y1="240" x2="836" y2="240" stroke="#0f766e" stroke-width="2" marker-end="url(#s)"/>
+  <text x="793" y="228" font-size="12" text-anchor="middle" fill="#0f766e">close</text>
+
+  <!-- created -> closed：下方大弧 -->
+  <path d="M 145 280 C 145 390, 925 390, 925 284" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#s)"/>
+  <text x="535" y="426" font-size="12" text-anchor="middle" fill="#0f766e">close（创建后直接关闭）</text>
+
+  <!-- paid -> closed：中间虚线弧 -->
+  <path d="M 405 280 C 405 340, 925 340, 925 284" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#s)"/>
+  <text x="690" y="312" font-size="12" text-anchor="middle" fill="#0f766e">close（发货前取消）</text>
+
+  <!-- 代码条 -->
+  <rect x="60" y="450" width="1000" height="76" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="80" y="476" font-size="13" font-weight="700" fill="#172033">代码里就是一张二维数组：</text>
+  <text x="80" y="500" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#172033">trans[Created][EvPay] = {Paid, true}    trans[Shipped][EvPay] = {零值, false}</text>
+  <text x="80" y="518" font-size="12" fill="#667085">12 个格子，只有 5 条合法边；其余全是零值，天然挡住非法转移。</text>
+</svg>

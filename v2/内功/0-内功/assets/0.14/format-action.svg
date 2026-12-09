@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <marker id="arrow14b" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5b6b"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="640" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">格式写在文法里，动作写在回调里：加一个运算符，只动两处</text>
+  <text x="40" y="74" font-size="13.5" fill="#667085">中间那台解析器是通用的：它只按文法走，不认识「+」也不认识「幂」。所以新语法进来时，它一行都不用改。</text>
+
+  <!-- 左：文法 -->
+  <rect x="40" y="100" width="400" height="340" rx="12" fill="#e7f3ef" stroke="#0f766e" stroke-width="2"/>
+  <text x="60" y="132" font-size="17" font-weight="700" fill="#0f766e">① 格式：一份文法</text>
+  <text x="60" y="156" font-size="12" fill="#33524d">只描述「合法的输入长什么样」，不描述怎么算</text>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12.5" fill="#172033">
+    <text x="60" y="188">doc    = term *('+' term/add</text>
+    <text x="150" y="206">| '-' term/sub)</text>
+    <text x="60" y="232">term   = factor *('*' factor/mul</text>
+    <text x="150" y="250">| '/' factor/quo)</text>
+    <text x="60" y="276">factor = FLOAT/push | '(' doc ')'</text>
+  </g>
+  <rect x="48" y="292" width="384" height="52" rx="8" fill="#fff" stroke="#b45309" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text x="60" y="314" font-size="12" fill="#b45309">加幂运算：文法加一行</text>
+  <text x="60" y="334" font-size="12" fill="#172033" font-family="ui-monospace, 'SF Mono', Menlo, monospace">'^' factor/pow</text>
+  <text x="60" y="372" font-size="12" fill="#0f766e">文法里每个 /xxx 是一个「动作名」，</text>
+  <text x="60" y="390" font-size="12" fill="#0f766e">它只承诺「匹配成功后叫这个名字」。</text>
+  <text x="60" y="414" font-size="12" fill="#0f766e">名字背后是函数还是建树，由模式决定。</text>
+
+  <!-- 中：通用骨架 -->
+  <rect x="460" y="100" width="270" height="340" rx="12" fill="#eef2fb" stroke="#2952a3" stroke-width="2"/>
+  <rect x="486" y="112" width="118" height="26" rx="13" fill="#2952a3"/>
+  <text x="502" y="130" font-size="12.5" font-weight="700" fill="#fff">这一层不动</text>
+  <text x="480" y="164" font-size="17" font-weight="700" fill="#2952a3">② 通用解析器</text>
+  <text x="480" y="188" font-size="12" fill="#33406b">由文法生成，所有格式共用同一套</text>
+  <g font-size="12.5" fill="#172033">
+    <text x="480" y="220">· 逐字符扫描，产出 Token</text>
+    <text x="480" y="244">· 按文法组合，产出树 / 动作</text>
+    <text x="480" y="268">· 记录行列号，报错指到字符</text>
+    <text x="480" y="292">· 回溯、重复、可选，只实现一次</text>
+  </g>
+  <text x="480" y="330" font-size="12" fill="#2952a3">它不认识「+」「^」，也不认识</text>
+  <text x="480" y="348" font-size="12" fill="#2952a3">「订单」「配置」——正因为不认识，</text>
+  <text x="480" y="366" font-size="12" fill="#2952a3">它才能被所有格式复用。</text>
+  <text x="480" y="400" font-size="12" fill="#b91c1c">这就是「格式与代码分离」的实体：</text>
+  <text x="480" y="418" font-size="12" fill="#b91c1c">换格式 = 换左边，不是改中间。</text>
+
+  <!-- 右：动作表 -->
+  <rect x="750" y="100" width="330" height="340" rx="12" fill="#fdf0ef" stroke="#b91c1c" stroke-width="2"/>
+  <text x="770" y="132" font-size="17" font-weight="700" fill="#b91c1c">③ 动作：回调表</text>
+  <text x="770" y="156" font-size="12" fill="#7f1d1d">文法里写了名字，这里给实现</text>
+  <g font-family="ui-monospace, 'SF Mono', Menlo, monospace" font-size="12.5" fill="#172033">
+    <text x="770" y="186">"push"  → 压栈</text>
+    <text x="770" y="208">"add"   → 弹出两个，相加</text>
+    <text x="770" y="230">"sub"   → 相减</text>
+    <text x="770" y="252">"mul"   → 相乘</text>
+    <text x="770" y="274">"quo"   → 相除</text>
+    <text x="770" y="296">"neg"   → 取负</text>
+  </g>
+  <rect x="762" y="312" width="306" height="34" rx="7" fill="#fff" stroke="#b45309" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <text x="774" y="334" font-size="12" fill="#b45309" font-family="ui-monospace, 'SF Mono', Menlo, monospace">"pow"   → 新加的这一个函数</text>
+  <text x="770" y="372" font-size="12" fill="#b91c1c">加一种运算符 = 文法加一行 +</text>
+  <text x="770" y="390" font-size="12" fill="#b91c1c">动作表加一个函数。解析器、</text>
+  <text x="770" y="408" font-size="12" fill="#b91c1c">位置信息、错误处理都不用动。</text>
+
+  <path d="M444 270 L456 270" stroke="#4b5b6b" stroke-width="2" marker-end="url(#arrow14b)"/>
+  <path d="M736 270 L746 270" stroke="#4b5b6b" stroke-width="2" marker-end="url(#arrow14b)"/>
+
+  <!-- 底部：两种模式 -->
+  <rect x="40" y="466" width="1040" height="140" rx="12" fill="#f4f1e8" stroke="#c9b98a" stroke-width="1.4"/>
+  <text x="60" y="494" font-size="14.5" font-weight="700" fill="#172033">同一份文法，两种执行模式</text>
+  <text x="60" y="522" font-size="13" fill="#5b4a1e">默认模式：走到 <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace">add</tspan> 就调用加法函数，边解析边算——流式，内存小，对应 SAX 风格。</text>
+  <text x="60" y="548" font-size="13" fill="#5b4a1e">extractor 模式：把 <tspan font-family="ui-monospace, 'SF Mono', Menlo, monospace">/add</tspan> 当成一个「标记」，只负责把结果挂进树里，解析完再取数——对应 DOM 风格。</text>
+  <text x="60" y="580" font-size="13" font-weight="700" fill="#0f766e">所以 SAX 与 DOM 不是两套实现，是同一份文法的两种跑法；换模式不改文法，也不改解析器。</text>
+</svg>
