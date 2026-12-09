@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="830" viewBox="0 0 1120 830" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1120" height="830" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">数据在、词不在：一次分词不一致的 20 分钟</text>
+  <text x="40" y="82" font-size="14" fill="#667085">同一条商品 title 字段：索引期 standard（按字切），查询期 whitespace（按空白切）；数字来自 shop_v1/shop_v2 的真实运行</text>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#667085"/></marker></defs>
+
+  <rect x="40" y="108" width="470" height="230" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="60" y="136" font-size="17" font-weight="700" fill="#1d4ed8">写侧（索引期）</text>
+  <text x="60" y="160" font-size="13" fill="#667085">mapping: analyzer = standard</text>
+  <text x="60" y="190" font-size="14" fill="#172033">原文：手机屏幕保护膜</text>
+  <text x="60" y="218" font-size="14" fill="#172033">切分：手 · 机 · 屏 · 幕 · 保 · 护 · 膜</text>
+  <text x="60" y="252" font-size="13" fill="#667085">这些 term 进了词典：</text>
+  <rect x="60" y="264" width="420" height="46" rx="6" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="74" y="292" font-size="14" fill="#172033">手　机　屏　幕　保　护　膜</text>
+  <text x="60" y="326" font-size="12.5" fill="#667085">文档数 _count = 5，索引健康，数据一条没少</text>
+
+  <rect x="610" y="108" width="470" height="230" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="630" y="136" font-size="17" font-weight="700" fill="#b45309">读侧（查询期）</text>
+  <text x="630" y="160" font-size="13" fill="#667085">mapping: search_analyzer = whitespace</text>
+  <text x="630" y="190" font-size="14" fill="#172033">用户输入：手机屏幕</text>
+  <text x="630" y="218" font-size="14" fill="#172033">切分：手机屏幕（一个 term）</text>
+  <text x="630" y="252" font-size="13" fill="#667085">拿去词典里找：</text>
+  <rect x="630" y="264" width="420" height="46" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="644" y="292" font-size="14" fill="#b91c1c">✗ 词典里没有“手机屏幕”这个词</text>
+  <text x="630" y="326" font-size="12.5" fill="#667085">结果 0 命中——看起来像“搜索引擎坏了”</text>
+
+  <line x1="530" y1="220" x2="590" y2="220" stroke="#b91c1c" stroke-width="3" marker-end="url(#arr)"/>
+  <text x="536" y="208" font-size="12" fill="#b91c1c">查不到</text>
+
+  <rect x="40" y="366" width="1040" height="72" rx="8" fill="#fffbeb" stroke="#fcd34d"/>
+  <text x="60" y="392" font-size="14" font-weight="700" fill="#b45309">为什么难查：报错是没有的，索引是绿的，只有“搜不到”这三个字</text>
+  <text x="60" y="416" font-size="13" fill="#667085">先用 _count 确认数据在，再用 _analyze 分别对“字段”和“分析器”各跑一次：字段给的是索引期切分，analyzer 给的是查询期切分。两边摆在一起，5 秒能看出来。</text>
+
+  <text x="40" y="480" font-size="18" font-weight="700" fill="#172033">修：不动应用代码，只换索引</text>
+  <rect x="40" y="500" width="300" height="120" rx="8" fill="#ffffff" stroke="#d0d5dd"/>
+  <text x="56" y="526" font-size="14" font-weight="700" fill="#172033">① 建 shop_v2</text>
+  <text x="56" y="550" font-size="12.5" fill="#667085">analyzer 和 search_analyzer</text>
+  <text x="56" y="570" font-size="12.5" fill="#667085">都写 smartcn（词典分词）</text>
+  <text x="56" y="598" font-size="12.5" fill="#0f766e">只写一次，不改旧索引</text>
+
+  <line x1="348" y1="560" x2="388" y2="560" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="396" y="500" width="300" height="120" rx="8" fill="#ffffff" stroke="#d0d5dd"/>
+  <text x="412" y="526" font-size="14" font-weight="700" fill="#172033">② _reindex</text>
+  <text x="412" y="550" font-size="12.5" fill="#667085">shop_v1 → shop_v2</text>
+  <text x="412" y="570" font-size="12.5" fill="#667085">真实结果：created 5 / total 5</text>
+  <text x="412" y="598" font-size="12.5" fill="#667085">旧索引此时还在，可对照</text>
+
+  <line x1="704" y1="560" x2="744" y2="560" stroke="#667085" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="752" y="500" width="328" height="120" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="768" y="526" font-size="14" font-weight="700" fill="#0f766e">③ 一次 _aliases 原子切换</text>
+  <text x="768" y="550" font-size="12.5" fill="#667085">同一请求里：摘掉 v1、挂上 v2</text>
+  <text x="768" y="570" font-size="12.5" fill="#667085">应用只认别名 shop</text>
+  <text x="768" y="598" font-size="12.5" fill="#0f766e">再查“手机屏幕”→ 4 条</text>
+
+  <rect x="40" y="646" width="1040" height="92" rx="8" fill="#f8fafc" stroke="#d0d5dd"/>
+  <text x="56" y="672" font-size="13" font-weight="700" fill="#172033">可退：回滚就是把同一套动作反过来</text>
+  <text x="56" y="696" font-size="13" fill="#667085">再发一次 _aliases：remove v2 / add v1。别名切换是原子的，应用不会看到“两个索引同时在”或“一个都没有”的中间态。</text>
+  <text x="56" y="720" font-size="13" fill="#667085">注意：reindex 期间 v1 的新写入不会自动进 v2；线上要么停写窗口，要么用 _reindex 的 query 追平，再切别名（45.3 讲写入链路）。</text>
+</svg>

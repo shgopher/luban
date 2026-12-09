@@ -1,0 +1,50 @@
+# Vector 0.49.0：应用写 JSON 行 → 采集 → 解析/补字段 → 过滤 DEBUG → 按级别采样 → 送 Loki
+# 跑法见 README：docker run -v 本文件 + 日志目录
+data_dir: /var/lib/vector
+
+sources:
+  app_logs:
+    type: file
+    include:
+      - /logs/order.jsonl
+    read_from: beginning
+
+transforms:
+  parse:
+    type: remap
+    inputs: [app_logs]
+    source: |
+      . = parse_json!(.message)
+      # 采集端补的元数据：定位是哪台机器/哪个采集器
+      .ingest.pipeline = "vector-order"
+      .ingest.host = get_hostname!()
+
+  drop_debug:
+    type: filter
+    inputs: [parse]
+    condition: '.level != "DEBUG"'
+
+  # 采样只降 INFO：ERROR/WARN 一条不丢，INFO 按 trace_id 哈希留 1%
+  # 用哈希而不是随机数，保证同一 trace 的多次重试决策一致
+  sample_info:
+    type: filter
+    inputs: [drop_debug]
+    condition: |
+      .level != "INFO" || mod(parse_int!(slice!(md5(to_string!(.trace_id)), 0, 8), 16), 100) == 0
+
+sinks:
+  loki:
+    type: loki
+    inputs: [sample_info]
+    endpoint: http://host.docker.internal:3100
+    # label 只放低基数字段（service/env/level）；trace_id 放 structured metadata，
+    # 不建 label——否则每条日志一个 stream，Loki 直接被打爆
+    labels:
+      service: '{{ "service.name" }}'
+      env: '{{ "deployment.environment.name" }}'
+      level: "{{ level }}"
+    structured_metadata:
+      trace_id: "{{ trace_id }}"
+    encoding:
+      codec: json
+    out_of_order_action: accept

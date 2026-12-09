@@ -1,0 +1,49 @@
+# OTel Collector contrib 0.121.0：filelog 采集 → JSON 解析 → 补资源属性 → 过滤 DEBUG → 批量导出
+receivers:
+  filelog:
+    include:
+      - /logs/order.jsonl
+    start_at: beginning
+    operators:
+      # 应用已经输出 JSON 行，这里只解析、不改业务字段
+      - type: json_parser
+        timestamp:
+          parse_from: attributes.time
+          layout_type: gotime
+          layout: "2006-01-02T15:04:05.999999-07:00"
+
+processors:
+  # 把日志里的 service.name 提升为 resource 属性，三支柱才能按同一维度关联
+  transform:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          - set(resource.attributes["service.name"], attributes["service.name"])
+          - set(resource.attributes["deployment.environment.name"], attributes["deployment.environment.name"])
+          - delete_key(attributes, "service.name")
+          - delete_key(attributes, "deployment.environment.name")
+          - set(resource.attributes["telemetry.sdk.name"], "otel-collector")
+
+  filter/drop_debug:
+    error_mode: ignore
+    logs:
+      log_record:
+        - attributes["level"] == "DEBUG"
+
+  batch:
+    timeout: 1s
+    send_batch_size: 256
+
+exporters:
+  file:
+    path: /out/otel-logs.json
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    logs:
+      receivers: [filelog]
+      processors: [transform, filter/drop_debug, batch]
+      exporters: [file, debug]

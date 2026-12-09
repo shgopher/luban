@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+  </defs>
+  <rect width="980" height="560" fill="#ffffff"/>
+  <text x="30" y="40" font-size="22" font-weight="700" fill="#111827">配置在 etcd 里到底长什么样：版本不可变，指针可回滚</text>
+  <text x="30" y="66" font-size="13" fill="#6b7280">同一个 key 空间里放四类东西：只增的版本、一个 current 指针、审计 meta、以及一个只增的 seq 计数器。</text>
+
+  <!-- tree -->
+  <rect x="30" y="92" width="470" height="410" rx="12" fill="#f9fafb" stroke="#d1d5db"/>
+  <text x="50" y="122" font-size="14" font-weight="700" fill="#111827">/cfg/order-service/prod/canary/</text>
+
+  <rect x="50" y="140" width="200" height="44" rx="7" fill="#ecfdf5" stroke="#059669"/>
+  <text x="64" y="160" font-size="13" font-weight="600" fill="#065f46">seq</text>
+  <text x="64" y="176" font-size="12" fill="#374151">4（下一个版本 = 5）</text>
+
+  <rect x="50" y="196" width="240" height="44" rx="7" fill="#eff6ff" stroke="#2f6feb" stroke-width="1.5"/>
+  <text x="64" y="216" font-size="13" font-weight="600" fill="#1e3a8a">current</text>
+  <text x="64" y="232" font-size="12" fill="#374151">000002 ← 实例只读这个</text>
+
+  <rect x="50" y="252" width="420" height="44" rx="7" fill="#ffffff" stroke="#9ca3af"/>
+  <text x="64" y="272" font-size="13" font-weight="600" fill="#111827">versions/000001</text>
+  <text x="230" y="272" font-size="12" fill="#374151">timeout=500ms retry=2（初始化）</text>
+
+  <rect x="50" y="304" width="420" height="44" rx="7" fill="#ffffff" stroke="#9ca3af"/>
+  <text x="64" y="324" font-size="13" font-weight="600" fill="#111827">versions/000002</text>
+  <text x="230" y="324" font-size="12" fill="#374151">timeout=800ms retry=2（当前生效）</text>
+
+  <rect x="50" y="356" width="420" height="44" rx="7" fill="#fef2f2" stroke="#dc2626"/>
+  <text x="64" y="376" font-size="13" font-weight="600" fill="#991b1b">versions/000003</text>
+  <text x="230" y="376" font-size="12" fill="#7f1d1d">timeout=5000 retry=5（坏配置）</text>
+
+  <rect x="50" y="408" width="420" height="44" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="4 3"/>
+  <text x="64" y="428" font-size="13" font-weight="600" fill="#991b1b">versions/000004</text>
+  <text x="230" y="428" font-size="12" fill="#7f1d1d">timeout=0（绕过校验）</text>
+
+  <rect x="50" y="460" width="420" height="30" rx="7" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="64" y="480" font-size="12" fill="#374151">meta/000002 → {谁、何时、note、sha256}</text>
+
+  <!-- annotations -->
+  <rect x="540" y="100" width="400" height="96" rx="10" fill="#ecfdf5" stroke="#059669"/>
+  <text x="560" y="126" font-size="14" font-weight="700" fill="#065f46">为什么版本不可变</text>
+  <text x="560" y="148" font-size="12" fill="#374151">回滚不重写内容，只把 current 指回旧版本；</text>
+  <text x="560" y="168" font-size="12" fill="#374151">历史版本永远能复现“当时配了什么”。</text>
+
+  <rect x="540" y="212" width="400" height="118" rx="10" fill="#eff6ff" stroke="#2f6feb"/>
+  <text x="560" y="238" font-size="14" font-weight="700" fill="#1e3a8a">为什么 seq 必须只增不减</text>
+  <text x="560" y="260" font-size="12" fill="#374151">回滚后 current=2，下一次发布必须是 5，</text>
+  <text x="560" y="280" font-size="12" fill="#374151">不能把 3 再写一遍。否则旧版本被覆盖，</text>
+  <text x="560" y="300" font-size="12" fill="#374151">实例看到的“v3”内容会悄悄变掉。</text>
+
+  <rect x="540" y="346" width="400" height="110" rx="10" fill="#fffbeb" stroke="#d97706"/>
+  <text x="560" y="372" font-size="14" font-weight="700" fill="#92400e">发布为什么要事务</text>
+  <text x="560" y="394" font-size="12" fill="#374151">同时比较 current 与 seq 的 ModRevision：</text>
+  <text x="560" y="414" font-size="12" fill="#374151">任一被改就重试，避免两个发布者</text>
+  <text x="560" y="434" font-size="12" fill="#374151">互相覆盖（丢失更新）。</text>
+
+</svg>

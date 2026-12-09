@@ -1,0 +1,66 @@
+=== 1. 同组两个消费者（点对点） ===
+已生产 30 条消息到 topic=orders-p2p-075702
+
+消费组 g-p2p-075717（2 个消费者，同组 = 点对点）
+  consumer-1 收到 18 条，负责分区 [3 4 5]
+  consumer-2 收到 12 条，负责分区 [0 1 2]
+  合计投递 30 次，不同消息 30 条，跨消费者重复 0 条
+  → 组内每人只拿一部分，没有任何一条被投给两个消费者
+--- 组内位点 ---
+
+Consumer group 'g-p2p-075717' has no active members.
+
+GROUP           TOPIC             PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+g-p2p-075717    orders-p2p-075702 0          4               4               0               -               -               -
+g-p2p-075717    orders-p2p-075702 1          3               3               0               -               -               -
+g-p2p-075717    orders-p2p-075702 2          5               5               0               -               -               -
+g-p2p-075717    orders-p2p-075702 3          6               6               0               -               -               -
+g-p2p-075717    orders-p2p-075702 4          6               6               0               -               -               -
+g-p2p-075717    orders-p2p-075702 5          6               6               0               -               -               -
+
+=== 2. 两个消费组（发布订阅） ===
+已生产 30 条消息到 topic=orders-pubsub-075819
+
+两个消费组各一个消费者（不同组 = 发布订阅）
+  组 g-pubsub-inventory 收到 30 条，唯一消息 30 条，覆盖分区 [0 1 2 3 4 5]，耗时 4.197s
+  组 g-pubsub-points 收到 30 条，唯一消息 30 条，覆盖分区 [0 1 2 3 4 5]，耗时 4.197s
+  → 同一批 30 条消息，被投递了 60 次（放大 2 倍）
+
+=== 3. 处理完不提交就退出（至少一次 → 重复） ===
+本轮处理 30 条，位置：[p0@0 p0@1 p0@2 p0@3 p1@0 p1@1 p1@2 p2@0 p2@1 p2@2 p2@3 p2@4 p3@0 p3@1 p3@2 p3@3 p3@4 p3@5 p4@0 p4@1 p4@2 p4@3 p4@4 p4@5 p5@0 p5@1 p5@2 p5@3 p5@4 p5@5]
+进程退出，位点没有提交
+本轮处理 30 条，位置：[p0@0 p0@1 p0@2 p0@3 p1@0 p1@1 p1@2 p2@0 p2@1 p2@2 p2@3 p2@4 p3@0 p3@1 p3@2 p3@3 p3@4 p3@5 p4@0 p4@1 p4@2 p4@3 p4@4 p4@5 p5@0 p5@1 p5@2 p5@3 p5@4 p5@5]
+进程退出，位点没有提交
+--- broker 视角：这个组一条位点都没有 ---
+
+Consumer group 'g-dup-075858' has no active members.
+
+GROUP           COORDINATOR (ID)          ASSIGNMENT-STRATEGY  STATE                #MEMBERS
+g-dup-075858    localhost:9092  (1)       -                    Empty                0
+
+=== 4. acks=all 遇上 min.insync.replicas=2（副本数 1） ===
+已把 topic orders-isr-075909 的 min.insync.replicas 改为 2（副本数仍是 1）
+acks=all 写入结果：成功
+已恢复 min.insync.replicas=1
+
+=== 5. LAG 从 20 到 0 ===
+
+Consumer group 'g-lag-075941' has no active members.
+
+GROUP           TOPIC             PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+g-lag-075941    orders-lag-075930 0          4               4               0               -               -               -
+g-lag-075941    orders-lag-075930 1          3               3               0               -               -               -
+g-lag-075941    orders-lag-075930 2          3               5               2               -               -               -
+g-lag-075941    orders-lag-075930 3          0               6               6               -               -               -
+g-lag-075941    orders-lag-075930 4          0               6               6               -               -               -
+g-lag-075941    orders-lag-075930 5          0               6               6               -               -               -
+
+Consumer group 'g-lag-075941' has no active members.
+
+GROUP           TOPIC             PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+g-lag-075941    orders-lag-075930 0          4               4               0               -               -               -
+g-lag-075941    orders-lag-075930 1          3               3               0               -               -               -
+g-lag-075941    orders-lag-075930 2          5               5               0               -               -               -
+g-lag-075941    orders-lag-075930 3          6               6               0               -               -               -
+g-lag-075941    orders-lag-075930 4          6               6               0               -               -               -
+g-lag-075941    orders-lag-075930 5          6               6               0               -               -               -

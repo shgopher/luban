@@ -1,0 +1,81 @@
+=== 场景 1：每跳自己新建 ctx，不传播 deadline ===
+[order ] 收到请求 order=order-1 剩余预算=249ms
+[order ] 转发给账务：新建 context.Background()+300ms，账务看到的预算=299ms
+[ledger] 收到 Charge order=order-1 剩余预算=299ms 幂等键=""
+[client] deadline=250ms 实际耗时=250ms 返回码=DeadlineExceeded
+[结果] 账务实际扣款=1 次，被取消=0 次，客户端放弃后账务又跑了=53ms
+
+
+=== 场景 2：deadline 随 ctx 传播 ===
+[order ] 收到请求 order=order-1 剩余预算=249ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=148ms
+[ledger] 收到 Charge order=order-1 剩余预算=147ms 幂等键=""
+[ledger] 干活干到一半被 ctx 取消，未扣款：context deadline exceeded
+[client] deadline=250ms 实际耗时=251ms 返回码=DeadlineExceeded
+[结果] 账务实际扣款=0 次，被取消=1 次，客户端放弃后账务又跑了=0ms
+
+
+=== 场景 3：幂等键端到端（真实 gRPC metadata + Redis）===
+-- 同一个幂等键调用 3 次（模拟“超时后客户端重试”，网络其实成功了）--
+[order ] 收到请求 order=order-100 剩余预算=499ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=499ms
+[ledger] 收到 Charge order=order-100 剩余预算=498ms 幂等键="idem-order-100"
+[ledger] 幂等键 idem-order-100 首次扣款成功 charge_id=ch_order-100_1
+  第 1 次：charge_id=ch_order-100_1 duplicate=false
+[order ] 收到请求 order=order-100 剩余预算=499ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=499ms
+[ledger] 收到 Charge order=order-100 剩余预算=499ms 幂等键="idem-order-100"
+[ledger] 幂等键 idem-order-100 命中缓存，返回首次结果 charge_id=ch_order-100_1
+  第 2 次：charge_id=ch_order-100_1 duplicate=true
+[order ] 收到请求 order=order-100 剩余预算=499ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=499ms
+[ledger] 收到 Charge order=order-100 剩余预算=499ms 幂等键="idem-order-100"
+[ledger] 幂等键 idem-order-100 命中缓存，返回首次结果 charge_id=ch_order-100_1
+  第 3 次：charge_id=ch_order-100_1 duplicate=true
+  账务真实扣款次数=1，幂等键 TTL=24h0m0s
+-- 不带幂等键调用 3 次（同一个业务操作，重试变成真扣 3 次）--
+[order ] 收到请求 order=order-200 剩余预算=499ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=499ms
+[ledger] 收到 Charge order=order-200 剩余预算=499ms 幂等键=""
+  第 1 次：charge_id=ch_order-200_1 duplicate=false
+[order ] 收到请求 order=order-200 剩余预算=499ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=499ms
+[ledger] 收到 Charge order=order-200 剩余预算=499ms 幂等键=""
+  第 2 次：charge_id=ch_order-200_2 duplicate=false
+[order ] 收到请求 order=order-200 剩余预算=499ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=499ms
+[ledger] 收到 Charge order=order-200 剩余预算=499ms 幂等键=""
+  第 3 次：charge_id=ch_order-200_3 duplicate=false
+  账务真实扣款次数=3
+
+=== 场景 4：重试放在几层，决定放大几倍 ===
+[order ] 收到请求 order=order-500 剩余预算=1999ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=1999ms
+[ledger] 收到 Charge order=order-500 剩余预算=1998ms 幂等键="idem-500"
+[order ] 收到请求 order=order-500 剩余预算=1991ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=1991ms
+[ledger] 收到 Charge order=order-500 剩余预算=1991ms 幂等键="idem-500"
+[order ] 收到请求 order=order-500 剩余预算=1985ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=1985ms
+[ledger] 收到 Charge order=order-500 剩余预算=1985ms 幂等键="idem-500"
+  client=3 次 × order→ledger=1 次 × ledger→DB=1 次 → DB 实际被调用 3 次（返回 Unavailable）
+[order ] 收到请求 order=order-500 剩余预算=1999ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=1999ms
+[ledger] 收到 Charge order=order-500 剩余预算=1998ms 幂等键="idem-500"
+[ledger] 收到 Charge order=order-500 剩余预算=1988ms 幂等键="idem-500"
+[ledger] 收到 Charge order=order-500 剩余预算=1978ms 幂等键="idem-500"
+[order ] 收到请求 order=order-500 剩余预算=1967ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=1967ms
+[ledger] 收到 Charge order=order-500 剩余预算=1967ms 幂等键="idem-500"
+[ledger] 收到 Charge order=order-500 剩余预算=1957ms 幂等键="idem-500"
+[ledger] 收到 Charge order=order-500 剩余预算=1947ms 幂等键="idem-500"
+[order ] 收到请求 order=order-500 剩余预算=1937ms
+[order ] 转发给账务：沿用入站 ctx，剩余预算=1937ms
+[ledger] 收到 Charge order=order-500 剩余预算=1937ms 幂等键="idem-500"
+[ledger] 收到 Charge order=order-500 剩余预算=1926ms 幂等键="idem-500"
+[ledger] 收到 Charge order=order-500 剩余预算=1916ms 幂等键="idem-500"
+  client=3 次 × order→ledger=3 次 × ledger→DB=3 次 → DB 实际被调用 27 次（返回 Unavailable）
+
+=== 场景 5：重试占比上限（ratio=0.1）===
+  初始 1000 次请求，ratio=0.1：放行重试 111 次
+  校验：111/1111 = 0.0999 < 0.1；再多一次 0.1007 就超线

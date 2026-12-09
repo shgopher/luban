@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="540" viewBox="0 0 1080 540" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1080" height="540" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="25" font-weight="700" fill="#172033">一条请求穿过插件链：每个失败点都有明确的状态码</text>
+  <text x="40" y="82" font-size="14" fill="#667085">以 APISIX 3.9 实测顺序为例；顺序由插件优先级决定，不由 YAML 里写的先后决定。</text>
+
+  <g font-size="13">
+    <rect x="40" y="120" width="130" height="70" rx="8" fill="#0f766e"/>
+    <text x="105" y="148" fill="#ffffff" text-anchor="middle" font-weight="700">① 认证</text>
+    <text x="105" y="170" fill="#ccfbf1" text-anchor="middle" font-size="11">jwt-auth / key-auth</text>
+
+    <rect x="200" y="120" width="130" height="70" rx="8" fill="#1d4ed8"/>
+    <text x="265" y="148" fill="#ffffff" text-anchor="middle" font-weight="700">② 配额 / 限流</text>
+    <text x="265" y="170" fill="#dbeafe" text-anchor="middle" font-size="11">limit-count / limit-req</text>
+
+    <rect x="360" y="120" width="130" height="70" rx="8" fill="#7c3aed"/>
+    <text x="425" y="148" fill="#ffffff" text-anchor="middle" font-weight="700">③ 路由</text>
+    <text x="425" y="170" fill="#ede9fe" text-anchor="middle" font-size="11">host / path / header</text>
+
+    <rect x="520" y="120" width="150" height="70" rx="8" fill="#b45309"/>
+    <text x="595" y="148" fill="#ffffff" text-anchor="middle" font-weight="700">④ 改写 / 转换</text>
+    <text x="595" y="170" fill="#fef3c7" text-anchor="middle" font-size="11">proxy-rewrite / gRPC</text>
+
+    <rect x="700" y="120" width="130" height="70" rx="8" fill="#475569"/>
+    <text x="765" y="148" fill="#ffffff" text-anchor="middle" font-weight="700">⑤ 日志 / 指标</text>
+    <text x="765" y="170" fill="#e2e8f0" text-anchor="middle" font-size="11">access log / trace</text>
+
+    <rect x="860" y="120" width="140" height="70" rx="8" fill="#172033"/>
+    <text x="930" y="148" fill="#ffffff" text-anchor="middle" font-weight="700">上游</text>
+    <text x="930" y="170" fill="#cbd5e1" text-anchor="middle" font-size="11">order:8080</text>
+  </g>
+
+  <g stroke="#94a3b8" stroke-width="2" marker-end="url(#a2)">
+    <line x1="170" y1="155" x2="192" y2="155"/>
+    <line x1="330" y1="155" x2="352" y2="155"/>
+    <line x1="490" y1="155" x2="512" y2="155"/>
+    <line x1="670" y1="155" x2="692" y2="155"/>
+    <line x1="830" y1="155" x2="852" y2="155"/>
+  </g>
+
+  <g font-size="12">
+    <rect x="40" y="214" width="130" height="34" rx="5" fill="#fef2f2" stroke="#fecaca"/>
+    <text x="105" y="236" fill="#b91c1c" text-anchor="middle">401 / 403</text>
+    <rect x="200" y="214" width="130" height="34" rx="5" fill="#fef2f2" stroke="#fecaca"/>
+    <text x="265" y="236" fill="#b91c1c" text-anchor="middle">429</text>
+    <rect x="360" y="214" width="130" height="34" rx="5" fill="#fef2f2" stroke="#fecaca"/>
+    <text x="425" y="236" fill="#b91c1c" text-anchor="middle">404</text>
+    <rect x="520" y="214" width="150" height="34" rx="5" fill="#fef2f2" stroke="#fecaca"/>
+    <text x="595" y="236" fill="#b91c1c" text-anchor="middle">502（转换失败）</text>
+    <rect x="700" y="214" width="130" height="34" rx="5" fill="#fef2f2" stroke="#fecaca"/>
+    <text x="765" y="236" fill="#b91c1c" text-anchor="middle">—（不缺请求）</text>
+    <rect x="860" y="214" width="140" height="34" rx="5" fill="#fef2f2" stroke="#fecaca"/>
+    <text x="930" y="236" fill="#b91c1c" text-anchor="middle">504 / 503</text>
+  </g>
+  <text x="40" y="278" font-size="12" fill="#667085">失败点：认证先拒，就不该消耗配额；配额先拒，就不该打到上游。</text>
+
+  <text x="40" y="322" font-size="15" font-weight="700" fill="#172033">响应原路返回，但顺序相反</text>
+  <g stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a3)">
+    <line x1="930" y1="352" x2="860" y2="352"/>
+    <line x1="790" y1="352" x2="700" y2="352"/>
+    <line x1="665" y1="352" x2="590" y2="352"/>
+    <line x1="525" y1="352" x2="445" y2="352"/>
+    <line x1="380" y1="352" x2="300" y2="352"/>
+    <line x1="235" y1="352" x2="150" y2="352"/>
+  </g>
+  <g font-size="12" fill="#0f766e">
+    <text x="895" y="344" text-anchor="middle">上游</text>
+    <text x="745" y="344" text-anchor="middle">⑤′ 日志</text>
+    <text x="627" y="344" text-anchor="middle">④′ 转换</text>
+    <text x="485" y="344" text-anchor="middle">③′ 路由</text>
+    <text x="340" y="344" text-anchor="middle">②′ 计数</text>
+    <text x="192" y="344" text-anchor="middle">①′ 注入身份</text>
+  </g>
+
+  <rect x="40" y="390" width="470" height="118" rx="8" fill="#ffffff" stroke="#e6e3da"/>
+  <text x="60" y="416" font-size="14" font-weight="700" fill="#172033">错误顺序的两个真实后果</text>
+  <text x="60" y="442" font-size="13" fill="#334155">先路由后认证：未认证请求也能探测内部路径（路径枚举）。</text>
+  <text x="60" y="466" font-size="13" fill="#334155">先限流后认证：只能按 IP 限，NAT 后的用户互相连坐。</text>
+  <text x="60" y="490" font-size="12" fill="#667085">实测：两次无效 token 之后再打三次有效请求，配额仍从 3 开始。</text>
+
+  <rect x="540" y="390" width="460" height="118" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="560" y="416" font-size="14" font-weight="700" fill="#b45309">顺序对了，还要把身份传下去</text>
+  <text x="560" y="442" font-size="13" fill="#334155">认证只证明「你是谁」；不把 consumer 传给上游，</text>
+  <text x="560" y="466" font-size="13" fill="#334155">上游只能再解一次 token，或信任一个可伪造的 header。</text>
+  <text x="560" y="490" font-size="12" fill="#667085">APISIX 用 proxy-rewrite 注入 X-Consumer-Username，实测上游收到 alice。</text>
+
+  <defs>
+    <marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#94a3b8"/></marker>
+    <marker id="a3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#0f766e"/></marker>
+  </defs>
+</svg>

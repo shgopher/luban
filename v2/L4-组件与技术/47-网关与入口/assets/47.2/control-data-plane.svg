@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1000" height="560" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">控制面管「改成什么」，数据面管「每个请求怎么走」</text>
+  <text x="40" y="82" font-size="14" fill="#667085">配置从提交到生效要经过控制面；请求只经过数据面。两条路径混在一起，改配置就会变成全站事故。</text>
+
+  <rect x="40" y="112" width="280" height="150" rx="8" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="60" y="140" font-size="16" font-weight="700" fill="#1d4ed8">控制面（配置的来源）</text>
+  <text x="60" y="168" font-size="13" fill="#334155">Git / CI：声明式配置与评审</text>
+  <text x="60" y="192" font-size="13" fill="#334155">Admin API：运行时改路由、消费者</text>
+  <text x="60" y="216" font-size="13" fill="#334155">CRD / Ingress：K8s 里的声明式入口</text>
+  <text x="60" y="244" font-size="12" fill="#667085">产物：配置版本 + 回滚点</text>
+
+  <rect x="360" y="112" width="240" height="150" rx="8" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="380" y="140" font-size="16" font-weight="700" fill="#0f766e">配置存储与下发</text>
+  <text x="380" y="168" font-size="13" fill="#334155">etcd：APISIX 的路由 / 消费者</text>
+  <text x="380" y="192" font-size="13" fill="#334155">xDS：Envoy 的监听器 / 集群</text>
+  <text x="380" y="216" font-size="13" fill="#334155">GitOps：控制器拉取后下发</text>
+  <text x="380" y="244" font-size="12" fill="#667085">数据面只读，不在这里改</text>
+
+  <path d="M320 187 H352" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M600 187 H650" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="606" y="178" font-size="12" fill="#667085">下发</text>
+
+  <rect x="660" y="112" width="300" height="150" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="680" y="140" font-size="16" font-weight="700" fill="#b45309">数据面（请求的路径）</text>
+  <rect x="680" y="156" width="120" height="34" rx="5" fill="#b45309"/>
+  <text x="740" y="178" font-size="13" fill="#ffffff" text-anchor="middle">网关实例 1</text>
+  <rect x="815" y="156" width="120" height="34" rx="5" fill="#b45309"/>
+  <text x="875" y="178" font-size="13" fill="#ffffff" text-anchor="middle">网关实例 2</text>
+  <rect x="680" y="202" width="120" height="34" rx="5" fill="#b45309"/>
+  <text x="740" y="224" font-size="13" fill="#ffffff" text-anchor="middle">网关实例 3</text>
+  <text x="815" y="224" font-size="12" fill="#667085">无状态，按 QPS 扩</text>
+
+  <rect x="700" y="300" width="200" height="52" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="800" y="322" font-size="14" font-weight="600" fill="#172033" text-anchor="middle">上游服务</text>
+  <text x="800" y="342" font-size="12" fill="#667085" text-anchor="middle">订单 / 用户 / 支付</text>
+  <path d="M810 262 V292" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="818" y="282" font-size="12" fill="#667085">转发</text>
+
+  <text x="40" y="318" font-size="17" font-weight="700" fill="#172033">一次配置变更的安全路径</text>
+  <line x1="40" y1="338" x2="960" y2="338" stroke="#e6e3da" stroke-width="1"/>
+  <g font-size="12" fill="#334155">
+    <rect x="40" y="356" width="130" height="54" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="105" y="378" text-anchor="middle" font-weight="600">① 提交 + 校验</text>
+    <text x="105" y="396" text-anchor="middle" fill="#667085">schema / dry-run</text>
+
+    <rect x="200" y="356" width="130" height="54" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="265" y="378" text-anchor="middle" font-weight="600">② 先上 1 实例</text>
+    <text x="265" y="396" text-anchor="middle" fill="#667085">灰度 1/6</text>
+
+    <rect x="360" y="356" width="150" height="54" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="435" y="378" text-anchor="middle" font-weight="600">③ 观察 10 分钟</text>
+    <text x="435" y="396" text-anchor="middle" fill="#667085">401/404/429/5xx</text>
+
+    <rect x="540" y="356" width="130" height="54" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="605" y="378" text-anchor="middle" font-weight="600">④ 全量</text>
+    <text x="605" y="396" text-anchor="middle" fill="#667085">逐批放量</text>
+
+    <rect x="700" y="356" width="150" height="54" rx="6" fill="#fef2f2" stroke="#fecaca"/>
+    <text x="775" y="378" text-anchor="middle" font-weight="600" fill="#b91c1c">⑤ 回滚 = 再发上一版</text>
+    <text x="775" y="396" text-anchor="middle" fill="#b91c1c">同样先 1 实例</text>
+  </g>
+  <path d="M170 383 H192" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M330 383 H352" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M510 383 H532" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M670 383 H692" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="446" width="920" height="76" rx="8" fill="#ffffff" stroke="#e6e3da"/>
+  <text x="60" y="472" font-size="13" fill="#b45309" font-weight="600">⚠ 数据面「无状态」不等于「可以随便重启」</text>
+  <text x="60" y="496" font-size="13" fill="#334155">长连接（WebSocket/SSE）与在途请求挂在具体实例上：滚动重启要有优雅停机，配置灰度要按实例做，不能只看副本数。</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+</svg>

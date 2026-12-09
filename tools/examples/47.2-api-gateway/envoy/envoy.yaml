@@ -1,0 +1,88 @@
+# Envoy 数据面最小配置：jwt_authn 认证 + local_ratelimit 单实例限流 + 路由。
+# 两条路由分开，便于分别验证 401 与 429（JWT 与限流叠加时，缺 token 先返回 401）。
+admin:
+  address:
+    socket_address: { address: 0.0.0.0, port_value: 9901 }
+
+static_resources:
+  listeners:
+    - name: ingress
+      address:
+        socket_address: { address: 0.0.0.0, port_value: 10000 }
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: ingress_http
+                route_config:
+                  name: api_routes
+                  virtual_hosts:
+                    - name: api
+                      domains: ["*"]
+                      routes:
+                        - match: { prefix: "/api/order" }
+                          route: { cluster: order_api, timeout: 2s }
+                        - match: { prefix: "/api/public" }
+                          route: { cluster: order_api, timeout: 2s }
+                          typed_per_filter_config:
+                            envoy.filters.http.local_ratelimit:
+                              "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+                              stat_prefix: public_limiter
+                              token_bucket: { max_tokens: 10, tokens_per_fill: 10, fill_interval: 1s }
+                              filter_enabled:
+                                runtime_key: local_rate_limit_enabled
+                                default_value: { numerator: 100, denominator: HUNDRED }
+                              filter_enforced:
+                                runtime_key: local_rate_limit_enforced
+                                default_value: { numerator: 100, denominator: HUNDRED }
+                http_filters:
+                  - name: envoy.filters.http.jwt_authn
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.jwt_authn.v3.JwtAuthentication
+                      providers:
+                        idp:
+                          issuer: "https://issuer.example.com"
+                          audiences: ["order-api"]
+                          remote_jwks:
+                            http_uri:
+                              uri: "https://issuer.example.com/.well-known/jwks.json"
+                              cluster: jwks
+                              timeout: 1s
+                            cache_duration: { seconds: 300 }
+                      rules:
+                        - match: { prefix: "/api/order" }
+                          requires: { provider_name: idp }
+                  - name: envoy.filters.http.local_ratelimit
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.local_ratelimit.v3.LocalRateLimit
+                      stat_prefix: http_local_rate_limiter
+                      token_bucket: { max_tokens: 10, tokens_per_fill: 10, fill_interval: 1s }
+                      filter_enabled:
+                        runtime_key: local_rate_limit_enabled
+                        default_value: { numerator: 100, denominator: HUNDRED }
+                      filter_enforced:
+                        runtime_key: local_rate_limit_enforced
+                        default_value: { numerator: 100, denominator: HUNDRED }
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+    - name: order_api
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: order_api
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: upstream, port_value: 8080 }
+    - name: jwks
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: jwks
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: { address: upstream, port_value: 8081 }

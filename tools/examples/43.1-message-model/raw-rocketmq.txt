@@ -1,0 +1,58 @@
+# 43.1 RocketMQ 5.4.0 原始输出（单机，127.0.0.1）
+#
+# 采集顺序说明：produce 与集群消费在磁盘使用率 94% 时采集；之后磁盘涨到 99%，
+# 新写入被 broker 拒绝（diskMaxUsedSpaceRatio 上限被夹在 95），广播消费是让两个消费者
+# 读取已存在的 20 条消息得到的。广播消费的位点应持久化到消费者本地
+# ~/.rocketmq_client_go，本机沙箱不允许写该目录，所以日志里有 persist offset 失败；
+# 这不影响"每个消费者收到多少条"的计数。
+
+## 1. 生产 20 条（队列轮转，偏移从 0 开始）
+  order-000 → queue 1, offset 0
+  order-001 → queue 2, offset 0
+  order-002 → queue 3, offset 0
+  order-003 → queue 0, offset 0
+  order-004 → queue 1, offset 1
+  order-005 → queue 2, offset 1
+  order-006 → queue 3, offset 1
+  order-007 → queue 0, offset 1
+  order-008 → queue 1, offset 2
+  order-009 → queue 2, offset 2
+  order-010 → queue 3, offset 2
+  order-011 → queue 0, offset 2
+  order-012 → queue 1, offset 3
+  order-013 → queue 2, offset 3
+  order-014 → queue 3, offset 3
+  order-015 → queue 0, offset 3
+  order-016 → queue 1, offset 4
+  order-017 → queue 2, offset 4
+  order-018 → queue 3, offset 4
+  order-019 → queue 0, offset 4
+已生产 20 条消息到 topic=OrderEvents
+
+## 2. 集群消费：两个消费者同组（第一个先启动，第二个晚 2 秒加入）
+consumer-1 已启动（group=GID_cluster_r1, model=Clustering）
+consumer-2 已启动（group=GID_cluster_r1, model=Clustering）
+等待 rebalance / 订阅生效 …
+
+集群消费（同组内分队列，点对点），消费组 GID_cluster_r1
+  consumer-1 收到 20 条，队列 [0 1 2 3]
+  consumer-2 收到 10 条，队列 [2 3]
+  合计投递 30 条；消息 20 条
+
+## 3. 广播消费：两个消费者同组（读已存在的 20 条）
+广播消费（同组内每人一份，发布订阅），消费组 GID_broadcast_read_090802
+  consumer-1 收到 20 条，队列 [0 1 2 3]
+  consumer-2 收到 20 条，队列 [0 1 2 3]
+  合计投递 40 条；消息 20 条
+
+## 4. broker 视角：集群组有位点，广播组没有
+$ mqadmin consumerProgress -g GID_cluster_read_090910
+#Topic          #Broker Name   #QID  #Broker Offset  #Consumer Offset  #Diff
+OrderEvents     broker-a       0     5               5                 0
+OrderEvents     broker-a       1     5               5                 0
+OrderEvents     broker-a       2     5               5                 0
+OrderEvents     broker-a       3     5               5                 0
+
+$ mqadmin consumerProgress -g GID_broadcast_read_090802
+CODE: 206  DESC: Not found the consumer group consume stats,
+because return offset table is empty, maybe the consumer not online

@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package charge.v1;
+
+option go_package = "charge425/gen;chargev1";
+
+// ChargeService 把“扣款”抽象成一次 RPC。order 与 ledger 都实现它：
+// 对外是订单入口，对内是账务下游，这样三跳链路可以用同一个 proto 串起来。
+service ChargeService {
+  rpc Charge(ChargeRequest) returns (ChargeResponse);
+}
+
+message ChargeRequest {
+  string order_id = 1;
+  int64 amount_cents = 2;
+  // 空字符串表示“调用方不提供幂等键”，用来对照重复扣款。
+  string idempotency_key = 3;
+}
+
+message ChargeResponse {
+  string charge_id = 1;
+  bool duplicate = 2;
+  // 服务端处理完时，客户端 deadline 还剩多少毫秒；负数表示已经超了。
+  int64 remaining_budget_ms = 3;
+}

@@ -1,0 +1,43 @@
+# Filebeat 8.15.3：filestream 输入 + ndjson 解析 + 补充字段 + 跳过 DEBUG + 写 Elasticsearch
+filebeat.inputs:
+  - type: filestream
+    id: order-json
+    paths:
+      - /logs/order.jsonl
+    parsers:
+      # 应用输出的是单行 JSON，用 ndjson 而不是 multiline；
+      # 堆栈放在 error.stack 字段里（转义后的单行），不会把一条日志拆成 N 条
+      - ndjson:
+          target: ""
+          overwrite_keys: true
+          add_error_key: true
+
+processors:
+  - add_host_metadata: ~
+  - drop_event:
+      when:
+        equals:
+          level: DEBUG
+
+output.elasticsearch:
+  hosts: ["http://host.docker.internal:9200"]
+  index: "logs-order-%{+yyyy.MM.dd}"
+  # 生产上不要靠动态 mapping：显式模板保证 trace_id 是 keyword
+  template.name: "logs-order"
+  template.pattern: "logs-order-*"
+  template.overwrite: true
+  template.settings:
+    index.number_of_shards: 1
+  template.mappings:
+    dynamic: strict
+    properties:
+      "@timestamp": { type: date }
+      level: { type: keyword }
+      msg: { type: keyword, ignore_above: 1024 }
+      trace_id: { type: keyword }
+      span_id: { type: keyword }
+      order_id: { type: keyword }
+      error.code: { type: keyword }
+      error.stack: { type: text, index: false }
+
+logging.level: warning

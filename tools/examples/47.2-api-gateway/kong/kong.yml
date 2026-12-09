@@ -1,0 +1,45 @@
+# Kong 3.7 DB-less：与 APISIX 同一条治理链的等价实现。
+# 认证 key-auth → 配额 rate-limiting（按 consumer）→ 路由转发。
+# 慢接口单独一个 service，避免配额窗口干扰超时实验。
+_format_version: "3.0"
+
+consumers:
+  - username: alice
+    keyauth_credentials:
+      - key: alice-key
+
+services:
+  - name: order-api
+    url: http://upstream:8080
+    routes:
+      - name: order
+        paths:
+          - /api/order
+        strip_path: false
+    plugins:
+      - name: key-auth
+        config:
+          key_names: ["apikey"]
+          hide_credentials: true
+      - name: rate-limiting
+        config:
+          minute: 3
+          policy: local
+          limit_by: consumer
+          hide_client_headers: false
+
+  - name: order-slow
+    url: http://upstream:8080
+    connect_timeout: 2000
+    read_timeout: 1000
+    retries: 0          # 默认 5 次重试会把 1s 超时放大成 10s 以上
+    routes:
+      - name: slow
+        paths:
+          - /api/slow
+        strip_path: false
+    plugins:
+      - name: key-auth
+        config:
+          key_names: ["apikey"]
+          hide_credentials: true

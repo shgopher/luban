@@ -1,0 +1,73 @@
+
+=== 场景 0：真实 etcd 启动，写入 v1 ===
+[   289ms] etcd 3.5.17（内嵌单节点，真实 Raft + MVCC + watch 流）监听 127.0.0.1:12379
+[   292ms] v1 已写入 canary 与 stable 两个组（内容相同，各自有独立版本号）
+[   293ms] [instance-a] 应用 v000001：timeout=500ms retry=2 feature=false
+[   294ms] [instance-a] 启动：无快照，从 etcd 拉到 v000001
+[   294ms] [instance-b] 应用 v000001：timeout=500ms retry=2 feature=false
+[   294ms] [instance-b] 启动：无快照，从 etcd 拉到 v000001
+[   295ms] [instance-c] 应用 v000001：timeout=500ms retry=2 feature=false
+[   295ms] [instance-c] 启动：无快照，从 etcd 拉到 v000001
+
+=== 场景 1：发布 v2，先只推 canary 组 ===
+[   597ms] 发布前        instance-a(canary) 当前 v000001（已应用，timeout=500ms retry=2）
+[   597ms] 发布前        instance-b(stable) 当前 v000001（已应用，timeout=500ms retry=2）
+[   597ms] 发布前        instance-c(stable) 当前 v000001（已应用，timeout=500ms retry=2）
+[   598ms] [instance-a] 应用 v000002：timeout=800ms retry=2 feature=true
+[   604ms] canary 收到 v2：发布到应用耗时 7ms（含 etcd 事务与 watch 推送）
+[   805ms] 只推 canary 后 instance-a(canary) 当前 v000002（已应用，timeout=800ms retry=2）
+[   805ms] 只推 canary 后 instance-b(stable) 当前 v000001（已应用，timeout=500ms retry=2）
+[   805ms] 只推 canary 后 instance-c(stable) 当前 v000001（已应用，timeout=500ms retry=2）
+[   806ms] [instance-c] 应用 v000002：timeout=800ms retry=2 feature=true
+[   806ms] [instance-b] 应用 v000002：timeout=800ms retry=2 feature=true
+[   812ms] stable 两台收到 v2：耗时 7ms；全量生效
+[   812ms] 全量后        instance-a(canary) 当前 v000002（已应用，timeout=800ms retry=2）
+[   812ms] 全量后        instance-b(stable) 当前 v000002（已应用，timeout=800ms retry=2）
+[   812ms] 全量后        instance-c(stable) 当前 v000002（已应用，timeout=800ms retry=2）
+
+=== 场景 2：坏配置只打到 1 台，40 秒后一键回滚 ===
+[   812ms] 模拟监控：canary 的 P99 从 180ms 涨到 2.3s（示例里把 40 秒压缩成 0.8 秒）
+[   813ms] [instance-a] 应用 v000003：timeout=5000ms retry=5 feature=true
+[  1621ms] 告警确认：v3 的 5 次重试把下游流量放大；只有 1 台吃到，爆炸半径 = 1 台 × 40 秒
+[  1623ms] [instance-a] 应用 v000002：timeout=800ms retry=2 feature=true
+[  1629ms] 回滚完成：从告警到恢复 6ms；stable 两台全程没动过
+[  1629ms] 回滚后        instance-a(canary) 当前 v000002（已应用，timeout=800ms retry=2）
+[  1629ms] 回滚后        instance-b(stable) 当前 v000002（已应用，timeout=800ms retry=2）
+[  1629ms] 回滚后        instance-c(stable) 当前 v000002（已应用，timeout=800ms retry=2）
+
+=== 场景 3：绕过校验的坏配置，被客户端第二道防线挡住 ===
+[  1634ms] [instance-a] 拒绝应用 v000004：timeout_ms=0 必须大于 0；继续用 v000002，上报 config_rejected_total=1
+[  2029ms] 非法配置推送后    instance-a(canary) 当前 v000002（已应用，timeout=800ms retry=2）
+[  2046ms] 非法配置推送后    instance-b(stable) 当前 v000002（已应用，timeout=800ms retry=2）
+[  2046ms] 非法配置推送后    instance-c(stable) 当前 v000002（已应用，timeout=800ms retry=2）
+[  2047ms] [instance-a] 当前已是 v000002，无需重复应用
+[  2348ms] current 指针已回滚到 v2；instance-a 的配置从未被 v4 覆盖
+
+=== 场景 4：配置中心重启，watch 断流后带抖动重连 ===
+[  3687ms] etcd 已停止：三台实例的 watch 流断开
+[  6580ms] etcd 已重启：实例 a 的 watch 由 clientv3 内部自动续上，期间没有丢事件
+[  6596ms] 把实例 b 的底层连接换掉（模拟中间设备 RST / 凭证轮换），逼出外层重连
+[  6596ms] [instance-b] watch 中断：watch 通道关闭；74ms 后重连（退避 80ms + 抖动 -5ms）
+[  7301ms] [instance-a] 应用 v000005：timeout=900ms retry=3 feature=true
+[  7301ms] [instance-c] 应用 v000003：timeout=900ms retry=3 feature=true
+[  7301ms] [instance-b] 应用 v000003：timeout=900ms retry=3 feature=true
+[  7307ms] v5 推送成功：9ms；重连没有产生额外事件，也没有漏掉这次发布
+[  7307ms] 重启 + 发布后   instance-a(canary) 当前 v000005（已应用，timeout=900ms retry=3）
+[  7307ms] 重启 + 发布后   instance-b(stable) 当前 v000003（已应用，timeout=900ms retry=3）
+[  7307ms] 重启 + 发布后   instance-c(stable) 当前 v000003（已应用，timeout=900ms retry=3）
+
+=== 场景 5：历史被压缩，旧接入点靠 LIST 追上 ===
+[  7308ms] 已压缩到 revision 11：更早的 watch 起点会返回 ErrCompacted
+[  7308ms] [instance-d] 启动：读到本地快照 v000002（应用时间 08:08:23）
+[  7308ms] [instance-d] 断线恢复：跳过启动 LIST，从快照 revision 6 直接续 watch
+[  7318ms] [instance-d] watch 起点已被压缩（ErrCompacted），改走 LIST：重新拉全量后从新 revision 续 watch
+[  7319ms] [instance-d] 应用 v000005：timeout=900ms retry=3 feature=true
+[  8510ms] 压缩后重连      instance-d(canary) 当前 v000005（已应用，timeout=900ms retry=3）
+
+=== 场景 6：配置中心全挂，新实例靠快照降级启动 ===
+[  9398ms] [instance-e] 启动：读到本地快照 v000005（应用时间 06:18:25）
+[ 10900ms] [instance-e] 降级启动：配置中心不可用（context deadline exceeded），用快照 v000005 继续服务，已陈旧 26h0m2s；高优告警 config_stale=1（26h0m2s > 容忍窗口 24h0m0s）
+[ 11201ms] 降级启动后      instance-e(canary) 当前 v000005（已应用，timeout=900ms retry=3）
+
+=== 收尾 ===
+[ 11370ms] 示例结束：数据目录与快照都在临时目录，已清理

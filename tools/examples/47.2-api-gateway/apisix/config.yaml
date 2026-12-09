@@ -1,0 +1,20 @@
+# APISIX 3.9 最小配置：单节点 etcd、Admin API 仅本机实验放开。
+apisix:
+  node_listen: 9080
+  enable_admin: true
+  enable_admin_cors: true
+  enable_prometheus: true
+
+deployment:
+  admin:
+    allow_admin:
+      - 0.0.0.0/0        # 实验环境；生产必须收紧到管理网段
+    admin_key:
+      - name: admin
+        key: edd1c9f034335f136f87ad84b625c8f1
+        role: admin
+  etcd:
+    host:
+      - http://etcd:2379
+    prefix: /apisix
+    timeout: 30

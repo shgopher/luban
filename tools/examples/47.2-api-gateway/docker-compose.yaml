@@ -1,0 +1,82 @@
+# 47.2 的最小实验环境：etcd + APISIX + Kong + Envoy + 订单上游。
+# 只用于本机验证；生产要换 TLS、真实 etcd 集群与独立的管理面网络。
+services:
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.15
+    command:
+      - /usr/local/bin/etcd
+      - --name=etcd0
+      - --data-dir=/etcd-data
+      - --advertise-client-urls=http://etcd:2379
+      - --listen-client-urls=http://0.0.0.0:2379
+    healthcheck:
+      test: ["CMD", "etcdctl", "--endpoints=http://127.0.0.1:2379", "endpoint", "health"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  apisix:
+    image: apache/apisix:3.9.0-debian
+    depends_on:
+      etcd:
+        condition: service_healthy
+    volumes:
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+    ports:
+      - "9080:9080"   # 数据面
+      - "9180:9180"   # Admin API
+      - "9091:9091"   # Prometheus 指标
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "-o", "/dev/null", "-H", "X-API-KEY: edd1c9f034335f136f87ad84b625c8f1", "http://127.0.0.1:9180/apisix/admin/routes"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  apisix2:
+    image: apache/apisix:3.9.0-debian
+    depends_on:
+      etcd:
+        condition: service_healthy
+    volumes:
+      - ./apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+    ports:
+      - "9081:9080"
+      - "9181:9180"
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+  upstream:
+    image: alpine:3.20
+    command: ["/app/orderd"]
+    volumes:
+      - ./.cache/orderd:/app/orderd:ro
+    expose:
+      - "8080"
+
+  kong:
+    image: kong:3.7
+    depends_on:
+      - upstream
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /kong/kong.yml
+      KONG_ADMIN_LISTEN: 0.0.0.0:8001
+      KONG_PROXY_ACCESS_LOG: /dev/stdout
+      KONG_PROXY_ERROR_LOG: /dev/stderr
+    volumes:
+      - ./kong/kong.yml:/kong/kong.yml:ro
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+
+  envoy:
+    image: envoyproxy/envoy:v1.31-latest
+    depends_on:
+      - upstream
+    volumes:
+      - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    ports:
+      - "10000:10000"
+      - "9901:9901"
