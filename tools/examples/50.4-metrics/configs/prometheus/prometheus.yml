@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+
+rule_files:
+  - /etc/prometheus/rules.yml
+
+scrape_configs:
+  # A / B 是两台“正常”实例，C 的桶更粗；三个目标同一个 job。
+  - job_name: checkout
+    static_configs:
+      - targets: ["host.docker.internal:9101"]
+        labels:
+          instance: a
+      - targets: ["host.docker.internal:9102"]
+        labels:
+          instance: b
+      - targets: ["host.docker.internal:9103"]
+        labels:
+          instance: c
+
+  # Prometheus 自己的 /metrics 也要抓，否则 prometheus_tsdb_* 这类自监控指标查不到。
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

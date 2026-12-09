@@ -1,0 +1,18 @@
+# 失败路径示例：路由匹配写错（severity 小写），P0 全部掉进默认接收端。
+# 关键点：amtool check-config 会说 SUCCESS，因为它只查语法，不查「这条路由有没有可能命中」。
+route:
+  receiver: void
+  group_by: [alertname, cluster]
+  routes:
+    - matchers: ['severity="p0"'] # 写成小写；真实标签是 P0
+      receiver: hook
+
+receivers:
+  - name: hook
+    webhook_configs:
+      - url: http://host.docker.internal:9300/hook
+        send_resolved: false
+  - name: void
+    webhook_configs:
+      - url: http://host.docker.internal:9300/void
+        send_resolved: false

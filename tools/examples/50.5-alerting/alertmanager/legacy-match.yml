@@ -1,0 +1,13 @@
+# 失败路径示例：Alertmanager 0.22 之前的旧写法（match / match_re）。
+# 在 0.28.1 上 amtool check-config 会直接报错，不会「静默忽略」——
+# 但如果你的部署流程跳过 check-config，这份配置就会在重启时失败，告警全断。
+route:
+  receiver: hook
+  match:
+    severity: P0
+  group_by: [alertname]
+
+receivers:
+  - name: hook
+    webhook_configs:
+      - url: http://host.docker.internal:9300/hook

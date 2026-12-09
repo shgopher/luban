@@ -1,0 +1,23 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: leak
+    static_configs:
+      - targets: ["host.docker.internal:9104"]
+        labels:
+          instance: d
+    # 治理：把这条高基数指标整条丢在存储之外。
+    # 注意 drop 的是指标名，不是标签——对计数类指标做 labeldrop 会把 N 条序列
+    # 压成同一组标签，同一时间戳出现多个值，抓取直接报 duplicate sample。
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: http_requests_by_user_total
+        action: drop
+
+  # Prometheus 自己的 /metrics 也要抓，否则 prometheus_tsdb_* 这类自监控指标查不到。
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

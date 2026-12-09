@@ -1,0 +1,28 @@
+# 双写时其中一个后端挂掉：证明"另一个后端照收"，以及队列/重试会带来什么副作用。
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 75
+    spike_limit_percentage: 20
+  batch:
+    timeout: 2s
+    send_batch_size: 512
+exporters:
+  file/new:
+    path: /data/new.jsonl
+    format: json
+  otlp/dead:                 # 127.0.0.1:9 —— 一个没人监听的端口
+    endpoint: 127.0.0.1:9
+    tls: { insecure: true }
+    timeout: 1s
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [file/new, otlp/dead]

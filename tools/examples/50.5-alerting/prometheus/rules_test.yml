@@ -1,0 +1,95 @@
+# 50.5 告警：规则单测。改阈值 / 改窗口 / 改 for 时，先在 CI 里跑这个，
+# 不用等线上演练。断言的是「该响的响了 / 不该响的没响」，不是「表达式能解析」。
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 1) 快烧：50% 错误率持续，3 分钟时应该 firing（for: 2m，t=1m 起 pending）。
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="200", instance="a", cluster="prod-a"}'
+        values: "0+100x20"
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="503", instance="a", cluster="prod-a"}'
+        values: "0+100x20"
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts: [] # 还没过 for: 2m，只是 pending
+      - eval_time: 3m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts:
+          - exp_labels:
+              severity: P1
+              team: checkout
+            exp_annotations:
+              summary: "结算错误率在快速烧预算（1h 与 5m 均 > 1.44%）"
+              description: "当前错误率 50%；先按 runbook 止血，再定位根因"
+              runbook_url: "https://runbooks.example.com/checkout-error-budget"
+
+  # 2) 慢烧：同一组数据在 5 分钟时不该响（for: 10m），它只该开单。
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="200", instance="a", cluster="prod-a"}'
+        values: "0+100x20"
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="503", instance="a", cluster="prod-a"}'
+        values: "0+100x20"
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: CheckoutErrorBudgetBurnSlow
+        exp_alerts: []
+
+  # 3) 单机抓不到：up=0 持续，1 分钟后 P2。
+  - interval: 1m
+    input_series:
+      - series: 'up{job="checkout", instance="b", cluster="prod-a"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: CheckoutInstanceDown
+        exp_alerts:
+          - exp_labels:
+              severity: P2
+              team: checkout
+              job: checkout
+              instance: b
+              cluster: prod-a
+            exp_annotations:
+              summary: "结算实例 b 连续 1 分钟抓不到"
+              description: "先确认进程与端口，再确认是否被发布/扩缩容摘掉"
+
+  # 4) 未来症状：剩余空间每分钟少 100MB，按斜率 4 小时后为负 => 提前量告警。
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_avail_bytes{mountpoint="/data", instance="node-1"}'
+        values: "1000000000-100000000x30"
+    alert_rule_test:
+      - eval_time: 16m
+        alertname: NodeDiskWillFillIn4Hours
+        exp_alerts:
+          - exp_labels:
+              severity: P3
+              team: infra
+              mountpoint: /data
+              instance: node-1
+            exp_annotations:
+              summary: "node-1 的 /data 按当前写入速度 4 小时内写满"
+              description: "提前量是 4 小时；先扩盘或清日志，别等到写满再处理"
+
+  # 5) 指标整体消失：job 下没有任何 up 序列，absent() 才响。
+  - interval: 1m
+    input_series:
+      - series: 'up{job="other"}'
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: CheckoutMetricsGone
+        exp_alerts:
+          - exp_labels:
+              severity: P1
+              team: checkout
+              job: checkout
+            exp_annotations:
+              summary: "结算 job 的指标整体消失"
+              description: "不是某台挂，是抓取目标或配置没了；先看 Prometheus 的 targets 页"

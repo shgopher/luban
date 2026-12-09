@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 1s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # 失败路径：目标 /metrics 要 2s 才返回，而抓取超时只有 1s。
+  - job_name: slow-metrics
+    static_configs:
+      - targets: ["host.docker.internal:9105"]
+        labels:
+          instance: e
+
+  # Prometheus 自己的 /metrics 也要抓，否则 prometheus_tsdb_* 这类自监控指标查不到。
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

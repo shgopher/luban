@@ -1,0 +1,27 @@
+# 50.5 告警：Prometheus 3.5.0 抓取三台结算实例 + 自己。
+# 实验用 2s 抓取；生产常用 15s，窗口与 for 要按抓取间隔放大（见正文）。
+global:
+  scrape_interval: 2s
+  scrape_timeout: 1s
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["host.docker.internal:9093"]
+
+rule_files:
+  - /etc/prometheus/rules.yml
+
+scrape_configs:
+  - job_name: checkout
+    static_configs:
+      - targets: ["host.docker.internal:9200"]
+        labels: { instance: a, cluster: prod-a }
+      - targets: ["host.docker.internal:9201"]
+        labels: { instance: b, cluster: prod-a }
+      - targets: ["host.docker.internal:9202"]
+        labels: { instance: c, cluster: prod-a }
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

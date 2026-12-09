@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 420" role="img" aria-labelledby="title desc">
+  <title id="title">头采样与尾采样在同一条请求生命周期的不同位置做决定：头采样在入口还没看到结果，尾采样等整条 trace 收齐后再按错误与延迟决定</title>
+  <desc id="desc">上半部分：请求生命周期从左到右——入口、跨服务调用、DB 查询、返回、错误发生。头采样的决策点在最左，按 trace_id 哈希决定，此时还不知道会不会错；尾采样的决策点在最右，Collector 把整条 trace 缓冲 decision_wait 后再看 status_code 与耗时。下半部分：同一批 1000 条 trace（10 错误、100 慢、890 正常）两种策略实测保留结果：头采样留下 96 条、0 条错误；尾采样留下 177 条、10 条错误全留、100 条慢全留。</desc>
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="420" fill="#ffffff"/>
+  <text x="40" y="42" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="20" font-weight="700" fill="#111827">决策点在哪，决定了错误还能不能被留下</text>
+
+  <g font-family="-apple-system, 'PingFang SC', sans-serif">
+    <!-- timeline -->
+    <line x1="60" y1="120" x2="1060" y2="120" stroke="#9ca3af" stroke-width="2" marker-end="url(#arrow2)"/>
+    <g font-size="12" fill="#374151">
+      <text x="60" y="104">请求入口</text>
+      <text x="300" y="104">跨服务调用</text>
+      <text x="540" y="104">DB 查询</text>
+      <text x="760" y="104">返回响应</text>
+      <text x="960" y="104">错误发生</text>
+    </g>
+    <g stroke="#9ca3af" stroke-width="1.5">
+      <line x1="70" y1="112" x2="70" y2="128"/>
+      <line x1="340" y1="112" x2="340" y2="128"/>
+      <line x1="600" y1="112" x2="600" y2="128"/>
+      <line x1="840" y1="112" x2="840" y2="128"/>
+      <line x1="1010" y1="112" x2="1010" y2="128"/>
+    </g>
+
+    <!-- head marker -->
+    <circle cx="70" cy="120" r="7" fill="#dc2626"/>
+    <rect x="52" y="146" width="230" height="64" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="66" y="170" font-size="13" font-weight="700" fill="#991b1b">头采样：入口就决定</text>
+    <text x="66" y="190" font-size="12" fill="#b91c1c">按 trace_id 哈希，0.1%–10%</text>
+    <text x="66" y="206" font-size="12" fill="#b91c1c">此刻还不知道会不会错</text>
+
+    <!-- tail marker -->
+    <circle cx="1010" cy="120" r="7" fill="#059669"/>
+    <rect x="830" y="146" width="240" height="64" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="844" y="170" font-size="13" font-weight="700" fill="#065f46">尾采样：收齐再决定</text>
+    <text x="844" y="190" font-size="12" fill="#047857">缓冲 decision_wait 后看</text>
+    <text x="844" y="206" font-size="12" fill="#047857">status=ERROR / latency</text>
+
+    <path d="M90 214 C 240 250, 340 250, 480 214" stroke="#dc2626" stroke-dasharray="4 4" fill="none"/>
+    <path d="M1010 214 C 900 250, 700 250, 600 214" stroke="#059669" stroke-dasharray="4 4" fill="none"/>
+
+    <!-- result cards -->
+    <text x="40" y="300" font-size="15" font-weight="700" fill="#111827">同一批 1000 条 trace：10 条错误、100 条慢、890 条正常</text>
+
+    <g>
+      <rect x="40" y="316" width="500" height="82" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+      <text x="58" y="342" font-size="14" font-weight="700" fill="#991b1b">头采样 10%（Collector probabilistic_sampler）</text>
+      <text x="58" y="364" font-size="13" fill="#b91c1c">落地 96 条 trace / 288 个 span：错误 0 条、慢请求 12 条</text>
+      <text x="58" y="384" font-size="12" fill="#b91c1c">10 条错误里，一条都没留下</text>
+    </g>
+    <g>
+      <rect x="580" y="316" width="500" height="82" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+      <text x="598" y="342" font-size="14" font-weight="700" fill="#065f46">尾采样（ERROR 全留 + 500ms 全留 + 其余 10%）</text>
+      <text x="598" y="364" font-size="13" fill="#047857">落地 177 条 trace / 531 个 span：错误 10 条、慢请求 100 条</text>
+      <text x="598" y="384" font-size="12" fill="#047857">10 条错误、100 条慢请求一条不少</text>
+    </g>
+  </g>
+</svg>

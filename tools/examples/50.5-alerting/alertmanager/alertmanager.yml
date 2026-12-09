@@ -1,0 +1,21 @@
+# 50.5 告警：Alertmanager 0.28.1 主配置。
+# 三件事：分级路由（这里 P0 也走 hook，真实环境换成 pager）、分组、抑制。
+route:
+  receiver: hook
+  group_by: [alertname, cluster]
+  group_wait: 2s
+  group_interval: 10s
+  repeat_interval: 24h
+
+receivers:
+  - name: hook
+    webhook_configs:
+      - url: http://host.docker.internal:9300/hook
+        send_resolved: false
+
+inhibit_rules:
+  # 数据库挂了，就别再报依赖它的下游 P2/P3。
+  # equal 是「故障域」：只抑制同一个 cluster 内的告警，别的机房照常报。
+  - source_matchers: ['alertname="DatabaseDown"']
+    target_matchers: ['severity=~"P2|P3"']
+    equal: [cluster]

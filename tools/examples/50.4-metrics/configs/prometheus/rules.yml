@@ -1,0 +1,10 @@
+groups:
+  - name: slo
+    interval: 15s
+    rules:
+      # 预聚合：把「每条序列」的分位数算成「每个路由」的分位数。
+      # 先 sum by (le) 合并桶、再 histogram_quantile，顺序不能反。
+      - record: route:http_request_duration_seconds:p99
+        expr: histogram_quantile(0.99, sum by (le, route) (rate(http_request_duration_seconds_bucket[1m])))
+      - record: route:http_requests:rate5m
+        expr: sum by (route) (rate(http_requests_total[5m]))

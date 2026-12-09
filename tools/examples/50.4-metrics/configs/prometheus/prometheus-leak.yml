@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+
+scrape_configs:
+  # 只有一台“带 user_id 标签”的实例 D。
+  - job_name: leak
+    static_configs:
+      - targets: ["host.docker.internal:9104"]
+        labels:
+          instance: d
+
+  # Prometheus 自己的 /metrics 也要抓，否则 prometheus_tsdb_* 这类自监控指标查不到。
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

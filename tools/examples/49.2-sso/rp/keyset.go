@@ -119,6 +119,7 @@ func (k *KeySet) refresh(ctx context.Context, force bool) error {
 
 	k.mu.RLock()
 	fresh := time.Since(k.fetched) < k.ttl
+	jwksURI := k.jwksURI
 	k.mu.RUnlock()
 	if !force && fresh {
 		return nil // 等锁期间别人已经刷过了
@@ -126,7 +127,7 @@ func (k *KeySet) refresh(ctx context.Context, force bool) error {
 
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, k.jwksURI, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, jwksURI, nil)
 	if err != nil {
 		return err
 	}

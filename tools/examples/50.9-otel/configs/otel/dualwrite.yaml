@@ -1,0 +1,48 @@
+# 迁移期双写：同一条 pipeline 挂两个 exporter，数据同时落到旧后端与新后端。
+# 旧后端 = file/legacy（代表现有 Jaeger/Tempo），新后端 = file/new（代表迁移目标）。
+# 迁移完成后删掉一行 exporter 即可回退/收尾，应用侧一行不改。
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:            # 必须第一个：超限先丢数据，别把 Collector 自己 OOM
+    check_interval: 1s
+    limit_percentage: 75
+    spike_limit_percentage: 20
+  transform:                 # 属性名是接口：把旧规范的属性名映射成新规范
+    trace_statements:
+      - context: span
+        statements:
+          - set(attributes["http.request.method"], attributes["http.method"]) where attributes["http.method"] != nil
+          - delete_key(attributes, "http.method")
+          - set(attributes["http.response.status_code"], attributes["http.status_code"]) where attributes["http.status_code"] != nil
+          - delete_key(attributes, "http.status_code")
+  batch:
+    timeout: 2s
+    send_batch_size: 512
+
+exporters:
+  file/legacy:
+    path: /data/legacy.jsonl
+    format: json
+  file/new:
+    path: /data/new.jsonl
+    format: json
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, transform, batch]
+      exporters: [file/legacy, file/new]   # 两个都写 = 双写
+  telemetry:
+    metrics:
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888

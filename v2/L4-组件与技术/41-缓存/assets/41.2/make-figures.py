@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成 41.2 的两张静态图（无第三方依赖）。
+"""生成 41.2 的三张静态图（无第三方依赖）。
 
 用法：python3 v2/L4-组件与技术/41-缓存/assets/41.2/make-figures.py
 
@@ -130,8 +130,41 @@ def invalidation():
     (OUT / "invalidation-window.svg").write_text("".join(s), encoding="utf-8")
 
 
+def logical_single():
+    w, h = 1080, 620
+    s = [head(w, h,
+              "Redis 集群：逻辑上是一台，物理上是 N 台",
+              "业务代码只看见一个 Client；槽位路由、MOVED 重试、主从切换都在客户端和集群内部完成")]
+    s.append('  <defs><marker id="arr3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">'
+             '<path d="M 0 0 L 10 5 L 0 10 z" fill="#667085"/></marker></defs>\n')
+
+    s.append(f'  <text x="50" y="116" font-size="13" fill="{MUTED}">新同事的疑问：配置里有 6 个地址，我要自己算 key 在哪个节点吗？</text>\n')
+
+    s.append(box(50, 160, 240, 130, "业务代码", ["rdb.Get(ctx, key)", "rdb.Set(ctx, key, v)", "只认一个 Client"], BLUE, "#eef2ff"))
+    s.append(box(350, 135, 300, 190, "Redis 客户端（在进程里）",
+                 ["CRC16(key) mod 16384 → 槽", "查路由表：这个槽归谁", "MOVED / 超时 → 刷新重试", "主从切换 → 更新路由"],
+                 WARN, "#fffbeb"))
+
+    nodes = [("Node A（主）", "槽 0–5460"), ("Node B（主）", "槽 5461–10922"), ("Node C（主）", "槽 10923–16383")]
+    for i, (title, slots) in enumerate(nodes):
+        y = 120 + i * 130
+        s.append(box(730, y, 280, 100, title, [slots, "从库：异步复制，可升主"], TEAL, "#ecfdf5"))
+
+    s.append(arrow(290, 225, 348, 215))
+    s.append(arrow(650, 190, 728, 170))
+    s.append(arrow(650, 235, 728, 300))
+    s.append(arrow(650, 285, 728, 430))
+
+    s.append(f'  <text x="60" y="548" font-size="13" fill="{INK}">逻辑视图：一个地址、一个 Client、一组 Get/Set——容量更大、更不容易挂的「一台 Redis」。</text>\n')
+    s.append(f'  <text x="60" y="574" font-size="13" fill="{INK}">物理视图：N 个主节点 + N 个从库 + 一张客户端路由表 + 一次异步复制；多 key 操作、热点 key、切主丢写都从这里冒出来。</text>\n')
+    s.append("</svg>\n")
+    (OUT / "logical-single-redis.svg").write_text("".join(s), encoding="utf-8")
+
+
 if __name__ == "__main__":
     architecture()
     invalidation()
+    logical_single()
     print("wrote", OUT / "two-level-architecture.svg")
     print("wrote", OUT / "invalidation-window.svg")
+    print("wrote", OUT / "logical-single-redis.svg")

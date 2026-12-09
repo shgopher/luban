@@ -1,0 +1,14 @@
+# 实验对照组 2：只做分组，不做抑制。
+# 预期：3 台实例的同名快烧告警合成 1 条；但 12 条下游依赖告警仍然各发各的。
+route:
+  receiver: hook
+  group_by: [alertname, cluster]
+  group_wait: 2s
+  group_interval: 10s
+  repeat_interval: 24h
+
+receivers:
+  - name: hook
+    webhook_configs:
+      - url: http://host.docker.internal:9300/hook
+        send_resolved: false

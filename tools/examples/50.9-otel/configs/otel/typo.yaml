@@ -1,0 +1,17 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpiont: 0.0.0.0:4318   # 故意拼错
+processors:
+  batch: {}
+exporters:
+  file/new:
+    path: /data/new.jsonl
+    format: json
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [file/new]

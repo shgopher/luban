@@ -1,0 +1,18 @@
+# 实验对照组 3（反例）：抑制规则忘了写 equal。
+# 后果：prod-a 的数据库故障会连 prod-b 里一个真实的独立 P2 一起吞掉。
+route:
+  receiver: hook
+  group_by: [alertname, cluster]
+  group_wait: 2s
+  group_interval: 10s
+  repeat_interval: 24h
+
+receivers:
+  - name: hook
+    webhook_configs:
+      - url: http://host.docker.internal:9300/hook
+        send_resolved: false
+
+inhibit_rules:
+  - source_matchers: ['alertname="DatabaseDown"']
+    target_matchers: ['severity=~"P2|P3"']

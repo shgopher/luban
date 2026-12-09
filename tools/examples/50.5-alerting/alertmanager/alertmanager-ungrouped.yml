@@ -1,0 +1,14 @@
+# 实验对照组 1：分组键细到「一条告警一个组」，且不做抑制。
+# 预期：17 条告警 = 17 次通知，用来给正文的「未治理基线」一个真实数字。
+route:
+  receiver: hook
+  group_by: [alertname, instance, service]
+  group_wait: 2s
+  group_interval: 10s
+  repeat_interval: 24h
+
+receivers:
+  - name: hook
+    webhook_configs:
+      - url: http://host.docker.internal:9300/hook
+        send_resolved: false

@@ -1,0 +1,81 @@
+# 50.5 告警：四条规则，分别对应「症状 / 慢烧 / 未来症状 / 抓不到」。
+# 阈值全部从 SLO 反推：SLO 99.9% => 错误预算 0.1%，BR=14.4 时错误率 = 1.44%。
+groups:
+  - name: checkout-slo
+    rules:
+      # 症状 + 快烧：1h 长窗看趋势、5m 短窗确认还在烧；两个窗口同时超才响。
+      # 生产团队常写成 1h/5m；这里窗口不压缩，压缩的是抓取间隔（2s）。
+      - alert: CheckoutErrorBudgetBurnFast
+        expr: |
+          (
+            sum(rate(http_requests_total{job="checkout", route="/checkout", code=~"5.."}[1h]))
+            / sum(rate(http_requests_total{job="checkout", route="/checkout"}[1h]))
+          ) > 0.0144
+          and
+          (
+            sum(rate(http_requests_total{job="checkout", route="/checkout", code=~"5.."}[5m]))
+            / sum(rate(http_requests_total{job="checkout", route="/checkout"}[5m]))
+          ) > 0.0144
+        for: 2m
+        labels:
+          severity: P1
+          team: checkout
+        annotations:
+          summary: "结算错误率在快速烧预算（1h 与 5m 均 > 1.44%）"
+          description: "当前错误率 {{ $value | humanizePercentage }}；先按 runbook 止血，再定位根因"
+          runbook_url: "https://runbooks.example.com/checkout-error-budget"
+
+      # 慢烧：6h 看趋势、30m 确认；只开单，不叫人。
+      - alert: CheckoutErrorBudgetBurnSlow
+        expr: |
+          (
+            sum(rate(http_requests_total{job="checkout", route="/checkout", code=~"5.."}[6h]))
+            / sum(rate(http_requests_total{job="checkout", route="/checkout"}[6h]))
+          ) > 0.006
+          and
+          (
+            sum(rate(http_requests_total{job="checkout", route="/checkout", code=~"5.."}[30m]))
+            / sum(rate(http_requests_total{job="checkout", route="/checkout"}[30m]))
+          ) > 0.006
+        for: 10m
+        labels:
+          severity: P2
+          team: checkout
+        annotations:
+          summary: "结算错误率缓慢劣化（6h 与 30m 均 > 0.6%）"
+          description: "按当前速度约 5% 预算/6h 被消耗；开单跟进，不走电话"
+
+      # 未来症状：磁盘按当前斜率 4 小时内写满。越界不可逆，所以即使不是症状也要叫人。
+      - alert: NodeDiskWillFillIn4Hours
+        expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/data"}[10m], 4 * 3600) < 0
+        for: 5m
+        labels:
+          severity: P3
+          team: infra
+        annotations:
+          summary: "{{ $labels.instance }} 的 /data 按当前写入速度 4 小时内写满"
+          description: "提前量是 4 小时；先扩盘或清日志，别等到写满再处理"
+
+      # 抓不到：整个 job 消失（配置被删、Prometheus 自身规则没了）。
+      # 注意：单台 down 时 up 序列还在（值为 0），absent() 不会响，这是常见误解。
+      - alert: CheckoutMetricsGone
+        expr: absent(up{job="checkout"})
+        for: 2m
+        labels:
+          severity: P1
+          team: checkout
+        annotations:
+          summary: "结算 job 的指标整体消失"
+          description: "不是某台挂，是抓取目标或配置没了；先看 Prometheus 的 targets 页"
+
+  - name: checkout-availability
+    rules:
+      - alert: CheckoutInstanceDown
+        expr: up{job="checkout"} == 0
+        for: 1m
+        labels:
+          severity: P2
+          team: checkout
+        annotations:
+          summary: "结算实例 {{ $labels.instance }} 连续 1 分钟抓不到"
+          description: "先确认进程与端口，再确认是否被发布/扩缩容摘掉"
