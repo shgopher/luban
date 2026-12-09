@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" role="img" aria-labelledby="t d">
+<title id="t">多窗口判定：同一阈值 1.44%，两个窗口都超才叫人</title>
+<desc id="d">两块并排。左块是一次 12 分钟、2% 错误率的事件：5 分钟窗口是阈值的 1.39 倍（超线），1 小时窗口只有 0.28 倍（未超线），正确规则不叫人，事件只消耗 0.56% 月预算；旧规则只看 5 分钟窗口，所以误报。右块是一次 10 分钟全挂：5 分钟窗口是阈值的 69 倍、1 小时窗口 11.6 倍，两个都超线，正确规则叫人；故障停止后短窗口下降，告警自动恢复。</desc>
+<rect width="1120" height="560" fill="#ffffff"/>
+<text x="40" y="40" font-size="21" font-weight="700" fill="#111827">多窗口判定：两个窗口都越过 1.44%，才允许叫醒人</text>
+<text x="40" y="66" font-size="13" fill="#4b5563">条长 = 该窗口的比值 ÷ 阈值 1.44%；虚线是 1 倍（正好等于阈值）。左图不该叫，右图该叫。</text>
+
+<!-- 左面板 -->
+<rect x="40" y="96" width="500" height="400" rx="12" fill="#f9fafb" stroke="#e5e7eb"/>
+<text x="64" y="128" font-size="15" font-weight="700" fill="#111827">12 分钟、2% 错误率</text>
+<text x="64" y="150" font-size="12" fill="#4b5563">消耗 0.56% 月预算（14.4 秒 / 2592 秒）</text>
+
+<text x="64" y="200" font-size="12.5" font-weight="600" fill="#374151">5m 窗口</text>
+<rect x="64" y="212" width="320" height="22" rx="4" fill="#e5e7eb"/>
+<rect x="64" y="212" width="222" height="22" rx="4" fill="#dc2626"/>
+<text x="392" y="228" font-size="13" font-weight="700" fill="#b91c1c">1.39 倍（2.0%）</text>
+
+<text x="64" y="268" font-size="12.5" font-weight="600" fill="#374151">1h 窗口</text>
+<rect x="64" y="280" width="320" height="22" rx="4" fill="#e5e7eb"/>
+<rect x="64" y="280" width="45" height="22" rx="4" fill="#2563eb"/>
+<text x="392" y="296" font-size="13" font-weight="700" fill="#1d4ed8">0.28 倍（0.4%）</text>
+
+<!-- 阈值线：1 倍位于 160px 处 -->
+<line x1="224" y1="196" x2="224" y2="316" stroke="#111827" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="224" y="336" font-size="11" fill="#111827" text-anchor="middle">1.0 倍 = 错误率 1.44%</text>
+
+<text x="64" y="380" font-size="12.5" fill="#374151">两个窗口未同时超线 → 正确规则 P1 不响。</text>
+<text x="64" y="404" font-size="12.5" fill="#374151">只烧了 0.56% 预算，离「1 小时烧 2%」还远。</text>
+<text x="64" y="432" font-size="12.5" font-weight="700" fill="#b91c1c">旧规则只看 5m → 误报 P1。</text>
+<text x="64" y="458" font-size="11.5" fill="#6b7280">promtool：ratio1h = 0.004，72 分钟时正确规则为空。</text>
+
+<!-- 右面板 -->
+<rect x="580" y="96" width="500" height="400" rx="12" fill="#f9fafb" stroke="#e5e7eb"/>
+<text x="604" y="128" font-size="15" font-weight="700" fill="#111827">10 分钟、100% 错误率</text>
+<text x="604" y="150" font-size="12" fill="#4b5563">消耗 23.1% 月预算（600 秒 / 2592 秒）</text>
+
+<text x="604" y="200" font-size="12.5" font-weight="600" fill="#374151">5m 窗口</text>
+<rect x="604" y="212" width="320" height="22" rx="4" fill="#e5e7eb"/>
+<rect x="604" y="212" width="320" height="22" rx="4" fill="#dc2626"/>
+<text x="932" y="228" font-size="13" font-weight="700" fill="#b91c1c">69 倍（满格）</text>
+
+<text x="604" y="292" font-size="12.5" font-weight="600" fill="#374151">1h 窗口</text>
+<rect x="604" y="304" width="320" height="22" rx="4" fill="#e5e7eb"/>
+<rect x="604" y="304" width="320" height="22" rx="4" fill="#dc2626"/>
+<text x="932" y="320" font-size="13" font-weight="700" fill="#b91c1c">11.6 倍（16.7%）</text>
+
+<line x1="764" y1="196" x2="764" y2="340" stroke="#111827" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="764" y="366" font-size="11" fill="#111827" text-anchor="middle">1.0 倍 = 错误率 1.44%</text>
+
+<text x="604" y="404" font-size="12.5" fill="#374151">两个窗口都超线 → 正确规则 P1 响。</text>
+<text x="604" y="432" font-size="12.5" font-weight="700" fill="#047857">故障停止后，5m 窗口下降 → 告警自动恢复。</text>
+<text x="604" y="458" font-size="11.5" fill="#6b7280">promtool：15 分钟 firing，25 分钟自动恢复。</text>
+
+<text x="40" y="528" font-size="11" fill="#6b7280">数字来源：示例包 prometheus/rules_test.yml 与 bad_window_test.yml（同一组输入，两份规则的预测结果不同）。</text>
+</svg>

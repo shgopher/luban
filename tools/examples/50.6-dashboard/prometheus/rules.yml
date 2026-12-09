@@ -1,0 +1,53 @@
+# 看板与告警共用的 recording rules。
+# 纪律：面板上的每个数字都从这里来；改口径只改这一处。
+# 注意：演示环境把窗口压到 5m/1h，抓取 2s；生产窗口通常也是这两档。
+groups:
+  - name: dashboard-recording
+    interval: 5s
+    rules:
+      # 速率：按路由 / 全局 / 按实例，三种下钻粒度。
+      - record: route:http_requests:rate5m
+        expr: sum by (route) (rate(http_requests_total[5m]))
+      - record: job:http_requests:rate5m
+        expr: sum(rate(http_requests_total[5m]))
+      - record: instance:http_requests:rate5m
+        expr: sum by (instance) (rate(http_requests_total[5m]))
+
+      # 错误率：分子分母必须同窗口、同聚合维度，否则会算出大于 1 的怪数。
+      - record: route:http_errors:ratio5m
+        expr: |
+          sum by (route) (rate(http_requests_total{code=~"5.."}[5m]))
+          /
+          sum by (route) (rate(http_requests_total[5m]))
+      - record: job:http_errors:ratio5m
+        expr: |
+          sum(rate(http_requests_total{code=~"5.."}[5m]))
+          /
+          sum(rate(http_requests_total[5m]))
+      - record: job:http_errors:ratio1h
+        expr: |
+          sum(rate(http_requests_total{code=~"5.."}[1h]))
+          /
+          sum(rate(http_requests_total[1h]))
+      - record: code:http_errors:rate5m
+        expr: sum by (code) (rate(http_requests_total{code=~"5.."}[5m]))
+
+      # 分位：直方图先按 le 汇总再算分位，不能对实例的分位数取平均。
+      # 乘 1000 把秒换成毫秒：看板单位写 ms，查询结果就必须是 ms，避免「单位换算泄漏到面板」。
+      - record: job:http_request_duration_ms:p50_5m
+        expr: 1000 * histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+      - record: job:http_request_duration_ms:p95_5m
+        expr: 1000 * histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+      - record: job:http_request_duration_ms:p99_5m
+        expr: 1000 * histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+      - record: route:http_request_duration_ms:p99_5m
+        expr: 1000 * histogram_quantile(0.99, sum by (le, route) (rate(http_request_duration_seconds_bucket[5m])))
+
+      # 饱和度与变更：看板只做展示，口径仍在这里。
+      - record: db:conn_pool:utilization
+        expr: 100 * db_conn_pool_in_use / db_conn_pool_max
+      # 首屏只放一个数：取最饱和的实例，避免「三个数摆在一起」逼读者自己比。
+      - record: db:conn_pool:utilization_max
+        expr: max(db:conn_pool:utilization)
+      - record: app:deploy:age_seconds
+        expr: max by (version) (time() - app_deploy_timestamp_seconds)

@@ -1,0 +1,26 @@
+# 50.7 SLO 与错误预算：反例——分母忘了排除健康检查与探针。
+#
+# 这份规则和 rules-recording.yml 只差一个标签过滤：没有 route!="/healthz"。
+# 真实系统里健康检查的 QPS 常常是业务流量的几倍到几十倍，
+# 一旦它们进了分母，1/5 的支付失败可以被稀释到 1.25%，P1 永远不响。
+# denominator_test.yml 用同一组数据证明这一点。
+groups:
+  - name: slo-budget-ratio-bad-denominator
+    interval: 15s
+    rules:
+      # 分母是全服务口子的总请求数：健康检查、探针、压测流量统统进来
+      - record: slo:http_requests:rate1h
+        expr: sum(rate(http_requests_total{job="checkout"}[1h]))
+      - record: route:http_errors:ratio1h
+        expr: |
+          sum by (route) (rate(http_requests_total{job="checkout", code=~"5.."}[1h]))
+          / scalar(slo:http_requests:rate1h)
+
+      - alert: CheckoutErrorBudgetBurnFast
+        expr: route:http_errors:ratio1h{route="/checkout"} > (14.4 * 0.001)
+        for: 2m
+        labels:
+          severity: page
+          team: checkout
+        annotations:
+          summary: "分母写错时，这条告警在 20% 支付失败的情况下都不会响"

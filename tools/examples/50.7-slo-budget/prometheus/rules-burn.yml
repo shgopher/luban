@@ -1,0 +1,56 @@
+# 50.7 SLO 与错误预算：三档多窗口燃烧率告警（SLO 99.9%，错误预算 0.1%）。
+#
+# 每一档都是「长窗口确认在烧 + 短窗口确认还在烧」，两个条件同时成立才响。
+# 阈值不是拍脑袋：BR = 允许消耗比例 × (30 天 / 观察窗口)。
+#   2%  / 1h  → 2% × 720h / 1h  = 14.4
+#   5%  / 6h  → 5% × 720h / 6h  = 6
+#   10% / 3d  → 10% × 720h / 72h = 1
+# 再乘 (1 - SLO) = 0.001，就得到错误率阈值。
+groups:
+  - name: slo-budget-burn
+    interval: 15s
+    rules:
+      # P1 快烧：按当前速度 1 小时烧掉 2% 月预算（50 小时烧完）。
+      # 长窗 1h 看「这一小时确实在烧」，短窗 5m 看「现在还在烧」；
+      # 故障一停，5m 比值掉下来，这条 AND 立刻没有结果，告警自动恢复。
+      - alert: CheckoutErrorBudgetBurnFast
+        expr: |
+          route:http_errors:ratio1h{route="/checkout"} > (14.4 * 0.001)
+          and
+          route:http_errors:ratio5m{route="/checkout"} > (14.4 * 0.001)
+        for: 2m
+        labels:
+          severity: page
+          team: checkout
+        annotations:
+          summary: "结算错误预算燃烧过快（1h 与 5m 均超过 14.4 倍）"
+          description: "1h 与 5m 窗口都超过 14.4 倍；先按 runbook 止血，再定位根因"
+          runbook_url: "https://runbooks.example.com/checkout-error-budget"
+
+      # P2 慢烧：6 小时烧掉 5% 月预算。只开工单，不半夜叫人。
+      - alert: CheckoutErrorBudgetBurnSlow
+        expr: |
+          route:http_errors:ratio6h{route="/checkout"} > (6 * 0.001)
+          and
+          route:http_errors:ratio30m{route="/checkout"} > (6 * 0.001)
+        for: 30m
+        labels:
+          severity: ticket
+          team: checkout
+        annotations:
+          summary: "结算错误预算缓慢劣化（6h 与 30m 均超过 6 倍）"
+          description: "按当前速度约每 6 小时烧掉 5% 月预算；进周会处理，不走电话"
+
+      # P3 趋势：3 天烧掉 10% 月预算。这是「趋势」，不是「现在」。
+      - alert: CheckoutErrorBudgetBurnTrend
+        expr: |
+          route:http_errors:ratio3d{route="/checkout"} > (1 * 0.001)
+          and
+          route:http_errors:ratio6h{route="/checkout"} > (1 * 0.001)
+        for: 1h
+        labels:
+          severity: ticket
+          team: checkout
+        annotations:
+          summary: "结算错误预算趋势性劣化（3d 与 6h 均超过 1 倍）"
+          description: "按当前速度每 30 天正好烧完预算；不要立刻叫人，进季度可靠性评审"

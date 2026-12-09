@@ -1,0 +1,33 @@
+# 50.7 SLO 与错误预算：分母污染的实测单测。
+#
+# 数据：结算 200 rps，其中 20% 返回 503（每 15 秒 600 个错误）；
+#      同一个 job 上还挂着 3000 rps 的健康检查（每 15 秒 45000 次成功）。
+# 口算：40 / (40+160+3000) = 1.25% —— 低于 14.4 × 0.1% = 1.44%，P1 不响。
+# 而真实的用户口径是 40 / 200 = 20%，早该叫人了。
+#
+# 这份规则故意不排除 /healthz（见 rules-bad-denominator.yml）。
+rule_files:
+  - rules-bad-denominator.yml
+
+evaluation_interval: 15s
+
+tests:
+  - name: 健康检查灌进分母后，20% 支付失败被稀释成 1.25%，P1 不响
+    interval: 15s
+    input_series:
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="200", instance="checkout-1"}'
+        values: '0+2400x40'
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="503", instance="checkout-1"}'
+        values: '0+600x40'
+      - series: 'http_requests_total{job="checkout", route="/healthz", code="200", instance="checkout-1"}'
+        values: '0+45000x40'
+    promql_expr_test:
+      - expr: round(route:http_errors:ratio1h{route="/checkout"} * 10000) / 10000
+        eval_time: 5m
+        exp_samples:
+          - labels: '{route="/checkout"}'
+            value: 0.0125
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts: []

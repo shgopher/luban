@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 2s
+  evaluation_interval: 5s
+
+rule_files:
+  - rules.yml
+
+scrape_configs:
+  - job_name: checkout
+    static_configs:
+      - targets:
+          - host.docker.internal:9210
+          - host.docker.internal:9211
+          - host.docker.internal:9212
+        labels:
+          service: checkout

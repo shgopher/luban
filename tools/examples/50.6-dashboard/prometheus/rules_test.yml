@@ -1,0 +1,25 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  # 这条测试断言的是「口径」而不是「表达式能解析」：
+  # 每 60 个 200、1 个 500，错误率必须是 1/61，而不是 1/60 或 1%。
+  - interval: 1m
+    input_series:
+      - series: 'http_requests_total{route="/checkout",code="200",instance="a"}'
+        values: '0+60x10'
+      - series: 'http_requests_total{route="/checkout",code="500",instance="a"}'
+        values: '0+1x10'
+    promql_expr_test:
+      - expr: route:http_errors:ratio5m{route="/checkout"}
+        eval_time: 10m
+        exp_samples:
+          - labels: 'route:http_errors:ratio5m{route="/checkout"}'
+            value: 0.01639344262295082
+      - expr: job:http_requests:rate5m
+        eval_time: 10m
+        exp_samples:
+          - labels: 'job:http_requests:rate5m'
+            value: 1.0166666666666666

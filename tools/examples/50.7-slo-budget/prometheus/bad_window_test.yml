@@ -1,0 +1,31 @@
+# 50.7 SLO 与错误预算：用同一组数据，证明「修复前」的规则会误报。
+#
+# 数据与 rules_test.yml 的用例 2 相同：1 小时基线 + 12 分钟 2% 错误。
+# 正确规则不响（1h 比值 0.4% < 1.44%）；5m + offset 5m 的旧写法会响——
+# 因为它量的是「最近 5 分钟」，不是「这一小时」。
+rule_files:
+  - rules-recording.yml
+  - rules-burn-bad.yml
+
+evaluation_interval: 15s
+
+tests:
+  - name: 旧写法（5m + offset 5m）在 12 分钟 2% 错误时误报
+    interval: 15s
+    input_series:
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="200", instance="checkout-1"}'
+        values: '0+3000x240 720000+2940x47'
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="503", instance="checkout-1"}'
+        values: '0+0x240 0+60x47'
+    alert_rule_test:
+      - eval_time: 72m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              team: checkout
+              route: "/checkout"
+            exp_annotations:
+              summary: "结算错误预算燃烧过快（1h 窗口 14.4x）"
+              description: "其实只看 5m：12 分钟 2% 错误率就能触发，约 0.56% 月预算"
+              runbook_url: "https://runbooks.example.com/checkout-error-budget"

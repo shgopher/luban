@@ -1,0 +1,89 @@
+# 50.7 SLO 与错误预算：规则单测（promtool test rules）。
+#
+# 三个用例回答三个问题：
+#   1. 错误率真的在烧预算时，P1 会不会在预期时间内响？
+#   2. 6 分钟 2% 错误（约 0.56% 月预算）这种「看起来像但不到线」的事件，
+#      正确写法会不会误报？——不会，因为 1h 窗口把它的比值稀释到 0.4%。
+#   3. 故障停了以后，P1 会不会自己恢复？——5m 窗口掉下阈值，AND 没有结果，告警消失。
+rule_files:
+  - rules-recording.yml
+  - rules-burn.yml
+
+evaluation_interval: 15s
+
+tests:
+  # 用例 1：20% 错误率持续 10 分钟（BR = 200，按此速度 4 小时烧完整月预算）。
+  # for: 2m 意味着第 1 分钟只是 pending，第 3 分钟才 firing。
+  - name: 快烧 20% 错误率时 P1 在 3 分钟内 firing
+    interval: 15s
+    input_series:
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="200", instance="checkout-1"}'
+        values: '0+2400x40'
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="503", instance="checkout-1"}'
+        values: '0+600x40'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts: [] # pending：for: 2m 还没走完
+      - eval_time: 3m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              team: checkout
+              route: "/checkout"
+            exp_annotations:
+              summary: "结算错误预算燃烧过快（1h 与 5m 均超过 14.4 倍）"
+              description: "1h 与 5m 窗口都超过 14.4 倍；先按 runbook 止血，再定位根因"
+              runbook_url: "https://runbooks.example.com/checkout-error-budget"
+
+  # 用例 2：先跑满 1 小时基线（0% 错误），再注入 10 分钟 2% 错误。
+  # 这是「错误率看着不低、但离 1h 14.4 倍还差得远」的典型事件。
+  # 断言两件事：P1 不响；ratio1h 实际只有 0.33%。
+  - name: 12 分钟 2% 错误不触发 P1（1h 比值仅 0.4%）
+    interval: 15s
+    input_series:
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="200", instance="checkout-1"}'
+        values: '0+3000x240 720000+2940x47'
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="503", instance="checkout-1"}'
+        values: '0+0x240 0+60x47'
+    promql_expr_test:
+      # 不直接比浮点数：先四舍五入到千分位，断言「约 0.4%」
+      - expr: round(route:http_errors:ratio1h{route="/checkout"} * 1000) / 1000
+        eval_time: 72m
+        exp_samples:
+          - labels: '{route="/checkout"}'
+            value: 0.004
+    alert_rule_test:
+      - eval_time: 72m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts: []
+      - eval_time: 72m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts: []
+
+  # 用例 3：10 分钟全挂（100% 错误）后恢复。
+  # 第 15 分钟两个窗口都在烧 → firing；第 25 分钟 5m 窗口已经是 0 → 自动恢复。
+  # 注意 1h 窗口此时仍 > 0.144%：长窗口负责「确认在烧」，短窗口负责「复位」。
+  - name: 故障恢复后 P1 由 5m 窗口复位
+    interval: 15s
+    input_series:
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="200", instance="checkout-1"}'
+        values: '0+3000x39 120000+0x39 120000+3000x39'
+      - series: 'http_requests_total{job="checkout", route="/checkout", code="503", instance="checkout-1"}'
+        values: '0+0x39 0+3000x39 120000+0x39'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              team: checkout
+              route: "/checkout"
+            exp_annotations:
+              summary: "结算错误预算燃烧过快（1h 与 5m 均超过 14.4 倍）"
+              description: "1h 与 5m 窗口都超过 14.4 倍；先按 runbook 止血，再定位根因"
+              runbook_url: "https://runbooks.example.com/checkout-error-budget"
+      - eval_time: 25m
+        alertname: CheckoutErrorBudgetBurnFast
+        exp_alerts: []

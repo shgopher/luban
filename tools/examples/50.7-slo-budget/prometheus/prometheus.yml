@@ -1,0 +1,23 @@
+# 50.7 SLO 与错误预算：Prometheus 3.5.0 抓取结算服务。
+# 抓取间隔压到 2s，是为了几分钟内看到燃烧率告警；规则窗口仍是生产尺寸（1h / 5m）。
+# 生产上常用 15s 抓取，窗口与 for 要按抓取间隔放大（见正文边界）。
+global:
+  scrape_interval: 2s
+  scrape_timeout: 1s
+  evaluation_interval: 2s
+
+rule_files:
+  - /etc/prometheus/rules-recording.yml
+  - /etc/prometheus/rules-burn.yml
+
+scrape_configs:
+  - job_name: checkout
+    static_configs:
+      - targets: ["host.docker.internal:9200"]
+        labels:
+          instance: checkout-1
+          cluster: prod-a
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

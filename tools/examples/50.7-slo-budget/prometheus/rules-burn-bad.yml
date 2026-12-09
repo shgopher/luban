@@ -1,0 +1,27 @@
+# 50.7 SLO 与错误预算：这是「修复前」的错误写法，保留下来当反例。
+#
+# 错在两处：
+#   1. 标题和阈值都说「1 小时 14.4 倍」，实际两个条件都是 5m 比值，
+#      根本没有 1h 窗口——它衡量的是「最近 5 分钟在烧」，不是「这一小时在烧」；
+#   2. 用 offset 5m 让两个 5m 窗口相邻，等于要求「烧了 5–10 分钟」，
+#      离「1 小时烧 2% 预算」差了一个数量级：12 分钟 2% 错误率（约 0.56% 月预算）
+#      就能让它响，而按 14.4 倍的口径它不该响。
+#
+# promtool 单测 bad_window_test.yml 用同一组数据证明两种规则的分歧。
+groups:
+  - name: slo-budget-burn-bad
+    interval: 15s
+    rules:
+      - alert: CheckoutErrorBudgetBurnFast
+        expr: |
+          route:http_errors:ratio5m{route="/checkout"} > (14.4 * 0.001)
+          and
+          route:http_errors:ratio5m{route="/checkout"} offset 5m > (14.4 * 0.001)
+        for: 2m
+        labels:
+          severity: page
+          team: checkout
+        annotations:
+          summary: "结算错误预算燃烧过快（1h 窗口 14.4x）"
+          description: "其实只看 5m：12 分钟 2% 错误率就能触发，约 0.56% 月预算"
+          runbook_url: "https://runbooks.example.com/checkout-error-budget"

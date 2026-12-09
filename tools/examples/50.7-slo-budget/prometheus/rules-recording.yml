@@ -1,0 +1,44 @@
+# 50.7 SLO 与错误预算：先把 SLI 算成记录规则，再让告警引用它。
+#
+# 为什么拆两层：告警表达式里塞四段 rate 除以 rate，一是难读，
+# 二是每个告警各算一遍，1h 窗口会被重复计算十几次。
+# 记录规则只算一次，告警只比较数字——这也是「SLO 与告警用同一套口径」的实现方式。
+groups:
+  - name: slo-budget-ratio
+    interval: 15s
+    rules:
+      # 分母：用户真的会发起的请求。健康检查、/metrics 探针一律排除。
+      # 这一行写错，后面所有算术都白算（分母虚高，SLO 永远达标）。
+      - record: route:http_requests:rate5m
+        expr: sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz"}[5m]))
+      - record: route:http_requests:rate30m
+        expr: sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz"}[30m]))
+      - record: route:http_requests:rate1h
+        expr: sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz"}[1h]))
+      - record: route:http_requests:rate6h
+        expr: sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz"}[6h]))
+      - record: route:http_requests:rate3d
+        expr: sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz"}[3d]))
+
+      # 分子：慢也是坏。5xx 与「成功但超过 SLO 延迟阈值」都算坏事件，
+      # 这里演示最常见的 5xx 口径；接延迟 SLI 时把 or 换成直方图桶即可。
+      - record: route:http_errors:ratio5m
+        expr: |
+          sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz", code=~"5.."}[5m]))
+          / on(route) route:http_requests:rate5m
+      - record: route:http_errors:ratio30m
+        expr: |
+          sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz", code=~"5.."}[30m]))
+          / on(route) route:http_requests:rate30m
+      - record: route:http_errors:ratio1h
+        expr: |
+          sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz", code=~"5.."}[1h]))
+          / on(route) route:http_requests:rate1h
+      - record: route:http_errors:ratio6h
+        expr: |
+          sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz", code=~"5.."}[6h]))
+          / on(route) route:http_requests:rate6h
+      - record: route:http_errors:ratio3d
+        expr: |
+          sum by (route) (rate(http_requests_total{job="checkout", route!="/healthz", code=~"5.."}[3d]))
+          / on(route) route:http_requests:rate3d

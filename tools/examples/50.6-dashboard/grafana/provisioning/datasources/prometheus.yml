@@ -1,0 +1,11 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prom-main # 面板里写死的就是这个 uid；换 uid = 全站面板失联
+    type: prometheus
+    access: proxy
+    url: http://host.docker.internal:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 5s

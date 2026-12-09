@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" role="img" aria-labelledby="t d">
+<title id="t">错误预算消耗：同样是 30 天窗口，燃烧率决定额度多久见底</title>
+<desc id="d">横轴是滚动 30 天窗口内的时间，纵轴是剩余错误预算比例。三条斜线分别是 1 倍、6 倍、14.4 倍燃烧率：1 倍正好 30 天烧完，6 倍 5 天烧完，14.4 倍约 50 小时烧完。图右侧标出 50%、20%、0 三个预算阈值对应的发布策略，说明同一笔额度在不同燃烧率下见底速度差 14 倍。</desc>
+<rect width="1120" height="620" fill="#ffffff"/>
+<text x="40" y="42" font-size="21" font-weight="700" fill="#111827">错误预算是一笔额度，燃烧率决定它多久见底</text>
+<text x="40" y="68" font-size="13" fill="#4b5563">SLO 99.9%、滚动 30 天：总额度 43 分 12 秒。三条线是同一个窗口、不同燃烧率下的剩余预算。</text>
+
+<!-- 坐标轴 -->
+<line x1="90" y1="120" x2="90" y2="520" stroke="#9ca3af" stroke-width="1.5"/>
+<line x1="90" y1="520" x2="1060" y2="520" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="60" y="128" font-size="12" fill="#6b7280">100%</text>
+<text x="66" y="322" font-size="12" fill="#6b7280">50%</text>
+<text x="66" y="440" font-size="12" fill="#6b7280">20%</text>
+<text x="76" y="524" font-size="12" fill="#6b7280">0</text>
+<text x="90" y="548" font-size="12" fill="#6b7280">第 0 天</text>
+<text x="500" y="548" font-size="12" fill="#6b7280">第 15 天</text>
+<text x="1010" y="548" font-size="12" fill="#6b7280">第 30 天</text>
+<text x="500" y="580" font-size="13" font-weight="600" fill="#374151">滚动 30 天窗口内的时间</text>
+
+<!-- 阈值带 -->
+<rect x="90" y="120" width="970" height="200" fill="#ecfdf5"/>
+<rect x="90" y="320" width="970" height="120" fill="#fffbeb"/>
+<rect x="90" y="440" width="970" height="80" fill="#fef2f2"/>
+<line x1="90" y1="320" x2="1060" y2="320" stroke="#10b981" stroke-width="1.5" stroke-dasharray="6 5"/>
+<line x1="90" y1="440" x2="1060" y2="440" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="1052" y="314" font-size="11.5" fill="#047857" text-anchor="end">50%</text>
+<text x="1052" y="434" font-size="11.5" fill="#b45309" text-anchor="end">20%</text>
+<text x="100" y="148" font-size="12" font-weight="600" fill="#065f46">预算 &gt; 50%：正常发布，可承担风险</text>
+<text x="100" y="356" font-size="12" font-weight="600" fill="#92400e">20%–50%：放慢灰度，避开高峰</text>
+<text x="100" y="474" font-size="12" font-weight="600" fill="#991b1b">低于 20%：冻结高风险变更，只留修复与回滚</text>
+
+<!-- 燃烧率线 -->
+<polyline points="90,140 1060,520" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+<polyline points="90,140 251.7,520" fill="none" stroke="#d97706" stroke-width="2.5"/>
+<polyline points="90,140 157.3,520" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+<circle cx="1060" cy="520" r="4" fill="#2563eb"/>
+<circle cx="251.7" cy="520" r="4" fill="#d97706"/>
+<circle cx="157.3" cy="520" r="4" fill="#dc2626"/>
+
+<!-- 说明与图例 -->
+<rect x="620" y="176" width="460" height="140" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+<line x1="642" y1="206" x2="680" y2="206" stroke="#dc2626" stroke-width="2.5"/>
+<text x="692" y="211" font-size="12.5" font-weight="600" fill="#b91c1c">BR 14.4：1 小时烧 2% 预算，约 50 小时烧完</text>
+<line x1="642" y1="240" x2="680" y2="240" stroke="#d97706" stroke-width="2.5"/>
+<text x="692" y="245" font-size="12.5" font-weight="600" fill="#b45309">BR 6.0：6 小时烧 5% 预算，5 天烧完</text>
+<line x1="642" y1="274" x2="680" y2="274" stroke="#2563eb" stroke-width="2.5"/>
+<text x="692" y="279" font-size="12.5" font-weight="600" fill="#1d4ed8">BR 1.0：30 天正好烧完</text>
+<text x="642" y="302" font-size="11.5" fill="#6b7280">SLO 99.9% 时，三条线对应的错误率是 1.44% / 0.60% / 0.10%。</text>
+
+<text x="40" y="604" font-size="11" fill="#6b7280">数字来源：本机 go run ./budget（SLO 99.9%、30 天预算 2592 秒 = 43m12s）。</text>
+</svg>

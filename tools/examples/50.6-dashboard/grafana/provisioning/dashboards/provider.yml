@@ -1,0 +1,16 @@
+apiVersion: 1
+
+providers:
+  - name: luban-506
+    orgId: 1
+    folder: Luban
+    type: file
+    # 文件被删掉时同步删除看板：这让「回退 = git revert + 重启」真的成立
+    disableDeletion: false
+    # 5 秒扫一次目录，实验里不用重启就能看到改动生效
+    updateIntervalSeconds: 5
+    # 禁止在 UI 上改：看板即代码，改 UI 的改动会在下次同步时被覆盖
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false
