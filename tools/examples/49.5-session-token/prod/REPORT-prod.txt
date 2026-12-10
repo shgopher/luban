@@ -1,0 +1,51 @@
+redis_version:8.10.2
+go version go1.27.1 darwin/arm64
+require github.com/redis/go-redis/v9 v9.7.0
+| # | 动作 | 结果 | 说明 |
+|---|---|---|---|
+| 1 | 登录 u-01H8A | 签发 access + rt-4c9e0fd4 | access 本地验签：放行 |
+| 2 | 刷新 rt-4c9e0fd4 | OK → rt-e35e5ba9 | 旧令牌标记已用，签发下一条 |
+| 3 | 弱网重试同一个 rt-4c9e0fd4（+5s） | GRACE → rt-e35e5ba9 | 幂等：返回同一条新令牌（true） |
+| 4 | 超宽限期重放 rt-4c9e0fd4（+40s） | REPLAY | 整族撤销 fam=fam-d27d7cef |
+| 5 | 受害者续期 rt-e35e5ba9 | REVOKED | 重放的代价：正常用户被踢下线 |
+| 6 | 受害者用旧 access 请求 | 拒绝 | family 已撤销 |
+| 7 | 改密后旧 access 继续请求 | 拒绝 | 令牌 tv=1 < 服务端 tv=2（改密/登出全部设备） |
+| 8 | 登出单设备（按 jti） | 拒绝 | jti 在黑名单，黑名单 TTL=15m0s |
+| 9 | 30 并发重试同一个 rt-2933ca61 | map[GRACE:29 OK:1] | 族 fam-0a60332e 只签发 1 条新令牌 |
+| 10 | 撤销列表连不上（6399 无服务） | 放行(降级) | 撤销列表不可用（dial tcp 127.0.0.1:6399: connect: connection refused），fail-open，撤销延迟 ≤ 15m0s |
+| 11 | 同样状态下刷新 | REDIS_DOWN | 轮转没有兜底，必须 fail-closed（返回 503） |
+| 12 | 本地验签 5000 次 | 69.2 µs/次 | 令牌 331 字节（8 条声明） |
+
+当前 Redis 里与令牌生命周期相关的 key：
+  user:u-01H8A:tv              type=string ttl=永久（未设过期）
+  rt:rt-e35e5ba9               type=hash   ttl=719h59m59s
+  revoked:jti:jti-f973e4a9     type=string ttl=14m59s
+  rt:rt-2933ca61               type=hash   ttl=719h59m59s
+  rt:rt-e1ac8b3e               type=hash   ttl=719h59m59s
+  rt:rt-4c9e0fd4               type=hash   ttl=719h59m59s
+  rt:rt-f5feb419               type=hash   ttl=719h59m59s
+  fam:fam-d27d7cef:revoked     type=string ttl=719h59m59s
+  rt:rt-0d7abd44               type=hash   ttl=719h59m59s
+  rt:rt-fa682716               type=hash   ttl=719h59m59s
+| # | 动作 | 结果 | 说明 |
+|---|---|---|---|
+| 1 | 登录 u-01H8A | 签发 access + rt-e0db9c2f | access 本地验签：放行 |
+| 2 | 刷新 rt-e0db9c2f | OK → rt-0562e3e8 | 旧令牌标记已用，签发下一条 |
+| 3 | 弱网重试同一个 rt-e0db9c2f（+5s） | REPLAY →  | 宽限期=0：弱网重试被判重放，整族撤销 = 误杀 |
+| 4 | 超宽限期重放 rt-e0db9c2f（+40s） | REVOKED | 整族撤销 fam=fam-6971cb59 |
+| 5 | 受害者续期 rt-0562e3e8 | REVOKED | 重放的代价：正常用户被踢下线 |
+| 6 | 受害者用旧 access 请求 | 拒绝 | family 已撤销 |
+| 7 | 改密后旧 access 继续请求 | 拒绝 | 令牌 tv=1 < 服务端 tv=2（改密/登出全部设备） |
+| 8 | 登出单设备（按 jti） | 拒绝 | jti 在黑名单，黑名单 TTL=15m0s |
+| 9 | 30 并发重试同一个 rt-fe26209a | map[GRACE:29 OK:1] | 族 fam-9864db87 只签发 1 条新令牌 |
+| 10 | 撤销列表连不上（6399 无服务） | 放行(降级) | 撤销列表不可用（dial tcp 127.0.0.1:6399: connect: connection refused），fail-open，撤销延迟 ≤ 15m0s |
+
+restart-check：已写入 revoked:jti:probe，TTL = 15m0s
+重启后 EXISTS revoked:jti:probe = 0
+重启后 DBSIZE = 0
+这一条就是原理版上不了生产的原因：状态在各自的内存里，没有共享的、原子的判据。
+
+若每个签发的 access token 都进黑名单：9000000 条 × 100B ≈ 858 MB
+| 8 | 登出单设备（按 jti） | 拒绝 | jti 在黑名单，黑名单 TTL=15m0s |
+| 9 | 30 并发重试同一个 rt-5710bcac | map[GRACE:29 OK:1] | 族 fam-30bde7cd 只签发 1 条新令牌 |
+| 10 | 撤销列表连不上（6399 无服务） | 放行(降级) | 撤销列表不可用（dial tcp 127.0.0.1:6399: connect: connection refused），fail-open，撤销延迟 ≤ 15m0s |

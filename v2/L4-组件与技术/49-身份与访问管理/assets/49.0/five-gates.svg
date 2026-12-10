@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="740" viewBox="0 0 1020 740" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1020" height="740" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="27" font-weight="700" fill="#172033">第 49 章：一次请求要过五关</text>
+  <text x="40" y="82" font-size="14" fill="#667085">登录只发生一次；这五关发生在每一次请求上——顺序不能换，换一处就是越权</text>
+
+  <rect x="50" y="112" width="410" height="84" rx="10" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="68" y="140" font-size="17" font-weight="700" fill="#0f766e">①  签名 · 这凭证是我们签的吗</text>
+  <text x="68" y="164" font-size="14" fill="#172033">内容改一个字节就露馅；公钥从 JWKS 按 kid 取</text>
+  <text x="68" y="184" font-size="13" fill="#667085">49.2 单点登录（验签）· 49.5 令牌格式</text>
+
+  <rect x="50" y="212" width="410" height="84" rx="10" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="68" y="240" font-size="17" font-weight="700" fill="#0f766e">②  过期 · 它还在有效期内吗</text>
+  <text x="68" y="264" font-size="14" fill="#172033">exp、aud、iss 三个字段；TTL 越短越安全也越贵</text>
+  <text x="68" y="284" font-size="13" fill="#667085">49.5 登录态与令牌生命周期</text>
+
+  <rect x="50" y="312" width="410" height="84" rx="10" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="68" y="340" font-size="17" font-weight="700" fill="#0f766e">③  权威源 · 这个人现在还算数吗</text>
+  <text x="68" y="364" font-size="14" fill="#172033">向唯一说了算的系统问 enabled / 版本号；一查就是一次往返</text>
+  <text x="68" y="384" font-size="13" fill="#667085">49.1 统一账号体系（主体 ID + 状态机）</text>
+
+  <rect x="50" y="412" width="410" height="84" rx="10" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="68" y="440" font-size="17" font-weight="700" fill="#0f766e">④  策略 · 允许他做这件事吗</text>
+  <text x="68" y="464" font-size="14" fill="#172033">角色 / 权限是数据，不是散在代码里的 if</text>
+  <text x="68" y="484" font-size="13" fill="#667085">49.3 权限中心 · 49.4 多租户（租户 ID 也要进这一关）</text>
+
+  <rect x="50" y="512" width="410" height="84" rx="10" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="68" y="540" font-size="17" font-weight="700" fill="#0f766e">⑤  撤销 · 服务端还认它吗</text>
+  <text x="68" y="564" font-size="14" fill="#172033">没到期也能作废：撤销表 / 版本号 / 会话记录</text>
+  <text x="68" y="584" font-size="13" fill="#667085">49.5 登录态与令牌生命周期（撤销粒度）</text>
+
+  <line x1="255" y1="196" x2="255" y2="208" stroke="#0f766e" stroke-width="2"/>
+  <path d="M249 202 L255 208 L249 214" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <line x1="255" y1="296" x2="255" y2="308" stroke="#0f766e" stroke-width="2"/>
+  <path d="M249 302 L255 308 L249 314" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <line x1="255" y1="396" x2="255" y2="408" stroke="#0f766e" stroke-width="2"/>
+  <path d="M249 402 L255 408 L249 414" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <line x1="255" y1="496" x2="255" y2="508" stroke="#0f766e" stroke-width="2"/>
+  <path d="M249 502 L255 508 L249 514" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <line x1="255" y1="596" x2="255" y2="612" stroke="#0f766e" stroke-width="2"/>
+  <path d="M249 606 L255 612 L249 618" fill="none" stroke="#0f766e" stroke-width="2"/>
+
+  <rect x="50" y="616" width="410" height="56" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="68" y="640" font-size="16" font-weight="700" fill="#172033">200 放行</text>
+  <text x="68" y="660" font-size="13" fill="#667085">五关全过才到这；任何一关不过，后面的关不必看</text>
+
+  <line x1="466" y1="154" x2="512" y2="154" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M506 148 L512 154 L506 160" fill="none" stroke="#b45309" stroke-width="2"/>
+  <rect x="516" y="128" width="180" height="52" rx="8" fill="#fbf1e4" stroke="#b45309" stroke-width="1.2"/>
+  <text x="530" y="150" font-size="14" font-weight="700" fill="#b45309">401 签名不认</text>
+  <text x="530" y="169" font-size="12.5" fill="#667085">别人签的 / 被改过</text>
+
+  <line x1="466" y1="254" x2="512" y2="254" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M506 248 L512 254 L506 260" fill="none" stroke="#b45309" stroke-width="2"/>
+  <rect x="516" y="228" width="180" height="52" rx="8" fill="#fbf1e4" stroke="#b45309" stroke-width="1.2"/>
+  <text x="530" y="250" font-size="14" font-weight="700" fill="#b45309">401 已过期</text>
+  <text x="530" y="269" font-size="12.5" fill="#667085">exp 过了要重登</text>
+
+  <line x1="466" y1="354" x2="512" y2="354" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M506 348 L512 354 L506 360" fill="none" stroke="#b45309" stroke-width="2"/>
+  <rect x="516" y="328" width="180" height="52" rx="8" fill="#fbf1e4" stroke="#b45309" stroke-width="1.2"/>
+  <text x="530" y="350" font-size="14" font-weight="700" fill="#b45309">401 / 503 人已不在</text>
+  <text x="530" y="369" font-size="12.5" fill="#667085">停用、离职；查不到就不放行</text>
+
+  <line x1="466" y1="454" x2="512" y2="454" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M506 448 L512 454 L506 460" fill="none" stroke="#b45309" stroke-width="2"/>
+  <rect x="516" y="428" width="180" height="52" rx="8" fill="#fbf1e4" stroke="#b45309" stroke-width="1.2"/>
+  <text x="530" y="450" font-size="14" font-weight="700" fill="#b45309">403 权限不够</text>
+  <text x="530" y="469" font-size="12.5" fill="#667085">身份没问题，是这件事不许</text>
+
+  <line x1="466" y1="554" x2="512" y2="554" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M506 548 L512 554 L506 560" fill="none" stroke="#b45309" stroke-width="2"/>
+  <rect x="516" y="528" width="180" height="52" rx="8" fill="#fbf1e4" stroke="#b45309" stroke-width="1.2"/>
+  <text x="530" y="550" font-size="14" font-weight="700" fill="#b45309">401 已被踢下线</text>
+  <text x="530" y="569" font-size="12.5" fill="#667085">没到期，但服务端不认了</text>
+
+  <rect x="716" y="112" width="264" height="240" rx="10" fill="#ffffff" stroke="#dedbd2" stroke-width="1.2"/>
+  <text x="734" y="140" font-size="15" font-weight="700" fill="#172033">三个实测数（本机）</text>
+  <text x="734" y="168" font-size="13.5" fill="#172033">本地验签（HMAC）1.4 µs</text>
+  <text x="734" y="192" font-size="13.5" fill="#172033">本地验签（RS256）43 µs</text>
+  <text x="734" y="216" font-size="13.5" fill="#172033">查一次权威源 4 ms</text>
+  <text x="734" y="248" font-size="12.5" fill="#667085">差 90 多倍：第 ③ 关要是每请求</text>
+  <text x="734" y="266" font-size="12.5" fill="#667085">查库，验签再快也没用</text>
+  <text x="734" y="296" font-size="12.5" fill="#0f766e">→ 所以 ③ 要缓存 / 版本号，</text>
+  <text x="734" y="314" font-size="12.5" fill="#0f766e">  不能每请求问一次</text>
+  <text x="734" y="338" font-size="12" fill="#667085">数据：tools/examples/49-overview</text>
+
+  <rect x="716" y="372" width="264" height="196" rx="10" fill="#ffffff" stroke="#dedbd2" stroke-width="1.2"/>
+  <text x="734" y="400" font-size="15" font-weight="700" fill="#172033">这六节各管哪一关</text>
+  <text x="734" y="426" font-size="13" fill="#172033">49.1 主体 ID 与状态机 → ③</text>
+  <text x="734" y="450" font-size="13" fill="#172033">49.2 IdP 签发、应用验签 → ①</text>
+  <text x="734" y="474" font-size="13" fill="#172033">49.3 策略数据化 → ④</text>
+  <text x="734" y="498" font-size="13" fill="#172033">49.4 租户 ID 进判定 → ④</text>
+  <text x="734" y="522" font-size="13" fill="#172033">49.5 过期与撤销 → ② ⑤</text>
+  <text x="734" y="546" font-size="13" fill="#172033">49.6 登录那一刻的风险 → 关外</text>
+
+  <rect x="50" y="688" width="930" height="42" rx="8" fill="#fff" stroke="#dedbd2" stroke-width="1.2"/>
+  <text x="68" y="715" font-size="13.5" fill="#667085">五关的顺序是「先便宜的先过」：①② 是本地计算，③ 是一次往返，④⑤ 才谈业务；倒过来写，就是把最贵的放在最前面。</text>
+</svg>
