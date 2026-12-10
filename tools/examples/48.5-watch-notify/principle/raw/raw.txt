@@ -1,0 +1,22 @@
+
+=== 场景 A：订阅在前、写入在后 —— 实时推送 ===
+  rev=1 /config/order/timeout=2s
+  rev=2 /config/order/retry=3
+  rev=3 /config/order/timeout=5s
+
+=== 场景 B：断线期间写入 3 条 —— 从 lastRev+1 续传，不丢不乱 ===
+  断开前处理到 rev=2；断开期间服务端涨到 rev=5；LIST 看到 4 个 key
+  续传 rev=3 /c=3
+  续传 rev=4 /a=4
+  续传 rev=5 /d=5
+
+=== 场景 C：历史被压缩 —— 太旧的 from 直接失败，必须重新 LIST ===
+  LIST 快照：8 个 key，revision=8
+  compact(6)：rev<=6 的历史被回收
+  watch(from=3) -> required revision has been compacted（只能重新 LIST）
+  watch(from=7) -> ok，回放 2 条（压缩边界之后的仍能续）
+  从 LIST 的 revision+1 = 9 重开 watch，新事件照常到达
+
+=== 场景 D：队列满 —— 丢事件并断开，逼客户端全量对账 ===
+  buf=4，1 秒内写入 6 条：送达 4 条，未送达 2 条，broken=true
+  处理到 rev=4 的订阅者不能只补差量，必须 LIST 全量（当前 rev=6）

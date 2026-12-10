@@ -1,0 +1,6 @@
+[     12ms] LIST 完成：0 个 key，快照 revision=65，接着从 rev=66 watch
+[    517ms] —— 执行 docker restart etcd485（本场景需要 docker）——
+[    518ms] 收到 rev=66 PUT    /watch-demo/before=1
+[   2179ms] 第 1 次尝试写入成功：etcd 已恢复
+[   2180ms] 收到 rev=67 PUT    /watch-demo/after=2
+[   4882ms] 汇总：重启前后各 1 次写入 送达 2 条，LIST 1 次，缓存 2 个 key，last revision=67

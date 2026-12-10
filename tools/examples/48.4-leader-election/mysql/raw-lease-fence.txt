@@ -1,0 +1,13 @@
+[    98ms] MySQL 已连接，会话 time_zone=+08:00，库时间 2026-12-10 22:04:48；lease TTL=5s，fencing=true
+[   104ms] A 竞选成功：UPDATE 命中 0 行 → INSERT IGNORE 命中 1 行 → 回读 holder=A term=1（DB 时间 22:04:48.423）
+[   105ms] A 再执行一次接管语句：影响 0 行，回读 holder=A term=1 有效=true（0 行只是「没过期」）
+[   108ms] B 竞选失败：三条语句都没改到行，回读 holder=A term=1 → B 退出等待
+[  1115ms] A 续约成功：expires_at = NOW(3) + 5s（DB 时间 22:04:49.434）
+[  2122ms] A 续约成功：expires_at = NOW(3) + 5s（DB 时间 22:04:50.441）
+[  4123ms] A 停止续约（模拟 STW / VM 迁移）；租约将在 5s 后过期
+[  7218ms] B 接管成功：term=2（比 A 的 1 大 1），DB 时间 22:04:55.538
+[  7220ms] B 写 orders/42（term=2）→ 影响 1 行，现在 note=job-by-B-term-2 last_term=2
+[  7220ms] A 恢复执行：它仍以为自己持有 term=1
+[  7221ms] A 写 orders/42（term=1）→ 影响 0 行，被 fencing 拒绝；现在 note=job-by-B-term-2 last_term=2
+[  7223ms] 对照（去掉 last_term 条件）：A 的写影响 1 行，现在 note=job-by-A-term-1-nofence last_term=2
+[  7224ms] A 用过期租约续约：影响 0 行 → 0 行就是「我已经不是 leader」，必须停写

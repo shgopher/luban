@@ -1,0 +1,10 @@
+[     13ms] LIST 完成：0 个 key，快照 revision=50，接着从 rev=51 watch
+[    417ms] 收到 rev=51 PUT    /watch-demo/a=1
+[    419ms] 收到 rev=52 PUT    /watch-demo/b=2
+[    419ms] —— 客户端下线，last revision=52 ——
+[    629ms] —— 下线期间写入 3 条，客户端重启 ——
+[    630ms] 从磁盘恢复 last revision=52，直接从 rev=53 续传（刻意不 LIST，验证历史能不能补）
+[    724ms] 收到 rev=53 PUT    /watch-demo/c=3
+[    725ms] 收到 rev=54 PUT    /watch-demo/a=4
+[    725ms] 收到 rev=55 PUT    /watch-demo/d=5
+[   2332ms] 汇总：下线前后共 5 次写入 送达 5 条，LIST 1 次，缓存 4 个 key，last revision=55

@@ -1,0 +1,11 @@
+[    62ms] fencing=true；清场完成，fence=0
+[    70ms] A 当选：term(revision)=27，租约 TTL=5s
+[   371ms] B 尝试竞选：key 已被 A 持有（lease=670651928811847976），txn 条件不成立
+[  1086ms] A 续约成功，租约续到 +5s
+[  2110ms] A 续约成功，租约续到 +5s
+[  2872ms] A 停止续约（模拟 STW / VM 迁移，暂停 8s）
+[  7479ms] B 当选：term(revision)=29（比 A 大 2）
+[  7484ms] B 写 /luban484/jobs/42 = job-by-B-term-29
+[ 12990ms] A 恢复后写 /luban484/jobs/42（term=27）→ 被拒绝：fence=29，term=27 不大于它
+[ 12993ms] 存储里现在是 /luban484/jobs/42 = job-by-B-term-29
+[ 12996ms] fence 现在 = 00000000000000000029

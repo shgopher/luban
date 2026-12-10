@@ -1,0 +1,14 @@
+[     22ms] LIST 完成：0 个 key，快照 revision=56，接着从 rev=57 watch
+[    427ms] 收到 rev=57 PUT    /watch-demo/item/1=v1
+[    481ms] 收到 rev=58 PUT    /watch-demo/item/2=v1
+[    541ms] 收到 rev=59 PUT    /watch-demo/item/3=v1
+[    594ms] 收到 rev=60 PUT    /watch-demo/item/4=v1
+[    648ms] 收到 rev=61 PUT    /watch-demo/item/5=v1
+[    698ms] —— 停掉 watch，last revision=61 ——
+[    708ms] 下线期间写了 item/6、item/7，再把 revision<=63 的历史全部压缩: <nil>
+[    708ms] —— 客户端拿 last+1=rev62 重连 ——
+[    708ms] 从磁盘恢复 last revision=61，直接从 rev=62 续传（刻意不 LIST，验证历史能不能补）
+[    769ms] rev=62 已被压缩（ErrCompacted）→ 续传不可能，回到 LIST
+[    771ms] LIST 完成：7 个 key，快照 revision=63，接着从 rev=64 watch
+[   1920ms] 收到 rev=64 PUT    /watch-demo/item/8=v1
+[   3322ms] 汇总：压缩前 5 次 + 下线期间 2 次 + 恢复后 1 次写入 送达 6 条，LIST 2 次，缓存 8 个 key，last revision=64

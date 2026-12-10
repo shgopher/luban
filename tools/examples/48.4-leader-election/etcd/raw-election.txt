@@ -1,0 +1,10 @@
+[    33ms] 三个客户端各连一个节点：A→2379 B→2479 C→2579；session TTL=5s
+[   241ms] A 发起 Campaign
+[   250ms] A 当选，耗时 9ms：key=/luban484/election/order-worker/94ea26040c2c16e revision=71
+[   250ms] B 发起 Campaign（阻塞等待）
+[   351ms] C 发起 Campaign（阻塞等待）
+[  1053ms] A 主动让位：Resign()
+[  1060ms] B 接任，revision=72（比上一任大 ≥1）
+[  2559ms] 当前 leader key=/luban484/election/order-worker/fa9a260441e6335 value=B revision=72 lease=1128611715976422197
+[  3768ms] 关闭 A/B/C 的 session；C 一直在队列里等 B 的 key 消失，本场景到此结束
+[  3768ms] 结论：Resign/session 失效之后由排队的下一个候选人接任，revision 单调递增，可当 term 用

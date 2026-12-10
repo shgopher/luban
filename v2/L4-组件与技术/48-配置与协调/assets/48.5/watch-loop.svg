@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 520" width="720" height="520" font-family="Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#41506b"/>
+    </marker>
+    <marker id="aRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#a4442f"/>
+    </marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2f6b45"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="720" height="520" fill="#ffffff"/>
+
+  <text x="24" y="32" font-size="17" font-weight="700" fill="#1f2937">watch 客户端唯一正确的形状：一个不会退出的循环</text>
+  <text x="24" y="54" font-size="12" fill="#5b6675">每一步都在回答同一个问题——「我处理到哪个 revision」，以及「它还能不能续」</text>
+
+  <!-- 第一行：LIST → WATCH → APPLY -->
+  <rect x="80" y="86" width="164" height="66" rx="8" fill="#eef2f7" stroke="#41506b" stroke-width="1.4"/>
+  <text x="162" y="112" font-size="13" font-weight="700" fill="#1f2937" text-anchor="middle">LIST 全量</text>
+  <text x="162" y="131" font-size="11" fill="#41506b" text-anchor="middle">拿到快照 + revision R</text>
+  <text x="162" y="146" font-size="11" fill="#41506b" text-anchor="middle">重建本地缓存</text>
+
+  <rect x="292" y="86" width="176" height="66" rx="8" fill="#eef2f7" stroke="#41506b" stroke-width="1.4"/>
+  <text x="380" y="112" font-size="13" font-weight="700" fill="#1f2937" text-anchor="middle">WATCH from R+1</text>
+  <text x="380" y="131" font-size="11" fill="#41506b" text-anchor="middle">按 revision 顺序推事件</text>
+  <text x="380" y="146" font-size="11" fill="#41506b" text-anchor="middle">含断线期间的历史</text>
+
+  <rect x="516" y="86" width="188" height="66" rx="8" fill="#eef2f7" stroke="#41506b" stroke-width="1.4"/>
+  <text x="610" y="112" font-size="13" font-weight="700" fill="#1f2937" text-anchor="middle">应用事件 + 落盘 revision</text>
+  <text x="610" y="131" font-size="11" fill="#41506b" text-anchor="middle">rev ≤ last 的重复事件丢弃</text>
+  <text x="610" y="146" font-size="11" fill="#41506b" text-anchor="middle">每处理一条就写一次 last_rev</text>
+
+  <line x1="244" y1="119" x2="288" y2="119" stroke="#41506b" stroke-width="1.4" marker-end="url(#a)"/>
+  <line x1="468" y1="119" x2="512" y2="119" stroke="#41506b" stroke-width="1.4" marker-end="url(#a)"/>
+
+  <!-- 判定条 -->
+  <path d="M610,152 L610,192" stroke="#41506b" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="80" y="196" width="600" height="58" rx="8" fill="#fff7e6" stroke="#b98a3c" stroke-width="1.4"/>
+  <text x="392" y="220" font-size="12.5" font-weight="700" fill="#7a5311" text-anchor="middle">流为什么结束？答案只有两种，下一步完全不同</text>
+  <text x="392" y="240" font-size="11" fill="#7a5311" text-anchor="middle">「被压缩掉了」→ 重来；「只是断了」→ 接着看</text>
+
+  <!-- 两个分支框 -->
+  <path d="M250,254 L250,296" stroke="#a4442f" stroke-width="1.4" marker-end="url(#aRed)"/>
+  <rect x="80" y="300" width="320" height="72" rx="8" fill="#fbeeea" stroke="#a4442f" stroke-width="1.4"/>
+  <text x="240" y="324" font-size="12.5" font-weight="700" fill="#7a3a1f" text-anchor="middle">① 压缩过界：ErrCompacted / 410 Gone</text>
+  <text x="240" y="344" font-size="11" fill="#7a3a1f" text-anchor="middle">回到 LIST 重建缓存：终态正确，</text>
+  <text x="240" y="360" font-size="11" fill="#7a3a1f" text-anchor="middle">中间事件永久丢失（没有逐条补偿）</text>
+
+  <path d="M572,254 L572,296" stroke="#2f6b45" stroke-width="1.4" marker-end="url(#aGreen)"/>
+  <rect x="440" y="300" width="264" height="72" rx="8" fill="#eaf3ed" stroke="#2f6b45" stroke-width="1.4"/>
+  <text x="572" y="324" font-size="12.5" font-weight="700" fill="#204e33" text-anchor="middle">② 只是断了：退避重连</text>
+  <text x="572" y="344" font-size="11" fill="#204e33" text-anchor="middle">from last_rev+1：历史还在窗口内，</text>
+  <text x="572" y="360" font-size="11" fill="#204e33" text-anchor="middle">事件按序补发，一条不丢</text>
+
+  <!-- 回流：① → LIST -->
+  <path d="M80,336 L44,336 L44,119 L76,119" stroke="#a4442f" stroke-width="1.3" fill="none" marker-end="url(#aRed)"/>
+
+  <!-- 回流：② → WATCH -->
+  <path d="M704,336 L712,336 L712,176 L380,176 L380,152" stroke="#2f6b45" stroke-width="1.3" fill="none" marker-end="url(#aGreen)"/>
+
+  <!-- 底部注记 -->
+  <rect x="80" y="398" width="624" height="82" rx="8" fill="#f7f9fc" stroke="#c9d3e0" stroke-width="1.2"/>
+  <text x="96" y="420" font-size="11.5" font-weight="700" fill="#1f2937">两个必须落盘、也必须自测的东西</text>
+  <text x="96" y="440" font-size="11" fill="#41506b">① last_rev：重启后从哪接着看。不落盘就只能「从 0 重放」或「丢掉一截」，二选一都是错的。</text>
+  <text x="96" y="458" font-size="11" fill="#41506b">② 本地缓存：LIST 回来之前，读请求该拿到上一次的完整状态，而不是「空表」。</text>
+  <text x="96" y="474" font-size="11" fill="#41506b">③ 幂等：任何一条事件都可能重复投递，处理函数按 revision 去重，而不是假设「只来一次」。</text>
+
+  <text x="24" y="502" font-size="11" fill="#7b8794">分水岭在 ①：压缩之后它只保证终态，不保证历史——这是 watch 与「消息队列」最容易被混淆的地方。</text>
+</svg>

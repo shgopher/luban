@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+  <rect width="1000" height="520" fill="#ffffff"/>
+  <text x="30" y="38" font-size="21" font-weight="700" fill="#111827">同一个 6 秒暂停，两种结局：缺的不是锁，是「谁来拒收旧持有者」</text>
+  <text x="30" y="62" font-size="13" fill="#6b7280">TTL=5s，A 在 t=2 暂停 6s，B 在 t=5 拿到锁、t=6 写入。数字与本节原理版的输出逐行一致。</text>
+
+  <!-- ============ 第一轨 ============ -->
+  <text x="30" y="104" font-size="14" font-weight="600" fill="#991b1b">① 只有锁：存储不认识 token，A 醒来照写</text>
+  <line x1="70" y1="196" x2="950" y2="196" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="70" y="218" font-size="12" fill="#6b7280">t=0</text>
+  <text x="250" y="218" font-size="12" fill="#6b7280">t=2</text>
+  <text x="450" y="218" font-size="12" fill="#6b7280">t=5</text>
+  <text x="630" y="218" font-size="12" fill="#6b7280">t=6</text>
+  <text x="815" y="218" font-size="12" fill="#6b7280">t=8</text>
+
+  <circle cx="70" cy="196" r="6" fill="#059669"/>
+  <circle cx="250" cy="196" r="6" fill="#d97706"/>
+  <circle cx="450" cy="196" r="6" fill="#2563eb"/>
+  <circle cx="630" cy="196" r="6" fill="#2563eb"/>
+  <circle cx="815" cy="196" r="6" fill="#dc2626"/>
+
+  <rect x="45" y="120" width="150" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="120" y="145" font-size="12" font-weight="600" fill="#065f46" text-anchor="middle">A 拿到锁</text>
+  <text x="120" y="166" font-size="11" fill="#374151" text-anchor="middle">租约到 t=5，无 token</text>
+
+  <rect x="215" y="120" width="150" height="66" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="290" y="145" font-size="12" font-weight="600" fill="#9a3412" text-anchor="middle">A 进入长暂停</text>
+  <text x="290" y="166" font-size="11" fill="#374151" text-anchor="middle">GC / STW / 迁移，无通知</text>
+
+  <rect x="415" y="120" width="175" height="66" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="502" y="145" font-size="12" font-weight="600" fill="#1e40af" text-anchor="middle">租约过期，B 拿到锁</text>
+  <text x="502" y="166" font-size="11" fill="#374151" text-anchor="middle">锁服务没做错，到期就该释放</text>
+
+  <rect x="600" y="120" width="150" height="66" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="675" y="145" font-size="12" font-weight="600" fill="#1e40af" text-anchor="middle">B 扣库存 100→99</text>
+  <text x="675" y="166" font-size="11" fill="#374151" text-anchor="middle">临界区里只有 B，正确</text>
+
+  <rect x="780" y="120" width="175" height="66" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="867" y="145" font-size="12" font-weight="600" fill="#991b1b" text-anchor="middle">A 醒来，也扣一次 → 98</text>
+  <text x="867" y="166" font-size="11" fill="#374151" text-anchor="middle">没有人能拦，因为它没带 token</text>
+
+  <!-- ============ 第二轨 ============ -->
+  <text x="30" y="292" font-size="14" font-weight="600" fill="#065f46">② 锁 + fencing：存储只认更大的 token，A 的写被拒</text>
+  <line x1="70" y1="384" x2="950" y2="384" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="70" y="406" font-size="12" fill="#6b7280">t=0</text>
+  <text x="250" y="406" font-size="12" fill="#6b7280">t=2</text>
+  <text x="450" y="406" font-size="12" fill="#6b7280">t=5</text>
+  <text x="630" y="406" font-size="12" fill="#6b7280">t=6</text>
+  <text x="815" y="406" font-size="12" fill="#6b7280">t=8</text>
+
+  <circle cx="70" cy="384" r="6" fill="#059669"/>
+  <circle cx="250" cy="384" r="6" fill="#d97706"/>
+  <circle cx="450" cy="384" r="6" fill="#2563eb"/>
+  <circle cx="630" cy="384" r="6" fill="#2563eb"/>
+  <circle cx="815" cy="384" r="6" fill="#059669"/>
+
+  <rect x="45" y="308" width="150" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="120" y="333" font-size="12" font-weight="600" fill="#065f46" text-anchor="middle">A 拿到锁，token=1</text>
+  <text x="120" y="354" font-size="11" fill="#374151" text-anchor="middle">锁服务顺手发了授权号</text>
+
+  <rect x="215" y="308" width="150" height="66" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="290" y="333" font-size="12" font-weight="600" fill="#9a3412" text-anchor="middle">A 进入长暂停</text>
+  <text x="290" y="354" font-size="11" fill="#374151" text-anchor="middle">它自己也忘了时间在走</text>
+
+  <rect x="415" y="308" width="175" height="66" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="502" y="333" font-size="12" font-weight="600" fill="#1e40af" text-anchor="middle">B 拿到锁，token=2</text>
+  <text x="502" y="354" font-size="11" fill="#374151" text-anchor="middle">单调递增，不会回退</text>
+
+  <rect x="600" y="308" width="150" height="66" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="675" y="333" font-size="12" font-weight="600" fill="#1e40af" text-anchor="middle">B 扣库存，记下 token=2</text>
+  <text x="675" y="354" font-size="11" fill="#374151" text-anchor="middle">存储见过 2 了</text>
+
+  <rect x="780" y="308" width="175" height="66" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="867" y="333" font-size="12" font-weight="600" fill="#065f46" text-anchor="middle">A 的 token=1 被拒收</text>
+  <text x="867" y="354" font-size="11" fill="#374151" text-anchor="middle">库存还是 99，A 只能重试或回滚</text>
+
+  <text x="30" y="452" font-size="12" fill="#6b7280">两轨唯一的差别在最后一步：<tspan font-weight="600" fill="#111827">锁从来没有保证「一直独占」，它只保证「同一时刻发一张票」</tspan>；</text>
+  <text x="30" y="472" font-size="12" fill="#6b7280">要让旧票失效，必须在<tspan font-weight="600" fill="#111827">被修改的那一端</tspan>做比较，而不是在锁服务里做。</text>
+  <text x="30" y="500" font-size="11" fill="#9ca3af">图源：assets/48.3/double-hold.svg｜同源数据：tools/examples/48.3-distributed-lock/principle</text>
+</svg>
