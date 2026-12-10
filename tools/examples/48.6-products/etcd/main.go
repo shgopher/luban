@@ -23,10 +23,13 @@ import (
 )
 
 var (
-	endpoints = flag.String("endpoints", "http://127.0.0.1:2478,http://127.0.0.1:2578,http://127.0.0.1:2678", "三个节点的客户端地址")
-	scenario  = flag.String("scenario", "stale", "stale | watch | lease")
-	reads     = flag.Int("reads", 2000, "每种读模式读多少次")
-	ttl       = flag.Int("ttl", 5, "lease 场景的租约秒数")
+	endpoints    = flag.String("endpoints", "http://127.0.0.1:2478,http://127.0.0.1:2578,http://127.0.0.1:2678", "三个节点的客户端地址")
+	scenario     = flag.String("scenario", "stale", "stale | watch | lease")
+	reads        = flag.Int("reads", 2000, "每种读模式读多少次")
+	ttl          = flag.Int("ttl", 5, "lease 场景的租约秒数")
+	n            = flag.Int("n", 5000, "fill 场景写多少条")
+	target       = flag.Int64("target", 5000, "catchup 场景期待追上的值")
+	followerFlag = flag.String("follower", "", "catchup 场景直接指定 follower 地址（节点停着时 pick 会失败）")
 )
 
 var t0 = time.Now()
@@ -57,8 +60,8 @@ func pick(eps []string) (leaderEp, followerEp string) {
 		resp, err := cli.Status(ctx, ep)
 		cli.Close()
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "status %s 失败：%v\n", ep, err)
-			os.Exit(1)
+			fmt.Fprintf(os.Stderr, "status %s 失败，跳过：%v\n", ep, err)
+			continue
 		}
 		if resp.Leader == resp.Header.MemberId {
 			leaderEp = ep
@@ -83,6 +86,10 @@ func main() {
 		runWatch(eps)
 	case "lease":
 		runLease(eps)
+	case "fill":
+		runFill(eps)
+	case "catchup":
+		runCatchup(eps)
 	default:
 		fmt.Fprintln(os.Stderr, "未知场景：", *scenario)
 		os.Exit(2)
@@ -182,7 +189,7 @@ func runStale(eps []string) {
 	}
 	fmt.Println()
 	_ = elapsed
-	logf("写端一共写了 %d 条，速率约 %.0f 次/秒", written.Load(), float64(written.Load())/1.5)
+	logf("写端一共写了 %d 条，速率约 %.0f 次/秒", written.Load(), float64(written.Load())/time.Since(t0).Seconds())
 	logf("此刻 leader 的 raftIndex=%d，follower 的 raftIndex=%d，落后 %d 条日志",
 		ls.RaftIndex, fs.RaftIndex, ls.RaftIndex-fs.RaftIndex)
 	logf("结论：同一个 key、同一时刻，serializable 读有 %.2f%% 是旧值，linearizable 读 0%%——代价是 p50 从 %s 变成 %s",
@@ -320,4 +327,85 @@ func runLease(eps []string) {
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
+}
+
+// ---------------------------------------------------------------- 副本追赶
+
+// runFill 往 /luban486/seq 顺序写 n 条，用来制造「副本落后一大段」的现场。
+func runFill(eps []string) {
+	ctx := context.Background()
+	leaderEp, _ := pick(eps)
+	cli := newClient(leaderEp)
+	defer cli.Close()
+
+	st := time.Now()
+	for i := 1; i <= *n; i++ {
+		if _, err := cli.Put(ctx, "/luban486/seq", strconv.Itoa(i)); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+	}
+	logf("往 /luban486/seq 写了 %d 条，耗时 %s（%.0f 次/秒）",
+		*n, time.Since(st).Round(time.Millisecond), float64(*n)/time.Since(st).Seconds())
+}
+
+// runCatchup 盯着 follower 做 serializable 读，看它追赶到 target 的过程。
+// 用法：先停掉 follower、用 fill 写入、再起 follower，本命令要提前跑起来。
+func runCatchup(eps []string) {
+	ctx := context.Background()
+	followerEp := *followerFlag
+	if followerEp == "" {
+		_, followerEp = pick(eps)
+	}
+	logf("盯住 follower=%s，期待它最终读到 %d；现在请启动那个节点", followerEp, *target)
+
+	cli, err := clientv3.New(clientv3.Config{Endpoints: []string{followerEp}, DialTimeout: time.Second})
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	defer cli.Close()
+
+	var (
+		firstVal  int64 = -1
+		firstAt   time.Time
+		staleRead int
+		totalRead int
+		lastLog   = time.Now()
+	)
+	deadline := time.Now().Add(40 * time.Second)
+	for time.Now().Before(deadline) {
+		gctx, cancel := context.WithTimeout(ctx, 300*time.Millisecond)
+		resp, err := cli.Get(gctx, "/luban486/seq", clientv3.WithSerializable())
+		cancel()
+		if err != nil {
+			// 节点还没起来，或者还没进集群；这不是「读到旧值」，是「读不到」。
+			time.Sleep(20 * time.Millisecond)
+			continue
+		}
+		totalRead++
+		var v int64
+		if len(resp.Kvs) > 0 {
+			v, _ = strconv.ParseInt(string(resp.Kvs[0].Value), 10, 64)
+		}
+		if v < *target {
+			staleRead++
+			if firstVal < 0 {
+				firstVal, firstAt = v, time.Now()
+				logf("第一次读到旧值：v=%d（落后 %d 条），耗时 %s，err=nil",
+					v, *target-v, time.Since(t0).Round(time.Millisecond))
+			}
+		} else {
+			logf("追上了：读到 v=%d，从第一次读到旧值算起用了 %s",
+				v, time.Since(firstAt).Round(time.Millisecond))
+			break
+		}
+		if time.Since(lastLog) > 150*time.Millisecond {
+			logf("追赶中：当前 v=%d，落后 %d 条", v, *target-v)
+			lastLog = time.Now()
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	logf("追赶期间共读 %d 次，其中 %d 次是旧值（%.1f%%），全部没有报错",
+		totalRead, staleRead, float64(staleRead)/float64(totalRead)*100)
 }
