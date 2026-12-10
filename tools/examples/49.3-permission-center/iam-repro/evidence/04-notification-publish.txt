@@ -1,0 +1,11 @@
+$ redis-cli -p 6391 SUBSCRIBE iam.cluster.notifications   # background
+$ curl -XPOST .../v1/policies  (name=probe2)
+{"metadata":{"id":101,"instanceID":"policy-jvx4nq","name":"probe2","createdAt":"2026-12-10T11:28:12.08+08:00","updatedAt":"2026-12-10T11:28:12.087+08:00"},"username":"admin","policy":{"id":"probe2","description":"notification capture","subjects":["users:alice"],"effect":"allow","resources":["resources:probe"],"actions":["probe"],"conditions":{},"meta":null}}
+
+--- subscriber received ---
+subscribe
+iam.cluster.notifications
+1
+message
+iam.cluster.notifications
+{"command":"PolicyChanged","payload":"","signature":"","algorithm":0}

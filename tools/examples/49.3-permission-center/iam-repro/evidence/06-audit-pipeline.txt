@@ -1,0 +1,40 @@
+DATE=2026-12-10T11:29:22+08:00
+
+### Sink success round (MongoDB 4.4.29 on 27018)
+before: mongo count = 7, redis LLEN = 0
+trigger: 2 /v1/authz calls (one allow, one deny)
+after requests: redis LLEN = 2
+pump log:
+2026-12-10 11:28:40.234	DEBUG	pump	pumps/mongo.go:428	Writing 2 records to collection: iam_analytics
+2026-12-10 11:28:40.234	INFO	pump	pumps/mongo.go:442	Purging 2 records
+2026-12-10 11:28:43.235	DEBUG	pump	redis/redis.go:302	Unpacked vals: 0
+after pump tick: redis LLEN = 0, mongo count = 9
+
+### Sink failure round: stop mongod, then 2 more decisions
+before: mongo count = 9
+mongod stopped; redis LLEN = 2 after 2 decisions
+pump deletes first:
+2026-12-10 11:28:58.233	DEBUG	pump	pumps/mongo.go:428	Writing 2 records to collection: iam_analytics
+2026-12-10 11:28:58.234	INFO	pump	pumps/mongo.go:442	Purging 2 records
+2026-12-10 11:29:04.621	ERROR	pump	pumps/mongo.go:446	Problem inserting to mongo collection: no reachable servers
+after pump tick: redis LLEN = 0
+
+restart mongod, count again:
+mongo count after restart = 9  (unchanged => 2 records permanently lost)
+
+### Mongo documents (aggregate)
+Warning: Could not access file: EPERM: operation not permitted, mkdir '/Users/shgopher/.mongodb'
+[
+  { _id: { username: 'admin', effect: 'allow' }, n: 5 },
+  { _id: { username: 'admin', effect: 'deny' }, n: 4 }
+]
+
+### Sample audit document
+Warning: Could not access file: EPERM: operation not permitted, mkdir '/Users/shgopher/.mongodb'
+{
+  username: 'admin',
+  effect: 'allow',
+  conclusion: 'policies authztest allow access',
+  request: '{"resource":"resources:articles:ladon-introduction","action":"delete","subject":"users:alice","context":{"remoteIPAddress":"192.168.0.5","username":"admin"}}',
+  deciders: '[{"id":"authztest","description":"One policy to rule them all.","subjects":["users:alice"],"effect":"allow","resources":["resources:articles:\\u003c.*\\u003e","resources:printer"],"actions":["delete","\\u003ccreate|update\\u003e"],"conditions":{},"meta":null}]'
+}

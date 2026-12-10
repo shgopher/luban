@@ -1,0 +1,19 @@
+version: v1.3.1
+dsn: memory
+serve:
+  public:
+    base_url: http://127.0.0.1:4433/
+  admin:
+    base_url: http://127.0.0.1:4434/
+selfservice:
+  default_browser_return_url: http://127.0.0.1:4455/
+  methods:
+    password:
+      enabled: true
+identity:
+  default_schema_id: default
+  schemas:
+    - id: default
+      url: file:///etc/config/identity.schema.json
+log:
+  level: info

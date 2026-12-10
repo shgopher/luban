@@ -1,0 +1,42 @@
+rpcserver: 127.0.0.1:18081
+client-ca-file: /Users/shgopher/Desktop/family/luban/tools/examples/49.3-permission-center/iam-repro/certs/ca.pem
+server:
+  mode: release
+  healthz: true
+  middlewares: recovery,logger,secure,nocache,cors,dump
+insecure:
+  bind-address: 127.0.0.1
+  bind-port: 19090
+secure:
+  bind-address: 127.0.0.1
+  bind-port: 19443
+  tls:
+    cert-key:
+      cert-file: /Users/shgopher/Desktop/family/luban/tools/examples/49.3-permission-center/iam-repro/certs/server.pem
+      private-key-file: /Users/shgopher/Desktop/family/luban/tools/examples/49.3-permission-center/iam-repro/certs/server-key.pem
+redis:
+  host: 127.0.0.1
+  port: 6391
+  database: 0
+  optimisation-max-idle: 20
+  optimisation-max-active: 50
+analytics:
+  enable: true
+  pool-size: 4
+  records-buffer-size: 200
+  flush-interval: 200
+  enable-detailed-recording: true
+  storage-expiration-time: 1h0m0s
+log:
+  name: authzserver
+  development: false
+  level: debug
+  format: console
+  enable-color: false
+  disable-caller: false
+  disable-stacktrace: false
+  output-paths: /Users/shgopher/Desktop/family/luban/.cache/iam-run/authzserver.log,stdout
+  error-output-paths: /Users/shgopher/Desktop/family/luban/.cache/iam-run/authzserver.error.log
+feature:
+  enable-metrics: true
+  profiling: true

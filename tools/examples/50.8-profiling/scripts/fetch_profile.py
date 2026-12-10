@@ -43,7 +43,6 @@ def main():
         print(__doc__)
         sys.exit(2)
     ptype, selector, start, end, out = sys.argv[1:6]
-    selector = selector.replace("SERVICE", "checkout")
     body = (
         str_field(1, ptype)
         + str_field(2, selector)

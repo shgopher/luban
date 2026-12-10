@@ -39,3 +39,10 @@ tools/examples/**/code/*
 .tmp-audit-rerun/
 .tmp-zuoer/txt/
 .tmp-net-course/
+
+# 49.3 分片/分布式示例：目录名与打包产物 dist 同名，单独放行
+!tools/examples/49.3-permission-center/dist/
+!tools/examples/49.3-permission-center/dist/**
+# 运行时生成物，不入库
+tools/examples/49.3-permission-center/dist/permctl
+tools/examples/49.3-permission-center/iga/permcenter.db

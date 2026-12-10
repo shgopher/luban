@@ -61,7 +61,7 @@ cd tools/examples/50.7-slo-budget
 ./scripts/experiment.sh
 ```
 
-时间线：T+0 起 200 rps + 0.2% 背景错误；T+2:00 注入 100% 错误；T+6:00 恢复；T+13:00 结束。全程每 30 秒采一次 `ratio1h`、`ratio5m` 与告警状态，写入 `.cache/experiment.log`。
+时间线：T+0 起 200 rps + 0.2% 背景错误；T+2:00 注入 100% 错误；T+6:00 恢复；T+13:00 结束。全程每 30 秒采一次 `ratio1h`、`ratio5m` 与告警状态，写入 `.cache/experiment.log`；本次运行的完整日志存档在 `logs/experiment.log`。
 
 ## 实测结果（2026-12-09，macOS arm64）
 
@@ -81,11 +81,21 @@ $ promtool test rules rules_test.yml bad_window_test.yml denominator_test.yml
   SUCCESS
 ```
 
-演练关键片段（`.cache/experiment.log`）：
+演练关键片段（完整日志见 `logs/experiment.log`，脚本每次运行会重写 `.cache/experiment.log`）：
 
 ```text
-TBD
+22:56:00 baseline                 ratio1h=0.0025 ratio5m=0.0024999999999999996 alert=inactive
+22:58:00 burn                     ratio1h=0.09388495561504524 ratio5m=0.09388495561504524 alert=pending
+23:00:30 burn                     ratio1h=0.5531905558408041 ratio5m=0.5531905558408041 alert=firing
+23:02:01 recover                  ratio1h=0.6668533567217428 ratio5m=0.7986212536037418 alert=firing
+23:07:02 recover                  ratio1h=0.35627507117675405 ratio5m=0.002063758389261745 alert=inactive
+== 结束时三档告警的最终状态
+slo-budget-burn CheckoutErrorBudgetBurnFast inactive ok
+slo-budget-burn CheckoutErrorBudgetBurnSlow pending ok
+slo-budget-burn CheckoutErrorBudgetBurnTrend pending ok
 ```
+
+读法：注入后 3 分钟 P1 firing；恢复后 `ratio5m` 滚出故障段，`ratio1h` 仍有 35.6% 时告警已经 inactive——复位靠短窗口。慢烧/趋势档 pending 是窗口没满。
 
 ## 边界与说明
 

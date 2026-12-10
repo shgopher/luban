@@ -1,0 +1,176 @@
+== 环境
+PostgreSQL 16.16
+
+== 会话记录（psql -f rls.sql）
+
+== 0. 建表与种子数据（4 行，横跨 3 个租户）
+DROP TABLE
+DROP ROLE
+DROP ROLE
+CREATE ROLE
+CREATE ROLE
+CREATE TABLE
+ALTER TABLE
+GRANT
+INSERT 0 4
+
+== 1. 基线：还没开 RLS，谁连上来都看全部（漏租户的原始世界）
+ tenant_id | id  |  owner  | amount 
+-----------+-----+---------+--------
+ t-001     | o-1 | u-bob   |    100
+ t-001     | o-2 | u-alice |    200
+ t-002     | o-3 | u-bob   |    999
+ t-003     | o-4 | u-carol |     50
+(4 rows)
+
+
+== 2. 只 ENABLE、不 FORCE：表 owner 照旧看全部，策略「看起来开着」
+ALTER TABLE
+CREATE POLICY
+You are now connected to database "tenantdb" as user "tenant_owner".
+BEGIN
+SET
+            case             | visible_rows 
+-----------------------------+--------------
+ owner, 未 FORCE, 设了 t-001 |            4
+(1 row)
+
+COMMIT
+      case       | visible_rows 
+-----------------+--------------
+ owner, 未 FORCE |            4
+(1 row)
+
+
+== 3. 加 FORCE：owner 也被策略约束，未设变量 → 0 行（fail closed）
+You are now connected to database "tenantdb" as user "postgres".
+ALTER TABLE
+You are now connected to database "tenantdb" as user "tenant_owner".
+BEGIN
+          case          | visible_rows 
+------------------------+--------------
+ owner, FORCE, 未设变量 |            0
+(1 row)
+
+COMMIT
+BEGIN
+SET
+        case         | visible_rows 
+---------------------+--------------
+ owner, FORCE, t-001 |            2
+(1 row)
+
+COMMIT
+
+== 3b. 超级用户不受 FORCE 约束：所以「验证通过」必须用应用账号跑
+You are now connected to database "tenantdb" as user "postgres".
+BEGIN
+            case            | visible_rows 
+----------------------------+--------------
+ superuser, FORCE, 未设变量 |            4
+(1 row)
+
+COMMIT
+BEGIN
+SET
+          case           | visible_rows 
+-------------------------+--------------
+ superuser, FORCE, t-001 |            4
+(1 row)
+
+COMMIT
+
+== 4. 应用账号（非 owner）：未设变量 0 行，设了就只看本租户
+You are now connected to database "tenantdb" as user "app_tenant".
+BEGIN
+         case         | visible_rows 
+----------------------+--------------
+ app_tenant, 未设变量 |            0
+(1 row)
+
+COMMIT
+BEGIN
+SET
+ tenant_id | id  |  owner  | amount 
+-----------+-----+---------+--------
+ t-001     | o-1 | u-bob   |    100
+ t-001     | o-2 | u-alice |    200
+(2 rows)
+
+COMMIT
+BEGIN
+SET
+ tenant_id | id  | owner | amount 
+-----------+-----+-------+--------
+ t-002     | o-3 | u-bob |    999
+(1 row)
+
+COMMIT
+
+== 5. 坑一：SET 而不是 SET LOCAL —— 变量留在会话上，下个请求继承
+BEGIN
+SET
+      case       | visible_rows 
+-----------------+--------------
+ request#1 t-001 |            2
+(1 row)
+
+COMMIT
+BEGIN
+           case           | visible_rows 
+--------------------------+--------------
+ request#2 漏设，实际看到 |            2
+(1 row)
+
+COMMIT
+RESET
+
+== 6. 坑二：SET LOCAL 写在事务外 —— 只报警告，变量根本没生效
+psql:<stdin>:105: WARNING:  SET LOCAL can only be used in transaction blocks
+SET
+BEGIN
+        case        | visible_rows 
+--------------------+--------------
+ SET LOCAL 在事务外 |            0
+(1 row)
+
+COMMIT
+
+== 7. 坑三：策略只写 USING 时，INSERT 也被它当 WITH CHECK 用
+BEGIN
+SET
+INSERT 0 1
+          case          | visible_rows 
+------------------------+--------------
+ t-001 本租户 INSERT 后 |            3
+(1 row)
+
+COMMIT
+BEGIN
+SET
+psql:<stdin>:119: ERROR:  new row violates row-level security policy for table "orders"
+ROLLBACK
+
+== 8. UPDATE / DELETE 同样被收窄：改别人的行，影响 0 行、不报错
+BEGIN
+SET
+UPDATE 0
+UPDATE 1
+DELETE 0
+COMMIT
+
+== 9. current_setting 的两种写法：missing_ok=true 给 NULL，false 直接报错
+-- 9a. 一个本会话从没设过的变量：missing_ok=true → NULL
+            case            | value  
+----------------------------+--------
+ never_set, missing_ok=true | <NULL>
+(1 row)
+
+-- 9b. 同一个变量，missing_ok=false（缺省）→ 直接报错
+-- 9c. SET 过之后又 RESET：不报错，返回空串（比较结果仍是 0 行）
+psql:<stdin>:137: ERROR:  unrecognized configuration parameter "app.never_set"
+    case     | value 
+-------------+-------
+ after RESET | ''
+(1 row)
+

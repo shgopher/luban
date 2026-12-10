@@ -1,0 +1,51 @@
+server:
+  mode: release
+  healthz: true
+  middlewares: recovery,logger,secure,nocache,cors,dump
+  max-ping-count: 3
+grpc:
+  bind-address: 127.0.0.1
+  bind-port: 18081
+insecure:
+  bind-address: 127.0.0.1
+  bind-port: 18080
+secure:
+  bind-address: 127.0.0.1
+  bind-port: 18443
+  tls:
+    cert-key:
+      cert-file: /Users/shgopher/Desktop/family/luban/tools/examples/49.3-permission-center/iam-repro/certs/server.pem
+      private-key-file: /Users/shgopher/Desktop/family/luban/tools/examples/49.3-permission-center/iam-repro/certs/server-key.pem
+mysql:
+  host: 127.0.0.1:3308
+  username: iam
+  password: iam123456
+  database: iam
+  max-idle-connections: 20
+  max-open-connections: 50
+  max-connection-life-time: 10s
+  log-level: 4
+redis:
+  host: 127.0.0.1
+  port: 6391
+  database: 0
+  optimisation-max-idle: 20
+  optimisation-max-active: 50
+jwt:
+  realm: JWT
+  key: dfVpOK8LZeJLZHYmHdb1VdyRrACKpqoo
+  timeout: 24h
+  max-refresh: 24h
+log:
+  name: apiserver
+  development: false
+  level: debug
+  format: console
+  enable-color: false
+  disable-caller: false
+  disable-stacktrace: false
+  output-paths: /Users/shgopher/Desktop/family/luban/.cache/iam-run/apiserver.log,stdout
+  error-output-paths: /Users/shgopher/Desktop/family/luban/.cache/iam-run/apiserver.error.log
+feature:
+  enable-metrics: true
+  profiling: true

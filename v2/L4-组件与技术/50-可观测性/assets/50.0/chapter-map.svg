@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 700" role="img" aria-labelledby="title desc">
+<title id="title">第 50 章地图：指标、链路、日志、剖析是一条只能往下走的收窄路径，SLO 决定停不停手</title>
+<desc id="desc">左侧是本次事故的四个数：P99 2.35 秒、慢请求 3.3%、db.update 2284 毫秒、wait_ms 2280。中间是从上到下的四层：指标 50.4 回答有没有事、多严重、几点起；链路 50.3 回答哪一笔、哪一跳；日志 50.2 回答为什么；剖析 50.8 回答哪一行代码。箭头标注每层把范围收窄到哪。右侧是成本轴：越往下越贵、越细、量越少。底部横条是 OTel 50.9 的四层契约，右边是 SLO 50.7 的两个出口：预算还有就继续发版，预算烧完就冻结变更。左上角红色框是先 grep 日志的错误起点。</desc>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563"/></marker><marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c"/></marker></defs>
+<rect width="1060" height="700" fill="#ffffff"/>
+<text x="40" y="46" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="21" font-weight="700" fill="#111827" text-anchor="start">第 50 章地图：一条只能往下走的收窄路径</text>
+<text x="40" y="74" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="13" font-weight="400" fill="#4b5563" text-anchor="start">先问「多少」，再问「哪一跳」，再问「为什么」，最后才问「哪一行」；SLO 决定停不停手。</text>
+<rect x="40" y="100" width="250" height="210" rx="12" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5"/>
+<text x="60" y="130" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="14" font-weight="700" fill="#991b1b" text-anchor="start">这次事故（本机复现）</text>
+<text x="60" y="162" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="15" font-weight="700" fill="#7f1d1d" text-anchor="start">P99 = 2.35s</text>
+<text x="60" y="186" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="13" font-weight="400" fill="#7f1d1d" text-anchor="start">慢请求占比 = 3.3%</text>
+<text x="60" y="210" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="13" font-weight="400" fill="#7f1d1d" text-anchor="start">db.update = 2284ms</text>
+<text x="60" y="234" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="13" font-weight="400" fill="#7f1d1d" text-anchor="start">日志 wait_ms = 2280ms</text>
+<text x="60" y="266" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12" font-weight="400" fill="#991b1b" text-anchor="start">平均只有 148ms：</text>
+<text x="60" y="286" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12" font-weight="400" fill="#991b1b" text-anchor="start">平均值把 3% 的长尾摊平了</text>
+<rect x="40" y="330" width="250" height="150" rx="12" fill="#fff7ed" stroke="#f97316" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="60" y="360" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="14" font-weight="700" fill="#9a3412" text-anchor="start">错误起点：先 grep 日志</text>
+<text x="60" y="386" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12" font-weight="400" fill="#9a3412" text-anchor="start">50 请求/秒 × 4 行 ≈ 3.5GB/天</text>
+<text x="60" y="408" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12" font-weight="400" fill="#9a3412" text-anchor="start">留 30 天 ≈ 104GB，全扫 ≈ 3.5 分钟</text>
+<text x="60" y="430" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12" font-weight="400" fill="#9a3412" text-anchor="start">扫完你仍只能按时间猜是哪一笔</text>
+<text x="60" y="458" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12" font-weight="700" fill="#b91c1c" text-anchor="start">→ 等于直接跳到第 ③ 层，最贵</text>
+<line x1="290" y1="400" x2="362" y2="345" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrRed)"/>
+<rect x="380" y="100" width="330" height="66" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+<text x="396" y="126" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="15" font-weight="700" fill="#312e81" text-anchor="start">① 指标 · 50.4</text>
+<text x="396" y="148" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12.5" font-weight="400" fill="#312e81" text-anchor="start">有没有事 · 多严重 · 几点起</text>
+<text x="696" y="126" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="700" fill="#312e81" text-anchor="end">P99 2.35s，慢请求 3.3%</text>
+<line x1="545.0" y1="168" x2="545.0" y2="200" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<text x="557.0" y="190" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">收窄到服务</text>
+<rect x="380" y="206" width="330" height="66" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<text x="396" y="232" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="15" font-weight="700" fill="#065f46" text-anchor="start">② 链路 · 50.3</text>
+<text x="396" y="254" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12.5" font-weight="400" fill="#065f46" text-anchor="start">哪一笔 · 哪一跳</text>
+<text x="696" y="232" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="700" fill="#065f46" text-anchor="end">db.update 2284ms 占 97%</text>
+<line x1="545.0" y1="274" x2="545.0" y2="306" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<text x="557.0" y="296" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">收窄到调用</text>
+<rect x="380" y="312" width="330" height="66" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="396" y="338" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="15" font-weight="700" fill="#92400e" text-anchor="start">③ 日志 · 50.2</text>
+<text x="396" y="360" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12.5" font-weight="400" fill="#92400e" text-anchor="start">这一跳为什么慢</text>
+<text x="696" y="338" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="end">等 order_audit 行锁 2280ms</text>
+<line x1="545.0" y1="380" x2="545.0" y2="412" stroke="#4b5563" stroke-width="2" marker-end="url(#arr)"/>
+<text x="557.0" y="402" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">收窄到原因</text>
+<rect x="380" y="418" width="330" height="66" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="1.5"/>
+<text x="396" y="444" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="15" font-weight="700" fill="#9d174d" text-anchor="start">④ 剖析 · 50.8</text>
+<text x="396" y="466" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12.5" font-weight="400" fill="#9d174d" text-anchor="start">CPU 花在哪个函数</text>
+<text x="696" y="444" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="700" fill="#9d174d" text-anchor="end">只在日志仍不够细时开启</text>
+<line x1="770" y1="440" x2="770" y2="110" stroke="#9ca3af" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="786" y="400" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12.5" font-weight="700" fill="#374151" text-anchor="start">越往下：越贵</text>
+<text x="786" y="422" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12.5" font-weight="700" fill="#374151" text-anchor="start">越细</text>
+<text x="786" y="444" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12.5" font-weight="700" fill="#374151" text-anchor="start">量越少</text>
+<text x="786" y="478" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">指标：7×24 告警</text>
+<text x="786" y="498" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">日志：只留几天</text>
+<rect x="742" y="100" width="290" height="62" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+<text x="758" y="126" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="13" font-weight="700" fill="#334155" text-anchor="start">谁便宜谁先上</text>
+<text x="758" y="148" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">指标在写入前聚合，日志是原文</text>
+<rect x="40" y="520" width="620" height="56" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+<text x="60" y="544" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="13.5" font-weight="700" fill="#334155" text-anchor="start">横向切面：OTel 50.9 —— 埋点分四层，换后端不改业务代码</text>
+<text x="60" y="566" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="400" fill="#475569" text-anchor="start">它管「数据怎么出去」，不管「先看哪一个」</text>
+<rect x="680" y="510" width="340" height="130" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="700" y="538" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="13.5" font-weight="700" fill="#4c1d95" text-anchor="start">出口：SLO 50.7 错误预算</text>
+<text x="700" y="566" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12.5" font-weight="400" fill="#5b21b6" text-anchor="start">预算还有 → 继续发版、继续冒险</text>
+<text x="700" y="590" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12.5" font-weight="400" fill="#5b21b6" text-anchor="start">预算烧完 → 冻结变更、先修可靠性</text>
+<text x="700" y="618" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="11.5" font-weight="400" fill="#6d28d9" text-anchor="start">50.5 告警 / 50.6 看板把结论送出去</text>
+<text x="40" y="676" font-family="-apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif" font-size="12" font-weight="400" fill="#6b7280" text-anchor="start">顺序反了会怎样：先动手/先 grep，拿到的是「自洽但不对」的证据——CPU 正常、日志一堆超时，P99 却不动。</text>
+</svg>

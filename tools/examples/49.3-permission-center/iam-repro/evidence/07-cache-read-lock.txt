@@ -1,0 +1,7 @@
+$ go test ./internal/authzserver/load/cache -run TestGetSecretSerializesWithReaders -v
+=== RUN   TestGetSecretSerializesWithReaders
+    lock_probe_test.go:43: GetSecret blocked 301.116417ms behind another reader's RLock: read path uses Lock(), not RLock()
+--- PASS: TestGetSecretSerializesWithReaders (0.30s)
+PASS
+ok  	github.com/marmotedu/iam/internal/authzserver/load/cache	(cached)
+EXIT=0

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 660" role="img" aria-labelledby="title desc">
+  <title id="title">持续剖析的数据流：应用里的 SDK 每 15 秒采一段带标签的 pprof，上传到 Pyroscope 按时序存储，查询时按 version 取两份合并 profile 做 diff</title>
+  <desc id="desc">左侧是应用进程：业务 handler 与 Pyroscope SDK，SDK 采 CPU、heap、goroutine、block 四类数据，每 15 秒一段，带 service、version、pod 标签。中间箭头是 pprof 上传。中间是 Pyroscope 单机：ingest 接收、按标签拆成 profile 时间序列、保留 7 到 14 天，查询接口按标签和时间窗合并出 profile。右侧是 v1 与 v2 两份合并 profile，交给 go tool pprof -diff_base 得到“哪个函数变热了”。底部一行是三个失败点：后端不可达、block 采样默认关闭、没有 version 标签就无法 diff。</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4b5563"/></marker>
+  </defs>
+  <rect width="1120" height="660" fill="#ffffff"/>
+
+  <text x="40" y="44" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="21" font-weight="700" fill="#111827">持续剖析：采一次 → 一直在采 → 按版本 diff</text>
+  <text x="40" y="70" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="13" fill="#6b7280">左边是每个 Pod 里发生的事，中间是存储与查询，右边是你真正要的那个答案</text>
+
+  <g font-family="-apple-system, 'PingFang SC', sans-serif">
+    <!-- 应用进程 -->
+    <rect x="40" y="96" width="300" height="392" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="60" y="124" font-size="14" font-weight="700" fill="#475569">① 应用进程（每个 Pod 一份）</text>
+
+    <rect x="60" y="140" width="260" height="66" rx="10" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.5"/>
+    <text x="190" y="166" text-anchor="middle" font-size="14.5" font-weight="700" fill="#312e81">业务 handler</text>
+    <text x="190" y="188" text-anchor="middle" font-size="12" fill="#312e81">CPU 时间 + 等待时间都在这里</text>
+
+    <line x1="190" y1="206" x2="190" y2="234" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="60" y="236" width="260" height="148" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+    <text x="190" y="262" text-anchor="middle" font-size="14.5" font-weight="700" fill="#065f46">Pyroscope SDK（在 main 里装配）</text>
+    <text x="76" y="288" font-size="12" fill="#065f46">· CPU：100 Hz 采栈，每 15 秒一段</text>
+    <text x="76" y="310" font-size="12" fill="#065f46">· heap / goroutine：按需采</text>
+    <text x="76" y="332" font-size="12" fill="#065f46">· block：要显式 SetBlockProfileRate</text>
+    <text x="76" y="354" font-size="12" fill="#065f46">· 标签：service / version / pod</text>
+    <text x="190" y="376" text-anchor="middle" font-size="11.5" fill="#047857">version 是 diff 的前提，不是可选项</text>
+
+    <line x1="190" y1="384" x2="190" y2="404" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+    <rect x="60" y="406" width="260" height="62" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+    <text x="190" y="430" text-anchor="middle" font-size="13.5" font-weight="700" fill="#92400e">pprof 上传（HTTP，每 15 秒）</text>
+    <text x="190" y="452" text-anchor="middle" font-size="11.5" fill="#92400e">后端挂掉不影响业务，但会白采</text>
+
+    <!-- 箭头：上传 -->
+    <line x1="340" y1="438" x2="420" y2="438" stroke="#4b5563" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="380" y="426" text-anchor="middle" font-size="11.5" fill="#4b5563">ingest</text>
+
+    <!-- 后端 -->
+    <rect x="422" y="96" width="300" height="392" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="442" y="124" font-size="14" font-weight="700" fill="#475569">② 存储与查询：Pyroscope 1.11</text>
+
+    <rect x="442" y="140" width="260" height="66" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+    <text x="572" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="#075985">ingester</text>
+    <text x="572" y="188" text-anchor="middle" font-size="12" fill="#075985">解压、校验、写入对象存储</text>
+
+    <line x1="572" y1="206" x2="572" y2="234" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="442" y="236" width="260" height="104" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="572" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#5b21b6">profile 时间序列（按标签）</text>
+    <text x="458" y="288" font-size="12" fill="#5b21b6">checkout{version="v1",pod="0"} …</text>
+    <text x="458" y="310" font-size="12" fill="#5b21b6">checkout{version="v2",pod="0"} …</text>
+    <text x="572" y="330" text-anchor="middle" font-size="11.5" fill="#6d28d9">原始 profile 留 7–14 天</text>
+
+    <line x1="572" y1="340" x2="572" y2="366" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="442" y="368" width="260" height="100" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+    <text x="572" y="394" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">查询：按标签 + 时间窗合并</text>
+    <text x="458" y="418" font-size="12" fill="#334155">SelectMergeProfile → pprof 字节</text>
+    <text x="458" y="440" font-size="12" fill="#334155">同一 version 的多个 Pod 合成一份</text>
+    <text x="572" y="460" text-anchor="middle" font-size="11.5" fill="#475569">不需要 trace_id，靠标签对齐</text>
+
+    <!-- 箭头：两份 profile -->
+    <line x1="722" y1="300" x2="798" y2="300" stroke="#4b5563" stroke-width="1.8" marker-end="url(#arr)"/>
+    <text x="760" y="288" text-anchor="middle" font-size="11.5" fill="#4b5563">两份 pprof</text>
+
+    <!-- 右侧：diff -->
+    <rect x="800" y="96" width="280" height="392" rx="14" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="820" y="124" font-size="14" font-weight="700" fill="#475569">③ 你要的答案</text>
+
+    <rect x="820" y="140" width="240" height="58" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="940" y="164" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">v1 合并 profile（发布前）</text>
+    <text x="940" y="186" text-anchor="middle" font-size="11.5" fill="#991b1b">同样时长、同样流量的基线</text>
+
+    <rect x="820" y="210" width="240" height="58" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+    <text x="940" y="234" text-anchor="middle" font-size="13.5" font-weight="700" fill="#991b1b">v2 合并 profile（发布后）</text>
+    <text x="940" y="256" text-anchor="middle" font-size="11.5" fill="#991b1b">唯一变量：这次发布的代码</text>
+
+    <line x1="940" y1="268" x2="940" y2="294" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arr)"/>
+
+    <rect x="820" y="296" width="240" height="76" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+    <text x="940" y="322" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">pprof -diff_base v1 v2</text>
+    <text x="940" y="345" text-anchor="middle" font-size="12" fill="#14532d">哪个函数“变热了”直接排出来</text>
+    <text x="940" y="363" text-anchor="middle" font-size="11.5" fill="#166534">不用猜、不用重启、不用登机器</text>
+
+    <rect x="820" y="392" width="240" height="76" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="940" y="416" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">同一套数据还能回答</text>
+    <text x="940" y="438" text-anchor="middle" font-size="11.5" fill="#475569">“上周三 14:00 CPU 花在哪”</text>
+    <text x="940" y="456" text-anchor="middle" font-size="11.5" fill="#475569">因为它一直在采，不是等你出事</text>
+  </g>
+
+  <!-- 底部失败点 -->
+  <rect x="40" y="512" width="1040" height="118" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+  <text x="60" y="540" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="14.5" font-weight="700" fill="#9a3412">三个最常见的“开了也白开”</text>
+  <text x="60" y="568" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12.5" fill="#9a3412">① 后端不可达：业务不挂，但日志一直刷上传失败——不监控它，你以为自己在采。</text>
+  <text x="60" y="592" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12.5" fill="#9a3412">② block 采样默认关闭：等待 200ms 的请求，block profile 里 0 个样本。</text>
+  <text x="60" y="616" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12.5" fill="#9a3412">③ 没有 version 标签：两份 profile 无法对齐，持续剖析退化成“偶尔看一眼”。</text>
+</svg>

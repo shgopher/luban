@@ -33,7 +33,7 @@ func main() {
 	fmt.Println("|---|---|---|---|---|---|")
 	for _, secs := range []int{10, 30, 300} {
 		n := secs * 100
-		for _, p := range []float64{0.5, 0.1, 0.01} {
+		for _, p := range []float64{0.5, 0.1, 0.01, 0.001} {
 			exp, lo, hi := ci(n, p)
 			fmt.Printf("| %ds | %d | %.1f%% | %.0f | %.2f%%–%.2f%% | ±%.0f%% |\n",
 				secs, n, p*100, exp, lo, hi, (hi-lo)/2/(p*100)*100)

@@ -1,0 +1,6 @@
+$ curl -s "http://127.0.0.1:18091/authz?sub=u-alice&obj=invoice&act=read"
+{"allowed":true,"version":3,"sub":"u-alice","obj":"invoice","act":"read","snapshot_age_ms":515,"latency_us":2}
+
+$ curl -s "http://127.0.0.1:18092/authz?sub=u-alice&obj=invoice&act=read"
+{"allowed":true,"version":3,"sub":"u-alice","obj":"invoice","act":"read","snapshot_age_ms":524,"latency_us":3}
+

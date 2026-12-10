@@ -1,0 +1,12 @@
+# 由 sql/export-policy.sh 生成，不要手改
+p, admin, t-001, user, disable
+p, employee, t-001, invoice, read
+p, employee, t-001, order, read
+p, finance, t-001, invoice, read
+p, finance, t-001, order, read
+p, manager, t-001, order, read
+p, manager, t-001, order, refund
+p, manager, t-001, order, update
+g, u-alice, manager, t-001
+g, u-bob, employee, t-001
+g, u-carol, finance, t-002

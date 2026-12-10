@@ -1,0 +1,29 @@
+purge-delay: 3
+health-check-path: healthz
+health-check-address: 127.0.0.1:17070
+omit-detailed-recording: false
+redis:
+  host: 127.0.0.1
+  port: 6391
+  database: 0
+  optimisation-max-idle: 20
+  optimisation-max-active: 0
+  enable-cluster: false
+pumps:
+  mongo:
+    type: mongo
+    meta:
+      collection_name: iam_analytics
+      mongo_url: mongodb://127.0.0.1:27018/iam
+      collection_cap_max_size_bytes: 1048576
+      collection_cap_enable: false
+log:
+  name: pump
+  development: false
+  level: debug
+  format: console
+  enable-color: false
+  disable-caller: false
+  disable-stacktrace: false
+  output-paths: /Users/shgopher/Desktop/family/luban/.cache/iam-run/pump.log,stdout
+  error-output-paths: /Users/shgopher/Desktop/family/luban/.cache/iam-run/pump.error.log

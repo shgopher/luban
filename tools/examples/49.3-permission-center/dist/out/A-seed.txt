@@ -1,0 +1,33 @@
+seed redis=127.0.0.1:6390 version=1 rows_bytes=421
+{
+  "grants": {
+    "admin": [
+      "user:disable"
+    ],
+    "employee": [
+      "invoice:read",
+      "order:read"
+    ],
+    "finance": [
+      "invoice:read",
+      "order:read"
+    ],
+    "manager": [
+      "order:read",
+      "order:refund",
+      "order:update"
+    ]
+  },
+  "bindings": {
+    "u-alice": [
+      "manager"
+    ],
+    "u-bob": [
+      "employee"
+    ],
+    "u-carol": [
+      "finance"
+    ]
+  }
+}
+

@@ -1,0 +1,210 @@
+
+[2026-12-10T11:35:43.900] ===== 0. 启动 Keycloak 并准备 realm / client / 用户 / 组 =====
+[2026-12-10T11:35:43.966] 启动 Keycloak 25.0.6：kc.sh start-dev --http-port 18088（日志 /Users/shgopher/Desktop/family/luban/.cache/49.3-iga/keycloak.log）
+[2026-12-10T11:35:50.267] Keycloak 就绪，java pid=79223（/Users/shgopher/Desktop/family/luban/.cache/49.3-iga/keycloak.pid）
+[2026-12-10T11:35:50.654] POST   /realms/master/protocol/openid-connect/token                   http=200 0.358s
+[2026-12-10T11:35:50.720] 重建 realm luban49（先删后建，旧数据不保留）
+[2026-12-10T11:35:51.494] 已删除旧 realm luban49
+[2026-12-10T11:35:52.621] POST   /admin/realms                                                  http=201 1.098s
+[2026-12-10T11:35:52.744] POST   /admin/realms/luban49/clients                                  http=201 0.069s
+[2026-12-10T11:35:52.810] GET    /admin/realms/luban49/clients?clientId=perm-sync               http=200 0.012s
+[2026-12-10T11:35:52.895] GET    /admin/realms/luban49/clients/e8e2e4e4-593a-4dbb-acc1-313f6677e1dc/service-account-user http=200 0.009s
+[2026-12-10T11:35:52.961] service account user id=dbb31a3f-3adc-456d-b2d8-dc2c3be7d014
+[2026-12-10T11:35:52.998] GET    /admin/realms/luban49/clients?clientId=realm-management        http=200 0.009s
+[2026-12-10T11:35:53.084] GET    /admin/realms/luban49/clients/64ca6456-2712-4fb3-9918-966c4913b874/roles http=200 0.007s
+[2026-12-10T11:35:53.172] POST   /admin/realms/luban49/users/dbb31a3f-3adc-456d-b2d8-dc2c3be7d014/role-mappings/clients/64ca6456-2712-4fb3-9918-966c4913b874 http=204 0.015s
+[2026-12-10T11:35:53.245] POST   /admin/realms/luban49/users                                    http=201 0.022s
+[2026-12-10T11:35:53.301] POST   /admin/realms/luban49/users                                    http=201 0.005s
+[2026-12-10T11:35:53.360] POST   /admin/realms/luban49/groups                                   http=201 0.007s
+[2026-12-10T11:35:53.414] POST   /admin/realms/luban49/groups                                   http=201 0.005s
+[2026-12-10T11:35:53.474] GET    /admin/realms/luban49/users?username=alice&exact=true          http=200 0.009s
+[2026-12-10T11:35:53.552] GET    /admin/realms/luban49/users?username=bob&exact=true            http=200 0.005s
+[2026-12-10T11:35:53.633] GET    /admin/realms/luban49/groups?search=manager&briefRepresentation=true http=200 0.009s
+[2026-12-10T11:35:53.711] GET    /admin/realms/luban49/groups?search=finance&briefRepresentation=true http=200 0.006s
+[2026-12-10T11:35:53.775] alice=c4728a65-0d9c-46ec-8c33-f1bca40ff527 manager_group=7e48c190-6b16-4eb6-8e51-1ede60665f20
+[2026-12-10T11:35:53.795] bob=f02c7f9e-f7a1-41b3-abc1-1aa98ac2e473 finance_group=884e23de-4a77-4244-9e7d-6b872564ad8a
+[2026-12-10T11:35:53.833] PUT    /admin/realms/luban49/users/c4728a65-0d9c-46ec-8c33-f1bca40ff527/groups/7e48c190-6b16-4eb6-8e51-1ede60665f20 http=204 0.009s
+[2026-12-10T11:35:53.888] PUT    /admin/realms/luban49/users/f02c7f9e-f7a1-41b3-abc1-1aa98ac2e473/groups/884e23de-4a77-4244-9e7d-6b872564ad8a http=204 0.005s
+[2026-12-10T11:35:53.971] GET    /admin/serverinfo                                              http=200 0.032s
+[2026-12-10T11:35:54.042] Keycloak serverinfo version=25.0.6
+[2026-12-10T11:35:54.078] GET    /admin/realms/luban49/groups?briefRepresentation=true          http=200 0.007s
+realm luban49 的组：
+  - finance (id=884e23de-4a77-4244-9e7d-6b872564ad8a)
+  - manager (id=7e48c190-6b16-4eb6-8e51-1ede60665f20)
+[2026-12-10T11:35:54.157] GET    /admin/realms/luban49/groups/7e48c190-6b16-4eb6-8e51-1ede60665f20/members?briefRepresentation=true http=200 0.006s
+manager 组成员：alice
+[2026-12-10T11:35:54.230] GET    /admin/realms/luban49/groups/884e23de-4a77-4244-9e7d-6b872564ad8a/members?briefRepresentation=true http=200 0.003s
+finance 组成员：bob
+
+身份源就绪：
+  Keycloak 25.0.6 @ http://127.0.0.1:18088（realm luban49）
+  client perm-sync：service account，密钥 perm-sync-secret-49.3
+  用户 alice ∈ manager，bob ∈ finance
+  停止：kill "$(cat /Users/shgopher/Desktop/family/luban/.cache/49.3-iga/keycloak.pid)"
+[2026-12-10T11:35:54.345] POST /realms/master/protocol/openid-connect/token (admin-cli) http=200 0.037002s
+[2026-12-10T11:35:54.431] POST /realms/luban49/protocol/openid-connect/token (client_credentials) http=200 0.015247s
+[2026-12-10T11:35:54.551] GET    /admin/realms/luban49/users?username=alice&exact=true          http=200 0.038s
+[2026-12-10T11:35:54.636] GET    /admin/realms/luban49/groups?search=manager&briefRepresentation=true http=200 0.005s
+[2026-12-10T11:35:54.702] alice_id=c4728a65-0d9c-46ec-8c33-f1bca40ff527 manager_group_id=7e48c190-6b16-4eb6-8e51-1ede60665f20
+
+[2026-12-10T11:35:54.725] ===== a. 初始同步：alice -> manager、bob -> finance =====
+[2026-12-10T11:35:55+08:00] 同步开始：realm=luban49 client=perm-sync db=permcenter.db tenant=t-001
+[2026-12-10T11:35:55+08:00] POST /realms/luban49/protocol/openid-connect/token  client_credentials  http=200 7.1ms  expires_in=300s  token=1382 字节
+[2026-12-10T11:35:55+08:00] GET  /admin/realms/luban49/groups  http=200 10.6ms  groups=2
+[2026-12-10T11:35:55+08:00] GET  /admin/realms/luban49/groups/884e23de/members  http=200 3.6ms  组=finance 成员=1
+         成员：bob
+[2026-12-10T11:35:55+08:00] GET  /admin/realms/luban49/groups/7e48c190/members  http=200 2.5ms  组=manager 成员=1
+         成员：alice
+
+同步前：user_role 0 条（其中 keycloak:perm-sync 管理 0 条，手工授权 0 条）
+新增授权 2 条：
+  + alice -> manager（granted_by=keycloak:perm-sync, granted_at=2026-12-10T11:35:55+08:00）
+  + bob -> finance（granted_by=keycloak:perm-sync, granted_at=2026-12-10T11:35:55+08:00）
+回收授权 0 条
+同步后：user_role 2 条（其中 keycloak:perm-sync 管理 2 条）
+本次写入 permission_audit 2 条：
+  #1 grant  subject=alice  code=role:manager     note=source=keycloak realm=luban49 group=manager via client_credentials client=perm-sync
+  #2 grant  subject=bob    code=role:finance     note=source=keycloak realm=luban49 group=finance via client_credentials client=perm-sync
+
+判定：alice 当前角色 [manager]（来源：t-001）
+判定结果：true —— alice 能否对部门 d-east 的资源执行 order:refund（租户 t-001）
+  命中：role=manager scope=dept
+✅ 初始授权行数：2
+✅ 初始授权内容：alice->manager
+bob->finance
+✅ 初始 grant 审计条数：2
+--- user_role ---
+uid    role_id  tenant_id  granted_by          granted_at               
+-----  -------  ---------  ------------------  -------------------------
+alice  manager  t-001      keycloak:perm-sync  2026-12-10T11:35:55+08:00
+bob    finance  t-001      keycloak:perm-sync  2026-12-10T11:35:55+08:00
+--- permission_audit ---
+id  actor               subject  code          action  ts                         note                                                      
+--  ------------------  -------  ------------  ------  -------------------------  ----------------------------------------------------------
+1   keycloak:perm-sync  alice    role:manager  grant   2026-12-10T11:35:55+08:00  source=keycloak realm=luban49 group=manager via client_cre
+2   keycloak:perm-sync  bob      role:finance  grant   2026-12-10T11:35:55+08:00  source=keycloak realm=luban49 group=finance via client_cre
+判定：alice 当前角色 [manager]（来源：t-001）
+判定结果：true —— alice 能否对部门 d-east 的资源执行 order:refund（租户 t-001）
+  命中：role=manager scope=dept
+
+[2026-12-10T11:35:55.325] ===== b. admin API 把 alice 移出 manager 组 -> 再同步 -> 授权回收 =====
+[2026-12-10T11:35:55.366] DELETE /admin/realms/luban49/users/c4728a65-0d9c-46ec-8c33-f1bca40ff527/groups/7e48c190-6b16-4eb6-8e51-1ede60665f20 http=204 0.012s
+✅ 移出组成员 HTTP 状态：204
+[2026-12-10T11:35:55.413] 已移出：alice 不再是 manager 组成员
+[2026-12-10T11:35:55+08:00] 同步开始：realm=luban49 client=perm-sync db=permcenter.db tenant=t-001
+[2026-12-10T11:35:55+08:00] POST /realms/luban49/protocol/openid-connect/token  client_credentials  http=200 5.3ms  expires_in=300s  token=1382 字节
+[2026-12-10T11:35:55+08:00] GET  /admin/realms/luban49/groups  http=200 2.1ms  groups=2
+[2026-12-10T11:35:55+08:00] GET  /admin/realms/luban49/groups/884e23de/members  http=200 3.2ms  组=finance 成员=1
+         成员：bob
+[2026-12-10T11:35:55+08:00] GET  /admin/realms/luban49/groups/7e48c190/members  http=200 2.4ms  组=manager 成员=0
+         成员：
+
+同步前：user_role 2 条（其中 keycloak:perm-sync 管理 2 条，手工授权 0 条）
+新增授权 0 条
+回收授权 1 条：
+  - alice -> manager（删除 user_role 行并写 permission_audit action=revoke）
+同步后：user_role 1 条（其中 keycloak:perm-sync 管理 1 条）
+本次写入 permission_audit 1 条：
+  #3 revoke subject=alice  code=role:manager     note=source=keycloak realm=luban49 group removed; group=manager client=perm-sync
+
+判定：alice 当前角色 []（来源：t-001）
+判定结果：false —— alice 能否对部门 d-east 的资源执行 order:refund（租户 t-001）
+  理由：user_role 中没有 alice 的任何授权行
+✅ 回收后授权行数：1
+✅ 回收后剩余授权：bob->finance
+✅ revoke 审计条数：1
+✅ revoke 审计主体：alice
+✅ revoke 审计对象：role:manager
+--- user_role ---
+uid  role_id  tenant_id  granted_by          granted_at               
+---  -------  ---------  ------------------  -------------------------
+bob  finance  t-001      keycloak:perm-sync  2026-12-10T11:35:55+08:00
+--- permission_audit ---
+id  actor               subject  code          action  ts                         note                                                      
+--  ------------------  -------  ------------  ------  -------------------------  ----------------------------------------------------------
+1   keycloak:perm-sync  alice    role:manager  grant   2026-12-10T11:35:55+08:00  source=keycloak realm=luban49 group=manager via client_cre
+2   keycloak:perm-sync  bob      role:finance  grant   2026-12-10T11:35:55+08:00  source=keycloak realm=luban49 group=finance via client_cre
+3   keycloak:perm-sync  alice    role:manager  revoke  2026-12-10T11:35:55+08:00  source=keycloak realm=luban49 group removed; group=manager
+判定：alice 当前角色 []（来源：t-001）
+判定结果：false —— alice 能否对部门 d-east 的资源执行 order:refund（租户 t-001）
+  理由：user_role 中没有 alice 的任何授权行
+
+[2026-12-10T11:35:55.699] ===== c. admin API 把 alice 加回 manager 组 -> 再同步 -> 授权恢复 =====
+[2026-12-10T11:35:55.733] PUT    /admin/realms/luban49/users/c4728a65-0d9c-46ec-8c33-f1bca40ff527/groups/7e48c190-6b16-4eb6-8e51-1ede60665f20 http=204 0.005s
+✅ 加回组成员 HTTP 状态：204
+[2026-12-10T11:35:55.777] 已加回：alice 重新成为 manager 组成员
+[2026-12-10T11:35:55+08:00] 同步开始：realm=luban49 client=perm-sync db=permcenter.db tenant=t-001
+[2026-12-10T11:35:55+08:00] POST /realms/luban49/protocol/openid-connect/token  client_credentials  http=200 5.0ms  expires_in=300s  token=1382 字节
+[2026-12-10T11:35:55+08:00] GET  /admin/realms/luban49/groups  http=200 4.6ms  groups=2
+[2026-12-10T11:35:55+08:00] GET  /admin/realms/luban49/groups/884e23de/members  http=200 4.8ms  组=finance 成员=1
+         成员：bob
+[2026-12-10T11:35:55+08:00] GET  /admin/realms/luban49/groups/7e48c190/members  http=200 4.8ms  组=manager 成员=1
+         成员：alice
+
+同步前：user_role 1 条（其中 keycloak:perm-sync 管理 1 条，手工授权 0 条）
+新增授权 1 条：
+  + alice -> manager（granted_by=keycloak:perm-sync, granted_at=2026-12-10T11:35:55+08:00）
+回收授权 0 条
+同步后：user_role 2 条（其中 keycloak:perm-sync 管理 2 条）
+本次写入 permission_audit 1 条：
+  #4 grant  subject=alice  code=role:manager     note=source=keycloak realm=luban49 group=manager via client_credentials client=perm-sync
+
+判定：alice 当前角色 [manager]（来源：t-001）
+判定结果：true —— alice 能否对部门 d-east 的资源执行 order:refund（租户 t-001）
+  命中：role=manager scope=dept
+✅ 恢复后授权行数：2
+✅ 恢复后授权内容：alice->manager
+bob->finance
+✅ 累计 grant 审计条数：3
+✅ revoke 审计条数（不应增加）：1
+--- user_role ---
+uid    role_id  tenant_id  granted_by          granted_at               
+-----  -------  ---------  ------------------  -------------------------
+alice  manager  t-001      keycloak:perm-sync  2026-12-10T11:35:55+08:00
+bob    finance  t-001      keycloak:perm-sync  2026-12-10T11:35:55+08:00
+--- permission_audit ---
+id  actor               subject  code          action  ts                         note                                                      
+--  ------------------  -------  ------------  ------  -------------------------  ----------------------------------------------------------
+1   keycloak:perm-sync  alice    role:manager  grant   2026-12-10T11:35:55+08:00  source=keycloak realm=luban49 group=manager via client_cre
+2   keycloak:perm-sync  bob      role:finance  grant   2026-12-10T11:35:55+08:00  source=keycloak realm=luban49 group=finance via client_cre
+3   keycloak:perm-sync  alice    role:manager  revoke  2026-12-10T11:35:55+08:00  source=keycloak realm=luban49 group removed; group=manager
+4   keycloak:perm-sync  alice    role:manager  grant   2026-12-10T11:35:55+08:00  source=keycloak realm=luban49 group=manager via client_cre
+判定：alice 当前角色 [manager]（来源：t-001）
+判定结果：true —— alice 能否对部门 d-east 的资源执行 order:refund（租户 t-001）
+  命中：role=manager scope=dept
+
+[2026-12-10T11:35:56.076] ===== d. 本次复跑的 curl 证据（真实时间 / 状态码 / 耗时） =====
+时间                      调用                                                                   HTTP  耗时(s)
+2026-12-10T11:35:50.675     POST /realms/master/protocol/openid-connect/token                        200   0.357594
+2026-12-10T11:35:52.644     POST /admin/realms                                                       201   1.097529
+2026-12-10T11:35:52.767     POST /admin/realms/luban49/clients                                       201   0.069114
+2026-12-10T11:35:52.832     GET /admin/realms/luban49/clients?clientId=perm-sync                     200   0.011703
+2026-12-10T11:35:52.917     GET /admin/realms/luban49/clients/e8e2e4e4-593a-4dbb-acc1-313f6677e1dc/service-account-user 200   0.008791
+2026-12-10T11:35:53.021     GET /admin/realms/luban49/clients?clientId=realm-management              200   0.008551
+2026-12-10T11:35:53.105     GET /admin/realms/luban49/clients/64ca6456-2712-4fb3-9918-966c4913b874/roles 200   0.006980
+2026-12-10T11:35:53.194     POST /admin/realms/luban49/users/dbb31a3f-3adc-456d-b2d8-dc2c3be7d014/role-mappings/clients/64ca6456-2712-4fb3-9918-966c4913b874 204   0.014611
+2026-12-10T11:35:53.266     POST /admin/realms/luban49/users                                         201   0.022022
+2026-12-10T11:35:53.323     POST /admin/realms/luban49/users                                         201   0.005419
+2026-12-10T11:35:53.380     POST /admin/realms/luban49/groups                                        201   0.006943
+2026-12-10T11:35:53.435     POST /admin/realms/luban49/groups                                        201   0.004619
+2026-12-10T11:35:53.495     GET /admin/realms/luban49/users?username=alice&exact=true                200   0.008895
+2026-12-10T11:35:53.572     GET /admin/realms/luban49/users?username=bob&exact=true                  200   0.005456
+2026-12-10T11:35:53.654     GET /admin/realms/luban49/groups?search=manager&briefRepresentation=true 200   0.009311
+2026-12-10T11:35:53.731     GET /admin/realms/luban49/groups?search=finance&briefRepresentation=true 200   0.005993
+2026-12-10T11:35:53.854     PUT /admin/realms/luban49/users/c4728a65-0d9c-46ec-8c33-f1bca40ff527/groups/7e48c190-6b16-4eb6-8e51-1ede60665f20 204   0.009471
+2026-12-10T11:35:53.909     PUT /admin/realms/luban49/users/f02c7f9e-f7a1-41b3-abc1-1aa98ac2e473/groups/884e23de-4a77-4244-9e7d-6b872564ad8a 204   0.005284
+2026-12-10T11:35:53.997     GET /admin/serverinfo                                                    200   0.032329
+2026-12-10T11:35:54.099     GET /admin/realms/luban49/groups?briefRepresentation=true                200   0.006856
+2026-12-10T11:35:54.177     GET /admin/realms/luban49/groups/7e48c190-6b16-4eb6-8e51-1ede60665f20/members?briefRepresentation=true 200   0.006493
+2026-12-10T11:35:54.251     GET /admin/realms/luban49/groups/884e23de-4a77-4244-9e7d-6b872564ad8a/members?briefRepresentation=true 200   0.003423
+2026-12-10T11:35:54.365     POST /realms/master/protocol/openid-connect/token (admin-cli)            200   0.037002
+2026-12-10T11:35:54.452     POST /realms/luban49/protocol/openid-connect/token (client_credentials)  200   0.015247
+2026-12-10T11:35:54.578     GET /admin/realms/luban49/users?username=alice&exact=true                200   0.038381
+2026-12-10T11:35:54.658     GET /admin/realms/luban49/groups?search=manager&briefRepresentation=true 200   0.004644
+2026-12-10T11:35:55.389     DELETE /admin/realms/luban49/users/c4728a65-0d9c-46ec-8c33-f1bca40ff527/groups/7e48c190-6b16-4eb6-8e51-1ede60665f20 204   0.011586
+2026-12-10T11:35:55.755     PUT /admin/realms/luban49/users/c4728a65-0d9c-46ec-8c33-f1bca40ff527/groups/7e48c190-6b16-4eb6-8e51-1ede60665f20 204   0.005234
+
+✅ 全链路通过：2 条授权 -> 移出组后 1 条 + 1 条 revoke 审计 -> 加回后 2 条；判定 true -> false -> true
+日志：/Users/shgopher/Desktop/family/luban/.cache/49.3-iga/verify-20261210-113543.log
+curl 证据：/Users/shgopher/Desktop/family/luban/.cache/49.3-iga/curl-evidence.tsv
+停止 Keycloak：kill "$(cat /Users/shgopher/Desktop/family/luban/.cache/49.3-iga/keycloak.pid)"

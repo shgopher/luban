@@ -1,0 +1,26 @@
+DROP TABLE
+psql:<stdin>:2: NOTICE:  table "orders_case" does not exist, skipping
+CREATE TABLE
+INSERT 0 3
+-- ① 只按资源 id 查（忘了租户）：拿到 t-002 的单
+ id  | tenant_id | owner | amount 
+-----+-----------+-------+--------
+ o-3 | t-002     | u-bob |    999
+(1 row)
+
+-- ② 按 (租户, id) 查：同一请求 0 行
+ id | tenant_id | owner | amount 
+----+-----------+-------+--------
+(0 rows)
+
+-- ③ 列表接口的两副面孔：漏租户 3 行（跨 2 个租户），带租户 2 行
+    variant     | rows 
+----------------+------
+ missing_tenant |    3
+(1 row)
+
+   variant   | rows 
+-------------+------
+ with_tenant |    2
+(1 row)
+

@@ -1,0 +1,35 @@
+== T+0:00 基线（0.2% 背景错误，200 rps）
+22:55:29 baseline                 ratio1h=n/a ratio5m=n/a alert=inactive
+22:56:00 baseline                 ratio1h=0.0025 ratio5m=0.0024999999999999996 alert=inactive
+22:56:30 baseline                 ratio1h=0.0023750000000000004 ratio5m=0.002375 alert=inactive
+22:57:00 baseline                 ratio1h=0.0025714285714285717 ratio5m=0.0025714285714285717 alert=inactive
+== T+2:00 注入 100% 错误
+instance=checkout-1 error_rate=1.00
+22:58:00 burn                     ratio1h=0.09388495561504524 ratio5m=0.09388495561504524 alert=pending
+22:58:30 burn                     ratio1h=0.18154536476017544 ratio5m=0.1815453647601754 alert=pending
+22:59:00 burn                     ratio1h=0.3222567400256482 ratio5m=0.32225674002564814 alert=pending
+22:59:30 burn                     ratio1h=0.4217975625554603 ratio5m=0.42179756255546036 alert=pending
+23:00:00 burn                     ratio1h=0.4958975779624863 ratio5m=0.49589757796248624 alert=pending
+23:00:30 burn                     ratio1h=0.5531905558408041 ratio5m=0.5531905558408041 alert=firing
+23:01:01 burn                     ratio1h=0.5988053320499866 ratio5m=0.5988053320499866 alert=firing
+23:01:31 burn                     ratio1h=0.6359786645289844 ratio5m=0.6919829723381264 alert=firing
+== T+6:00 恢复 0.2% 错误
+instance=checkout-1 error_rate=0.00
+23:02:01 recover                  ratio1h=0.6668533567217428 ratio5m=0.7986212536037418 alert=firing
+23:02:31 recover                  ratio1h=0.5953675048905127 ratio5m=0.7986823158484575 alert=firing
+23:03:01 recover                  ratio1h=0.5539673578491306 ratio5m=0.7522315436241611 alert=firing
+23:03:31 recover                  ratio1h=0.5179967140702408 ratio5m=0.6518120805369126 alert=firing
+23:04:02 recover                  ratio1h=0.48640499266535075 ratio5m=0.5513422818791947 alert=firing
+23:04:32 recover                  ratio1h=0.45846167525360154 ratio5m=0.4508724832214765 alert=firing
+23:05:02 recover                  ratio1h=0.433568783111955 ratio5m=0.35040268456375834 alert=firing
+23:05:32 recover                  ratio1h=0.41123510431660243 ratio5m=0.24989932885906038 alert=firing
+23:06:02 recover                  ratio1h=0.3911399846519835 ratio5m=0.14947986577181208 alert=firing
+23:06:32 recover                  ratio1h=0.37288241948297957 ratio5m=0.04895973154362415 alert=firing
+23:07:02 recover                  ratio1h=0.35627507117675405 ratio5m=0.002063758389261745 alert=inactive
+23:07:32 recover                  ratio1h=0.34109848023507927 ratio5m=0.002030201342281879 alert=inactive
+23:08:03 recover                  ratio1h=0.3271830049452841 ratio5m=0.002030201342281879 alert=inactive
+23:08:33 recover                  ratio1h=0.31437923928665473 ratio5m=0.0020469798657718123 alert=inactive
+== 结束时三档告警的最终状态
+slo-budget-burn CheckoutErrorBudgetBurnFast inactive ok
+slo-budget-burn CheckoutErrorBudgetBurnSlow pending ok
+slo-budget-burn CheckoutErrorBudgetBurnTrend pending ok

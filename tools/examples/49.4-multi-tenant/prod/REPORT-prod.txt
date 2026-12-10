@@ -1,0 +1,36 @@
+== ① 正确路径：每个请求一个事务，租户由中间件写入
+  tenant=t-001  看到 2 行  [o-1]  [o-2]
+  tenant=t-002  看到 1 行  [o-3]
+  tenant=t-003  看到 1 行  [o-4]
+
+== ② 失败路径 A：绕过 withTenant 直接查（漏了中间件 / 定时任务直接拿 pool）
+  未设 app.tenant_id，看到 0 行（fail closed，不是全表）
+
+== ③ 失败路径 B：用 SET（不带 LOCAL），租户泄漏到下一个请求
+  request#1（SET，t-001）：2 行
+  request#2（漏设租户）：2 行 ← 上一个请求的租户还在
+  request#3（SET LOCAL，t-002）：1 行
+  request#4（漏设租户）：2 行 ← SET LOCAL 没有清洗连接，只临时盖住
+  RESET 之后（漏设租户）：0 行
+
+-- 对照：干净的连接池里只用 SET LOCAL，事务结束不留痕迹
+  request#1（SET LOCAL，t-002）：1 行
+  request#2（漏设租户）：0 行 ← 没有残留，fail closed
+
+== ④ 失败路径 C：写路径——跨租户写被拒，改别人的行「静默成功 0 行」
+  UPDATE o-3（属 t-002）：影响 0 行，err=nil
+  INSERT 到 t-002：err=ERROR: new row violates row-level security policy for table "orders" (SQLSTATE 42501)
+  事务失败: commit unexpectedly resulted in rollback
+
+== ⑤ 失败路径 D：应用账号是表 owner —— owner 自己能关掉 FORCE
+  owner + NO FORCE + 设了 t-001：4 行 ← 策略被绕过，一次改表就失效
+  owner + FORCE + 设了 t-001：2 行 ← 恢复约束
+
+== ⑥ 代价：withTenant 的 4 次往返 vs 单条查询
+  withTenant（BEGIN+set_config+查询+COMMIT）：880µs/次
+  裸查询（未设租户，只测往返）：201µs/次
+  差值：678µs/次（三个额外往返，本机回环；跨可用区按 RTT 放大）
+
+== ⑦ 事务不回滚的兜底：fn 返回错误时租户变量是否残留
+  withTenant 返回 err=业务错误，故意回滚
+  紧接着的裸查询：0 行（回滚把 SET LOCAL 一起带走了）

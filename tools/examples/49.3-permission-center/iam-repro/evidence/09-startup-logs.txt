@@ -1,0 +1,54 @@
+### iam-apiserver (key lines)
+2026-12-10 11:23:26.275	DEBUG	apiserver	storage/redis_cluster.go:100	Connecting to redis cluster
+2026-12-10 11:23:26.276	INFO	apiserver	storage/redis_cluster.go:232	--> [REDIS] Creating single-node client
+2026-12-10 11:23:26.276	INFO	apiserver	server/genericapiserver.go:166	Start to listening the incoming requests on https address: 127.0.0.1:18443
+2026-12-10 11:23:26.276	INFO	apiserver	server/genericapiserver.go:147	Start to listening the incoming requests on http address: 127.0.0.1:18080
+2026-12-10 11:23:26.279	DEBUG	apiserver	storage/redis_cluster.go:100	Connecting to redis cluster
+2026-12-10 11:23:26.280	INFO	apiserver	storage/redis_cluster.go:232	--> [REDIS] Creating single-node client
+2026-12-10 11:23:36.244	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/user.go:76][3.843ms] [rows:1] SELECT * FROM `user` WHERE name = 'admin' and status = 1 ORDER BY `user`.`id` LIMIT 1
+2026-12-10 11:23:36.316	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/user.go:35][4.880ms] [rows:1] UPDATE `user` SET `instanceID`='user-lingfei',`name`='admin',`extendShadow`='{}',`createdAt`='2021-05-27 18:01:40',`updatedAt`='2026-12-10 11:23:36.313',`status`=1,`nickname`='admin',`password`='$2a$10$WnQD2DCfWVhlGmkQ8pdLkesIGPf9KJB7N1mhSOqulbgN7ZMo44Mv2',`email`='admin@foxmail.com',`phone`='1812884xxxx',`isAdmin`=1,`loginedAt`='2026-12-10 11:23:36.311' WHERE `id` = 1
+2026-12-10 11:23:36.326	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/user.go:76][0.437ms] [rows:1] SELECT * FROM `user` WHERE name = 'admin' and status = 1 ORDER BY `user`.`id` LIMIT 1
+2026-12-10 11:23:41.659	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/user.go:76][10.198ms] [rows:1] SELECT * FROM `user` WHERE name = 'admin' and status = 1 ORDER BY `user`.`id` LIMIT 1
+2026-12-10 11:23:41.743	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/user.go:35][1.676ms] [rows:1] UPDATE `user` SET `instanceID`='user-lingfei',`name`='admin',`extendShadow`='{}',`createdAt`='2021-05-27 18:01:40',`updatedAt`='2026-12-10 11:23:41.743',`status`=1,`nickname`='admin',`password`='$2a$10$WnQD2DCfWVhlGmkQ8pdLkesIGPf9KJB7N1mhSOqulbgN7ZMo44Mv2',`email`='admin@foxmail.com',`phone`='1812884xxxx',`isAdmin`=1,`loginedAt`='2026-12-10 11:23:41.742' WHERE `id` = 1
+2026-12-10 11:23:41.824	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/user.go:30][1.509ms] [rows:1] INSERT INTO `user` (`instanceID`,`name`,`extendShadow`,`createdAt`,`updatedAt`,`status`,`nickname`,`password`,`email`,`phone`,`isAdmin`,`loginedAt`) VALUES ('','alice','null','2026-12-10 11:23:41.824','2026-12-10 11:23:41.824',1,'alice','$2a$10$fqWlLEkiBnJzkkIfrN.DtOGbMj8RuPDmKhMW8iw8Ka39IxxA5Cmwy','alice@example.com','18100000001',0,'2026-12-10 11:23:41.823')
+2026-12-10 11:23:41.834	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/secret.go:97][0.561ms] [rows:0] SELECT * FROM `secret` WHERE username = 'admin' AND  name like '%%' ORDER BY id desc
+2026-12-10 11:23:41.834	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/secret.go:100][0.461ms] [rows:1] SELECT count(*) FROM `secret` WHERE username = 'admin' AND  name like '%%'
+2026-12-10 11:23:41.836	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/secret.go:30][1.978ms] [rows:1] INSERT INTO `secret` (`instanceID`,`name`,`extendShadow`,`createdAt`,`updatedAt`,`username`,`secretID`,`secretKey`,`expires`,`description`) VALUES ('','authztest','null','2026-12-10 11:23:41.835','2026-12-10 11:23:41.835','admin','fSudxatyacVz7dDtdN5w794EI3CFA3Ne50q2','Qqtalz1Odf6tMbqqx29qkviqpHhy48ca',0,'admin secret')
+2026-12-10 11:23:44.812	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/policy.go:30][2.702ms] [rows:1] INSERT INTO `policy` (`instanceID`,`name`,`extendShadow`,`createdAt`,`updatedAt`,`username`,`policyShadow`) VALUES ('','authztest','null','2026-12-10 11:23:44.81','2026-12-10 11:23:44.81','admin','{"id":"authztest","description":"One policy to rule them all.","subjects":["users:alice"],"effect":"allow","resources":["resources:articles:\u003c.*\u003e","resources:printer"],"actions":["delete","\u003ccreate|update\u003e"],"conditions":{},"meta":null}')
+2026-12-10 11:23:50.013	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/secret.go:97][3.850ms] [rows:1] SELECT * FROM `secret` WHERE  name like '%%' ORDER BY id desc
+2026-12-10 11:23:50.014	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/secret.go:100][0.196ms] [rows:1] SELECT count(*) FROM `secret` WHERE  name like '%%'
+2026-12-10 11:23:50.022	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/policy.go:115][0.746ms] [rows:1] SELECT * FROM `policy` WHERE name like '%%' ORDER BY id desc
+2026-12-10 11:23:50.022	INFO	apiserver	gorm@v1.22.4/callbacks.go:134	[mysql/policy.go:118][0.185ms] [rows:1] SELECT count(*) FROM `policy` WHERE name like '%%'
+
+### iam-authz-server (gRPC + initial cache load)
+2026-12-10 11:23:50.000	INFO	authzserver	storage/redis_cluster.go:232	--> [REDIS] Creating single-node client
+2026-12-10 11:23:50.001	INFO	authzserver	storage/redis_cluster.go:232	--> [REDIS] Creating single-node client
+2026-12-10 11:23:50.004	INFO	authzserver	apiserver/apiserver.go:55	Connected to grpc server, address: 127.0.0.1:18081
+2026-12-10 11:23:50.007	INFO	authzserver	apiserver/secret.go:30	Loading secrets
+2026-12-10 11:23:50.014	INFO	authzserver	apiserver/secret.go:53	Secrets found (1 total):
+2026-12-10 11:23:50.021	INFO	authzserver	apiserver/policy.go:32	Loading policies
+2026-12-10 11:23:50.022	INFO	authzserver	apiserver/policy.go:55	Policies found (1 total)[username:name]:
+2026-12-10 11:23:50.028	INFO	authzserver	server/genericapiserver.go:147	Start to listening the incoming requests on http address: 127.0.0.1:19090
+2026-12-10 11:23:50.028	INFO	authzserver	server/genericapiserver.go:166	Start to listening the incoming requests on https address: 127.0.0.1:19443
+2026-12-10 11:24:28.006	INFO	authzserver	apiserver/secret.go:30	Loading secrets
+2026-12-10 11:24:28.033	INFO	authzserver	apiserver/secret.go:53	Secrets found (1 total):
+2026-12-10 11:24:28.040	INFO	authzserver	apiserver/policy.go:32	Loading policies
+2026-12-10 11:24:28.043	INFO	authzserver	apiserver/policy.go:55	Policies found (2 total)[username:name]:
+2026-12-10 11:28:13.001	INFO	authzserver	apiserver/secret.go:30	Loading secrets
+2026-12-10 11:28:13.007	INFO	authzserver	apiserver/secret.go:53	Secrets found (1 total):
+2026-12-10 11:28:13.025	INFO	authzserver	apiserver/policy.go:32	Loading policies
+2026-12-10 11:28:13.028	INFO	authzserver	apiserver/policy.go:55	Policies found (3 total)[username:name]:
+2026-12-10 11:28:31.000	INFO	authzserver	apiserver/secret.go:30	Loading secrets
+2026-12-10 11:28:31.006	INFO	authzserver	apiserver/secret.go:53	Secrets found (1 total):
+2026-12-10 11:28:31.016	INFO	authzserver	apiserver/policy.go:32	Loading policies
+2026-12-10 11:28:31.017	INFO	authzserver	apiserver/policy.go:55	Policies found (4 total)[username:name]:
+
+### redis
+# Server
+redis_version:8.10.2
+redis_git_sha1:00000000
+redis_git_dirty:1
+redis-test-fa3d7e63-6507-4e80-b814-217c4327a3cb
+redis-test-aac284ec-cafc-4b98-a147-92cedab90655
+redis-test-479d899b-a7fb-4242-a043-f6866fa109b3
+redis-test-d1293fd0-2dba-47ed-9723-b321993df936

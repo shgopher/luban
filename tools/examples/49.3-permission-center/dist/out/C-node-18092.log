@@ -1,0 +1,10 @@
+2026/12/10 11:35:36.097110 node=:18092 event=start redis=127.0.0.1:6390 poll=0s reconcile=3s
+2026/12/10 11:35:36.098196 node=:18092 event=snapshot_applied source=startup version=1 old_version=0 rows_bytes=421 digest=e2065fd09cfd took_ms=0.429
+2026/12/10 11:35:36.098233 node=:18092 event=http_listen addr=:18092
+2026/12/10 11:35:36.098330 node=:18092 event=poll_disabled flag=-poll=0 fallback=notify+reconcile
+2026/12/10 11:35:36.098528 node=:18092 event=subscription_ready channel=policy.changed
+2026/12/10 11:35:39.099984 node=:18092 event=reconcile_ok source=reconcile version=1 changed=false checks=0 digest=e2065fd09cfd took_ms=0.543
+redis: 2026/12/10 11:35:39 pubsub.go:159: redis: discarding bad PubSub connection: EOF
+2026/12/10 11:35:39.117064 node=:18092 event=subscription_lost err="EOF" action=stop_resubscribe fallback=poll+reconcile
+2026/12/10 11:35:42.098793 node=:18092 event=snapshot_applied source=reconcile version=2 old_version=1 rows_bytes=443 digest=ca1fdc6a62df took_ms=0.330
+2026/12/10 11:35:42.225133 node=:18092 event=stopped

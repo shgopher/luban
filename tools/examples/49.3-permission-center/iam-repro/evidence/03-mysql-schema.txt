@@ -1,0 +1,19 @@
+$ mysql -h127.0.0.1 -P3308 -uiam iam -e "show tables; select id,name,isAdmin from user;"
+Tables_in_iam
+policy
+policy_audit
+secret
+user
+id	name	isAdmin
+1	admin	1
+38	alice	0
+Trigger	Event	Table	Statement	Timing	Created	sql_mode	Definer	character_set_client	collation_connection	Database Collation
+policy_BEFORE_DELETE	DELETE	policy	BEGIN\n\tinsert into policy_audit values(old.id, old.instanceID, old.name, old.username, old.policyShadow, old.extendShadow, old.createdAt, old.updatedAt, curtime());\nEND	BEFORE	2026-12-10 11:22:51.86	STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION	iam@127.0.0.1	utf8mb4	utf8mb4_general_ci	utf8mb3_general_ci
+user_BEFORE_DELETE	DELETE	user	BEGIN\n\tdelete from secret where username = old.name;\n    delete from policy where username = old.name;\nEND	BEFORE	2026-12-10 11:22:51.88	PIPES_AS_CONCAT,ANSI_QUOTES,ONLY_FULL_GROUP_BY,NO_AUTO_VALUE_ON_ZERO,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION	iam@127.0.0.1	utf8mb4	utf8mb4_general_ci	utf8mb3_general_ci
+
+$ select count(*) from policy; select id,name,username,left(policyShadow,80) from policy;
+count(*)
+2
+id	name	username	left(policyShadow,60)
+47	authztest	admin	{"id":"authztest","description":"One policy to rule them all
+100	reconprobe	admin	{"id":"reconprobe","description":"direct db insert, no notif

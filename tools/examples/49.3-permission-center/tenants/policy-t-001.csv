@@ -1,0 +1,13 @@
+# 由 tenants/export-policy.sh 生成（tenant=t-001），不要手改
+# tenant=t-001 p=8 g=3 total=11
+p, admin, t-001, user, disable
+p, employee, t-001, invoice, read
+p, employee, t-001, order, read
+p, finance, t-001, invoice, read
+p, finance, t-001, order, read
+p, manager, t-001, order, read
+p, manager, t-001, order, refund
+p, manager, t-001, order, update
+g, u-alice, manager, t-001
+g, u-bob, employee, t-001
+g, u-frank, admin, t-001

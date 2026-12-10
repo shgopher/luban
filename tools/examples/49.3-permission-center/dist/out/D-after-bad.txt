@@ -1,0 +1,12 @@
+$ curl -s "http://127.0.0.1:18091/authz?sub=u-alice&obj=invoice&act=read"
+{"allowed":false,"version":1,"sub":"u-alice","obj":"invoice","act":"read","snapshot_age_ms":781,"latency_us":2}
+
+$ curl -s "http://127.0.0.1:18091/authz?sub=u-alice&obj=order&act=read"
+{"allowed":true,"version":1,"sub":"u-alice","obj":"order","act":"read","snapshot_age_ms":790,"latency_us":3}
+
+$ curl -s "http://127.0.0.1:18092/authz?sub=u-alice&obj=invoice&act=read"
+{"allowed":false,"version":1,"sub":"u-alice","obj":"invoice","act":"read","snapshot_age_ms":730,"latency_us":2}
+
+$ curl -s "http://127.0.0.1:18091/status"
+{"node":":18091","version":1,"snapshot_age_ms":808,"digest":"e2065fd09cfd","checks":4,"reload_ok":1,"reload_fail":5,"subscription_ok":true,"poll_every_ms":200,"reconcile_every_ms":3000}
+

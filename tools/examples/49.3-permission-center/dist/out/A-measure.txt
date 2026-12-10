@@ -1,0 +1,8 @@
+measure nodes=http://127.0.0.1:18091,http://127.0.0.1:18092 sub=u-alice obj=invoice act=read rounds=3
+round version expect change                                         publish->effective (ms)
+1     2       true   grant manager:invoice:read                     http://127.0.0.1:18091=0.496  http://127.0.0.1:18092=0.495
+      first_response=node=http://127.0.0.1:18091 at_ms=0.496 allowed=true version=2
+2     3       false  revoke manager:invoice:read                    http://127.0.0.1:18091=1.359  http://127.0.0.1:18092=1.344
+      first_response=node=http://127.0.0.1:18091 at_ms=1.359 allowed=false version=3
+3     4       true   grant manager:invoice:read                     http://127.0.0.1:18091=0.854  http://127.0.0.1:18092=0.841
+      first_response=node=http://127.0.0.1:18091 at_ms=0.854 allowed=true version=4

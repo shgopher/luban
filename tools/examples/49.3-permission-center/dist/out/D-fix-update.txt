@@ -1,0 +1,34 @@
+update version=3 action=rebuild_from_default,grant manager:invoice:read publish_epoch_ms=1796873743088
+{
+  "grants": {
+    "admin": [
+      "user:disable"
+    ],
+    "employee": [
+      "invoice:read",
+      "order:read"
+    ],
+    "finance": [
+      "invoice:read",
+      "order:read"
+    ],
+    "manager": [
+      "invoice:read",
+      "order:read",
+      "order:refund",
+      "order:update"
+    ]
+  },
+  "bindings": {
+    "u-alice": [
+      "manager"
+    ],
+    "u-bob": [
+      "employee"
+    ],
+    "u-carol": [
+      "finance"
+    ]
+  }
+}
+

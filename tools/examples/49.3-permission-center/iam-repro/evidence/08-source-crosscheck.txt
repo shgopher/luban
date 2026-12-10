@@ -1,0 +1,51 @@
+$ grep -rn "RedisNotifier" --include=*.go .
+./internal/authzserver/load/redis_signals.go:75:// RedisNotifier will use redis pub/sub channels to send notifications.
+./internal/authzserver/load/redis_signals.go:76:type RedisNotifier struct {
+./internal/authzserver/load/redis_signals.go:82:func (r *RedisNotifier) Notify(notif interface{}) bool {
+
+$ grep -rn "Signature" --include=*.go internal/authzserver internal/pkg/middleware
+internal/authzserver/load/redis_signals.go:34:	Signature     string              `json:"signature"`
+internal/authzserver/load/redis_signals.go:35:	SignatureAlgo crypto.Hash         `json:"algorithm"`
+internal/authzserver/load/redis_signals.go:40:	n.SignatureAlgo = crypto.SHA256
+internal/authzserver/load/redis_signals.go:42:	n.Signature = hex.EncodeToString(hash[:])
+internal/pkg/middleware/auth/cache.go:88:			core.WriteResponse(c, errors.WithCode(code.ErrSignatureInvalid, err.Error()), nil)
+internal/pkg/middleware/auth/basic.go:41:				errors.WithCode(code.ErrSignatureInvalid, "Authorization header format is wrong."),
+internal/pkg/middleware/auth/basic.go:55:				errors.WithCode(code.ErrSignatureInvalid, "Authorization header format is wrong."),
+internal/pkg/middleware/auth/auto.go:61:			core.WriteResponse(c, errors.WithCode(code.ErrSignatureInvalid, "unrecognized Authorization header."), nil)
+
+$ grep -rn "Publish(load.RedisPubSubChannel\|json.Marshal(load.Notification" --include=*.go .
+./internal/pkg/middleware/publish.go:54:		message, _ := json.Marshal(load.Notification{Command: command})
+./internal/pkg/middleware/publish.go:56:		if err := redisStore.Publish(load.RedisPubSubChannel, string(message)); err != nil {
+
+--- pump GetAndDeleteSet then writeToPumps (server.go:104,128) ---
+			log.Errorf("could not release iam-pump lock. err: %v", err)
+		}
+	}()
+
+	analyticsValues := s.analyticsStore.GetAndDeleteSet(storage.AnalyticsKeyName)
+	if len(analyticsValues) == 0 {
+		return
+	}
+
+	// Convert to something clean
+	keys := make([]interface{}, len(analyticsValues))
+
+	for i, v := range analyticsValues {
+		decoded := analytics.AnalyticsRecord{}
+		err := msgpack.Unmarshal([]byte(v.(string)), &decoded)
+		log.Debugf("Decoded Record: %v", decoded)
+		if err != nil {
+			log.Errorf("Couldn't unmarshal analytics data: %s", err.Error())
+		} else {
+			if s.omitDetails {
+				decoded.Policies = ""
+				decoded.Deciders = ""
+			}
+			keys[i] = interface{}(decoded)
+		}
+	}
+
+	// Send to pumps
+	writeToPumps(keys, s.secInterval)
+}
+

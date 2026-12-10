@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # 50.8 持续剖析实验：从「采一次」到「按版本 diff」的完整复现。
 #
-# 前置：Docker（grafana/pyroscope:1.11.0）、Go 1.22+、python3。
+# 前置：Docker（grafana/pyroscope:1.11.0）、Go 1.27+、python3。
 # 产物全部落在 .cache/，正文引用的每个数字都能在这里找到原始文件。
 #
 # 用法：
 #   bash scripts/run.sh           # 全流程，约 6 分钟
 #   bash scripts/run.sh core      # 只跑 v1/v2 差分与等待分析，约 4 分钟
+#   bash scripts/run.sh failure   # 只跑失败路径与开销，约 3 分钟（需先跑过 core）
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -29,7 +30,8 @@ wait_http() { # url, seconds
   return 1
 }
 
-cleanup() { pkill -f "50.8-profiling/.cache/service" 2>/dev/null || true; }
+# 只按端口杀，避免误伤同仓库其它示例的服务
+cleanup() { lsof -ti tcp:9500 2>/dev/null | xargs -r kill -9 2>/dev/null || true; }
 trap cleanup EXIT
 
 echo "== 0. 启动 Pyroscope $PYRO_IMG"
@@ -44,6 +46,12 @@ echo "== 1. 编译"
 go build -o .cache/service ./service
 go build -o .cache/loadgen ./loadgen
 go build -o .cache/offcpu ./principle/offcpu
+
+# 只跑失败路径与开销时，不需要前面的采集
+if [ "$MODE" = "failure" ]; then
+  bash scripts/failures.sh
+  exit 0
+fi
 
 echo
 echo "== 2. 原理版：采样误差"
@@ -70,6 +78,7 @@ run_phase() { # version, extra_env, secs, load_conc
   curl -s "http://$ADDR/stats" > ".cache/stats-$ver.json"
   kill "$pid" 2>/dev/null || true
   wait "$pid" 2>/dev/null || true
+  lsof -ti tcp:9500 2>/dev/null | xargs -r kill -9 2>/dev/null || true
   e=$(now_ms)
   echo "$s $e" > ".cache/window-$ver"
   echo "phase $ver: $(cat ".cache/stats-$ver.json")"
@@ -107,6 +116,7 @@ run_wait_phase() {
   curl -s "http://$ADDR/stats" > ".cache/stats-$ver.json"
   kill "$pid" 2>/dev/null || true
   wait "$pid" 2>/dev/null || true
+  lsof -ti tcp:9500 2>/dev/null | xargs -r kill -9 2>/dev/null || true
   e=$(now_ms)
   echo "$s $e" > ".cache/window-$ver"
 }
@@ -130,51 +140,8 @@ if [ "$MODE" = "core" ]; then
 fi
 
 echo
-echo "== 7. 失败路径 A：剖析后端不可达"
-(VERSION=v-dead ADDR=$ADDR PYROSCOPE_ADDR=http://127.0.0.1:4999 ./.cache/service > .cache/service-dead.log 2>&1 &)
-sleep 2
-curl -s "http://$ADDR/order" >/dev/null && echo "业务请求仍然成功"
-sleep 12
-curl -s "http://$ADDR/stats"; echo
-grep -c "ERROR" .cache/service-dead.log | xargs -I{} echo "上传失败日志条数: {}"
-grep "ERROR" .cache/service-dead.log | head -1 | cut -c1-160
-pkill -f "50.8-profiling/.cache/service" 2>/dev/null || true
 
-echo
-echo "== 8. 失败路径 B：block 采样默认关闭（BLOCK_RATE=0）"
-S=$(now_ms)
-(VERSION=v-noblock BLOCK_RATE=0 ADDR=$ADDR ./.cache/service > .cache/service-noblock.log 2>&1 &)
-sleep 2
-curl -s "http://$ADDR/admin/wait?ms=200" >/dev/null
-./.cache/loadgen -secs 25 -conc 4 > .cache/load-noblock.log 2>&1
-E=$(now_ms)
-pkill -f "50.8-profiling/.cache/service" 2>/dev/null || true
-sleep 15
-python3 scripts/fetch_profile.py 'block:delay:nanoseconds:contentions:count' \
-  '{service_name="checkout",version="v-noblock"}' "$S" "$E" .cache/noblock-block.pprof
-go tool pprof -top .cache/noblock-block.pprof 2>/dev/null | tail -4
-
-echo
-echo "== 9. 失败路径 C：没有 version 标签就查不到"
-read -r S E < .cache/window-v1
-python3 scripts/fetch_profile.py 'process_cpu:cpu:nanoseconds:cpu:nanoseconds' \
-  '{service_name="checkout",version="v9"}' "$S" "$E" .cache/v9-cpu.pprof
-go tool pprof -top .cache/v9-cpu.pprof 2>/dev/null | tail -3
-
-echo
-echo "== 10. 开销：开/关各 3 轮，每轮 20s"
-: > .cache/overhead.txt
-for i in 1 2 3; do
-  for mode in false true; do
-    (VERSION=bench ADDR=$ADDR PROFILE_ENABLED=$mode ./.cache/service > .cache/bench.log 2>&1 &)
-    sleep 2
-    ./.cache/loadgen -secs 20 -conc 8 > .cache/loadbench.log 2>&1
-    echo "round=$i profiling=$mode $(curl -s http://$ADDR/stats)" >> .cache/overhead.txt
-    pkill -f "50.8-profiling/.cache/service" 2>/dev/null || true
-    sleep 1
-  done
-done
-cat .cache/overhead.txt
+bash scripts/failures.sh
 
 echo
 echo "== 完成。产物在 .cache/；Pyroscope 仍在 4040 上运行（docker rm -f luban508-pyro 可停）"

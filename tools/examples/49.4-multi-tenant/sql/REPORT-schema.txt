@@ -1,0 +1,67 @@
+
+== 0. 两个租户各一个 schema，同名表各一份
+psql:<stdin>:6: NOTICE:  drop cascades to table t001.orders
+DROP SCHEMA
+psql:<stdin>:7: NOTICE:  drop cascades to table t002.orders
+DROP SCHEMA
+psql:<stdin>:8: ERROR:  role "schema_app" cannot be dropped because some objects depend on it
+DETAIL:  privileges for schema t003
+privileges for table t003.orders
+CREATE SCHEMA
+CREATE SCHEMA
+CREATE TABLE
+CREATE TABLE
+INSERT 0 2
+INSERT 0 1
+psql:<stdin>:15: ERROR:  role "schema_app" already exists
+GRANT
+GRANT
+You are now connected to database "tenantdb" as user "schema_app".
+
+== 1. 设了 search_path：只看到本租户的行
+SET
+       case       | visible_rows 
+------------------+--------------
+ search_path=t001 |            2
+(1 row)
+
+SET
+       case       | visible_rows 
+------------------+--------------
+ search_path=t002 |            1
+(1 row)
+
+
+== 2. 没设 search_path：落回 public，命中的是同名的另一张表 —— permission denied
+   （fail closed，但错误形式取决于这个库里还留着什么表；public 上若有权限就是串号）
+RESET
+psql:<stdin>:32: ERROR:  permission denied for table orders
+
+== 3. 和 SET LOCAL 一样的坑：search_path 用 SET 会留在会话上
+SET
+            case            | visible_rows 
+----------------------------+--------------
+ request#1 search_path=t001 |            2
+(1 row)
+
+          case          | visible_rows 
+------------------------+--------------
+ request#2 漏设，仍看到 |            2
+(1 row)
+
+
+== 4. 新增一个租户要做的四件事（这就是它的运维成本）
+You are now connected to database "tenantdb" as user "postgres".
+psql:<stdin>:43: ERROR:  schema "t003" already exists
+psql:<stdin>:44: ERROR:  relation "orders" already exists
+psql:<stdin>:45: ERROR:  duplicate key value violates unique constraint "orders_pkey"
+DETAIL:  Key (id)=(o-4) already exists.
+GRANT
+GRANT
+   t003：CREATE SCHEMA + CREATE TABLE + GRANT USAGE + GRANT DML
+   若表有 20 张、索引 40 个、迁移脚本 60 个，每个租户都要重放一遍
+  what   | n 
+---------+---
+ schemas | 3
+(1 row)
+

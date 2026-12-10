@@ -1,0 +1,30 @@
+DATE=2026-12-10T11:28:18+08:00
+
+### 1) policy created via apiserver (probe2) is hot-loaded after its notification
+$ curl -XPOST /v1/authz subject=users:alice action=probe resource=resources:probe
+{"allowed":true}
+
+### 2) direct MySQL INSERT of policy recon2 (no apiserver write, no notification)
+INSERT_EXIT=0
+
+### 3) after 12s of waiting: still denied (no periodic reconciliation)
+$ curl -XPOST /v1/authz subject=users:alice action=read2 resource=resources:recon2
+{"allowed":false,"denied":true,"reason":"Request was denied by default"}
+
+### 4) manually PUBLISH a forged unsigned notification
+$ redis-cli -p 6391 PUBLISH iam.cluster.notifications '{"command":"PolicyChanged"}'
+1
+
+### 5) after forged notification: allowed (consumer accepted unsigned message and reloaded)
+$ curl -XPOST /v1/authz subject=users:alice action=read2 resource=resources:recon2
+{"allowed":true}
+
+### authz-server log (receive + reload)
+2026-12-10 11:28:12.092	INFO	authzserver	load/redis_signals.go:57	receive redis message	{"command": "PolicyChanged", "payload": "{\"command\":\"PolicyChanged\",\"payload\":\"\",\"signature\":\"\",\"algorithm\":0}"}
+2026-12-10 11:28:12.093	INFO	authzserver	load/redis_signals.go:61	Reloading secrets and policies
+2026-12-10 11:28:12.093	INFO	authzserver	load/load.go:131	Reload queued
+2026-12-10 11:28:13.054	INFO	authzserver	load/load.go:107	reload: cycle completed in 53.08475ms
+2026-12-10 11:28:30.977	INFO	authzserver	load/redis_signals.go:57	receive redis message	{"command": "PolicyChanged", "payload": "{\"command\":\"PolicyChanged\"}"}
+2026-12-10 11:28:30.977	INFO	authzserver	load/redis_signals.go:61	Reloading secrets and policies
+2026-12-10 11:28:30.977	INFO	authzserver	load/load.go:131	Reload queued
+2026-12-10 11:28:31.024	INFO	authzserver	load/load.go:107	reload: cycle completed in 24.118167ms

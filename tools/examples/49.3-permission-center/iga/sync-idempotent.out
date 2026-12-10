@@ -1,0 +1,16 @@
+[2026-12-10T11:30:04+08:00] 同步开始：realm=luban49 client=perm-sync db=permcenter.db tenant=t-001
+[2026-12-10T11:30:04+08:00] POST /realms/luban49/protocol/openid-connect/token  client_credentials  http=200 31.3ms  expires_in=300s  token=1382 字节
+[2026-12-10T11:30:04+08:00] GET  /admin/realms/luban49/groups  http=200 8.0ms  groups=2
+[2026-12-10T11:30:04+08:00] GET  /admin/realms/luban49/groups/632a9ae5/members  http=200 9.6ms  组=finance 成员=1
+         成员：bob
+[2026-12-10T11:30:04+08:00] GET  /admin/realms/luban49/groups/97f03b5d/members  http=200 18.4ms  组=manager 成员=1
+         成员：alice
+
+同步前：user_role 2 条（其中 keycloak:perm-sync 管理 2 条，手工授权 0 条）
+新增授权 0 条
+回收授权 0 条
+同步后：user_role 2 条（其中 keycloak:perm-sync 管理 2 条）
+
+判定：alice 当前角色 [manager]（来源：t-001）
+判定结果：true —— alice 能否对部门 d-east 的资源执行 order:refund（租户 t-001）
+  命中：role=manager scope=dept

@@ -1,0 +1,20 @@
+环境：go version go1.27.1 darwin/arm64 | Redis server v=8.10.2 sha=00000000:1 malloc=libc bits=64 build=764b3e45065a66fb | arm64 15.6
+
+-- A 正常发布（publish -> 两节点生效 ms）
+round version expect change                                         publish->effective (ms)
+1     2       true   grant manager:invoice:read                     http://127.0.0.1:18091=0.496  http://127.0.0.1:18092=0.495
+2     3       false  revoke manager:invoice:read                    http://127.0.0.1:18091=1.359  http://127.0.0.1:18092=1.344
+3     4       true   grant manager:invoice:read                     http://127.0.0.1:18091=0.854  http://127.0.0.1:18092=0.841
+
+-- B 通知丢失（陈旧窗口 ms / 期间错误判定数）
+node=http://127.0.0.1:18091 stale_window_ms=115.721 first_correct_version=2 wrong_decisions=21 requests_after_publish=21 last_wrong_version=1 last_wrong_allowed=false
+node=http://127.0.0.1:18092 stale_window_ms=187.990 first_correct_version=2 wrong_decisions=34 requests_after_publish=34 last_wrong_version=1 last_wrong_allowed=false
+
+-- C poll=0 + 订阅丢失（对账兜底）
+node=http://127.0.0.1:18092 stale_window_ms=2866.912 first_correct_version=2 wrong_decisions=519 requests_after_publish=519 last_wrong_version=1 last_wrong_allowed=false
+
+-- D 坏快照
+2026/12/10 11:35:42.438242 node=:18091 event=snapshot_load_failed source=notify version=2 rows_bytes=36 err="decode policy:rows: unexpected end of JSON input" action=keep_old_snapshot current_version=1
+2026/12/10 11:35:42.438187 node=:18092 event=snapshot_load_failed source=notify version=2 rows_bytes=36 err="decode policy:rows: unexpected end of JSON input" action=keep_old_snapshot current_version=1
+坏快照期间 u-alice invoice:read / order:read："allowed":false "allowed":true 
+修复后 u-alice invoice:read："allowed":true

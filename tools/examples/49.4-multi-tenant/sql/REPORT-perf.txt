@@ -1,0 +1,114 @@
+== 装载数据：50 个租户 × 2000 行 = 100000 行
+DROP TABLE
+CREATE TABLE
+ALTER TABLE
+GRANT
+INSERT 0 100000
+ANALYZE
+ total_rows | tenants 
+------------+---------
+     100000 |      50
+(1 row)
+
+
+== 同一个业务查询，两种写法：
+   A. RLS 开：应用只写业务条件 WHERE id = ...，租户条件由策略注入
+   B. RLS 关：应用自己写 WHERE tenant_id = ... AND id = ...
+ALTER TABLE
+ALTER TABLE
+CREATE POLICY
+You are now connected to database "tenantdb" as user "app_tenant".
+
+-- A：RLS 开（策略注入 tenant 条件）
+BEGIN
+SET
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.042..0.044 rows=1 loops=1)
+   Buffers: shared hit=4
+   ->  Index Scan using orders_pkey on orders (actual time=0.038..0.039 rows=1 loops=1)
+         Index Cond: ((tenant_id = current_setting('app.tenant_id'::text, true)) AND (id = 'o-1999'::text))
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=82
+ Planning Time: 0.421 ms
+ Execution Time: 0.090 ms
+(9 rows)
+
+    case    | rows 
+------------+------
+ A 结果行数 |    1
+(1 row)
+
+COMMIT
+You are now connected to database "tenantdb" as user "postgres".
+ALTER TABLE
+You are now connected to database "tenantdb" as user "app_tenant".
+
+-- B：RLS 关，应用显式带租户
+                                       QUERY PLAN                                       
+----------------------------------------------------------------------------------------
+ Aggregate (actual time=0.036..0.038 rows=1 loops=1)
+   Buffers: shared hit=4
+   ->  Index Scan using orders_pkey on orders (actual time=0.032..0.033 rows=1 loops=1)
+         Index Cond: ((tenant_id = 't-017'::text) AND (id = 'o-1999'::text))
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=79
+ Planning Time: 0.309 ms
+ Execution Time: 0.079 ms
+(9 rows)
+
+
+-- C：RLS 关，且应用漏了租户条件（这就是线上最常见的那一行）
+                             QUERY PLAN                              
+---------------------------------------------------------------------
+ Aggregate (actual time=4.988..4.989 rows=1 loops=1)
+   Buffers: shared hit=637
+   ->  Seq Scan on orders (actual time=0.112..4.982 rows=50 loops=1)
+         Filter: (id = 'o-1999'::text)
+         Rows Removed by Filter: 99950
+         Buffers: shared hit=637
+ Planning Time: 0.030 ms
+ Execution Time: 5.006 ms
+(8 rows)
+
+            case            | rows 
+----------------------------+------
+ C 结果行数（跨 50 个租户） |   50
+(1 row)
+
+
+-- 回到 RLS 开，重复 5 次取中位数（热缓存）
+You are now connected to database "tenantdb" as user "postgres".
+ALTER TABLE
+You are now connected to database "tenantdb" as user "app_tenant".
+BEGIN
+SET
+A 五次：
+ count | sum 
+-------+-----
+     1 | 100
+(1 row)
+
+ count | sum 
+-------+-----
+     1 | 100
+(1 row)
+
+ count | sum 
+-------+-----
+     1 | 100
+(1 row)
+
+ count | sum 
+-------+-----
+     1 | 100
+(1 row)
+
+ count | sum 
+-------+-----
+     1 | 100
+(1 row)
+
+COMMIT

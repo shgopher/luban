@@ -1,0 +1,6 @@
+$ curl -s "http://127.0.0.1:18092/authz?sub=u-bob&obj=order&act=refund"
+{"allowed":true,"version":2,"sub":"u-bob","obj":"order","act":"refund","snapshot_age_ms":114,"latency_us":2}
+
+$ curl -s "http://127.0.0.1:18092/status"
+{"node":":18092","version":2,"snapshot_age_ms":121,"digest":"ca1fdc6a62df","checks":555,"reload_ok":3,"reload_fail":0,"subscription_ok":false,"poll_every_ms":0,"reconcile_every_ms":3000}
+
