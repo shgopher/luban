@@ -1,0 +1,32 @@
+node:
+  id: gw-1
+  cluster: luban-gw
+
+# 数据面自己不写路由：listener（LDS）和 cluster（CDS）都从同一个 ADS 流里拿
+dynamic_resources:
+  ads_config:
+    api_type: GRPC
+    transport_api_version: V3
+    grpc_services:
+      - envoy_grpc:
+          cluster_name: xds
+  lds_config: {ads: {}, resource_api_version: V3}
+  cds_config: {ads: {}, resource_api_version: V3}
+
+static_resources:
+  clusters:
+    - name: xds
+      type: STRICT_DNS
+      connect_timeout: 1s
+      http2_protocol_options: {}    # xDS 跑在 gRPC 上，必须是 HTTP/2
+      load_assignment:
+        cluster_name: xds
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: {address: controlplane, port_value: 18000}
+
+admin:
+  address:
+    socket_address: {address: 0.0.0.0, port_value: 9901}

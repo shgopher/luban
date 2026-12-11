@@ -1,0 +1,83 @@
+
+===== 环境 =====
+docker 29.9.2
+nginx version: nginx/1.27.5
+go version go1.27.1 darwin/arm64
+
+===== 1. 三种配置都能 nginx -t 通过 =====
+nginx.conf             nginx: configuration file /etc/nginx/nginx.conf test is successful
+nginx-hardened.conf    nginx: configuration file /etc/nginx/nginx-hardened.conf test is successful
+nginx-dryrun.conf      nginx: configuration file /etc/nginx/nginx-dryrun.conf test is successful
+
+===== 2. 认证：网关先验身份，再放行 =====
+无令牌            401
+伪造签名          401
+过期令牌          401
+合法令牌          ok user=alice scope=order:read forged=
+客户端自报身份    ok user=alice scope=order:read forged=boss
+bob 去退 alice 的单 403
+
+===== 3. 限流在认证之前：被限掉的请求根本不打认证服务 =====
+发 10 个请求前： verify_calls=0 mode=ok
+10 个请求的结果： 200 200 200 200 200 200 429 429 429 429 
+发 10 个请求后： verify_calls=6 mode=ok
+
+===== 4. 网关粗限流：按 IP 5r/s + burst 5（新起容器，桶是空的） =====
+连打 12 次： 200 200 200 200 200 200 429 429 429 429 429 429 
+第 13 次完整响应头：
+HTTP/1.1 429 Too Many Requests
+Server: nginx/1.27.5
+Date: Fri, 11 Dec 2026 04:23:26 GMT
+Content-Type: text/html
+Content-Length: 169
+Connection: keep-alive
+
+
+===== 5. 把限流键换成「认证之后才有」的身份：键为空 =====
+/wrong/ 不带 X-User-Id，10 次： 200 200 200 200 200 200 200 200 200 200 
+/wrong/ 同一个 X-User-Id=u1，10 次： 200 200 200 429 429 429 429 429 429 429 
+/wrong/ 每次换一个 X-User-Id（客户端自选键）： 200 200 200 200 200 200 200 200 200 200 
+
+===== 6. 失败路径 A：认证服务自己 500 =====
+基线配置： 500
+加固配置： HTTP/1.1 503 Service Temporarily Unavailable
+Retry-After: 5
+
+===== 7. 失败路径 B：认证服务被下游拖到 3s（网关 1s 超时） =====
+基线配置： 500 耗时 1.010483s
+加固配置： 503 耗时 1.008265s
+
+===== 8. 失败路径 C：认证服务直接不可达（停容器） =====
+基线配置： 500 耗时 1.005154s
+加固配置： 503 耗时 1.014592s
+认证挂了想 reload 看看：
+2026/12/11 04:23:48 [emerg] 21#21: host not found in upstream "auth474" in /etc/nginx/nginx.conf:52
+nginx: [emerg] host not found in upstream "auth474" in /etc/nginx/nginx.conf:52
+容器日志里的直接原因：
+2026/12/11 04:23:47 [error] 20#20: *1 upstream timed out (110: Operation timed out) while connecting to upstream, client: 192.168.65.1, server: , request: "GET /api/order HTTP/1.1", subrequest: "/verify", upstream: "http://172.18.0.2:8181/verify", host: "127.0.0.1:18084"
+
+===== 9. 服务层并发闸门：GUARD=20，100 个并发打一个 300ms 的慢接口 =====
+并发 100 打 200 次（直连服务，绕开网关）：
+  50 200
+ 150 429
+服务自己的计数： served=50 busy_429=150 guard=20
+
+===== 10. 可退：limit_req_dry_run 只记日志不拒绝（灰度 / 止血） =====
+连打 12 次： 200 200 200 200 200 200 200 200 200 200 200 200 
+容器日志里的 dry run 记录：
+2026/12/11 04:23:56 [error] 20#20: *31 limiting requests, dry run, excess: 5.350 by zone "perip", client: 192.168.65.1, server: , request: "GET /api/order HTTP/1.1", host: "127.0.0.1:18086"
+2026/12/11 04:23:56 [error] 20#20: *34 limiting requests, dry run, excess: 5.300 by zone "perip", client: 192.168.65.1, server: , request: "GET /api/order HTTP/1.1", host: "127.0.0.1:18086"
+
+===== 11. 原理版：一次身份校验的成本（go run ./bench） =====
+方案                              单次成本 每 10k QPS 单核占用        鉴权服务 QPS
+------------------------ ----------- --------------- ---------------
+HS256 本地验签                     870ns          0.9%        0（无远程调用）
+ES256 本地验签                   59.44µs         59.4%        0（无远程调用）
+本机回环内省(1 RTT)                   35µs         35.0%           10000
+内省缓存命中(查表)                      10ns          0.0%        0（无远程调用）
+
+本机回环一次内省 = 35µs；同机房 RTT 通常 0.2–2ms，比它慢 6–57 倍。
+按 2ms RTT 估：入口 10k QPS → 鉴权服务要扛 10k QPS，同时在飞的请求约 20 个。
+5 跳每跳都远程内省 → 鉴权服务 50000 QPS，每个请求多 10 ms。
+
+===== 完成 =====

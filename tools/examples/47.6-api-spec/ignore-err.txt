@@ -1,0 +1,5 @@
+# 豁免清单（--err-ignore）：每行一条正则，且必须同时包含「方法 路径」和「完整判定文案」。
+# 只写前半句不会生效——文案里的参数（反引号包的那段）必须原样抄进来。
+# 每行上方写到期日与理由，verify.sh 的 expiry 检查会读「到期 YYYY-MM-DD」，过期即失败。
+# 到期 2027-06-30 | 理由：v1 与 v2 并行 6 个月，客户已全部迁移，本条属计划内移除
+post /orders/{id}/remark error api path removed before the sunset date `2027-06-30`

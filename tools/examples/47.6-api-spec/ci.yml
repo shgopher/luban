@@ -1,0 +1,34 @@
+# 可抄版：放进仓库 .github/workflows/api-compat.yml
+name: api-compat
+
+on:
+  pull_request:
+    paths:
+      - 'specs/**.yaml'
+
+jobs:
+  breaking:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0        # oasdiff 要读 base 分支的 spec 历史
+
+      - name: 安装 oasdiff
+        run: |
+          go install github.com/oasdiff/oasdiff@v1.43.0
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+
+      - name: 兼容性闸门
+        run: |
+          BASE=specs/order-v1.2-deprecate.yaml \
+          REV=specs/order-v2.0.yaml \
+          DAYS=180 \
+          IGNORE=ignore-err-v2.txt \
+          ./ci-gate.sh
+
+      - name: 变更日志（贴到 PR 里给人审）
+        if: always()
+        run: |
+          oasdiff changelog specs/order-v1.2-deprecate.yaml specs/order-v2.0.yaml \
+            --format markdown >> "$GITHUB_STEP_SUMMARY"

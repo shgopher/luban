@@ -1,5 +1,10 @@
-// 认证服务：只回答「你是谁」和「你被授权了哪些 scope」，不碰任何业务资源。
-// 网关用 auth_request 子请求调它：200 时把身份写进 header，401 时整条请求被拒。
+// 认证服务：只回答「你是谁」「你被授权了哪些 scope」，不碰任何业务资源。
+// 网关用 auth_request 子请求调它：200 时把身份写进响应头，401 时整条请求被拒。
+//
+// /mode 是演示用的故障开关（真实环境用停容器 / chaos 注入），用来复现两种失败：
+//
+//	/mode?set=500        → 认证服务自身 500
+//	/mode?set=slow&d=3   → 认证服务变慢（下游拖死）
 package main
 
 import (
@@ -17,7 +22,12 @@ import (
 )
 
 var secret = []byte("luban-47.4-demo-secret")
-var calls atomic.Int64 // 这台认证服务一共被调了多少次：用来证明「每跳都内省」的成本
+
+var (
+	calls    atomic.Int64 // 这台服务一共被调了多少次：用来证明「每跳都内省」的成本
+	modeName atomic.Value // "ok" / "500" / "slow"
+	slowSec  atomic.Int64
+)
 
 type claims struct {
 	Sub   string `json:"sub"`
@@ -36,7 +46,7 @@ func sign(c claims) string {
 	return head + "." + pay + "." + esc(m.Sum(nil))
 }
 
-// verify 只用标准库做 HS256 验签：签名不对、格式不对、过期，都返回错。
+// verify 只用标准库验 HS256：签名不对、格式不对、过期，都返回错。
 func verify(tok string) (claims, error) {
 	var c claims
 	parts := strings.Split(tok, ".")
@@ -62,20 +72,16 @@ func verify(tok string) (claims, error) {
 	return c, nil
 }
 
-// /verify 是网关 auth_request 要调的判定点。
-//   mode=slow&d=2 → 模拟认证服务被下游拖慢
-//   mode=500      → 模拟认证服务自身故障
+// verifyHandler 是网关 auth_request 的判定点。
 func verifyHandler(w http.ResponseWriter, r *http.Request) {
 	n := calls.Add(1)
-	q := r.URL.Query()
-	switch q.Get("mode") {
-	case "slow":
-		d, _ := strconv.Atoi(q.Get("d"))
-		time.Sleep(time.Duration(d) * time.Second)
+	switch modeName.Load() {
 	case "500":
 		http.Error(w, "auth backend down", http.StatusInternalServerError)
 		log.Printf("verify #%d -> 500 (injected)", n)
 		return
+	case "slow":
+		time.Sleep(time.Duration(slowSec.Load()) * time.Second)
 	}
 
 	tok := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
@@ -86,14 +92,14 @@ func verifyHandler(w http.ResponseWriter, r *http.Request) {
 		log.Printf("verify #%d -> 401 (%v)", n, err)
 		return
 	}
-	// 只有验签通过后，身份才由这一层写进响应头；网关再把它翻译成内部 header。
+	// 验签通过后身份才由这一层写进响应头，网关再翻译成内部 header
 	w.Header().Set("X-User-Id", c.Sub)
 	w.Header().Set("X-User-Scope", c.Scope)
 	w.WriteHeader(http.StatusOK)
 	log.Printf("verify #%d -> 200 sub=%s scope=%s", n, c.Sub, c.Scope)
 }
 
-// /sign 只为演示造令牌用；真实系统里这个角色由登录 / 授权服务器承担。
+// signHandler 只为演示造令牌；真实系统里这个角色由登录 / 授权服务器承担。
 func signHandler(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	ttl, _ := strconv.Atoi(q.Get("ttl"))
@@ -107,11 +113,27 @@ func signHandler(w http.ResponseWriter, r *http.Request) {
 	}))
 }
 
+func modeHandler(w http.ResponseWriter, r *http.Request) {
+	m := r.URL.Query().Get("set")
+	if m == "" {
+		m = "ok"
+	}
+	d, _ := strconv.Atoi(r.URL.Query().Get("d"))
+	if d == 0 {
+		d = 3
+	}
+	slowSec.Store(int64(d))
+	modeName.Store(m)
+	fmt.Fprintf(w, "mode=%s slow=%ds\n", m, d)
+}
+
 func main() {
+	modeName.Store("ok")
 	http.HandleFunc("/verify", verifyHandler)
 	http.HandleFunc("/sign", signHandler)
+	http.HandleFunc("/mode", modeHandler)
 	http.HandleFunc("/stats", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintf(w, "verify_calls=%d\n", calls.Load())
+		fmt.Fprintf(w, "verify_calls=%d mode=%s\n", calls.Load(), modeName.Load())
 	})
 	log.Println("auth service on :8181")
 	log.Fatal(http.ListenAndServe(":8181", nil))

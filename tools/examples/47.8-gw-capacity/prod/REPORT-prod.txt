@@ -1,0 +1,75 @@
+
+===== 0. 版本 + 编译 + 起后端与控制面 =====
+envoy  version: f30db0a84189cf3e681687a4a2fa1788062592d0/1.31.10/Clean/RELEASE/BoringSSL
+控制面就绪：{"acked":{},"authz_calls":0,"last_error":"","last_good":"","nacks":0,"produced":"","rejected":""}
+
+===== A. 推 v1：listener 和 cluster 都从 ADS 拿，bootstrap 里没有一条路由 =====
+GET /api/ok -> 200   GET /api/v2 -> 404
+控制面：{"acked":{"cluster":"v1","listener":"v1"},"authz_calls":0,"last_error":"","last_good":"v1","nacks":0,"produced":"v1","rejected":""}
+Envoy 侧版本：v1×4 
+
+===== B. 传播延迟：v1 / v2 来回切，测 /api/v2 变过来用多久 =====
+  推 v1：/api/v2 变 404，用时 53ms
+  推 v2：/api/v2 变 200，用时 58ms
+  推 v1：/api/v2 变 404，用时 56ms
+  推 v2：/api/v2 变 200，用时 55ms
+  推 v1：/api/v2 变 404，用时 54ms
+
+===== C. 坏配置一：cluster 名字为空（proto 必填字段缺失） =====
+控制面：{"acked":{"cluster":"v1","listener":"v1"},"authz_calls":0,"last_error":"","last_good":"v1","nacks":1,"produced":"v3bad","rejected":"v3bad"}
+流量：GET /api/ok -> 200   GET /api/v2 -> 404
+--- 控制面这一轮的动作（顺序很重要）---
+05:30:41.292415 [PUSH] 推送 v3bad（路由 2 条，集群 2 个）
+05:30:41.308132 [NACK] cluster 拒了 v3bad：Proto constraint validation failed (ClusterValidationError.Name: value length must be at least 1 characters): type: STRICT_DNS
+05:30:41.308407 [ACK] listener 接受 v3bad
+05:30:41.358715 [REVERT] 已停止扩散，生效版本回到 v1
+--- Envoy 的拒绝日志 ---
+[2026-12-11 05:30:41.294][1][warning][config] [source/extensions/config_subscription/grpc/grpc_subscription_impl.cc:138] gRPC config for type.googleapis.com/envoy.config.cluster.v3.Cluster rejected: Proto constraint validation fai
+
+===== C2. 坏配置二：路由指向从没下发过的集群 ghost =====
+控制面：{"acked":{"cluster":"v1","listener":"v1"},"authz_calls":0,"last_error":"Error adding/updating listener(s) ingress: route: unknown cluster 'ghost'","last_good":"v1","nacks":2,"produced":"v5ghost","rejected":"v5ghost"}
+流量：GET /api/ghost -> 404   GET /api/ok -> 200
+--- Envoy 的拒绝日志 ---
+[2026-12-11 05:30:43.460][1][warning][config] [source/extensions/config_subscription/grpc/grpc_subscription_impl.cc:138] gRPC config for type.googleapis.com/envoy.config.listener.v3.Listener rejected:
+
+===== C3. 坏配置三：把 /api/ok 改写到后端不存在的位置——三处校验全部通过 =====
+控制面：{"acked":{"cluster":"v7wrong","listener":"v7wrong"},"authz_calls":0,"last_error":"","last_good":"v7wrong","nacks":2,"produced":"v7wrong","rejected":"v5ghost"}
+流量：GET /api/ok -> 404
+Envoy 侧版本：v1×3 v7wrong×1 
+
+===== D. 控制面停掉：数据面用内存里的旧配置继续服务 =====
+v4good 生效：/api/v4 -> 200
+  控制面已停，第 1 次请求 /api/v4 -> 200
+  控制面已停，第 2 次请求 /api/v4 -> 200
+  控制面已停，第 3 次请求 /api/v4 -> 200
+  控制面已停，第 4 次请求 /api/v4 -> 200
+  控制面已停，第 5 次请求 /api/v4 -> 200
+  数据面版本（没变）：v1×3 v4good×1 
+控制面重启后 state：{"acked":{},"authz_calls":0,"last_error":"","last_good":"","nacks":0,"produced":"","rejected":""}
+推回 v1 后 /api/v2 变 404 用了 55ms（前一段是在等 Envoy 重连 ADS）
+
+===== E. 单核实测 QPS：Envoy 限 1 vCPU，客户端独立容器，HTTP/1.1 keep-alive，无 TLS =====
+  [并发 1 第 1 轮] envoy CPU=42.51%  并发 1，8s：QPS 5027，P50 0.19ms，P99 0.38ms，成功 40222，失败 0（总 40222）
+  [并发 1 第 2 轮] envoy CPU=42.92%  并发 1，8s：QPS 4983，P50 0.19ms，P99 0.54ms，成功 39871，失败 0（总 39871）
+  [并发 1 第 3 轮] envoy CPU=42.45%  并发 1，8s：QPS 5008，P50 0.19ms，P99 0.34ms，成功 40067，失败 0（总 40067）
+  [并发 4 第 1 轮] envoy CPU=107.81%  并发 4，8s：QPS 12797，P50 0.23ms，P99 0.69ms，成功 102383，失败 0（总 102383）
+  [并发 4 第 2 轮] envoy CPU=106.43%  并发 4，8s：QPS 12750，P50 0.23ms，P99 0.68ms，成功 102003，失败 0（总 102003）
+  [并发 4 第 3 轮] envoy CPU=107.20%  并发 4，8s：QPS 10089，P50 0.24ms，P99 0.76ms，成功 80712，失败 0（总 80712）
+
+===== F. 单实例连接上限：Envoy 的 fd 压到 1024，再一条条建连接 =====
+Max open files            1024                 1024                 files     
+  成功建立 952 条；第 953 条起失败：TimeoutError('timed out')（耗时 1.7s）
+  Envoy 累计接受的连接数：953
+
+===== G. 插件衰减：同并发、同时长，挂一次 ext_authz（每请求多一跳 gRPC） =====
+--- 无插件 ---
+并发 4，8s：QPS 10386，P50 0.24ms，P99 0.54ms，成功 83088，失败 0（总 83088）
+--- 挂 ext_authz ---
+并发 4，8s：QPS 6139，P50 0.44ms，P99 1.90ms，成功 49117，失败 0（总 49117）
+  授权服务被调用 49117 次
+
+===== H. 回滚：推回 v1，插件消失，QPS 回来 =====
+--- 回滚后 ---
+并发 4，8s：QPS 10484，P50 0.24ms，P99 0.53ms，成功 83874，失败 0（总 83874）
+
+===== 完 =====

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="700" viewBox="0 0 1020 700" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1020" height="700" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="27" font-weight="700" fill="#172033">第 47 章：入口只做粗治理</text>
+  <text x="40" y="82" font-size="14" fill="#667085">同一批请求，四层只看得见四段事实；把细判断留在服务，不是偏心，是那儿才有数据</text>
+  <rect x="50" y="104" width="470" height="84" rx="10" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="68" y="134" font-size="16.5" font-weight="700" fill="#0f766e">①  接通 · 47.1 反向代理</text>
+  <text x="68" y="158" font-size="14" fill="#172033">谁替后端接连接、终结 TLS？</text>
+  <text x="68" y="180" font-size="12.5" fill="#667085">交付：超时阶梯 + 连接池 + 缓冲</text>
+  <rect x="50" y="216" width="470" height="84" rx="10" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="68" y="246" font-size="16.5" font-weight="700" fill="#0f766e">②  治理 · 47.2 API 网关</text>
+  <text x="68" y="270" font-size="14" fill="#172033">每个 API 都要的那套规则放哪？</text>
+  <text x="68" y="292" font-size="12.5" fill="#667085">交付：认证、配额键、版本</text>
+  <rect x="50" y="328" width="470" height="84" rx="10" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="68" y="358" font-size="16.5" font-weight="700" fill="#0f766e">③  切流 · 47.3 路由与灰度</text>
+  <text x="68" y="382" font-size="14" fill="#172033">按哪个键切、怎么不来回跳？</text>
+  <text x="68" y="404" font-size="12.5" fill="#667085">交付：分流键 + 粘性 + 指标</text>
+  <rect x="50" y="440" width="470" height="84" rx="10" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="68" y="470" font-size="16.5" font-weight="700" fill="#0f766e">④  判定 · 47.4 鉴权与限流分层</text>
+  <text x="68" y="494" font-size="14" fill="#172033">这个判断，哪一层有数据？</text>
+  <text x="68" y="516" font-size="12.5" fill="#667085">交付：认证在边界、授权在服务</text>
+  <line x1="285" y1="190" x2="285" y2="212" stroke="#0f766e" stroke-width="2"/>
+  <path d="M279 206 L285 212 L279 218" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <line x1="285" y1="302" x2="285" y2="324" stroke="#0f766e" stroke-width="2"/>
+  <path d="M279 318 L285 324 L279 330" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <line x1="285" y1="414" x2="285" y2="436" stroke="#0f766e" stroke-width="2"/>
+  <path d="M279 430 L285 436 L279 442" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <text x="506" y="182" font-size="12" fill="#667085" text-anchor="end">先有连接，才谈治理</text>  <text x="506" y="294" font-size="12" fill="#667085" text-anchor="end">有了治理，才敢按版本放量</text>  <text x="506" y="406" font-size="12" fill="#667085" text-anchor="end">放量会踩到越权，才要定归属</text>  <text x="596" y="100" font-size="14" font-weight="700" fill="#b45309">④ 之后的三件事：不是下一步，是三个长期问题</text>  <rect x="596" y="130" width="374" height="84" rx="10" fill="#fbf1e4" stroke="#b45309" stroke-width="1.6"/>
+  <text x="614" y="160" font-size="16.5" font-weight="700" fill="#b45309">⑤  边界 · 47.5 南北向与东西向</text>
+  <text x="614" y="184" font-size="14" fill="#172033">内网要不要也加密、也重试？</text>
+  <text x="614" y="206" font-size="12.5" fill="#667085">交付：收口 + mTLS + 单层重试</text>
+  <rect x="596" y="242" width="374" height="84" rx="10" fill="#fbf1e4" stroke="#b45309" stroke-width="1.6"/>
+  <text x="614" y="272" font-size="16.5" font-weight="700" fill="#b45309">⑥  契约 · 47.6 API 设计规范</text>
+  <text x="614" y="296" font-size="14" fill="#172033">什么改动算把调用方弄坏？</text>
+  <text x="614" y="318" font-size="12.5" fill="#667085">交付：机器能判的破坏性变更</text>
+  <rect x="596" y="354" width="374" height="84" rx="10" fill="#fbf1e4" stroke="#b45309" stroke-width="1.6"/>
+  <text x="614" y="384" font-size="16.5" font-weight="700" fill="#b45309">⑦  生态 · 47.7 开放平台</text>
+  <text x="614" y="408" font-size="14" fill="#172033">别人凭什么替你做事、怎么计费？</text>
+  <text x="614" y="430" font-size="12.5" fill="#667085">交付：授权 / 推送 / 计量口径</text>
+  <line x1="520" y1="482" x2="556" y2="482" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>  <line x1="556" y1="482" x2="556" y2="172" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>  <line x1="556" y1="172" x2="590" y2="172" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M584 166 L590 172 L584 178" fill="none" stroke="#b45309" stroke-width="2"/>
+  <line x1="556" y1="284" x2="590" y2="284" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M584 278 L590 284 L584 290" fill="none" stroke="#b45309" stroke-width="2"/>
+  <line x1="556" y1="396" x2="590" y2="396" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <path d="M584 390 L590 396 L584 402" fill="none" stroke="#b45309" stroke-width="2"/>
+  <rect x="50" y="552" width="900" height="84" rx="10" fill="#fff" stroke="#dedbd2" stroke-width="1.6"/>  <text x="70" y="582" font-size="16.5" font-weight="700" fill="#172033">⑧ 横切全部 · 47.8 容量与控制面</text>  <text x="70" y="606" font-size="14" fill="#172033">能扩到多少、配置怎么可靠地送到每个实例？</text>  <text x="70" y="628" font-size="12.5" fill="#667085">交付：两段式容量（先算核数、再用单机上限否决）+ xDS 灰度发布与回滚</text>  <text x="930" y="628" font-size="12.5" fill="#667085" text-anchor="end">上面七节都要落到这一层</text>  <text x="50" y="672" font-size="13.5" font-weight="700" fill="#0f766e">一句话读法：能在这层判的，前提是这层有数据；要业务数据的判断，留给服务——这不是分工偏好，是数据在哪。</text></svg>

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"hash/fnv"
+	"math"
 	"math/rand"
 )
 
@@ -34,10 +35,10 @@ func main() {
 			}
 		}
 		if newCnt > 0 {
-			exposedA++
+			exposedA++ // 这个用户至少撞上一次新版
 		}
 		if newCnt > 0 && newCnt < reqs {
-			mixedA++
+			mixedA++ // 这个用户同时见过两个版本
 		}
 	}
 
@@ -50,22 +51,9 @@ func main() {
 		}
 	}
 
-	fmt.Println("| 策略 | 新版本请求占比 | 被卷入新版本的用户 | 同一用户看到两版 | 用户观感 |")
-	fmt.Println("|---|---|---|---|---|")
-	fmt.Printf("| 按请求随机 | %.1f%% | %d/%d（%.1f%%） | %d（%.1f%%） | 刷新一次换一个版本 |\n",
-		float64(newReqsA)/(users*reqs)*100, exposedA, users, float64(exposedA)/users*100,
-		mixedA, float64(mixedA)/users*100)
-	fmt.Printf("| 按用户哈希 | %.1f%% | %d/%d（%.1f%%） | %d | 每个用户稳定在一个版本 |\n",
-		float64(newReqsB)/(users*reqs)*100, exposedB, users, float64(exposedB)/users*100, 0)
-
-	fmt.Printf("\n按请求随机时，一个用户 10 次请求全落旧版的概率 0.9^10 = %.4f\n", pow(0.9, 10))
-	fmt.Printf("所以至少命中一次新版的比例 = 1 - 0.9^10 = %.4f，即 %.1f%%\n", 1-pow(0.9, 10), (1-pow(0.9, 10))*100)
-}
-
-func pow(b float64, n int) float64 {
-	r := 1.0
-	for i := 0; i < n; i++ {
-		r *= b
-	}
-	return r
+	fmt.Printf("按请求随机：请求 %.1f%%，被卷入 %d/%d，跨版本 %d\n",
+		float64(newReqsA)/(users*reqs)*100, exposedA, users, mixedA)
+	fmt.Printf("按用户哈希：请求 %.1f%%，被卷入 %d/%d，跨版本 %d\n",
+		float64(newReqsB)/(users*reqs)*100, exposedB, users, 0)
+	fmt.Printf("1-0.9^10 = %.1f%%\n", (1-math.Pow(0.9, 10))*100)
 }

@@ -1,0 +1,149 @@
+
+########## 0. 环境 ##########
+go version go1.27.1 darwin/arm64
+docker 29.9.2
+keycloak image: quay.io/keycloak/keycloak:25.0.6
+gateway image : nginx:1.28-alpine
+
+########## 1. 起 Keycloak 25.0.6 并导入 realm ##########
+keycloak ready after 18s
+2026-12-11 05:08:40,307 INFO  [org.keycloak.exportimport.util.ImportUtils] (main) Realm 'openapi' imported
+
+########## 2. 编译并起平台 API（:8082） ##########
+
+########## 3. 授权：授权码 + PKCE 与四条失败路径（第三方视角） ##########
+=== 1. 授权码 + PKCE 全流程（Keycloak 25.0.6）===
+本机生成的 code_verifier   = zYyTbivPzBWVXu22YaByjXl3wvyTG803G6dAr2BL3pY
+发给授权服务器的 challenge = 8eiCZbyfWBeQn6WEEpf0yShfX9Mytn1z4updByD4g2s
+回调地址里拿到的 code      = c206ebae-baab-4911-91f9-9b011b37f1e2.7daca8d8-670c-4693-8510-68e33fdc9a1c.aa4cd3d9-a094-45a4-a95c-984bfd698ace（长度 110，不含任何用户信息）
+换到的令牌                 = access_token(...k28tSUaA) expires_in=300
+令牌里的声明               = iss=http://127.0.0.1:8080/realms/openapi aud=platform-api azp=pkce-app preferred_username=alice typ=Bearer exp=1796966023
+
+=== 2. 这枚令牌能代表 alice 做什么 ===
+平台自省这枚令牌           = active=true
+POST /v1/orders           -> 201 {"id":"ord_001","amount":20000,"status":"created"}
+平台没有信任令牌里的任何字段，它拿令牌去问授权服务器“这枚现在还算数吗”。
+
+=== 3. 四条失败路径 ===
+3a 第一次换出的令牌 active=true；再用同一个 code 换一次 -> HTTP 400 error=invalid_grant，Code not valid
+   连带效果：第一次换出的令牌现在 active=false（重放算攻击，已发令牌一起作废）
+3b 换错 code_verifier     -> HTTP 400 error=invalid_grant，Code not valid
+3c 机密客户端密钥写错     -> HTTP 401（换不到令牌）
+3d 撤销前：active=true，调用 API -> 201 {"id":"ord_002","amount":20000,"status":"created"}
+   管理员让 alice 的全部会话下线（模拟改密码 / 离职）
+   撤销后：active=false，调用 API -> 401 {"detail":"令牌不存在、已过期或被撤销","error":"invalid_token"}
+
+=== 4. 另一种授权：client_credentials（代表应用，不代表用户）===
+令牌里的声明               = iss=http://127.0.0.1:8080/realms/openapi aud=[platform-api account] azp=server-app preferred_username=service-account-server-app typ=Bearer exp=1796966024
+没有用户身份：它代表 server-app 这个应用，不替任何用户做事。
+POST /v1/orders           -> 201 {"id":"ord_003","amount":20000,"status":"created"}
+
+########## 4. 推送：签名 / 重试 / 死信重放 / 重放拒绝 ##########
+商家侧已就绪：http://127.0.0.1:8083/webhook（签名密钥 whsec_…：15 字节）
+
+=== 1. 正常推送 ===
+
+平台推 order.paid（evt_1001）
+   第 1 次 -> 200 ok
+
+=== 2. 平台重试导致同一事件再次到达 ===
+
+同一条 evt_1001 又投一次（模拟首次 200 但平台没收到响应、重试）
+   第 1 次 -> 200 duplicate, skipped
+
+=== 3. 商家连续 3 次 500，重试台阶走完 ===
+
+平台推 order.refunded（evt_1002），商家库忙
+   第 1 次 -> 500 db busy，200ms 后重试
+   第 2 次 -> 500 db busy，400ms 后重试
+   第 3 次 -> 500 db busy
+   -> 重试用尽，进死信
+
+=== 4. 死信里的东西，要能手动重放 ===
+死信队列读到 evt_1002（order.refunded），重放：
+   第 1 次 -> 200 ok
+   -> 重放成功，商家已执行一次
+
+=== 5. 被篡改和被重放的包，商家怎么挡 ===
+正文被改（金额 20000->99000），沿用原签名 -> 401 signature mismatch
+10 分钟前的旧包重放（签名本身有效）      -> 401 timestamp skew 超出 ±300 秒
+
+商家统计：received=8 executed=2
+这 8 次里有重试、有重复、有伪造：真正执行业务的只有 2 次（evt_1001 与重放的 evt_1002）。
+
+########## 5. 计量的起点：nginx 1.28 网关（:8081）写访问日志 ##########
+gateway 自检（无 key 应 401）-> 401
+
+########## 6. 造流量：正常下单 / 超时重试 / 无 key / 突发被限流 ##########
+=== 客户 A：4 次正常下单 + 1 次超时后的重试（同一个幂等键）===
+A 单 1  -> 201 {"id":"ord_004","amount":20000,"status":"created"}
+A 单 2  -> 201 {"id":"ord_005","amount":20000,"status":"created"}
+A 单 3  -> 201 {"id":"ord_006","amount":20000,"status":"created"}
+A 单 4  -> 201 {"id":"ord_007","amount":20000,"status":"created"}
+A 重试（复用 idem-A-1）-> 200 {"id":"ord_004","amount":20000,"status":"created"}
+
+=== 没带 API key 的请求：网关直接 401，到不了后端 ===
+裸请求 1 -> 401 <html>
+<head><title>401 Authorization Required</title></head>
+<body>
+<center><h1>401 Authorization Required</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+裸请求 2 -> 401 <html>
+<head><title>401 Authorization Required</title></head>
+<body>
+<center><h1>401 Authorization Required</h1></center>
+<hr><center>nginx/1.28.3</center>
+</body>
+</html>
+
+=== 客户 B：一次性打 5 个，触发 1r/s 的突发行限 ===
+B 突发 1 -> 201
+B 突发 2 -> 201
+B 突发 3 -> 201
+B 突发 4 -> 429
+B 突发 5 -> 429
+
+应用层自己数到的：{"idem_replay":1,"reached_handler":8,"status_2xx":8}
+
+########## 7. 只读网关日志出账单 ##########
+网关访问日志 ../gateway/api_access.log，共 12 行
+
+=== 逐行看：哪些请求算“一次有效调用” ===
+api_key  状态   幂等键                耗时     计入口径 C
+key_A    201  idem-A-1           0.019  计 1
+key_A    201  idem-A-2           0.010  计 1
+key_A    201  idem-A-3           0.064  计 1
+key_A    201  idem-A-4           0.031  计 1
+key_A    200  idem-A-1           0.027  0（重复到达）
+(无)      401                     0.000  不计（没到后端）
+(无)      401                     0.000  不计（没到后端）
+key_B    201  idem-B-1           0.011  计 1
+key_B    201  idem-B-2           0.010  计 1
+key_B    201  idem-B-3           0.011  计 1
+key_B    429  idem-B-4           0.000  不计（被限流）
+key_B    429  idem-B-5           0.000  不计（被限流）
+
+=== 同一份日志，三种口径 ===
+状态码分布          : 200×1 201×7 401×2 429×2
+口径 A 全部请求      : 12 次
+口径 B 只算 2xx      : 8 次
+口径 C 2xx + 幂等去重: 7 次   ← 写进合同的就是这个
+
+=== 按 api key 归账（口径 C）===
+key_A    4 次   账单 0.00 元
+key_B    3 次   账单 0.00 元
+合计     7 次   账单 0.00 元
+
+本机这点调用量落在 100 万次免费额度内，所以账单是 0。
+口径的分歧不在金额，在次数：全部请求与口径 C 差一倍以上，乘上任何单价都差一倍以上。
+
+########## 8. 应用层自己的计数（用来和网关日志对账） ##########
+{"idem_replay":1,"reached_handler":8,"status_2xx":8}
+
+--- api 日志（introspection 真实调用） ---
+11
+2026/12/11 13:08:54 introspect: active=true user=service-account-server-app scope="email profile"
+2026/12/11 13:08:54 introspect: active=true user=service-account-server-app scope="email profile"
+2026/12/11 13:08:54 introspect: active=true user=service-account-server-app scope="email profile"

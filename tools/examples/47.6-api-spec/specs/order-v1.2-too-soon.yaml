@@ -1,0 +1,142 @@
+openapi: 3.0.3
+info:
+  title: 订单服务 API
+  version: 1.2.1
+  description: |
+    1.2.0：兼容变更 + 弃用（remark 端点与 remark 字段标记 deprecated，计划 180 天后移除）。
+servers:
+  - url: https://api.example.com/v1
+paths:
+  /orders:
+    post:
+      operationId: createOrder
+      summary: 创建订单
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreate'
+      responses:
+        '201':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          description: 参数错误
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      summary: 查询订单
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: include
+          in: query
+          required: false
+          description: 1.1.0 新增，可选。展开 items 明细。
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 订单详情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '404':
+          description: 订单不存在
+  /orders/{id}/remark:
+    post:
+      operationId: appendRemark
+      summary: 追加订单备注（已弃用，请改用 PATCH /orders/{id}）
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text:
+                  type: string
+      deprecated: true
+      x-sunset: "2027-01-05"
+      responses:
+        '202':
+          description: 已受理
+          headers:
+            Deprecation:
+              schema:
+                type: string
+            Sunset:
+              schema:
+                type: string
+  /orders/{id}/items:
+    get:
+      operationId: listOrderItems
+      summary: 订单明细（1.1.0 新增端点）
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: 明细列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    sku:
+                      type: string
+                    qty:
+                      type: integer
+components:
+  schemas:
+    OrderCreate:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: integer
+          format: int64
+          description: 金额，单位分
+        channel:
+          type: string
+          description: 1.1.0 新增，可选。下单渠道。
+    Order:
+      type: object
+      required: [id, amount, status]
+      properties:
+        id:
+          type: string
+        amount:
+          type: integer
+          format: int64
+          description: 金额，单位分
+        status:
+          type: string
+          enum: [created, paid, refunded]
+        remark:
+          type: string
+          deprecated: true
+          x-sunset: "2027-01-05"
+        channel:
+          type: string
+          description: 1.1.0 新增，可选。

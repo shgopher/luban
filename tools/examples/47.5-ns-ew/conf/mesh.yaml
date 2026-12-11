@@ -1,0 +1,59 @@
+# 内部网关（mesh 入口）：只接受带客户端证书、且 SAN 是本集群工作负载身份的调用方
+admin:
+  address:
+    socket_address: {address: 0.0.0.0, port_value: 9902}
+
+static_resources:
+  listeners:
+    - name: mesh_mtls
+      address:
+        socket_address: {address: 0.0.0.0, port_value: 10000}
+      filter_chains:
+        - transport_socket:
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              require_client_certificate: true          # 没有客户端证书，握手直接失败
+              common_tls_context:
+                tls_certificates:
+                  - certificate_chain: {filename: /certs/gw-server.crt}
+                    private_key: {filename: /certs/gw-server.key}
+                validation_context:
+                  trusted_ca: {filename: /certs/ca.crt}   # 只认本集群 CA
+                  match_typed_subject_alt_names:          # 且 SAN 必须是集群内的服务身份
+                    - san_type: URI
+                      matcher: {prefix: "spiffe://luban/ns/default/sa/"}
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: mesh
+                route_config:
+                  name: local_route
+                  virtual_hosts:
+                    - name: backend
+                      domains: ["*"]
+                      routes:
+                        - match: {prefix: "/"}
+                          route:
+                            cluster: backend
+                            timeout: 2s
+                            retry_policy:                # 重试只配在这一层，内层只超时
+                              retry_on: 5xx
+                              num_retries: 3
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+    - name: backend
+      type: STRICT_DNS
+      connect_timeout: 1s
+      load_assignment:
+        cluster_name: backend
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: {address: backend, port_value: 8080}

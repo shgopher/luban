@@ -1,0 +1,11 @@
+# v2.0.0 的破坏性变更白名单：每一行都是人审过的一条，行上一行写理由与到期日。
+# 到期 2027-06-30 | 理由：金额改字符串为统一「十进制字符串」口径，Android 端 2.4+ 已按新口径解析
+post /orders error added the new required request property `created_at`
+# 到期 2027-06-30 | 理由：同上，请求体字段一并改口径
+post /orders error the `amount` request property `type/format` changed from `integer/int64` to `string`
+# 到期 2027-06-30 | 理由：响应体同口径
+post /orders error the `amount` response's property `type/format` changed from `integer/int64` to `string` for status `201`
+# 到期 2027-06-30 | 理由：响应体同口径
+get /orders/{id} error the `amount` response's property `type/format` changed from `integer/int64` to `string` for status `200`
+# 到期 2027-06-30 | 理由：remark 端点按 x-sunset 计划移除，但 v1 与 v2 并行到 2027-06-30，属计划内
+post /orders/{id}/remark error api path removed before the sunset date `2027-06-30`

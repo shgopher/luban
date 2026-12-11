@@ -1,0 +1,64 @@
+# 边缘入口：终结 TLS（南北向），再以工作负载身份 mTLS 进入内部（东西向）
+admin:
+  address:
+    socket_address: {address: 0.0.0.0, port_value: 9901}
+
+static_resources:
+  listeners:
+    - name: edge_https
+      address:
+        socket_address: {address: 0.0.0.0, port_value: 8443}
+      filter_chains:
+        - transport_socket:                     # 南北向：对外只认公网证书，不做客户端证书校验
+            name: envoy.transport_sockets.tls
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.DownstreamTlsContext
+              common_tls_context:
+                tls_certificates:
+                  - certificate_chain: {filename: /certs/edge-server.crt}
+                    private_key: {filename: /certs/edge-server.key}
+          filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: edge
+                strip_any_host_port: true      # curl 的 Host 带 :8443，按域名匹配前先去掉端口
+                route_config:
+                  name: local_route
+                  virtual_hosts:
+                    - name: api
+                      domains: ["api.luban.local"]
+                      routes:
+                        - match: {prefix: "/"}
+                          route: {cluster: internal_gw, timeout: 3s}
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+    - name: internal_gw
+      type: STRICT_DNS
+      connect_timeout: 1s
+      lb_policy: ROUND_ROBIN
+      load_assignment:
+        cluster_name: internal_gw
+        endpoints:
+          - lb_endpoints:
+              - endpoint:
+                  address:
+                    socket_address: {address: mesh, port_value: 10000}
+      transport_socket:                        # 东西向：入口带自己的客户端证书，并校验对方 SAN
+        name: envoy.transport_sockets.tls
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.transport_sockets.tls.v3.UpstreamTlsContext
+          sni: internal.luban.local
+          common_tls_context:
+            tls_certificates:
+              - certificate_chain: {filename: /certs/edge-client.crt}
+                private_key: {filename: /certs/edge-client.key}
+            validation_context:
+              trusted_ca: {filename: /certs/ca.crt}
+              match_typed_subject_alt_names:
+                - san_type: DNS
+                  matcher: {exact: internal.luban.local}
