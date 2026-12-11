@@ -15,6 +15,7 @@
 |---|---|---|
 | `principle/` | 原理版：单层时间轮（3600 槽），虚拟时钟跑三种槽宽、真实时钟跑 20ms 槽、插入成本对比最小堆 | `go run ./principle`，不需要外部组件 |
 | `rocketmq/` | 生产版一：RocketMQ 5.3.1 的 `DELAY` 档位、`TIMER_DELIVER_MS` 定时消息、3 天上限、同秒尖峰、broker 重启恢复 | `go run ./rocketmq -mode xxx`，需要 RocketMQ 5.3.1 |
+| `delayedge/` | `DELAY` 属性的边界实测：写 0 立刻投递、写 19/25 发送成功但消息被吞（正文档位一节引用） | `go run ./delayedge`，需要 RocketMQ 5.3.1 |
 | `mysqlscan/` | 生产版二：MySQL 落盘 + `FOR UPDATE SKIP LOCKED` 领取 + 租约 + 幂等键，含崩溃恢复与取消 | `go run ./mysqlscan -mode xxx`，需要 MySQL 8.0 |
 | `conf/broker.conf` | broker 配置（`brokerIP1=127.0.0.1`、`timerWheelEnable=true`） | 挂进 broker 容器 |
 | `run-rocketmq.sh` | 起 nameserver + broker、预建 topic、跑五个模式；`restart` 会自动重启 broker | `./run-rocketmq.sh all` |
@@ -52,6 +53,7 @@ docker run -d --name mysql437 -p 13318:3306 \
 go run ./principle                 # 原理版三段，约 5 秒
 ./run-rocketmq.sh all              # 档位 / 定时 / 上限 / 尖峰，约 3 分钟
 ./run-rocketmq.sh restart          # 定时消息 + 15 秒后重启 broker，约 1.5 分钟
+go run ./delayedge                 # DELAY=0/19/25 边界实测，约 40 秒
 ./run-mysql.sh                     # 落盘扫描 + 崩溃恢复，约 1.5 分钟
 ```
 
@@ -67,3 +69,4 @@ go run ./principle                 # 原理版三段，约 5 秒
 - RocketMQ 5.3.1 的 broker 只认 `TIMER_DELIVER_MS`；写成 5.0 文档里常见的 `__STARTDELIVERTIME` 会被当普通消息立刻投递（实测见正文）。
 - `timerMaxDelaySec` 在 5.0 文档写的是 24 小时，这台 5.3.1 上是 259200（3 天）；升级前用 `mqadmin getBrokerConfig` 核对，别背文档。
 - `messageDelayLevel`（18 档位）可以改，改了档位表就变了；老客户端仍按 `DELAY=1..18` 发。
+- `DELAY` 越界（19 以上）：发送成功但消息被吞——broker 把它放进内部调度主题的对应队列，扫描器只扫 1–18 号队列（实测见 `raw-delayedge.txt` 与正文）。
