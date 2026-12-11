@@ -1,0 +1,86 @@
+name: luban463
+
+# 46.3 生产版环境：一主两从（半同步）+ 一个 Redis。
+# 端口刻意错开，避免和本机已有 MySQL/Redis 打架。
+services:
+  src:
+    image: mysql:8.0
+    command: >
+      --server-id=1
+      --log-bin=mysql-bin
+      --binlog-format=ROW
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+      --binlog-expire-logs-seconds=86400
+      --max-binlog-size=64M
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: demo
+    ports:
+      - "13306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-uroot", "-proot", "-h127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  rep1:
+    image: mysql:8.0
+    command: >
+      --server-id=2
+      --log-bin=mysql-bin
+      --binlog-format=ROW
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+      --relay-log=relay-bin
+      --read-only=ON
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: demo
+    ports:
+      - "13307:3306"
+    depends_on:
+      src:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-uroot", "-proot", "-h127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  # 副本二额外挂 3 秒 applier 延迟（SOURCE_DELAY=3）。
+  # 生产里这个值一般是 0，延迟来自网络和负载；这里把它放大成 3 秒，
+  # 是为了让“读旧值”可以稳定复现，而不是靠运气撞上 800ms 抖动。
+  rep2:
+    image: mysql:8.0
+    command: >
+      --server-id=3
+      --log-bin=mysql-bin
+      --binlog-format=ROW
+      --gtid-mode=ON
+      --enforce-gtid-consistency=ON
+      --relay-log=relay-bin
+      --read-only=ON
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: demo
+    ports:
+      - "13308:3306"
+    depends_on:
+      src:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-uroot", "-proot", "-h127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "16379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20

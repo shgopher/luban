@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "订单明细视图：类型统一、软删除已过滤"
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              values: ['PAID', 'PENDING', 'CANCELLED']

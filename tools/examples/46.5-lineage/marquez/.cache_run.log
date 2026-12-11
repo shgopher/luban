@@ -1,0 +1,34 @@
+## 重置：清库、重起、重发一遍干净事件
+ Container lin-api Stopping 
+ Container lin-api Stopped 
+ Container lin-api Removing 
+ Container lin-api Removed 
+ Container lin-db Stopping 
+ Container lin-db Stopped 
+ Container lin-db Removing 
+ Container lin-db Removed 
+ Network marquez_default Removing 
+ Network marquez_default Removed 
+## 起 Marquez（15000 API / 15001 admin）
+ Network marquez_default Creating 
+ Network marquez_default Creating 
+ Network marquez_default Created 
+ Network marquez_default Created 
+ Container lin-db Creating 
+ Container lin-db Created 
+ Container lin-api Creating 
+ api The requested image's platform (linux/amd64) does not match the detected host platform (linux/arm64/v8) and no specific platform was requested 
+ Container lin-api Created 
+ Container lin-db Starting 
+ Container lin-db Started 
+ Container lin-db Waiting 
+ Container lin-db Healthy 
+ Container lin-api Starting 
+ Container lin-api Started 
+ Container lin-api Waiting 
+ Container lin-db Waiting 
+ Container lin-db Healthy 
+ Container lin-api Healthy 
+## 发事件：每个任务一条 START + 一条 COMPLETE
+读不到边文件: open ../parse/edges.json: no such file or directory
+exit status 1

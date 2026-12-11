@@ -21,8 +21,16 @@ gstat() {
   curl -s --noproxy '*' -m 5 "$ADMIN/stats?filter=$1" | awk -v k="$1" '{n=$1; sub(/:$/,"",n); if(n==k){print $2; f=1}} END{if(!f) print 0}'
 }
 versions() {
-  curl -s --noproxy '*' "$ADMIN/config_dump" | grep -o '"version_info": *"v[0-9a-z]*"' \
-    | sed 's/.*"\(v[0-9a-z]*\)"/\1/' | sort | uniq -c | awk '{printf "%s×%s ", $2, $1}'
+  curl -s --noproxy '*' "$ADMIN/config_dump" | python3 -c '
+import json,sys
+d=json.load(sys.stdin)
+for c in d["configs"]:
+    t=c.get("@type","")
+    if t.endswith("ListenersConfigDump"):
+        print("listener="+c.get("version_info","?"), end=" ")
+    if t.endswith("ClustersConfigDump"):
+        print("cluster="+c.get("version_info","?"), end=" ")
+print()'
 }
 
 cleanup() {

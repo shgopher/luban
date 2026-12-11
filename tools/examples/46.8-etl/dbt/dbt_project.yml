@@ -1,0 +1,20 @@
+name: 'etl_demo'
+version: '1.0.0'
+profile: 'etl_demo'
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+
+models:
+  etl_demo:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  etl_demo:
+    +schema: raw

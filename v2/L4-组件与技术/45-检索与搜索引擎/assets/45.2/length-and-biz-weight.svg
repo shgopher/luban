@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="860" viewBox="0 0 1220 860" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+<rect width="1220" height="860" fill="#fcfbf8"/>
+<text x="40" y="52" font-size="26" font-weight="700" fill="#172033">销量一乘进来，最相关的商品掉到最后一名</text>
+<text x="40" y="82" font-size="14" fill="#667085">左：b 参数怎么惩罚长文档。右：同一条查询，BM25 × log1p(销量) 之后的名次变化。数据来自示例程序 == 6 == 与 == 8 ==</text>
+<text x="40" y="104" font-size="14" fill="#667085">「标注」是人工给的相关性（0 不相关 … 3 最相关），只用来算 NDCG，不参与打分</text>
+<text x="40" y="158" font-size="18" font-weight="700" fill="#172033">① b 越大，长文档被扣得越狠</text>
+<text x="40" y="182" font-size="13" fill="#667085">doc1「手机维修 屏幕维修 电池维修 主板维修 摄像头维修」，标题 11 个 term</text>
+<line x1="90" y1="515.0" x2="510" y2="515.0" stroke="#e4e7ec"/>
+<text x="78" y="520.0" font-size="12" fill="#667085" text-anchor="end">0.00</text>
+<line x1="90" y1="445.8" x2="510" y2="445.8" stroke="#e4e7ec"/>
+<text x="78" y="450.8" font-size="12" fill="#667085" text-anchor="end">0.15</text>
+<line x1="90" y1="376.5" x2="510" y2="376.5" stroke="#e4e7ec"/>
+<text x="78" y="381.5" font-size="12" fill="#667085" text-anchor="end">0.30</text>
+<line x1="90" y1="307.3" x2="510" y2="307.3" stroke="#e4e7ec"/>
+<text x="78" y="312.3" font-size="12" fill="#667085" text-anchor="end">0.45</text>
+<line x1="90" y1="238.1" x2="510" y2="238.1" stroke="#e4e7ec"/>
+<text x="78" y="243.1" font-size="12" fill="#667085" text-anchor="end">0.60</text>
+<line x1="90" y1="515" x2="510" y2="515" stroke="#98a2b3" stroke-width="2"/>
+<rect x="120" y="245.2" width="62" height="269.8" rx="4" fill="#93c5fd"/>
+<text x="151.0" y="235.2" font-size="13" font-weight="700" fill="#172033" text-anchor="middle">0.5845</text>
+<text x="151.0" y="539" font-size="13" fill="#667085" text-anchor="middle">b=0.00</text>
+<rect x="215" y="289.5" width="62" height="225.5" rx="4" fill="#93c5fd"/>
+<text x="246.0" y="279.5" font-size="13" font-weight="700" fill="#172033" text-anchor="middle">0.4885</text>
+<text x="246.0" y="539" font-size="13" fill="#667085" text-anchor="middle">b=0.30</text>
+<rect x="310" y="334.1" width="62" height="180.9" rx="4" fill="#1d4ed8"/>
+<text x="341.0" y="324.1" font-size="13" font-weight="700" fill="#172033" text-anchor="middle">0.3920</text>
+<text x="341.0" y="539" font-size="13" fill="#667085" text-anchor="middle">b=0.75</text>
+<rect x="405" y="351.9" width="62" height="163.1" rx="4" fill="#93c5fd"/>
+<text x="436.0" y="341.9" font-size="13" font-weight="700" fill="#172033" text-anchor="middle">0.3533</text>
+<text x="436.0" y="539" font-size="13" fill="#667085" text-anchor="middle">b=1.00</text>
+<text x="300" y="567" font-size="13" fill="#172033" text-anchor="middle">b=0 不惩罚长度 → b=1 完全按长度归一；默认 0.75</text>
+<text x="300" y="591" font-size="13" fill="#667085" text-anchor="middle">同一篇长文档，b 从 0 到 1 得分降了 40%</text>
+<text x="600" y="158" font-size="18" font-weight="700" fill="#172033">② 业务权重把相关性淹没</text>
+<text x="600" y="182" font-size="13" fill="#667085">左列是纯 BM25 的得分，右列是乘上 log1p(销量) 之后的得分；条越长分越高</text>
+<text x="850" y="215" font-size="13" font-weight="700" fill="#667085">纯 BM25</text>
+<text x="1000" y="215" font-size="13" font-weight="700" fill="#667085">× 销量后</text>
+<text x="1156" y="215" font-size="13" font-weight="700" fill="#667085">标注</text>
+<rect x="600" y="237" width="590" height="48" rx="8" fill="#fef2f2" stroke="#fca5a5"/>
+<text x="614" y="261" font-size="13" font-weight="700" fill="#1d4ed8">doc12</text>
+<text x="614" y="279" font-size="12" fill="#667085">手机屏幕上门维修</text>
+<rect x="850" y="253" width="75.3" height="14" rx="3" fill="#1d4ed8"/>
+<text x="931.3" y="265" font-size="12" fill="#172033">0.585</text>
+<rect x="1000" y="253" width="2.0" height="14" rx="3" fill="#dc2626"/>
+<text x="1008.0" y="265" font-size="12" fill="#172033">0.000</text>
+<text x="1166" y="266" font-size="15" font-weight="700" fill="#15803d">3</text>
+<rect x="600" y="293" width="590" height="48" rx="8" fill="#f8fafc" stroke="#e4e7ec"/>
+<text x="614" y="317" font-size="13" font-weight="700" fill="#1d4ed8">doc0</text>
+<text x="614" y="335" font-size="12" fill="#667085">手机屏幕更换教程</text>
+<rect x="850" y="309" width="82.0" height="14" rx="3" fill="#1d4ed8"/>
+<text x="938.0" y="321" font-size="12" fill="#172033">0.637</text>
+<rect x="1000" y="309" width="42.8" height="14" rx="3" fill="#f59e0b"/>
+<text x="1048.8" y="321" font-size="12" fill="#172033">3.053</text>
+<text x="1166" y="322" font-size="15" font-weight="700" fill="#15803d">3</text>
+<rect x="600" y="349" width="590" height="48" rx="8" fill="#ffffff" stroke="#e4e7ec"/>
+<text x="614" y="373" font-size="13" font-weight="700" fill="#1d4ed8">doc9</text>
+<text x="614" y="391" font-size="12" fill="#667085">手机屏幕碎了怎么办</text>
+<rect x="850" y="365" width="75.3" height="14" rx="3" fill="#1d4ed8"/>
+<text x="931.3" y="377" font-size="12" fill="#172033">0.585</text>
+<rect x="1000" y="365" width="45.6" height="14" rx="3" fill="#f59e0b"/>
+<text x="1051.6" y="377" font-size="12" fill="#172033">3.252</text>
+<text x="1166" y="378" font-size="15" font-weight="700" fill="#15803d">3</text>
+<rect x="600" y="405" width="590" height="48" rx="8" fill="#f8fafc" stroke="#e4e7ec"/>
+<text x="614" y="429" font-size="13" font-weight="700" fill="#1d4ed8">doc5</text>
+<text x="614" y="447" font-size="12" fill="#667085">手机屏幕总成 原装拆机件</text>
+<rect x="850" y="421" width="69.6" height="14" rx="3" fill="#1d4ed8"/>
+<text x="925.6" y="433" font-size="12" fill="#172033">0.540</text>
+<rect x="1000" y="421" width="44.2" height="14" rx="3" fill="#f59e0b"/>
+<text x="1050.2" y="433" font-size="12" fill="#172033">3.151</text>
+<text x="1166" y="434" font-size="15" font-weight="700" fill="#15803d">3</text>
+<rect x="600" y="461" width="590" height="48" rx="8" fill="#ffffff" stroke="#e4e7ec"/>
+<text x="614" y="485" font-size="13" font-weight="700" fill="#1d4ed8">doc2</text>
+<text x="614" y="503" font-size="12" fill="#667085">手机屏幕保护膜</text>
+<rect x="850" y="477" width="90.0" height="14" rx="3" fill="#1d4ed8"/>
+<text x="946.0" y="489" font-size="12" fill="#172033">0.699</text>
+<rect x="1000" y="477" width="90.0" height="14" rx="3" fill="#f59e0b"/>
+<text x="1096.0" y="489" font-size="12" fill="#172033">6.422</text>
+<text x="1166" y="490" font-size="15" font-weight="700" fill="#65a30d">2</text>
+<rect x="600" y="517" width="590" height="48" rx="8" fill="#f8fafc" stroke="#e4e7ec"/>
+<text x="614" y="541" font-size="13" font-weight="700" fill="#1d4ed8">doc8</text>
+<text x="614" y="559" font-size="12" fill="#667085">屏幕清洁剂 手机适用</text>
+<rect x="850" y="533" width="82.0" height="14" rx="3" fill="#1d4ed8"/>
+<text x="938.0" y="545" font-size="12" fill="#172033">0.637</text>
+<rect x="1000" y="533" width="54.1" height="14" rx="3" fill="#f59e0b"/>
+<text x="1060.1" y="545" font-size="12" fill="#172033">3.861</text>
+<text x="1166" y="546" font-size="15" font-weight="700" fill="#a16207">1</text>
+<rect x="600" y="573" width="590" height="48" rx="8" fill="#ffffff" stroke="#e4e7ec"/>
+<text x="614" y="597" font-size="13" font-weight="700" fill="#1d4ed8">doc1</text>
+<text x="614" y="615" font-size="12" fill="#667085">手机维修 屏幕维修 电池…</text>
+<rect x="850" y="589" width="50.5" height="14" rx="3" fill="#1d4ed8"/>
+<text x="906.5" y="601" font-size="12" fill="#172033">0.392</text>
+<rect x="1000" y="589" width="15.2" height="14" rx="3" fill="#f59e0b"/>
+<text x="1021.2" y="601" font-size="12" fill="#172033">1.087</text>
+<text x="1166" y="602" font-size="15" font-weight="700" fill="#98a2b3">0</text>
+<rect x="600" y="629" width="590" height="48" rx="8" fill="#f8fafc" stroke="#e4e7ec"/>
+<text x="614" y="653" font-size="13" font-weight="700" fill="#1d4ed8">doc6</text>
+<text x="614" y="671" font-size="12" fill="#667085">手机壳 手机膜 手机支架 套装</text>
+<rect x="850" y="645" width="31.3" height="14" rx="3" fill="#1d4ed8"/>
+<text x="887.3" y="657" font-size="12" fill="#172033">0.243</text>
+<rect x="1000" y="645" width="26.1" height="14" rx="3" fill="#f59e0b"/>
+<text x="1032.1" y="657" font-size="12" fill="#172033">1.860</text>
+<text x="1166" y="658" font-size="15" font-weight="700" fill="#98a2b3">0</text>
+<rect x="40" y="720" width="1140" height="112" rx="8" fill="#f8fafc" stroke="#d0d5dd"/>
+<text x="60" y="750" font-size="14" font-weight="700" fill="#172033">读图只记两句</text>
+<text x="60" y="776" font-size="14" fill="#667085">① doc12「手机屏幕上门维修」标注是 3（最相关），但销量为 0，log1p(0)=0，把它乘成了 0 分——直接掉到最后一名。</text>
+<text x="60" y="802" font-size="14" fill="#667085">② doc1 是关键词堆砌的长标题，BM25 已经把它压到 0.392；如果换成 TF-IDF，它和 doc0 一样是 0.535 分并列第一。</text>
+</svg>

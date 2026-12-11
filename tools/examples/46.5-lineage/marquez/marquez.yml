@@ -1,0 +1,18 @@
+server:
+  applicationConnectors:
+    - type: http
+      port: ${MARQUEZ_PORT:-15000}
+  adminConnectors:
+    - type: http
+      port: ${MARQUEZ_ADMIN_PORT:-15001}
+
+db:
+  driverClass: org.postgresql.Driver
+  url: jdbc:postgresql://db:5432/marquez
+  user: marquez
+  password: marquez
+
+migrateOnStartup: true
+
+logging:
+  level: INFO

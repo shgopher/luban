@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="560" viewBox="0 0 1320 560" font-family="PingFang SC, Noto Sans CJK SC, Source Han Sans SC, sans-serif">
+  <rect width="1320" height="560" fill="#ffffff"/>
+  <text x="40" y="50" font-size="25" font-weight="700" fill="#1f2d3d">图 1｜两个都叫 gmv 的列，源头不是同一列</text>
+  <text x="40" y="80" font-size="14" fill="#5b6b7c">列级血缘把「同名不同值」摊平：上面一条只取 amount，下面一条取 amount − refund_amount；两条终点列名一模一样。</text>
+
+  <!-- 分层标注 -->
+  <g font-size="12" fill="#93a3b3">
+    <text x="40" y="126">ODS</text>
+    <text x="400" y="126">DWD</text>
+    <text x="710" y="126">DWS</text>
+    <text x="1020" y="126">ADS</text>
+    <text x="1216" y="126">消费方</text>
+  </g>
+  <line x1="40" y1="136" x2="1272" y2="136" stroke="#e3ebf3"/>
+
+  <!-- 上一条链：含退款前 -->
+  <rect x="40" y="176" width="250" height="58" rx="8" fill="#e8f3ff" stroke="#2f6fd0"/>
+  <text x="54" y="201" font-size="12.5" font-weight="700" fill="#1b4f9c">ods.ods_orders.amount</text>
+  <text x="54" y="222" font-size="12" fill="#5b6b7c">订单总额（退款前）</text>
+
+  <rect x="400" y="176" width="200" height="58" rx="8" fill="#ffffff" stroke="#c3d0dc"/>
+  <text x="414" y="201" font-size="12.5" font-weight="700" fill="#1f2d3d">dwd.dwd_orders.gmv</text>
+  <text x="414" y="222" font-size="12" fill="#7a8a99">口径：含退款</text>
+
+  <rect x="710" y="176" width="200" height="58" rx="8" fill="#ffffff" stroke="#c3d0dc"/>
+  <text x="724" y="201" font-size="12.5" font-weight="700" fill="#1f2d3d">dws.dws_sales.gmv</text>
+  <text x="724" y="222" font-size="12" fill="#7a8a99">按 dt、city 求和</text>
+
+  <rect x="1020" y="176" width="200" height="58" rx="8" fill="#fdf6e8" stroke="#c99a2e"/>
+  <text x="1034" y="201" font-size="12.5" font-weight="700" fill="#8a6412">ads.ads_report.gmv</text>
+  <text x="1034" y="222" font-size="12" fill="#8a6412">财务日报的 GMV</text>
+
+  <!-- 下一条链：扣退款 -->
+  <rect x="40" y="380" width="250" height="58" rx="8" fill="#e8f3ff" stroke="#2f6fd0"/>
+  <text x="54" y="405" font-size="12.5" font-weight="700" fill="#1b4f9c">ods.ods_orders.refund_amount</text>
+  <text x="54" y="426" font-size="12" fill="#5b6b7c">退款金额</text>
+
+  <rect x="400" y="380" width="200" height="58" rx="8" fill="#ffffff" stroke="#c3d0dc"/>
+  <text x="414" y="405" font-size="12.5" font-weight="700" fill="#1f2d3d">dwd.dwd_orders.net_amount</text>
+  <text x="414" y="426" font-size="12" fill="#7a8a99">amount − refund_amount</text>
+
+  <rect x="710" y="380" width="200" height="58" rx="8" fill="#ffffff" stroke="#c3d0dc"/>
+  <text x="724" y="405" font-size="12.5" font-weight="700" fill="#1f2d3d">dws.dws_sales.net_gmv</text>
+  <text x="724" y="426" font-size="12" fill="#7a8a99">按 dt、city 求和</text>
+
+  <rect x="1020" y="380" width="200" height="58" rx="8" fill="#fdf6e8" stroke="#c99a2e"/>
+  <text x="1034" y="405" font-size="12.5" font-weight="700" fill="#8a6412">ads.ads_bi_daily.gmv</text>
+  <text x="1034" y="426" font-size="12" fill="#8a6412">运营日报的 GMV</text>
+
+  <!-- 箭头：上一条链 -->
+  <g stroke="#2f6fd0" stroke-width="2" fill="none">
+    <line x1="290" y1="205" x2="392" y2="205"/>
+    <line x1="600" y1="205" x2="702" y2="205"/>
+    <line x1="910" y1="205" x2="1012" y2="205"/>
+    <line x1="1220" y1="205" x2="1230" y2="205"/>
+  </g>
+  <g fill="#2f6fd0">
+    <polygon points="400,205 390,200 390,210"/>
+    <polygon points="710,205 700,200 700,210"/>
+    <polygon points="1020,205 1010,200 1010,210"/>
+    <polygon points="1238,205 1228,200 1228,210"/>
+  </g>
+  <g font-size="11.5" fill="#1b4f9c">
+    <rect x="292" y="177" width="42" height="14" fill="#fff"/>
+    <text x="294" y="188">AS gmv</text>
+    <rect x="602" y="177" width="62" height="14" fill="#fff"/>
+    <text x="604" y="188">SUM(gmv)</text>
+    <rect x="912" y="177" width="106" height="14" fill="#fff"/>
+    <text x="914" y="188">s.gmv AS gmv</text>
+  </g>
+  <text x="1242" y="201" font-size="12.5" font-weight="700" fill="#8a6412">GMV 看板</text>
+
+  <!-- 箭头：下一条链（amount 先汇入 net_amount，再和 refund_amount 一起参与计算） -->
+  <g stroke="#8a6412" stroke-width="2" fill="none">
+    <path d="M290 234 C 340 234, 350 409, 392 409"/>
+    <line x1="290" y1="409" x2="392" y2="409"/>
+    <line x1="600" y1="409" x2="702" y2="409"/>
+    <line x1="910" y1="409" x2="1012" y2="409"/>
+    <line x1="1220" y1="409" x2="1230" y2="409"/>
+  </g>
+  <g fill="#8a6412">
+    <polygon points="400,409 390,404 390,414"/>
+    <polygon points="710,409 700,404 700,414"/>
+    <polygon points="1020,409 1010,404 1010,414"/>
+    <polygon points="1238,409 1228,404 1228,414"/>
+  </g>
+  <g font-size="11.5" fill="#8a6412">
+    <text x="186" y="288">amount</text>
+    <text x="186" y="304">− refund_amount</text>
+    <rect x="602" y="385" width="104" height="14" fill="#fff"/>
+    <text x="604" y="396">SUM(net_amount)</text>
+    <rect x="912" y="385" width="106" height="14" fill="#fff"/>
+    <text x="914" y="396">s.net_gmv AS gmv</text>
+  </g>
+  <text x="1242" y="405" font-size="12.5" font-weight="700" fill="#8a6412">运营看板</text>
+
+  <!-- 同名标注 -->
+  <rect x="1020" y="264" width="230" height="78" rx="8" fill="#fdf0f0" stroke="#d64545" stroke-dasharray="4 3"/>
+  <text x="1034" y="287" font-size="12.5" font-weight="700" fill="#d64545">两个列都叫 gmv</text>
+  <text x="1034" y="308" font-size="12" fill="#d64545">一条含退款，一条扣退款</text>
+  <text x="1034" y="328" font-size="12" fill="#d64545">表级血缘看不出这层差别</text>
+
+  <text x="40" y="486" font-size="13" fill="#5b6b7c">看一张表的下游，只能回答「谁会受影响」；追到列，才能回答「为什么两个报表的数不一样」。</text>
+  <text x="40" y="510" font-size="12" fill="#93a3b3">图中每个箭头在 sql/ 目录下都对应一条真实 SQL，方向与 parse/lineage_sqlglot.py 的解析输出一致。</text>
+</svg>

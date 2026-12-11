@@ -1,0 +1,11 @@
+
+    
+    
+    truncate table "shop"."raw"."raw_orders";
+    -- dbt seed --
+    
+          COPY "shop"."raw"."raw_orders" FROM '/Users/shgopher/Desktop/family/luban/tools/examples/46.8-etl/dbt/seeds/raw_orders.csv' (FORMAT CSV, HEADER TRUE, DELIMITER ',')
+        
+
+;
+  

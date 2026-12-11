@@ -1,0 +1,15 @@
+{
+  "version": "2026-12-11-typo（桶名写错，失败路径用例）",
+  "owner": "数据平台·陈屿",
+  "targets": [
+    {"name": "主库·用户表", "kind": "mysql", "role": "main", "table": "gdpr.users", "column": "id"},
+    {"name": "主库·订单表", "kind": "mysql", "role": "main", "table": "gdpr.orders", "column": "user_id"},
+    {"name": "派生·数仓明细", "kind": "mysql", "role": "derived", "table": "gdpr.dwd_orders", "column": "user_id"},
+    {"name": "派生·搜索索引", "kind": "mysql", "role": "derived", "table": "gdpr.search_index", "column": "user_id"},
+    {"name": "对象存储·用户上传", "kind": "s3", "role": "main", "bucket": "user-uploads-typo", "prefix": "user/%d/"}
+  ],
+  "not_deletable": [
+    {"name": "每日全量备份（保留 30 天）", "policy": "自然过期销毁", "why": "备份集是只读快照，逐条改写会破坏一致性"},
+    {"name": "Redis 会话缓存", "policy": "TTL 24h 自然过期", "why": "缓存是可重建的派生数据"}
+  ]
+}

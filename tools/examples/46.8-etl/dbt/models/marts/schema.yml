@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: "订单事实表：incremental + delete+insert，按 order_id 幂等"
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]

@@ -1,0 +1,412 @@
+{
+  "dialect": "hive",
+  "jobs": [
+    {
+      "sql": "01_dwd_orders.sql",
+      "job": "dwd.dwd_orders",
+      "inputs": [
+        "ods.ods_orders"
+      ],
+      "outputs": [
+        "dwd.dwd_orders"
+      ],
+      "columns": [
+        {
+          "out": "dwd.dwd_orders.order_id",
+          "inputs": [
+            {
+              "table": "ods.ods_orders",
+              "field": "order_id"
+            }
+          ],
+          "transform": "o.order_id AS order_id"
+        },
+        {
+          "out": "dwd.dwd_orders.user_id",
+          "inputs": [
+            {
+              "table": "ods.ods_orders",
+              "field": "user_id"
+            }
+          ],
+          "transform": "o.user_id AS user_id"
+        },
+        {
+          "out": "dwd.dwd_orders.gmv",
+          "inputs": [
+            {
+              "table": "ods.ods_orders",
+              "field": "amount"
+            }
+          ],
+          "transform": "o.amount AS gmv"
+        },
+        {
+          "out": "dwd.dwd_orders.net_amount",
+          "inputs": [
+            {
+              "table": "ods.ods_orders",
+              "field": "amount"
+            },
+            {
+              "table": "ods.ods_orders",
+              "field": "refund_amount"
+            }
+          ],
+          "transform": "o.amount - o.refund_amount AS net_amount"
+        },
+        {
+          "out": "dwd.dwd_orders.status",
+          "inputs": [
+            {
+              "table": "ods.ods_orders",
+              "field": "status"
+            }
+          ],
+          "transform": "o.status AS status"
+        },
+        {
+          "out": "dwd.dwd_orders.dt",
+          "inputs": [
+            {
+              "table": "ods.ods_orders",
+              "field": "created_at"
+            }
+          ],
+          "transform": "SUBSTRING(o.created_at, 1, 10) AS dt"
+        }
+      ],
+      "failedColumns": []
+    },
+    {
+      "sql": "02_dwd_users.sql",
+      "job": "dwd.dwd_users",
+      "inputs": [
+        "ods.ods_users"
+      ],
+      "outputs": [
+        "dwd.dwd_users"
+      ],
+      "columns": [
+        {
+          "out": "dwd.dwd_users.user_id",
+          "inputs": [
+            {
+              "table": "ods.ods_users",
+              "field": "user_id"
+            }
+          ],
+          "transform": "u.user_id AS user_id"
+        },
+        {
+          "out": "dwd.dwd_users.city",
+          "inputs": [
+            {
+              "table": "ods.ods_users",
+              "field": "city"
+            }
+          ],
+          "transform": "u.city AS city"
+        },
+        {
+          "out": "dwd.dwd_users.level",
+          "inputs": [
+            {
+              "table": "ods.ods_users",
+              "field": "level"
+            }
+          ],
+          "transform": "u.level AS level"
+        },
+        {
+          "out": "dwd.dwd_users.register_dt",
+          "inputs": [
+            {
+              "table": "ods.ods_users",
+              "field": "created_at"
+            }
+          ],
+          "transform": "SUBSTRING(u.created_at, 1, 10) AS register_dt"
+        }
+      ],
+      "failedColumns": []
+    },
+    {
+      "sql": "03_dim_user.sql",
+      "job": "dim.dim_user",
+      "inputs": [
+        "dwd.dwd_users"
+      ],
+      "outputs": [
+        "dim.dim_user"
+      ],
+      "columns": [
+        {
+          "out": "dim.dim_user.user_id",
+          "inputs": [
+            {
+              "table": "dwd.dwd_users",
+              "field": "user_id"
+            }
+          ],
+          "transform": "d.user_id AS user_id"
+        },
+        {
+          "out": "dim.dim_user.city",
+          "inputs": [
+            {
+              "table": "dwd.dwd_users",
+              "field": "city"
+            }
+          ],
+          "transform": "d.city AS city"
+        },
+        {
+          "out": "dim.dim_user.level",
+          "inputs": [
+            {
+              "table": "dwd.dwd_users",
+              "field": "level"
+            }
+          ],
+          "transform": "d.level AS level"
+        },
+        {
+          "out": "dim.dim_user.is_new",
+          "inputs": [
+            {
+              "table": "dwd.dwd_users",
+              "field": "register_dt"
+            }
+          ],
+          "transform": "CASE WHEN d.register_dt >= '2026-01-01' THEN 1 ELSE 0 END AS is_new"
+        }
+      ],
+      "failedColumns": []
+    },
+    {
+      "sql": "04_dws_sales.sql",
+      "job": "dws.dws_sales",
+      "inputs": [
+        "dwd.dwd_orders",
+        "dim.dim_user"
+      ],
+      "outputs": [
+        "dws.dws_sales"
+      ],
+      "columns": [
+        {
+          "out": "dws.dws_sales.dt",
+          "inputs": [
+            {
+              "table": "dwd.dwd_orders",
+              "field": "dt"
+            }
+          ],
+          "transform": "base.dt AS dt"
+        },
+        {
+          "out": "dws.dws_sales.city",
+          "inputs": [
+            {
+              "table": "dim.dim_user",
+              "field": "city"
+            }
+          ],
+          "transform": "base.city AS city"
+        },
+        {
+          "out": "dws.dws_sales.gmv",
+          "inputs": [
+            {
+              "table": "dwd.dwd_orders",
+              "field": "gmv"
+            }
+          ],
+          "transform": "SUM(base.gmv) AS gmv"
+        },
+        {
+          "out": "dws.dws_sales.net_gmv",
+          "inputs": [
+            {
+              "table": "dwd.dwd_orders",
+              "field": "net_amount"
+            }
+          ],
+          "transform": "SUM(base.net_amount) AS net_gmv"
+        },
+        {
+          "out": "dws.dws_sales.order_cnt",
+          "inputs": [
+            {
+              "table": "dwd.dwd_orders",
+              "field": "order_id"
+            }
+          ],
+          "transform": "COUNT(DISTINCT base.order_id) AS order_cnt"
+        }
+      ],
+      "failedColumns": []
+    },
+    {
+      "sql": "05_dws_user_value.sql",
+      "job": "dws.dws_user_value",
+      "inputs": [
+        "dwd.dwd_orders"
+      ],
+      "outputs": [
+        "dws.dws_user_value"
+      ],
+      "columns": [
+        {
+          "out": "dws.dws_user_value.user_id",
+          "inputs": [
+            {
+              "table": "dwd.dwd_orders",
+              "field": "user_id"
+            }
+          ],
+          "transform": "d.user_id AS user_id"
+        },
+        {
+          "out": "dws.dws_user_value.ltv",
+          "inputs": [
+            {
+              "table": "dwd.dwd_orders",
+              "field": "net_amount"
+            }
+          ],
+          "transform": "SUM(d.net_amount) AS ltv"
+        }
+      ],
+      "failedColumns": []
+    },
+    {
+      "sql": "06_ads_report.sql",
+      "job": "ads.ads_report",
+      "inputs": [
+        "dws.dws_sales",
+        "dwd.dwd_orders"
+      ],
+      "outputs": [
+        "ads.ads_report"
+      ],
+      "columns": [
+        {
+          "out": "ads.ads_report.dt",
+          "inputs": [
+            {
+              "table": "dws.dws_sales",
+              "field": "dt"
+            }
+          ],
+          "transform": "s.dt AS dt"
+        },
+        {
+          "out": "ads.ads_report.gmv",
+          "inputs": [
+            {
+              "table": "dws.dws_sales",
+              "field": "gmv"
+            }
+          ],
+          "transform": "s.gmv AS gmv"
+        },
+        {
+          "out": "ads.ads_report.net_gmv",
+          "inputs": [
+            {
+              "table": "dws.dws_sales",
+              "field": "net_gmv"
+            }
+          ],
+          "transform": "s.net_gmv AS net_gmv"
+        },
+        {
+          "out": "ads.ads_report.uv",
+          "inputs": [
+            {
+              "table": "dwd.dwd_orders",
+              "field": "user_id"
+            }
+          ],
+          "transform": "v.uv AS uv"
+        },
+        {
+          "out": "ads.ads_report.arpu",
+          "inputs": [
+            {
+              "table": "dws.dws_sales",
+              "field": "gmv"
+            },
+            {
+              "table": "dwd.dwd_orders",
+              "field": "user_id"
+            }
+          ],
+          "transform": "s.gmv / v.uv AS arpu"
+        }
+      ],
+      "failedColumns": []
+    },
+    {
+      "sql": "07_ads_bi_daily.sql",
+      "job": "ads.ads_bi_daily",
+      "inputs": [
+        "dws.dws_sales"
+      ],
+      "outputs": [
+        "ads.ads_bi_daily"
+      ],
+      "columns": [
+        {
+          "out": "ads.ads_bi_daily.dt",
+          "inputs": [
+            {
+              "table": "dws.dws_sales",
+              "field": "dt"
+            }
+          ],
+          "transform": "s.dt AS dt"
+        },
+        {
+          "out": "ads.ads_bi_daily.gmv",
+          "inputs": [
+            {
+              "table": "dws.dws_sales",
+              "field": "net_gmv"
+            }
+          ],
+          "transform": "s.net_gmv AS gmv"
+        },
+        {
+          "out": "ads.ads_bi_daily.order_cnt",
+          "inputs": [
+            {
+              "table": "dws.dws_sales",
+              "field": "order_cnt"
+            }
+          ],
+          "transform": "s.order_cnt AS order_cnt"
+        }
+      ],
+      "failedColumns": []
+    },
+    {
+      "sql": "08_ads_yesterday.sql",
+      "job": "ads.ads_yesterday",
+      "inputs": [
+        "dwd.dwd_orders"
+      ],
+      "outputs": [
+        "ads.ads_yesterday"
+      ],
+      "columns": [],
+      "failedColumns": [
+        "*"
+      ]
+    }
+  ],
+  "edges": 29,
+  "problems": []
+}

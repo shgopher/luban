@@ -7,15 +7,15 @@ import "fmt"
 func main() {
 	// 实测系数（Envoy 1.31.10，1 vCPU，HTTP/1.1 keep-alive，无 TLS，loopback）
 	const (
-		qpsAt40   = 5000  // CPU 42% 水位时的 QPS
-		qpsMax    = 12000 // 1 vCPU 打满（107%）时的 QPS
+		qpsAt40   = 4300  // CPU 43% 水位时的 QPS
+		qpsMax    = 11000 // 1 vCPU 打满（106%）时的 QPS
 		fdMax     = 65536 // 单机给 Envoy 的 fd 上限
 		fdSelf    = 70    // Envoy 自己的监听、日志、admin 等占用的 fd
 		targetQPS = 50000
 		delayMS   = 300 // 假设平均请求耗时 300ms，用来估算常驻并发连接数
 	)
 
-	fmt.Printf("实测系数：1 vCPU / 42%% 水位 / %d QPS；打满 %d QPS；fd %d，自身占用 %d\n",
+	fmt.Printf("实测系数：1 vCPU / 43%% 水位 / %d QPS；打满 %d QPS；fd %d，自身占用 %d\n",
 		qpsAt40, qpsMax, fdMax, fdSelf)
 	fmt.Printf("目标：%d QPS\n\n", targetQPS)
 
