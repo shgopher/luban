@@ -1,0 +1,130 @@
+broker ready
+Kafka 3.7.0 · 容器 luban439-kafka · 数据目录 /tmp/43.9-kafka-data（容器内 /tmp/kafka-logs）
+
+=== [0] 把段调到 1 KiB：写入直接被拒 ===
+Created topic st-tiny-223452.
+[2026-12-11 14:35:06,867] ERROR Error when sending message to topic st-tiny-223452 with key: null, value: 196 bytes with error: (org.apache.kafka.clients.producer.internals.ErrorLoggingCallback)
+
+=== [1] segment.bytes=32768：600 条 196 B 消息滚出 4 个段 ===
+Created topic st-seg-223452.
+写入完成
+--- 段目录：一个段 = 一对同名文件，文件名就是 baseOffset ---
+8	00000000000000000000.index
+32542	00000000000000000000.log
+12	00000000000000000000.timeindex
+8	00000000000000000158.index
+32542	00000000000000000158.log
+12	00000000000000000158.timeindex
+8	00000000000000000316.index
+32542	00000000000000000316.log
+12	00000000000000000316.timeindex
+10485760	00000000000000000474.index
+25967	00000000000000000474.log
+10485756	00000000000000000474.timeindex
+--- 每段的批次数（dump-log 里一条 baseOffset 行 = 一个批次）---
+00000000000000000000.log: 2 个批次
+00000000000000000158.log: 2 个批次
+00000000000000000316.log: 2 个批次
+00000000000000000474.log: 2 个批次
+
+=== [2] segment.bytes=1048576：2.4 万条消息，量一量稀疏索引 ===
+Created topic st-idx-223452.
+写入完成
+--- 段文件：.log 与 .index 成对出现；活动段的 .index 是预分配的 10 MiB ---
+1976	00000000000000000000.index
+1047800	00000000000000000000.log
+2148	00000000000000000000.timeindex
+1976	00000000000000004960.index
+1047800	00000000000000004960.log
+1116	00000000000000004960.timeindex
+1976	00000000000000009920.index
+1047800	00000000000000009920.log
+804	00000000000000009920.timeindex
+1976	00000000000000014880.index
+1047800	00000000000000014880.log
+396	00000000000000014880.timeindex
+10485760	00000000000000019840.index
+878800	00000000000000019840.log
+10485756	00000000000000019840.timeindex
+--- 逐段解码 .index 的 8 字节项 ---
+段 00000000000000000000  baseOffset=0
+  .log 1047800 B · .index 落盘 1976 B（含预分配）· 有效 1976 B（247 项）
+  每项平均覆盖 4242 B 日志（log.index.interval.bytes 的实测值）
+  索引/日志 = 1/530
+  前几项（相对 offset → 物理位置）: 23→4225 43→8450 63→12675
+  自检：offset 与位置单调递增，位置全部落在 1047800 B 之内 ✓
+
+段 00000000000000004960  baseOffset=4960
+  .log 1047800 B · .index 落盘 1976 B（含预分配）· 有效 1976 B（247 项）
+  每项平均覆盖 4242 B 日志（log.index.interval.bytes 的实测值）
+  索引/日志 = 1/530
+  前几项（相对 offset → 物理位置）: 23→4225 43→8450 63→12675
+  自检：offset 与位置单调递增，位置全部落在 1047800 B 之内 ✓
+
+段 00000000000000009920  baseOffset=9920
+  .log 1047800 B · .index 落盘 1976 B（含预分配）· 有效 1976 B（247 项）
+  每项平均覆盖 4242 B 日志（log.index.interval.bytes 的实测值）
+  索引/日志 = 1/530
+  前几项（相对 offset → 物理位置）: 23→4225 43→8450 63→12675
+  自检：offset 与位置单调递增，位置全部落在 1047800 B 之内 ✓
+
+段 00000000000000014880  baseOffset=14880
+  .log 1047800 B · .index 落盘 1976 B（含预分配）· 有效 1976 B（247 项）
+  每项平均覆盖 4242 B 日志（log.index.interval.bytes 的实测值）
+  索引/日志 = 1/530
+  前几项（相对 offset → 物理位置）: 23→4225 43→8450 63→12675
+  自检：offset 与位置单调递增，位置全部落在 1047800 B 之内 ✓
+
+段 00000000000000019840  baseOffset=19840
+  .log 878800 B · .index 10485760 B · 索引项 0（空段，还没写过）
+
+=== [3] 一个段的 .index 逐项打印（每项 8 B）===
+文件：00000000000000000000.index
+Dumping /tmp/kafka-logs/st-idx-223452-0/00000000000000000000.index
+offset: 23 position: 4225
+offset: 43 position: 8450
+offset: 63 position: 12675
+offset: 83 position: 16900
+offset: 103 position: 21125
+…共 248 行（含 1 行文件头）
+
+--- 对照同一段的日志：索引项落在批次边界上 ---
+baseOffset: 0 lastOffset: 3 count: 4 baseSequence: 0 lastSequence: 3 producerId: 2 producerEpoch: 0 partitionLeaderEpoch: 0 isTransactional: false isControl: false deleteHorizonMs: OptionalLong.empty position: 0 size: 845isvalid: true
+baseOffset: 4 lastOffset: 7 count: 4 baseSequence: 4 lastSequence: 7 producerId: 2 producerEpoch: 0 partitionLeaderEpoch: 0 isTransactional: false isControl: false deleteHorizonMs: OptionalLong.empty position: 845 size: 845isvalid: true
+baseOffset: 8 lastOffset: 11 count: 4 baseSequence: 8 lastSequence: 11 producerId: 2 producerEpoch: 0 partitionLeaderEpoch: 0 isTransactional: false isControl: false deleteHorizonMs: OptionalLong.empty position: 1690 size: 845isvalid: true
+baseOffset: 12 lastOffset: 15 count: 4 baseSequence: 12 lastSequence: 15 producerId: 2 producerEpoch: 0 partitionLeaderEpoch: 0 isTransactional: false isControl: false deleteHorizonMs: OptionalLong.empty position: 2535 size: 845isvalid: true
+
+=== [4] 删掉段 0 的 .index 与 .timeindex，重启后自动重建 ===
+删掉：00000000000000000000.index 与 00000000000000000000.timeindex
+--- 删完的段 0 目录 ---
+1047800	00000000000000000000.log
+--- 重启 broker ---
+broker ready
+--- broker 日志里的重建动作 ---
+[2026-12-11 14:35:39,624] ERROR [LogLoader partition=st-idx-223452-0, dir=/tmp/kafka-logs] Could not find offset index file corresponding to log file /tmp/kafka-logs/st-idx-223452-0/00000000000000000000.log, recovering segment and rebuilding index files... (kafka.log.LogLoader)
+--- 重建后的段 0 目录 ---
+1976	00000000000000000000.index
+1047800	00000000000000000000.log
+2148	00000000000000000000.timeindex
+--- 重建出来的索引项（应与删之前一致）---
+Dumping /tmp/kafka-logs/st-idx-223452-0/00000000000000000000.index
+offset: 23 position: 4225
+offset: 43 position: 8450
+offset: 63 position: 12675
+--- 终点 offset 有没有变 ---
+st-idx-223452:0:24000
+
+=== [5] 硬杀 + 截断 .log：重启时按“损坏”截掉尾部 ===
+截断前：00000000000000019840.log = 878800 B
+终点 offset：st-idx-223452:0:24000
+硬杀 broker（等同掉电，不留 clean shutdown 文件）
+clean shutdown 文件数：0
+把 00000000000000019840.log 从 878800 B 截到 585866 B（故意砍在一个批次中间）
+broker ready
+--- 恢复后 ---
+[2026-12-11 14:35:52,027] WARN [LogLoader partition=st-idx-223452-0, dir=/tmp/kafka-logs] Corruption found in segment 19840, truncating to offset 22612 (kafka.log.LogLoader)
+段文件现在：585585 B
+终点 offset：st-idx-223452:0:22612（少了 1388 条）
+最后保留的批次：
+baseOffset: 22608 lastOffset: 22611 count: 4 baseSequence: 22608 lastSequence: 22611 producerId: 2 producerEpoch: 0 partitionLeaderEpoch: 0 isTransactional: false isControl: false deleteHorizonMs: OptionalLong.empty position: 584740 size: 845isvalid: true
+

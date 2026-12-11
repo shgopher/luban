@@ -1,0 +1,65 @@
+== 环境 ==
+RabbitMQ version: 3.13.7
+go version go1.27.1 darwin/arm64
+	github.com/rabbitmq/amqp091-go v1.10.0
+
+== prefetch=0 ==
+投递 30000 条到队列 q-bp-203929，用时 0.3s
+name	messages_ready	messages_unacknowledged
+q-bp-203929	30000	0
+prefetch=0（0 表示不限），每条处理 5 毫秒，进程起始堆=0.3MB
+t= 1s 收到=186    已ack=185    进程内堆积=1      堆=12.8MB
+t= 2s 收到=356    已ack=355    进程内堆积=1      堆=18.1MB
+t= 3s 收到=519    已ack=518    进程内堆积=1      堆=18.2MB
+t= 4s 收到=686    已ack=685    进程内堆积=1      堆=18.2MB
+t= 5s 收到=849    已ack=848    进程内堆积=1      堆=18.3MB
+t= 6s 收到=1015   已ack=1014   进程内堆积=1      堆=18.3MB
+t= 7s 收到=1179   已ack=1178   进程内堆积=1      堆=18.4MB
+--- 跑到第 8 秒，broker 侧看到的队列状态 ---
+t= 8s 收到=1345   已ack=1344   进程内堆积=1      堆=18.4MB
+name	messages_ready	messages_unacknowledged
+q-bp-203929	0	28564
+t= 9s 收到=1508   已ack=1507   进程内堆积=1      堆=18.5MB
+t=10s 收到=1674   已ack=1673   进程内堆积=1      堆=18.5MB
+t=11s 收到=1839   已ack=1838   进程内堆积=1      堆=18.6MB
+t=12s 收到=2006   已ack=2005   进程内堆积=1      堆=18.6MB
+
+【崩溃前】已投递到进程=2006 已ack=2005 堆积在进程内=1 堆=18.6MB
+【崩溃前】已处理消息的最大端到端延迟：14190 ms
+>>> SIGKILL 自己（模拟进程被硬杀，ack 一条都没补发）
+signal: killed
+--- 进程被硬杀之后（未 ack 的全部回到 ready）---
+name	messages	messages_ready	messages_unacknowledged
+q-bp-203929	27995	27995	0
+
+== prefetch=50 ==
+投递 30000 条到队列 q-bp-203929，用时 0.3s
+name	messages_ready	messages_unacknowledged
+q-bp-203929	30000	0
+prefetch=50（0 表示不限），每条处理 5 毫秒，进程起始堆=0.3MB
+t= 1s 收到=170    已ack=169    进程内堆积=1      堆=0.6MB
+t= 2s 收到=340    已ack=339    进程内堆积=1      堆=0.8MB
+t= 3s 收到=510    已ack=509    进程内堆积=1      堆=1.1MB
+t= 4s 收到=681    已ack=680    进程内堆积=1      堆=1.4MB
+t= 5s 收到=851    已ack=850    进程内堆积=1      堆=1.6MB
+t= 6s 收到=1032   已ack=1031   进程内堆积=1      堆=1.9MB
+t= 7s 收到=1215   已ack=1214   进程内堆积=1      堆=2.2MB
+--- 跑到第 8 秒，broker 侧看到的队列状态 ---
+t= 8s 收到=1392   已ack=1391   进程内堆积=1      堆=2.4MB
+t= 9s 收到=1560   已ack=1559   进程内堆积=1      堆=2.7MB
+name	messages_ready	messages_unacknowledged
+q-bp-203929	28238	50
+t=10s 收到=1742   已ack=1741   进程内堆积=1      堆=3.0MB
+t=11s 收到=1925   已ack=1924   进程内堆积=1      堆=3.3MB
+t=12s 收到=2109   已ack=2108   进程内堆积=1      堆=0.5MB
+
+【崩溃前】已投递到进程=2109 已ack=2108 堆积在进程内=1 堆=0.5MB
+【崩溃前】已处理消息的最大端到端延迟：13652 ms
+>>> SIGKILL 自己（模拟进程被硬杀，ack 一条都没补发）
+signal: killed
+--- 进程被硬杀之后（未 ack 的全部回到 ready）---
+name	messages	messages_ready	messages_unacknowledged
+q-bp-203929	27892	27892	0
+
+--- 收尾：清队列 ---
+name	messages

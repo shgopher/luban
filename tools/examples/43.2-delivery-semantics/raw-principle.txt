@@ -1,0 +1,17 @@
+场景：1000 条唯一消息，每 5 条丢 1 次 ack（生产端重发），每 10 条提交位点，第 500 条提交前被杀
+
+=== 一、三种语义的最小对照（只差一个提交顺序） ===
+at-most-once（先提交位点，再干活）：处理 990 条，丢 10 条
+at-least-once（先干活，再提交位点）：处理 1010 条，重复 10 条
+日志里一共 1000 条（理论上限 1200：1000 条唯一 + 200 条重发）
+
+=== 二、八个开关组合（生产幂等 / 事务 / 消费去重） ===
+幂等	事务	去重	日志条数	副作用次数	重复	语义
+false	false	false	1200		1210		210		at-least-once
+true	false	false	1000		1010		10		at-least-once
+false	true	false	1200		1200		200		at-least-once
+false	false	true	1200		1000		0		exactly-once（效果）
+true	true	false	1000		1000		0		exactly-once（效果）
+true	false	true	1000		1000		0		exactly-once（效果）
+false	true	true	1200		1000		0		exactly-once（效果）
+true	true	true	1000		1000		0		exactly-once（效果）

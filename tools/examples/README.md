@@ -104,7 +104,7 @@
 | [24.10 本地事务的工程落地：GORM 三种写法与事务对象](../../v2/L1-分布式原理/24-分布式事务/24.10-本地事务的工程落地.md) | `24.10-txctx/` | `go run .` | tx 沿 ctx 传递的四种命运：回滚 / 孤儿行 / 悬挂 / 保存点 |
 | [25.2 MVCC](../../v2/L1-分布式原理/25-并发、冲突与幂等/25.2-MVCC.md) | `25.2-mvcc/` | `python3 sim.py` | 版本链与可见性 |
 | [32.5 投影与重建](../../v2/L2-架构风格/32-数据模式/32.5-投影与重建.md) | `32.5-rebuild-cost/` | `python3 rebuild_cost.py` | 全量 vs 增量重建 |
-| [43.7 延迟消息与定时消息](../../v2/L4-组件与技术/43-消息队列/43.7-延迟消息与定时消息.md) | `43.7-shard-retry/` | `python3 shard_retry.py` | 分片倾斜与重试幂等 |
+| [43.7 延迟消息与定时消息](../../v2/L4-组件与技术/43-消息队列/43.7-延迟消息与定时消息.md) | `43.7-delay-timer/` | `./run-rocketmq.sh levels`；`./run-rocketmq.sh timer`；`./run-rocketmq.sh restart`；`./run-rocketmq.sh burst`；`./run-rocketmq.sh limit`；`go run ./principle`；`./run-mysql.sh` | 档位 18 值、TIMER_DELIVER_MS 任意时刻、跨 broker 重启、同秒尖峰、3 天上限、时间轮误差、MySQL 落盘扫描崩溃恢复 |
 | [63.5 推荐效果评估与AB](../../v2/L4-组件与技术/63-推荐系统/63.5-推荐效果评估与AB.md) | `63.5-srm/` | `python3 srm_peek.py` | SRM 分流异常 |
 | [66.2 消息可靠投递与离线](../../v2/L4-组件与技术/66-即时通信与音视频/66.2-消息可靠投递与离线.md) | `66.2-funnel/` | `python3 funnel.py` | 通知漏斗与成本 |
 | [68.2 规则引擎](../../v2/L4-组件与技术/68-风控/68.2-规则引擎.md) | `68.2-rules-bench/` | `python3 rules_bench.py` | 硬编码 vs 决策表 |

@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="760" viewBox="0 0 1220 760" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+<rect width="1220" height="760" fill="#fcfbf8"/>
+<text x="40" y="50" font-size="26" fill="#172033" font-weight="700">一个点怎么变成一个前缀：交错二分 12 步</text>
+<text x="40" y="82" font-size="14" fill="#667085">每一步都是「把当前区间一分为二，看坐标落在上半还是下半」，取 1 或 0；经度、纬度轮流各走一步。</text>
+<text x="40" y="104" font-size="14" fill="#667085">12 步之后得到 12 个比特，按 5 位一组转成字母，就是 geohash 的前两个多字符。位数越多，格子越小。</text>
+
+<rect x="40" y="132" width="560" height="470" rx="10" fill="#ffffff" stroke="#d0d5dd"/>
+<text x="56" y="160" font-size="15" fill="#172033" font-weight="700">输入：经度 116.481050，纬度 39.996794</text>
+
+<text x="56" y="192" font-size="11.5" fill="#98a2b3" font-weight="700">位</text>
+<text x="96" y="192" font-size="11.5" fill="#98a2b3" font-weight="700">维度</text>
+<text x="170" y="192" font-size="11.5" fill="#98a2b3" font-weight="700">分界值</text>
+<text x="300" y="192" font-size="11.5" fill="#98a2b3" font-weight="700">取值</text>
+<text x="380" y="192" font-size="11.5" fill="#98a2b3" font-weight="700">收窄后的区间</text>
+<line x1="56" y1="200" x2="584" y2="200" stroke="#e4e7ec"/>
+
+<text x="56" y="222" font-size="12.5" fill="#172033">0</text>
+<text x="96" y="222" font-size="12.5" fill="#1d4ed8">经度</text>
+<text x="170" y="222" font-size="12.5" fill="#667085">0.000000</text>
+<text x="300" y="222" font-size="12.5" fill="#16a34a" font-weight="700">1</text>
+<text x="380" y="222" font-size="12.5" fill="#667085">[0.000000, 180.000000]</text>
+
+<text x="56" y="246" font-size="12.5" fill="#172033">1</text>
+<text x="96" y="246" font-size="12.5" fill="#c2410c">纬度</text>
+<text x="170" y="246" font-size="12.5" fill="#667085">0.000000</text>
+<text x="300" y="246" font-size="12.5" fill="#16a34a" font-weight="700">1</text>
+<text x="380" y="246" font-size="12.5" fill="#667085">[0.000000, 90.000000]</text>
+
+<text x="56" y="270" font-size="12.5" fill="#172033">2</text>
+<text x="96" y="270" font-size="12.5" fill="#1d4ed8">经度</text>
+<text x="170" y="270" font-size="12.5" fill="#667085">90.000000</text>
+<text x="300" y="270" font-size="12.5" fill="#16a34a" font-weight="700">1</text>
+<text x="380" y="270" font-size="12.5" fill="#667085">[90.000000, 180.000000]</text>
+
+<text x="56" y="294" font-size="12.5" fill="#172033">3</text>
+<text x="96" y="294" font-size="12.5" fill="#c2410c">纬度</text>
+<text x="170" y="294" font-size="12.5" fill="#667085">45.000000</text>
+<text x="300" y="294" font-size="12.5" fill="#b42318" font-weight="700">0</text>
+<text x="380" y="294" font-size="12.5" fill="#667085">[0.000000, 45.000000]</text>
+
+<text x="56" y="318" font-size="12.5" fill="#172033">4</text>
+<text x="96" y="318" font-size="12.5" fill="#1d4ed8">经度</text>
+<text x="170" y="318" font-size="12.5" fill="#667085">135.000000</text>
+<text x="300" y="318" font-size="12.5" fill="#b42318" font-weight="700">0</text>
+<text x="380" y="318" font-size="12.5" fill="#667085">[90.000000, 135.000000]</text>
+
+<text x="56" y="342" font-size="12.5" fill="#172033">5</text>
+<text x="96" y="342" font-size="12.5" fill="#c2410c">纬度</text>
+<text x="170" y="342" font-size="12.5" fill="#667085">22.500000</text>
+<text x="300" y="342" font-size="12.5" fill="#16a34a" font-weight="700">1</text>
+<text x="380" y="342" font-size="12.5" fill="#667085">[22.500000, 45.000000]</text>
+
+<text x="56" y="366" font-size="12.5" fill="#172033">6</text>
+<text x="96" y="366" font-size="12.5" fill="#1d4ed8">经度</text>
+<text x="170" y="366" font-size="12.5" fill="#667085">112.500000</text>
+<text x="300" y="366" font-size="12.5" fill="#16a34a" font-weight="700">1</text>
+<text x="380" y="366" font-size="12.5" fill="#667085">[112.500000, 135.000000]</text>
+
+<text x="56" y="390" font-size="12.5" fill="#172033">7</text>
+<text x="96" y="390" font-size="12.5" fill="#c2410c">纬度</text>
+<text x="170" y="390" font-size="12.5" fill="#667085">33.750000</text>
+<text x="300" y="390" font-size="12.5" fill="#16a34a" font-weight="700">1</text>
+<text x="380" y="390" font-size="12.5" fill="#667085">[33.750000, 45.000000]</text>
+
+<text x="56" y="414" font-size="12.5" fill="#172033">8</text>
+<text x="96" y="414" font-size="12.5" fill="#1d4ed8">经度</text>
+<text x="170" y="414" font-size="12.5" fill="#667085">123.750000</text>
+<text x="300" y="414" font-size="12.5" fill="#b42318" font-weight="700">0</text>
+<text x="380" y="414" font-size="12.5" fill="#667085">[112.500000, 123.750000]</text>
+
+<text x="56" y="438" font-size="12.5" fill="#172033">9</text>
+<text x="96" y="438" font-size="12.5" fill="#c2410c">纬度</text>
+<text x="170" y="438" font-size="12.5" fill="#667085">39.375000</text>
+<text x="300" y="438" font-size="12.5" fill="#16a34a" font-weight="700">1</text>
+<text x="380" y="438" font-size="12.5" fill="#667085">[39.375000, 45.000000]</text>
+
+<text x="56" y="462" font-size="12.5" fill="#172033">10</text>
+<text x="96" y="462" font-size="12.5" fill="#1d4ed8">经度</text>
+<text x="170" y="462" font-size="12.5" fill="#667085">118.125000</text>
+<text x="300" y="462" font-size="12.5" fill="#b42318" font-weight="700">0</text>
+<text x="380" y="462" font-size="12.5" fill="#667085">[112.500000, 118.125000]</text>
+
+<text x="56" y="486" font-size="12.5" fill="#172033">11</text>
+<text x="96" y="486" font-size="12.5" fill="#c2410c">纬度</text>
+<text x="170" y="486" font-size="12.5" fill="#667085">42.187500</text>
+<text x="300" y="486" font-size="12.5" fill="#b42318" font-weight="700">0</text>
+<text x="380" y="486" font-size="12.5" fill="#667085">[39.375000, 42.187500]</text>
+
+<rect x="56" y="508" width="528" height="76" rx="8" fill="#f8fafc" stroke="#d0d5dd"/>
+<text x="70" y="532" font-size="13" fill="#172033" font-weight="700">12 位 = 111001110100</text>
+<text x="70" y="556" font-size="12.5" fill="#667085">前 5 位 11100 = 28、接着 11101 = 29 → 查 base32 表：</text>
+<text x="70" y="576" font-size="12.5" fill="#1d4ed8" font-weight="700">第 28 个字符是 'w'，第 29 个是 'x'（52 位走完 = wx4gd94yjn）</text>
+
+<rect x="620" y="132" width="560" height="236" rx="10" fill="#ffffff" stroke="#7c3aed"/>
+<text x="636" y="160" font-size="15" fill="#7c3aed" font-weight="700">这 12 位同时圈出了一个格子</text>
+<text x="636" y="186" font-size="12.5" fill="#667085">经度区间 [112.500000, 118.125000]</text>
+<text x="636" y="208" font-size="12.5" fill="#667085">纬度区间 [39.375000, 42.187500]</text>
+<text x="636" y="236" font-size="12.5" fill="#172033" font-weight="700">同一个前缀 ⇒ 一定在同一个格子</text>
+<text x="636" y="258" font-size="12.5" fill="#667085">反之不成立：同一个格子里的点前缀相同，</text>
+<text x="636" y="278" font-size="12.5" fill="#667085">但相邻两个格子里的点，前缀也「很像」</text>
+<text x="636" y="298" font-size="12.5" fill="#667085">——像，不等于相同。</text>
+<text x="636" y="330" font-size="12.5" fill="#b42318" font-weight="700">第 11 步开始分界值已经很细（0.07°）</text>
+<text x="636" y="350" font-size="12.5" fill="#667085">所以「多一位」就是把格子再切一半。</text>
+
+<rect x="620" y="386" width="560" height="216" rx="10" fill="#f8fafc" stroke="#d0d5dd"/>
+<text x="636" y="412" font-size="14" fill="#172033" font-weight="700">位数 → 格子尺寸 → 能干什么</text>
+<text x="636" y="440" font-size="12.5" fill="#667085">20 位　30km × 20km　　城市级筛选</text>
+<text x="636" y="462" font-size="12.5" fill="#667085">25 位　 3.7km × 4.9km　「附近 3km」够用</text>
+<text x="636" y="484" font-size="12.5" fill="#667085">30 位　 937m × 611m　　街区级</text>
+<text x="636" y="506" font-size="12.5" fill="#667085">40 位　  29m × 19m　　　门口级</text>
+<text x="636" y="528" font-size="12.5" fill="#667085">52 位　 46cm × 30cm　　Redis 内部精度</text>
+<text x="636" y="556" font-size="12" fill="#98a2b3">北京纬度实测（tools/examples/45.5-geo）</text>
+<text x="636" y="578" font-size="12.5" fill="#b42318">注意：格子随位数变小，但「贴边漏点」不会消失。</text>
+
+<rect x="40" y="622" width="1140" height="106" rx="10" fill="#fffaf5" stroke="#fed7aa"/>
+<text x="60" y="650" font-size="14" fill="#c2410c" font-weight="700">为什么这套编码能查「附近」</text>
+<text x="60" y="676" font-size="13" fill="#475467">二维坐标被压成一个整数后，前缀相同的点一定落在同一个格子；而格子里的点在地理上也挨着。</text>
+<text x="60" y="700" font-size="13" fill="#475467">所以「取一个前缀 = 取一片地理上集中的区域」，按前缀批量取，比一行行算距离快得多。</text>
+<text x="60" y="722" font-size="12.5" fill="#98a2b3">代价写在下一张图：格子边界不认距离，2 米之隔也可能落在两个格子。</text>
+</svg>

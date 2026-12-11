@@ -1,0 +1,32 @@
+== 1. 建表 + 灌 300 条任务（20 条立刻取消）==
+已灌 300 条任务（延迟 1–30 秒），其中 20 条在灌入时就取消
+  样本：order-000 due_at=22:27:49.313 status=canceled
+  样本：order-001 due_at=22:28:01.316 status=pending
+  样本：order-002 due_at=22:27:52.319 status=pending
+
+== 2. worker 第一轮：跑 40 秒，第 8 秒模拟 kill -9 ==
+[worker] order-002 的副作用已写入、状态还是 running，此刻崩溃（exit 9）
+exit status 9
+（程序内部 os.Exit(9)，go run 会把它折成退出码 1）
+
+== 3. 崩溃后立刻看状态：running 的行还锁着，租约 30 秒后才可被重领 ==
+status	COUNT(*)
+canceled	20
+done	76
+pending	194
+running	10
+
+== 4. worker 第二轮：跑 45 秒，把租约过期的行重新领回来 ==
+[worker] 本轮领取 204 条，完成 204 条
+
+== 5. 汇总 ==
+== 状态分布 ==
+  canceled 20 条
+  done     280 条
+
+== 投递结果 ==
+  delivered 行数 280，总投递次数 281（差 1 次就是重复投递被幂等键吃掉）
+  已取消却仍被投递：0 条
+
+== 到期 → 实际执行的延迟（280 条）==
+  平均 1202ms / 中位 133ms / 最大 30123ms

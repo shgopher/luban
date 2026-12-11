@@ -1,0 +1,74 @@
+ setseed 
+---------
+ 
+(1 row)
+
+ points 
+--------
+   5000
+(1 row)
+
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on poi (actual rows=161 loops=1)
+   Filter: st_dwithin(geom, '0101000020E61000001F85EB51B81E5D401F85EB51B8FE4340'::geography, '3000'::double precision, true)
+   Rows Removed by Filter: 4839
+   Buffers: shared hit=132
+ Planning:
+   Buffers: shared hit=52
+ Planning Time: 3.344 ms
+ Execution Time: 167.829 ms
+(8 rows)
+
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on poi (actual rows=161 loops=1)
+   Filter: st_dwithin(geom, '0101000020E61000001F85EB51B81E5D401F85EB51B8FE4340'::geography, '3000'::double precision, true)
+   Rows Removed by Filter: 115
+   Heap Blocks: exact=47
+   Buffers: shared hit=56
+   ->  Bitmap Index Scan on idx_poi_geom (actual rows=276 loops=1)
+         Index Cond: (geom && _st_expand('0101000020E61000001F85EB51B81E5D401F85EB51B8FE4340'::geography, '3000'::double precision))
+         Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=46
+ Planning Time: 3.585 ms
+ Execution Time: 2.394 ms
+(12 rows)
+
+  id   | meters 
+-------+--------
+ p2573 |  228.2
+ p983  |  421.7
+ p4325 |  496.4
+(3 rows)
+
+ within_3km 
+------------
+        161
+(1 row)
+
+ wrong_unit_hits 
+-----------------
+            5000
+(1 row)
+
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on poi (actual rows=161 loops=1)
+   Filter: (st_distance(geom, '0101000020E61000001F85EB51B81E5D401F85EB51B8FE4340'::geography, true) < '3000'::double precision)
+   Rows Removed by Filter: 4839
+ Planning Time: 0.332 ms
+ Execution Time: 8.599 ms
+(5 rows)
+
+ box_coarse | box_exact | circle_hits 
+------------+-----------+-------------
+        321 |       251 |         182
+(1 row)
+
+ in_polygon 
+------------
+         80
+(1 row)
+

@@ -1,0 +1,225 @@
+== 环境 ==
+Kafka 版本: kafka_2.13-3.7.0.
+工作目录：.cache/run-200557
+
+== 场景 1：位点挂在「组 × 分区」上，不挂在消费者身上 ==
+组 g-own-200557  状态=Stable  协议=consumer/cooperative-sticky  成员数=1
+  成员 clientID=c1   instanceID=-    memberID=c1-72f4f183-7336-4f81-94e4-3468ba27a0e2
+--- c1 消费十秒后的位点 ---
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                             HOST            CLIENT-ID
+g-own-200557    t-own-200557    0          200             212             12              c1-72f4f183-7336-4f81-94e4-3468ba27a0e2 /192.168.65.1   c1
+g-own-200557    t-own-200557    1          200             212             12              c1-72f4f183-7336-4f81-94e4-3468ba27a0e2 /192.168.65.1   c1
+g-own-200557    t-own-200557    2          200             211             11              c1-72f4f183-7336-4f81-94e4-3468ba27a0e2 /192.168.65.1   c1
+g-own-200557    t-own-200557    4          200             211             11              c1-72f4f183-7336-4f81-94e4-3468ba27a0e2 /192.168.65.1   c1
+g-own-200557    t-own-200557    3          200             211             11              c1-72f4f183-7336-4f81-94e4-3468ba27a0e2 /192.168.65.1   c1
+g-own-200557    t-own-200557    5          199             211             12              c1-72f4f183-7336-4f81-94e4-3468ba27a0e2 /192.168.65.1   c1
+--- 换成另一个实例 c2（同一个组名）继续 ---
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                             HOST            CLIENT-ID
+g-own-200557    t-own-200557    0          337             413             76              c2-8bec3c63-ef30-4974-8433-5c14bce32ad4 /192.168.65.1   c2
+g-own-200557    t-own-200557    1          337             412             75              c2-8bec3c63-ef30-4974-8433-5c14bce32ad4 /192.168.65.1   c2
+g-own-200557    t-own-200557    2          337             412             75              c2-8bec3c63-ef30-4974-8433-5c14bce32ad4 /192.168.65.1   c2
+g-own-200557    t-own-200557    4          336             412             76              c2-8bec3c63-ef30-4974-8433-5c14bce32ad4 /192.168.65.1   c2
+g-own-200557    t-own-200557    3          337             412             75              c2-8bec3c63-ef30-4974-8433-5c14bce32ad4 /192.168.65.1   c2
+g-own-200557    t-own-200557    5          336             412             76              c2-8bec3c63-ef30-4974-8433-5c14bce32ad4 /192.168.65.1   c2
+
+== 场景 2：同一批成员变动，Eager 撤销全部分区，Cooperative 只撤销要搬的 ==
+组 g-rev-eager-200557  状态=Stable  协议=consumer/range  成员数=2
+  成员 clientID=c2   instanceID=-    memberID=c2-ba189b23-d416-4f95-a35f-a9dda647ba7e
+  成员 clientID=c1   instanceID=-    memberID=c1-bb2994ac-aa84-4f85-b80a-475c381764a3
+--- eager：再起第 3 个成员，看前两个交还了哪些分区 ---
+20:06:36.588 [c1] REVOKE [t-rev-eager-200557=[0 1 2]]
+20:06:36.588 [c2] REVOKE [t-rev-eager-200557=[3 4 5]]
+20:06:36.593 [c2] ASSIGN [t-rev-eager-200557=[2 3]]
+20:06:36.594 [c1] ASSIGN [t-rev-eager-200557=[0 1]]
+20:06:42.597 [c1] REVOKE [t-rev-eager-200557=[0 1]]
+20:06:42.598 [c2] REVOKE [t-rev-eager-200557=[2 3]]
+20:06:42.630 [c1] ASSIGN [t-rev-eager-200557=[0 1 2]]
+20:06:42.630 [c2] ASSIGN [t-rev-eager-200557=[3 4 5]]
+组 g-rev-coop-200557  状态=Stable  协议=consumer/cooperative-sticky  成员数=2
+  成员 clientID=c2   instanceID=-    memberID=c2-cc01351e-9a32-4f87-af09-80b792b4ab08
+  成员 clientID=c1   instanceID=-    memberID=c1-8909df3e-5804-4dd7-bcdb-a17e7c896b59
+--- coop：再起第 3 个成员，看前两个交还了哪些分区 ---
+20:06:56.014 [c2] REVOKE []
+20:06:56.014 [c2] REVOKE [t-rev-coop-200557=[5]]
+20:06:56.574 [c1] ASSIGN []
+20:06:56.574 [c2] ASSIGN []
+20:07:01.575 [c1] REVOKE []
+20:07:01.575 [c2] REVOKE []
+20:07:01.592 [c1] ASSIGN [t-rev-coop-200557=[4]]
+20:07:01.592 [c2] ASSIGN [t-rev-coop-200557=[5]]
+
+== 场景 3：滚动发布（优雅退出），三台机器轮流重启 ==
+组 g-roll-eager-200557  状态=Stable  协议=consumer/range  成员数=3
+  成员 clientID=c1   instanceID=-    memberID=c1-796e3af7-034c-4ccf-bb0b-924776ac356a
+  成员 clientID=c2   instanceID=-    memberID=c2-06eb8e48-e15d-4d58-86bd-93de75d6710e
+  成员 clientID=c3   instanceID=-    memberID=c3-31c52315-5311-4d47-b880-369318a5e8ed
+--- 第 1 台重启 ---
+组 g-roll-eager-200557  状态=Stable  协议=consumer/range  成员数=3
+  成员 clientID=c2   instanceID=-    memberID=c2-06eb8e48-e15d-4d58-86bd-93de75d6710e
+  成员 clientID=c3   instanceID=-    memberID=c3-31c52315-5311-4d47-b880-369318a5e8ed
+  成员 clientID=c1b  instanceID=-    memberID=c1b-1936e51a-36f4-492f-b71c-ffe86245ce90
+--- 第 2 台重启 ---
+组 g-roll-eager-200557  状态=Stable  协议=consumer/range  成员数=3
+  成员 clientID=c2b  instanceID=-    memberID=c2b-277b450b-70cc-42e6-8b5c-c266d37f8780
+  成员 clientID=c3   instanceID=-    memberID=c3-31c52315-5311-4d47-b880-369318a5e8ed
+  成员 clientID=c1b  instanceID=-    memberID=c1b-1936e51a-36f4-492f-b71c-ffe86245ce90
+--- 第 3 台重启 ---
+组 g-roll-eager-200557  状态=Stable  协议=consumer/range  成员数=3
+  成员 clientID=c3b  instanceID=-    memberID=c3b-e0abe531-a876-4aa8-b576-06606afb55ec
+  成员 clientID=c2b  instanceID=-    memberID=c2b-277b450b-70cc-42e6-8b5c-c266d37f8780
+  成员 clientID=c1b  instanceID=-    memberID=c1b-1936e51a-36f4-492f-b71c-ffe86245ce90
+--- eager：每个成员主动交还（非空 REVOKE）几次 ---
+  roll-eager-c1：1
+  roll-eager-c1b：5
+  roll-eager-c2：3
+  roll-eager-c2b：3
+  roll-eager-c3：5
+  roll-eager-c3b：1
+--- eager：每个分区的停顿与重放（从消费轨迹算） ---
+分区    位点范围       条数      重放      最长空档        累计停顿      
+p0    0-664      990     325     1455ms      4.33s     
+p1    0-664      992     327     1713ms      4.60s     
+p2    0-664      953     288     1067ms      3.79s     
+p3    0-663      935     271     1511ms      3.56s     
+p4    0-663      983     319     758ms       3.15s     
+p5    0-663      983     319     1265ms      3.25s     
+
+合计：重放 1849 条，停顿 22.69 分区·秒（只统计 >200ms 的中断）
+组 g-roll-coop-200557  状态=Stable  协议=consumer/cooperative-sticky  成员数=3
+  成员 clientID=c1   instanceID=-    memberID=c1-59dc37a0-965b-4d26-8d12-f1c847d8805e
+  成员 clientID=c2   instanceID=-    memberID=c2-abe9ee86-6d84-4f5a-8a07-255fd1faffec
+  成员 clientID=c3   instanceID=-    memberID=c3-7af32c8e-d194-455e-9656-abdd1c3887da
+--- 第 1 台重启 ---
+组 g-roll-coop-200557  状态=Stable  协议=consumer/cooperative-sticky  成员数=3
+  成员 clientID=c1b  instanceID=-    memberID=c1b-52ffd370-25fa-4070-950d-bc7d8d2931d5
+  成员 clientID=c2   instanceID=-    memberID=c2-abe9ee86-6d84-4f5a-8a07-255fd1faffec
+  成员 clientID=c3   instanceID=-    memberID=c3-7af32c8e-d194-455e-9656-abdd1c3887da
+--- 第 2 台重启 ---
+组 g-roll-coop-200557  状态=Stable  协议=consumer/cooperative-sticky  成员数=3
+  成员 clientID=c1b  instanceID=-    memberID=c1b-52ffd370-25fa-4070-950d-bc7d8d2931d5
+  成员 clientID=c2b  instanceID=-    memberID=c2b-4e4839c5-f44b-479c-a94b-aca1a9a3c0b1
+  成员 clientID=c3   instanceID=-    memberID=c3-7af32c8e-d194-455e-9656-abdd1c3887da
+--- 第 3 台重启 ---
+组 g-roll-coop-200557  状态=Stable  协议=consumer/cooperative-sticky  成员数=3
+  成员 clientID=c1b  instanceID=-    memberID=c1b-52ffd370-25fa-4070-950d-bc7d8d2931d5
+  成员 clientID=c2b  instanceID=-    memberID=c2b-4e4839c5-f44b-479c-a94b-aca1a9a3c0b1
+  成员 clientID=c3b  instanceID=-    memberID=c3b-da2b2ed9-e082-4042-b2db-43472261f8f5
+--- coop：每个成员主动交还（非空 REVOKE）几次 ---
+  roll-coop-c1：1
+  roll-coop-c1b：3
+  roll-coop-c2：2
+  roll-coop-c2b：2
+  roll-coop-c3：3
+  roll-coop-c3b：1
+--- coop：每个分区的停顿与重放（从消费轨迹算） ---
+分区    位点范围       条数      重放      最长空档        累计停顿      
+p0    0-663      687     23      640ms       1.49s     
+p1    0-663      749     85      627ms       1.50s     
+p2    0-663      747     83      614ms       0.87s     
+p3    0-663      688     24      585ms       1.87s     
+p4    0-662      800     137     1016ms      2.87s     
+p5    0-662      882     219     1424ms      3.48s     
+
+合计：重放 571 条，停顿 12.08 分区·秒（只统计 >200ms 的中断）
+
+== 场景 4：手动提交时，撤销回调里不提交位点，重放多少 ==
+--- none （撤销回调里没提交位点） ---
+分区    位点范围       条数      重放      最长空档        累计停顿      
+p0    0-294      295     0       2766ms      6.06s     
+p1    0-294      455     160     1857ms      5.81s     
+p2    0-294      455     160     1922ms      5.94s     
+p3    0-294      295     0       3057ms      6.35s     
+p4    0-294      295     0       2777ms      6.84s     
+p5    0-294      454     159     2461ms      5.71s     
+
+合计：重放 479 条，停顿 36.71 分区·秒（只统计 >200ms 的中断）
+--- commit （撤销回调里先提交位点） ---
+分区    位点范围       条数      重放      最长空档        累计停顿      
+p0    0-300      301     0       234ms       0.23s     
+p1    0-300      301     0       216ms       0.22s     
+p2    0-299      300     0       179ms       0.00s     
+p3    0-299      300     0       146ms       0.00s     
+p4    0-299      300     0       218ms       0.22s     
+p5    0-299      300     0       265ms       0.27s     
+
+合计：重放 0 条，停顿 0.93 分区·秒（只统计 >200ms 的中断）
+
+== 场景 5：kill -9（没机会 LeaveGroup），分区空转到会话超时 ==
+组 g-crash-200557  状态=Stable  协议=consumer/cooperative-sticky  成员数=2
+  成员 clientID=c2   instanceID=-    memberID=c2-2504e65c-bce5-431e-b88b-e0f9920cd399
+  成员 clientID=c1   instanceID=-    memberID=c1-a26fe99f-0c2d-4ca1-8bd0-dfcf4845dfc6
+--- 20:09:10 直接 kill -9 掉 c1（会话超时 6 秒） ---
+20:09:02.118 [c2] ASSIGN [t-crash-200557=[1 2 5]]
+20:09:16.120 [c2] REVOKE []
+20:09:16.157 [c2] ASSIGN [t-crash-200557=[0 3 4]]
+分区    位点范围       条数      重放      最长空档        累计停顿      
+p0    0-344      406     61      8510ms      10.45s    
+p1    0-387      388     0       3458ms      5.40s     
+p2    0-344      345     0       3801ms      5.39s     
+p3    0-343      404     60      6125ms      9.60s     
+p4    0-343      404     60      7128ms      9.93s     
+p5    0-372      373     0       4131ms      5.62s     
+
+合计：重放 181 条，停顿 46.40 分区·秒（只统计 >200ms 的中断）
+
+== 场景 6：静态成员（group.instance.id）让重启不触发再均衡 ==
+组 g-static-200557  状态=Stable  协议=consumer/cooperative-sticky  成员数=2
+  成员 clientID=c2   instanceID=i2   memberID=i2-7aeec75d-c6a9-496e-9334-1537beee86e1
+  成员 clientID=c1   instanceID=i1   memberID=i1-c8923115-77b7-4ae3-8b5e-14b0271af63a
+--- kill -9 掉 c1，1 秒后用同一个 instance i1 重启 ---
+组 g-static-200557  状态=Stable  协议=consumer/cooperative-sticky  成员数=2
+  成员 clientID=c2   instanceID=i2   memberID=i2-7aeec75d-c6a9-496e-9334-1537beee86e1
+  成员 clientID=c1   instanceID=i1   memberID=i1-826aca7e-a60d-4221-9834-77910f93d71f
+c2 看到的非空 REVOKE 事件数（静态成员应为 0）：0
+分区    位点范围       条数      重放      最长空档        累计停顿      
+p0    0-424      485     60      1066ms      3.61s     
+p1    0-424      425     0       560ms       1.32s     
+p2    0-424      425     0       604ms       1.43s     
+p3    0-424      484     59      1543ms      3.66s     
+p4    0-423      484     60      1981ms      3.57s     
+p5    0-423      424     0       549ms       1.39s     
+
+合计：重放 179 条，停顿 14.98 分区·秒（只统计 >200ms 的中断）
+
+== 场景 7：迁移到增量协议时，混用两套会怎样 ==
+--- 7a：一个只有 coop，一个只有 range ---
+20:09:56.493 [m2] LOST   []（这些分区可能已被别人接手）
+20:09:56.493 [m2] 拉取错误：{ 0 unable to join group session: INCONSISTENT_GROUP_PROTOCOL: The group member's supported protocols are incompatible with those of existing members or first group member tried to join with empty protocol type or empty protocol list.}
+20:09:56.747 [m2] LOST   []（这些分区可能已被别人接手）
+--- 7b：两个都报上（Kafka 默认配置就是这样） ---
+组 g-both-200557  状态=Stable  协议=consumer/range  成员数=2
+  成员 clientID=b1   instanceID=-    memberID=b1-2510eb1e-efb7-451f-8123-cdd8479875ed
+  成员 clientID=b2   instanceID=-    memberID=b2-d074ae8d-6da6-4540-85a8-c211e757fd9b
+
+== 场景 8：处理卡住 12 秒（期间不 poll），组里会发生什么 ==
+--- c1 卡住期间，起第二个成员 ---
+--- c1 自己看到的 ---
+20:10:22.616 [c1] ASSIGN [t-slow-200557=[0 1 2 3 4 5]]
+20:10:22.636 [c1] 处理卡住 12s（模拟一批消息处理不完）
+20:10:27.619 [c1] REVOKE []
+20:10:27.644 [c1] REVOKE [t-slow-200557=[3 4 5]]
+20:10:27.644 [c1] ASSIGN []
+20:10:27.644 [c1] REVOKE []
+20:10:28.154 [c1] ASSIGN []
+20:10:48.619 [c1]   p0  处理 519   重复 0   最长空档 12.58s
+20:10:48.619 [c1]   p1  处理 518   重复 0   最长空档 1.57s
+20:10:48.619 [c1]   p2  处理 518   重复 0   最长空档 1.57s
+20:10:48.619 [c1]   p3  处理 1     重复 0   最长空档 0s
+20:10:48.620 [c1] REVOKE [t-slow-200557=[0 1 2]]
+--- c2 看到的 ---
+20:10:27.644 [c2] ASSIGN []
+20:10:28.148 [c2] REVOKE []
+20:10:28.154 [c2] ASSIGN [t-slow-200557=[3 4 5]]
+20:10:48.600 [c2] REVOKE [t-slow-200557=[3 4 5]]
+
+== 场景 9：两个实例用同一个 group.instance.id ==
+--- 同一个 instanceID 再起一个 ---
+--- 第一个实例看到的 ---
+20:10:58.075 [d1] LOST   [t-dup-200557=[0 1 2 3 4 5]]（这些分区可能已被别人接手）
+20:10:58.076 [d1] 拉取错误：{ 0 unable to join group session: FENCED_INSTANCE_ID: The broker rejected this static consumer since another consumer with the same group.instance.id has registered with a different member.id.}
+20:10:58.301 [d1] LOST   []（这些分区可能已被别人接手）
+20:10:58.301 [d1] 拉取错误：{ 0 unable to join group session: FENCED_INSTANCE_ID: The broker rejected this static consumer since another consumer with the same group.instance.id has registered with a different member.id.}
+
+== 全部原始日志在 .cache/run-200557/ ==

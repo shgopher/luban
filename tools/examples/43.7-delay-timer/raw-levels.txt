@@ -1,0 +1,13 @@
+== 档位延迟：DELAY 只能落在 18 个固定值上 ==
+业务要“7 秒后”，档位表里没有 7s：落 level=2 是 5s（早 2 秒），落 level=3 是 10s（晚 3 秒）
+消息                   设定延迟       实际延迟         误差        
+level-01             1s         1.1s         +0.06s
+level-02             5s         5s           +0.02s
+level-03             10s        10s          +0.04s
+level-04             30s        30s          +0.05s
+want7s-level2        7s         5.1s         -1.90s
+want7s-level3        7s         10s          +3.02s
+
+到达 6 条：平均 +0.22s / 最小 -1.90s / 最大 +3.02s
+
+档位表（broker 配置 messageDelayLevel）：1s 5s 10s 30s 1m 2m 3m 4m 5m 6m 7m 8m 9m 10m 20m 30m 1h 2h

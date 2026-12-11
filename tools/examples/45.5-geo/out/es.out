@@ -1,0 +1,86 @@
+Elasticsearch 版本: 8.15.3
+
+===== 1. mapping：geo_point 是专门的空间类型 =====
+{"acknowledged":true,"shards_acknowledged":true,"index":"poi455"}
+
+===== 2. 灌 5000 个点（loc 用 [经度, 纬度] 数组）=====
+bulk 状态 200，errors=false，耗时 553ms
+条数: {"count":5000,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+
+===== 3. geo_distance：3km 内、按距离升序、带距离 =====
+{
+  "total": 154,
+  "hits": [
+    {
+      "id": "1093",
+      "dist": [
+        59.26705068628809
+      ]
+    },
+    {
+      "id": "3089",
+      "dist": [
+        167.59497828331072
+      ]
+    },
+    {
+      "id": "2824",
+      "dist": [
+        309.721982815039
+      ]
+    }
+  ]
+}
+
+===== 4. geo_bounding_box：矩形圈选（开销比圆形小，但要自己补距离）=====
+{
+  "total": 288,
+  "hits": [
+    {
+      "id": "1093",
+      "dist": [
+        59.26705068628809
+      ]
+    },
+    {
+      "id": "3089",
+      "dist": [
+        167.59497828331072
+      ]
+    }
+  ]
+}
+
+===== 5. 失败路径一：distance 不带单位 → 按米算 =====
+写 3（想表达 3km）→ {"total":0,"hits":[]}
+写 "3km"       → {"total":154,"hits":[]}
+
+===== 6. 失败路径二：自己拿 geohash 前缀查，贴边就漏 =====
+A 的 30 位 geohash=wx4g6x，B 的=wx4g6z
+prefix 查 A 的前缀 → 命中 5 个，其中有哪些： [0182(poi-0182) 1093(poi-1093) 2824(poi-2824) 3089(poi-3089) A(A)]
+geo_distance 10m → {
+  "total": 2,
+  "hits": [
+    {
+      "id": "A",
+      "dist": []
+    },
+    {
+      "id": "B",
+      "dist": []
+    }
+  ]
+}
+
+===== 7. 失败路径三：坐标顺序写错 =====
+[纬度,经度] 顺序写反 → 400 {"caused_by":{"reason":"illegal latitude value [116.48] for loc","type":"illegal_argument_exception"},"reason":"[1:35] failed to parse: illegal latitude value [116.48] for loc","root_cause":[{"reason":"[1:35] failed to p…
+字符串 "116.48,39.99"（ES 当 lat,lon 读）→ 400 {"caused_by":{"reason":"illegal latitude value [116.48] for loc","type":"illegal_argument_exception"},"reason":"[1:22] failed to parse field [loc] of type [geo_point]","root_cause":[{"reason":"[1:22] failed to parse fiel…
+
+===== 8. 同样的坐标倒序，在外网不会报错、只会悄悄放错地方 =====
+伦敦 [经度-0.1276, 纬度51.5072] → 201 {"_index":"poi455","_id":"london_ok","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":5002,"_primary_term":1}
+写成 [51.5072, -0.1276]（纬度在前）→ 201 {"_index":"poi455","_id":"london_bad","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":5003,"_primary_term":1}
+查「伦敦附近 1km」→ 1 个，命中的是 [london_ok(london_ok)]
+反过来按它实际的坐标查 → 1 个，命中的是 [london_bad(london_bad)]
+
+===== 9. 圆和矩形为什么不等价：角上的点 =====
+同一个中心、同样边长约 6.4km：矩形 290 个 vs 圆 184 个 —— 差的就是四个角

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="720" viewBox="0 0 1220 720" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+<rect width="1220" height="720" fill="#fcfbf8"/>
+<text x="40" y="50" font-size="26" fill="#172033" font-weight="700" text-anchor="start">一条文档进来，五步之后才能被搜到</text>
+<text x="40" y="82" font-size="14" fill="#667085" font-weight="400" text-anchor="start">上半条是写入链路（协调节点 → 主分片 → 段 → 落盘）；下半条把两个常被混在一起的问题拆开：</text>
+<text x="40" y="104" font-size="14" fill="#667085" font-weight="400" text-anchor="start">「写完能不能立刻搜到」由 refresh 决定，「会不会丢」由 translog 决定。两者互不影响。</text>
+<rect x="40" y="150" width="200" height="150" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="54" y="176" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">① 路由</text>
+<text x="54" y="200" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">按 _id 算哈希</text>
+<text x="54" y="219" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">→ 落到唯一一个</text>
+<text x="54" y="238" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">主分片</text>
+<text x="54" y="257" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start"></text>
+<text x="54" y="276" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">这一步不涉及</text>
+<text x="54" y="295" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">其它分片</text>
+<line x1="246" y1="225" x2="272" y2="225" stroke="#667085" stroke-width="2"/>
+<polygon points="272,225 263,220.5 263,229.5" fill="#667085"/>
+<rect x="280" y="150" width="200" height="150" rx="10" fill="#ffffff" stroke="#c2410c" stroke-width="2"/>
+<text x="294" y="176" font-size="15" fill="#c2410c" font-weight="700" text-anchor="start">② 进缓冲</text>
+<text x="294" y="200" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">写内存 buffer</text>
+<text x="294" y="219" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">同时追加 translog</text>
+<text x="294" y="238" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start"></text>
+<text x="294" y="257" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">此刻：搜不到</text>
+<text x="294" y="276" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">但重启不丢</text>
+<line x1="486" y1="225" x2="512" y2="225" stroke="#667085" stroke-width="2"/>
+<polygon points="512,225 503,220.5 503,229.5" fill="#667085"/>
+<rect x="520" y="150" width="200" height="150" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+<text x="534" y="176" font-size="15" fill="#16a34a" font-weight="700" text-anchor="start">③ refresh</text>
+<text x="534" y="200" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">buffer 刷成</text>
+<text x="534" y="219" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">一个新段</text>
+<text x="534" y="238" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">默认每 1s 一次</text>
+<text x="534" y="257" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start"></text>
+<text x="534" y="276" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">此刻：能搜到了</text>
+<line x1="726" y1="225" x2="752" y2="225" stroke="#667085" stroke-width="2"/>
+<polygon points="752,225 743,220.5 743,229.5" fill="#667085"/>
+<rect x="760" y="150" width="200" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="774" y="176" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">④ 段合并</text>
+<text x="774" y="200" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">后台把小段并成</text>
+<text x="774" y="219" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">大段（默认每层</text>
+<text x="774" y="238" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">≤10 段并 1 段）</text>
+<text x="774" y="257" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start"></text>
+<text x="774" y="276" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">此刻：写放大</text>
+<text x="774" y="295" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">正在发生</text>
+<line x1="966" y1="225" x2="992" y2="225" stroke="#667085" stroke-width="2"/>
+<polygon points="992,225 983,220.5 983,229.5" fill="#667085"/>
+<rect x="1000" y="150" width="200" height="150" rx="10" fill="#ffffff" stroke="#667085" stroke-width="2"/>
+<text x="1014" y="176" font-size="15" fill="#667085" font-weight="700" text-anchor="start">⑤ flush</text>
+<text x="1014" y="200" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">段落盘 + 清</text>
+<text x="1014" y="219" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">translog</text>
+<text x="1014" y="238" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start"></text>
+<text x="1014" y="257" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">此刻：恢复时要</text>
+<text x="1014" y="276" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">重放的日志变少</text>
+<rect x="40" y="330" width="1140" height="120" rx="10" fill="#f8fafc" stroke="#d0d5dd"/>
+<text x="60" y="360" font-size="15" fill="#16a34a" font-weight="700" text-anchor="start">「现在能不能搜到？」</text>
+<text x="60" y="386" font-size="13" fill="#667085" font-weight="400" text-anchor="start">只看 ③ refresh 有没有跑过。1s 的 refresh 意味着最多晚 1 秒；但它不改数据，只是让已写的内容变得可搜索。</text>
+<text x="60" y="408" font-size="13" fill="#667085" font-weight="400" text-anchor="start">把 refresh_interval 设成 -1（关掉）或 30s，搜索就看不到最近这段时间写的东西——数据在，只是看不见。</text>
+<text x="60" y="434" font-size="12.5" fill="#172033" font-weight="400" text-anchor="start">对应设置：index.refresh_interval（dynamic，可在线改）</text>
+<rect x="40" y="462" width="1140" height="120" rx="10" fill="#fffaf5" stroke="#fed7aa" />
+<text x="60" y="492" font-size="15" fill="#c2410c" font-weight="700" text-anchor="start">「现在会不会丢？」</text>
+<text x="60" y="518" font-size="13" fill="#667085" font-weight="400" text-anchor="start">只看 ② 的 translog 写没写成功、以及有几个副本收到了。refresh 慢、甚至关掉，都不影响持久性：</text>
+<text x="60" y="540" font-size="13" fill="#667085" font-weight="400" text-anchor="start">进程崩了重启，ES 会重放 translog；机器整台挂了，就要靠副本。所以「副本=0」等于「这台机器挂了这份数据就没了」。</text>
+<text x="60" y="566" font-size="12.5" fill="#172033" font-weight="400" text-anchor="start">对应设置：index.number_of_replicas（dynamic，可在线改，但改大要等副本重建）</text>
+<text x="40" y="626" font-size="14" fill="#172033" font-weight="600" text-anchor="start">段合并长什么样：refresh 每跑一次就多一个小段，合并线程再把它们并成大段</text>
+<rect x="60" y="646" width="44" height="26" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="82" y="664" font-size="11" fill="#1d4ed8" font-weight="400" text-anchor="middle">小</text>
+<rect x="112" y="646" width="44" height="26" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="134" y="664" font-size="11" fill="#1d4ed8" font-weight="400" text-anchor="middle">小</text>
+<rect x="164" y="646" width="44" height="26" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="186" y="664" font-size="11" fill="#1d4ed8" font-weight="400" text-anchor="middle">小</text>
+<rect x="216" y="646" width="44" height="26" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="238" y="664" font-size="11" fill="#1d4ed8" font-weight="400" text-anchor="middle">小</text>
+<rect x="268" y="646" width="44" height="26" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="290" y="664" font-size="11" fill="#1d4ed8" font-weight="400" text-anchor="middle">小</text>
+<rect x="320" y="646" width="44" height="26" rx="4" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text x="342" y="664" font-size="11" fill="#1d4ed8" font-weight="400" text-anchor="middle">小</text>
+<line x1="380" y1="659" x2="440" y2="659" stroke="#1d4ed8" stroke-width="2"/>
+<polygon points="440,659 431,654.5 431,663.5" fill="#1d4ed8"/>
+<rect x="452" y="640" width="150" height="38" rx="6" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+<text x="527" y="664" font-size="13" fill="#1d4ed8" font-weight="700" text-anchor="middle">一个大段</text>
+<text x="622" y="658" font-size="13" fill="#667085" font-weight="400" text-anchor="start">合并会把同一份数据读出来再写回去 —— 这就是「写放大」的来源；</text>
+<text x="622" y="678" font-size="13" fill="#667085" font-weight="400" text-anchor="start">refresh 越勤，小段越多，合并线程越忙。</text>
+</svg>

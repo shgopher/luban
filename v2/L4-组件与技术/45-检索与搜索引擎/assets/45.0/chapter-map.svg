@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="800" viewBox="0 0 1220 800" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" role="img" aria-label="第 45 章地图：写入侧分词建倒排再分片，查询侧同一套分词查表打分">
+<rect width="1220" height="800" fill="#fcfbf8"/>
+<text x="40" y="50" font-size="26" fill="#172033" font-weight="700" text-anchor="start">第 45 章地图：写入侧编一张表，查询侧用同一张表</text>
+<text x="40" y="82" font-size="14" fill="#667085" font-weight="400" text-anchor="start">上半是写：分词 → 建倒排 → 切分片/副本/refresh，代价在建索引时一次付掉。</text>
+<text x="40" y="104" font-size="14" fill="#667085" font-weight="400" text-anchor="start">下半是读：同一套分词 → 查表取候选 → 打分取前 N。三段各有自己的失败形状，症状都是「搜不到」。</text>
+<text x="40" y="158" font-size="14" fill="#c2410c" font-weight="700" text-anchor="start">写入侧：一次建好，查的时候才快</text>
+<rect x="40" y="172" width="190" height="108" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="54" y="198" font-size="15" fill="#172033" font-weight="700" text-anchor="start">文档进来</text>
+<text x="54" y="221" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">商品标题、文章正文</text>
+<text x="54" y="240" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">一条条写进索引</text>
+<line x1="236" y1="226" x2="262" y2="226" stroke="#667085" stroke-width="2"/>
+<polygon points="262,226 253,221.5 253,230.5" fill="#667085"/>
+<rect x="268" y="172" width="210" height="108" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="282" y="198" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">分词 · 45.1</text>
+<text x="282" y="221" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">切成 term（最小可查单位）</text>
+<text x="282" y="240" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">词典 / 二元 / 整段</text>
+<line x1="484" y1="226" x2="510" y2="226" stroke="#667085" stroke-width="2"/>
+<polygon points="510,226 501,221.5 501,230.5" fill="#667085"/>
+<rect x="516" y="172" width="236" height="108" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="530" y="198" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">建倒排表 · 45.1</text>
+<text x="530" y="221" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">词 → [docID, tf, 位置]</text>
+<text x="530" y="240" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">查词 O(log V + k)，不扫全库</text>
+<line x1="758" y1="226" x2="784" y2="226" stroke="#667085" stroke-width="2"/>
+<polygon points="784,226 775,221.5 775,230.5" fill="#667085"/>
+<rect x="790" y="172" width="390" height="108" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+<text x="804" y="198" font-size="15" fill="#16a34a" font-weight="700" text-anchor="start">切分片 · 副本 · refresh · 45.3</text>
+<text x="804" y="221" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">一份索引横着切几份放几台机器；每份多存几份扛读与容灾</text>
+<text x="804" y="240" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">写完要等一次 refresh 才能被搜到（默认 1s），这是延迟换吞吐</text>
+<rect x="268" y="304" width="484" height="58" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="282" y="328" font-size="14" fill="#c2410c" font-weight="700" text-anchor="start">两侧共用同一份词表</text>
+<text x="282" y="350" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">索引期怎么切，查询期就得怎么切；两侧不一致 = 明明有却搜不到</text>
+<line x1="373" y1="282" x2="373" y2="302" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="373,302 364,297.5 364,306.5" fill="#c2410c"/>
+<line x1="373" y1="364" x2="373" y2="384" stroke="#c2410c" stroke-width="2" stroke-dasharray="6 4"/>
+<polygon points="373,384 364,379.5 364,388.5" fill="#c2410c"/>
+<text x="40" y="406" font-size="14" fill="#1d4ed8" font-weight="700" text-anchor="start">查询侧：一毫秒内要答完，每一步都在减候选</text>
+<rect x="40" y="420" width="190" height="108" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="54" y="446" font-size="15" fill="#172033" font-weight="700" text-anchor="start">用户输入</text>
+<text x="54" y="469" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">「手机屏幕」</text>
+<text x="54" y="488" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">人不会按你的词表说话</text>
+<line x1="236" y1="474" x2="262" y2="474" stroke="#667085" stroke-width="2"/>
+<polygon points="262,474 253,469.5 253,478.5" fill="#667085"/>
+<rect x="268" y="420" width="210" height="108" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="282" y="446" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">同一套分词 · 45.1</text>
+<text x="282" y="469" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">切成 [手机 屏幕]</text>
+<text x="282" y="488" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">切错就查不到</text>
+<line x1="484" y1="474" x2="510" y2="474" stroke="#667085" stroke-width="2"/>
+<polygon points="510,474 501,469.5 501,478.5" fill="#667085"/>
+<rect x="516" y="420" width="236" height="108" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="530" y="446" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">查表取候选 · 45.1</text>
+<text x="530" y="469" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">词典里定位，读倒排列表</text>
+<text x="530" y="488" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">拿到命中的 docID 集合</text>
+<line x1="758" y1="474" x2="784" y2="474" stroke="#667085" stroke-width="2"/>
+<polygon points="784,474 775,469.5 775,478.5" fill="#667085"/>
+<rect x="790" y="420" width="390" height="108" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="804" y="446" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">打分排序 · 45.2</text>
+<text x="804" y="469" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">BM25：词频饱和 + 长度归一；再叠字段权重、业务权重</text>
+<text x="804" y="488" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">分高的在前，只返回前 N 条（其余候选全部丢掉）</text>
+<rect x="40" y="560" width="570" height="104" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="54" y="586" font-size="15" fill="#172033" font-weight="700" text-anchor="start">45.4 选型：换的不只是产品名</text>
+<text x="54" y="609" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">Elasticsearch / OpenSearch / Solr 底层都是 Lucene</text>
+<text x="54" y="628" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">差别在许可证、托管方式、插件生态 —— 先看这两条再看功能</text>
+<rect x="630" y="560" width="550" height="104" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="644" y="586" font-size="15" fill="#172033" font-weight="700" text-anchor="start">45.5 地理：把二维压成一维</text>
+<text x="644" y="609" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">经纬度 → GeoHash 前缀 → 落进同一张倒排表</text>
+<text x="644" y="628" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">先按格子圈候选、再按距离精算；边界上的店会漏，要查相邻 9 格</text>
+<text x="40" y="706" font-size="15" fill="#172033" font-weight="700" text-anchor="start">同一个症状，三个来源：三关各决定一件事</text>
+<rect x="40" y="720" width="364" height="62" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="54" y="744" font-size="14" fill="#1d4ed8" font-weight="700" text-anchor="start">能找到几条</text>
+<text x="54" y="766" font-size="11.5" fill="#667085" font-weight="400" text-anchor="start">分词与词表（45.1）　·　「数据都在，一条也搜不到」</text>
+<rect x="428" y="720" width="364" height="62" rx="9" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<text x="442" y="744" font-size="14" fill="#7c3aed" font-weight="700" text-anchor="start">谁排前面</text>
+<text x="442" y="766" font-size="11.5" fill="#667085" font-weight="400" text-anchor="start">打分公式与权重（45.2）　·　「都命中了，最该看的排第七」</text>
+<rect x="816" y="720" width="364" height="62" rx="9" fill="#ffffff" stroke="#16a34a" stroke-width="1.8"/>
+<text x="830" y="744" font-size="14" fill="#16a34a" font-weight="700" text-anchor="start">写完多久能搜到</text>
+<text x="830" y="766" font-size="11.5" fill="#667085" font-weight="400" text-anchor="start">refresh 与分片（45.3）　·　「后台显示成功，用户搜不到」</text>
+</svg>

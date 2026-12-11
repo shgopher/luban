@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="700" viewBox="0 0 1240 700" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+<rect width="1240" height="700" fill="#fcfbf8"/>
+<text x="40" y="48" font-size="26" fill="#172033" font-weight="700" text-anchor="start">三个产品是一栋三层楼：内核同一层，分叉在上面两层</text>
+<text x="40" y="78" font-size="13.5" fill="#667085" font-weight="400" text-anchor="start">版本号与分数都是实测：三个 GET / 各自报 Lucene 9.11.1；同一批文档同一条 match 查询，ES 与 OpenSearch 逐位相同。</text>
+<text x="40" y="122" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">第 3 层 · 许可证与生态（决定「能不能嵌进你的产品」）</text>
+<rect x="40" y="136" width="380" height="128" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="54" y="162" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">Elasticsearch</text>
+<text x="54" y="185" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">发行包：Elastic License 2.0（实测 8.15.3 的 LICENSE.txt）</text>
+<text x="54" y="203" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">源码：8.16 起 AGPLv3 / SSPL / ELv2 三选一</text>
+<text x="54" y="221" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">生态：Beats / Logstash / Kibana / Elastic Cloud</text>
+<rect x="432" y="136" width="380" height="128" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="446" y="162" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">OpenSearch</text>
+<text x="446" y="185" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">Apache 2.0（实测容器里的 LICENSE.txt）</text>
+<text x="446" y="203" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">2021 年从 ES 7.10.2 分叉，2024 移交</text>
+<text x="446" y="221" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">Linux Foundation；AWS 托管最成熟</text>
+<rect x="824" y="136" width="376" height="128" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="838" y="162" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">Solr</text>
+<text x="838" y="185" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">Apache 2.0（实测容器里的 LICENSE.txt）</text>
+<text x="838" y="203" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">Apache 顶级项目，比 ES 更早</text>
+<text x="838" y="221" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">强项：与大数据栈的历史集成</text>
+<text x="40" y="306" font-size="15" fill="#c2410c" font-weight="700" text-anchor="start">第 2 层 · 分布式外壳与运维接口（决定「换产品时哪儿会断」）</text>
+<rect x="40" y="320" width="380" height="150" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+<text x="54" y="346" font-size="15" fill="#c2410c" font-weight="700" text-anchor="start">Elasticsearch</text>
+<text x="54" y="369" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">自带选主（多数派选主，见 45.3）</text>
+<text x="54" y="387" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">生命周期：GET /_ilm/status → 200</text>
+<text x="54" y="405" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">向量：dense_vector + query_vector</text>
+<text x="54" y="423" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">分片：PUT /idx/_settings number_of_shards</text>
+<rect x="432" y="320" width="380" height="150" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+<text x="446" y="346" font-size="15" fill="#c2410c" font-weight="700" text-anchor="start">OpenSearch</text>
+<text x="446" y="369" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">同一套选主与分片接口（同源）</text>
+<text x="446" y="387" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">生命周期：/_plugins/_ism/*（/_ilm 回 400）</text>
+<text x="446" y="405" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">向量：knn_vector + index.knn + vector</text>
+<text x="446" y="423" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">自带 k-NN / ML / 安全等插件</text>
+<rect x="824" y="320" width="376" height="150" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+<text x="838" y="346" font-size="15" fill="#c2410c" font-weight="700" text-anchor="start">Solr</text>
+<text x="838" y="369" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">SolrCloud + ZooKeeper（多一层要运维）</text>
+<text x="838" y="387" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">单机模式没有 collection API（回 400）</text>
+<text x="838" y="405" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">向量：DenseVectorField + {!knn} 语法</text>
+<text x="838" y="423" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">配置走 schema.xml / managed-schema</text>
+<rect x="40" y="508" width="1160" height="118" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="54" y="534" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">第 1 层 · Lucene 内核（三个产品共用同一份实现）</text>
+<text x="54" y="557" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">分词（Analyzer）· 倒排索引 · BM25 打分 · 段合并 · 向量索引（HNSW）——这一层的代码是 Lucene 的，不是三家的。</text>
+<text x="54" y="575" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">实测证据：ES 8.15.3 / OpenSearch 2.17.1 / Solr 9.7.0 都报 lucene_version = 9.11.1；同一批 8 条文档、同一条 match 查询，</text>
+<text x="54" y="593" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">文档 1 的分数是 0.4838701 / 0.4838701 / 0.2199410——前两个逐位相同，Solr 是同一个数乘 0.4545（= 1/(k1+1)）。</text>
+<text x="40" y="654" font-size="13" fill="#667085" font-weight="400" text-anchor="start">读法：越往上越是「产品」，越往下越是「库」。换产品 = 换上面两层，第 1 层不动；所以「谁的检索更准」问的是第 1 层，三家没有区别。</text>
+</svg>

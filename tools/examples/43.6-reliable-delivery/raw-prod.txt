@@ -1,0 +1,33 @@
+== 环境 ==
+Kafka: kafka_2.13-3.7.0.
+Redis: redis_version:7.4.12
+MySQL: 8.0.46
+  	github.com/go-sql-driver/mysql v1.11.0
+  	github.com/redis/go-redis/v9 v9.7.0
+  	github.com/twmb/franz-go v1.18.1
+  	github.com/twmb/franz-go/pkg/kmsg v1.9.0 // indirect
+
+== 建表：一张带唯一键，一张不带（对照）==
+      PRIMARY KEY (`event_id`)
+      PRIMARY KEY (`id`)
+
+== 1. 没有去重表：20 条、每 5 条提交一次、处理到第 12 条时 kill -9 ==
+已生产 20 条到 t-nodedupe-220050（非法 JSON: 0，慢消息: 0）
+--- 崩溃前 ---
+  !! 处理到第 12 条，位点还停在上一批提交处，进程被 SIGKILL
+./run-prod.sh: line 62: 76086 Killed: 9               $MQ -mode consume -topic "$T1" -group "$G1" -dedup none -commit-every 5 -crash-at 12 -v=false
+--- 崩溃瞬间 broker 上的位点与 lag（位点停在 10，10 条待投）---
+    partition t-nodedupe-220050  CURRENT-OFFSET=10  LOG-END-OFFSET=20  LAG=10
+--- 重启后（从位点 10 继续，11..20 重新投递）---
+  evt=evt-0011 写入业务表（第 1 次投递）
+  evt=evt-0012 写入业务表（第 1 次投递）
+  evt=evt-0013 写入业务表（第 1 次投递）
+  evt=evt-0014 写入业务表（第 1 次投递）
+  evt=evt-0015 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 5 条）
+  evt=evt-0016 写入业务表（第 1 次投递）
+  evt=evt-0017 写入业务表（第 1 次投递）
+  evt=evt-0018 写入业务表（第 1 次投递）
+  evt=evt-0019 写入业务表（第 1 次投递）
+  evt=evt-0020 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 10 条）

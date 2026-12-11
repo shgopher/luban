@@ -1,0 +1,24 @@
+== 环境 ==
+logs
+TopicConfig [topicName=t-ord-194522, readQueueNums=4, writeQueueNums=4, perm=RW-, topicFilterType=SINGLE_TAG, topicSysFlag=0, order=false, attributes={}]
+
+== 1. 同一个 orderId 的消息进同一条队列（MessageQueueSelector） ==
+send seq=1 -> queueId=2 offset=0 queueCount=4
+send seq=2 -> queueId=2 offset=1 queueCount=4
+send seq=3 -> queueId=2 offset=2 queueCount=4
+send seq=4 -> queueId=2 offset=3 queueCount=4
+send seq=5 -> queueId=2 offset=4 queueCount=4
+
+== 2. 消费端：并发监听器 vs 顺序监听器 ==
+--- 并发监听器（20 个线程抢同一队列） ---
+并发监听器 消费 200 条，前 12 个到达序号 [1, 19, 20, 18, 17, 25, 14, 15, 16, 12, 10, 13]，逆序对 1831
+--- 顺序监听器（broker 端队列锁 + 单队列单线程） ---
+顺序监听器 消费 200 条，前 12 个到达序号 [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]，逆序对 0
+
+== 3. 扩队列 4 -> 8，同一个 orderId 换到哪条队列 ==
+TopicConfig [topicName=t-ord-194522, readQueueNums=8, writeQueueNums=8, perm=RW-, topicFilterType=SINGLE_TAG, topicSysFlag=0, order=false, attributes={}]
+send seq=201 -> queueId=6 offset=0 queueCount=8
+send seq=202 -> queueId=6 offset=1 queueCount=8
+send seq=203 -> queueId=6 offset=2 queueCount=8
+send seq=204 -> queueId=6 offset=3 queueCount=8
+send seq=205 -> queueId=6 offset=4 queueCount=8

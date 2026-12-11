@@ -1,0 +1,31 @@
+== 环境 ==
+MySQL 版本: 8.0.46
+
+== 建表：一张有唯一键，一张没有 ==
+  PRIMARY KEY (`event_id`)
+  PRIMARY KEY (`id`)
+普通生产者写入 20 条到 t-pay-183858
+
+== 1. 有唯一键：处理完、提交位点前被 kill -9，然后重放 ==
+写完 20 行，位点还没提交就 exit 137
+exit status 137
+崩溃后 pay_event 行数: 20
+--- 等旧会话超时 ---
+pay_event：行数 20，不同 event_id 20，读到消息 20 条
+重放后 pay_event 行数: 20
+
+== 2. 没有唯一键：同样的崩溃 + 重放 ==
+写完 20 行，位点还没提交就 exit 137
+exit status 137
+崩溃后 pay_event_naive 行数: 20
+--- 等旧会话超时 ---
+pay_event_naive：行数 40，不同 event_id 20，读到消息 20 条
+重放后 pay_event_naive 行数 / 不同 event_id: 40 / 20
+
+== 3. 先提交位点、再干活（at-most-once）：崩溃 = 永久丢 ==
+位点已提交到 20，业务还没写就 exit 137
+exit status 137
+pay_event 行数: 0
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                              HOST            CLIENT-ID
+g-db3-183858    t-pay-183858    0          20              20              0               kgo-749a13e4-b29d-484b-af00-9f7d1416d0e1 /192.168.65.1   kgo
+（位点已经是 20、LAG 是 0，但业务表一行都没有：broker 认为「全部消费完」，数据永久丢了）

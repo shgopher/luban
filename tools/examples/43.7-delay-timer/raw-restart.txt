@@ -1,0 +1,15 @@
+已发送 timer-restart-75s（到期时刻 22:07:07.613），发送时刻 22:05:52
+等 15 秒后脚本会重启 broker，进程继续阻塞等消息…
+time="2026-12-11T22:06:12+08:00" level=error msg="conn error, close connection" underlayError="read tcp 127.0.0.1:65378->127.0.0.1:10911: read: connection reset by peer"
+time="2026-12-11T22:06:12+08:00" level=error msg="conn error, close connection" underlayError="read tcp 127.0.0.1:65379->127.0.0.1:10911: read: connection reset by peer"
+time="2026-12-11T22:06:15+08:00" level=error msg="get consumer list of group from broker error" broker="127.0.0.1:10911" consumerGroup=g-delay-437 underlayError="request timeout"
+time="2026-12-11T22:06:15+08:00" level=warning msg="do balance in group failed, get consumer id list failed" consumerGroup=g-delay-437 topic="%RETRY%g-delay-437"
+time="2026-12-11T22:06:22+08:00" level=warning msg="pull message from broker error" broker="127.0.0.1:10911" underlayError="request timeout"
+time="2026-12-11T22:06:22+08:00" level=warning msg="pull message from broker error" broker="127.0.0.1:10911" underlayError="request timeout"
+time="2026-12-11T22:06:22+08:00" level=warning msg="pull message from broker error" broker="127.0.0.1:10911" underlayError="request timeout"
+time="2026-12-11T22:06:22+08:00" level=warning msg="pull message from broker error" broker="127.0.0.1:10911" underlayError="request timeout"
+time="2026-12-11T22:06:22+08:00" level=warning msg="pull message from broker error" broker="127.0.0.1:10911" underlayError="request timeout"
+消息                   设定延迟       实际延迟         误差        
+timer-restart-75s    1m15s      1m15.5s      +0.54s
+
+到达 1 条：平均 +0.54s / 最小 +0.54s / 最大 +0.54s

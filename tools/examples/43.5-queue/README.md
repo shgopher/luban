@@ -4,7 +4,21 @@
 
 ```bash
 cd tools/examples/43.5-queue
-go test ./...
+go test ./...        # 上游自带测试，全绿
+go run ./measure     # 正文引用的两个数字，都从这里来
 ```
 
-这是**第三方仓库**（onexstack/go-sample-queue，MIT，见 `LICENSE.txt`），原样 vendored 以支撑正文数字：生产者 200ms/条、消费者 400ms/条时，最后一条发送从 1608ms 降到 804ms；100 万条不消费堆从 0.2MB 涨到 72.2MB。
+这是**第三方仓库**（onexstack/go-sample-queue，MIT，见 `LICENSE.txt`），`queue/` 原样 vendored；`measure/` 是本仓库补的实测程序（不改上游代码），跑出正文引用的两个数：
+
+```text
+# 速率解耦：生产 200ms/条、消费 400ms/条，共 5 条
+无缓冲 channel：最后一条发出于 1606ms，全部处理完于 2007ms
+加一层队列  ：最后一条发出于 803ms，全部处理完于 2006ms
+
+# 无界内存：塞 100 万条、不消费
+堆：0.2MB → 84.1MB，涨 83.9MB，约 88 B/条
+```
+
+原始输出在 `raw-measure.txt`。
+
+> 会漂的数：三个时刻（1606 / 803 / 2007 / 2006 毫秒）在三次复跑里跳动 ±3 毫秒；堆的绝对值取决于当时 GC 进度，量级（84MB、88 B/条）稳定。

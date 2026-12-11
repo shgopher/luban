@@ -1,0 +1,67 @@
+== 环境 ==
+127.0.0.1:19093 (id: 1 rack: null) -> (
+Kafka 版本: kafka_2.13-3.7.0.
+
+== 1. 生产端幂等：日志里到底有没有序列号可以查重 ==
+普通生产者写入 3 条到 t-idem-183951
+普通生产者写入 3 条到 t-noidem-183951
+--- 开了幂等（默认）的日志 ---
+baseOffset: 0 baseSequence: 0 producerId: 26 isTransactional: false isControl: false 
+baseOffset: 1 baseSequence: 1 producerId: 26 isTransactional: false isControl: false 
+baseOffset: 2 baseSequence: 2 producerId: 26 isTransactional: false isControl: false
+--- 关掉幂等（DisableIdempotentWrite）的日志 ---
+baseOffset: 0 baseSequence: 0 producerId: -1 isTransactional: false isControl: false 
+baseOffset: 1 baseSequence: 0 producerId: -1 isTransactional: false isControl: false 
+baseOffset: 2 baseSequence: 0 producerId: -1 isTransactional: false isControl: false
+
+== 2. 回滚的事务：读已提交看不到，读过未提交看得到 ==
+[tx-abort-183951] 事务已开启，3 条已写入（还没提交）
+[tx-abort-183951] 已回滚
+--- 日志物理内容（含事务标记） ---
+baseOffset: 0 baseSequence: 0 producerId: 27 isTransactional: true isControl: false 
+baseOffset: 1 baseSequence: 1 producerId: 27 isTransactional: true isControl: false 
+baseOffset: 2 baseSequence: 2 producerId: 27 isTransactional: true isControl: false 
+baseOffset: 3 baseSequence: -1 producerId: 27 isTransactional: true isControl: true endTxnMarker: ABORT
+isolation=committed 读到 0 条：
+isolation=uncommitted 读到 3 条： txn-tx-abort-183951-000@0 txn-tx-abort-183951-001@1 txn-tx-abort-183951-002@2
+
+== 3. 挂起的事务：读已提交的消费者被 LSO 卡住 ==
+普通生产者写入 5 条到 t-open-183951
+[tx-open-183951] 事务已开启，3 条已写入（还没提交）
+[tx-open-183951] 保持不提交 20s，让另一个进程去读
+isolation=committed 读到 5 条： {"event":"pay","id":"evt-000"}@0 {"event":"pay","id":"evt-001"}@1 {"event":"pay","id":"evt-002"}@2 {"event":"pay","id":"evt-003"}@3 {"event":"pay","id":"evt-004"}@4
+isolation=uncommitted 读到 8 条： {"event":"pay","id":"evt-000"}@0 {"event":"pay","id":"evt-001"}@1 {"event":"pay","id":"evt-002"}@2 {"event":"pay","id":"evt-003"}@3 {"event":"pay","id":"evt-004"}@4 ...
+[tx-open-183951] 挂够时间后回滚
+isolation=committed 读到 5 条： {"event":"pay","id":"evt-000"}@0 {"event":"pay","id":"evt-001"}@1 {"event":"pay","id":"evt-002"}@2 {"event":"pay","id":"evt-003"}@3 {"event":"pay","id":"evt-004"}@4
+
+== 4. fencing：同一个 transactional.id 的两个实例 ==
+实例 A（tx-fence-183951）已开事务并写入一条，故意不提交
+  实例 B 第 1 次 InitProducerId：producer ID has a fatal, unrecoverable error, err: unable to initialize a producer ID due to request failures: CONCURRENT_TRANSACTIONS: The producer attempted to update a transaction while another concurrent operation on the same transaction was ongoing.
+实例 B（同一个 tx-fence-183951）已开事务：epoch 被抬高
+实例 B 已提交
+实例 A 再写：err=INVALID_PRODUCER_EPOCH: Producer attempted an operation with an old epoch.
+  错误类型：*kerr.Error；是不是 fencing：true
+
+== 5. 消费-处理-生产：位点在事务里 vs 事务外 ==
+普通生产者写入 20 条到 t-in-183951
+--- 5a. 事务版：写完输出、提交前 kill -9 ---
+读完 20 条、输出写完，位点还没提交就 exit 137（模拟 kill -9）
+exit status 137
+isolation=committed 读到 0 条：
+isolation=uncommitted 读到 20 条： out:{"event":"pay","id":"evt-000"}@0 out:{"event":"pay","id":"evt-001"}@1 out:{"event":"pay","id":"evt-002"}@2 out:{"event":"pay","id":"evt-003"}@3 out:{"event":"pay","id":"evt-004"}@4 ...
+--- 等旧会话超时、旧事务被中止 ---
+--- 5b. 事务版：重放 ---
+读到 20 条，输出与位点都已提交
+isolation=committed 读到 20 条： out:{"event":"pay","id":"evt-000"}@21 out:{"event":"pay","id":"evt-001"}@22 out:{"event":"pay","id":"evt-002"}@23 out:{"event":"pay","id":"evt-003"}@24 out:{"event":"pay","id":"evt-004"}@25 ...
+
+Consumer group 'g-ctp-183951' has no active members.
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+g-ctp-183951    t-in-183951     0          20              20              0               -               -               -
+
+--- 5c. 朴素版（不开事务）：同样的崩溃 + 重放 ---
+普通生产者写入 20 条到 t-in2-183951
+读完 20 条、输出写完，位点还没提交就 exit 137（模拟 kill -9）
+exit status 137
+isolation=committed 读到 20 条： out:{"event":"pay","id":"evt-000"}@0 out:{"event":"pay","id":"evt-001"}@1 out:{"event":"pay","id":"evt-002"}@2 out:{"event":"pay","id":"evt-003"}@3 out:{"event":"pay","id":"evt-004"}@4 ...
+读到 20 条，输出与位点都已提交
+isolation=committed 读到 40 条： out:{"event":"pay","id":"evt-000"}@0 out:{"event":"pay","id":"evt-001"}@1 out:{"event":"pay","id":"evt-002"}@2 out:{"event":"pay","id":"evt-003"}@3 out:{"event":"pay","id":"evt-004"}@4 ...

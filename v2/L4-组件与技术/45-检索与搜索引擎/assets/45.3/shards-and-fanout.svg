@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="700" viewBox="0 0 1220 700" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+<rect width="1220" height="700" fill="#fcfbf8"/>
+<text x="40" y="50" font-size="26" fill="#172033" font-weight="700" text-anchor="start">3 主 3 副放在 3 台机器上：同一个分片的主与副本一定在不同机器</text>
+<text x="40" y="82" font-size="14" fill="#667085" font-weight="400" text-anchor="start">落点来自真实 _cat/shards 输出。查询打到每个分片（主或副本都行），写入只进主分片。</text>
+<rect x="40" y="112" width="340" height="190" rx="12" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="56" y="140" font-size="16" fill="#172033" font-weight="700" text-anchor="start">node-a</text>
+<text x="56" y="160" font-size="12" fill="#667085" font-weight="400" text-anchor="start">一个 ES 进程 + 一份数据目录</text>
+<rect x="56" y="176" width="308" height="46" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+<text x="70" y="198" font-size="13.5" fill="#16a34a" font-weight="700" text-anchor="start">分片 1 · 副本</text>
+<text x="70" y="215" font-size="11.5" fill="#667085" font-weight="400" text-anchor="start">同一份数据的拷贝，只分担查询</text>
+<rect x="56" y="232" width="308" height="46" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="70" y="254" font-size="13.5" fill="#1d4ed8" font-weight="700" text-anchor="start">分片 2 · 主</text>
+<text x="70" y="271" font-size="11.5" fill="#667085" font-weight="400" text-anchor="start">接收写入 + 参与查询</text>
+<rect x="420" y="112" width="340" height="190" rx="12" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="436" y="140" font-size="16" fill="#172033" font-weight="700" text-anchor="start">node-b</text>
+<text x="436" y="160" font-size="12" fill="#667085" font-weight="400" text-anchor="start">一个 ES 进程 + 一份数据目录</text>
+<rect x="436" y="176" width="308" height="46" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="450" y="198" font-size="13.5" fill="#1d4ed8" font-weight="700" text-anchor="start">分片 0 · 主</text>
+<text x="450" y="215" font-size="11.5" fill="#667085" font-weight="400" text-anchor="start">接收写入 + 参与查询</text>
+<rect x="436" y="232" width="308" height="46" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+<text x="450" y="254" font-size="13.5" fill="#16a34a" font-weight="700" text-anchor="start">分片 2 · 副本</text>
+<text x="450" y="271" font-size="11.5" fill="#667085" font-weight="400" text-anchor="start">同一份数据的拷贝，只分担查询</text>
+<rect x="800" y="112" width="340" height="190" rx="12" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="816" y="140" font-size="16" fill="#172033" font-weight="700" text-anchor="start">node-c</text>
+<text x="816" y="160" font-size="12" fill="#667085" font-weight="400" text-anchor="start">一个 ES 进程 + 一份数据目录</text>
+<rect x="816" y="176" width="308" height="46" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+<text x="830" y="198" font-size="13.5" fill="#16a34a" font-weight="700" text-anchor="start">分片 0 · 副本</text>
+<text x="830" y="215" font-size="11.5" fill="#667085" font-weight="400" text-anchor="start">同一份数据的拷贝，只分担查询</text>
+<rect x="816" y="232" width="308" height="46" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+<text x="830" y="254" font-size="13.5" fill="#1d4ed8" font-weight="700" text-anchor="start">分片 1 · 主</text>
+<text x="830" y="271" font-size="11.5" fill="#667085" font-weight="400" text-anchor="start">接收写入 + 参与查询</text>
+<rect x="40" y="330" width="230" height="86" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="58" y="360" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">协调节点</text>
+<text x="58" y="384" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">接收查询、分发、归并</text>
+<text x="58" y="402" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">自己一般不存数据</text>
+<line x1="272" y1="373" x2="336" y2="373" stroke="#7c3aed" stroke-width="2"/>
+<polygon points="336,373 327,368.5 327,377.5" fill="#7c3aed"/>
+<rect x="340" y="330" width="840" height="86" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="358" y="360" font-size="15" fill="#7c3aed" font-weight="700" text-anchor="start">查询扇出（scatter / gather）</text>
+<text x="358" y="384" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">每个分片在本地算完 top-10，把「文档 + 分数」交回协调节点重排；分片越多，交回的候选越多、归并越慢。</text>
+<text x="358" y="402" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">写一条只走一个主分片；查一条要走全部分片 —— 这就是「加副本能提读、不能提写」的原因。</text>
+<text x="40" y="466" font-size="16" fill="#172033" font-weight="700" text-anchor="start">挂掉 node-c 之后：一份数据有几份，决定这一片还能不能读</text>
+<rect x="40" y="482" width="1140" height="150" rx="10" fill="#fef2f2" stroke="#fecaca"/>
+<text x="60" y="516" font-size="14" fill="#16a34a" font-weight="700" text-anchor="start">副本 = 1</text>
+<text x="150" y="516" font-size="13" fill="#667085" font-weight="400" text-anchor="start">分片 1 的主在 node-c 上，但副本在 node-a 上，被提升成新主 → 3 个分片仍齐，查询、写入都照常</text>
+<text x="60" y="562" font-size="14" fill="#b42318" font-weight="700" text-anchor="start">副本 = 0</text>
+<text x="150" y="562" font-size="13" fill="#667085" font-weight="400" text-anchor="start">这个分片唯一的那份就在 node-c 上 → 分片不可用，查询缺一片（_shards.failed ≥ 1），集群 health 变 red</text>
+<text x="60" y="596" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">health=yellow：副本缺、主分片齐（能读能写）；red：有主分片缺（那一片读不到）。</text>
+<text x="60" y="616" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">「3 台机器」还有第二层含义：master 选举要多数派，3 台挂 1 台还剩 2/3，集群还能选出主。</text>
+</svg>

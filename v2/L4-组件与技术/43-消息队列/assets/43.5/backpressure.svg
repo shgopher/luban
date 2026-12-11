@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="640" viewBox="0 0 1080 640" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1080" height="640" fill="#fcfbf8"/>
+  <text x="40" y="44" font-size="23" font-weight="700" fill="#172033">同样 3 万条积压，压力停在哪一层，决定你会丢数据还是丢内存</text>
+  <text x="40" y="70" font-size="12.5" fill="#667085">上：拉模式（Kafka）——客户端可以提前把消息拉进内存，控制点在客户端的“在途条数”；下：推模式（RabbitMQ）——broker 主动推，控制点在 prefetch。</text>
+  <text x="40" y="88" font-size="12.5" fill="#667085">数字来自 tools/examples/43.5-backpressure 的实测：同一批 3 万条、每条处理 5 毫秒、第 12 秒 SIGKILL 硬杀。</text>
+
+  <!-- ============ 拉模式 ============ -->
+  <text x="40" y="108" font-size="14" font-weight="700" fill="#0f766e">拉模式（Kafka 3.7.0）：消费者问 broker 要，要多少由客户端决定</text>
+
+  <g font-size="12.5">
+    <rect x="40" y="120" width="150" height="66" rx="8" fill="#0f766e"/>
+    <text x="115" y="145" fill="#ffffff" text-anchor="middle" font-weight="700">生产者</text>
+    <text x="115" y="165" fill="#ccfbf1" text-anchor="middle" font-size="11">3000 条/秒</text>
+    <text x="115" y="180" fill="#ccfbf1" text-anchor="middle" font-size="11">3 个分区各 1 万条</text>
+
+    <rect x="212" y="120" width="160" height="66" rx="8" fill="#115e59"/>
+    <text x="292" y="145" fill="#ffffff" text-anchor="middle" font-weight="700">broker 的日志</text>
+    <text x="292" y="165" fill="#ccfbf1" text-anchor="middle" font-size="11">消息 + 消费位点</text>
+    <text x="292" y="180" fill="#ccfbf1" text-anchor="middle" font-size="11">停拉时它就攒在这儿</text>
+
+    <rect x="394" y="120" width="196" height="66" rx="8" fill="#1d4ed8"/>
+    <text x="492" y="145" fill="#ffffff" text-anchor="middle" font-weight="700">客户端在途（最多 500 条）</text>
+    <text x="492" y="165" fill="#dbeafe" text-anchor="middle" font-size="11">已拉进进程、还没处理完</text>
+    <text x="492" y="180" fill="#dbeafe" text-anchor="middle" font-size="11">这就是内存上限</text>
+
+    <rect x="612" y="120" width="150" height="66" rx="8" fill="#7c3aed"/>
+    <text x="687" y="145" fill="#ffffff" text-anchor="middle" font-weight="700">8 个 worker</text>
+    <text x="687" y="165" fill="#ede9fe" text-anchor="middle" font-size="11">每条 5 毫秒</text>
+    <text x="687" y="180" fill="#ede9fe" text-anchor="middle" font-size="11">实测 1350 条/秒</text>
+
+    <rect x="784" y="120" width="180" height="66" rx="8" fill="#172033"/>
+    <text x="874" y="145" fill="#ffffff" text-anchor="middle" font-weight="700">提交位点</text>
+    <text x="874" y="165" fill="#cbd5e1" text-anchor="middle" font-size="11">处理完才提交</text>
+    <text x="874" y="180" fill="#cbd5e1" text-anchor="middle" font-size="11">提交点决定崩溃丢不丢</text>
+  </g>
+
+  <g stroke="#94a3b8" stroke-width="1.6" fill="none">
+    <path d="M190 153 H208" marker-end="url(#a)"/>
+    <path d="M372 153 H390" marker-end="url(#a)"/>
+    <path d="M590 153 H608" marker-end="url(#a)"/>
+    <path d="M762 153 H780" marker-end="url(#a)"/>
+  </g>
+
+  <text x="394" y="205" font-size="11.5" fill="#1d4ed8">↑ 在途涨到 450 条：PauseFetchTopics 踩下，broker 继续攒；降到 250 条：ResumeFetchTopics 松开</text>
+  <text x="394" y="222" font-size="11.5" fill="#b91c1c">✗ 若把提交点挪到“收到”：lag 变成 0，而 27955 条还躺在进程内存里——崩溃即丢（实测）</text>
+
+  <!-- ============ 推模式 ============ -->
+  <text x="40" y="264" font-size="14" font-weight="700" fill="#b45309">推模式（RabbitMQ 3.13.7）：broker 往客户端推，推多少由 prefetch 决定</text>
+
+  <g font-size="12.5">
+    <rect x="40" y="276" width="150" height="66" rx="8" fill="#b45309"/>
+    <text x="115" y="301" fill="#ffffff" text-anchor="middle" font-weight="700">生产者</text>
+    <text x="115" y="321" fill="#fef3c7" text-anchor="middle" font-size="11">一次塞 3 万条</text>
+
+    <rect x="212" y="276" width="160" height="66" rx="8" fill="#92400e"/>
+    <text x="292" y="301" fill="#ffffff" text-anchor="middle" font-weight="700">broker 的队列</text>
+    <text x="292" y="321" fill="#fef3c7" text-anchor="middle" font-size="11">ready = 还没推出去的</text>
+    <text x="292" y="336" fill="#fef3c7" text-anchor="middle" font-size="11">实测 28238 条</text>
+
+    <rect x="394" y="276" width="196" height="66" rx="8" fill="#c2410c"/>
+    <text x="492" y="301" fill="#ffffff" text-anchor="middle" font-weight="700">prefetch 闸门（未确认 ≤ 50）</text>
+    <text x="492" y="321" fill="#ffedd5" text-anchor="middle" font-size="11">broker 侧流控，卡在这里</text>
+    <text x="492" y="336" fill="#ffedd5" text-anchor="middle" font-size="11">实测 unacked = 50</text>
+
+    <rect x="612" y="276" width="150" height="66" rx="8" fill="#7c3aed"/>
+    <text x="687" y="301" fill="#ffffff" text-anchor="middle" font-weight="700">客户端缓冲</text>
+    <text x="687" y="321" fill="#ede9fe" text-anchor="middle" font-size="11">库内部排队</text>
+    <text x="687" y="336" fill="#ede9fe" text-anchor="middle" font-size="11">prefetch=0 时堆 18.6MB</text>
+
+    <rect x="784" y="276" width="180" height="66" rx="8" fill="#172033"/>
+    <text x="874" y="301" fill="#ffffff" text-anchor="middle" font-weight="700">处理 + ack</text>
+    <text x="874" y="321" fill="#cbd5e1" text-anchor="middle" font-size="11">ack 跟着处理走</text>
+    <text x="874" y="336" fill="#cbd5e1" text-anchor="middle" font-size="11">所以崩溃只会重投，不丢</text>
+  </g>
+
+  <g stroke="#94a3b8" stroke-width="1.6" fill="none">
+    <path d="M190 309 H208" marker-end="url(#a)"/>
+    <path d="M372 309 H390" marker-end="url(#a)"/>
+    <path d="M590 309 H608" marker-end="url(#a)"/>
+    <path d="M762 309 H780" marker-end="url(#a)"/>
+  </g>
+  <text x="394" y="360" font-size="11.5" fill="#b91c1c">✗ prefetch=0（默认不限）：broker 把 28564 条全推进客户端，业务只来得及处理 1345 条，其余全在堆里等</text>
+
+  <!-- ============ 三种策略 ============ -->
+  <text x="40" y="404" font-size="14" font-weight="700" fill="#172033">多出来的 18000 条能去哪：只有三个地方</text>
+
+  <g font-size="12">
+    <rect x="40" y="418" width="320" height="120" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="58" y="444" font-size="13.5" font-weight="700" fill="#b91c1c">① 无界缓冲 → 堆内存</text>
+    <text x="58" y="466" fill="#334155">缓冲涨到 18000 条，队首那条等了 9 秒</text>
+    <text x="58" y="486" fill="#334155">全部处理完还要 18000 ÷ 200 = 90 秒</text>
+    <text x="58" y="506" fill="#334155">Kafka 版实测：27955 条在内存，崩溃全丢</text>
+    <text x="58" y="526" fill="#64748b" font-size="11.5">代价：内存 + 延迟无上限，故障更晚爆发</text>
+
+    <rect x="380" y="418" width="320" height="120" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="398" y="444" font-size="13.5" font-weight="700" fill="#b45309">② 有界 + 丢弃 → 垃圾桶</text>
+    <text x="398" y="466" fill="#334155">缓冲卡在 300 条，其余 17700 条直接扔</text>
+    <text x="398" y="486" fill="#334155">队首最多等 300 ÷ 200 = 1.5 秒</text>
+    <text x="398" y="506" fill="#334155">适用：可合并的状态事件、可丢的埋点</text>
+    <text x="398" y="526" fill="#64748b" font-size="11.5">代价：丢数据，只能给“丢了也无所谓”的消息用</text>
+
+    <rect x="720" y="418" width="320" height="120" rx="8" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="738" y="444" font-size="13.5" font-weight="700" fill="#0f766e">③ 有界 + 暂停生产 → 生产端</text>
+    <text x="738" y="466" fill="#334155">18000 条卡在生产者手里，一条没入队</text>
+    <text x="738" y="486" fill="#334155">缓冲 300 条，延迟上限 1.5 秒</text>
+    <text x="738" y="506" fill="#334155">Kafka：PauseFetch；RabbitMQ：prefetch</text>
+    <text x="738" y="526" fill="#64748b" font-size="11.5">代价：吞吐被削到消费能力，压力回到上游</text>
+  </g>
+
+  <text x="40" y="576" font-size="12.5" fill="#475569">三者的处理速度完全一样（都是 200 条/秒）。差别只在“多出来的货堆在哪”——堆内存会 OOM，丢垃圾桶会丢数据，只有堆回生产端，延迟才有上限。</text>
+  <text x="40" y="600" font-size="12.5" fill="#475569">有界缓冲的延迟上限 = 容量 ÷ 消费速率（300 ÷ 200 = 1.5 秒）；这也是“把在途上限设成多少”的唯一算法。</text>
+
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+</svg>

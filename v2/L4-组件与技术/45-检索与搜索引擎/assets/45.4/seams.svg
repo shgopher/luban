@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="620" viewBox="0 0 1240 620" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+<rect width="1240" height="620" fill="#fcfbf8"/>
+<text x="40" y="48" font-size="26" fill="#172033" font-weight="700" text-anchor="start">换产品时，断的是这三根线——不是检索本身</text>
+<text x="40" y="78" font-size="13.5" fill="#667085" font-weight="400" text-anchor="start">同一条业务意图，三种写法。方框里的 200 / 400 / 404 都是本机真实回显。</text>
+<rect x="40" y="112" width="300" height="110" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="54" y="138" font-size="15" fill="#172033" font-weight="700" text-anchor="start">你的应用</text>
+<text x="54" y="161" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">只认「一段查询 + 一个索引名」</text>
+<text x="54" y="179" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">以及「按天滚动、到期删除」这类需求</text>
+<rect x="420" y="100" width="380" height="96" rx="10" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="434" y="126" font-size="15" fill="#b42318" font-weight="700" text-anchor="start">① 查询参数名</text>
+<text x="434" y="149" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">ES：knn.query_vector</text>
+<text x="434" y="167" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">OpenSearch：knn.vector（抄 ES 的 → 400）</text>
+<rect x="420" y="212" width="380" height="96" rx="10" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="434" y="238" font-size="15" fill="#b42318" font-weight="700" text-anchor="start">② 生命周期接口</text>
+<text x="434" y="261" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">ES：GET /_ilm/status → 200</text>
+<text x="434" y="279" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">OS：同一 URL → 400 no handler found</text>
+<rect x="420" y="324" width="380" height="96" rx="10" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="434" y="350" font-size="15" fill="#b42318" font-weight="700" text-anchor="start">③ 分布式协调</text>
+<text x="434" y="373" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">ES / OS：进程自带选主</text>
+<text x="434" y="391" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">Solr：SolrCloud 要 ZooKeeper，单机没 collection API</text>
+<rect x="880" y="100" width="320" height="320" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="2"/>
+<text x="894" y="126" font-size="15" fill="#172033" font-weight="700" text-anchor="start">落到哪个接口上</text>
+<text x="894" y="149" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">① → POST /idx/_search</text>
+<text x="894" y="167" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">   {knn:{field,query_vector,k}}</text>
+<text x="894" y="185" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start"></text>
+<text x="894" y="203" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">② → /_ilm/*  或 /_plugins/_ism/*</text>
+<text x="894" y="221" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">   （策略文件不能直接搬）</text>
+<text x="894" y="239" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start"></text>
+<text x="894" y="257" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">③ → 自带选主 或 ZK 集群</text>
+<text x="894" y="275" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">   （多一层要人维护）</text>
+<text x="894" y="293" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start"></text>
+<text x="894" y="311" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">Solr 侧：POST /fp/_search → 404</text>
+<text x="894" y="329" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">只能走 /solr/&lt;core&gt;/select?q=</text>
+<line x1="340" y1="166" x2="340" y2="372" stroke="#667085" stroke-width="2"/>
+<line x1="340" y1="148" x2="414" y2="148" stroke="#667085" stroke-width="2"/>
+<polygon points="414,148 405,143.5 405,152.5" fill="#667085"/>
+<line x1="800" y1="148" x2="874" y2="148" stroke="#667085" stroke-width="2"/>
+<polygon points="874,148 865,143.5 865,152.5" fill="#667085"/>
+<line x1="340" y1="260" x2="414" y2="260" stroke="#667085" stroke-width="2"/>
+<polygon points="414,260 405,255.5 405,264.5" fill="#667085"/>
+<line x1="800" y1="260" x2="874" y2="260" stroke="#667085" stroke-width="2"/>
+<polygon points="874,260 865,255.5 865,264.5" fill="#667085"/>
+<line x1="340" y1="372" x2="414" y2="372" stroke="#667085" stroke-width="2"/>
+<polygon points="414,372 405,367.5 405,376.5" fill="#667085"/>
+<line x1="800" y1="372" x2="874" y2="372" stroke="#667085" stroke-width="2"/>
+<polygon points="874,372 865,367.5 865,376.5" fill="#667085"/>
+<rect x="40" y="480" width="1160" height="96" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="54" y="506" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">第 1 层（Lucene 内核）不在这个图里，因为它不用重接</text>
+<text x="54" y="529" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">同一个 Lucene 版本下，分数逐位相同、排序一致：换产品能搬的是「排序指标」（NDCG、MRR），不能搬的是「写死的分数阈值」。</text>
+<text x="54" y="547" font-size="12.5" fill="#667085" font-weight="400" text-anchor="start">反过来说，如果你只用到「分词 + 倒排 + BM25」这层，三家的差别就只剩上面这三根线的运维成本。</text>
+</svg>

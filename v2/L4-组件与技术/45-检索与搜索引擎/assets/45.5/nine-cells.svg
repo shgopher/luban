@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="700" viewBox="0 0 1220 700" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+<rect width="1220" height="700" fill="#fcfbf8"/>
+<text x="40" y="50" font-size="26" fill="#172033" font-weight="700">格子边界不认距离：2 米之隔，两个前缀</text>
+<text x="40" y="82" font-size="14" fill="#667085">下面每个小方格是一个 geohash 格子。查询点 A 贴着格子右边，半径内的 B 落在右边的邻居格里——</text>
+<text x="40" y="104" font-size="14" fill="#667085">只查 A 所在的那一格，B 永远不会出现在结果里。这就是「偶尔漏人」的全部原因。</text>
+
+<!-- 3x3 grid -->
+<g>
+  <rect x="60" y="150" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+  <rect x="180" y="150" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+  <rect x="300" y="150" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+  <rect x="420" y="150" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+
+  <rect x="60" y="270" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+  <rect x="180" y="270" width="120" height="120" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2.5"/>
+  <rect x="300" y="270" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+  <rect x="420" y="270" width="120" height="120" fill="#fff7ed" stroke="#c2410c" stroke-width="2.5"/>
+
+  <rect x="60" y="390" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+  <rect x="180" y="390" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+  <rect x="300" y="390" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+  <rect x="420" y="390" width="120" height="120" fill="#ffffff" stroke="#d0d5dd"/>
+
+  <!-- 9 cells outline -->
+  <rect x="60" y="150" width="360" height="360" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="60" y="536" font-size="13" fill="#7c3aed" font-weight="700">紫色虚线 = 9 格（中心格 + 8 个邻居）</text>
+
+  <!-- query point A at right edge of center cell -->
+  <circle cx="296" cy="330" r="5" fill="#1d4ed8"/>
+  <text x="270" y="322" font-size="13" fill="#1d4ed8" font-weight="700">A</text>
+  <!-- B just across the border -->
+  <circle cx="306" cy="330" r="5" fill="#c2410c"/>
+  <text x="312" y="322" font-size="13" fill="#c2410c" font-weight="700">B</text>
+  <line x1="296" y1="352" x2="306" y2="352" stroke="#98a2b3"/>
+  <text x="238" y="372" font-size="11.5" fill="#667085">相距 2 米</text>
+
+  <!-- radius circle -->
+  <circle cx="296" cy="330" r="58" fill="none" stroke="#16a34a" stroke-width="1.6" stroke-dasharray="4 4"/>
+  <text x="196" y="216" font-size="12" fill="#16a34a">半径 r 的圆</text>
+
+  <text x="190" y="290" font-size="11" fill="#1d4ed8">A 的格子</text>
+  <text x="428" y="290" font-size="11" fill="#c2410c">B 的格子</text>
+  <text x="336" y="214" font-size="11.5" fill="#98a2b3">相邻格</text>
+</g>
+
+<!-- right: coverage condition -->
+<rect x="600" y="150" width="580" height="180" rx="10" fill="#ffffff" stroke="#16a34a"/>
+<text x="618" y="178" font-size="15" fill="#16a34a" font-weight="700">9 格够不够，只看一条：r ≤ 格子短边</text>
+<text x="618" y="204" font-size="12.5" fill="#475467">查询点在中心格里，最多偏离格心 半个边长；9 格在它外面还有一整格。两边一加：</text>
+<text x="618" y="228" font-size="12.5" fill="#172033" font-weight="700">r ≤ min(格子宽, 格子高) ⇒ 半径内的点一定落在 9 格里。</text>
+<text x="618" y="254" font-size="12.5" fill="#475467">格子短边比半径小时，半径会伸出 9 格边界，漏点比例随比值上升（下图为实测）：</text>
+<text x="618" y="280" font-size="12.5" fill="#667085">r/短边 0.5 → 0.0%　0.8 → 0.0%　1.0 → 0.0%　1.2 → 0.7%　1.5 → 4.3%　2.0 → 17.1%</text>
+<text x="618" y="304" font-size="11.5" fill="#98a2b3">2 万次采样，r 从 0.5 倍到 2 倍格子短边（tools/examples/45.5-geo/code）</text>
+
+<rect x="600" y="350" width="580" height="180" rx="10" fill="#ffffff" stroke="#b42318"/>
+<text x="618" y="378" font-size="15" fill="#b42318" font-weight="700">只查 1 格会漏多少：两档位数，两种结局</text>
+<text x="618" y="404" font-size="12.5" fill="#475467">1000 个点、200 次查询、半径 3km，用暴力算距离当真值：</text>
+<text x="618" y="430" font-size="12.5" fill="#172033" font-weight="700">25 位（格子 3.7km × 4.9km）：</text>
+<text x="618" y="452" font-size="12.5" fill="#667085">只查 1 格召回 49.5%　查 9 格召回 100%</text>
+<text x="618" y="478" font-size="12.5" fill="#172033" font-weight="700">30 位（格子 937m × 611m）：</text>
+<text x="618" y="500" font-size="12.5" fill="#667085">只查 1 格召回 5.0%　查 9 格召回 22.0%</text>
+<text x="618" y="522" font-size="12" fill="#98a2b3">位选得比半径细，9 格也不够——不是「9 格」错了，是格子选错了。</text>
+
+<rect x="60" y="560" width="1120" height="106" rx="10" fill="#f8fafc" stroke="#d0d5dd"/>
+<text x="80" y="588" font-size="14" fill="#172033" font-weight="700">两个动作缺一不可</text>
+<text x="80" y="614" font-size="13" fill="#475467">① 查中心格 + 8 个邻居：解决「明明在附近却查不到」。② 取回后重算球面距离再排序：解决「查到了但顺序不对」。</text>
+<text x="80" y="638" font-size="13" fill="#475467">②里说的「顺序不对」是实测的：同一批点按 geohash 整数取前 5 个，最近的是第 2 个（967 米 vs 583 米），</text>
+<text x="80" y="660" font-size="13" fill="#475467">按距离重排后才是 583 米、967 米。编码序只是「大致挨着」，不是距离序。</text>
+</svg>
