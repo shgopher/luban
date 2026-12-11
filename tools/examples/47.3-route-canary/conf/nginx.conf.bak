@@ -1,0 +1,48 @@
+worker_processes 1;
+error_log /var/log/nginx/error.log warn;
+pid /var/run/nginx.pid;
+
+events { worker_connections 256; }
+
+http {
+    access_log off;
+
+    # ① 键：登录用户用 uid；未登录退回 IP
+    map $cookie_uid $canary_key {
+        default $cookie_uid;
+        ""      $remote_addr;
+    }
+
+    # ② 固定盐 + 分桶：盐写进字符串
+    split_clients "v1:${canary_key}" $canary_bucket {
+        10%     canary;
+        *       stable;
+    }
+
+    # ③ 桶 -> upstream：回滚只改这一行
+    map $canary_bucket $version_pool {
+        canary  api_canary;
+        default api_stable;
+    }
+
+    upstream api_stable {
+        server 172.28.0.11:5678;
+        keepalive 64;
+    }
+
+    upstream api_canary {
+        server 172.28.0.12:5678;
+        keepalive 64;
+    }
+
+    server {
+        listen 8080;
+
+        location /api/ {
+            proxy_pass http://$version_pool;
+            proxy_http_version 1.1;
+            proxy_set_header Connection "";
+            proxy_set_header Host $host;
+        }
+    }
+}

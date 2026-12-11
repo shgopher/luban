@@ -1,0 +1,48 @@
+services:
+  upstream:
+    image: alpine:3.20
+    container_name: rp-upstream
+    # 用 sh 兜一层：让 upstream 不是 PID 1，这样 SIGSTOP 才能真正把它冻住（容器里 PID 1 屏蔽 SIGSTOP）
+    command: ["sh", "-c", "/app/upstream -addr :9001 -idle 60s -slow 3s & echo $! > /tmp/up.pid; wait"]
+    volumes:
+      - ./upstream-linux-arm64:/app/upstream:ro
+    ports:
+      - "9001:9001"          # 只为本机跑「原理版」Go 代理时用
+    networks: [rp]
+
+  # 第二台上游：只为验证「重试只对确定没被处理的请求安全」——GET 会被换到它，POST 不会
+  upstream2:
+    image: alpine:3.20
+    container_name: rp-upstream2
+    command: ["sh", "-c", "/app/upstream -addr :9001 -idle 60s -slow 3s & echo $! > /tmp/up.pid; wait"]
+    volumes:
+      - ./upstream-linux-arm64:/app/upstream:ro
+    networks: [rp]
+
+  # 原理版：40 行 Go 反向代理，端口 8080，与 nginx 并行跑，互不依赖
+  proxy:
+    image: alpine:3.20
+    container_name: rp-proxy
+    command: ["/app/proxy", "-listen", ":8080", "-upstream", "upstream:9001"]
+    volumes:
+      - ./proxy-linux-arm64:/app/proxy:ro
+    ports:
+      - "8080:8080"
+    depends_on: [upstream]
+    networks: [rp]
+
+  nginx:
+    image: nginx:1.28-alpine
+    container_name: rp-nginx
+    depends_on: [upstream, upstream2]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./logs:/var/log/nginx
+    networks: [rp]
+
+networks:
+  rp:
+    name: rp-net

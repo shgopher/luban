@@ -1,0 +1,31 @@
+# 生产版原始输出（macOS / Apple M1 / Go 1.27.1 / etcd 3.5.17 内嵌单节点）
+# 跑法：cd etcd && go run .
+[   852ms] etcd 3.5.17 就绪（内嵌单节点，127.0.0.1:12389）
+
+=== 场景 0：配置 = 有 revision 的 key ===
+[   855ms] 写入 v1 → revision 2；写入 v2 → revision 3
+[   856ms] 按 revision 2 读，仍取回旧值 "500ms"（MVCC 保历史，压缩后才失效）
+
+=== 场景 1：watch 从某个 revision 往后推 ===
+[  1159ms] 写入 revision 4 → watch 收到 revision 4，值=800ms
+
+=== 场景 2：租约 = 会自己消失的地址 ===
+[  1160ms] 申请租约 3cf6a2606b979d09，TTL 2s
+[  1160ms] 实例带着租约写入 → revision 5；目录里此刻 1 条
+[  3696ms] 2.5s 后（全程没续约）：目录里 0 条——etcd 自己删的，没有外部清理任务
+
+=== 场景 3：锁 + fencing，旧持有者的写被存储拒收 ===
+[  3697ms] A 加锁成功（CreateRevision=0 的事务），token=revision 7，租约 2s
+[  3698ms] A 挂掉、租约吊销 → lock/inventory 已被 etcd 删除，锁 key 剩 0 条
+[  3698ms] B 加锁成功，token=revision 9（比 A 大）
+[  3699ms] B 写 token=00000000000000000009 → true
+[  3699ms] A 醒来后补写 token=00000000000000000007 → false（事务比较失败，存储端拒收）
+[  3699ms] 库存最终值 = 扣 1 件（来自 B）
+
+=== 场景 4：watch 断线，接着上次的 revision 续 ===
+[  4001ms] 在线时写入 revision 12 → 收到 revision 12
+[  4002ms] 断线期间又写入 revision 13（这条没人收到）
+[  4072ms] 从 revision 13 续上 → 立刻补收到 revision 13，值=5
+
+=== 小结 ===
+[  4072ms] 同一套原语（revision + lease + txn），四种用法在真实组件上成立

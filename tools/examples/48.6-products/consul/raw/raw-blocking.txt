@@ -1,0 +1,5 @@
+[    81ms] 初始值 v1，当前 X-Consul-Index=247
+[  1105ms] 写端把值改成 v2
+[  1105ms] blocking query 返回：值=v2，耗时 1.025s，新 index=248（旧 index=247）
+[  4117ms] 没有变更时：挂满 wait=3s 才返回，index 不变（248），耗时 3.011s
+[  4117ms] 结论：Consul 没有服务端推送，所谓 watch 就是「带 index 的长轮询」；每个 watch 占一条连接

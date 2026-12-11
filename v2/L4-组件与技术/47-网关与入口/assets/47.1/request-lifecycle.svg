@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="620" viewBox="0 0 1080 620" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1080" height="620" fill="#fcfbf8"/>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="#172033">一条请求穿过反向代理：七个阶段，七个会坏的地方</text>
+  <text x="40" y="76" font-size="13.5" fill="#667085">上半部分是请求走过的路，中间一行是这个阶段坏了会看到什么，下面一行是对应的配置项。数字来自 tools/examples/47.1-reverse-proxy 的实测。</text>
+
+  <!-- 阶段 -->
+  <g font-size="13">
+    <rect x="40" y="104" width="130" height="72" rx="8" fill="#0f766e"/>
+    <text x="105" y="130" fill="#ffffff" text-anchor="middle" font-weight="700">① 收连接</text>
+    <text x="105" y="150" fill="#ccfbf1" text-anchor="middle" font-size="11">worker + epoll</text>
+    <text x="105" y="166" fill="#ccfbf1" text-anchor="middle" font-size="11">不解析、不阻塞</text>
+
+    <rect x="188" y="104" width="130" height="72" rx="8" fill="#115e59"/>
+    <text x="253" y="130" fill="#ffffff" text-anchor="middle" font-weight="700">② TLS 握手</text>
+    <text x="253" y="150" fill="#ccfbf1" text-anchor="middle" font-size="11">证书 + 会话复用</text>
+    <text x="253" y="166" fill="#ccfbf1" text-anchor="middle" font-size="11">本机 3–16ms</text>
+
+    <rect x="336" y="104" width="130" height="72" rx="8" fill="#1d4ed8"/>
+    <text x="401" y="130" fill="#ffffff" text-anchor="middle" font-weight="700">③ 匹配 location</text>
+    <text x="401" y="150" fill="#dbeafe" text-anchor="middle" font-size="11">方法 / 路径 / 头</text>
+    <text x="401" y="166" fill="#dbeafe" text-anchor="middle" font-size="11">决定后面全部策略</text>
+
+    <rect x="484" y="104" width="130" height="72" rx="8" fill="#7c3aed"/>
+    <text x="549" y="130" fill="#ffffff" text-anchor="middle" font-weight="700">④ 限流 / 鉴权</text>
+    <text x="549" y="150" fill="#ede9fe" text-anchor="middle" font-size="11">共享内存 zone</text>
+    <text x="549" y="166" fill="#ede9fe" text-anchor="middle" font-size="11">跨 worker 合计</text>
+
+    <rect x="632" y="104" width="140" height="72" rx="8" fill="#b45309"/>
+    <text x="702" y="130" fill="#ffffff" text-anchor="middle" font-weight="700">⑤ 连上游</text>
+    <text x="702" y="150" fill="#fef3c7" text-anchor="middle" font-size="11">连接池命中?</text>
+    <text x="702" y="166" fill="#fef3c7" text-anchor="middle" font-size="11">没命中就握手</text>
+
+    <rect x="790" y="104" width="130" height="72" rx="8" fill="#475569"/>
+    <text x="855" y="130" fill="#ffffff" text-anchor="middle" font-weight="700">⑥ 读响应</text>
+    <text x="855" y="150" fill="#e2e8f0" text-anchor="middle" font-size="11">缓冲 / 压缩</text>
+    <text x="855" y="166" fill="#e2e8f0" text-anchor="middle" font-size="11">决定事件能不能实时到</text>
+
+    <rect x="938" y="104" width="102" height="72" rx="8" fill="#172033"/>
+    <text x="989" y="130" fill="#ffffff" text-anchor="middle" font-weight="700">⑦ 回写</text>
+    <text x="989" y="150" fill="#cbd5e1" text-anchor="middle" font-size="11">access log</text>
+    <text x="989" y="166" fill="#cbd5e1" text-anchor="middle" font-size="11">rt / urt 分账</text>
+  </g>
+
+  <!-- 失效 -->
+  <g font-size="11.5" fill="#9a3412">
+    <text x="40" y="212" font-weight="600">坏了会看到</text>
+    <text x="105" y="238" text-anchor="middle">连接数打满</text>
+    <text x="105" y="255" text-anchor="middle">502 / 超时</text>
+    <text x="253" y="238" text-anchor="middle">证书过期</text>
+    <text x="253" y="255" text-anchor="middle">全站握手失败</text>
+    <text x="401" y="238" text-anchor="middle">少写一个 /</text>
+    <text x="401" y="255" text-anchor="middle">路径被剥 / 301</text>
+    <text x="549" y="238" text-anchor="middle">阈值拍脑袋</text>
+    <text x="549" y="255" text-anchor="middle">正常用户 429</text>
+    <text x="702" y="238" text-anchor="middle">上游挂起</text>
+    <text x="702" y="255" text-anchor="middle">5s 后 504</text>
+    <text x="855" y="238" text-anchor="middle">gzip 攒批</text>
+    <text x="855" y="255" text-anchor="middle">事件挤到最后</text>
+    <text x="989" y="238" text-anchor="middle">没有 rid</text>
+    <text x="989" y="255" text-anchor="middle">四层日志串不起来</text>
+  </g>
+
+  <!-- 配置 -->
+  <g font-size="11" fill="#334155">
+    <text x="40" y="300" font-weight="600" fill="#475569">对应配置</text>
+    <text x="105" y="326" text-anchor="middle">worker_connections</text>
+    <text x="105" y="342" text-anchor="middle">worker_rlimit_nofile</text>
+    <text x="253" y="326" text-anchor="middle">ssl_certificate</text>
+    <text x="253" y="342" text-anchor="middle">ssl_session_cache</text>
+    <text x="401" y="326" text-anchor="middle">location + proxy_pass</text>
+    <text x="401" y="342" text-anchor="middle">末尾有没有 /</text>
+    <text x="549" y="326" text-anchor="middle">limit_req / limit_conn</text>
+    <text x="549" y="342" text-anchor="middle">limit_req_status</text>
+    <text x="702" y="326" text-anchor="middle">proxy_connect_timeout</text>
+    <text x="702" y="342" text-anchor="middle">keepalive + Connection ""</text>
+    <text x="855" y="326" text-anchor="middle">proxy_buffering</text>
+    <text x="855" y="342" text-anchor="middle">gzip / X-Accel-Buffering</text>
+    <text x="989" y="326" text-anchor="middle">log_format</text>
+    <text x="989" y="342" text-anchor="middle">X-Request-ID</text>
+  </g>
+
+  <line x1="40" y1="200" x2="1040" y2="200" stroke="#e5e7eb"/>
+  <line x1="40" y1="272" x2="1040" y2="272" stroke="#e5e7eb"/>
+  <line x1="40" y1="356" x2="1040" y2="356" stroke="#e5e7eb"/>
+
+  <!-- 底部：两本账 -->
+  <text x="40" y="398" font-size="14" font-weight="700" fill="#172033">同一台机器、同一份响应，两条时间线的差别（本机实测）</text>
+
+  <g font-size="12">
+    <rect x="40" y="416" width="470" height="150" rx="10" fill="#ffffff" stroke="#d6d3cd"/>
+    <text x="60" y="442" font-weight="700" fill="#172033">新建连接：4–22ms 才拿到首字节</text>
+    <text x="60" y="466" fill="#334155">dns 0.01ms → tcp 0.3ms → <tspan font-weight="700" fill="#b91c1c">tls 3–16ms</tspan> → ttfb 4–22ms</text>
+    <text x="60" y="490" fill="#667085">冷启动时握手占一半以上；换机房就变成 2 个 RTT</text>
+    <text x="60" y="514" fill="#667085">上游再收一次 TCP 握手：代理侧 1 RTT + 上游 1 RTT</text>
+    <text x="60" y="542" fill="#9a3412">每次新建：1000 QPS × 60s ≈ 6 万条连接卡在 TIME_WAIT</text>
+
+    <rect x="540" y="416" width="500" height="150" rx="10" fill="#ffffff" stroke="#d6d3cd"/>
+    <text x="560" y="442" font-weight="700" fill="#172033">复用连接：0.4–0.9ms 拿到首字节</text>
+    <text x="560" y="466" fill="#334155">tcp 0 → tls 0 → ttfb 0.4–0.9ms（差一个数量级）</text>
+    <text x="560" y="490" fill="#667085">上游侧只留 2 条长连接（2 台上游各 1 条）</text>
+    <text x="560" y="514" fill="#667085">代价：连接池里的空闲连接会变“死”，要管 idle 超时</text>
+    <text x="560" y="542" fill="#9a3412">池子配错 → 偶发 502；池子太小 → 请求在代理里排队</text>
+  </g>
+</svg>

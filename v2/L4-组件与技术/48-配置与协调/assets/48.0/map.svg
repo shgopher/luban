@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4b5563"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="620" fill="#ffffff"/>
+  <text x="30" y="38" font-size="22" font-weight="700" fill="#111827">三个原语，四种用法，一条传播链</text>
+  <text x="30" y="64" font-size="13" fill="#6b7280">每往下一节只多一个原语：版本 → 租约 → CAS → 任期；四个用法都长在同一套底座上。</text>
+
+  <rect x="24" y="78" width="952" height="36" rx="8" fill="#f9fafb" stroke="#e5e7eb"/>
+  <text x="40" y="101" font-size="13" fill="#374151">四个人问的其实是四个问题：这份值现在是什么版本？改了谁会被通知？谁还活着？旧持有者还能不能写？</text>
+
+  <!-- 三个原语 -->
+  <rect x="24" y="130" width="300" height="82" rx="10" fill="#eff6ff" stroke="#2f6feb" stroke-width="1.5"/>
+  <text x="44" y="158" font-size="15" font-weight="600" fill="#1e3a8a">KV ＋ 全局递增的 revision</text>
+  <text x="44" y="180" font-size="12" fill="#374151">存当前值，也存每一次写的位置</text>
+  <text x="44" y="199" font-size="12" fill="#374151">回滚 = 按旧 revision 读回来</text>
+
+  <rect x="350" y="130" width="300" height="82" rx="10" fill="#eff6ff" stroke="#2f6feb" stroke-width="1.5"/>
+  <text x="370" y="158" font-size="15" font-weight="600" fill="#1e3a8a">watch：变了才推</text>
+  <text x="370" y="180" font-size="12" fill="#374151">订阅一个前缀，只收变更事件</text>
+  <text x="370" y="199" font-size="12" fill="#374151">从哪个 revision 往后收，自己定</text>
+
+  <rect x="676" y="130" width="300" height="82" rx="10" fill="#eff6ff" stroke="#2f6feb" stroke-width="1.5"/>
+  <text x="696" y="158" font-size="15" font-weight="600" fill="#1e3a8a">租约：不续约就消失</text>
+  <text x="696" y="180" font-size="12" fill="#374151">key 绑一个 TTL，没人续 = 身份没了</text>
+  <text x="696" y="199" font-size="12" fill="#374151">地址、锁、主的失效判定都靠它</text>
+
+  <!-- 组合线 -->
+  <path d="M174,212 L174,232" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a)"/>
+  <path d="M500,212 L500,232" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a)"/>
+  <path d="M826,212 L826,232" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a)"/>
+  <path d="M174,232 L826,232" stroke="#4b5563" stroke-width="1.4"/>
+  <text x="500" y="226" font-size="12" fill="#6b7280" text-anchor="middle">组合</text>
+
+  <path d="M142,232 L142,252" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a)"/>
+  <path d="M377,232 L377,252" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a)"/>
+  <path d="M612,232 L612,252" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a)"/>
+  <path d="M862,232 L862,252" stroke="#4b5563" stroke-width="1.4" marker-end="url(#a)"/>
+
+  <!-- 四种用法 -->
+  <rect x="24" y="255" width="225" height="108" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="44" y="281" font-size="15" font-weight="600" fill="#065f46">48.1 配置中心</text>
+  <text x="44" y="303" font-size="12" fill="#374151">＋ 版本号与灰度</text>
+  <text x="44" y="323" font-size="12" fill="#374151">改的是“一版”，不是一个值</text>
+  <text x="44" y="343" font-size="12" fill="#374151">回滚只动指针，不动实例</text>
+
+  <rect x="265" y="255" width="225" height="108" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="285" y="281" font-size="15" font-weight="600" fill="#065f46">48.2 服务发现</text>
+  <text x="285" y="303" font-size="12" fill="#374151">＋ TTL 当健康检查</text>
+  <text x="285" y="323" font-size="12" fill="#374151">地址由租约续命，目录自己清</text>
+  <text x="285" y="343" font-size="12" fill="#374151">注册中心挂了靠客户端缓存</text>
+
+  <rect x="506" y="255" width="225" height="108" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="526" y="281" font-size="15" font-weight="600" fill="#065f46">48.3 分布式锁</text>
+  <text x="526" y="303" font-size="12" fill="#374151">＋ CAS 与 fencing</text>
+  <text x="526" y="323" font-size="12" fill="#374151">锁只管住“此刻”，双持有还会来</text>
+  <text x="526" y="343" font-size="12" fill="#374151">拦住旧号的是存储端</text>
+
+  <rect x="747" y="255" width="229" height="108" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+  <text x="767" y="281" font-size="15" font-weight="600" fill="#065f46">48.4 Leader 选举</text>
+  <text x="767" y="303" font-size="12" fill="#374151">＋ 任期与多数派</text>
+  <text x="767" y="323" font-size="12" fill="#374151">同一把锁，把 token 叫任期</text>
+  <text x="767" y="343" font-size="12" fill="#374151">旧主恢复后必须被拒</text>
+
+  <!-- 传播链 -->
+  <rect x="24" y="392" width="952" height="66" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="1.5"/>
+  <text x="44" y="418" font-size="15" font-weight="600" fill="#9a3412">48.5 Watch 与通知：变更到底怎么传出去</text>
+  <text x="44" y="441" font-size="12" fill="#374151">逐事件 / 按 key 合并 / 只发版本信号，三种语义选错就丢事件、惊群或读旧值；断线必须能从某个 revision 续上。上面四种用法都长在这一层上。</text>
+
+  <!-- 选型 -->
+  <rect x="24" y="472" width="952" height="56" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="44" y="497" font-size="15" font-weight="600" fill="#5b21b6">48.6 产品：etcd / Consul / ZooKeeper / Nacos</text>
+  <text x="44" y="517" font-size="12" fill="#374151">四者都能 KV + watch + 租约，比的不是功能清单，是故障模型、数据模型与运维成本。</text>
+
+  <text x="24" y="562" font-size="13" fill="#111827">🔑 正确性不在“锁住了”，在存储端：</text>
+  <text x="24" y="584" font-size="13" fill="#374151">版本号管“退得回去”，fencing token 管“旧持有者还能不能写”。两件事都不做，组件再强也只是把窗口变小。</text>
+</svg>

@@ -30,6 +30,9 @@ var (
 	n            = flag.Int("n", 5000, "fill 场景写多少条")
 	target       = flag.Int64("target", 5000, "catchup 场景期待追上的值")
 	followerFlag = flag.String("follower", "", "catchup 场景直接指定 follower 地址（节点停着时 pick 会失败）")
+	readFrom     = flag.String("read-from", "", "stale 场景指定读哪个节点，默认自动挑一个 follower")
+	debug        = flag.Bool("debug", false, "打印前 5 个读样本")
+	readTimeout  = flag.Duration("read-timeout", 300*time.Millisecond, "单次读的超时")
 )
 
 var t0 = time.Now()
@@ -101,6 +104,9 @@ func main() {
 func runStale(eps []string) {
 	ctx := context.Background()
 	leaderEp, followerEp := pick(eps)
+	if *readFrom != "" {
+		followerEp = *readFrom
+	}
 	logf("leader=%s  follower=%s（读都打在 follower 上）", leaderEp, followerEp)
 
 	wcli := newClient(leaderEp) // 写端：只连 leader
@@ -115,14 +121,21 @@ func runStale(eps []string) {
 	}
 
 	// 写端：不加间隔地连续递增，让副本一直处于「落后一点点」的状态。
+	// 从库里现有的值接着写：否则每次运行都从 1 开始，读端会读到「比 target 还大」的旧值，测不出来。
+	var start int64
+	if r, err := wcli.Get(ctx, key); err == nil && len(r.Kvs) > 0 {
+		start, _ = strconv.ParseInt(string(r.Kvs[0].Value), 10, 64)
+	}
+	logf("写端从 %d 接着往上写", start+1)
 	var committed atomic.Int64 // 已被 leader 确认的最大值
+	committed.Store(start)
 	var written atomic.Int64
 	var stop atomic.Bool
 	var wg sync.WaitGroup
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for i := int64(1); !stop.Load(); i++ {
+		for i := start + 1; !stop.Load(); i++ {
 			if _, err := wcli.Put(ctx, key, strconv.FormatInt(i, 10)); err != nil {
 				continue
 			}
@@ -135,6 +148,7 @@ func runStale(eps []string) {
 	type row struct {
 		name  string
 		stale int
+		fails int
 		p50   time.Duration
 		p99   time.Duration
 		note  string
@@ -150,23 +164,33 @@ func runStale(eps []string) {
 		{"linearizable", nil, "默认；先确认 leader，再读 leader 的当前状态"},
 	} {
 		lat := make([]time.Duration, 0, *reads)
-		stale := 0
+		stale, fails := 0, 0
 		for i := 0; i < *reads; i++ {
 			// 关键：目标值在读发出之前取，避免「读完之后写端又涨了」被误判成陈旧。
 			target := committed.Load()
 			st := time.Now()
-			resp, err := rcli.Get(ctx, key, mode.opt...)
+			gctx, cancel := context.WithTimeout(ctx, *readTimeout)
+			resp, err := rcli.Get(gctx, key, mode.opt...)
+			cancel()
 			lat = append(lat, time.Since(st))
-			if err != nil || len(resp.Kvs) == 0 {
+			if err != nil {
+				fails++
+				continue
+			}
+			if len(resp.Kvs) == 0 {
+				fails++
 				continue
 			}
 			v, _ := strconv.ParseInt(string(resp.Kvs[0].Value), 10, 64)
+			if *debug && i < 5 {
+				logf("  样本 %d：读前 target=%d，读回 v=%d，rev=%d（差 %d）", i, target, v, resp.Header.Revision, target-v)
+			}
 			if v < target {
 				stale++
 			}
 		}
 		sort.Slice(lat, func(i, j int) bool { return lat[i] < lat[j] })
-		rows = append(rows, row{mode.name, stale, lat[len(lat)/2], lat[len(lat)*99/100], mode.note})
+		rows = append(rows, row{mode.name, stale, fails, lat[len(lat)/2], lat[len(lat)*99/100], mode.note})
 	}
 
 	stop.Store(true)
@@ -180,11 +204,11 @@ func runStale(eps []string) {
 
 	elapsed := 0.0
 	fmt.Println()
-	fmt.Printf("%-14s %8s %8s %8s %10s %10s  %s\n", "读模式", "读次数", "陈旧读", "陈旧率", "p50", "p99", "说明")
-	fmt.Println("--------------------------------------------------------------------------------------------------")
+	fmt.Printf("%-14s %8s %8s %8s %8s %10s %10s  %s\n", "读模式", "读次数", "陈旧读", "陈旧率", "超时", "p50", "p99", "说明")
+	fmt.Println("-----------------------------------------------------------------------------------------------------------------")
 	for _, r := range rows {
-		fmt.Printf("%-14s %8d %8d %7.2f%% %10s %10s  %s\n",
-			r.name, *reads, r.stale, float64(r.stale)/float64(*reads)*100,
+		fmt.Printf("%-14s %8d %8d %7.2f%% %8d %10s %10s  %s\n",
+			r.name, *reads, r.stale, float64(r.stale)/float64(*reads)*100, r.fails,
 			r.p50.Round(time.Microsecond), r.p99.Round(time.Microsecond), r.note)
 	}
 	fmt.Println()

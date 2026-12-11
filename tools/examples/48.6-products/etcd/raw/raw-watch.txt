@@ -1,0 +1,13 @@
+[     26ms] 先写三次：v1(rev=343357) v2(rev=343358) v3(rev=343359)
+[     43ms] 在线时收到 1 条事件：rev=343357 value=v1
+[     44ms] 模拟客户端掉线（取消 watch）
+[     46ms] 掉线期间发生变更：v4(rev=343360)
+[     47ms] 掉线期间发生变更：v5(rev=343361)
+[    144ms] 续传收到：rev=343358 value=v2（类型=PUT）
+[    144ms] 续传收到：rev=343359 value=v3（类型=PUT）
+[    144ms] 续传收到：rev=343360 value=v4（类型=PUT）
+[    144ms] 续传收到：rev=343361 value=v5（类型=PUT）
+[    144ms] 从 rev=343358 续传，补齐了 4 条掉线期间的变更
+[    154ms] 执行 compaction：rev=343361 之前的历史已删除
+[    245ms] 再用 rev=343358 续传：etcdserver: mvcc: required revision has been compacted
+[    246ms] 正确姿势：LIST 前缀拿到 2 个 key，当前 revision=343361，再从 343362 开始 watch
