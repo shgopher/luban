@@ -1,0 +1,12 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1062 (23000) at line 6: Duplicate entry '4294967295' for key 't.PRIMARY'
+id	v
+4294967294	1
+4294967295	2
+Table	Create Table
+t	CREATE TABLE `t` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  `v` int DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB AUTO_INCREMENT=4294967295 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+id	v
+18446744073709551614	1
+Table	Create Table
+b	CREATE TABLE `b` (\n  `id` bigint unsigned NOT NULL AUTO_INCREMENT,\n  `v` int DEFAULT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB AUTO_INCREMENT=18446744073709551615 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ERROR 1467 (HY000) at line 11: Failed to read auto-increment value from storage engine

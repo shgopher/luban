@@ -1,0 +1,47 @@
+spawn ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=25 -o LogLevel=ERROR -o ServerAliveInterval=30 root@189.24.91.75 docker exec -i luban4418-pg psql -U postgres -d vlab < /root/luban4418/production/03-explain.sql
+root@189.24.91.75's password: 
+Timing is on.
+=== 后过滤：先全局 top-10，再筛 tenant=B ===
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Subquery Scan on t  (cost=85.50..86.69 rows=3 width=18) (actual time=3.145..3.146 rows=0 loops=1)
+   Filter: (t.tenant = 'B'::text)
+   Rows Removed by Filter: 10
+   ->  Limit  (cost=85.50..86.57 rows=10 width=18) (actual time=3.097..3.142 rows=10 loops=1)
+         ->  Index Scan using docs4418_ivf on docs4418  (cost=85.50..1365.50 rows=12000 width=18) (actual time=3.096..3.139 rows=10 loops=1)
+               Order By: (emb <=> '[0.976187,0.21693,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector)
+ Planning Time: 16.893 ms
+ Execution Time: 4.349 ms
+(8 rows)
+
+Time: 279.864 ms
+=== 前过滤：WHERE tenant=B 后再排序 ===
+                                                             QUERY PLAN                                                              
+-------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=85.50..88.72 rows=10 width=16) (actual time=2.339..2.793 rows=3 loops=1)
+   ->  Index Scan using docs4418_ivf on docs4418  (cost=85.50..1375.50 rows=4000 width=16) (actual time=2.338..2.791 rows=3 loops=1)
+         Order By: (emb <=> '[0.976187,0.21693,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector)
+         Filter: (tenant = 'B'::text)
+         Rows Removed by Filter: 2754
+ Planning Time: 0.104 ms
+ Execution Time: 2.810 ms
+(7 rows)
+
+Time: 5.111 ms
+=== 分区过滤：tenant=B 直接剪掉两个分区 ===
+SET
+Time: 0.184 ms
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=91.18..93.65 rows=10 width=16) (actual time=1.761..1.791 rows=10 loops=1)
+   ->  Index Scan using docs4418_part_b_hnsw on docs4418_part_b docs4418_part  (cost=91.18..1082.00 rows=4000 width=16) (actual time=1.760..1.789 rows=10 loops=1)
+         Order By: (emb <=> '[0.976187,0.21693,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector)
+         Filter: (tenant = 'B'::text)
+ Planning Time: 3.729 ms
+ Execution Time: 1.811 ms
+(6 rows)
+
+Time: 6.535 ms
+RESET
+Time: 0.046 ms
+SSH_EXIT_MARK=0

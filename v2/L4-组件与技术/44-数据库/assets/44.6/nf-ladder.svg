@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="500" fill="#fcfbf8"/>
+  <text x="40" y="50" font-size="25" font-weight="700" fill="#172033">范式阶梯：每上一级，多消掉一类依赖</text>
+  <text x="40" y="78" font-size="14" fill="#667085">高阶自动满足低阶；箭头旁是这一级要多做的事</text>
+
+  <!-- 阶梯四级 -->
+  <rect x="60" y="330" width="190" height="110" rx="10" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <text x="80" y="362" font-size="19" font-weight="700" fill="#334155">1NF</text>
+  <text x="80" y="388" font-size="13" fill="#475467">字段是原子值</text>
+  <text x="80" y="410" font-size="12" fill="#667085">不能有「a,b,c」多值</text>
+  <text x="80" y="430" font-size="12" fill="#667085">player_game 原表</text>
+
+  <rect x="270" y="250" width="190" height="190" rx="10" fill="#0f766e" opacity="0.08" stroke="#0f766e" stroke-width="2"/>
+  <text x="290" y="282" font-size="19" font-weight="700" fill="#0f766e">2NF</text>
+  <text x="290" y="308" font-size="13" fill="#475467">消去部分依赖</text>
+  <text x="290" y="330" font-size="12" fill="#667085">非主属性不能只依赖</text>
+  <text x="290" y="350" font-size="12" fill="#667085">联合键的一部分</text>
+  <text x="290" y="380" font-size="12" fill="#b45309">orders_bad 停在这级</text>
+  <text x="290" y="402" font-size="11" fill="#667085">(城市传递依赖)</text>
+
+  <rect x="480" y="170" width="190" height="270" rx="10" fill="#1d4ed8" opacity="0.07" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="500" y="202" font-size="19" font-weight="700" fill="#1d4ed8">3NF</text>
+  <text x="500" y="228" font-size="13" fill="#475467">消去传递依赖</text>
+  <text x="500" y="250" font-size="12" fill="#667085">非主属性不能经由</text>
+  <text x="500" y="270" font-size="12" fill="#667085">另一个非主属性依赖键</text>
+  <text x="500" y="300" font-size="12" fill="#b45309">warehouse_keeper</text>
+  <text x="500" y="322" font-size="11" fill="#667085">停在这级（主属性问题）</text>
+
+  <rect x="690" y="90" width="230" height="350" rx="10" fill="#b45309" opacity="0.08" stroke="#b45309" stroke-width="2"/>
+  <text x="710" y="122" font-size="19" font-weight="700" fill="#b45309">BCNF</text>
+  <text x="710" y="148" font-size="13" fill="#475467">每个决定因素都是候选键</text>
+  <text x="710" y="170" font-size="12" fill="#667085">3NF 只管非主属性，</text>
+  <text x="710" y="190" font-size="12" fill="#667085">BCNF 连主属性一起管</text>
+  <text x="710" y="224" font-size="12" fill="#344054">warehouse → keeper：</text>
+  <text x="710" y="246" font-size="12" fill="#344054">warehouse 单独不是候选键，</text>
+  <text x="710" y="268" font-size="12" fill="#344054">所以违反 BCNF。</text>
+  <line x1="710" y1="292" x2="900" y2="292" stroke="#e6e3da"/>
+  <text x="710" y="318" font-size="12" fill="#667085">拆成 warehouse + stock</text>
+  <text x="710" y="340" font-size="12" fill="#667085">两个决定因素都成键 → BCNF</text>
+
+  <!-- 向上箭头 -->
+  <defs><marker id="up" markerWidth="10" markerHeight="10" refX="5" refY="2" orient="auto"><path d="M0,9 L5,1 L10,9 z" fill="#667085"/></marker></defs>
+  <line x1="225" y1="320" x2="225" y2="250" stroke="#667085" stroke-width="2" marker-end="url(#up)"/>
+  <line x1="435" y1="240" x2="435" y2="170" stroke="#667085" stroke-width="2" marker-end="url(#up)"/>
+  <line x1="645" y1="160" x2="645" y2="90" stroke="#667085" stroke-width="2" marker-end="url(#up)"/>
+
+  <text x="40" y="478" font-size="13" fill="#667085">工程上常做到 3NF；遇到「多个候选键交叉决定」再补到 BCNF；4NF / 5NF 业务建模很少直接用。</text>
+</svg>

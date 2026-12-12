@@ -1,0 +1,13 @@
+[mysqld]
+server_id = 44131
+log_bin = /var/lib/mysql/mysql-bin
+relay_log = /var/lib/mysql/relay-bin
+binlog_format = ROW
+binlog_row_image = FULL
+gtid_mode = ON
+enforce_gtid_consistency = ON
+sync_binlog = 1
+innodb_flush_log_at_trx_commit = 1
+# 首次 docker run 会先 --initialize，此时 plugin-load 被忽略；
+# rpl_semi_sync_* 变量只能在 INSTALL PLUGIN 之后用 SET GLOBAL 打开，见 README 的失败路径 F1。
+plugin-load-add = semisync_source.so

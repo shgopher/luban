@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="400" fill="#fcfbf8"/>
+  <text x="40" y="50" font-size="25" font-weight="700" fill="#172033">死锁 = 等待图里出现环，没有环就没有死锁</text>
+  <text x="40" y="78" font-size="14" fill="#667085">两个事务各持一把锁、再互相请求对方的锁，等待关系首尾相接</text>
+
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+
+  <!-- T1 节点 -->
+  <rect x="90" y="150" width="230" height="120" rx="10" fill="#0f766e" opacity="0.10" stroke="#0f766e" stroke-width="2"/>
+  <text x="205" y="185" font-size="18" font-weight="700" fill="#0f766e" text-anchor="middle">事务 T1</text>
+  <text x="205" y="212" font-size="14" fill="#475467" text-anchor="middle">持有 row:1 的 X 锁</text>
+  <text x="205" y="236" font-size="14" fill="#b45309" text-anchor="middle">等待 row:2 →</text>
+
+  <!-- T2 节点 -->
+  <rect x="640" y="150" width="230" height="120" rx="10" fill="#1d4ed8" opacity="0.10" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="755" y="185" font-size="18" font-weight="700" fill="#1d4ed8" text-anchor="middle">事务 T2</text>
+  <text x="755" y="212" font-size="14" fill="#475467" text-anchor="middle">持有 row:2 的 X 锁</text>
+  <text x="755" y="236" font-size="14" fill="#b45309" text-anchor="middle">← 等待 row:1</text>
+
+  <!-- 等待箭头 T1 -> T2 (上弧) -->
+  <path d="M320 175 C 470 110, 590 110, 640 175" fill="none" stroke="#b45309" stroke-width="2.6" marker-end="url(#arr)"/>
+  <text x="480" y="128" font-size="14" fill="#b45309" text-anchor="middle">T1 等 T2 手里的 row:2</text>
+  <!-- 等待箭头 T2 -> T1 (下弧) -->
+  <path d="M640 245 C 590 300, 470 300, 320 245" fill="none" stroke="#b45309" stroke-width="2.6" marker-end="url(#arr)"/>
+  <text x="480" y="315" font-size="14" fill="#b45309" text-anchor="middle">T2 等 T1 手里的 row:1</text>
+
+  <text x="90" y="370" font-size="14" fill="#475467">打破环只有一条路：数据库挑一个事务回滚、放掉它持有的锁，让另一个继续。</text>
+</svg>

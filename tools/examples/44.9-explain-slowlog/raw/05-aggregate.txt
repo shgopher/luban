@@ -1,0 +1,34 @@
+===== 6.1 把容器慢日志拷到宿主机（mysqldumpslow 是 Perl 脚本，跑在宿主机）=====
+29 /root/luban449-lab/slow-copy.log
+===== 6.2 mysqldumpslow -s t（按总耗时排序）=====
+
+Reading mysql slow query log from /root/luban449-lab/slow-copy.log
+Count: 2  Time=0.20s (0s)  Lock=0.00s (0s)  Rows=1.0 (2), root[root]@localhost
+  SELECT SLEEP(N.N)
+
+Count: 2  Time=0.20s (0s)  Lock=0.00s (0s)  Rows=0.0 (0), root[root]@localhost
+  SELECT * FROM t2 WHERE (a BETWEEN N AND N) AND (b BETWEEN N AND N) ORDER BY b LIMIT N
+
+Count: 1  Time=0.08s (0s)  Lock=0.00s (0s)  Rows=1.0 (1), root[root]@localhost
+  SELECT COUNT(*) FROM t2 WHERE b BETWEEN N AND N
+
+===== 6.3 mysqldumpslow -s c（按次数排序）=====
+
+Reading mysql slow query log from /root/luban449-lab/slow-copy.log
+Count: 2  Time=0.20s (0s)  Lock=0.00s (0s)  Rows=1.0 (2), root[root]@localhost
+  SELECT SLEEP(N.N)
+
+Count: 2  Time=0.20s (0s)  Lock=0.00s (0s)  Rows=0.0 (0), root[root]@localhost
+  SELECT * FROM t2 WHERE (a BETWEEN N AND N) AND (b BETWEEN N AND N) ORDER BY b LIMIT N
+
+Count: 1  Time=0.08s (0s)  Lock=0.00s (0s)  Rows=1.0 (1), root[root]@localhost
+  SELECT COUNT(*) FROM t2 WHERE b BETWEEN N AND N
+
+===== 6.4 mysqldumpslow -t 大于不同语句数会 die（真实坑）=====
+
+Reading mysql slow query log from /root/luban449-lab/slow-copy.log
+Died at /usr/bin/mysqldumpslow line 163, <> chunk 5.
+Count: 2  Time=0.20s (0s)  Lock=0.00s (0s)  Rows=1.0 (2), root[root]@localhost
+  SELECT SLEEP(N.N)
+===== 6.5 performance_schema 按 digest 聚合（8.0 推荐，单位为皮秒）=====
+===== 6.6 SHOW PROFILE 逐段耗时（8.0 弃用，演示口径）=====

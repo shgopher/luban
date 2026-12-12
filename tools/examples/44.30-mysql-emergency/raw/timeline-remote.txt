@@ -1,0 +1,17 @@
+19:18:59 告警：业务反馈订单表更新卡住，值班开始
+19:18:59 T0 关键参数：max_connections=200 threads_running=1
+19:18:59 T0+0s 另起会话：更新 qr_demo 5 万行后不提交
+19:19:01 T0+3s 大事务已出现，线程 id=43
+trx_id	trx_state	trx_started	trx_rows_modified	trx_mysql_thread_id
+1945	RUNNING	2026-12-13 03:18:59	50000	43
+data_locks	waiting
+50001	0
+19:19:02 T0+3s 巡检 SQL 给出四个维度
+conns	running	trx	big_trx	lock_waiters
+3	2	1	1	0
+19:19:02 T0+3s 判断：行数 5 万，先评估回滚成本；阻塞面为本表写操作，执行止血
+19:19:03 T0+4s ROLLING BACK rows_modified=20848 op=rollback
+19:19:03 T0+4s 事务从 innodb_trx 消失，回滚结束
+19:19:03 收尾：不删除任何远程对象，只结束自己创建的后台客户端
+Variable_name	Value
+Com_kill	1

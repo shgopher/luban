@@ -1,0 +1,130 @@
+
+$ docker pull flink:1.20.6-scala_2.12-java11
+docker.io/library/flink:1.20.6-scala_2.12-java11
+
+$ docker build -t flink-py:1.20.6 .
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 744B 0.1s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/flink:1.20.6-scala_2.12-java11
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/4] FROM docker.io/library/flink:1.20.6-scala_2.12-java11@sha256:ebdeccb7a5d9984d40f6d718787988141e4986527d90b4619c53750de2241977
+#4 resolve docker.io/library/flink:1.20.6-scala_2.12-java11@sha256:ebdeccb7a5d9984d40f6d718787988141e4986527d90b4619c53750de2241977 0.1s done
+#4 DONE 0.1s
+
+#5 [2/4] RUN apt-get update  && apt-get install -y --no-install-recommends openjdk-11-jdk-headless python3  && rm -rf /var/lib/apt/lists/*
+#5 CACHED
+
+#6 [3/4] RUN mkdir -p /ckp && chown flink:flink /ckp
+#6 CACHED
+
+#7 [4/4] RUN javac -version && python3 --version
+#7 CACHED
+
+#8 exporting to image
+#8 exporting layers
+#8 exporting layers 0.2s done
+#8 exporting manifest sha256:62c64829b3056bbc0033bda8748b65a1fa9c3863aded6a88afda815567b59a91
+#8 exporting manifest sha256:62c64829b3056bbc0033bda8748b65a1fa9c3863aded6a88afda815567b59a91 0.1s done
+#8 exporting config sha256:885d3c12555259d6429cae1ed4ff7933af1a1d64d5a84d503a3bd43f1a770e4f 0.0s done
+#8 exporting attestation manifest sha256:f6724f0b80ce9167b76cda3042afc65eca29d3776791f502854a86aac4a7d967
+#8 exporting attestation manifest sha256:f6724f0b80ce9167b76cda3042afc65eca29d3776791f502854a86aac4a7d967 0.1s done
+#8 exporting manifest list sha256:40ddd99975253aa40ec2924ab5ac179fc50699655d93b30439008d93c8d7a27b
+#8 exporting manifest list sha256:40ddd99975253aa40ec2924ab5ac179fc50699655d93b30439008d93c8d7a27b 0.2s done
+#8 naming to docker.io/library/flink-py:1.20.6
+#8 naming to docker.io/library/flink-py:1.20.6 done
+#8 unpacking to docker.io/library/flink-py:1.20.6
+#8 unpacking to docker.io/library/flink-py:1.20.6 0.3s done
+#8 DONE 1.6s
+
+$ docker network create flink-net && docker volume create flink-ckp
+2cdf53c6140655434847d761c4433f5107ee41ae0551b19e3ee9c86cbe7c8ea1
+flink-ckp
+
+$ docker run -d --name flink-jobmanager ...
+8fda0514ceea5747c6290eb7e68eb4f7190ed8cd2ba96e9ca0cf42966e5c476b
+
+$ docker run -d --name flink-taskmanager ...
+f5e4ca09901ecf497493cddb787f417f42ec745eefff9b243cd94fcc7e38127b
+
+$ 等 JobManager 的 REST 端口就绪 + TaskManager 注册（这台 1 核机器约 40–70 秒）
+就绪：第 80 秒
+
+$ docker exec flink-jobmanager flink --version
+Version: 1.20.6, Commit ID: d0c1816
+
+$ curl -s http://127.0.0.1:8081/overview
+{"taskmanagers":1,"slots-total":1,"slots-available":1,"jobs-running":0,"jobs-finished":0,"jobs-cancelled":0,"jobs-failed":0,"flink-version":"1.20.6","flink-commit":"d0c1816"}
+
+$ docker exec flink-jobmanager bash -c 'cd /work/app && javac -cp "/opt/flink/lib/*" -d classes CounterJob.java && jar cf counter.jar -C classes .'
+-rw-r--r-- 1 root root 3144 Dec 12 15:01 counter.jar
+
+$ docker exec -d flink-jobmanager python3 /work/app/feeder.py
+
+$ docker exec flink-jobmanager flink run -d -c CounterJob /work/app/counter.jar
+Job has been submitted with JobID 6db78ac59bb88d7bfc7759b76718cf90
+
+$ 等 20 秒后看 TaskManager 日志里的输出（每行「词 + 当前次数」）
+flink	22
+world	22
+hello	23
+spark	23
+flink	23
+world	23
+作业 ID：6db78ac59bb88d7bfc7759b76718cf90
+
+$ curl -s http://127.0.0.1:8081/jobs/6db78ac59bb88d7bfc7759b76718cf90/checkpoints
+{"counts":{"restored":0,"total":4,"in_progress":0,"completed":3,"failed":1},"summary":{"checkpointed_size":{"min":3910,"max":3910,"avg":3910,"p50":3910.0,"p90":3910.0,"p95":3910.0,"p99":3910.0,"p999":3910.0},"state_size":{"min":3910,"max":3910,"avg":3910,"p50":3910.0,"p90":3910.0,"p95":3910.0,"p99":
+
+$ docker exec flink-jobmanager bash -c 'd=$(ls -d /ckp/checkpoints/6db78ac59bb88d7bfc7759b76718cf90/chk-* | tail -1); ls -l $d'
+/ckp/checkpoints/6db78ac59bb88d7bfc7759b76718cf90/chk-3
+total 8
+-rw-r--r-- 1 flink flink 5843 Dec 12 15:01 _metadata
+
+$ docker kill flink-taskmanager && docker start flink-taskmanager（模拟一台 worker 猝死）
+hello	25
+spark	25
+flink-taskmanager
+flink-taskmanager
+
+$ 等 45 秒后看恢复日志与恢复后的计数
+2026-12-12 15:02:41,425 INFO  org.apache.flink.runtime.state.heap.HeapRestoreOperation     [] - Starting to restore from state handle: KeyGroupsStateHandle{groupRangeOffsets=KeyGroupRangeOffsets{keyGroupRange=KeyGroupRange{startKeyGroup=0, endKeyGroup=127}}, stateHandle=ByteStreamStateHandle{handleName='file:/ckp/checkpoints/6db78ac59bb88d7bfc7759b76718cf90/chk-3/8d28d9e2-370b-4bcf-8f56-83917f48722e', dataBytes=3910}}.
+hello	31
+spark	32
+flink	31
+world	31
+
+$ docker exec flink-jobmanager flink savepoint 6db78ac59bb88d7bfc7759b76718cf90 file:///ckp/savepoints
+savepoint：/ckp/savepoints/savepoint-6db78a-576ba108d630
+
+$ docker exec flink-jobmanager flink cancel 6db78ac59bb88d7bfc7759b76718cf90
+Cancelled job 6db78ac59bb88d7bfc7759b76718cf90.
+
+$ flink run -s /ckp/savepoints/savepoint-6db78a-576ba108d630 -c CounterJob /work/app/counter.jar
+Job has been submitted with JobID d5d4120bdccfd29e0a28b54803266af3
+
+$ 等 20 秒后看从 savepoint 恢复后的计数（不归零）
+hello	45
+spark	46
+flink	44
+world	44
+
+$ 失败一：集群没起就 flink list（Connection refused）
+org.apache.flink.util.FlinkException: Failed to retrieve job list.
+Caused by: java.util.concurrent.CompletionException: org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannel$AnnotatedConnectException: Connection refused: /0.0.0.0:8081
+
+$ 失败二：checkpoint 目录不可写（作业初始化就失败）
+Caused by: java.io.IOException: Failed to create directory for shared state: file:/data/ckp/b3a0646847cc34ba92876488ab40520e/shared
+
+$ 失败三：TaskManager 内存给小了（启动前直接被拒）
+Exception in thread "main" org.apache.flink.configuration.IllegalConfigurationException: TaskManager memory configuration failed: Sum of configured Framework Heap Memory (128.000mb (134217728 bytes)), Framework Off-Heap Memory (128.000mb (134217728 bytes)), Task Off-Heap Memory (0 bytes), Managed Memory (25.600mb (26843546 bytes)) and Network Memory (64.000mb (67108864 bytes)) exceed configured Total Flink Memory (64.000mb (67108864 bytes)).
+
+跑完了。清理：./teardown.sh

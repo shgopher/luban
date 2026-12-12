@@ -1,0 +1,43 @@
+-- 44.30 生产版实验：只创建，不删除远程对象
+-- MySQL 8.0.46，库 luban4430
+CREATE DATABASE IF NOT EXISTS luban4430;
+USE luban4430;
+
+CREATE TABLE IF NOT EXISTS qr_demo (
+  id INT NOT NULL PRIMARY KEY,
+  c INT NOT NULL,
+  pad CHAR(64) NOT NULL DEFAULT ''
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS t1 (
+  id INT NOT NULL PRIMARY KEY,
+  b INT NOT NULL
+) ENGINE=InnoDB;
+
+-- t2_range：b 等于 id，WHERE b BETWEEN 1 AND 2000 只命中 2000 行
+CREATE TABLE IF NOT EXISTS t2_range (
+  id INT NOT NULL PRIMARY KEY,
+  b INT NOT NULL,
+  pad CHAR(32) NOT NULL DEFAULT ''
+) ENGINE=InnoDB;
+
+SET SESSION cte_max_recursion_depth = 1000000;
+
+INSERT INTO qr_demo (id, c, pad)
+WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 200000)
+SELECT n, n % 97, REPEAT('q', 40) FROM seq;
+
+INSERT INTO t1 (id, b)
+WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 1000)
+SELECT n, n FROM seq;
+
+INSERT INTO t2_range (id, b, pad)
+WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 200000)
+SELECT n, n, REPEAT('p', 24) FROM seq;
+
+SELECT
+  (SELECT COUNT(*) FROM qr_demo) AS qr_rows,
+  (SELECT COUNT(*) FROM t1) AS t1_rows,
+  (SELECT COUNT(*) FROM t2_range) AS t2_rows,
+  (SELECT COUNT(*) FROM t2_range WHERE b BETWEEN 1 AND 2000) AS t2_hit_rows,
+  ROUND((SELECT SUM(LENGTH(pad) + 8) FROM t2_range) / 1024 / 1024, 1) AS t2_payload_mb;

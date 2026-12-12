@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="470" fill="#fcfbf8"/>
+  <text x="40" y="50" font-size="25" font-weight="700" fill="#172033">取「最新 1000 条评论 + 昵称」：两条访问路径</text>
+  <text x="40" y="78" font-size="14" fill="#667085">实测 20 万评论 / 2 万用户；数字来自 5 轮 SHOW PROFILES 均值</text>
+
+  <!-- 左：3NF JOIN -->
+  <rect x="40" y="110" width="430" height="300" rx="12" fill="#0f766e" opacity="0.05" stroke="#0f766e" stroke-width="2.5"/>
+  <text x="60" y="142" font-size="17" font-weight="700" fill="#0f766e">3NF：JOIN 一次</text>
+  <text x="60" y="170" font-size="13" fill="#475467">product_comment（只存 user_id）</text>
+  <rect x="60" y="186" width="180" height="42" rx="7" fill="#ffffff" stroke="#0f766e"/>
+  <text x="74" y="212" font-size="13" fill="#334155">idx_pc_product</text>
+  <text x="236" y="212" font-size="13" fill="#0f766e">→</text>
+  <rect x="252" y="186" width="196" height="42" rx="7" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="266" y="212" font-size="13" fill="#334155">app_user.PRIMARY</text>
+  <text x="60" y="258" font-size="13" fill="#475467">EXPLAIN：c 走 ref 倒序索引扫描，</text>
+  <text x="60" y="280" font-size="13" fill="#475467">u 走 eq_ref 主键，每行查 1 次</text>
+  <text x="60" y="316" font-size="15" font-weight="700" fill="#0f766e">5 轮均值 ≈ 4.22 ms</text>
+  <text x="60" y="344" font-size="13" fill="#667085">一致性好：用户改名只改 app_user 一行</text>
+  <text x="60" y="370" font-size="13" fill="#667085">代价：每次查询多做一次主键查找</text>
+
+  <!-- 右：反范式单表 -->
+  <rect x="490" y="110" width="430" height="300" rx="12" fill="#b45309" opacity="0.06" stroke="#b45309" stroke-width="2.5"/>
+  <text x="510" y="142" font-size="17" font-weight="700" fill="#b45309">反范式：单表扫描</text>
+  <text x="510" y="170" font-size="13" fill="#475467">product_comment2（冗余 user_name）</text>
+  <rect x="510" y="186" width="300" height="42" rx="7" fill="#ffffff" stroke="#b45309"/>
+  <text x="524" y="212" font-size="13" fill="#334155">idx_pc2_product → 一次倒序扫描</text>
+  <text x="510" y="258" font-size="13" fill="#475467">EXPLAIN：只有一行 SIMPLE，</text>
+  <text x="510" y="280" font-size="13" fill="#475467">type=ref，没有 JOIN 节点</text>
+  <text x="510" y="316" font-size="15" font-weight="700" fill="#b45309">5 轮均值 ≈ 2.13 ms</text>
+  <text x="510" y="344" font-size="13" fill="#667085">快约 2 倍，不是原文的 10 倍</text>
+  <text x="510" y="370" font-size="13" fill="#667085">代价：改名要同步该用户全部评论行</text>
+
+  <text x="40" y="446" font-size="13" fill="#667085">关键：昵称表走主键 eq_ref，JOIN 并不慢；「JOIN 一定慢」是教条。原课程 10 倍是 MySQL 5.7 / 100 万行的特定结果。</text>
+</svg>

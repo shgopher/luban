@@ -1,0 +1,75 @@
+$ mongosh --quiet --eval 'db.orders.drop(); db.users.drop(); "dropped"'
+dropped
+
+$ mongosh --quiet --eval 'db.orders.insertMany([{_id:"o1",user:"u1",item:"i1",ts:1},{_id:"o2",user:"u1",item:"i2",ts:2},{_id:"o3",user:"u2",item:"i1",ts:3},{_id:"o4",user:"u2",item:"i3",ts:4},{_id:"o5",user:"u3",item:"i2",ts:5},{_id:"o6",user:"u3",item:"i3",ts:6}]).acknowledged'
+true
+
+$ mongosh --quiet --eval 'printjson(db.orders.findOne({_id:"o4"}))'
+{
+  _id: 'o4',
+  user: 'u2',
+  item: 'i3',
+  ts: 4
+}
+
+$ mongosh --quiet --eval 'printjson(db.orders.find({user:"u1"}).sort({ts:-1}).limit(2).toArray())'
+[
+  {
+    _id: 'o2',
+    user: 'u1',
+    item: 'i2',
+    ts: 2
+  },
+  {
+    _id: 'o1',
+    user: 'u1',
+    item: 'i1',
+    ts: 1
+  }
+]
+
+$ mongosh --quiet --eval 'var e=db.orders.find({user:"u1"}).explain("executionStats").executionStats; printjson({stage:e.executionStages.stage,docs:e.totalDocsExamined,keys:e.totalKeysExamined})'
+{
+  stage: 'COLLSCAN',
+  docs: 6,
+  keys: 0
+}
+
+$ mongosh --quiet --eval 'db.orders.createIndex({user:1})'
+user_1
+
+$ mongosh --quiet --eval 'var e=db.orders.find({user:"u1"}).explain("executionStats").executionStats; printjson({stage:e.executionStages.stage,inner:e.executionStages.inputStage.stage,docs:e.totalDocsExamined,keys:e.totalKeysExamined})'
+{
+  stage: 'FETCH',
+  inner: 'IXSCAN',
+  docs: 2,
+  keys: 2
+}
+
+$ mongosh --quiet --eval 'db.orders.dropIndex("user_1")'
+{ nIndexesWas: 2, ok: 1 }
+
+$ mongosh --quiet --eval 'db.users.insertOne({_id:"u1",name:"阿兰",orders:["i1","i2"]}).acknowledged'
+true
+
+$ mongosh --quiet --eval 'print("avg bytes before=" + db.users.stats().avgObjSize)'
+avg bytes before=67
+
+$ mongosh --quiet --eval 'db.users.updateOne({_id:"u1"},{$push:{orders:"i3"}}).modifiedCount'
+1
+
+$ mongosh --quiet --eval 'print("avg bytes after=" + db.users.stats().avgObjSize)'
+avg bytes after=77
+
+$ mongosh --quiet --eval 'db.orders.insertOne({_id:"o4",user:"u2",item:"i3"})'
+MongoServerError: E11000 duplicate key error collection: test.orders index: _id_ dup key: { _id: "o4" }
+
+$ mongosh --quiet --eval 'db.users.updateOne({_id:"u1"},{$pull:{orders:"i3"}}).modifiedCount'
+1
+
+$ mongosh --quiet --eval 'print("avg bytes rollback=" + db.users.stats().avgObjSize)'
+avg bytes rollback=67
+
+$ mongosh --quiet --eval 'print("orders=" + db.orders.countDocuments())'
+orders=6
+

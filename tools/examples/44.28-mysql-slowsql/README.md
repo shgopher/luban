@@ -2,15 +2,22 @@
 
 对应正文：[44.28 MySQL 慢 SQL 案例集：同一个逻辑，八种慢法](../../../v2/L4-组件与技术/44-数据库/44.28-MySQL慢SQL案例集.md)
 
-一条命令起库、灌数、跑完八个案例的全部 SQL，结束自动删容器。
+两层演示并列：原理版是 20–40 行 Go，不装数据库也能数清"慢在哪"；生产版是真 MySQL 8.0.46，含本机路径与远程只写不删的路径。原始回显在 `raw/`，毫秒数会随机器漂，扫描行数与 `EXPLAIN` 各列才是硬证据。
 
 ## 跑法
 
 ```bash
 cd tools/examples/44.28-mysql-slowsql
-bash code/run.sh                 # 默认端口 33199
+go run principle/main.go         # 原理版：四组扫描行数对照
+bash code/run.sh                 # 生产版本机路径：默认端口 33199，结束清理自起容器
 PORT=33200 bash code/run.sh      # 端口被占时换一个
+
+# 远程路径（按本项目约定：只创建/写入，不删除任何远程对象）
+ssh root@<host> 'bash -s' < code/run-remote.sh > raw/remote-YYYY-MM-DD.txt 2>&1
+ssh root@<host> 'bash -s' < code/run-remote-case8.sh >> raw/remote-YYYY-MM-DD.txt 2>&1
 ```
+
+远程脚本用 `root@189.24.91.75` 实测过：容器 `luban4428-mysql`、端口 `127.0.0.1:33280`、库 `lab4428`。**脚本内没有 `docker rm`、`DROP TABLE`、`rm -rf`**；`run.sh` 里的清理只作用于本机自起容器。
 
 前置：
 
@@ -41,7 +48,9 @@ PORT=33200 bash code/run.sh      # 端口被占时换一个
 
 ```text
 code/
-├── run.sh                       # 一条命令：起库 → 灌数 → 跑全部实验 → 清理
+├── run.sh                       # 本机路径：起库 → 灌数 → 跑实验 → 清理自起容器
+├── run-remote.sh                # 远程路径：只创建/写入，不删除任何远程对象
+├── run-remote-case8.sh          # 案例八补测：5 万版本 + 当前读对照
 ├── 00-schema.sql                # 建表 + 灌数（4 张表 × 5 万行）
 ├── 10-exp1-implicit-cast.sql    # 案例六 6.2：隐式类型转换
 ├── 11-exp2-function.sql         # 案例六 6.1：函数操作 vs 范围查询
@@ -50,7 +59,34 @@ code/
 ├── 14-exp5-orderby.sql          # 案例四：filesort → 免排序 → 覆盖索引
 ├── 15-exp6-random.sql           # 案例五：ORDER BY RAND() vs 随机 id
 └── 16-exp7-lock.sh              # 案例七：三个并发连接造 MDL/行锁等待
+principle/
+└── main.go                      # 原理版：点查/计数/排序/随机的扫描行数对照
+raw/
+├── principle-go-local.txt       # go run 的真实回显
+└── remote-2026-12-13.txt        # 远程 MySQL 8.0.46 全量回显（含案例八两轮）
 ```
+
+## 远程复测的关键回显（2026-12-13）
+
+环境：Ubuntu 24.04.1 / x86_64 / 1 vCPU / Docker 29.10.2 / `mysql:8.0.46`，四张表各 5 万行，灌数 6.93s。
+
+```text
+1.1 传数字：type=ALL，key=NULL，rows=50337，Table scan 50000 行
+1.2 传字符串：type=ref，key=idx_tradeid，rows=1，actual time=0.05..0.0512
+2.1 month()：Covering index scan 50000 行，actual time=12ms
+2.2 范围改写：Covering index range scan 4320 行，actual time=2.26ms
+3.8 ANALYZE 后：key=idx_crc，rows=1（ANALYZE 前 49880）
+5.1 只有 city 索引：Extra=Using filesort，Limit actual time=84.8..84.9ms
+5.4 (city,name)：Extra 无 filesort，Limit actual time=3..6.7ms
+6.1 ORDER BY RAND()：Using temporary; Using filesort，Limit actual time=88.5ms
+6.3 主键定位：Index range scan rows=1，actual time=0.106ms
+7.1 MDL：waiting_pid=18 / blocking_pid=17 → ERROR 1205
+7.2 行锁：waiting_pid=22 / blocking_pid=21 → ERROR 1205
+8  10 万版本：UPDATE 149.41s；一致性读 c=1 / 222.1220ms；当前读撞未提交事务 1205
+8  5 万版本补测：一致性读 c=1 / 55.3270ms；当前读 c=50001 / 0.6070ms
+```
+
+百万次更新那一组没有在本环境复现：1 vCPU 上 10 万次就花了 149.41s。只把机制与比值当结论，不把毫秒数线性外推。
 
 ## 期望输出（真实粘贴）
 

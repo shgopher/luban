@@ -1,0 +1,55 @@
+===== P1 重新启动源库 + 复制线程 =====
+SOURCE_STARTED
+binlog.000008	157			
+===== P2 在复制已启动后建库建表 =====
+--------------
+SELECT * FROM luban4426b.semi_t
+--------------
+
+ERROR 1049 (42000) at line 1: Unknown database 'luban4426b'
+Rpl_semi_sync_source_status	OFF
+Rpl_semi_sync_source_clients	1
+===== P3 半同步确认：yes_tx 增长 + 从库可见 =====
+Rpl_semi_sync_source_yes_tx	0
+Rpl_semi_sync_source_yes_tx	0
+--------------
+SELECT * FROM luban4426b.semi_t
+--------------
+
+ERROR 1049 (42000) at line 1: Unknown database 'luban4426b'
+===== P4 失败路径：停从库 IO 线程，主库 3 秒后退化异步 =====
+elapsed=0.04 s
+Rpl_semi_sync_source_status	OFF
+Rpl_semi_sync_source_no_tx	0
+--------------
+SELECT * FROM luban4426b.semi_t
+--------------
+
+ERROR 1049 (42000) at line 1: Unknown database 'luban4426b'
+===== P5 恢复 IO 线程，追平后半同步重新 ON =====
+--------------
+SELECT * FROM luban4426b.semi_t
+--------------
+
+ERROR 1049 (42000) at line 1: Unknown database 'luban4426b'
+Rpl_semi_sync_source_status	OFF
+Rpl_semi_sync_source_clients	1
+===== P6 切主：停源库（不删除），从库持全部已确认事务并可读可写 =====
+SOURCE_STOPPED
+--------------
+SELECT * FROM luban4426b.semi_t
+--------------
+
+ERROR 1049 (42000) at line 1: Unknown database 'luban4426b'
+binlog.000003	157			
+--------------
+INSERT INTO luban4426b.semi_t VALUES (3,'promoted-replica-write')
+--------------
+
+ERROR 1049 (42000) at line 1: Unknown database 'luban4426b'
+--------------
+SELECT * FROM luban4426b.semi_t
+--------------
+
+ERROR 1049 (42000) at line 1: Unknown database 'luban4426b'
+===== DONE =====

@@ -1,0 +1,9 @@
+ERRORS
+=== EXPLAIN SELECT * FROM no_such_table WHERE a=1
+ERROR 1146 (42S02) at line 1: Table 'luban449.no_such_table' doesn't exist
+=== ANALYZE TABLE no_such_table
+Table	Op	Msg_type	Msg_text
+luban449.no_such_table	analyze	Error	Table 'luban449.no_such_table' doesn't exist
+luban449.no_such_table	analyze	status	Operation failed
+=== EXPLAIN SELECT * FROM t FORCE INDEX(idx_not_exist) WHERE a=1
+ERROR 1176 (42000) at line 1: Key 'idx_not_exist' doesn't exist in table 't'

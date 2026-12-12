@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="400" fill="#fcfbf8"/>
+  <text x="40" y="48" font-size="24" font-weight="700" fill="#172033">一个 64 位整数，就是一张写好的路由单</text>
+  <text x="40" y="76" font-size="14" fill="#667085">符号位留 0；其余 63 位切成三段，切法决定「最多几个节点」和「每毫秒发几个」</text>
+
+  <rect x="40" y="120" width="60" height="70" rx="6" fill="#667085" opacity="0.18" stroke="#667085" stroke-width="2"/>
+  <rect x="100" y="120" width="440" height="70" rx="6" fill="#0f766e" opacity="0.16" stroke="#0f766e" stroke-width="2"/>
+  <rect x="540" y="120" width="170" height="70" rx="6" fill="#1d4ed8" opacity="0.16" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="710" y="120" width="210" height="70" rx="6" fill="#b45309" opacity="0.16" stroke="#b45309" stroke-width="2"/>
+
+  <text x="70" y="158" font-size="15" font-weight="700" fill="#475467" text-anchor="middle">0</text>
+  <text x="70" y="178" font-size="12" fill="#475467" text-anchor="middle">符号</text>
+  <text x="320" y="153" font-size="18" font-weight="700" fill="#0f766e" text-anchor="middle">时间戳 41 位</text>
+  <text x="320" y="177" font-size="13" fill="#475467" text-anchor="middle">「从纪元起过了多少毫秒」≈ 69.7 年</text>
+  <text x="625" y="153" font-size="17" font-weight="700" fill="#1d4ed8" text-anchor="middle">机器 10 位</text>
+  <text x="625" y="177" font-size="13" fill="#475467" text-anchor="middle">1024 个节点</text>
+  <text x="815" y="153" font-size="17" font-weight="700" fill="#b45309" text-anchor="middle">序列 12 位</text>
+  <text x="815" y="177" font-size="13" fill="#475467" text-anchor="middle">4096 个 / 毫秒</text>
+
+  <path d="M320 190 L320 240" stroke="#0f766e" stroke-width="1.6" marker-end="url(#a)"/>
+  <path d="M625 190 L625 240" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#b)"/>
+  <path d="M815 190 L815 240" stroke="#b45309" stroke-width="1.6" marker-end="url(#c)"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0,0 L4,8 L8,0 z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0,0 L4,8 L8,0 z" fill="#1d4ed8"/></marker>
+    <marker id="c" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto"><path d="M0,0 L4,8 L8,0 z" fill="#b45309"/></marker>
+  </defs>
+
+  <rect x="40" y="248" width="880" height="118" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+  <text x="60" y="280" font-size="15" font-weight="700" fill="#172033">反解实测：419430400004198401</text>
+  <text x="60" y="307" font-size="14" fill="#475467">右移 12 位取低 10 位 → 机器位 = 1；右移 22 位加纪元 → 时间戳 = 1700000000001</text>
+  <text x="60" y="332" font-size="14" fill="#475467">与 12 位掩码按位与 → 序列 = 1。三条信息都在整数里，不查库也能读出「什么时候、哪台机器、第几个」</text>
+  <text x="60" y="356" font-size="13" fill="#b45309">位宽是零和博弈：机器位从 10 砍到 6，序列就从 4096 涨到 65536/ms，代价是节点只剩 64 个</text>
+</svg>

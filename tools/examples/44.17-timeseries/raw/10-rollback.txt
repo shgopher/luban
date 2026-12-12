@@ -1,0 +1,4 @@
+$ 可退：把 2 天保留策略改成 30 天（不删除任何数据）
+MergeTree PARTITION BY toYYYYMMDD(ts) ORDER BY (metric, region, ts) TTL ts + toIntervalDay(30) SETTINGS ttl_only_drop_parts = 1, index_granularity = 8192
+$ 可退：把值列 codec 改回 LZ4
+value	CODEC(LZ4)

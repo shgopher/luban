@@ -1,0 +1,10 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+direct_rows
+1000
+join_rows
+1000
+Query_ID	Duration	Query
+1	0.04449650	SELECT COUNT(*) AS direct_rows FROM t1 JOIN t2_range ON t1.b = t2_range.b WHERE t2_range.b BETWEEN 1 AND 2000
+2	0.00093625	CREATE TEMPORARY TABLE temp_t2 (id INT PRIMARY KEY, b INT NOT NULL, INDEX(b)) ENGINE=InnoDB
+3	0.07863900	INSERT INTO temp_t2 SELECT id, b FROM t2_range WHERE b BETWEEN 1 AND 2000
+4	0.00829350	SELECT COUNT(*) AS join_rows FROM t1 JOIN temp_t2 ON t1.b = temp_t2.b

@@ -1,0 +1,8 @@
+spawn ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=25 -o LogLevel=ERROR -o ServerAliveInterval=30 root@189.24.91.75 cd /root/luban4418/production && GOFLAGS="-p=1" go run . -mode=filter -k=10
+root@189.24.91.75's password: 
+边界查询向量： [0.976187,0.216930,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000]
+租户 B 精确 top10：[5245 4594 7013 5557 7325 4917 6206 4438 4587 7646]
+后过滤：全局 top10 再筛租户 B → 剩 0 条，命中 0/10
+前过滤：WHERE tenant='B' ORDER BY ... LIMIT 10 → 命中 0.100，p50 1596.90 ms
+分区过滤：docs4418_part 按租户分区 → 命中 1.000，p50 1088.95 ms
+SSH_EXIT_MARK=0

@@ -1,0 +1,15 @@
+模型：TrueTime ε=7ms（提交等待 2ε）、区域复制 1.0ms、TSO 往返 0.2ms
+
+系统             时钟               单区域写         跨区域写(+50ms)    故障时
+Spanner        TrueTime         15.0ms       65.0ms         Paxos 选主，RPO=0，靠 TrueTime 防脑裂
+TiDB           中心 TSO           1.2ms        51.2ms         PD 调度 + Raft，RPO=0；TSO 需高可用
+CockroachDB    HLC              1.0ms        51.0ms         Raft，RPO=0；冲突多时事务重启
+Aurora         无全局时间戳           0.5ms        50.5ms         存储层 6 副本，跨 AZ 可写；无跨区域强一致
+
+=== ε 对提交延迟的直接影响（Spanner 型）===
+ε=1   ms → 提交等待   2.0ms，单区域写延迟   3.0ms
+ε=4   ms → 提交等待   8.0ms，单区域写延迟   9.0ms
+ε=7   ms → 提交等待  14.0ms，单区域写延迟  15.0ms
+ε=10  ms → 提交等待  20.0ms，单区域写延迟  21.0ms
+
+（模型只含主要项；真实延迟还受队列、锁冲突、跨分片 2PC 影响）

@@ -1,0 +1,66 @@
+=== 0 环境 ===
+redis_version:7.4.12
+os:Linux 7.0.14-linuxkit aarch64
+=== 1 成功提交：两个键，主键提交后读者看到新值 ===
+--- -cmd write -txn T200 -primary acct:2 -keys acct:1,acct:2 -vals 扣100,加100 -ttl 20 ---
+PREWRITE ok txn=T200 primary=acct:2 keys=[acct:1 acct:2] ttl=20s
+RC=0
+--- -cmd commit -txn T200 -primary acct:2 -ts 100 ---
+COMMIT-PRIMARY ok txn=T200 primary=acct:2 ts=100（提交记录与删锁一步完成）
+RC=0
+--- -cmd get -txn T200 acct:1 ---
+READ acct:1：遇到锁 txn=T200 primary=acct:2
+RESOLVE T200：commit 处理 2 个键（主键锁 TTL=-2ns）
+READ acct:1 = 扣100（commitTS=100）
+RC=0
+--- -cmd get -txn T200 acct:2 ---
+READ acct:2 = 加100（commitTS=100）
+RC=0
+=== 2 failpoint：prewrite 后写者崩溃，主键锁未过期，读者阻塞 ===
+--- -cmd write -txn T201 -primary acct:2 -keys acct:1,acct:2 -vals 扣200,加200 -ttl 4 ---
+PREWRITE ok txn=T201 primary=acct:2 keys=[acct:1 acct:2] ttl=4s
+FAILPOINT：写者在此退出，模拟进程崩溃（锁留在 Redis 等 TTL）
+RC=3
+--- -cmd get -txn T201 acct:1 ---
+READ acct:1：遇到锁 txn=T201 primary=acct:2
+BLOCKED：主键锁还在，决定未出；读者不能自己猜
+RC=0
+--- -cmd ttl acct:2 ---
+TTL acct:2 = 4s
+RC=0
+=== 3 TTL 到期：锁被 Redis 自动清掉，读者回滚 ===
+--- -cmd ttl acct:2 ---
+TTL acct:2 = -2ns
+RC=0
+--- -cmd get -txn T201 acct:1 ---
+READ acct:1 = <旧值>（没有提交记录，data 里的临时值不外泄）
+RC=0
+=== 4 提交主键后崩溃：读者前滚从键 ===
+--- -cmd write -txn T202 -primary acct:2 -keys acct:1,acct:2 -vals 扣300,加300 -ttl 4 ---
+PREWRITE ok txn=T202 primary=acct:2 keys=[acct:1 acct:2] ttl=4s
+RC=0
+--- -cmd commit -txn T202 -primary acct:2 -ts 102 ---
+COMMIT-PRIMARY ok txn=T202 primary=acct:2 ts=102（提交记录与删锁一步完成）
+RC=0
+--- -cmd get -txn T202 acct:1 ---
+READ acct:1：遇到锁 txn=T202 primary=acct:2
+RESOLVE T202：commit 处理 2 个键（主键锁 TTL=-2ns）
+READ acct:1 = 扣300（commitTS=102）
+RC=0
+=== 5 失败路径 ===
+--- -cmd commit -txn T999 -primary acct:1 -ts 999 ---
+ERROR 主键锁不属于 T999，或已被清理
+RC=1
+--- -cmd write -txn T204 -primary acct:2 -keys acct:1 -vals 扣400 -ttl 20 ---
+PREWRITE ok txn=T204 primary=acct:2 keys=[acct:1] ttl=20s
+RC=0
+--- -cmd write -txn T206 -primary acct:2 -keys acct:1 -vals 扣600 -ttl 4 ---
+ERROR 写写冲突：acct:1 上已有锁
+RC=1
+--- -cmd get acct:1 ---
+ERROR 连接 Redis 127.0.0.1:33999 失败：dial tcp 127.0.0.1:33999: connect: connection refused
+RC=2
+--- -cmd write -txn T205 -primary acct:2 -keys acct:1 -vals 扣500 -ttl 4 ---
+DRY-RUN SET luban4420:data:T205:acct:1 扣500 EX 60 / SET luban4420:lock:acct:1 T205|acct:2 EX 4
+DRY-RUN 结束：未向 Redis 写入任何 key
+RC=0

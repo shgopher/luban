@@ -1,0 +1,19 @@
+[mysqld]
+server_id = 44132
+log_bin = /var/lib/mysql/mysql-bin
+relay_log = /var/lib/mysql/relay-bin
+binlog_format = ROW
+binlog_row_image = FULL
+gtid_mode = ON
+enforce_gtid_consistency = ON
+sync_binlog = 1
+innodb_flush_log_at_trx_commit = 1
+log_replica_updates = ON
+# read_only / super_read_only 在首次初始化完成后用 SET GLOBAL 打开：
+# 初始化脚本要写 mysql.user，super_read_only=ON 会让它报 ERROR 1290 并退出。
+# 同 source.cnf：插件变量在 INSTALL PLUGIN 之后才能设置。
+plugin-load-add = semisync_replica.so
+replica_parallel_workers = 4
+replica_parallel_type = LOGICAL_CLOCK
+replica_preserve_commit_order = ON
+relay_log_recovery = ON

@@ -1,0 +1,10 @@
+   ┌─name──────┬─type───────────────────┬─compression_codec────────┬──────c─┬────────u─┬───ratio─┐
+1. │ city      │ String                 │ CODEC(LZ4)               │   6221 │  1400000 │  225.04 │
+2. │ city_dict │ LowCardinality(String) │ CODEC(LZ4)               │   1123 │   200438 │  178.48 │
+3. │ id        │ UInt64                 │ CODEC(LZ4)               │ 800985 │  1600000 │       2 │
+4. │ id_t64    │ UInt64                 │ CODEC(T64, LZ4)          │  51293 │  1600000 │   31.19 │
+5. │ note      │ String                 │ CODEC(LZ4)               │  42877 │ 10600000 │  247.22 │
+6. │ note_zstd │ String                 │ CODEC(ZSTD(1))           │   2576 │ 10600000 │ 4114.91 │
+7. │ ts        │ DateTime               │ CODEC(LZ4)               │ 803476 │   800000 │       1 │
+8. │ ts_delta  │ DateTime               │ CODEC(Delta(4), ZSTD(1)) │    938 │   800000 │  852.88 │
+   └───────────┴────────────────────────┴──────────────────────────┴────────┴──────────┴─────────┘

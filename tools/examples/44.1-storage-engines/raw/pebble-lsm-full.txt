@@ -1,0 +1,122 @@
+===== 阶段1 写2万条顺序键并flush =====
+      |                             |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl vtables | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+-----------------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     7  262KB     0B       0 |  0.50 | 2.7MB |     0     0B |     0     0B |     7  262KB |    0B |   1  0.1
+    1 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     0     0B     0B       0 |     - |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+total |     7  262KB     0B       0 |     - | 2.7MB |     0     0B |     0     0B |     7  2.9MB |    0B |   1  1.1
+-------------------------------------------------------------------------------------------------------------------
+WAL: 1 files (0B)  in: 2.5MB  written: 2.7MB (9% overhead)
+Flushes: 7
+Compactions: 0  estimated debt: 0B  in progress: 0 (0B)
+             default: 0  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (512KB)  zombie: 1 (512KB)
+Zombie tables: 0 (0B)
+Backing tables: 0 (0B)
+Virtual tables: 0 (0B)
+Block cache: 0 entries (0B)  hit rate: 0.0%
+Table cache: 0 entries (0B)  hit rate: 0.0%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+===== 阶段2 覆盖写两遍后 =====
+      |                             |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl vtables | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+-----------------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |    11  477KB     0B       0 |  0.50 | 8.0MB |     0     0B |     0     0B |    19  783KB |    0B |   2  0.1
+    1 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  183KB     0B       0 |     - | 306KB |     0     0B |     0     0B |     1  183KB | 306KB |   1  0.6
+total |    12  660KB     0B       0 |     - | 8.0MB |     0     0B |     0     0B |    20  9.0MB | 306KB |   3  1.1
+-------------------------------------------------------------------------------------------------------------------
+WAL: 1 files (0B)  in: 7.4MB  written: 8.0MB (9% overhead)
+Flushes: 19
+Compactions: 1  estimated debt: 660KB  in progress: 1 (102KB)
+             default: 1  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (512KB)  zombie: 1 (512KB)
+Zombie tables: 0 (0B)
+Backing tables: 0 (0B)
+Virtual tables: 0 (0B)
+Block cache: 16 entries (24KB)  hit rate: 0.9%
+Table cache: 8 entries (6.3KB)  hit rate: 46.7%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 2
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+GET user12345 -> value-00000-payloa
+GET user00000 -> value-00000-payloa
+GET user19999 -> value-00000-payloa
+point-read 1000 missing keys -> 1000 ErrNotFound
+===== 阶段3 点读1000个不存在的key后 =====
+      |                             |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl vtables | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+-----------------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |    11  477KB     0B       0 |  0.50 | 8.0MB |     0     0B |     0     0B |    19  783KB |    0B |   2  0.1
+    1 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  183KB     0B       0 |     - | 306KB |     0     0B |     0     0B |     1  183KB | 306KB |   1  0.6
+total |    12  660KB     0B       0 |     - | 8.0MB |     0     0B |     0     0B |    20  9.0MB | 306KB |   3  1.1
+-------------------------------------------------------------------------------------------------------------------
+WAL: 1 files (0B)  in: 7.4MB  written: 8.0MB (9% overhead)
+Flushes: 19
+Compactions: 1  estimated debt: 660KB  in progress: 1 (102KB)
+             default: 1  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (512KB)  zombie: 1 (512KB)
+Zombie tables: 0 (0B)
+Backing tables: 0 (0B)
+Virtual tables: 0 (0B)
+Block cache: 26 entries (53KB)  hit rate: 81.9%
+Table cache: 10 entries (7.9KB)  hit rate: 99.4%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 2
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+2026/12/12 16:41:16 [JOB 1] WAL file /root/luban441/prod-db/000042.log with log number 000042 stopped reading at offset: 0; replayed 0 keys in 0 batches
+REOPEN GET user12345 -> value-00000-payloa err=<nil>
+===== 阶段4 关闭重开后 =====
+      |                             |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl vtables | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+-----------------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     4  172KB     0B       0 |  0.50 |    0B |     0     0B |     0     0B |     0     0B |    0B |   1  0.0
+    1 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B       0 |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  183KB     0B       0 |     - |    0B |     0     0B |     0     0B |     0     0B |    0B |   1  0.0
+total |     5  355KB     0B       0 |     - |    0B |     0     0B |     0     0B |     0     0B |    0B |   2  0.0
+-------------------------------------------------------------------------------------------------------------------
+WAL: 1 files (0B)  in: 0B  written: 0B (0% overhead)
+Flushes: 0
+Compactions: 0  estimated debt: 355KB  in progress: 0 (0B)
+             default: 0  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (256KB)  zombie: 0 (0B)
+Zombie tables: 0 (0B)
+Backing tables: 0 (0B)
+Virtual tables: 0 (0B)
+Block cache: 3 entries (7.3KB)  hit rate: 0.0%
+Table cache: 1 entries (808B)  hit rate: 0.0%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+

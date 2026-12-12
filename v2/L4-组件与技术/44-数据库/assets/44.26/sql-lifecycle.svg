@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="一条更新从 GORM 调用到 Server 层五个部件再到 InnoDB 日志的执行链路">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <g font-family="-apple-system,PingFang SC,Helvetica,Arial,sans-serif" font-size="13" fill="#1f2937">
+    <text x="20" y="28" font-size="17" font-weight="700" fill="#0f766e">一条 UPDATE 走的两层：Server 管语义，InnoDB 管页和日志</text>
+
+    <rect x="20" y="50" width="150" height="52" rx="8" fill="#e0f2f1" stroke="#0f766e"/>
+    <text x="32" y="72" font-weight="700">Go 程序 / GORM</text>
+    <text x="32" y="90" font-size="11">Where("id = ?", 2)</text>
+
+    <path d="M170 76 L215 76" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="215" y="50" width="190" height="52" rx="8" fill="#fff" stroke="#0f766e"/>
+    <text x="227" y="72" font-weight="700">SQL 文本</text>
+    <text x="227" y="90" font-size="11" fill="#b45309">UPDATE t SET c=c+1 WHERE id=2;</text>
+
+    <path d="M405 76 L450 76" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="450" y="40" width="210" height="72" rx="8" fill="#f8fafc" stroke="#1d4ed8" stroke-dasharray="4 3"/>
+    <text x="462" y="60" font-weight="700" fill="#1d4ed8">Server 层（所有引擎共用）</text>
+    <text x="462" y="80">连接器 → 分析器 → 优化器</text>
+    <text x="462" y="99">→ 执行器（逐行调引擎接口）</text>
+
+    <path d="M555 112 L555 140" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="450" y="140" width="210" height="140" rx="8" fill="#f8fafc" stroke="#0f766e"/>
+    <text x="462" y="160" font-weight="700" fill="#0f766e">InnoDB（插件式引擎）</text>
+    <rect x="462" y="172" width="186" height="34" rx="6" fill="#e0f2f1"/>
+    <text x="472" y="194">内存页改了：c 从 0 变 1</text>
+    <rect x="462" y="214" width="186" height="26" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="472" y="232" font-size="12">redo：PREPARE（物理日志）</text>
+    <rect x="462" y="246" width="186" height="26" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="472" y="264" font-size="12">binlog：XID=40（逻辑日志）</text>
+
+    <path d="M450 228 L405 228" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <text x="230" y="224" font-size="12" fill="#b45309">崩溃恢复看 redo + binlog 是否一致</text>
+    <text x="230" y="244" font-size="12">备份 / 从库只认 binlog</text>
+
+    <text x="20" y="308" font-size="12" fill="#64748b">图中 XID=40、c: 0→1 与示例区 Go 原理版、binlog 实测使用同一组数据。</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </path></marker>
+  </defs>
+</svg>

@@ -1,0 +1,119 @@
+===== 0 环境 =====
+Ubuntu 24.04.1 LTS
+x86_64
+Docker version 29.10.2, build 57d3ebd
+===== 1 装：拉钉死版本的镜像 =====
+Digest: sha256:a8b39bd9cf0f83869a2162827a0caf6137ddf759d50a171451b335cecc87d236
+Status: Image is up to date for nginx:1.28-alpine
+docker.io/library/nginx:1.28-alpine
+===== 2 原理版：30 行 Go 最小 nginx =====
+816677e7797061fe7f08e75ac9c692a7e663527fa674ad1f7e995b17f9d14300
+26e680e16a54a5ddddfec1dd6d2bbb13f5d935f7a644c0c97f637562b7995ef0
+d27d67e4dd80de9f365d957e1dace6125583ed588653708adb85737e61059c4a
+--- 静态请求 ---
+  <h1>它活了</h1>
+--- /api/ 代理请求 ---
+hello from backend-a, path=/api/echo, Host header=127.0.0.1:8080
+--- 停掉唯一上游 ---
+n470-backend-a
+--- 再打 /api/ ---
+HTTP/1.1 502 Bad Gateway
+--- 恢复上游、关掉最小 nginx ---
+===== 3 起：静态站点的 nginx =====
+b172ac0788365880f2f2cbbcfb5e515ff8293642906ee3c969de1ef65de76cb3
+--- 版本 ---
+nginx version: nginx/1.28.3
+--- 配置试运行 ---
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+===== 4 静态站点：回文件 =====
+--- curl -i / 头 8 行 ---
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Sat, 12 Dec 2026 13:15:03 GMT
+Content-Type: text/html
+Content-Length: 207
+Last-Modified: Sat, 12 Dec 2026 13:14:57 GMT
+Connection: keep-alive
+ETag: "6b1d48d1-cf"
+--- 404 ---
+HTTP/1.1 404 Not Found
+--- access log 中那条 404 ---
+172.18.0.1 - - [12/Dec/2026:13:15:03 +0000] "GET /missing.html HTTP/1.1" 404 153 "-" "curl/8.5.0"
+--- error log 中那条 404 的原因 ---
+2026/12/12 13:15:03 [error] 20#20: *2 open() "/var/www/site/missing.html" failed (2: No such file or directory), client: 172.18.0.1, server: _, request: "GET /missing.html HTTP/1.1", host: "127.0.0.1"
+===== 5 反向代理：单上游 =====
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/12 13:15:04 [notice] 39#39: signal process started
+--- curl /api/echo ---
+hello from backend-a, path=/api/echo, Host header=n470-backend-a:9001
+--- 静态仍然可用 ---
+  <h1>它活了</h1>
+===== 6 upstream：两台上游轮询 =====
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/12 13:15:05 [notice] 52#52: signal process started
+--- 连续四次 ---
+hello from backend-a, path=/api/echo, Host header=backend
+hello from backend-b, path=/api/echo, Host header=backend
+hello from backend-a, path=/api/echo, Host header=backend
+hello from backend-b, path=/api/echo, Host header=backend
+===== 7 失败路径 A：挂掉一台，用户无感 =====
+--- 连续三次 ---
+hello from backend-b, path=/api/echo, Host header=backend
+hello from backend-b, path=/api/echo, Host header=backend
+hello from backend-b, path=/api/echo, Host header=backend
+--- error log ---
+2026/12/12 13:15:46 [error] 58#58: *14 connect() failed (113: Host is unreachable) while connecting to upstream, client: 172.18.0.1, server: _, request: "GET /api/echo HTTP/1.1", upstream: "http://172.18.0.2:9001/api/echo", host: "127.0.0.1"
+===== 8 失败路径 B：两台全挂，502 =====
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.28.3
+--- access log 中的 502 ---
+172.18.0.1 - - [12/Dec/2026:13:16:01 +0000] "GET /api/echo HTTP/1.1" 502 157 "-" "curl/8.5.0"
+--- error log 最后两条 ---
+2026/12/12 13:15:58 [error] 58#58: *22 connect() failed (113: Host is unreachable) while connecting to upstream, client: 172.18.0.1, server: _, request: "GET /api/echo HTTP/1.1", upstream: "http://172.18.0.3:9002/api/echo", host: "127.0.0.1"
+2026/12/12 13:16:01 [error] 58#58: *22 connect() failed (113: Host is unreachable) while connecting to upstream, client: 172.18.0.1, server: _, request: "GET /api/echo HTTP/1.1", upstream: "http://172.18.0.2:9001/api/echo", host: "127.0.0.1"
+--- 恢复两台并 reload ---
+2026/12/12 13:16:03 [notice] 59#59: signal process started
+===== 9 失败路径 C：名单里有端口没人监听 =====
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/12 13:16:04 [notice] 72#72: signal process started
+--- 用户侧 ---
+hello from backend-a, path=/api/echo, Host header=backend
+--- error log 指向 9999 ---
+2026/12/12 13:16:05 [error] 78#78: *25 connect() failed (111: Connection refused) while connecting to upstream, client: 172.18.0.1, server: _, request: "GET /api/echo HTTP/1.1", upstream: "http://127.0.0.1:9999/api/echo", host: "127.0.0.1"
+2026/12/12 13:16:05 [notice] 79#79: signal process started
+===== 10 reload：worker 换血，master 不动 =====
+--- reload 前 ---
+root                880941              880917              0                   13:15               ?                   00:00:00            nginx: master process nginx -g daemon off;
+systemd+            881588              880941              0                   13:16               ?                   00:00:00            nginx: worker process
+2026/12/12 13:16:06 [notice] 86#86: signal process started
+--- reload 后 ---
+root                880941              880917              0                   13:15               ?                   00:00:00            nginx: master process nginx -g daemon off;
+systemd+            881632              880941              0                   13:16               ?                   00:00:00            nginx: worker process
+===== 11 失败路径 D：坏配置被拒，老配置继续服务 =====
+--- nginx -t ---
+2026/12/12 13:16:08 [emerg] 94#94: unexpected "}" in /etc/nginx/nginx.conf:22
+nginx: [emerg] unexpected "}" in /etc/nginx/nginx.conf:22
+nginx: configuration file /etc/nginx/nginx.conf test failed
+--- nginx -s reload ---
+2026/12/12 13:16:08 [emerg] 100#100: unexpected "}" in /etc/nginx/nginx.conf:22
+nginx: [emerg] unexpected "}" in /etc/nginx/nginx.conf:22
+--- 用户侧仍旧 200 ---
+HTTP/1.1 200 OK
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/12 13:16:08 [notice] 112#112: signal process started
+===== 12 改静态文件不需要 reload =====
+  <h1>它换内容了</h1>
+===== 13 退：优雅退出并清理 =====
+2026/12/12 13:16:09 [notice] 119#119: signal process started
+n470
+n470-backend-a
+n470-backend-b
+n470net
+--- 验证 ---
+NO_N470_CONTAINER
+CLEAN_DONE

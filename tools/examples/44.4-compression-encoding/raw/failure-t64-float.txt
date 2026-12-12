@@ -1,0 +1,4 @@
+$ CREATE TABLE luban444.bad_t64 (x Float64 CODEC(T64, LZ4)) ...
+Received exception from server (version 24.8.14):
+Code: 431. DB::Exception: Received from localhost:9000. DB::Exception: T64 codec is not supported for specified type Float64. (ILLEGAL_SYNTAX_FOR_CODEC_TYPE)
+(query: CREATE TABLE luban444.bad_t64 (x Float64 CODEC(T64, LZ4)) ENGINE = MergeTree ORDER BY tuple())

@@ -1,0 +1,11 @@
+$ go run gen.go > rows.jsonl; wc -l rows.jsonl; du -h rows.jsonl
+63360 rows.jsonl
+6.0M	rows.jsonl
+$ INSERT INTO luban4417.metrics_raw FORMAT JSONEachRow < rows.jsonl
+$ INSERT INTO luban4417.metrics_gorilla FORMAT JSONEachRow < rows.jsonl
+$ SELECT count(), min(ts), max(ts) FROM metrics_raw
+63360	2026-12-10 00:00:00	2026-12-12 17:59:45
+$ SELECT count() FROM metrics_gorilla
+63360
+$ SELECT count() FROM metrics_1m
+15840

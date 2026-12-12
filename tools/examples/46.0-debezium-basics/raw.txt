@@ -1,0 +1,113 @@
+
+=== S0 环境交代 ===
+Linux 6.8.0-48-generic x86_64
+Docker version 29.10.2, build 57d3ebd
+Docker Compose version v5.8.1
+               total        used        free      shared  buff/cache   available
+Mem:            1968         466        1144           1         518        1501
+
+=== S1 装：三个镜像已拉好，钉死版本 ===
+apache/kafka:3.7.0 612MB
+debezium/connect:2.7.3.Final 2.2GB
+mysql:8.0.46 1.1GB
+
+=== S2 起：一条 compose up，等 MySQL 能查、Connect 能答 ===
+ Network cdc46lab_default Creating 
+ Network cdc46lab_default Created 
+ Container cdc46lab-mysql-1 Creating 
+ Container cdc46lab-kafka-1 Creating 
+ Container cdc46lab-mysql-1 Created 
+ Container cdc46lab-kafka-1 Created 
+ Container cdc46lab-connect-1 Creating 
+ Container cdc46lab-connect-1 Created 
+ Container cdc46lab-kafka-1 Starting 
+ Container cdc46lab-mysql-1 Starting 
+ Container cdc46lab-kafka-1 Started 
+ Container cdc46lab-kafka-1 Waiting 
+ Container cdc46lab-mysql-1 Started 
+ Container cdc46lab-mysql-1 Waiting 
+ Container cdc46lab-kafka-1 Healthy 
+ Container cdc46lab-mysql-1 Healthy 
+ Container cdc46lab-connect-1 Starting 
+ Container cdc46lab-connect-1 Started 
+cdc46lab-connect-1 debezium/connect:2.7.3.Final Up About a minute (health: starting)
+cdc46lab-mysql-1 mysql:8.0.46 Up About a minute (healthy)
+cdc46lab-kafka-1 apache/kafka:3.7.0 Up About a minute (healthy)
+MySQL 版本：8.0.46
+Kafka 版本：3.7.0
+Connect 里的 MySQL 插件：['io.debezium.connector.mysql.MySqlConnector']
+
+=== S3 连：binlog 三项设置、建账号、建表、塞三行 ===
+fmt	img	gtid	sid
+ROW	FULL	ON	184060
+             File: mysql-bin.000003
+         Position: 1854
+     Binlog_Do_DB: 
+ Binlog_Ignore_DB: 
+Executed_Gtid_Set: 4d46088b-f646-11f1-9c9f-ce013bbca4f1:1-12
+注册前 broker 上有几个 dbz460 开头的 topic：0
+
+=== S4 验一：注册 connector，初始快照把表里已有三行送出来 ===
+connector 状态：RUNNING/RUNNING
+topic 名字：dbz460.shop.orders
+事件条数：3
+  op=r snapshot=first pos=1854   gtid=-   before=- after={"amount": "Jqw=", "id": 1001, "status": "paid", "user_id": 7}
+  op=r snapshot=true  pos=1854   gtid=-   before=- after={"amount": "CfY=", "id": 1002, "status": "shipped", "user_id": 8}
+  op=r snapshot=last  pos=1854   gtid=-   before=- after={"amount": "BLA=", "id": 1003, "status": "created", "user_id": 9}
+  （topic 里共 3 条变更事件）
+
+=== S5 验二：增量——同一行改两次中间态也在，删一行留墓碑 ===
+事件条数：8
+  op=r snapshot=last  pos=1854   gtid=-   before=- after={"amount": "BLA=", "id": 1003, "status": "created", "user_id": 9}
+  op=c snapshot=false pos=2072   gtid=13  before=- after={"amount": "AfQ=", "id": 1004, "status": "created", "user_id": 10}
+  op=u snapshot=false pos=2395   gtid=14  before={"amount": "AfQ=", "id": 1004, "status": "created", "user_id": 10} after={"amount": "AfQ=", "id": 1004, "status": "paid", "user_id": 10}
+  op=u snapshot=false pos=2746   gtid=15  before={"amount": "AfQ=", "id": 1004, "status": "paid", "user_id": 10} after={"amount": "AfQ=", "id": 1004, "status": "cancelled", "user_id": 10}
+  op=d snapshot=false pos=3090   gtid=16  before={"amount": "BLA=", "id": 1003, "status": "created", "user_id": 9} after=-
+  （topic 里共 7 条变更事件）
+
+=== S6 验三：位点——停掉期间写两行，resume 只补这两行 ===
+stop 后状态：STOPPED/-
+connect_offsets 最后一条（key 是 connector 名 + 分区）：
+停着时写了 2 行，topic 仍是 8 条
+resume 后状态：RUNNING/RUNNING，topic 变成 10 条，新增：
+  op=u snapshot=false pos=3413   gtid=17  before={"amount": "CfY=", "id": 1002, "status": "shipped", "user_id": 8} after={"amount": "CfY=", "id": 1002, "status": "delivered", "user_id": 8}
+  op=c snapshot=false pos=3760   gtid=18  before=- after={"amount": "AyA=", "id": 1005, "status": "created", "user_id": 11}
+  （topic 里共 9 条变更事件）
+
+=== S7 失败一：数据库密码写错，POST 直接被拒（connector 根本没建上） ===
+POST /connectors → HTTP 400
+message：Connector configuration is invalid and contains the following 1 error(s): Unable to connect: Access denied for user 'dbz'@'172.19.0.4' (using password: YES) You can also find the above list of errors at the endpoint `/connector-plugins/{connectorType}/config/validate`
+再查它的状态 → HTTP 404
+（对比：配置合法但运行中出错的 task 会停在 RUNNING/FAILED，trace 在 status 里）
+
+=== S8 失败二：只在 worker 上关 schema 不生效，事件自带一大段 schema ===
+顶层字段：['payload', 'schema']
+payload 字段：['after', 'before', 'op', 'source', 'transaction', 'ts_ms', 'ts_ns', 'ts_us']
+整条字节数：3309
+
+=== S9 失败三：offsets 不能改——PUT 405、运行中 DELETE 400 ===
+PUT /connectors/shop-orders/offsets → 405
+运行中 DELETE /connectors/shop-orders/offsets → 400
+body：{"error_code":400,"message":"Connectors must be in the STOPPED state before their offsets can be modified. This can be done for the specified connector by issuing a 'PUT' request to the '/connectors/s
+先 stop 再 DELETE（换一个连接器试）→ 200
+
+=== S10 退：删 connector、清容器和卷 ===
+DELETE shop-orders → 204
+DELETE shop-badpwd → 404
+ Container cdc46lab-connect-1 Stopping 
+ Container cdc46lab-connect-1 Stopped 
+ Container cdc46lab-connect-1 Removing 
+ Container cdc46lab-connect-1 Removed 
+ Container cdc46lab-kafka-1 Stopping 
+ Container cdc46lab-mysql-1 Stopping 
+ Container cdc46lab-kafka-1 Stopped 
+ Container cdc46lab-kafka-1 Removing 
+ Container cdc46lab-kafka-1 Removed 
+ Container cdc46lab-mysql-1 Stopped 
+ Container cdc46lab-mysql-1 Removing 
+ Container cdc46lab-mysql-1 Removed 
+ Network cdc46lab_default Removing 
+ Network cdc46lab_default Removed 
+残留 cdc46lab 容器：0
+总耗时：234 秒
+EXIT=0

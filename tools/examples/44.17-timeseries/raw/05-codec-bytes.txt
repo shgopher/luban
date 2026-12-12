@@ -1,0 +1,10 @@
+# 注：本文件是 verify2 的中间测量，TTL 已删掉 raw 表部分行，两表行数不同，不能用来比 codec；公平对照见 12-codec-fair.txt。
+$ 复位值列 codec 为 Gorilla
+ts	CODEC(DoubleDelta, ZSTD(1))
+value	CODEC(Gorilla, ZSTD(1))
+$ 合并两张表后重新计数
+$ 同 63360 点的压缩字节数
+metrics_gorilla	618683	1267906	2.05
+metrics_raw	447996	910378	2.03
+$ 两表压缩字节数之差
+-170687

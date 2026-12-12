@@ -1,0 +1,8 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+EXPLAIN
+-> Aggregate: count(0)  (cost=20.2e+6 rows=1) (actual time=110..110 rows=1 loops=1)\n    -> Inner hash join (t2_range.b = t1.b)  (cost=20e+6 rows=2.22e+6) (actual time=2.53..110 rows=1000 loops=1)\n        -> Table scan on t2_range  (cost=18.3 rows=200000) (actual time=1.72..49.3 rows=200000 loops=1)\n        -> Hash\n            -> Filter: (t1.b between 1 and 2000)  (cost=101 rows=1000) (actual time=0.0802..0.385 rows=1000 loops=1)\n                -> Table scan on t1  (cost=101 rows=1000) (actual time=0.0783..0.27 rows=1000 loops=1)\n
+materialized
+2000
+EXPLAIN
+-> Aggregate: count(0)  (cost=1301 rows=1) (actual time=47.3..47.3 rows=1 loops=1)\n    -> Nested loop inner join  (cost=1201 rows=1000) (actual time=0.0705..47.2 rows=1000 loops=1)\n        -> Table scan on t1  (cost=101 rows=1000) (actual time=0.052..0.228 rows=1000 loops=1)\n        -> Covering index lookup on temp_t using b (b=t1.b)  (cost=1 rows=1) (actual time=0.0463..0.0468 rows=1 loops=1000)\n
+ERROR 1050 (42S01) at line 21: Table 'temp_t' already exists

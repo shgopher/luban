@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif">
+  <rect width="1200" height="640" fill="#fcfbf8"/>
+  <text x="600" y="42" text-anchor="middle" font-size="24" font-weight="700" fill="#1f2937">同一批 6 笔订单，四种布局的四条访问路径</text>
+  <text x="600" y="70" text-anchor="middle" font-size="14" fill="#4b5563">蓝框 = 一次查询实际碰到的数据；灰框 = 不必读的数据</text>
+
+  <!-- KV -->
+  <rect x="30" y="95" width="550" height="235" rx="12" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="50" y="124" font-size="18" font-weight="700" fill="#0f766e">KV：key → 不透明 value</text>
+  <g fill="#f5f5f4" stroke="#a8a29e" stroke-width="1">
+    <rect x="50" y="145" width="72" height="34" rx="6"/><rect x="132" y="145" width="72" height="34" rx="6"/>
+    <rect x="214" y="145" width="72" height="34" rx="6"/><rect x="296" y="145" width="72" height="34" rx="6"/>
+    <rect x="378" y="145" width="72" height="34" rx="6"/><rect x="460" y="145" width="72" height="34" rx="6"/>
+  </g>
+  <g font-size="13" fill="#57534e" text-anchor="middle">
+    <text x="86" y="167">o1</text><text x="168" y="167">o2</text><text x="250" y="167">o3</text>
+    <text x="332" y="167">o4</text><text x="414" y="167">o5</text><text x="496" y="167">o6</text>
+  </g>
+  <rect x="296" y="145" width="72" height="34" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="332" y="167" font-size="13" fill="#1d4ed8" text-anchor="middle" font-weight="700">o4</text>
+  <path d="M332 185 L332 215" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="50" y="240" font-size="14" fill="#1d4ed8">按订单号 o4 取 → 碰 1 个 key</text>
+  <text x="50" y="275" font-size="14" fill="#b45309">按 user=u1 查 → 没有入口，6 个 value 全拆开看</text>
+  <text x="50" y="307" font-size="13" fill="#57534e">value 里是 u|i，KV 自己看不懂，也不会帮你过滤</text>
+
+  <!-- 文档 -->
+  <rect x="620" y="95" width="550" height="235" rx="12" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="640" y="124" font-size="18" font-weight="700" fill="#0f766e">文档：一个用户一个完整文档</text>
+  <rect x="640" y="145" width="145" height="90" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="655" y="170" font-size="14" font-weight="700" fill="#1d4ed8">doc:u1</text>
+  <text x="655" y="195" font-size="13" fill="#1e3a8a">orders: i1, i2</text>
+  <text x="655" y="218" font-size="13" fill="#1e3a8a">name/city/…</text>
+  <g fill="#f5f5f4" stroke="#a8a29e">
+    <rect x="805" y="145" width="145" height="90" rx="8"/><rect x="970" y="145" width="145" height="90" rx="8"/>
+  </g>
+  <g font-size="13" fill="#57534e">
+    <text x="820" y="170">doc:u2</text><text x="820" y="195">orders: i1, i3</text>
+    <text x="985" y="170">doc:u3</text><text x="985" y="195">orders: i2, i3</text>
+  </g>
+  <text x="640" y="265" font-size="14" fill="#1d4ed8">取 u1 的订单 → 读 1 个文档就够了</text>
+  <text x="640" y="298" font-size="14" fill="#b45309">查“谁买过 i1” → 3 个文档逐个打开</text>
+
+  <!-- 列族 -->
+  <rect x="30" y="350" width="550" height="250" rx="12" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="50" y="379" font-size="18" font-weight="700" fill="#0f766e">列族：row key = 用户号 + 倒序时间</text>
+  <rect x="42" y="398" width="180" height="56" rx="6" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <g font-size="13" fill="#57534e">
+    <text x="50" y="412">u1#2#o2</text><text x="50" y="440" fill="#1d4ed8" font-weight="700">u1#1#o1</text>
+    <text x="50" y="468">u2#4#o4</text><text x="50" y="496">u2#3#o3</text>
+    <text x="50" y="524">u3#6#o6</text><text x="50" y="552">u3#5#o5</text>
+  </g>
+  <text x="250" y="430" font-size="14" fill="#1d4ed8">前缀扫 u1# → 2 行</text>
+  <text x="50" y="580" font-size="14" fill="#b45309">row key 若写成 o4 开头，同样查询变全表扫</text>
+
+  <!-- 图 -->
+  <rect x="620" y="350" width="550" height="250" rx="12" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="640" y="379" font-size="18" font-weight="700" fill="#0f766e">图：顶点 + 边，跳一步就是沿边走</text>
+  <g stroke="#a8a29e" stroke-width="2">
+    <line x1="760" y1="440" x2="850" y2="420"/><line x1="760" y1="440" x2="850" y2="480"/>
+    <line x1="875" y1="420" x2="1000" y2="440"/><line x1="875" y1="482" x2="1000" y2="440"/>
+    <line x1="875" y1="420" x2="1000" y2="508"/><line x1="875" y1="482" x2="1000" y2="508"/>
+  </g>
+  <g>
+    <circle cx="755" cy="440" r="24" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="755" y="445" font-size="14" fill="#b45309" text-anchor="middle" font-weight="700">i1</text>
+    <circle cx="855" cy="418" r="22" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="855" y="423" font-size="13" fill="#1d4ed8" text-anchor="middle">u1</text>
+    <circle cx="855" cy="482" r="22" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="855" y="487" font-size="13" fill="#1d4ed8" text-anchor="middle">u2</text>
+    <circle cx="1015" cy="440" r="22" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="1015" y="445" font-size="13" fill="#1d4ed8" text-anchor="middle">i3</text>
+    <circle cx="1015" cy="510" r="22" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="1015" y="515" font-size="13" fill="#1d4ed8" text-anchor="middle">i2</text>
+  </g>
+  <text x="640" y="558" font-size="14" fill="#1d4ed8">从 i1 走两跳 → 4 个新顶点</text>
+  <text x="640" y="585" font-size="14" fill="#b45309">换成另外三种布局，都要全扫后在应用层拼</text>
+
+  <defs>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

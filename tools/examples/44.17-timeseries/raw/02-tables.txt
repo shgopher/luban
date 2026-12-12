@@ -1,0 +1,7 @@
+$ clickhouse-client --multiquery < tables.sql
+$ SHOW CREATE TABLE luban4417.metrics_raw
+CREATE TABLE luban4417.metrics_raw\n(\n    `ts` DateTime,\n    `metric` LowCardinality(String),\n    `region` LowCardinality(String),\n    `device` String,\n    `value` Float64\n)\nENGINE = MergeTree\nPARTITION BY toYYYYMMDD(ts)\nORDER BY (metric, region, ts)\nTTL ts + toIntervalDay(2)\nSETTINGS ttl_only_drop_parts = 1, index_granularity = 8192
+$ SHOW CREATE TABLE luban4417.metrics_gorilla
+CREATE TABLE luban4417.metrics_gorilla\n(\n    `ts` DateTime CODEC(DoubleDelta, ZSTD(1)),\n    `metric` LowCardinality(String),\n    `region` LowCardinality(String),\n    `device` String,\n    `value` Float64 CODEC(Gorilla, ZSTD(1))\n)\nENGINE = MergeTree\nPARTITION BY toYYYYMMDD(ts)\nORDER BY (metric, region, ts)\nSETTINGS index_granularity = 8192
+$ SHOW CREATE TABLE luban4417.metrics_1m_mv
+CREATE MATERIALIZED VIEW luban4417.metrics_1m_mv TO luban4417.metrics_1m\n(\n    `minute` DateTime,\n    `metric` LowCardinality(String),\n    `region` LowCardinality(String),\n    `avg_value` Float64,\n    `max_value` Float64,\n    `points` UInt64\n)\nAS SELECT\n    toStartOfMinute(ts) AS minute,\n    metric,\n    region,\n    avg(value) AS avg_value,\n    max(value) AS max_value,\n    count() AS points\nFROM luban4417.metrics_raw\nGROUP BY\n    minute,\n    metric,\n    region

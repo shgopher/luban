@@ -1,0 +1,30 @@
+① 过滤器 × 主题 的匹配矩阵
+  home/+/temp        × home                 → false
+  home/+/temp        × home/room1/temp      → true
+  home/+/temp        × home/room1/temp/raw  → false
+  home/#             × home                 → true
+  home/#             × home/room1/temp      → true
+  home/#             × home/room1/temp/raw  → true
+  home/room1/temp    × home                 → false
+  home/room1/temp    × home/room1/temp      → true
+  home/room1/temp    × home/room1/temp/raw  → false
+
+② 一条 qos2 发布，三个订阅者各拿到什么 QoS（取小）
+  sub-q0: 执行 home/room1/temp=26.5 (qos0)
+  sub-q1: 执行 home/room1/temp=26.5 (qos1)
+  sub-q2: 执行 home/room1/temp=26.5 (qos2)
+
+③ QoS 1 + PUBACK 丢一次：同一条命令执行两次
+  device: 执行 home/room1/cmd=reboot (qos1)
+  device: 执行 home/room1/cmd=reboot (qos1 DUP=1)
+
+④ QoS 2 + PUBREC 丢一次：同一条命令只执行一次
+  device: 执行 home/room1/cmd=reboot (qos2)
+  device: 收到重复 PUBLISH(id=7, DUP=1) → 已执行过，丢弃
+
+⑤ 设备离线期间连发 3 条 qos1，重连后看队列
+  dev-keep: 重连，补发离线队列 3 条
+  dev-keep: 执行 home/room1/cmd=cmd-1 (qos1)
+  dev-keep: 执行 home/room1/cmd=cmd-2 (qos1)
+  dev-keep: 执行 home/room1/cmd=cmd-3 (qos1)
+  dev-drop(clean session): 重连后 0 条 —— 会话在断开时就被销毁了

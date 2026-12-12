@@ -133,8 +133,20 @@ ERROR 1290 (HY000) at line 1: The MySQL server is running with the --super-read-
 - **`-- 装之前 --` 为空**：`mysql:8.0` 镜像默认没有加载半同步插件，`SHOW VARIABLES LIKE 'rpl_semi_sync%'` 一行都没有。装上之后才看到 `timeout=10000`（10 秒）、`wait_point=AFTER_SYNC`、`wait_for_replica_count=1`。
 - **`read_only` 挡普通账号、不挡 SUPER**：复制线程正是靠 SUPER 权限写备库；`super_read_only` 才连 SUPER 一起挡，这是切换时 fencing 旧主的开关。
 
+## 生产版：真正的一主一从
+
+[`production/`](production/) 目录是后来补上的一主一从实验，不再止步于单实例：
+
+```bash
+cd tools/examples/44.13-repl-lab/production
+# 按 README 里的命令起两台 mysql:8.0.46，然后：
+SRC=luban4413-local-src REP=luban4413-local-rep SINGLE=luban4413-local-single \
+  bash run-experiments.sh | tee raw/local-experiments.txt
+```
+
+它真跑了 GTID 自动定位、写后读旧值（`Seconds_Behind_Source: NULL` + `WAIT_FOR_EXECUTED_GTID_SET` 先 1 后 0）、半同步 ACK 与 1 秒超时退化、从库只读的两条 `ERROR 1290`、切换与旧主按 GTID 接回、GTID 关闭下的 `ERROR 3062` 与 `MASTER_POS_WAIT=NULL`。四个真实坑（配置里提前写半同步变量、初始化就开 `super_read_only`、没重启 IO thread 导致半同步没注册、多行 GTID 被脚本截短）连同回显都在 `production/raw/README.md`。
+
 ## 这个实验测不到什么
 
-- **复制延迟、`Seconds_Behind_Source`、并行回放效果**：需要两台实例，本实验为单机，`SHOW REPLICA STATUS` 返回 0 行。
-- **半同步的真实等待与超时退化**：需要至少一个真实从库回 ACK；本实验只能看到插件加载后的默认值。
+- **并行回放的实际加速比**：单实例实验只能看到默认值与理论量级，加速效果看 `production/` 的双实例时序。
 - **`innodb_thread_concurrency` 把查询挡在门口的现象**：本节不展开，排队行为与实测见 [44.30 MySQL 应急手册](../../../v2/L4-组件与技术/44-数据库/44.30-MySQL应急手册.md)。

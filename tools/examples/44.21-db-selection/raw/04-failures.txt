@@ -1,0 +1,23 @@
+### MySQL：ONLY_FULL_GROUP_BY 打开时，SELECT 列不在 GROUP BY 里
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1055 (42000) at line 1: Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'luban4421.orders.amount' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
+
+### MySQL：Linux 下表名大小写敏感（lower_case_table_names=0）
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1146 (42S02) at line 1: Table 'luban4421.Orders' doesn't exist
+
+### MySQL：字符串当数字比较时静默转成 0（不报错，返回 0 行）
+mysql: [Warning] Using a password on the command line interface can be insecure.
+n
+0
+
+### PostgreSQL：同样的字符串当 bigint，直接报错 22P02
+ERROR:  invalid input syntax for type bigint: "abc"
+LINE 1: SELECT id, name FROM users WHERE id = 'abc' LIMIT 3;
+                                              ^
+
+### PostgreSQL：未加引号的混合大小写表名被折叠成小写
+CREATE TABLE
+ERROR:  relation "mixedcase" does not exist
+LINE 1: SELECT * FROM MixedCase LIMIT 1;
+                      ^

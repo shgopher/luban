@@ -1,0 +1,11 @@
+### 回滚日志模式：两个写者同时抢锁
+Error: stepping, database is locked (5)
+
+### 开 WAL 后：写者仍只有一个，但读者不被写者挡住
+wal
+0
+Error: in prepare, database is locked (5)
+读操作（写事务进行中）：
+2
+最终行数：
+3

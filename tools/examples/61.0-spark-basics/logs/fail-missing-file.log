@@ -1,0 +1,81 @@
+26/12/12 13:46:58 INFO SparkContext: Running Spark version 3.5.10
+26/12/12 13:46:58 INFO SparkContext: OS info Linux, 6.8.0-48-generic, amd64
+26/12/12 13:46:58 INFO SparkContext: Java version 11.0.33
+26/12/12 13:46:59 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/12 13:47:00 INFO ResourceUtils: ==============================================================
+26/12/12 13:47:00 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/12 13:47:00 INFO ResourceUtils: ==============================================================
+26/12/12 13:47:00 INFO SparkContext: Submitted application: WordCount
+26/12/12 13:47:01 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memory -> name: memory, amount: 512, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/12 13:47:01 INFO ResourceProfile: Limiting resource is cpu
+26/12/12 13:47:01 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/12 13:47:02 INFO SecurityManager: Changing view acls to: spark
+26/12/12 13:47:02 INFO SecurityManager: Changing modify acls to: spark
+26/12/12 13:47:02 INFO SecurityManager: Changing view acls groups to: 
+26/12/12 13:47:02 INFO SecurityManager: Changing modify acls groups to: 
+26/12/12 13:47:02 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/12 13:47:05 INFO Utils: Successfully started service 'sparkDriver' on port 34039.
+26/12/12 13:47:05 INFO SparkEnv: Registering MapOutputTracker
+26/12/12 13:47:05 INFO SparkEnv: Registering BlockManagerMaster
+26/12/12 13:47:05 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/12 13:47:05 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/12 13:47:05 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/12 13:47:06 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-d0389dff-2d0f-4efd-8fc1-97b3dac6944a
+26/12/12 13:47:06 INFO MemoryStore: MemoryStore started with capacity 117.0 MiB
+26/12/12 13:47:06 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/12 13:47:08 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/12 13:47:09 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/12 13:47:11 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/12 13:47:11 INFO TransportClientFactory: Successfully created connection to spark-master/172.19.0.2:7077 after 277 ms (0 ms spent in bootstraps)
+26/12/12 13:47:15 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261212134714-0002
+26/12/12 13:47:15 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 43459.
+26/12/12 13:47:16 INFO NettyBlockTransferService: Server created on bf2dca31f2d1:43459
+26/12/12 13:47:16 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/12 13:47:16 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, bf2dca31f2d1, 43459, None)
+26/12/12 13:47:16 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261212134714-0002/0 on worker-20261212134223-172.19.0.3-33355 (172.19.0.3:33355) with 1 core(s)
+26/12/12 13:47:16 INFO BlockManagerMasterEndpoint: Registering block manager bf2dca31f2d1:43459 with 117.0 MiB RAM, BlockManagerId(driver, bf2dca31f2d1, 43459, None)
+26/12/12 13:47:16 INFO StandaloneSchedulerBackend: Granted executor ID app-20261212134714-0002/0 on hostPort 172.19.0.3:33355 with 1 core(s), 512.0 MiB RAM
+26/12/12 13:47:16 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, bf2dca31f2d1, 43459, None)
+26/12/12 13:47:16 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, bf2dca31f2d1, 43459, None)
+26/12/12 13:47:18 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+Traceback (most recent call last):
+  File "/work/app/wordcount.py", line 17, in <module>
+    .reduceByKey(lambda a, b: a + b)          # 同单词相加
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/rdd.py", line 3552, in reduceByKey
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/rdd.py", line 3975, in combineByKey
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/rdd.py", line 4867, in _defaultReducePartitions
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/rdd.py", line 5453, in getNumPartitions
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/java_gateway.py", line 1322, in __call__
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/protocol.py", line 326, in get_return_value
+py4j.protocol.Py4JJavaError: An error occurred while calling o23.partitions.
+: org.apache.hadoop.mapred.InvalidInputException: Input path does not exist: file:/work/data/nope.txt
+	at org.apache.hadoop.mapred.FileInputFormat.singleThreadedListStatus(FileInputFormat.java:304)
+	at org.apache.hadoop.mapred.FileInputFormat.listStatus(FileInputFormat.java:244)
+	at org.apache.hadoop.mapred.FileInputFormat.getSplits(FileInputFormat.java:332)
+	at org.apache.spark.rdd.HadoopRDD.getPartitions(HadoopRDD.scala:210)
+	at org.apache.spark.rdd.RDD.$anonfun$partitions$2(RDD.scala:294)
+	at scala.Option.getOrElse(Option.scala:189)
+	at org.apache.spark.rdd.RDD.partitions(RDD.scala:290)
+	at org.apache.spark.rdd.MapPartitionsRDD.getPartitions(MapPartitionsRDD.scala:49)
+	at org.apache.spark.rdd.RDD.$anonfun$partitions$2(RDD.scala:294)
+	at scala.Option.getOrElse(Option.scala:189)
+	at org.apache.spark.rdd.RDD.partitions(RDD.scala:290)
+	at org.apache.spark.api.java.JavaRDDLike.partitions(JavaRDDLike.scala:61)
+	at org.apache.spark.api.java.JavaRDDLike.partitions$(JavaRDDLike.scala:61)
+	at org.apache.spark.api.java.AbstractJavaRDDLike.partitions(JavaRDDLike.scala:45)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:566)
+	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:244)
+	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+	at py4j.Gateway.invoke(Gateway.java:282)
+	at py4j.commands.AbstractCommand.invokeMethod(AbstractCommand.java:132)
+	at py4j.commands.CallCommand.execute(CallCommand.java:79)
+	at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+	at py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+Caused by: java.io.IOException: Input path does not exist: file:/work/data/nope.txt
+	at org.apache.hadoop.mapred.FileInputFormat.singleThreadedListStatus(FileInputFormat.java:278)
+	... 25 more
+

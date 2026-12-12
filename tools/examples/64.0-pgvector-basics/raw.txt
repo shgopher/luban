@@ -1,0 +1,267 @@
+
+$ docker pull pgvector/pgvector:pg17
+Status: Image is up to date for pgvector/pgvector:pg17
+docker.io/pgvector/pgvector:pg17
+
+$ docker rm -f pgv640; docker volume rm pgv640data; docker volume create pgv640data  （从零开始）
+卷 pgv640data 就绪
+
+$ docker run -d --name pgv640 ... （端口只绑回环，内存上限 512m）
+5802951cda08f8768806e1f62460bdab82e69d331785f3aa25b81a3263371fa6
+
+$ 等 Postgres 接受连接（这台 1 核机器约 5–15 秒）
+就绪：第 3 秒
+
+$ docker exec pgv640 psql -U postgres -d demo -c 'select version()'
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+
+$ psql < sql/01-enable.sql  （开扩展 + 看版本 + 看类型）
+CREATE EXTENSION
+ extname | extversion 
+---------+------------
+ vector  | 1.0.0
+(1 row)
+
+                                             List of data types
+ Schema |  Name  | Internal name | Size | Elements |  Owner   | Access privileges |       Description       
+--------+--------+---------------+------+----------+----------+-------------------+-------------------------
+ public | vector | vector        | var  |          | postgres |                   | single-precision vector
+(1 row)
+
+
+$ psql < sql/02-small.sql  （6 条 3 维向量：建表、写入、按余弦取前 3）
+NOTICE:  table "docs_small" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+INSERT 0 6
+ id |  cos   |             text             
+----+--------+------------------------------
+  1 | 0.9939 | 手机电池不耐用，想买个充电宝
+  2 | 0.9719 | 65W 快充充电器
+  4 | 0.3410 | 户外防晒衣
+(3 rows)
+
+
+$ psql < sql/03-tables.sql  （建大表与评测查询表）
+DROP TABLE
+NOTICE:  table "docs_big" does not exist, skipping
+CREATE TABLE
+NOTICE:  table "queries" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+
+$ cd bench && go build -o bench . && ./bench -mode=load -n=20000  （2 万条 768 维）
+灌入 20000 条，耗时 14.413s，当前表内 20000 条
+
+$ ./bench -mode=seed-queries  （写入 5 条评测查询）
+写入 5 条评测查询
+
+$ psql < sql/04-index.sql  （建 ivfflat，lists=20，并 ANALYZE）
+Timing is on.
+CREATE INDEX
+Time: 2239.685 ms (00:02.240)
+ANALYZE
+Time: 584.646 ms
+
+$ psql < sql/05-explain.sql  （全表扫 / probes=1 / 5 / 20 四种计划）
+Timing is on.
+SET
+Time: 0.145 ms
+                                        QUERY PLAN                                         
+-------------------------------------------------------------------------------------------
+ Limit (actual time=188.941..188.945 rows=10 loops=1)
+   InitPlan 1
+     ->  Bitmap Heap Scan on queries (actual time=0.013..0.014 rows=1 loops=1)
+           Recheck Cond: (id = 1)
+           Heap Blocks: exact=1
+           ->  Bitmap Index Scan on queries_pkey (actual time=0.008..0.008 rows=1 loops=1)
+                 Index Cond: (id = 1)
+   ->  Sort (actual time=188.939..188.940 rows=10 loops=1)
+         Sort Key: ((docs_big.emb <=> (InitPlan 1).col1))
+         Sort Method: top-N heapsort  Memory: 25kB
+         ->  Seq Scan on docs_big (actual time=0.146..185.254 rows=20000 loops=1)
+ Planning Time: 0.986 ms
+ Execution Time: 188.998 ms
+(13 rows)
+
+Time: 191.128 ms
+SET
+Time: 0.334 ms
+SET
+Time: 0.046 ms
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Limit (actual time=2.782..2.861 rows=10 loops=1)
+   InitPlan 1
+     ->  Index Scan using queries_pkey on queries (actual time=0.005..0.006 rows=1 loops=1)
+           Index Cond: (id = 1)
+   ->  Index Scan using docs_big_ivf on docs_big (actual time=2.781..2.859 rows=10 loops=1)
+         Order By: (emb <=> (InitPlan 1).col1)
+ Planning Time: 0.131 ms
+ Execution Time: 2.922 ms
+(8 rows)
+
+Time: 3.356 ms
+SET
+Time: 0.125 ms
+                                          QUERY PLAN                                          
+----------------------------------------------------------------------------------------------
+ Limit (actual time=29.597..29.709 rows=10 loops=1)
+   InitPlan 1
+     ->  Index Scan using queries_pkey on queries (actual time=0.005..0.007 rows=1 loops=1)
+           Index Cond: (id = 1)
+   ->  Index Scan using docs_big_ivf on docs_big (actual time=29.596..29.705 rows=10 loops=1)
+         Order By: (emb <=> (InitPlan 1).col1)
+ Planning Time: 0.059 ms
+ Execution Time: 29.729 ms
+(8 rows)
+
+Time: 30.100 ms
+SET
+Time: 0.181 ms
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Limit (actual time=183.275..183.278 rows=10 loops=1)
+   InitPlan 1
+     ->  Index Scan using queries_pkey on queries (actual time=0.005..0.006 rows=1 loops=1)
+           Index Cond: (id = 1)
+   ->  Sort (actual time=183.274..183.275 rows=10 loops=1)
+         Sort Key: ((docs_big.emb <=> (InitPlan 1).col1))
+         Sort Method: top-N heapsort  Memory: 25kB
+         ->  Seq Scan on docs_big (actual time=0.030..179.358 rows=20000 loops=1)
+ Planning Time: 0.126 ms
+ Execution Time: 183.298 ms
+(10 rows)
+
+Time: 183.886 ms
+
+$ ./bench -mode=recall -param=ivfflat:1,2,5,10,20  （默认：优化器自己选）
+表 docs_big，50 条查询，top-10，标准答案=关索引全表扫
+索引         参数       p50延迟ms      recall@k  
+ivfflat    1        5.30         0.864
+ivfflat    2        4.13         0.996
+ivfflat    5        7.21         1.000
+ivfflat    10       224.20       1.000
+ivfflat    20       225.06       1.000
+
+$ ./bench -mode=recall -param=ivfflat:1,2,5,10,20 -force-index  （强制走索引）
+表 docs_big，50 条查询，top-10，标准答案=关索引全表扫
+索引         参数       p50延迟ms      recall@k  
+ivfflat    1        4.36         0.864
+ivfflat    2        2.46         0.996
+ivfflat    5        4.16         1.000
+ivfflat    10       9.51         1.000
+ivfflat    20       12.36        1.000
+
+$ psql < sql/07-size.sql  （ivfflat 版本的占用与计划）
+  heap   | toast | total  
+---------+-------+--------
+ 3280 kB | 78 MB | 161 MB
+(1 row)
+
+      idx      |  size  
+---------------+--------
+ docs_big_ivf  | 78 MB
+ docs_big_pkey | 456 kB
+(2 rows)
+
+SET
+                                         QUERY PLAN                                         
+--------------------------------------------------------------------------------------------
+ Limit (actual time=6.160..6.407 rows=10 loops=1)
+   InitPlan 1
+     ->  Index Scan using queries_pkey on queries (actual time=0.024..0.025 rows=1 loops=1)
+           Index Cond: (id = 1)
+   ->  Index Scan using docs_big_ivf on docs_big (actual time=6.158..6.402 rows=10 loops=1)
+         Order By: (emb <=> (InitPlan 1).col1)
+ Planning Time: 0.300 ms
+ Execution Time: 6.495 ms
+(8 rows)
+
+
+$ psql < sql/06-hnsw.sql  （删 ivfflat、建 hnsw，m=16 ef_construction=64）
+Timing is on.
+DROP INDEX
+Time: 18.648 ms
+NOTICE:  hnsw graph no longer fits into maintenance_work_mem after 17699 tuples
+DETAIL:  Building will take significantly more time.
+HINT:  Increase maintenance_work_mem to speed up builds.
+CREATE INDEX
+Time: 18686.574 ms (00:18.687)
+ANALYZE
+Time: 551.628 ms
+
+$ psql < sql/07-size.sql  （HNSW 版本的占用与计划）
+  heap   | toast | total  
+---------+-------+--------
+ 3280 kB | 78 MB | 161 MB
+(1 row)
+
+      idx      |  size  
+---------------+--------
+ docs_big_hnsw | 78 MB
+ docs_big_pkey | 456 kB
+(2 rows)
+
+SET
+                                         QUERY PLAN                                          
+---------------------------------------------------------------------------------------------
+ Limit (actual time=2.639..3.379 rows=10 loops=1)
+   InitPlan 1
+     ->  Index Scan using queries_pkey on queries (actual time=0.022..0.022 rows=1 loops=1)
+           Index Cond: (id = 1)
+   ->  Index Scan using docs_big_hnsw on docs_big (actual time=2.638..3.376 rows=10 loops=1)
+         Order By: (emb <=> (InitPlan 1).col1)
+ Planning Time: 0.236 ms
+ Execution Time: 3.414 ms
+(8 rows)
+
+
+$ ./bench -mode=recall -param=hnsw:10,40,100,200 -force-index  （ef_search 四档）
+表 docs_big，50 条查询，top-10，标准答案=关索引全表扫
+索引         参数       p50延迟ms      recall@k  
+hnsw       10       1.65         0.756
+hnsw       40       2.12         0.844
+hnsw       100      2.27         0.928
+hnsw       200      2.24         0.956
+
+$ psql < sql/08-fail.sql  （五条真实失败路径）
+NOTICE:  database "novec" does not exist, skipping
+DROP DATABASE
+CREATE DATABASE
+You are now connected to database "novec" as user "postgres".
+ERROR:  type "vector" does not exist
+LINE 1: CREATE TABLE t (emb vector(3));
+                            ^
+You are now connected to database "demo" as user "postgres".
+ERROR:  expected 768 dimensions, not 3
+CREATE INDEX
+SET
+                        QUERY PLAN                        
+----------------------------------------------------------
+ Limit
+   InitPlan 1
+     ->  Index Scan using queries_pkey on queries
+           Index Cond: (id = 1)
+   ->  Sort
+         Sort Key: ((docs_big.emb <=> (InitPlan 1).col1))
+         ->  Seq Scan on docs_big
+(7 rows)
+
+DROP INDEX
+CREATE TABLE
+NOTICE:  ivfflat index created with little data
+DETAIL:  This will cause low recall.
+HINT:  Drop the index until the table has more data.
+CREATE INDEX
+DROP TABLE
+CREATE TABLE
+ERROR:  vector column cannot have more than 2000 dimensions for hnsw index
+HINT:  Use halfvec or binary quantization.
+DROP TABLE
+
+全部跑完。退场：./teardown.sh

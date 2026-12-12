@@ -1,0 +1,81 @@
+== 环境 ==
+8.0.46	REPEATABLE-READ	ROW	128.00000000	16384
+
+########## 场景 1：select ... for update 在非唯一索引 c 上 ##########
+-- A 的查询结果 --
+-- A 持有的记录锁 --
+1884	c	X,GAP	GRANTED	10, 10
+1884	c	X	GRANTED	5, 5
+1884	PRIMARY	X,REC_NOT_GAP	GRANTED	5
+-- B 插入 (8,8,8) 后 b.out（应为空=被间隙锁挡住）--
+-- 谁在等谁 --
+1885	c	X,GAP,INSERT_INTENTION	1884	X,GAP	10, 10
+-- A 提交后 B --
+B-done
+
+########## 场景 2：update 唯一索引存在 vs 不存在 ##########
+-- where id=10（存在）--
+1926	PRIMARY	X,REC_NOT_GAP	GRANTED	10
+-- where id=7（不存在）--
+1972	PRIMARY	X,GAP	GRANTED	10
+
+########## 场景 3：insert 唯一键冲突 → 死锁 ##########
+-- 三方锁 --
+2017	NULL	IX	GRANTED	NULL
+2017	c	X,REC_NOT_GAP	GRANTED	5, 5
+2018	NULL	IX	GRANTED	NULL
+2018	c	S	WAITING	5, 5
+2019	NULL	IX	GRANTED	NULL
+2019	c	S	WAITING	5, 5
+-- A 回滚后 b.out --
+-- A 回滚后 c.out（牺牲者）--
+
+########## 场景 4：delete 带不带 limit ##########
+-- [无 limit] 记录锁 --
+2069	c	X	GRANTED	10, 10
+2069	c	X	GRANTED	10, 30
+2069	c	X,GAP	GRANTED	15, 15
+2069	PRIMARY	X,REC_NOT_GAP	GRANTED	10
+2069	PRIMARY	X,REC_NOT_GAP	GRANTED	30
+-- [无 limit] 行数 --
+5
+-- [limit 2] 记录锁 --
+2116	c	X	GRANTED	10, 10
+2116	c	X	GRANTED	10, 30
+2116	PRIMARY	X,REC_NOT_GAP	GRANTED	10
+2116	PRIMARY	X,REC_NOT_GAP	GRANTED	30
+-- [limit 2] 行数 --
+4
+
+########## 场景 5：insert ... select 锁源表 ##########
+-- A 在源表 t 上的锁 --
+PRIMARY	S	0
+PRIMARY	S	10
+PRIMARY	S	15
+PRIMARY	S	20
+PRIMARY	S	25
+PRIMARY	S	5
+PRIMARY	S	supremum pseudo-record
+-- B 插 (9,9,9) 后 b.out（应为空）--
+-- A 提交后 B --
+B-done
+
+########## 场景 6：where 无索引的 update ##########
+-- d 无索引，锁 --
+PRIMARY	X	0
+PRIMARY	X	10
+PRIMARY	X	15
+PRIMARY	X	20
+PRIMARY	X	25
+PRIMARY	X	5
+PRIMARY	X	supremum pseudo-record
+-- 行数 --
+7
+
+########## 场景 7：两阶段锁顺序 ##########
+== A 先更新冲突行 id=5 ==
+-- [first] B 等待：0.39s
+== A 最后更新冲突行 id=5 ==
+-- [last] B 等待：0.84s
+
+== 实验结束（容器 luban4411-mysql 保留，未删任何对象）==

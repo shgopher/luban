@@ -1,0 +1,7 @@
+digest_head	calls	total_ms	avg_ms	rows_examined
+SELECT `id` , `user_id` , STATUS , `amount` , `created_at` FROM `orders` WHERE `created_	100	11407.7	114077.26	20002000
+SELECT `id` , `user_id` , STATUS , `amount` , `created_at` FROM `orders` WHERE DATE ( `c	100	9910.7	99107.25	20002000
+INSERT INTO `orders` ( `user_id` , STATUS , `amount` , `created_at` ) WITH RECURSIVE `se	1	4508.4	4508358.89	200000
+EXPLAIN ANALYZE SELECT `id` , `user_id` , STATUS , `amount` , `created_at` FROM `orders`	1	342.8	342765.05	200020
+SELECT COUNT ( * ) AS `rows_total` , MIN ( `created_at` ) AS `first_day` , MAX ( `create	1	190.1	190094.51	200000
+EXPLAIN ANALYZE SELECT `id` , `user_id` , STATUS , `amount` , `created_at` FROM `orders`	1	173.7	173714.28	200020

@@ -1,0 +1,26 @@
+USE cntlab;
+SELECT '### 1. 真实行数' AS s;
+SELECT COUNT(*) AS real_rows FROM t_order;
+
+SELECT '### 2. TABLE_ROWS 未 ANALYZE' AS s;
+SELECT TABLE_ROWS FROM information_schema.TABLES WHERE TABLE_SCHEMA='cntlab' AND TABLE_NAME='t_order';
+
+SELECT '### 3. ANALYZE 后 TABLE_ROWS' AS s;
+ANALYZE TABLE t_order;
+SELECT TABLE_ROWS FROM information_schema.TABLES WHERE TABLE_SCHEMA='cntlab' AND TABLE_NAME='t_order';
+
+SELECT '### 4a. EXPLAIN ANALYZE COUNT(*) 无二级索引' AS s;
+EXPLAIN ANALYZE SELECT COUNT(*) FROM t_order;
+SELECT '### 4b. EXPLAIN ANALYZE COUNT(uid) 无二级索引' AS s;
+EXPLAIN ANALYZE SELECT COUNT(uid) FROM t_order;
+
+SELECT '### 5a. 建二级索引后 EXPLAIN COUNT(*)' AS s;
+CREATE INDEX idx_uid ON t_order(uid);
+EXPLAIN SELECT COUNT(*) FROM t_order;
+SELECT '### 5b. 建索引后 EXPLAIN ANALYZE COUNT(*)' AS s;
+EXPLAIN ANALYZE SELECT COUNT(*) FROM t_order;
+
+SELECT '### 6. Handler_read_next' AS s;
+FLUSH STATUS;
+SELECT COUNT(*) FROM t_order;
+SHOW SESSION STATUS LIKE 'Handler_read_next';

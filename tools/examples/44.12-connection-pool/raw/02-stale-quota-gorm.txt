@@ -1,0 +1,23 @@
+=== stale bad（不设 MaxLifetime/MaxIdleTime，wait_timeout=8）===
+mode=bad  首次查询 connection_id=680，空闲等待 9s（超过 wait_timeout=8）...
+[mysql] 2026/12/12 17:34:05 connection.go:706 closing bad idle connection: unexpected read from socket
+mode=bad  第二次查询 connection_id=681  换连接=true
+mode=bad  db.Stats(): MaxLifetimeClosed=0  WaitCount=0
+
+=== stale fixed（MaxIdleTime=2s / MaxLifetime=6s）===
+mode=fixed  首次查询 connection_id=682，空闲等待 9s（超过 wait_timeout=8）...
+mode=fixed  第二次查询 connection_id=683  换连接=true
+mode=fixed  db.Stats(): MaxLifetimeClosed=0  WaitCount=0
+
+=== quota：普通用户打满 DB 配额（max_connections=10）===
+应用池上限=30，并发=25，DB max_connections=10（普通用户 pooluser）
+完成=6 被拒=19
+被拒样本错误：Error 1040 (08004): Too many connections
+(已恢复 max_connections=100)
+
+=== GORM 搭桥 main.go 输出（远程 gormcheck/）===
+GORM 拿到底层 *sql.DB 成功
+类型：*sql.DB
+设置后 Stats：OpenConnections=1 MaxOpenConnections=10 Idle=1 InUse=0
+GORM Count(t_order) = 1000（说明桥接后照样能查）
+是标准库 *sql.DB：true

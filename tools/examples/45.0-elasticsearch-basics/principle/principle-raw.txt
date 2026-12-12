@@ -1,0 +1,53 @@
+
+① match「手机屏幕」（默认 or）
+  q: match title="手机屏幕" → 分词 [手机 屏幕] → 逐词查倒排
+    「手机」→ {doc0 doc1 doc3 doc4 doc5}
+    「屏幕」→ {doc0 doc1 doc3 doc5}
+    or 合并 → {doc0 doc1 doc3 doc4 doc5}
+  命中 5 篇: {doc0 doc1 doc3 doc4 doc5}
+
+② match + operator and
+  q: match title="手机屏幕" → 分词 [手机 屏幕] → 逐词查倒排
+    「手机」→ {doc0 doc1 doc3 doc4 doc5}
+    「屏幕」→ {doc0 doc1 doc3 doc5}
+    and 合并 → {doc0 doc1 doc3 doc5}
+  命中 4 篇: {doc0 doc1 doc3 doc5}
+
+③ term「手机屏幕」
+  q: term title="手机屏幕" → 不分词，拿原串查词典 → 词典里没有这个词 → ∅
+  命中 0 篇: {∅}
+
+④ term「屏幕」
+  q: term title="屏幕" → 不分词，拿原串查词典 → {doc0 doc1 doc3 doc5}
+  命中 4 篇: {doc0 doc1 doc3 doc5}
+
+⑤ term category=维修服务
+  q: term category="维修服务" → keyword 整值匹配 → {doc0 doc2 doc5}
+  命中 3 篇: {doc0 doc2 doc5}
+
+⑥ range price >= 100
+  q: range price >=100 → 逐篇比较价格
+    doc0 price=80.00 ✗
+    doc1 price=19.90 ✗
+    doc2 price=150.00 ✓
+    doc3 price=12.50 ✗
+    doc4 price=99.00 ✗
+    doc5 price=200.00 ✓
+    命中 {doc2 doc5}
+  命中 2 篇: {doc2 doc5}
+
+⑦ bool: must(match) + filter(range)
+  q/must: match title="手机屏幕" → 分词 [手机 屏幕] → 逐词查倒排
+    「手机」→ {doc0 doc1 doc3 doc4 doc5}
+    「屏幕」→ {doc0 doc1 doc3 doc5}
+    or 合并 → {doc0 doc1 doc3 doc4 doc5}
+  q/filter: range price <100→ 逐篇比较价格
+    doc0 price=80.00 ✓
+    doc1 price=19.90 ✓
+    doc2 price=150.00 ✗
+    doc3 price=12.50 ✓
+    doc4 price=99.00 ✓
+    doc5 price=200.00 ✗
+    命中 {doc0 doc1 doc3 doc4}
+  q: must ∩ filter → {doc0 doc1 doc3 doc4}
+  命中 4 篇: {doc0 doc1 doc3 doc4}

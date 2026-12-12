@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="440" fill="#fcfbf8"/>
+  <text x="40" y="48" font-size="25" font-weight="700" fill="#172033">计数系统：写侧合批、读侧多从、冷数据下沉</text>
+  <text x="40" y="76" font-size="14" fill="#667085">同一批事件：写先攒够一个窗口再落一次；读从多副本分担；久远计数从内存搬到 SSD</text>
+
+  <!-- 写路径 -->
+  <text x="40" y="120" font-size="16" font-weight="700" fill="#0f766e">写路径（削峰 + 合批）</text>
+  <rect x="40" y="136" width="150" height="56" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="115" y="160" font-size="14" fill="#b45309" text-anchor="middle">点赞事件</text>
+  <text x="115" y="180" font-size="12" fill="#667085" text-anchor="middle">每秒几十万</text>
+
+  <line x1="190" y1="164" x2="240" y2="164" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="240" y="136" width="180" height="56" rx="8" fill="#0f766e" opacity="0.10" stroke="#0f766e" stroke-width="2"/>
+  <text x="330" y="158" font-size="14" fill="#0f766e" text-anchor="middle">缓冲窗口（500 条）</text>
+  <text x="330" y="180" font-size="12" fill="#475467" text-anchor="middle">同 key 的 +1 攒成 +N</text>
+
+  <line x1="420" y1="164" x2="470" y2="164" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="470" y="136" width="170" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="555" y="160" font-size="14" fill="#1d4ed8" text-anchor="middle">计数存储</text>
+  <text x="555" y="180" font-size="12" fill="#667085" text-anchor="middle">内存累加 + 定期落盘</text>
+
+  <text x="670" y="150" font-size="13" fill="#475467">100 万次写 → 4 万次</text>
+  <text x="670" y="172" font-size="13" font-weight="700" fill="#b45309">写次数 ÷25（合批）</text>
+
+  <!-- 读路径 -->
+  <text x="40" y="240" font-size="16" font-weight="700" fill="#1d4ed8">读路径（多从 + 分片）</text>
+  <rect x="40" y="256" width="150" height="52" rx="8" fill="#ffffff" stroke="#667085" stroke-width="2"/>
+  <text x="115" y="288" font-size="14" fill="#334155" text-anchor="middle">读请求（百万 QPS）</text>
+
+  <line x1="190" y1="282" x2="240" y2="282" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="240" y="256" width="170" height="52" rx="8" fill="#1d4ed8" opacity="0.10" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="325" y="288" font-size="14" fill="#1d4ed8" text-anchor="middle">多从副本分担读</text>
+
+  <line x1="410" y1="282" x2="460" y2="282" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="460" y="256" width="180" height="52" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="550" y="288" font-size="14" fill="#1d4ed8" text-anchor="middle">分片：不同 key 落不同实例</text>
+
+  <text x="670" y="272" font-size="13" fill="#475467">多从 = 分读 QPS</text>
+  <text x="670" y="294" font-size="13" fill="#475467">分片 = 分内存/连接</text>
+
+  <!-- 冷热分层 -->
+  <text x="40" y="350" font-size="16" font-weight="700" fill="#b45309">冷热分层（省内存）</text>
+  <rect x="40" y="366" width="380" height="52" rx="8" fill="#0f766e" opacity="0.10" stroke="#0f766e" stroke-width="2"/>
+  <text x="230" y="390" font-size="14" fill="#0f766e" text-anchor="middle">热：最近 N 天计数在内存（Redis / 自研数组）</text>
+  <text x="230" y="408" font-size="12" fill="#475467" text-anchor="middle">毫秒返回，直接读</text>
+
+  <line x1="420" y1="392" x2="495" y2="392" stroke="#b45309" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="457" y="382" font-size="11" fill="#b45309" text-anchor="middle">定期 dump</text>
+
+  <rect x="500" y="366" width="380" height="52" rx="8" fill="#b45309" opacity="0.10" stroke="#b45309" stroke-width="2"/>
+  <text x="690" y="390" font-size="14" fill="#b45309" text-anchor="middle">冷：久远计数在 SSD（Pika / SSDB 同类）</text>
+  <text x="690" y="408" font-size="12" fill="#475467" text-anchor="middle">按需异步载入冷缓存</text>
+
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#475467"/>
+    </marker>
+  </defs>
+</svg>

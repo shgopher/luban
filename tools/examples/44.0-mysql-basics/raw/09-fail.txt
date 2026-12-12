@@ -1,0 +1,24 @@
+############ 路径一：服务没起，连接被拒绝 ############
+mysql44
+--- 容器停了，docker exec 直接进不去：
+Error response from daemon: container 64bc8f98b0f10d9d71539419ccf3d25b5e50933483b63c86ceb6d31015b0f386 is not running
+--- 从宿主机连 127.0.0.1:3306：
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 2003 (HY000): Can't connect to MySQL server on '127.0.0.1:3306' (111)
+mysql44
+--- 等 mysqld 就绪再继续（就绪探测）---
+############ 路径二：密码错，被拒之门外 ############
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1045 (28000): Access denied for user 'root'@'172.17.0.1' (using password: YES)
+############ 路径三：连接数被占满，Too many connections ############
+--- 应用账号 lab 连进来（没有管理豁免名额）：
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1040 (08004): Too many connections
+--- root 还能进（CONNECTION_ADMIN 有一个豁免名额）：
+mysql: [Warning] Using a password on the command line interface can be insecure.
+1
+1
+--- 等占位连接退出（SLEEP 15 秒），恢复 max_connections：
+mysql: [Warning] Using a password on the command line interface can be insecure.
+@@max_connections
+151

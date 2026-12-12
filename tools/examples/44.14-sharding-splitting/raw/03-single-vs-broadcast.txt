@@ -1,0 +1,30 @@
+########## 7 单分片查询 vs 跨分片查询（同一张逻辑表）##########
+$ docker exec -i luban4414-client mysql -hluban4414-proxy -P3307 -uroot -p<PW> < /root/luban4414/sql/route.sql
+USE sharding_db;
+-- 单分片：带 user_id=101（→ds_1）且 order_id=1（→t_order_1）
+SELECT order_id,user_id,amount FROM t_order WHERE user_id=101 AND order_id=1;
+输出：
+order_id	user_id	amount
+1	101	10.00
+-- 跨分片：只带 merchant_id=2（分片键不在条件里）
+SELECT order_id,user_id,merchant_id FROM t_order WHERE merchant_id=2;
+输出：
+order_id	user_id	merchant_id
+2	102	2
+6	102	2
+
+$ docker logs luban4414-proxy 2>&1 | grep "Actual SQL" | grep WHERE | tail -3
+[INFO ] ... Actual SQL: ds_1 ::: SELECT order_id,user_id,amount FROM t_order_1 WHERE user_id=101 AND order_id=1
+[INFO ] ... Actual SQL: ds_0 ::: SELECT order_id,user_id,merchant_id FROM t_order_0 WHERE merchant_id=2 UNION ALL SELECT order_id,user_id,merchant_id FROM t_order_1 WHERE merchant_id=2
+[INFO ] ... Actual SQL: ds_1 ::: SELECT order_id,user_id,merchant_id FROM t_order_0 WHERE merchant_id=2 UNION ALL SELECT order_id,user_id,merchant_id FROM t_order_1 WHERE merchant_id=2
+结论：
+- 带分片键（user_id + order_id）→ 只打 1 张物理表 ds_1.t_order_1；
+- 不带分片键（merchant_id）→ 打全部 4 张物理表，再 UNION ALL 归并。
+这正是「分片键第一判据是查询能带上它」的实测证据。
+
+########## 8 已验证的版本 ##########
+$ docker exec -i luban4414-client mysql -e "SELECT VERSION(), @@version_comment;"
+version	version_comment
+8.0.46	MySQL Community Server - GPL
+$ docker logs luban4414-proxy | grep "Database type"
+Database type is `MySQL`, version is `8.0.46`, database name is `sharding_db`

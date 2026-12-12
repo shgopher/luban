@@ -7,7 +7,7 @@ set -euo pipefail
 
 PORT="${PORT:-33199}"
 NAME="mysqlex-4427-${PORT}"
-IMG="${IMG:-mysql:8.0}"
+IMG="${IMG:-mysql:8.0.46}"
 
 # macOS 上 docker 常常不在 PATH 里
 if ! command -v docker >/dev/null 2>&1; then

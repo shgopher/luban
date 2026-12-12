@@ -1,0 +1,50 @@
+########## 4 经 Proxy 写 4 行 + 查逻辑表 ##########
+$ docker exec -i luban4414-client mysql -hluban4414-proxy -P3307 -uroot -p<PW> < /root/luban4414/sql/insert.sql
+USE sharding_db;
+INSERT INTO t_order VALUES (1, 101, 1, 10.00, 'INIT', NOW());
+INSERT INTO t_order VALUES (2, 102, 2, 20.00, 'INIT', NOW());
+INSERT INTO t_order VALUES (3, 103, 3, 30.00, 'INIT', NOW());
+INSERT INTO t_order VALUES (4, 104, 4, 40.00, 'INIT', NOW());
+SELECT order_id, user_id, amount FROM t_order ORDER BY order_id;
+SELECT COUNT(*) AS cnt, SUM(amount) AS total FROM t_order;
+
+输出（逻辑表，看起来就是一张表）：
+order_id	user_id	amount
+1	101	10.00
+2	102	20.00
+3	103	30.00
+4	104	40.00
+cnt	total
+4	100.00
+
+########## 5 直连 MySQL 看四张物理分表 ##########
+$ docker exec luban4414-mysql mysql -uroot -p<PW> -e "SELECT 'ds_0.t_order_0' AS loc, COUNT(*) c, SUM(amount) s FROM ds_0.t_order_0 UNION ALL SELECT 'ds_0.t_order_1', COUNT(*), SUM(amount) FROM ds_0.t_order_1 UNION ALL SELECT 'ds_1.t_order_0', COUNT(*), SUM(amount) FROM ds_1.t_order_0 UNION ALL SELECT 'ds_1.t_order_1', COUNT(*), SUM(amount) FROM ds_1.t_order_1;"
+loc	c	s
+ds_0.t_order_0	2	60.00
+ds_0.t_order_1	0	NULL
+ds_1.t_order_0	0	NULL
+ds_1.t_order_1	2	40.00
+
+$ 逐行落点：
+loc	order_id	user_id
+ds_1.t_order_1	1	101
+ds_0.t_order_0	2	102
+ds_1.t_order_1	3	103
+ds_0.t_order_0	4	104
+（user_id 101/103 是奇数 → ds_1，102/104 偶数 → ds_0；order_id 奇数 → t_order_1，偶数 → t_order_0）
+
+########## 6 Proxy 路由日志：Logic SQL → Actual SQL ##########
+$ docker logs luban4414-proxy 2>&1 | grep -E "Logic SQL|Actual SQL" | tail -20
+[INFO ] ... ShardingSphere-SQL - Logic SQL: INSERT INTO t_order VALUES (1, 101, 1, 10.00, "INIT", NOW())
+[INFO ] ... ShardingSphere-SQL - Actual SQL: ds_1 ::: INSERT INTO t_order_1 VALUES (1, 101, 1, 10.00, 'INIT', NOW())
+[INFO ] ... ShardingSphere-SQL - Logic SQL: INSERT INTO t_order VALUES (2, 102, 2, 20.00, "INIT", NOW())
+[INFO ] ... ShardingSphere-SQL - Actual SQL: ds_0 ::: INSERT INTO t_order_0 VALUES (2, 102, 2, 20.00, 'INIT', NOW())
+[INFO ] ... ShardingSphere-SQL - Logic SQL: SELECT order_id, user_id, amount FROM t_order ORDER BY order_id
+[INFO ] ... ShardingSphere-SQL - Actual SQL: ds_0 ::: SELECT order_id, user_id, amount FROM t_order_0 ORDER BY order_id
+[INFO ] ... ShardingSphere-SQL - Actual SQL: ds_0 ::: SELECT order_id, user_id, amount FROM t_order_1 ORDER BY order_id
+[INFO ] ... ShardingSphere-SQL - Actual SQL: ds_1 ::: SELECT order_id, user_id, amount FROM t_order_0 ORDER BY order_id
+[INFO ] ... ShardingSphere-SQL - Actual SQL: ds_1 ::: SELECT order_id, user_id, amount FROM t_order_1 ORDER BY order_id
+[INFO ] ... ShardingSphere-SQL - Logic SQL: SELECT COUNT(*) AS cnt, SUM(amount) AS total FROM t_order
+[INFO ] ... ShardingSphere-SQL - Actual SQL: ds_0 ::: SELECT COUNT(*) AS cnt, SUM(amount) AS total FROM t_order_0 UNION ALL SELECT COUNT(*) AS cnt, SUM(amount) AS total FROM t_order_1
+[INFO ] ... ShardingSphere-SQL - Actual SQL: ds_1 ::: SELECT COUNT(*) AS cnt, SUM(amount) AS total FROM t_order_0 UNION ALL SELECT COUNT(*) AS cnt, SUM(amount) AS total FROM t_order_1
+（不带分片键的 SELECT 被广播到全部 4 张分表，SUM/COUNT 由 Proxy 归并）

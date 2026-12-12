@@ -1,0 +1,10 @@
+$ 建按小时分区、2 天 TTL、ttl_only_drop_parts=1 的表
+$ 从没有 TTL 的对照表搬 12-10 18:00 前的数据（这些行已全部过期）
+$ 合并前：小时分区与行数
+6	3840
+$ 触发合并
+$ 合并后：还有多少存活的分区与行
+0	0
+$ 分区明细（为空即整块丢弃）
+$ 表本身还在，保留策略还在
+MergeTree PARTITION BY toStartOfHour(ts) ORDER BY (metric, region, ts) TTL ts + toIntervalDay(2) SETTINGS ttl_only_drop_parts = 1, index_granularity = 8192

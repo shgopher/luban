@@ -1,0 +1,37 @@
+=== [0] 重建环境（钉版 mysql:8.0.46，双一配置）===
+  ready (正式 server, 第 19 次检查)
+--- 建表并插入两条已提交记录 ---
+id	note
+1	paid-before-crash
+2	paid-before-crash
+--- 确认 waldb 建成 ---
+id	note
+1	paid-before-crash
+2	paid-before-crash
+--- 崩溃前 LSN ---
+Log sequence number          29637581
+Log flushed up to            29637581
+Last checkpoint at           29545919
+=== [1] 未提交事务插入 id=3，保持连接不 commit ===
+--- 另一会话看不到未提交的 id=3（隔离性）---
+id	note
+1	paid-before-crash
+2	paid-before-crash
+=== [2] kill -9（docker kill -s KILL 向 mysqld 发 SIGKILL）===
+--- 容器退出码（137 = 128+SIGKILL）---
+137 / OOMKilled=false / Status=exited
+=== [3] 重启，触发 InnoDB 崩溃恢复 ===
+  ready (正式 server, 第 3 次检查)
+=== [4] 重启后的恢复日志（新增部分）===
+2026-12-12T16:42:34.887163Z 1 [System] [MY-013576] [InnoDB] InnoDB initialization has started.
+2026-12-12T16:42:35.483173Z 1 [System] [MY-013577] [InnoDB] InnoDB initialization has ended.
+2026-12-12T16:42:35.703053Z 0 [System] [MY-010229] [Server] Starting XA crash recovery...
+2026-12-12T16:42:35.712258Z 0 [System] [MY-010232] [Server] XA crash recovery finished.
+=== [5] 崩溃后：已提交的 1,2 仍在；未提交的 3 被回滚 ===
+id	note
+1	paid-before-crash
+2	paid-before-crash
+=== [6] 恢复后 LSN ===
+Log sequence number          29684996
+Log flushed up to            29684996
+Last checkpoint at           29637735

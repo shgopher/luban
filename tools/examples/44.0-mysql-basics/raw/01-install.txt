@@ -1,0 +1,27 @@
+Digest: sha256:869218921e61d6c3c89820955d63cca42971f0e3e6c1e2792247bbd944ebc6e9
+Status: Image is up to date for mysql:8.4.6
+docker.io/library/mysql:8.4.6
+90062c6e2fd51cb30577cb2f06853b995974253cbe405d12c82d75d695225599
+--- 等待就绪（探测成功后 5 秒复检，躲过初始化窗口）---
+ready after probe #8 (recheck passed)
+--- docker ps ---
+mysql44	mysql:8.4.6	Up 22 seconds	127.0.0.1:3306->3306/tcp, 33060/tcp
+--- docker logs 最后 3 行 ---
+2026-12-12T11:51:49.210008Z 0 [Warning] [MY-011810] [Server] Insecure configuration for --pid-file: Location '/var/run/mysqld' in the path is accessible to all OS users. Consider choosing a different directory.
+2026-12-12T11:51:49.276547Z 0 [System] [MY-011323] [Server] X Plugin ready for connections. Bind-address: '::' port: 33060, socket: /var/run/mysqld/mysqlx.sock
+2026-12-12T11:51:49.276973Z 0 [System] [MY-010931] [Server] /usr/sbin/mysqld: ready for connections. Version: '8.4.6'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306  MySQL Community Server - GPL.
+--- 首次连接 ---
+mysql: [Warning] Using a password on the command line interface can be insecure.
++-----------+
+| VERSION() |
++-----------+
+| 8.4.6     |
++-----------+
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
+| sys                |
++--------------------+

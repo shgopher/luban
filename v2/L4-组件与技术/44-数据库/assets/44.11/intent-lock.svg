@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="360" viewBox="0 0 960 360" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="360" fill="#fcfbf8"/>
+  <text x="40" y="48" font-size="25" font-weight="700" fill="#172033">意向锁：把「逐行扫一遍」变成「看表上一面旗」</text>
+  <text x="40" y="76" font-size="14" fill="#667085">事务要锁某一行前，先在表上打个 IS/IX 标记；表级锁来了只看标记，不必逐行检查</text>
+
+  <!-- 表 -->
+  <rect x="60" y="110" width="840" height="150" rx="10" fill="#ffffff" stroke="#e6e3da" stroke-width="2"/>
+  <text x="80" y="140" font-size="15" font-weight="700" fill="#334155">表 t</text>
+  <rect x="600" y="120" width="280" height="34" rx="6" fill="#1d4ed8" opacity="0.12" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="740" y="143" font-size="14" fill="#1d4ed8" text-anchor="middle">表上 IX 标记：某行要被 X 锁</text>
+
+  <!-- 行 -->
+  <g>
+    <rect x="90" y="170" width="120" height="62" rx="6" fill="#0f766e" opacity="0.10" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="150" y="195" font-size="13" fill="#0f766e" text-anchor="middle">id=1</text>
+    <text x="150" y="215" font-size="12" fill="#475467" text-anchor="middle">无锁</text>
+    <rect x="230" y="170" width="120" height="62" rx="6" fill="#b45309" opacity="0.14" stroke="#b45309" stroke-width="2"/>
+    <text x="290" y="195" font-size="13" fill="#b45309" text-anchor="middle">id=5</text>
+    <text x="290" y="215" font-size="12" fill="#b45309" text-anchor="middle">X 锁</text>
+    <rect x="370" y="170" width="120" height="62" rx="6" fill="#0f766e" opacity="0.10" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="430" y="195" font-size="13" fill="#0f766e" text-anchor="middle">id=10</text>
+    <text x="430" y="215" font-size="12" fill="#475467" text-anchor="middle">无锁</text>
+    <text x="530" y="207" font-size="14" fill="#667085">… 其余行</text>
+  </g>
+
+  <!-- 两个路径 -->
+  <text x="80" y="300" font-size="14" fill="#475467">没有意向锁：加表级 X 锁要逐行看有没有行锁 → O(n) 次检查</text>
+  <text x="80" y="330" font-size="14" fill="#0f766e">有意向锁：只看表上的 IX 标记与自己的表锁冲不冲突 → 一次检查</text>
+</svg>

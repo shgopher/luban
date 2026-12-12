@@ -1,0 +1,4 @@
+$ CREATE TABLE luban444.bad_delta (s String CODEC(Delta, ZSTD(1))) ...
+Received exception from server (version 24.8.14):
+Code: 36. DB::Exception: Received from localhost:9000. DB::Exception: Codec Delta is not applicable for String because the data type is not of fixed size. (BAD_ARGUMENTS)
+(query: CREATE TABLE luban444.bad_delta (s String CODEC(Delta, ZSTD(1))) ENGINE = MergeTree ORDER BY tuple())

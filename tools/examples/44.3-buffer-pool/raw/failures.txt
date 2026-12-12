@@ -1,0 +1,11 @@
+### baseline ###
+pool=33554432 chunk=33554432 pct=37 time=1000 page=16384
+### FAIL-1 change page size at runtime ###
+ERROR 1238 (HY000) at line 1: Variable 'innodb_page_size' is a read only variable
+### FAIL-2 change instances at runtime ###
+ERROR 1238 (HY000) at line 1: Variable 'innodb_buffer_pool_instances' is a read only variable
+### FAIL-3 request 40MB -> aligned ###
+67108864
+### RESIZE online grow to 64MB then back ###
+grow=>67108864
+back=>33554432

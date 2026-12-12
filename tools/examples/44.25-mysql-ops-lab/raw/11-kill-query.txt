@@ -1,0 +1,16 @@
+=== K1 start long query ===
+--- processlist before kill ---
+id	user	command	time	state	info
+146	root	Query	2	User sleep	SELECT SLEEP(20) AS sleepy
+147	root	Query	0	executing	SELECT id,user,command,time,state,info FROM information_schema.processlist WHERE info LIKE '%SLEEP%'
+TARGET_ID=146
+--- kill query ---
+--- processlist after kill ---
+id	command	time	state	info
+146	Sleep	6		NULL
+--- processlist 3s later ---
+id	command	time	state
+146	Sleep	10	
+sleepy
+1
+=== K1 done ===

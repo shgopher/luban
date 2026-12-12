@@ -1,0 +1,54 @@
+$ cqlsh -e 'CREATE KEYSPACE IF NOT EXISTS luban4415 WITH replication = {'class':'SimpleStrategy','replication_factor':1};'
+
+$ cqlsh -k luban4415 -e 'DROP TABLE IF EXISTS orders_by_id; DROP TABLE IF EXISTS orders_by_user;'
+
+$ cqlsh -k luban4415 -e 'CREATE TABLE orders_by_id (order_id text PRIMARY KEY, user_id text, item text, ts int);'
+
+$ cqlsh -k luban4415 -e 'CREATE TABLE orders_by_user (user_id text, bucket text, ts int, order_id text, item text, PRIMARY KEY ((user_id, bucket), ts, order_id)) WITH CLUSTERING ORDER BY (ts DESC);'
+
+$ cqlsh -k luban4415 -e 'INSERT INTO orders_by_id (order_id,user_id,item,ts) VALUES ('o1','u1','i1',1); INSERT INTO orders_by_id (order_id,user_id,item,ts) VALUES ('o2','u1','i2',2); INSERT INTO orders_by_id (order_id,user_id,item,ts) VALUES ('o3','u2','i1',3); INSERT INTO orders_by_id (order_id,user_id,item,ts) VALUES ('o4','u2','i3',4); INSERT INTO orders_by_id (order_id,user_id,item,ts) VALUES ('o5','u3','i2',5); INSERT INTO orders_by_id (order_id,user_id,item,ts) VALUES ('o6','u3','i3',6);'
+
+$ cqlsh -k luban4415 -e 'INSERT INTO orders_by_user (user_id,bucket,ts,order_id,item) VALUES ('u1','2026-12',1,'o1','i1'); INSERT INTO orders_by_user (user_id,bucket,ts,order_id,item) VALUES ('u1','2026-12',2,'o2','i2'); INSERT INTO orders_by_user (user_id,bucket,ts,order_id,item) VALUES ('u2','2026-12',3,'o3','i1'); INSERT INTO orders_by_user (user_id,bucket,ts,order_id,item) VALUES ('u2','2026-12',4,'o4','i3'); INSERT INTO orders_by_user (user_id,bucket,ts,order_id,item) VALUES ('u3','2026-12',5,'o5','i2'); INSERT INTO orders_by_user (user_id,bucket,ts,order_id,item) VALUES ('u3','2026-12',6,'o6','i3');'
+
+$ cqlsh -k luban4415 -e 'SELECT order_id,item,ts FROM orders_by_id WHERE order_id='o4';'
+
+ order_id | item | ts
+----------+------+----
+       o4 |   i3 |  4
+
+(1 rows)
+
+$ cqlsh -k luban4415 -e 'SELECT order_id,item,ts FROM orders_by_user WHERE user_id='u1' AND bucket='2026-12' LIMIT 10;'
+
+ order_id | item | ts
+----------+------+----
+       o2 |   i2 |  2
+       o1 |   i1 |  1
+
+(2 rows)
+
+$ cqlsh -k luban4415 -e 'SELECT order_id,item,ts FROM orders_by_id WHERE user_id='u1';'
+<stdin>:1:InvalidRequest: Error from server: code=2200 [Invalid query] message="Cannot execute this query as it might involve data filtering and thus may have unpredictable performance. If you want to execute this query despite the performance unpredictability, use ALLOW FILTERING"
+
+$ cqlsh -k luban4415 -e 'SELECT order_id,item,ts FROM orders_by_id WHERE user_id='u1' ALLOW FILTERING;'
+
+ order_id | item | ts
+----------+------+----
+       o2 |   i2 |  2
+       o1 |   i1 |  1
+
+(2 rows)
+
+$ cqlsh -k luban4415 -e 'INSERT INTO orders_by_id (order_id,user_id,item,ts) VALUES ('o4','u2','i3',4) IF NOT EXISTS;'
+
+ [applied] | order_id | item | ts | user_id
+-----------+----------+------+----+---------
+     False |       o4 |   i3 |  4 |      u2
+
+$ cqlsh -k luban4415 -e 'DROP TABLE orders_by_id;'
+
+$ cqlsh -k luban4415 -e 'DESCRIBE TABLES;'
+
+orders_by_user
+
+

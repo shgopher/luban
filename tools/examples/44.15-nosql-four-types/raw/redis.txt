@@ -1,0 +1,55 @@
+$ redis-cli SET order:o4 u2|i3
+OK
+
+$ redis-cli GET order:o4
+u2|i3
+
+$ redis-cli SET order:o1 u1|i1
+OK
+
+$ redis-cli SET order:o2 u1|i2
+OK
+
+$ redis-cli SET order:o3 u2|i1
+OK
+
+$ redis-cli SET user:u1 {"orders":["i1","i2"]}
+OK
+
+$ redis-cli KEYS *
+order:o2
+order:o4
+order:o1
+order:o3
+user:u1
+session:t1
+
+$ redis-cli SCAN 0 MATCH order:* COUNT 10
+0
+order:o4
+order:o1
+order:o2
+order:o3
+
+$ redis-cli GET order:o404
+
+
+$ redis-cli TYPE order:o404
+none
+
+$ redis-cli HGET user:u1 orders
+WRONGTYPE Operation against a key holding the wrong kind of value
+
+
+$ redis-cli SET session:t1 u1 EX 60
+OK
+
+$ redis-cli TTL session:t1
+60
+
+$ redis-cli DEL order:o4
+1
+
+$ redis-cli TYPE order:o4
+none
+

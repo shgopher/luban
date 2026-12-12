@@ -1,0 +1,26 @@
+# mysql:8.4.6 + Debezium 2.7.3.Final 的不兼容（真机捕获，未编辑）
+#
+# 复现方式：把 docker-compose.yml 里 mysql 的镜像从 8.0.46 换成 8.4.6，其余不变；
+# 按正文 S3 建表/建账号，按 S4 注册同一个 connector。
+# 观察结果：status 里 connector 和 task 都是 RUNNING，但 topic 一直不出现，事件 0 条。
+#
+# 1) MySQL 8.4 删掉了 SHOW MASTER STATUS（这是 Debezium 2.7 取快照起点的语句）
+$ docker compose exec -T mysql mysql -uroot -proot shop -e "SHOW MASTER STATUS;"
+ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'MASTER STATUS' at line 1
+# 换 8.4 的新语句才有结果：
+$ docker compose exec -T mysql mysql -uroot -proot shop -e "SHOW BINARY LOG STATUS;"
+File	Position	Binlog_Do_DB	Binlog_Ignore_DB	Executed_Gtid_Set
+mysql-bin.000003	198			3bf3d872-f634-11f1-9c34-ba5fe257bab2:1-6
+
+# 2) 但 connector 状态看起来是全绿的
+$ curl -s --noproxy '*' http://localhost:18084/connectors/shop-orders/status
+{"name":"shop-orders","connector":{"state":"RUNNING","worker_id":"172.19.0.4:8083"},"tasks":[{"id":0,"state":"RUNNING","worker_id":"172.19.0.4:8083"}],"type":"source"}
+
+# 3) 真相在 Connect 日志里：快照取位点时 SQL 语法错，task 进入可重试退避
+connect-1  | Caused by: io.debezium.DebeziumException: java.sql.SQLSyntaxErrorException: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'MASTER STATUS' at line 1
+connect-1  | 	at io.debezium.connector.mysql.MySqlSnapshotChangeEventSource.setOffsetContextBinlogPositionAndGtidDetailsForSnapshot(MySqlSnapshotChangeEventSource.java:60)
+connect-1  | 	at io.debezium.connector.binlog.BinlogSnapshotChangeEventSource.determineSnapshotOffset(BinlogSnapshotChangeEventSource.java:275)
+connect-1  | 2026-12-12 14:04:22,483 INFO   ||  Awaiting end of restart backoff period after a retriable error   [io.debezium.connector.common.BaseSourceTask]
+#
+# 结论：Debezium 2.7.3 的 MySQL connector 依赖 SHOW MASTER STATUS，MySQL 8.4 已移除该语句。
+# 本节生产版因此钉 mysql:8.0.46；要上 8.4 得换支持 SHOW BINARY LOG STATUS 的 Debezium 版本。

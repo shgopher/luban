@@ -1,0 +1,68 @@
+===== A0 环境与前置 =====
+8.0.46	1	ROW	1	1	104857600
+2	0
+binlog.000005	1170			
+===== A1 已提交事务：kill -9 后仍在，binlog 有 Xid =====
+1
+-- kill -9 mysqld --
+1
+binlog.000003	4	Format_desc	1	126	Server ver: 8.0.46, Binlog ver: 4
+binlog.000003	126	Previous_gtids	1	157	
+binlog.000003	157	Anonymous_Gtid	1	234	SET @@SESSION.GTID_NEXT= 'ANONYMOUS'
+binlog.000003	234	Query	1	371	CREATE DATABASE IF NOT EXISTS luban4426 /* xid=10 */
+binlog.000003	371	Anonymous_Gtid	1	448	SET @@SESSION.GTID_NEXT= 'ANONYMOUS'
+binlog.000003	448	Query	1	603	CREATE TABLE IF NOT EXISTS luban4426.t (id INT PRIMARY KEY, c INT) /* xid=12 */
+binlog.000003	603	Anonymous_Gtid	1	682	SET @@SESSION.GTID_NEXT= 'ANONYMOUS'
+binlog.000003	682	Query	1	753	BEGIN
+binlog.000003	753	Table_map	1	806	table_id: 87 (luban4426.t)
+binlog.000003	806	Write_rows	1	850	table_id: 87 flags: STMT_END_F
+binlog.000003	850	Xid	1	881	COMMIT /* xid=14 */
+binlog.000003	881	Anonymous_Gtid	1	960	SET @@SESSION.GTID_NEXT= 'ANONYMOUS'
+binlog.000003	960	Query	1	1040	BEGIN
+binlog.000003	1040	Table_map	1	1093	table_id: 87 (luban4426.t)
+binlog.000003	1093	Update_rows	1	1147	table_id: 87 flags: STMT_END_F
+binlog.000003	1147	Xid	1	1178	COMMIT /* xid=20 */
+===== A2 未提交事务：kill -9 后回滚，binlog 无该事务 =====
+-- 后台连接：begin; update c=99; sleep 20; commit --
+-- 在 sleep 期间 kill -9 mysqld --
+-- 后台连接回显 --
+--------------
+SELECT SLEEP(20)
+--------------
+
+ERROR 2026 (HY000) at line 1: TLS/SSL error: unexpected eof while reading
+1
+binlog.000003	4	Format_desc	1	126	Server ver: 8.0.46, Binlog ver: 4
+binlog.000003	126	Previous_gtids	1	157	
+binlog.000003	157	Anonymous_Gtid	1	234	SET @@SESSION.GTID_NEXT= 'ANONYMOUS'
+binlog.000003	234	Query	1	371	CREATE DATABASE IF NOT EXISTS luban4426 /* xid=10 */
+binlog.000003	371	Anonymous_Gtid	1	448	SET @@SESSION.GTID_NEXT= 'ANONYMOUS'
+binlog.000003	448	Query	1	603	CREATE TABLE IF NOT EXISTS luban4426.t (id INT PRIMARY KEY, c INT) /* xid=12 */
+binlog.000003	603	Anonymous_Gtid	1	682	SET @@SESSION.GTID_NEXT= 'ANONYMOUS'
+binlog.000003	682	Query	1	753	BEGIN
+binlog.000003	753	Table_map	1	806	table_id: 87 (luban4426.t)
+binlog.000003	806	Write_rows	1	850	table_id: 87 flags: STMT_END_F
+binlog.000003	850	Xid	1	881	COMMIT /* xid=14 */
+binlog.000003	881	Anonymous_Gtid	1	960	SET @@SESSION.GTID_NEXT= 'ANONYMOUS'
+binlog.000003	960	Query	1	1040	BEGIN
+binlog.000003	1040	Table_map	1	1093	table_id: 87 (luban4426.t)
+binlog.000003	1093	Update_rows	1	1147	table_id: 87 flags: STMT_END_F
+binlog.000003	1147	Xid	1	1178	COMMIT /* xid=20 */
+===== A3 =0 时 LSN 分层（进程崩溃不丢 page cache，掉电才丢） =====
+--------------
+INSERT INTO luban4426.big2 WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<5000) SELECT n, 0 FROM seq
+--------------
+
+ERROR 3636 (HY000) at line 1: Recursive query aborted after 1001 iterations. Try increasing @@cte_max_recursion_depth to a larger value.
+Log sequence number          29840467
+Log flushed up to            29840457
+Pages flushed up to          29780888
+Last checkpoint at           29780888
+Modified db pages  185
+===== DONE: kill -9 实验结束，容器保留（未删除） =====
+5000
+Log sequence number          30559023
+Log flushed up to            30559023
+Pages flushed up to          29840730
+Last checkpoint at           29840730
+Modified db pages  43

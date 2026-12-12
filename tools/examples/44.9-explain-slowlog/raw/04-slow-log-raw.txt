@@ -1,0 +1,37 @@
+===== 5.1 打开慢日志，阈值设为 0.05 秒 =====
+@@GLOBAL.slow_query_log	@@GLOBAL.long_query_time	@@GLOBAL.slow_query_log_file
+1	0.050000	/var/lib/mysql/20fa66bc8ebe-slow.log
+LOG_PATH=/var/lib/mysql/20fa66bc8ebe-slow.log
+===== 5.2 跑四类查询：高频点查 + 低频全扫 + 一次错选计划 =====
+===== 5.3 慢日志原始条目（尾部 40 行）=====
+/usr/sbin/mysqld, Version: 8.0.46 (MySQL Community Server - GPL). started with:
+Tcp port: 3306  Unix socket: /var/run/mysqld/mysqld.sock
+Time                 Id Command    Argument
+# Time: 2026-12-12T17:26:09.769717Z
+# User@Host: root[root] @ localhost []  Id:    47
+# Query_time: 0.080264  Lock_time: 0.000004 Rows_sent: 1  Rows_examined: 50001
+use luban449;
+SET timestamp=1797096369;
+SELECT COUNT(*) FROM t2 WHERE b BETWEEN 50000 AND 100000;
+# Time: 2026-12-12T17:26:10.870791Z
+# User@Host: root[root] @ localhost []  Id:    49
+# Query_time: 0.196711  Lock_time: 0.000002 Rows_sent: 0  Rows_examined: 50001
+SET timestamp=1797096370;
+SELECT * FROM t2 WHERE (a BETWEEN 1 AND 1000) AND (b BETWEEN 50000 AND 100000) ORDER BY b LIMIT 1;
+# Time: 2026-12-12T17:26:11.472048Z
+# User@Host: root[root] @ localhost []  Id:    50
+# Query_time: 0.200422  Lock_time: 0.000000 Rows_sent: 1  Rows_examined: 1
+SET timestamp=1797096371;
+SELECT SLEEP(0.2);
+# Time: 2026-12-12T17:26:34.263916Z
+# User@Host: root[root] @ localhost []  Id:    86
+# Query_time: 0.197838  Lock_time: 0.000004 Rows_sent: 0  Rows_examined: 50001
+SET timestamp=1797096394;
+SELECT * FROM t2 WHERE (a BETWEEN 1 AND 1000) AND (b BETWEEN 50000 AND 100000) ORDER BY b LIMIT 1;
+# Time: 2026-12-12T17:26:34.771696Z
+# User@Host: root[root] @ localhost []  Id:    87
+# Query_time: 0.200157  Lock_time: 0.000000 Rows_sent: 1  Rows_examined: 1
+SET timestamp=1797096394;
+SELECT SLEEP(0.2);
+===== 5.4 mysqldumpslow 按总耗时排序 =====
+OCI runtime exec failed: exec failed: unable to start container process: exec: "mysqldumpslow": executable file not found in $PATH

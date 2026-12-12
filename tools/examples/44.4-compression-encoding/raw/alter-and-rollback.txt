@@ -1,0 +1,5 @@
+$ ALTER TABLE luban444.codec_lab MODIFY COLUMN note_zstd String CODEC(LZ4)
+   ┌─name──────┬─compression_codec─┬─data_compressed_bytes─┐
+1. │ note_zstd │ CODEC(LZ4)        │                 42877 │
+   └───────────┴───────────────────┴───────────────────────┘
+$ 改回 ZSTD(1)

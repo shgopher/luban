@@ -1,0 +1,18 @@
+=== 一、revision：每一次写都占一个全局编号 ===
+put /cfg/timeout = 500ms   -> rev=1
+put /cfg/timeout = 5000ms  -> rev=2
+get /cfg/timeout --rev=1   -> 500ms   （旧值还在历史里）
+
+=== 二、watch：从哪个修订号开始看，漏掉的事件就补放哪些 ===
+（新观察者上线，先收到补放的历史事件）
+  rev=1 PUT /cfg/timeout = 500ms
+  rev=2 PUT /cfg/timeout = 5000ms
+补放完毕，跟进新写入：
+  rev=3 PUT /cfg/retry = 2
+
+=== 三、lease：到期不续约，存储端替你删 ===
+TTL=2s 的租约授予，key 挂上去：/sd/order-svc/A = 10.0.0.7:9000
+get /sd/order-svc/A        -> 10.0.0.7:9000
+（睡 2.5 秒，没有任何人续约）
+  rev=4 DELETE /sd/order-svc/A   （租约到期，存储端删的）
+get /sd/order-svc/A        -> ""   （key 自己消失了）

@@ -1,0 +1,112 @@
+# 44.22 计数系统 · 原始回显（本机实测）
+环境：macOS arm64 / Docker 29.9.2 / mysql:8.0.46 / redis:7.4-alpine (Redis 7.4.12) / Go 1.27.1
+日期：2026-12-13；MySQL 端口 13322，Redis 端口 16379；DSN 密码见 README（本地实验容器）
+
+===== A. MySQL COUNT 成本（20 万行，无二级索引→建索引） =====
+s
+### 1. 真实行数
+real_rows
+200000
+s
+### 2. TABLE_ROWS 未 ANALYZE
+TABLE_ROWS
+200000
+s
+### 3. ANALYZE 后 TABLE_ROWS
+Table	Op	Msg_type	Msg_text
+cntlab.t_order	analyze	status	OK
+TABLE_ROWS
+200096
+s
+### 4a. EXPLAIN ANALYZE COUNT(*) 无二级索引
+EXPLAIN
+-> Count rows in t_order  (actual time=5.29..5.29 rows=1 loops=1)\n
+s
+### 4b. EXPLAIN ANALYZE COUNT(uid) 无二级索引
+EXPLAIN
+-> Aggregate: count(t_order.uid)  (cost=40155 rows=1) (actual time=27.2..27.2 rows=1 loops=1)\n    -> Table scan on t_order  (cost=20146 rows=200096) (actual time=0.73..20.7 rows=200000 loops=1)\n
+s
+### 5a. 建二级索引后 EXPLAIN COUNT(*)
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	t_order	NULL	index	NULL	idx_uid	5	NULL	200096	100.00	Using index
+s
+### 5b. 建索引后 EXPLAIN ANALYZE COUNT(*)
+EXPLAIN
+-> Count rows in t_order  (actual time=14.7..14.7 rows=1 loops=1)\n
+s
+### 6. Handler_read_next
+COUNT(*)
+200000
+Variable_name	Value
+Handler_read_next	200000
+
+===== B. Go 生产演示 =====
+--- mvcc（三会话可见性）---
+基线：t_order 有 200000 行
+会话 A：BEGIN 后第一次 COUNT(*) = 200000（视图停在插入前）
+会话 B：BEGIN 后插入一行，自己查 COUNT(*) = 200001（自己的插入可见）
+会话 B：COMMIT（插入已提交）
+会话 A：B 提交后，同一事务再查 COUNT(*) = 200000（RR 下视图不变）
+会话 C：新查询 COUNT(*) = 200001（看到已提交的行）
+
+结论：同一张表，A 看不到 B 的插入、C 看得到——'总数'取决于谁在问。
+InnoDB 无法存一个全局总数给所有人用，这就是 COUNT(*) 必须逐行读的根因。
+--- exact（同事务 vs 跨事务）---
+同事务：t_order 有 200001 行，t_counter.cnt=200001，一致=true
+跨事务：t_order 有 200001 行，t_counter.cnt=200002，一致=false（计数多算 1）
+--- batch（合批 25×）---
+逐条写： 1,000,000 次写   本地耗时    0.85 ms
+合批写：    40,000 次写   本地耗时    6.48 ms  （每 500 个事件落一次）
+写次数降低 25 倍；结果一致 true
+注意：本地 CPU 时间可能变长——合批买的是网络往返削减（RTT×次数），不是 CPU。
+
+===== C. TABLE_ROWS 陈旧统计（10 万→20 万行） =====
+Table	Op	Msg_type	Msg_text
+cntlab.t_stale	analyze	status	OK
+s
+统计定格在 10 万行
+TABLE_ROWS
+97943
+s
+再灌到 20 万行但不 ANALYZE
+real_rows
+200000
+stale_estimate
+97943
+Table	Op	Msg_type	Msg_text
+cntlab.t_stale	analyze	status	OK
+s
+ANALYZE 后重新采样
+fresh_estimate
+200376
+
+===== D. Redis 内存：每 key / 合并 Hash / 失败路径 =====
+redis_version:7.4.12 (redis:7.4-alpine), 平台 macOS arm64 / Docker 29.9.2
+
+-- 单 key MEMORY USAGE --
+SET cnt:1 1        -> MEMORY USAGE cnt:1  = 48 字节
+HSET c:1 fwd 0 cmt 0 like 0 read 0 -> MEMORY USAGE c:1 = 88 字节
+
+-- 20 万个独立 key（cnt:key:0..199999，INCR）--
+before used_memory: 1143112
+after  used_memory: 11314392  (10.79M)
+DBSIZE: 200000
+每 key = (11314392-1143112)/200000 = 50.9 字节
+
+-- 5 万个对象 × 4 独立 key = 20 万 key --
+used_memory: 11339232
+每 key = (11339232-1143112)/200000 = 51.0 字节
+
+-- 5 万个对象 × 1 Hash(4 field) = 5 万 key --
+used_memory: 6511464
+每对象 = (6511464-1143112)/50000 = 107.4 字节（含 4 个 field）
+合并成 Hash 每对象省 97 字节，内存降 47%
+
+-- 失败路径 --
+SET like:str hello
+HINCRBY like:str like 1
+(error) WRONGTYPE Operation against a key holding the wrong kind of value
+
+SET cnt:bad abc
+INCR cnt:bad
+(error) ERR value is not an integer or out of range

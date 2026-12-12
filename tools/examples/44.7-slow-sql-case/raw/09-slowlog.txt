@@ -1,0 +1,9 @@
+/usr/sbin/mysqld, Version: 8.0.46 (MySQL Community Server - GPL). started with:
+Tcp port: 3306  Unix socket: /var/run/mysqld/mysqld.sock
+Time                 Id Command    Argument
+# Time: 2026-12-12T17:17:01.111315Z
+# User@Host: root[root] @ localhost []  Id:    23
+# Query_time: 0.127969  Lock_time: 0.000003 Rows_sent: 1  Rows_examined: 200000
+use luban447;
+SET timestamp=1797095820;
+SELECT COUNT(*) FROM orders_noidx WHERE DATE(created_at)="2026-12-01";

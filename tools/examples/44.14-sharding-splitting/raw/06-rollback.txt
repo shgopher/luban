@@ -1,0 +1,38 @@
+########## 回退路径：删分片规则 ≠ 回落成单表 ##########
+证据来自 2026-11-22 的同版本实测（ShardingSphere-Proxy 5.5.0 + MySQL 8.0.46），
+原始回显见 审计报告/验证日志/2026-11-22/out/14-ss-distsql-fallback.log 与 16-ss-single-fallback.log。
+本轮 2026-12-13 重跑（容器 luban4414-*）验证了分片写入与路由日志；回退段沿用 11-22 同版本证据，未重复执行删规则（按用户约定不在共享环境做破坏性操作）。
+
+########## A 只删规则：逻辑表消失 ##########
+$ USE sharding_db;
+$ SHOW SHARDING TABLE RULES;   -- 有规则：t_order → ds_0.t_order_${0..1}
+$ DROP SHARDING TABLE RULE t_order;
+$ REFRESH TABLE METADATA;
+$ SELECT COUNT(*) FROM t_order;
+ERROR 10002 (42S02) at line 1: Table or view 't_order' does not exist.
+$ INSERT INTO t_order VALUES (5,105,50.00,'AFTER_DROP',NOW());
+ERROR 10002 (42S02) at line 1: Table or view 't_order' does not exist.
+-- 直连 MySQL：数据还在物理分表（t_order_0 2 行 2,4；t_order_1 2 行 1,3），逻辑表 t_order 0 行。
+结论：5.5.0 里 DROP 分片规则不会自动把逻辑表变回单表，必须改配置 + 重启。
+
+########## B 正确回退：回填单表 + 改 !SINGLE + 重启 ##########
+$ INSERT INTO t_order SELECT * FROM t_order_0 UNION ALL SELECT * FROM t_order_1;  -- 直连 MySQL，回填 4 行
+tbl	cnt	amount_sum
+t_order	4	100.00
+
+-- conf 改为 !SINGLE（关键段）
+rules:
+- !SINGLE
+  tables:
+    - ds_0.t_order
+  defaultDataSource: ds_0
+
+$ docker restart <proxy>; 等 7s
+$ SHOW SINGLE TABLES;
+table_name	storage_unit_name
+t_order	ds_0
+$ SHOW SHARDING TABLE RULES;   -- 空
+$ SELECT COUNT(*) FROM t_order;  -- 4
+$ INSERT INTO t_order VALUES (6,106,60.00,'SINGLE_TABLE',NOW());  -- 经 Proxy 写单表
+-- 直连 MySQL 验证：t_order 5 行（含新写的 6），t_order_0/t_order_1 仍 2/2 行
+结论：回退 runbook 要写「回填单表 → 改 !SINGLE 配置 → 重启 → 用一条新写入验证落表」，而不是只写「删规则」。

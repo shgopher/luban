@@ -1,0 +1,8 @@
+[1] 连接成功，driver = postgres
+[2] VERSION() = CockroachDB CCL v24.3.5 (x86_64-pc-linux-gnu, built 2025/02/03 17:28:15, go1.22.8 X:nocoverageredesign)
+[3] 两个事务都读到 n=0 / 0
+[4] 后提交者收到： pq: restart transaction: TransactionRetryWithProtoRefreshError: WriteTooOldError: write for key /Table/104/1/1/0 at timestamp 1797100387.611976933,0 too old; must write at or above 1797100387.611976933,2: "sql txn" meta={id=32295562 key=/Table/104/1/1/0 iso=Serializable pri=0.00260826 epo=0 ts=1797100387.611976933,2 min=1797100387.611976933,0 seq=0} lock=true stat=PENDING rts=1797100387.611976933,0 wto=false gul=1797100388.111976933,0
+    SQLSTATE = 40001
+[5] 第 1 次尝试提交成功
+[6] 最终 n = 2
+EXIT=0

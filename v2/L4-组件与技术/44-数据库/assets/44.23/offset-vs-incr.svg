@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <text x="450" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2933">一条系统通知来了：两种写法，写成本差一亿倍</text>
+
+  <!-- 左：推模式 遍历用户 -->
+  <rect x="26" y="62" width="410" height="330" rx="12" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="231" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">❌ 给每个用户 +1（推模式）</text>
+  <rect x="180" y="106" width="102" height="34" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="231" y="128" text-anchor="middle" font-size="13" fill="#7c2d12">一条新通知</text>
+  <path d="M231 140 L231 160" stroke="#b45309" stroke-width="2" marker-end="url(#a1)"/>
+  <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker></defs>
+  <g fill="#ffffff" stroke="#b45309" stroke-width="1.2" font-size="11" fill-opacity="1">
+    <rect x="46" y="168" width="86" height="30" rx="6"/><rect x="188" y="168" width="86" height="30" rx="6"/><rect x="330" y="168" width="86" height="30" rx="6"/>
+    <rect x="46" y="210" width="86" height="30" rx="6"/><rect x="188" y="210" width="86" height="30" rx="6"/><rect x="330" y="210" width="86" height="30" rx="6"/>
+    <rect x="46" y="252" width="86" height="30" rx="6"/><rect x="188" y="252" width="86" height="30" rx="6"/><rect x="330" y="252" width="86" height="30" rx="6"/>
+  </g>
+  <g font-size="11" fill="#7c2d12" text-anchor="middle">
+    <text x="89" y="187">u1: +1</text><text x="231" y="187">u2: +1</text><text x="373" y="187">u3: +1</text>
+    <text x="89" y="229">u4: +1</text><text x="231" y="229">…: +1</text><text x="373" y="229">u6: +1</text>
+    <text x="89" y="271">u7: +1</text><text x="231" y="271">…: +1</text><text x="373" y="271">u1亿: +1</text>
+  </g>
+  <text x="231" y="312" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">1 亿次写</text>
+  <text x="231" y="336" text-anchor="middle" font-size="11" fill="#9a3412">1亿 × 1ms ≈ 27.8 小时</text>
+  <text x="231" y="362" text-anchor="middle" font-size="11" fill="#9a3412">绝大多数用户根本不看通知</text>
+
+  <!-- 右：偏移量 -->
+  <rect x="464" y="62" width="410" height="330" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="669" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">✅ 记一个全局进度（偏移量）</text>
+  <rect x="500" y="108" width="150" height="40" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="575" y="127" text-anchor="middle" font-size="12" fill="#115e59">notice:latest_id</text>
+  <text x="575" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">1030</text>
+  <text x="700" y="134" font-size="12" fill="#0f766e">全局只写 1 次</text>
+  <rect x="500" y="176" width="338" height="120" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+  <text x="519" y="200" font-size="12" font-weight="700" fill="#115e59">每个用户只存"我读到哪儿了"</text>
+  <text x="519" y="226" font-size="12" fill="#0f766e">u1001 → notice = 1024</text>
+  <text x="519" y="250" font-size="12" fill="#0f766e">u1002 → notice = 空（新用户）</text>
+  <text x="519" y="274" font-size="12" fill="#0f766e">u1003 → notice = 1030（刚看过）</text>
+  <text x="669" y="326" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">未读 = 1030 − 读到哪儿</text>
+  <text x="669" y="352" text-anchor="middle" font-size="11" fill="#115e59">写侧 1 次；读的时候才算差值</text>
+  <text x="669" y="374" text-anchor="middle" font-size="11" fill="#115e59">1 亿人在不在，写成本都是 1</text>
+</svg>

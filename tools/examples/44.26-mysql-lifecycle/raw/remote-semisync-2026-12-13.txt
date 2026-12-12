@@ -1,0 +1,36 @@
+===== Q1 源库/复制重新对位 =====
+SOURCE_BINLOG=binlog.000009 POS=157
+Rpl_semi_sync_source_status	ON
+Rpl_semi_sync_source_clients	1
+===== Q2 建库建表并确认复制 =====
+luban4426c
+*************************** 1. row ***************************
+semi_t
+CREATE TABLE `semi_t` (
+  `id` int NOT NULL,
+  `note` varchar(64) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+===== Q3 半同步写入：yes_tx 增加，从库立即可见 =====
+Rpl_semi_sync_source_yes_tx	2
+Rpl_semi_sync_source_yes_tx	3
+1	acked-by-semi-sync
+===== Q4 失败路径：停从库 IO 线程，主库等 3 秒后退化异步 =====
+elapsed=3.04 s
+Rpl_semi_sync_source_status	OFF
+Rpl_semi_sync_source_no_tx	1
+1	acked-by-semi-sync
+===== Q5 恢复 IO 线程，追平后半同步重新 ON =====
+1	acked-by-semi-sync
+2	degraded-to-async
+Rpl_semi_sync_source_status	ON
+Rpl_semi_sync_source_clients	1
+===== Q6 切主：停源库（不删容器），从库持全部已确认事务并写入 =====
+SOURCE_STOPPED
+1	acked-by-semi-sync
+2	degraded-to-async
+binlog.000003	1277			
+1	acked-by-semi-sync
+2	degraded-to-async
+3	promoted-replica-write
+===== DONE =====

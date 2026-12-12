@@ -1,0 +1,11 @@
+aster.java:406)
+	at org.apache.flink.runtime.jobmaster.JobMaster.<init>(JobMaster.java:383)
+	at org.apache.flink.runtime.jobmaster.factories.DefaultJobMasterServiceFactory.internalCreateJobMasterService(DefaultJobMasterServiceFactory.java:128)
+	at org.apache.flink.runtime.jobmaster.factories.DefaultJobMasterServiceFactory.lambda$createJobMasterService$0(DefaultJobMasterServiceFactory.java:100)
+	at org.apache.flink.util.function.FunctionUtils.lambda$uncheckedSupplier$4(FunctionUtils.java:112)
+	... 5 more
+Caused by: java.io.IOException: Failed to create directory for shared state: file:/data/ckp/613f14908d874021d7a250e4a97b1e1f/shared
+	at org.apache.flink.runtime.state.filesystem.FsCheckpointStorageAccess.initializeBaseLocationsForCheckpoint(FsCheckpointStorageAccess.java:143)
+	at org.apache.flink.runtime.checkpoint.CheckpointCoordinator.<init>(CheckpointCoordinator.java:361)
+	... 19 more
+

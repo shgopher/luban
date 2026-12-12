@@ -1,0 +1,235 @@
+# 环境：Linux 6.8.0-48-generic x86_64
+# Docker: 29.10.2
+# 镜像：quay.io/coreos/etcd:v3.5.21（单节点，客户端端口只绑 127.0.0.1）
+
+$ docker run -d --name etcd0 -p 127.0.0.1:2379:2379 quay.io/coreos/etcd:v3.5.21 etcd --name etcd0 --advertise-client-urls http://127.0.0.1:2379 --listen-client-urls http://0.0.0.0:2379
+a3b888e569d6b93338cecd1e32cb0ec6f5dd0fa44d10c478252e413e4c44379e
+
+$ docker logs etcd0 2>&1 | grep "ready to serve client requests"
+{"level":"info","ts":"2026-12-12T13:11:13.967884Z","caller":"embed/serve.go:124","msg":"ready to serve client requests"}
+
+$ docker ps --format "{{.Names}} {{.Image}} {{.Status}} {{.Ports}}" | grep etcd0
+etcd0 quay.io/coreos/etcd:v3.5.21 Up 1 second 127.0.0.1:2379->2379/tcp, 2380/tcp
+
+$ docker exec etcd0 etcdctl version
+etcdctl version: 3.5.21
+API version: 3.5
+
+$ docker exec etcd0 sh -c "echo hi"
+OCI runtime exec failed: exec failed: unable to start container process: exec: "sh": executable file not found in $PATH
+(exit=127)
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 endpoint health
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 4.947758ms
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 endpoint status -w table
++----------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|    ENDPOINT    |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++----------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| 127.0.0.1:2379 | 8e9e05c52164694d |  3.5.21 |   20 kB |      true |      false |         2 |          5 |                  5 |        |
++----------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 member list -w table
++------------------+---------+-------+-----------------------+-----------------------+------------+
+|        ID        | STATUS  | NAME  |      PEER ADDRS       |     CLIENT ADDRS      | IS LEARNER |
++------------------+---------+-------+-----------------------+-----------------------+------------+
+| 8e9e05c52164694d | started | etcd0 | http://localhost:2380 | http://127.0.0.1:2379 |      false |
++------------------+---------+-------+-----------------------+-----------------------+------------+
+
+$ curl -s http://127.0.0.1:2379/health
+{"health":"true","reason":""}
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 put /cfg/order/prod/timeout 500ms
+OK
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /cfg/order/prod/timeout
+/cfg/order/prod/timeout
+500ms
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /cfg/order/prod/timeout -w json
+{"header":{"cluster_id":14841639068965178418,"member_id":10276657743932975437,"revision":2,"raft_term":2},"kvs":[{"key":"L2NmZy9vcmRlci9wcm9kL3RpbWVvdXQ=","create_revision":2,"mod_revision":2,"version":1,"value":"NTAwbXM="}],"count":1}
+
+$ echo "L2NmZy9vcmRlci9wcm9kL3RpbWVvdXQ=" | base64 -d; echo; echo "NTAwbXM=" | base64 -d
+/cfg/order/prod/timeout
+500ms
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 put /cfg/order/prod/timeout 5000ms
+OK
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /cfg/order/prod/timeout --rev=2
+/cfg/order/prod/timeout
+500ms
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 put /cfg/order/prod/retry 2
+OK
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 put /cfg/pay/prod/timeout 300ms
+OK
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get --prefix /cfg/
+/cfg/order/prod/retry
+2
+/cfg/order/prod/timeout
+5000ms
+/cfg/pay/prod/timeout
+300ms
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 del /cfg/pay/prod/timeout
+1
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /cfg/pay/prod/timeout
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 del /cfg/pay/prod/timeout
+0
+
+$ (docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 watch --prefix /cfg/ > /tmp/watch1.log 2>&1 &)
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 put /cfg/order/prod/timeout 800ms
+OK
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 put /cfg/order/prod/retry 3
+OK
+--- watch 端（第一个终端）收到的内容 ---
+PUT
+/cfg/order/prod/timeout
+800ms
+PUT
+/cfg/order/prod/retry
+3
+--- 另开 watch，指定 --rev=2：把 2 号修订以来发生过的事全部补放一遍 ---
+
+$ (docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 watch --rev=2 --prefix /cfg/ > /tmp/watch2.log 2>&1 &)
+PUT
+/cfg/order/prod/timeout
+500ms
+PUT
+/cfg/order/prod/timeout
+5000ms
+PUT
+/cfg/order/prod/retry
+2
+PUT
+/cfg/pay/prod/timeout
+300ms
+DELETE
+/cfg/pay/prod/timeout
+
+PUT
+/cfg/order/prod/timeout
+800ms
+PUT
+/cfg/order/prod/retry
+3
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 compact 5
+compacted revision 5
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /cfg/order/prod/timeout --rev=2
+{"level":"warn","ts":"2026-12-12T13:11:26.575716Z","logger":"etcd-client","caller":"v3@v3.5.21/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc00025e780/127.0.0.1:2379","attempt":0,"error":"rpc error: code = OutOfRange desc = etcdserver: mvcc: required revision has been compacted"}
+Error: etcdserver: mvcc: required revision has been compacted
+
+$ timeout 5 docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 watch --rev=2 --prefix /cfg/
+watch was canceled (etcdserver: mvcc: required revision has been compacted)
+Error: watch is canceled by the server
+(exit=5)
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 lease grant 6
+lease 694da26a6105a718 granted with TTL(6s)
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 put /sd/order-svc/10.0.0.7 10.0.0.7:9000 --lease=694da26a6105a718
+OK
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /sd/order-svc/10.0.0.7
+/sd/order-svc/10.0.0.7
+10.0.0.7:9000
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 lease timetolive 694da26a6105a718
+lease 694da26a6105a718 granted with TTL(6s), remaining(5s)
+
+$ sleep 8   # 不续约，等它过期
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 lease timetolive 694da26a6105a718   # 8 秒后再查
+lease 694da26a6105a718 already expired
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /sd/order-svc/10.0.0.7
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 put /sd/x 1 --lease=694da26a6105a718   # 拿已过期的租约写
+{"level":"warn","ts":"2026-12-12T13:11:35.872728Z","logger":"etcd-client","caller":"v3@v3.5.21/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc00025e5a0/127.0.0.1:2379","attempt":0,"error":"rpc error: code = NotFound desc = etcdserver: requested lease not found"}
+Error: etcdserver: requested lease not found
+--- 续约：TTL 300 的租约挂上 keep-alive ---
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 lease grant 300
+lease 694da26a6105a71f granted with TTL(300s)
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 put /sd/tmp hello --lease=694da26a6105a71f
+OK
+$ timeout 5 docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 lease keep-alive 694da26a6105a71f
+lease 694da26a6105a71f keepalived with TTL(300)
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /sd/tmp
+/sd/tmp
+hello
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 lease revoke 694da26a6105a71f   # 主动吊销，不等到期
+lease 694da26a6105a71f revoked
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /sd/tmp
+
+$ docker exec -i etcd0 etcdctl --endpoints=127.0.0.1:2379 txn <<EOF
+mod("/cfg/order/prod/timeout") > "0"
+
+put /cfg/order/prod/timeout 800ms
+
+put /cfg/order/prod/timeout 500ms
+
+EOF
+SUCCESS
+
+OK
+--- 第二次：条件故意写错（mod = 999），走失败分支 ---
+$ docker exec -i etcd0 etcdctl --endpoints=127.0.0.1:2379 txn <<EOF
+mod("/cfg/order/prod/timeout") = "999"
+
+put /cfg/order/prod/timeout 800ms
+
+put /cfg/order/prod/timeout 500ms
+
+EOF
+FAILURE
+
+OK
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 get /cfg/order/prod/timeout
+/cfg/order/prod/timeout
+500ms
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2379 txn <<EOF   # 故意不带 -i
+mod("/cfg/order/prod/timeout") > "0"
+
+put /cfg/order/prod/timeout 800ms
+
+put /cfg/order/prod/timeout 500ms
+
+EOF
+Error: EOF
+(exit=3)
+
+$ docker exec etcd0 etcdctl --endpoints=127.0.0.1:2399 endpoint health
+{"level":"warn","ts":"2026-12-12T13:11:47.336170Z","logger":"client","caller":"v3@v3.5.21/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc00025e5a0/127.0.0.1:2399","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = latest balancer error: last connection error: connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:2399: connect: connection refused\""}
+127.0.0.1:2399 is unhealthy: failed to commit proposal: context deadline exceeded
+Error: unhealthy cluster
+
+$ dd if=/dev/zero bs=1M count=2 2>/dev/null | docker exec -i etcd0 etcdctl --endpoints=127.0.0.1:2379 put /too/big   # 2MB：客户端上限
+{"level":"warn","ts":"2026-12-12T13:11:47.513298Z","logger":"etcd-client","caller":"v3@v3.5.21/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0003f8000/127.0.0.1:2379","attempt":0,"error":"rpc error: code = ResourceExhausted desc = trying to send message larger than max (2097167 vs. 2097152)"}
+Error: rpc error: code = ResourceExhausted desc = trying to send message larger than max (2097167 vs. 2097152)
+
+$ dd if=/dev/zero bs=1024 count=1600 2>/dev/null | docker exec -i etcd0 etcdctl --endpoints=127.0.0.1:2379 put /too/big   # 1.6MB：服务端上限
+{"level":"warn","ts":"2026-12-12T13:11:47.701226Z","logger":"etcd-client","caller":"v3@v3.5.21/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0003f8000/127.0.0.1:2379","attempt":0,"error":"rpc error: code = InvalidArgument desc = etcdserver: request is too large"}
+Error: etcdserver: request is too large
+
+
+$ docker stop etcd0
+etcd0
+
+$ docker rm etcd0
+etcd0
+
+$ ss -ltn | grep 2379 || echo "2379 已释放"
+2379 已释放

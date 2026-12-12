@@ -1,0 +1,15 @@
+USE cntlab;
+DROP TABLE IF EXISTS t_stale;
+CREATE TABLE t_stale(id INT PRIMARY KEY, v INT);
+SET SESSION cte_max_recursion_depth = 300000;
+INSERT INTO t_stale(id,v) WITH RECURSIVE seq(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM seq WHERE n<100000) SELECT n,n FROM seq;
+ANALYZE TABLE t_stale;
+SELECT '统计定格在 10 万行' AS s;
+SELECT TABLE_ROWS FROM information_schema.TABLES WHERE TABLE_SCHEMA='cntlab' AND TABLE_NAME='t_stale';
+INSERT INTO t_stale(id,v) WITH RECURSIVE seq(n) AS (SELECT 100001 UNION ALL SELECT n+1 FROM seq WHERE n<200000) SELECT n,n FROM seq;
+SELECT '再灌到 20 万行但不 ANALYZE' AS s;
+SELECT COUNT(*) AS real_rows FROM t_stale;
+SELECT TABLE_ROWS AS stale_estimate FROM information_schema.TABLES WHERE TABLE_SCHEMA='cntlab' AND TABLE_NAME='t_stale';
+ANALYZE TABLE t_stale;
+SELECT 'ANALYZE 后重新采样' AS s;
+SELECT TABLE_ROWS AS fresh_estimate FROM information_schema.TABLES WHERE TABLE_SCHEMA='cntlab' AND TABLE_NAME='t_stale';

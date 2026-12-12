@@ -65,9 +65,13 @@ else
   echo "== 5. change buffer：60 万行随机二级索引键，观察 ibuf（约 2 分钟）=="
   $M -t < code/04-change-buffer.sql
   echo "-- SHOW ENGINE INNODB STATUS 的 change buffer 段 --"
-  $M -E -e "SHOW ENGINE INNODB STATUS" | grep -A5 "INSERT BUFFER AND ADAPTIVE HASH INDEX" || true
+  $M -E -e "SHOW ENGINE INNODB STATUS" | grep -A6 "INSERT BUFFER AND ADAPTIVE HASH INDEX" || true
 fi
 
 echo
-echo "== 6. 收尾 =="
+echo "== 6. 哈希 / 前缀索引 / 失败路径 / 可退（--force 才会跨过故意失败的两条）=="
+$M --force -t < code/05-hash-prefix-failures.sql
+
+echo
+echo "== 7. 收尾 =="
 echo "容器 $NAME 会被 trap 删除；如需保留调试：注释掉 run.sh 里的 trap cleanup EXIT"

@@ -1,0 +1,62 @@
+$ cypher-shell 'MATCH (n) DETACH DELETE n;'
+
+$ cypher-shell 'MERGE (i1:Item {name:'i1'}) MERGE (i2:Item {name:'i2'}) MERGE (i3:Item {name:'i3'}) MERGE (u1:Person {name:'u1'}) MERGE (u2:Person {name:'u2'}) MERGE (u3:Person {name:'u3'}) MERGE (u1)-[:BOUGHT]->(i1) MERGE (u1)-[:BOUGHT]->(i2) MERGE (u2)-[:BOUGHT]->(i1) MERGE (u2)-[:BOUGHT]->(i3) MERGE (u3)-[:BOUGHT]->(i2) MERGE (u3)-[:BOUGHT]->(i3) RETURN count(*) AS clauses;'
+clauses
+1
+
+$ cypher-shell 'MATCH (n) RETURN labels(n)[0] AS kind, count(*) AS nodes ORDER BY kind;'
+kind, nodes
+"Item", 3
+"Person", 3
+
+$ cypher-shell 'MATCH ()-[r:BOUGHT]->() RETURN count(r) AS edges;'
+edges
+6
+
+$ cypher-shell 'MATCH (i:Item {name:'i1'})-[r:BOUGHT*1..2]-(other) RETURN DISTINCT other.name AS name ORDER BY name;'
+name
+"i2"
+"i3"
+"u1"
+"u2"
+
+$ cypher-shell 'PROFILE MATCH (p:Person {name:'u1'}) RETURN p.name AS name;'
+name
+"u1"
+Plan: "PROFILE"
+Statement: "READ_ONLY"
+Version: "5"
+Planner: "COST"
+Runtime: "SLOTTED"
+Time: 343
+DbHits: 7
+Rows: 1
+Memory (Bytes): 64
+
+$ cypher-shell 'CREATE INDEX person_name IF NOT EXISTS FOR (p:Person) ON (p.name);'
+
+$ cypher-shell 'CALL db.awaitIndexes();'
+
+$ cypher-shell 'PROFILE MATCH (p:Person {name:'u1'}) RETURN p.name AS name;'
+name
+"u1"
+Plan: "PROFILE"
+Statement: "READ_ONLY"
+Version: "5"
+Planner: "COST"
+Runtime: "SLOTTED"
+Time: 930
+DbHits: 2
+Rows: 1
+Memory (Bytes): 64
+
+$ cypher-shell 'MATCH (p:Person {nmae:'u1'}) RETURN p.name AS name;'
+
+$ cypher-shell 'DROP INDEX person_name;'
+
+$ cypher-shell 'MATCH (n) DETACH DELETE n;'
+
+$ cypher-shell 'MATCH (n) RETURN count(n) AS nodes;'
+nodes
+0
+

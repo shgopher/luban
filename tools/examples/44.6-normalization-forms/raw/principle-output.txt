@@ -1,0 +1,21 @@
+表：player_game（球员-比赛）
+  候选键：(player_id,game_id)
+  2NF=false（[player_id] -> age：age 是非主属性，却只依赖候选键的一部分 [player_id]）
+  3NF=false（[player_id] -> age：非主属性 age 经由非键 [player_id] 传递依赖候选键）
+  BCNF=false（[player_id] -> [age]：决定因素 [player_id] 的闭包是 [player_id age]，不含全部属性，不是候选键）
+  → 最高满足：1NF
+
+表：orders_bad（订单-城市）
+  候选键：(order_id)
+  2NF=true（非主属性都完全依赖候选键）
+  3NF=false（[user_id] -> user_city：非主属性 user_city 经由非键 [user_id] 传递依赖候选键）
+  BCNF=false（[user_id] -> [user_city]：决定因素 [user_id] 的闭包是 [user_id user_city]，不含全部属性，不是候选键）
+  → 最高满足：2NF
+
+表：warehouse_keeper（仓库-管理员-物品）
+  候选键：(warehouse,item) / (keeper,item)
+  2NF=true（非主属性都完全依赖候选键）
+  3NF=true（不存在非主属性对候选键的传递依赖）
+  BCNF=false（[warehouse] -> [keeper]：决定因素 [warehouse] 的闭包是 [warehouse keeper]，不含全部属性，不是候选键）
+  → 最高满足：3NF
+

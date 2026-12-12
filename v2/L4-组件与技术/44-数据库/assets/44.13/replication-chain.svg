@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2933">一条写语句怎样跑到从库：账、送信、照账重做</text>
+
+  <!-- 主库 -->
+  <rect x="24" y="78" width="228" height="310" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="138" y="108" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">主库（只它接写）</text>
+  <rect x="46" y="132" width="184" height="46" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="138" y="153" text-anchor="middle" font-size="13" fill="#1f2933">Go 程序：INSERT 一条订单</text>
+  <text x="138" y="170" text-anchor="middle" font-size="11" fill="#64748b">等价于 GORM 的 db.Create(&amp;order)</text>
+  <rect x="46" y="196" width="184" height="58" rx="8" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="138" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">提交成功 → 写 binlog</text>
+  <text x="138" y="239" text-anchor="middle" font-size="11" fill="#64748b">binlog = 「做了什么」的账本</text>
+  <rect x="46" y="272" width="184" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="138" y="294" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">dump thread</text>
+  <text x="138" y="314" text-anchor="middle" font-size="11" fill="#64748b">把账本发给从库</text>
+  <text x="138" y="360" text-anchor="middle" font-size="11" fill="#b45309">客户端已拿到成功，此刻从库可能还没收到</text>
+
+  <!-- 箭头 -->
+  <line x1="256" y1="300" x2="340" y2="300" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="298" y="284" text-anchor="middle" font-size="11" fill="#1d4ed8">网络传输</text>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1d4ed8"/></marker></defs>
+
+  <!-- 从库 -->
+  <rect x="348" y="78" width="528" height="310" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="612" y="108" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">从库（承接读；默认拒绝写）</text>
+
+  <rect x="370" y="132" width="170" height="66" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="455" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">IO thread</text>
+  <text x="455" y="174" text-anchor="middle" font-size="11" fill="#64748b">收到账本，写 relay log</text>
+  <text x="455" y="190" text-anchor="middle" font-size="11" fill="#64748b">relay log = 暂存账本</text>
+
+  <line x1="544" y1="165" x2="586" y2="165" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrow2)"/>
+  <defs><marker id="arrow2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b45309"/></marker></defs>
+
+  <rect x="592" y="132" width="262" height="66" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="723" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">SQL thread / worker</text>
+  <text x="723" y="174" text-anchor="middle" font-size="11" fill="#64748b">照 relay log 把写重做一遍</text>
+  <text x="723" y="190" text-anchor="middle" font-size="11" fill="#64748b">重做完成，这一行才「对读可见」</text>
+
+  <rect x="370" y="222" width="484" height="58" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="612" y="243" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">从库表数据</text>
+  <text x="612" y="263" text-anchor="middle" font-size="11" fill="#64748b">读请求路由到这里时，读到的是「已经重做完」的版本</text>
+
+  <rect x="370" y="304" width="484" height="58" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="612" y="325" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">两段延迟：收到之前 + 重做不完</text>
+  <text x="612" y="345" text-anchor="middle" font-size="11" fill="#64748b">客户端拿到成功 ≠ 从库已经有这条数据</text>
+
+  <text x="450" y="428" text-anchor="middle" font-size="12" fill="#334155">记住这条链的顺序：写主库 → 记 binlog → 传过去 → 写 relay log → 重做 → 从库可读</text>
+</svg>

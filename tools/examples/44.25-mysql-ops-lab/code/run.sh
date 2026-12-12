@@ -1,53 +1,51 @@
 #!/usr/bin/env bash
-# 44.25 配套实验：自增主键空洞、批量预分配、自增 ID 到顶、权限表一致性
-# 依赖：docker、mysql 客户端。默认端口 33199，可用 PORT=34199 覆盖。
+# 44.25 配套实验：只创建/读取，不删除任何容器、数据库或文件。
+# 依赖：docker。默认容器名 luban4425-mysql，已存在时直接复用。
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-PORT=${PORT:-33199}
-NAME=${NAME:-mysqllab-4425-example}
-export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
-export DOCKER_HOST=${DOCKER_HOST:-unix://$HOME/.docker/run/docker.sock}
-MYSQL=(mysql -h127.0.0.1 -P"$PORT" -uroot --protocol=TCP)
+NAME=${NAME:-luban4425-mysql}
+PW=${PW:-Lab4425Seed}
 
-cleanup() { docker rm -f "$NAME" >/dev/null 2>&1 || true; }
-trap cleanup EXIT
+if ! docker ps -a --format '{{.Names}}' | grep -q "^$NAME$"; then
+  docker run -d --name "$NAME" -e MYSQL_ROOT_PASSWORD="$PW" mysql:8.0.46 \
+    --server-id=44251 --log-bin=mysql-bin --binlog-format=ROW --binlog-row-image=FULL \
+    --gtid-mode=ON --enforce-gtid-consistency=ON \
+    --innodb-buffer-pool-size=32M --max-connections=50 >/dev/null
+fi
 
-# 端口可能被上一次残留占用，先清掉同名容器
-docker rm -f "$NAME" >/dev/null 2>&1 || true
-
-echo "== 启动 MySQL 8.0（端口 $PORT，首次初始化约 1–3 分钟）"
-docker run -d --rm --name "$NAME" \
-  -e MYSQL_ALLOW_EMPTY_PASSWORD=yes -e MYSQL_ROOT_HOST=% \
-  -p "127.0.0.1:$PORT:3306" mysql:8.0 \
-  --innodb-buffer-pool-size=128M --max-connections=200 >/dev/null
+# 有些共享主机会改写 MYSQL_ROOT_PASSWORD，按容器实际环境值取密码
+PW=$(docker inspect "$NAME" --format '{{range .Config.Env}}{{println .}}{{end}}' \
+  | grep '^MYSQL_ROOT_PASSWORD=' | cut -d= -f2)
 
 for _ in $(seq 1 150); do
-  "${MYSQL[@]}" -N -e 'select 1' >/dev/null 2>&1 && break
+  docker exec "$NAME" mysql -uroot -p"$PW" -e 'SELECT 1' >/dev/null 2>&1 && break
   sleep 2
 done
-
-if ! "${MYSQL[@]}" -N -e 'select 1' >/dev/null 2>&1; then
+if ! docker exec "$NAME" mysql -uroot -p"$PW" -e 'SELECT 1' >/dev/null 2>&1; then
   echo "MySQL 未就绪，容器日志尾部：" >&2
   docker logs "$NAME" 2>&1 | tail -20 >&2
   exit 1
 fi
 
-echo
 echo "== 环境"
-"${MYSQL[@]}" -t -e "select version() as version,
-  @@innodb_buffer_pool_size/1024/1024 as bp_mb,
-  @@transaction_isolation as iso,
-  @@binlog_format as binlog_fmt,
-  @@innodb_autoinc_lock_mode as autoinc_mode;"
+docker exec "$NAME" mysql -uroot -p"$PW" -t -e "SELECT VERSION() AS version, @@binlog_format AS fmt, @@binlog_row_image AS img, @@innodb_autoinc_lock_mode AS lock_mode;"
 
 echo
-echo "== 1. 自增空洞、批量分配、int unsigned 到顶（故意报 2 个错）"
-"${MYSQL[@]}" --force -t < "$HERE/autoinc.sql" || true
+echo "== 1. 误删与闪回（故意留下删除后的状态供核对）"
+docker exec -i "$NAME" mysql --force -uroot -p"$PW" < "$HERE/01-delete-flashback.sql" || true
 
 echo
-echo "== 2. grant 与 flush privileges（只改 mysql.user 的磁盘行才会不一致）"
-"${MYSQL[@]}" --force -t < "$HERE/permission.sql" || true
+echo "== 2. 自增空洞（故意报 1062/1238）"
+docker exec -i "$NAME" mysql --force -uroot -p"$PW" < "$HERE/02-autoinc.sql" || true
 
 echo
-echo "== 完成：容器已由 trap 清理"
+echo "== 3. ID 到顶（故意报 1062/1467）"
+docker exec -i "$NAME" mysql --force -uroot -p"$PW" < "$HERE/03-id-limit.sql" || true
+
+echo
+echo "== 4. 分区裁剪与 DROP PARTITION"
+docker exec -i "$NAME" mysql --force -uroot -p"$PW" < "$HERE/04-partition.sql" || true
+
+echo
+echo "== 完成：容器与数据保留，不做任何删除"

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-label="左侧 B 加树叶子按键有序排列，右侧哈希桶按键对七取模打散；等值都能一步定位，范围只能在有序叶子上走兄弟指针">
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <text x="30" y="38" font-family="sans-serif" font-size="20" font-weight="bold" fill="#0f766e">同一组键，两种摆法</text>
+  <text x="30" y="62" font-family="sans-serif" font-size="14" fill="#555">B+ 树保存大小顺序；哈希只保存「键落在哪个桶」，顺序被主动丢掉</text>
+
+  <g font-family="sans-serif">
+    <text x="40" y="96" font-size="16" font-weight="bold" fill="#0f766e">B+ 树叶子：10 | 20 | 30 → 40 | 50 | 60 → 70</text>
+    <rect x="40" y="110" width="130" height="52" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="55" y="142" fill="#222" font-size="15">10 20 30</text>
+    <rect x="210" y="110" width="130" height="52" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="225" y="142" fill="#222" font-size="15">40 50 60</text>
+    <rect x="380" y="110" width="130" height="52" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="395" y="142" fill="#222" font-size="15">70</text>
+    <line x1="170" y1="136" x2="210" y2="136" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a1)"/>
+    <line x1="340" y1="136" x2="380" y2="136" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a1)"/>
+    <text x="40" y="190" font-size="14" fill="#1d4ed8">等值 40：定位页 1；范围 (25,65]：沿 next 扫 2 页取 30/40/50/60</text>
+
+    <text x="490" y="96" font-size="16" font-weight="bold" fill="#b45309">哈希桶：桶号 = 键 % 7</text>
+    <g font-size="13" fill="#222">
+      <rect x="490" y="110" width="52" height="46" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="505" y="139">0:70</text>
+      <rect x="552" y="110" width="52" height="46" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="566" y="139">1:50</text>
+      <rect x="614" y="110" width="52" height="46" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="628" y="139">2:30</text>
+      <rect x="676" y="110" width="52" height="46" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="690" y="139">3:10</text>
+      <rect x="738" y="110" width="52" height="46" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="752" y="139">4:60</text>
+      <rect x="800" y="110" width="52" height="46" rx="5" fill="#fff7ed" stroke="#b45309" stroke-width="3"/><text x="814" y="139">5:40</text>
+      <rect x="490" y="166" width="52" height="46" rx="5" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="505" y="195">6:20</text>
+    </g>
+    <text x="490" y="236" font-size="14" fill="#b45309">等值 40：40 % 7 = 5，一步落桶</text>
+    <text x="490" y="260" font-size="14" fill="#b45309">范围 (25,65]：命中键散在桶 1/2/4/5，桶间无序 → 全扫 7 桶</text>
+
+    <rect x="40" y="296" width="812" height="40" rx="6" fill="#eefaf7" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="56" y="322" font-size="14" fill="#0f766e">结论：省下的是定位步数，丢掉的是顺序。要范围 / 排序，只能留有序的 B+ 树。</text>
+  </g>
+  <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker></defs>
+</svg>

@@ -1,0 +1,629 @@
+
+===== 起：确认服务、版本与健康 =====
+
+$ systemctl status es450-host --no-pager -l | head -8
+● es450-host.service - ES 45 demo host process
+     Loaded: loaded (/run/systemd/transient/es450-host.service; transient)
+  Transient: yes
+     Active: active (running) since Sat 2026-12-12 13:56:29 UTC; 4min 14s ago
+   Main PID: 954436 (java)
+      Tasks: 88 (limit: 2276)
+     Memory: 228.3M (peak: 986.6M swap: 709.3M swap peak: 709.4M)
+        CPU: 1min 11.960s
+
+
+$ journalctl -u es450-host -b --no-pager | grep -E "Security is disabled|started" | tail -3
+Dec 12 13:58:13 es450-demo env[955087]: {"@timestamp":"2026-12-12T13:58:13.788Z", "log.level": "INFO", "message":"started {es450-demo}{zMqSkC9bQ-mx3VQ_ATUWDw}{Xe5q3OXXQ_a0QY4Y7Rx5kQ}{es450-demo}{203.0.113.10}{203.0.113.10:9300}{cdfhilmrstw}{8.15.3}{7000099-8512000}{ml.machine_memory=2063736832, transform.config_version=10.0.0, xpack.installed=true, ml.config_version=12.0.0, ml.max_jvm_size=536870912, ml.allocated_processors_double=1.0, ml.allocated_processors=1}", "ecs.version": "1.2.0","service.name":"ES_ECS","event.dataset":"elasticsearch.server","process.thread.name":"main","log.logger":"org.elasticsearch.node.Node","elasticsearch.cluster.uuid":"oksZn5a_ReK3PdbV0p8hhw","elasticsearch.node.id":"zMqSkC9bQ-mx3VQ_ATUWDw","elasticsearch.node.name":"es450-demo","elasticsearch.cluster.name":"docker-cluster"}
+Dec 12 13:58:50 es450-demo env[955087]: {"@timestamp":"2026-12-12T13:58:50.490Z", "log.level": "INFO",  "current.health":"GREEN","message":"Cluster health status changed from [YELLOW] to [GREEN] (reason: [shards started [[shop_products][0]]]).","previous.health":"YELLOW","reason":"shards started [[shop_products][0]]" , "ecs.version": "1.2.0","service.name":"ES_ECS","event.dataset":"elasticsearch.server","process.thread.name":"elasticsearch[es450-demo][masterService#updateTask][T#1]","log.logger":"org.elasticsearch.cluster.routing.allocation.AllocationService","elasticsearch.cluster.uuid":"oksZn5a_ReK3PdbV0p8hhw","elasticsearch.node.id":"zMqSkC9bQ-mx3VQ_ATUWDw","elasticsearch.node.name":"es450-demo","elasticsearch.cluster.name":"docker-cluster"}
+Dec 12 13:59:34 es450-demo env[955087]: {"@timestamp":"2026-12-12T13:59:34.316Z", "log.level": "INFO",  "current.health":"GREEN","message":"Cluster health status changed from [YELLOW] to [GREEN] (reason: [shards started [[shop_products][0]]]).","previous.health":"YELLOW","reason":"shards started [[shop_products][0]]" , "ecs.version": "1.2.0","service.name":"ES_ECS","event.dataset":"elasticsearch.server","process.thread.name":"elasticsearch[es450-demo][masterService#updateTask][T#1]","log.logger":"org.elasticsearch.cluster.routing.allocation.AllocationService","elasticsearch.cluster.uuid":"oksZn5a_ReK3PdbV0p8hhw","elasticsearch.node.id":"zMqSkC9bQ-mx3VQ_ATUWDw","elasticsearch.node.name":"es450-demo","elasticsearch.cluster.name":"docker-cluster"}
+
+
+$ curl --noproxy "*" -sS "http://127.0.0.1:9200/?pretty"
+{
+  "name" : "es450-demo",
+  "cluster_name" : "docker-cluster",
+  "cluster_uuid" : "oksZn5a_ReK3PdbV0p8hhw",
+  "version" : {
+    "number" : "8.15.3",
+    "build_flavor" : "default",
+    "build_type" : "docker",
+    "build_hash" : "f97532e680b555c3a05e73a74c28afb666923018",
+    "build_date" : "2024-10-09T22:08:00.328917561Z",
+    "build_snapshot" : false,
+    "lucene_version" : "9.11.1",
+    "minimum_wire_compatibility_version" : "7.17.0",
+    "minimum_index_compatibility_version" : "7.0.0"
+  },
+  "tagline" : "You Know, for Search"
+}
+
+
+===== 连：集群与节点 =====
+
+$ curl --noproxy "*" -sS "http://127.0.0.1:9200/_cat/health?v"
+epoch      timestamp cluster        status node.total node.data shards pri relo init unassign pending_tasks max_task_wait_time active_shards_percent
+1797084044 14:00:44  docker-cluster green           1         1      0   0    0    0        0             0                  -                100.0%
+
+
+$ curl --noproxy "*" -sS "http://127.0.0.1:9200/_cat/nodes?v"
+ip           heap.percent ram.percent cpu load_1m load_5m load_15m node.role   master name
+203.0.113.10           29          96  87    3.18    5.99     6.73 cdfhilmrstw *      es450-demo
+
+
+$ curl --noproxy "*" -sS "http://127.0.0.1:9200/_cat/shards?v"
+index shard prirep state docs store dataset ip node
+
+
+===== 验 1：分词对账——写侧和读侧必须切出同一份词 =====
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/_analyze?pretty" -H "Content-Type: application/json" --data-binary @analyze-standard.json
+{
+  "tokens" : [
+    {
+      "token" : "手",
+      "start_offset" : 0,
+      "end_offset" : 1,
+      "type" : "<IDEOGRAPHIC>",
+      "position" : 0
+    },
+    {
+      "token" : "机",
+      "start_offset" : 1,
+      "end_offset" : 2,
+      "type" : "<IDEOGRAPHIC>",
+      "position" : 1
+    },
+    {
+      "token" : "屏",
+      "start_offset" : 2,
+      "end_offset" : 3,
+      "type" : "<IDEOGRAPHIC>",
+      "position" : 2
+    },
+    {
+      "token" : "幕",
+      "start_offset" : 3,
+      "end_offset" : 4,
+      "type" : "<IDEOGRAPHIC>",
+      "position" : 3
+    }
+  ]
+}
+
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/_analyze?pretty" -H "Content-Type: application/json" --data-binary @analyze-smartcn.json
+{
+  "tokens" : [
+    {
+      "token" : "手机",
+      "start_offset" : 0,
+      "end_offset" : 2,
+      "type" : "word",
+      "position" : 0
+    },
+    {
+      "token" : "屏幕",
+      "start_offset" : 2,
+      "end_offset" : 4,
+      "type" : "word",
+      "position" : 1
+    }
+  ]
+}
+
+
+===== 验 2：PUT mapping——先定字段怎么存、怎么切 =====
+
+$ curl --noproxy "*" -sS -X PUT "http://127.0.0.1:9200/shop_products?pretty" -H "Content-Type: application/json" --data-binary @mapping.json
+{
+  "acknowledged" : true,
+  "shards_acknowledged" : true,
+  "index" : "shop_products"
+}
+
+
+$ curl --noproxy "*" -sS "http://127.0.0.1:9200/shop_products/_mapping?pretty"
+{
+  "shop_products" : {
+    "mappings" : {
+      "properties" : {
+        "category" : {
+          "type" : "keyword"
+        },
+        "price" : {
+          "type" : "float"
+        },
+        "title" : {
+          "type" : "text",
+          "analyzer" : "zh"
+        }
+      }
+    }
+  }
+}
+
+
+===== 验 3：_bulk 写 6 条文档并立刻可搜 =====
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_bulk?refresh=wait_for&pretty" -H "Content-Type: application/x-ndjson" --data-binary @products.ndjson
+{
+  "errors" : false,
+  "took" : 1001,
+  "items" : [
+    {
+      "index" : {
+        "_index" : "shop_products",
+        "_id" : "doc0",
+        "_version" : 1,
+        "result" : "created",
+        "_shards" : {
+          "total" : 1,
+          "successful" : 1,
+          "failed" : 0
+        },
+        "_seq_no" : 0,
+        "_primary_term" : 1,
+        "status" : 201
+      }
+    },
+    {
+      "index" : {
+        "_index" : "shop_products",
+        "_id" : "doc1",
+        "_version" : 1,
+        "result" : "created",
+        "_shards" : {
+          "total" : 1,
+          "successful" : 1,
+          "failed" : 0
+        },
+        "_seq_no" : 1,
+        "_primary_term" : 1,
+        "status" : 201
+      }
+    },
+    {
+      "index" : {
+        "_index" : "shop_products",
+        "_id" : "doc2",
+        "_version" : 1,
+        "result" : "created",
+        "_shards" : {
+          "total" : 1,
+          "successful" : 1,
+          "failed" : 0
+        },
+        "_seq_no" : 2,
+        "_primary_term" : 1,
+        "status" : 201
+      }
+    },
+    {
+      "index" : {
+        "_index" : "shop_products",
+        "_id" : "doc3",
+        "_version" : 1,
+        "result" : "created",
+        "_shards" : {
+          "total" : 1,
+          "successful" : 1,
+          "failed" : 0
+        },
+        "_seq_no" : 3,
+        "_primary_term" : 1,
+        "status" : 201
+      }
+    },
+    {
+      "index" : {
+        "_index" : "shop_products",
+        "_id" : "doc4",
+        "_version" : 1,
+        "result" : "created",
+        "_shards" : {
+          "total" : 1,
+          "successful" : 1,
+          "failed" : 0
+        },
+        "_seq_no" : 4,
+        "_primary_term" : 1,
+        "status" : 201
+      }
+    },
+    {
+      "index" : {
+        "_index" : "shop_products",
+        "_id" : "doc5",
+        "_version" : 1,
+        "result" : "created",
+        "_shards" : {
+          "total" : 1,
+          "successful" : 1,
+          "failed" : 0
+        },
+        "_seq_no" : 5,
+        "_primary_term" : 1,
+        "status" : 201
+      }
+    }
+  ]
+}
+
+
+$ curl --noproxy "*" -sS "http://127.0.0.1:9200/_cat/indices?v"
+health status index         uuid                   pri rep docs.count docs.deleted store.size pri.store.size dataset.size
+green  open   shop_products 023ME3q3TT2eIUwysBXD4Q   1   0          6            0      5.6kb          5.6kb        5.6kb
+
+
+$ curl --noproxy "*" -sS "http://127.0.0.1:9200/shop_products/_doc/doc0?pretty"
+{
+  "_index" : "shop_products",
+  "_id" : "doc0",
+  "_version" : 1,
+  "_seq_no" : 0,
+  "_primary_term" : 1,
+  "found" : true,
+  "_source" : {
+    "title" : "手机维修换屏幕",
+    "category" : "维修服务",
+    "price" : 80.0
+  }
+}
+
+
+===== 验 4：查询 DSL——match / term / range / bool =====
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_search?pretty&filter_path=hits.total.value,hits.hits._id,hits.hits._source.title,hits.hits._source.category,hits.hits._source.price" -H "Content-Type: application/json" --data-binary @q-match.json
+{
+  "hits" : {
+    "total" : {
+      "value" : 5
+    },
+    "hits" : [
+      {
+        "_id" : "doc1",
+        "_source" : {
+          "title" : "手机屏幕保护膜",
+          "category" : "配件",
+          "price" : 19.9
+        }
+      },
+      {
+        "_id" : "doc0",
+        "_source" : {
+          "title" : "手机维修换屏幕",
+          "category" : "维修服务",
+          "price" : 80.0
+        }
+      },
+      {
+        "_id" : "doc3",
+        "_source" : {
+          "title" : "屏幕清洁剂手机适用",
+          "category" : "配件",
+          "price" : 12.5
+        }
+      },
+      {
+        "_id" : "doc5",
+        "_source" : {
+          "title" : "手机维修屏幕维修电池维修主板维修摄像头维修手机屏幕维修教程",
+          "category" : "维修服务",
+          "price" : 200.0
+        }
+      },
+      {
+        "_id" : "doc4",
+        "_source" : {
+          "title" : "手机电池更换",
+          "category" : "配件",
+          "price" : 99.0
+        }
+      }
+    ]
+  }
+}
+
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_search?pretty&filter_path=hits.total.value,hits.hits._id,hits.hits._source.title,hits.hits._source.category,hits.hits._source.price" -H "Content-Type: application/json" --data-binary @q-match-and.json
+{
+  "hits" : {
+    "total" : {
+      "value" : 4
+    },
+    "hits" : [
+      {
+        "_id" : "doc1",
+        "_source" : {
+          "title" : "手机屏幕保护膜",
+          "category" : "配件",
+          "price" : 19.9
+        }
+      },
+      {
+        "_id" : "doc0",
+        "_source" : {
+          "title" : "手机维修换屏幕",
+          "category" : "维修服务",
+          "price" : 80.0
+        }
+      },
+      {
+        "_id" : "doc3",
+        "_source" : {
+          "title" : "屏幕清洁剂手机适用",
+          "category" : "配件",
+          "price" : 12.5
+        }
+      },
+      {
+        "_id" : "doc5",
+        "_source" : {
+          "title" : "手机维修屏幕维修电池维修主板维修摄像头维修手机屏幕维修教程",
+          "category" : "维修服务",
+          "price" : 200.0
+        }
+      }
+    ]
+  }
+}
+
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_search?pretty&filter_path=hits.total.value,hits.hits._id,hits.hits._source.title,hits.hits._source.category,hits.hits._source.price" -H "Content-Type: application/json" --data-binary @q-term-text-whole.json
+{
+  "hits" : {
+    "total" : {
+      "value" : 0
+    }
+  }
+}
+
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_search?pretty&filter_path=hits.total.value,hits.hits._id,hits.hits._source.title,hits.hits._source.category,hits.hits._source.price" -H "Content-Type: application/json" --data-binary @q-term-text-token.json
+{
+  "hits" : {
+    "total" : {
+      "value" : 4
+    },
+    "hits" : [
+      {
+        "_id" : "doc1",
+        "_source" : {
+          "title" : "手机屏幕保护膜",
+          "category" : "配件",
+          "price" : 19.9
+        }
+      },
+      {
+        "_id" : "doc0",
+        "_source" : {
+          "title" : "手机维修换屏幕",
+          "category" : "维修服务",
+          "price" : 80.0
+        }
+      },
+      {
+        "_id" : "doc3",
+        "_source" : {
+          "title" : "屏幕清洁剂手机适用",
+          "category" : "配件",
+          "price" : 12.5
+        }
+      },
+      {
+        "_id" : "doc5",
+        "_source" : {
+          "title" : "手机维修屏幕维修电池维修主板维修摄像头维修手机屏幕维修教程",
+          "category" : "维修服务",
+          "price" : 200.0
+        }
+      }
+    ]
+  }
+}
+
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_search?pretty&filter_path=hits.total.value,hits.hits._id,hits.hits._source.title,hits.hits._source.category,hits.hits._source.price" -H "Content-Type: application/json" --data-binary @q-term-keyword.json
+{
+  "hits" : {
+    "total" : {
+      "value" : 3
+    },
+    "hits" : [
+      {
+        "_id" : "doc0",
+        "_source" : {
+          "title" : "手机维修换屏幕",
+          "category" : "维修服务",
+          "price" : 80.0
+        }
+      },
+      {
+        "_id" : "doc2",
+        "_source" : {
+          "title" : "笔记本电脑维修",
+          "category" : "维修服务",
+          "price" : 150.0
+        }
+      },
+      {
+        "_id" : "doc5",
+        "_source" : {
+          "title" : "手机维修屏幕维修电池维修主板维修摄像头维修手机屏幕维修教程",
+          "category" : "维修服务",
+          "price" : 200.0
+        }
+      }
+    ]
+  }
+}
+
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_search?pretty&filter_path=hits.total.value,hits.hits._id,hits.hits._source.title,hits.hits._source.category,hits.hits._source.price" -H "Content-Type: application/json" --data-binary @q-range.json
+{
+  "hits" : {
+    "total" : {
+      "value" : 2
+    },
+    "hits" : [
+      {
+        "_id" : "doc2",
+        "_source" : {
+          "title" : "笔记本电脑维修",
+          "category" : "维修服务",
+          "price" : 150.0
+        }
+      },
+      {
+        "_id" : "doc5",
+        "_source" : {
+          "title" : "手机维修屏幕维修电池维修主板维修摄像头维修手机屏幕维修教程",
+          "category" : "维修服务",
+          "price" : 200.0
+        }
+      }
+    ]
+  }
+}
+
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_search?pretty&filter_path=hits.total.value,hits.hits._id,hits.hits._source.title,hits.hits._source.category,hits.hits._source.price" -H "Content-Type: application/json" --data-binary @q-bool.json
+{
+  "hits" : {
+    "total" : {
+      "value" : 4
+    },
+    "hits" : [
+      {
+        "_id" : "doc1",
+        "_source" : {
+          "title" : "手机屏幕保护膜",
+          "category" : "配件",
+          "price" : 19.9
+        }
+      },
+      {
+        "_id" : "doc0",
+        "_source" : {
+          "title" : "手机维修换屏幕",
+          "category" : "维修服务",
+          "price" : 80.0
+        }
+      },
+      {
+        "_id" : "doc3",
+        "_source" : {
+          "title" : "屏幕清洁剂手机适用",
+          "category" : "配件",
+          "price" : 12.5
+        }
+      },
+      {
+        "_id" : "doc4",
+        "_source" : {
+          "title" : "手机电池更换",
+          "category" : "配件",
+          "price" : 99.0
+        }
+      }
+    ]
+  }
+}
+
+
+===== 失败路径 1：连错端口 =====
+
+$ curl --noproxy "*" -sS -i "http://127.0.0.1:9201/" 2>&1
+curl: (7) Failed to connect to 127.0.0.1 port 9201 after 0 ms: Couldn't connect to server
+
+
+===== 失败路径 2：DSL 参数写错——operator 只认 and / or =====
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_search?pretty" -H "Content-Type: application/json" --data-binary @fail-bad-operator.json
+{
+  "error" : {
+    "root_cause" : [
+      {
+        "type" : "illegal_argument_exception",
+        "reason" : "No enum constant org.elasticsearch.index.query.Operator.XOR"
+      }
+    ],
+    "type" : "illegal_argument_exception",
+    "reason" : "No enum constant org.elasticsearch.index.query.Operator.XOR"
+  },
+  "status" : 400
+}
+
+
+===== 失败路径 3：字段类型不匹配——float 字段塞中文字符串 =====
+
+$ curl --noproxy "*" -sS -X POST "http://127.0.0.1:9200/shop_products/_doc/doc0?pretty" -H "Content-Type: application/json" --data-binary @fail-bad-price.json
+{
+  "error" : {
+    "root_cause" : [
+      {
+        "type" : "document_parsing_exception",
+        "reason" : "[4:12] failed to parse field [price] of type [float] in document with id 'doc0'. Preview of field's value: '很贵'"
+      }
+    ],
+    "type" : "document_parsing_exception",
+    "reason" : "[4:12] failed to parse field [price] of type [float] in document with id 'doc0'. Preview of field's value: '很贵'",
+    "caused_by" : {
+      "type" : "number_format_exception",
+      "reason" : "For input string: \"很贵\""
+    }
+  },
+  "status" : 400
+}
+
+
+===== 失败路径 4：深分页被拒——默认最多取前 10000 条 =====
+
+$ curl --noproxy "*" -sS "http://127.0.0.1:9200/shop_products/_search?pretty&from=10001&size=10"
+{
+  "error" : {
+    "root_cause" : [
+      {
+        "type" : "illegal_argument_exception",
+        "reason" : "Result window is too large, from + size must be less than or equal to: [10000] but was [10011]. See the scroll api for a more efficient way to request large data sets. This limit can be set by changing the [index.max_result_window] index level setting."
+      }
+    ],
+    "type" : "search_phase_execution_exception",
+    "reason" : "all shards failed",
+    "phase" : "query",
+    "grouped" : true,
+    "failed_shards" : [
+      {
+        "shard" : 0,
+        "index" : "shop_products",
+        "node" : "zMqSkC9bQ-mx3VQ_ATUWDw",
+        "reason" : {
+          "type" : "illegal_argument_exception",
+          "reason" : "Result window is too large, from + size must be less than or equal to: [10000] but was [10011]. See the scroll api for a more efficient way to request large data sets. This limit can be set by changing the [index.max_result_window] index level setting."
+        }
+      }
+    ],
+    "caused_by" : {
+      "type" : "illegal_argument_exception",
+      "reason" : "Result window is too large, from + size must be less than or equal to: [10000] but was [10011]. See the scroll api for a more efficient way to request large data sets. This limit can be set by changing the [index.max_result_window] index level setting.",
+      "caused_by" : {
+        "type" : "illegal_argument_exception",
+        "reason" : "Result window is too large, from + size must be less than or equal to: [10000] but was [10011]. See the scroll api for a more efficient way to request large data sets. This limit can be set by changing the [index.max_result_window] index level setting."
+      }
+    }
+  },
+  "status" : 400
+}
+
+
+===== 退：删掉实验索引，确认回到空库 =====
+
+$ curl --noproxy "*" -sS -X DELETE "http://127.0.0.1:9200/shop_products?pretty"
+{
+  "acknowledged" : true
+}
+
+
+$ curl --noproxy "*" -sS "http://127.0.0.1:9200/_cat/indices?v"
+health status index uuid pri rep docs.count docs.deleted store.size pri.store.size dataset.size
+

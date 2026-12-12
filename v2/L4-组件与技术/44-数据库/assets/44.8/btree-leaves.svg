@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-label="B+ 树叶子页有序排列，用兄弟指针串成链；范围查询从定位页向右顺序扫两页">
+  <rect width="900" height="300" fill="#fcfbf8"/>
+  <text x="30" y="40" font-family="sans-serif" font-size="20" font-weight="bold" fill="#0f766e">B+ 树叶子：键有序 + 兄弟指针</text>
+  <text x="30" y="66" font-family="sans-serif" font-size="14" fill="#555">示例键 10..70，每页最多 3 个；范围 (25,65] 从页 0 命中后沿 next 走到页 1</text>
+
+  <g font-family="sans-serif" font-size="15">
+    <rect x="40" y="100" width="210" height="76" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="58" y="126" fill="#0f766e">页 0</text>
+    <text x="58" y="154" fill="#222">10 | 20 | 30</text>
+    <rect x="345" y="100" width="210" height="76" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="363" y="126" fill="#0f766e">页 1</text>
+    <text x="363" y="154" fill="#222">40 | 50 | 60</text>
+    <rect x="650" y="100" width="210" height="76" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="668" y="126" fill="#0f766e">页 2</text>
+    <text x="668" y="154" fill="#222">70</text>
+
+    <line x1="250" y1="138" x2="345" y2="138" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="555" y1="138" x2="650" y2="138" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="270" y="128" font-size="12" fill="#1d4ed8">next</text>
+    <text x="575" y="128" font-size="12" fill="#1d4ed8">next</text>
+
+    <rect x="345" y="205" width="210" height="46" rx="6" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="360" y="234" fill="#b45309">等值 40 → 页 1</text>
+    <path d="M 450 205 L 450 180" stroke="#b45309" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+    <path d="M 100 205 L 100 190 Q 100 180 120 180 L 340 180" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+    <text x="40" y="240" fill="#1d4ed8" font-size="14">范围 (25,65]：命中 30 → 扫页 0、页 1 即止</text>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

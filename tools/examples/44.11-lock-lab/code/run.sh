@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# 44.11 锁实验：一条命令起 MySQL 8.0、灌数、跑 7 个并发场景、打印 data_locks、清理容器。
+# 44.11 锁实验：一条命令起 MySQL 8.0.46、灌数、跑 7 个并发场景、打印 data_locks。
 # 用法：bash code/run.sh            # 默认端口 33199
 #       PORT=33200 bash code/run.sh # 换端口
+# 注意：本脚本不会删除任何容器或数据。按项目约定，实验结束保留现场；
+#       需要重跑时脚本会检测同名容器是否存在，存在就直接复用（先重置表）。
 set -uo pipefail
 
 PORT=${PORT:-33199}
@@ -14,19 +16,13 @@ MYSQL="$ROOT lab"
 export PATH=/Applications/Docker.app/Contents/Resources/bin:$PATH
 export DOCKER_HOST=${DOCKER_HOST:-unix://$HOME/.docker/run/docker.sock}
 
-cleanup() {
-  # 实验会话的 fifo 一并清掉
-  rm -f "$DIR"/fifo_* "$DIR"/*.out 2>/dev/null
-  docker rm -f "$NAME" >/dev/null 2>&1 || true
-}
-trap cleanup EXIT
-
-echo "== 起容器 $NAME（mysql:8.0，buffer pool 128M）=="
-docker rm -f "$NAME" >/dev/null 2>&1 || true
-docker run -d --rm --name "$NAME" \
-  -e MYSQL_ALLOW_EMPTY_PASSWORD=yes \
-  -p "127.0.0.1:$PORT:3306" mysql:8.0 \
-  --innodb-buffer-pool-size=128M --max-connections=200 >/dev/null
+echo "== 准备容器 $NAME（mysql:8.0.46，buffer pool 128M；已存在则复用，不删除）=="
+if ! docker ps --format '{{.Names}}' | grep -qx "$NAME"; then
+  docker run -d --name "$NAME" \
+    -e MYSQL_ALLOW_EMPTY_PASSWORD=yes \
+    -p "127.0.0.1:$PORT:3306" mysql:8.0.46 \
+    --innodb-buffer-pool-size=128M --max-connections=200 >/dev/null
+fi
 for _ in $(seq 1 90); do
   if mysql -h127.0.0.1 -P"$PORT" -uroot --protocol=TCP -e "select 1" >/dev/null 2>&1; then break; fi
   sleep 1
@@ -201,4 +197,4 @@ echo "== A 先更新冲突行 id=5（冲突语句在前）=="; run_order first
 echo "== A 最后才更新冲突行 id=5（冲突语句在后）=="; run_order last
 
 echo
-echo "== 清理：容器 $NAME 删除 =="
+echo "== 实验结束：容器 $NAME 与库 lab 按项目约定保留，未删除任何对象 =="

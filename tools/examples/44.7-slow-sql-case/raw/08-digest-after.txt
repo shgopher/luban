@@ -1,0 +1,7 @@
+digest_head	calls	total_ms	avg_us	rows_examined
+SELECT `id` , `user_id` , STATUS , `amount` , `created_at` FROM `orders_noidx` WHERE DAT	100	32750.3	327503.14	20002000
+SELECT `id` , `user_id` , STATUS , `amount` , `created_at` FROM `orders_noidx` WHERE `cr	100	25424.5	254245.12	20002000
+SELECT `id` , `user_id` , STATUS , `amount` , `created_at` FROM `orders` WHERE DATE ( `c	200	18630.3	93151.63	24504000
+SELECT `id` , `user_id` , STATUS , `amount` , `created_at` FROM `orders` WHERE `created_	200	11688.1	58440.34	20004000
+SELECT `id` , `user_id` , STATUS , `amount` , `created_at` FROM `orders` WHERE DATE ( `c	100	9698.5	96984.63	20002000
+CREATE TABLE IF NOT EXISTS `orders_noidx` AS SELECT * FROM `orders`	1	8615.7	8615653.05	200000

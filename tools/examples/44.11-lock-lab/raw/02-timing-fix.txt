@@ -1,0 +1,30 @@
+########## 场景 1 补：A 的查询结果（用 stdbuf 立即刷出）##########
+A 会话已就绪
+-- A 的当前读结果 --
+5	5	5
+A-done
+
+########## 场景 3 补：唯一键冲突死锁的牺牲者报错 ##########
+-- 三方锁（A X / B、C S WAITING）--
+2407	NULL	IX	GRANTED	NULL
+2407	c	X,REC_NOT_GAP	GRANTED	5, 5
+2408	NULL	IX	GRANTED	NULL
+2408	c	S	WAITING	5, 5
+2409	NULL	IX	GRANTED	NULL
+2409	c	S	WAITING	5, 5
+-- A 回滚后 B 会话输出 --
+-- A 回滚后 C 会话输出（牺牲者应报 1213）--
+ERROR 1213 (40001) at line 2: Deadlock found when trying to get lock; try restarting transaction
+-- A 回滚后 tu 表最终行 --
+1	1	1
+2	2	2
+3	3	3
+4	4	4
+
+########## 场景 7 补：两阶段锁顺序（用就绪信号消除起步竞争）##########
+== A 首条即锁冲突行 id=5（冲突语句在前）==
+-- [first] B 等待 id=5：1.77s
+== A 最后才锁冲突行 id=5（冲突语句在后）==
+-- [last] B 等待 id=5：0.07s
+
+== 补测结束（容器保留，未删任何对象）==

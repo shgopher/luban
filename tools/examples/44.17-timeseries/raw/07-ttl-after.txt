@@ -1,0 +1,9 @@
+$ 复位为 2 天 TTL（本机实测时曾被并行会话改成 30 天）
+MergeTree PARTITION BY toYYYYMMDD(ts) ORDER BY (metric, region, ts) TTL ts + toIntervalDay(2) SETTINGS ttl_only_drop_parts = 1, index_granularity = 8192
+$ OPTIMIZE ... FINAL 触发 TTL 合并
+$ 合并后仍存活的分区
+20261210	5176	44358	1
+20261211	23040	239376	1
+20261212	17280	164312	1
+$ 总行数与最小时间（12-10 分区是否已整块消失）
+45496	2026-12-10 18:36:30	2026-12-12 17:59:45

@@ -1,0 +1,77 @@
+
+### CH_VERSION
+version()	currentUser()
+24.8.14.39	luban4416
+
+
+### CH_SIZES
+name	data_compressed_bytes	data_uncompressed_bytes
+id	4017249	4000000
+uid	4017225	4000000
+amt	4156721	8000000
+city	32239	7000000
+ts	4017278	4000000
+flag	4582	1000000
+
+compressed	uncompressed
+16245294	28000000
+
+
+### CH_EXPLAIN
+Expression ((Project names + Projection))
+  Aggregating
+    Expression (Before GROUP BY)
+      Expression
+        ReadFromMergeTree (luban4416.orders)
+        Indexes:
+          PrimaryKey
+            Keys: 
+              ts
+            Condition: (ts in [1782864000, +Inf))
+            Parts: 1/1
+            Granules: 60/123
+
+
+### CH_QUERY_PROJECT
+query_id	read_rows	read_bytes	result_rows	query_duration_ms
+q4416b_project	1000000	23000000	6	778
+
+
+### CH_QUERY_SKIP
+query_id	read_rows	read_bytes	result_rows	query_duration_ms
+q4416b_skip	483904	13065408	6	422
+
+
+### CH_QUERY_STAR
+query_id	read_rows	read_bytes	result_rows	query_duration_ms
+q4416b_star	483904	17420544	478720	226
+
+
+### PARQUET_EXPORT
+
+Code: 60. DB::Exception: Unknown table expression identifier 'system.files' in scope SELECT size AS parquet_bytes FROM system.files WHERE path LIKE '%orders4416.parquet%'. (UNKNOWN_TABLE) (version 24.8.14.39 (official build))
+
+
+### PARQUET_QUERY
+query_id	read_rows	read_bytes	result_rows	query_duration_ms
+
+
+### FAILURE_BAD_COLUMN
+Code: 47. DB::Exception: Unknown expression or function identifier 'no_such_col' in scope SELECT city, sum(no_such_col) FROM luban4416.orders GROUP BY city. (UNKNOWN_IDENTIFIER) (version 24.8.14.39 (official build))
+
+
+### FAILURE_BAD_DATE
+Code: 41. DB::Exception: Cannot parse datetime: while converting 'not-a-date' to DateTime. (CANNOT_PARSE_DATETIME) (version 24.8.14.39 (official build))
+
+
+### FAILURE_BYTE_CAP
+Code: 307. DB::Exception: Limit for rows or bytes to read exceeded, max bytes: 97.66 KiB, current bytes: 1.43 MiB: While executing MergeTreeSelect(pool: ReadPoolInOrder, algorithm: InOrder). (TOO_MANY_BYTES) (version 24.8.14.39 (official build))
+
+
+### ROLLBACK
+query_id	read_rows	read_bytes	result_rows	query_duration_ms
+q4416b_rollback_star	1000000	36000000	1000000	874
+
+query_id	read_rows	read_bytes	result_rows	query_duration_ms
+q4416b_rollback_projection	483904	13065408	6	558
+

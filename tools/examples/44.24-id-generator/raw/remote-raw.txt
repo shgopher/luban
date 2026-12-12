@@ -1,0 +1,96 @@
+
+===== mysql -uroot -p$MYSQL_ROOT_PASSWORD -h127.0.0.1 -P13350 --protocol=TCP -N -e SELECT VERSION(), @@transaction_isolation, @@innodb_buffer_pool_size; SELECT COUNT(*) FROM luban4424.id_segment; =====
+mysql: [Warning] Using a password on the command line interface can be insecure.
+8.0.46	REPEATABLE-READ	134217728
+7
+
+===== /root/luban4424-lab/prod/prod -mode=once -biz=order-once -step=10 =====
+mode=once biz=order-once step=10 ids=[1 2 3 4 5 6 7 8 9]
+取号次数=1（第 9 个时余量 20%，后台预取下一段）
+当前段=[1,10] 备用段已就绪=false
+
+===== /root/luban4424-lab/prod/prod -mode=restart -biz=order-restart -step=10 =====
+第一次进程 biz=order-restart 发出=[1 2 3 4 5] 取号次数=1
+重启后进程    发出=[11 12 13 14 15] 取号次数=1 库里 max_id=20  浪费区间=[6,10]
+
+===== /root/luban4424-lab/prod/prod -mode=concurrent -biz=order-concurrent -step=1000 -workers=8 -per=1000 =====
+并发 workers=8 per=1000 总数=8000 唯一=8000 重复=0 各 worker 单调递增=true
+耗时=389.918532ms 吞吐≈20517 ID/s 取号次数=9 区间=[1,9000]
+
+===== /root/luban4424-lab/prod/prod -mode=bench -biz=order-bench -n=2000 =====
+n=2000 每 ID 一次 UPDATE: 50.899838376s（取号 2000 次）
+n=2000 号段 1000 一次:   13.763495ms（取号 2 次）加速 3698.2 倍
+
+===== /root/luban4424-lab/prod/prod -mode=missing -biz=nosuch -step=10 =====
+mode=missing biz=nosuch err=segment not found for biz=nosuch
+
+===== 失败路径：锁等待 1205 =====
+mysql: [Warning] Using a password on the command line interface can be insecure.
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [select]:
+database/sql.(*DB).conn(0x18cfb7694a90, {0x90ca60, 0x961c80}, 0x1)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/database/sql/sql.go:1374 +0x40e
+database/sql.(*DB).Conn.func1(0x0?)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/database/sql/sql.go:1955 +0x3a
+database/sql.(*DB).retry(0x0?, 0x18cfb76833a8)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/database/sql/sql.go:1581 +0x42
+database/sql.(*DB).Conn(0x18cfb7694a90, {0x90ca60?, 0x961c80?})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/database/sql/sql.go:1954 +0x6f
+main.(*allocator).fetch(0x18cfb76a2180, {0x90ca60, 0x961c80})
+	/Users/shgopher/Desktop/family/luban/tools/examples/44.24-id-generator/prod/main.go:49 +0x55
+main.(*allocator).refill(0x18cfb76a2180, {0x90ca60?, 0x961c80?})
+	/Users/shgopher/Desktop/family/luban/tools/examples/44.24-id-generator/prod/main.go:76 +0x25
+main.(*allocator).nextID(0x18cfb76a2180, {0x90ca60?, 0x961c80?})
+	/Users/shgopher/Desktop/family/luban/tools/examples/44.24-id-generator/prod/main.go:96 +0xf4
+main.main()
+	/Users/shgopher/Desktop/family/luban/tools/examples/44.24-id-generator/prod/main.go:304 +0x1145
+
+goroutine 7 [select]:
+database/sql.(*DB).connectionOpener(0x18cfb7694a90, {0x90cad0, 0x18cfb76be000})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/database/sql/sql.go:1266 +0x89
+created by database/sql.OpenDB in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/database/sql/sql.go:846 +0x135
+
+goroutine 8 [select]:
+github.com/go-sql-driver/mysql.(*mysqlConn).startWatcher.func1()
+	/Users/shgopher/go/pkg/mod/github.com/go-sql-driver/mysql@v1.9.3/connection.go:658 +0x9a
+created by github.com/go-sql-driver/mysql.(*mysqlConn).startWatcher in goroutine 1
+	/Users/shgopher/go/pkg/mod/github.com/go-sql-driver/mysql@v1.9.3/connection.go:655 +0x105
+biz	max_id	step	update_time
+order-lock	0	10	2026-12-12 18:11:04
+SLEEP(4)
+0
+
+===== /root/luban4424-lab/prod/prod -mode=duplicate -biz=order-dup -step=10 =====
+第一次写入 run=dup-1797099816078039388 id=1 成功
+人为把 max_id 改回 0（模拟错误回滚/配置丢失）
+第二次发出 id=1，写入结果 err=Error 1062 (23000): Duplicate entry 'dup-1797099816078039388-1' for key 't_order_4424.PRIMARY'
+
+===== 实验后库内状态（未删除任何对象） =====
+mysql: [Warning] Using a password on the command line interface can be insecure.
+biz	max_id	step
+order-bench-step1	2000	1
+order-bench-step1000	2000	1000
+order-concurrent	9000	1000
+order-dup	10	10
+order-lock	0	10
+order-once	10	10
+order-restart	20	10
+inserted_rows
+2
+===== 补测：预取回显 =====
+mode=once biz=order-once step=10 ids=[11 12 13 14 15 16 17 18 19]
+取号次数=1（第 9 个时余量 20%，后台预取下一段）
+当前段=[11,20] 备用段已就绪=true
+===== 补测：锁等待 1205 =====
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1054 (42S22) at line 1: Unknown column '27order' in 'where clause'
+mode=lock biz=order-lock err=<nil>
+===== 补测2：锁等待 1205 =====
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mode=lock biz=order-lock err=Error 1205 (HY000): Lock wait timeout exceeded; try restarting transaction
+biz	max_id	step	update_time
+order-lock	10	10	2026-12-12 18:24:25
+SLEEP(4)
+0

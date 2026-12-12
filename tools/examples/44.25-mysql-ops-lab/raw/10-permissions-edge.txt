@@ -1,0 +1,16 @@
+=== P1b db grant on same connection ===
+ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'before' at line 1
+ERROR 1044 (42000) at line 2: Access denied for user 'app4425'@'%' to database 'lab4425'
+after
+2
+n
+2
+=== P3b dirty table then flush ===
+--- grant on dirty user ---
+ERROR 1410 (42000) at line 1: You are not allowed to create a user with GRANT
+--- login before flush ---
+ERROR 1045 (28000): Access denied for user 'ub24425'@'localhost' (using password: YES)
+--- flush ---
+--- login after flush ---
+ERROR 1045 (28000): Access denied for user 'ub24425'@'localhost' (using password: YES)
+=== P3b done ===

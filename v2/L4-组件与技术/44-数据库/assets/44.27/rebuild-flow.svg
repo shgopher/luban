@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" role="img" aria-label="在线重建表流程：旧表按主键顺序读出，写入新文件，期间增量写入 row log，最后原子换文件">
+  <rect width="680" height="240" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui, sans-serif" font-size="18" fill="#1f2937">INPLACE 重建：边拷边记，最后换文件</text>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <rect x="28" y="72" width="132" height="78" rx="10" fill="#0f766e"/>
+    <text x="94" y="104" font-size="15" fill="#ffffff">旧表 A</text>
+    <text x="94" y="128" font-size="12" fill="#e6fffa">按主键顺序读</text>
+
+    <rect x="218" y="72" width="142" height="78" rx="10" fill="#1d4ed8"/>
+    <text x="289" y="104" font-size="15" fill="#ffffff">新临时文件</text>
+    <text x="289" y="128" font-size="12" fill="#dbeafe">顺序写，无页分裂</text>
+
+    <rect x="418" y="72" width="108" height="78" rx="10" fill="#b45309"/>
+    <text x="472" y="104" font-size="15" fill="#ffffff">row log</text>
+    <text x="472" y="128" font-size="12" fill="#fef3c7">记期间增删改</text>
+
+    <rect x="568" y="72" width="84" height="78" rx="10" fill="#0f766e"/>
+    <text x="610" y="104" font-size="15" fill="#ffffff">换文件</text>
+    <text x="610" y="128" font-size="12" fill="#e6fffa">原子切换</text>
+  </g>
+  <g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#475569"/></marker></defs>
+    <path d="M160 111 L218 111"/>
+    <path d="M360 111 L418 111" stroke-dasharray="4 3"/>
+    <path d="M526 111 L568 111"/>
+    <path d="M94 150 Q289 190 472 150" stroke-dasharray="5 4"/>
+  </g>
+  <text x="289" y="184" font-family="system-ui, sans-serif" font-size="12" fill="#475569">旧表继续接 DML</text>
+  <text x="24" y="218" font-family="system-ui, sans-serif" font-size="13" fill="#475569">额外空间账：新临时文件接近一张表；row log 超过 128MB 上限，DDL 失败回退。</text>
+</svg>

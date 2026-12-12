@@ -1,0 +1,44 @@
+########## 环境 ##########
+远程 Ubuntu 24.04.1 / Docker 29.10.2 / Go 1.24.5
+镜像：mysql:8.0.46、apache/shardingsphere-proxy:5.5.0（Java 21.0.3）
+容器：luban4414-mysql（网络 luban4414-net）、luban4414-proxy（JVM -Xms128m -Xmx256m）、luban4414-client（mysql 客户端）
+说明：同一台共享服务器还有别的实验容器，容器名与网络名加 4414 前缀避开；端口用 13314 避免冲突。
+MySQL root 密码由环境初始化时生成，示例里统一写作 <MYSQL_PW>（真实值在 /root/luban4414/pw.txt），Proxy 前端密码同值。
+
+########## 1 建库建表（ds_0 / ds_1 各一张逻辑表 + 两张分表）##########
+$ docker exec -i luban4414-mysql mysql -uroot -p<MYSQL_PW> < /root/luban4414/sql/setup.sql
+
+$ docker exec luban4414-mysql mysql -uroot -p<MYSQL_PW> -e "SELECT TABLE_SCHEMA,TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA IN ('ds_0','ds_1') ORDER BY 1,2;"
+TABLE_SCHEMA	TABLE_NAME
+ds_0	t_order
+ds_0	t_order_0
+ds_0	t_order_1
+ds_1	t_order
+ds_1	t_order_0
+ds_1	t_order_1
+
+########## 2 分片规则（database-sharding.yaml 关键段）##########
+databaseName: sharding_db
+dataSources:
+  ds_0: jdbc:mysql://luban4414-mysql:3306/ds_0  ...
+  ds_1: jdbc:mysql://luban4414-mysql:3306/ds_1   ...
+rules:
+- !SHARDING
+  tables:
+    t_order:
+      actualDataNodes: ds_${0..1}.t_order_${0..1}
+      tableStrategy:   { shardingColumn: order_id, shardingAlgorithmName: order_inline }
+      databaseStrategy:{ shardingColumn: user_id,  shardingAlgorithmName: user_inline }
+  shardingAlgorithms:
+    order_inline: { type: INLINE, props: { algorithm-expression: "t_order_${order_id % 2}" } }
+    user_inline:  { type: INLINE, props: { algorithm-expression: "ds_${user_id % 2}" } }
+
+########## 3 启动 Proxy（server.yaml 第一次写错，见 raw/04）##########
+$ docker run -d --name luban4414-proxy --network luban4414-net -p 13314:3307 \
+    -v /root/luban4414/conf:/opt/shardingsphere-proxy/conf \
+    -v /root/luban4414/ext-lib:/opt/shardingsphere-proxy/ext-lib \
+    -e JAVA_OPTS="-Xms128m -Xmx256m" apache/shardingsphere-proxy:5.5.0
+
+$ docker logs luban4414-proxy | tail -6
+[INFO ] ... [main] o.a.s.p.v.ShardingSphereProxyVersion - Database type is `MySQL`, version is `8.0.46`, database name is `sharding_db`
+[INFO ] ... [main] o.a.s.p.frontend.ShardingSphereProxy - ShardingSphere-Proxy Standalone mode started successfully

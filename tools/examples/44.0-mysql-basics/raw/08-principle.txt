@@ -1,0 +1,20 @@
+go: creating new go.mod: module luban44/principle
+go: to add module requirements and sums:
+	go mod tidy
+小表（已按 user_id 排好序，行号 0 到 7）：
+  行0: user_id= 3 amount=900
+  行1: user_id= 7 amount=100
+  行2: user_id=11 amount=300
+  行3: user_id=42 amount=500
+  行4: user_id=42 amount=800
+  行5: user_id=42 amount=200
+  行6: user_id=55 amount=400
+  行7: user_id=90 amount=600
+  二分第 1 步: lo=0 hi=8 mid=4 → 行4 的 user_id=42 ≥ 42，往左半段收 hi=4
+  二分第 2 步: lo=0 hi=4 mid=2 → 行2 的 user_id=11 < 42，往右半段收 lo=3
+  二分第 3 步: lo=3 hi=4 mid=3 → 行3 的 user_id=42 ≥ 42，往左半段收 hi=3
+  定位到第 3 行起连续 3 行命中 user_id=42
+
+10 万行：全表扫描扫了 100000 行，命中 99 行，耗时 106.1µs
+10 万行：建索引（排序一次）耗时 12.247814ms；之后每次查询二分 17 步定位，命中 99 行，耗时 881ns
+（建一次索引的钱，摊给之后成千上万次查询；数据库的 B+ 树就是把这个思路搬到了磁盘页上）

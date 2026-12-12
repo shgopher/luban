@@ -1,0 +1,14 @@
++------------------------------------------------------------+-----+----------+---------+---------------+-----------+
+| sql_fp                                                     | cnt | total_ms | avg_ms  | rows_examined | rows_sent |
++------------------------------------------------------------+-----+----------+---------+---------------+-----------+
+| INSERT INTO `t2` ( `a` , `b` , `pad` ) WITH RECURSIVE `seq |   1 |   7516.7 | 7516.74 |        100000 |         0 |
+| INSERT INTO `t` ( `a` , `b` , `pad` ) WITH RECURSIVE `seq` |   1 |   3192.2 | 3192.16 |        100000 |         0 |
+| INSERT INTO `t_stale` ( `a` , `pad` ) WITH RECURSIVE `seq` |   4 |    731.1 |  182.77 |         20100 |         0 |
+| INSERT INTO `t_stale2` ( `a` , `pad` ) WITH RECURSIVE `seq |   2 |    691.9 |  345.94 |         20000 |         0 |
+| SELECT * FROM `t2` WHERE ( `a` BETWEEN ? AND ? ) AND ( `b` |   2 |    394.7 |  197.33 |        100002 |         0 |
+| EXPLAIN ANALYZE SELECT * FROM `t2` WHERE ( `a` BETWEEN ? A |   1 |    298.4 |  298.45 |         50001 |         1 |
+| SELECT COUNT ( * ) FROM `t2` WHERE `b` BETWEEN ? AND ?     |   6 |    210.6 |    35.1 |        300006 |         6 |
+| SELECT `SLEEP` (?)                                         |   1 |    200.5 |  200.46 |             1 |         1 |
+| ANALYZE TABLE `t_stale`                                    |   4 |    200.3 |   50.08 |             0 |         0 |
+| SELECT COUNT ( * ) AS `rows_total` , COUNT ( DISTINCTROW ` |   1 |      123 |     123 |        100000 |         1 |
++------------------------------------------------------------+-----+----------+---------+---------------+-----------+

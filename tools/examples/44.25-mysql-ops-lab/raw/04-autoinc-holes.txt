@@ -1,0 +1,42 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+stage_init
+1
+id	c
+1	1
+2	2
+Table	Create Table
+t	CREATE TABLE `t` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  `c` int DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_c` (`c`)\n) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ERROR 1062 (23000) at line 6: Duplicate entry '1' for key 't.uk_c'
+stage_after_duplicate
+2
+Table	Create Table
+t	CREATE TABLE `t` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  `c` int DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_c` (`c`)\n) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+stage_after_insert
+3
+id	c
+1	1
+2	2
+4	3
+Table	Create Table
+t	CREATE TABLE `t` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  `c` int DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_c` (`c`)\n) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+stage_after_ignore
+4
+Table	Create Table
+t	CREATE TABLE `t` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  `c` int DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_c` (`c`)\n) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+stage_after_rollback
+5
+Table	Create Table
+t	CREATE TABLE `t` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  `c` int DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_c` (`c`)\n) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+stage_after_bulk
+6
+id	c
+1	1
+2	2
+4	3
+7	10
+8	11
+9	12
+10	13
+Table	Create Table
+t	CREATE TABLE `t` (\n  `id` int unsigned NOT NULL AUTO_INCREMENT,\n  `c` int DEFAULT NULL,\n  PRIMARY KEY (`id`),\n  UNIQUE KEY `uk_c` (`c`)\n) ENGINE=InnoDB AUTO_INCREMENT=14 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+ERROR 1238 (HY000) at line 20: Variable 'innodb_autoinc_lock_mode' is a read only variable

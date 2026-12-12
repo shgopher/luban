@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="470" fill="#fcfbf8"/>
+  <text x="40" y="50" font-size="25" font-weight="700" fill="#172033">键的谱系：能唯一标识一行的属性集，一层层收窄</text>
+  <text x="40" y="78" font-size="14" fill="#667085">以 player(球员编号, 姓名, 身份证号, 年龄, 球队编号) 为例；外框大，里框小</text>
+
+  <!-- 超键大框 -->
+  <rect x="40" y="108" width="560" height="330" rx="12" fill="#0f766e" opacity="0.05" stroke="#0f766e" stroke-width="2.5"/>
+  <text x="60" y="138" font-size="16" font-weight="700" fill="#0f766e">超键：能唯一标识一行（可含多余属性）</text>
+  <text x="60" y="162" font-size="13" fill="#475467">(球员编号)　(球员编号, 姓名)　(身份证号, 年龄)</text>
+
+  <!-- 候选键框 -->
+  <rect x="70" y="182" width="430" height="236" rx="10" fill="#1d4ed8" opacity="0.06" stroke="#1d4ed8" stroke-width="2.5"/>
+  <text x="90" y="210" font-size="15" font-weight="700" fill="#1d4ed8">候选键：去掉多余属性后的最小超键</text>
+  <text x="90" y="234" font-size="13" fill="#475467">(球员编号)　(身份证号)</text>
+
+  <!-- 主键框 -->
+  <rect x="100" y="256" width="300" height="70" rx="9" fill="#b45309" opacity="0.09" stroke="#b45309" stroke-width="2.5"/>
+  <text x="118" y="283" font-size="15" font-weight="700" fill="#b45309">主键：从候选键里挑一个</text>
+  <text x="118" y="307" font-size="13" fill="#475467">(球员编号)</text>
+
+  <!-- 主属性说明 -->
+  <rect x="100" y="342" width="370" height="62" rx="9" fill="#ffffff" stroke="#e6e3da" stroke-width="2"/>
+  <text x="118" y="366" font-size="14" fill="#344054">主属性 = 出现在任一候选键里的属性：</text>
+  <text x="118" y="390" font-size="13" fill="#475467">球员编号、身份证号</text>
+
+  <!-- 右侧：非主属性 -->
+  <rect x="636" y="182" width="284" height="236" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="656" y="212" font-size="15" font-weight="700" fill="#475467">非主属性</text>
+  <text x="656" y="240" font-size="13" fill="#667085">不在任何候选键里：</text>
+  <text x="656" y="266" font-size="14" fill="#344054">姓名、年龄、球队编号</text>
+  <text x="656" y="306" font-size="13" fill="#667085">范式约束主要针对它们，</text>
+  <text x="656" y="330" font-size="13" fill="#667085">BCNF 才把主属性也管上。</text>
+
+  <text x="40" y="458" font-size="13" fill="#667085">外键「球队编号」指向另一张表的主键；它是非主属性，但负责把两张表连起来。</text>
+</svg>

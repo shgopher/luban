@@ -2,226 +2,90 @@
 
 对应节：[44.27 InnoDB 表空间、空间回收与在线 DDL](../../../v2/L4-组件与技术/44-数据库/44.27-InnoDB表空间与在线DDL.md)
 
-一条命令复现正文里的全部数字：`DELETE` 后文件不缩、`OPTIMIZE` 才缩、三档 DDL 的成功与失败、分区裁剪与 `DROP PARTITION`、复制表的四条路线、共享表空间只借不还。
+这个示例区有两层演示：**原理版**用 Go 真的写一个固定长度文件，展示 `DELETE` 不改文件长度、重建才缩短；**生产版**用 MySQL 8.0.46 容器跑出全部空间、DDL、分区和复制表的数字。两层数字各自独立成立，不互相冒充。
 
 ## 跑法
 
 ```bash
 cd tools/examples/44.27-mysql-space
-bash code/run.sh                 # 默认端口 33199
-PORT=34199 bash code/run.sh      # 33199 被占用时换一个
+
+# 原理版：不需要 MySQL，go run 即可
+go run principle/main.go
+
+# 生产版：需要 Docker，不需要宿主机 mysql 客户端
+bash code/run-remote.sh
+
+# 复跑时换一个容器名，避免和上一次的现场撞名
+NAME=luban4427-rerun bash code/run-remote.sh
 ```
 
-前置：Docker 可用、能拉 `mysql:8.0`；宿主机有 `mysql` 客户端（复制表那一步可选 `mysqldump`，没有就跳过该路线）。
+生产版默认创建容器 `luban4427-mysql`、数据库 `luban4427`，不映射端口，全部命令走 `docker exec`。脚本**不删除**容器、镜像、数据库、日志和实验产物；要再跑一遍就换 `NAME`。它也能通过 stdin 交给远程服务器的 `bash -s`，不依赖宿主机上的 MySQL 客户端。
 
-脚本行为：`docker run --rm` 起一个 `mysql:8.0` 容器 → 等 TCP 就绪 → 依次跑 `code/01-space.sql`、`02-ddl.sql`、`03-partition.sql`、`04-copy.sql`、`05-fragment.sql` → 打印计时与文件字节数 → `trap` 里 `docker rm -f` 清理。**跑完不留容器**。
+旧脚本 `code/run.sh` 仍保留：它走端口映射，需要宿主机有 `mysql` 客户端，并在退出时清理自己创建的本地容器。新稿的数字以 `code/run-remote.sh` 为准。
 
-文件：
+## 文件
 
-| 文件 | 内容 |
+| 文件 | 作用 |
 |---|---|
-| `code/01-space.sql` | 1 万行表 → 删一半 → `OPTIMIZE` → `TRUNCATE`，每步看 `FILE_SIZE` |
-| `code/02-ddl.sql` | `INSTANT` / `INPLACE` / `COPY` 五种成功、四种报错 |
-| `code/03-partition.sql` | RANGE 分区、`EXPLAIN` 的 `partitions` 列、`DROP PARTITION`、分区主键 |
-| `code/04-copy.sql` | 5 万行源表 + `CREATE TABLE LIKE` / `INSERT ... SELECT` |
-| `code/05-fragment.sql` | 5 万行两次灌数，只差插入顺序，对比页数 |
-| `code/run.sh` | 编排 + 计时 + `OUTFILE`/`LOAD DATA`、`mysqldump`、可传输表空间 |
+| `principle/main.go` | 原理版：8 个记录槽的 `DELETE` 与 `REBUILD`，真实写文件 |
+| `code/run-remote.sh` | 生产版总编排：起 MySQL 8.0.46 → 跑 7 组实验 → 保留现场 |
+| `code/01-space.sql` ~ `05-fragment.sql` | 旧编排用的分题 SQL，仍可单独执行 |
+| `raw/principle.txt` | 原理版真实回显 |
+| `raw/local-run.txt` | 本机 Docker 完整回显（本书正文数字以此为准） |
+| `raw/remote-run.txt` | 远程共享机回显：跑到第 3 组时被外部进程执行 `SHUTDOWN` 截断，保留作为环境记录 |
 
 ## 环境
 
-- 镜像 `mysql:8.0`，实测版本 **8.0.46**
-- `innodb_page_size=16384`、`innodb_buffer_pool_size=128M`、默认 REPEATABLE-READ
-- 宿主：macOS（Apple Silicon）+ Docker Desktop；容器与 mysqld 同机，无网络延迟
-- 下面输出是**一次真实运行**（端口 34199，作者写稿时 33199 被占用），仅删掉重复的分隔线和部分 `ANALYZE` 回显
+- 镜像 `mysql:8.0.46`（镜像摘要 `sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b`）
+- `innodb_page_size=16384`、`innodb_buffer_pool_size=128M`、隔离级别 `REPEATABLE-READ`
+- `innodb_online_alter_log_max_size=134217728`（128MB）
+- `secure_file_priv=/var/lib/mysql-files/`
+- 完整回显的宿主：macOS + Docker Desktop；远程 Ubuntu 24.04 跑到第 3 组时被外部 shutdown 中断，未用它的数字
 
-## 期望输出（真实粘贴）
+## 真实输出摘要
 
-```
-== 1. 环境：版本 / 页大小 / 独立表空间 / online log 上限 ==
-+---------+-----------+----------------+----------------+-------------+-----------------------+
-| version | page_size | file_per_table | online_log_max | sort_buffer | secure_file_priv      |
-+---------+-----------+----------------+----------------+-------------+-----------------------+
-| 8.0.46  |     16384 |              1 |      134217728 |     1048576 | /var/lib/mysql-files/ |
-+---------+-----------+----------------+----------------+-------------+-----------------------+
-```
-
-`innodb_online_alter_log_max_size` = 134217728 字节（128MB）是 row log 的上限；`innodb_sort_buffer_size` = 1MB 是建索引时的排序缓冲。
-
-### 删一半：文件一个字节没少
+原理版：
 
 ```
-| == 初始：10000 行 == |
-+------------+---------+--------+---------+
-| TABLE_ROWS | data_mb | idx_mb | free_mb |
-+------------+---------+--------+---------+
-|       9945 |    2.52 |   0.23 |    4.00 |
-+------------+---------+--------+---------+
-+------+-----------+-------+
-| name | file_size | pages |          ← information_schema.INNODB_TABLESPACES
-+------+-----------+-------+
-| sp/t |  10485760 |   640 |
-+------+-----------+-------+
-
-| == DELETE 一半后 == |                  ← 删掉 5000 行
-+-----------+
-| rows_left |
-+-----------+
-|      5000 |
-+-----------+
-+------------+---------+---------+
-| TABLE_ROWS | data_mb | free_mb |
-+------------+---------+---------+
-|       4896 |    2.52 |    4.00 |
-+------------+---------+---------+
-+------+-----------+-------+
-| name | file_size | pages |
-+------+-----------+-------+
-| sp/t |  10485760 |   640 |            ← 640 页，字节数一个没变
-+------+-----------+-------+
-
-| == OPTIMIZE 之后 == |
-+------------+---------+---------+
-| TABLE_ROWS | data_mb | free_mb |
-+------------+---------+---------+
-|       4896 |    2.52 |    4.00 |
-+------------+---------+---------+
-+------+-----------+-------+
-| name | file_size | pages |
-+------+-----------+-------+
-| sp/t |   7340032 |   448 |            ← -30%
-+------+-----------+-------+
-
-| == TRUNCATE 之后 == |
-+------+-----------+-------+
-| name | file_size | pages |
-+------+-----------+-------+
-| sp/t |    131072 |     8 |
-+------+-----------+-------+
--- TRUNCATE 之后容器里 .ibd 的字节数 --
--rw-r----- 1 mysql mysql 131072 Nov 28 05:48 t.ibd
+初始：8 条，文件 128 字节
+DELETE 偶数 id 后：4 条有效，文件 128 字节
+REBUILD 后：4 条有效，文件 64 字节
 ```
 
-`OPTIMIZE TABLE` 的回显说明它在 InnoDB 上不是"原地整理"：
+空间回收（1 万行表）：
 
-```
-| sp.t | optimize | note | Table does not support optimize, doing recreate + analyze instead |
-```
+| 阶段 | `FILE_SIZE`（字节） | 页数 |
+|---|---:|---:|
+| 初始 | 10485760 | 640 |
+| 删一半后（`rows_left=5000`） | 10485760 | 640 |
+| `OPTIMIZE TABLE` 后 | 7340032 | 448 |
+| `TRUNCATE TABLE` 后 | 131072 | 8 |
 
-### 插入顺序决定页数
+`TRUNCATE` 本机用时 114ms。`DATA_LENGTH=2.52MB`、`DATA_FREE=4.00MB` 在删一半前后都不变，所以别拿它们当碎片率。
 
-```
-| == 5 万行、同样的数据，只差插入顺序 == |
-+----------+-----------+-------+
-| name     | file_size | pages |
-+----------+-----------+-------+
-| sp/rnd_t |  28311552 |  1728 |     ← ORDER BY RAND() 打乱后插入
-| sp/seq_t |  20971520 |  1280 |     ← 主键递增插入
-+----------+-----------+-------+
-+------------+------------+---------+---------+
-| TABLE_NAME | TABLE_ROWS | data_mb | free_mb |
-+------------+------------+---------+---------+
-| rnd_t      |      49743 |   19.52 |    4.00 |
-| seq_t      |      49302 |   12.52 |    4.00 |
-+------------+------------+---------+---------+
-```
+插入顺序（各 5 万行）：顺序 20971520 字节 / 1280 页，随机 28311552 字节 / 1728 页，随机多占 35% 的页。
 
-同样的行数、同样的行宽，随机插入多占 35% 的页（1728 vs 1280）——这部分就是页分裂留下的半空页。
+在线 DDL：`DDL_OK_COUNT=6`、`DDL_ERROR_COUNT=5`。重建前后 `FILE_SIZE` 为 9437184 → 7340032 字节（576 → 448 页）。五条报错对应 1845、1221、1846（三种原因）。
 
-### 在线 DDL：五个成功、五个报错
+分区：四分区行数 365/366/364/0；`DROP PARTITION p2023` 用时 99ms，行数 1095 → 730；`YEAR(ftime)=2024` 实测扫四个分区；主键不含分区字段报 `ERROR 1503`。
 
-```
-| == 5. 重建表收空间：INPLACE 边拷边记 row log == |
-| sp/ddl_t |   9437184 |   576 |      ← 重建前
-| sp/ddl_t |   7340032 |   448 |      ← 重建后
+复制表（5 万行，17825792 字节）：`LIKE+INSERT` 401ms，导出 127ms + 导入 377ms，`mysqldump|mysql` 577ms，可传输表空间 843ms；`dst_ts.cfg` 850 字节，import 后仍留在库目录。
 
-ERROR 1845 (0A000) at line 25: ALGORITHM=INSTANT is not supported for this operation. Try ALGORITHM=COPY/INPLACE.
-ERROR 1221 (HY000) at line 29: Incorrect usage of ALGORITHM=INSTANT and LOCK=NONE/SHARED/EXCLUSIVE
-ERROR 1846 (0A000) at line 44: ALGORITHM=INPLACE is not supported. Reason: Cannot change column type INPLACE. Try ALGORITHM=COPY.
-ERROR 1846 (0A000) at line 49: LOCK=NONE is not supported. Reason: Fulltext index creation requires a lock. Try LOCK=SHARED.
-ERROR 1846 (0A000) at line 57: ALGORITHM=INPLACE is not supported. Reason: InnoDB presently supports one FULLTEXT index creation at a time. Try ALGORITHM=COPY.
-```
-
-最后一条是附带现象：表上已有 `FULLTEXT` 索引后，再做 `ENGINE=InnoDB, ALGORITHM=INPLACE` 会被拒。`02-ddl.sql` 用 `mysql --force` 执行，报错不会中断后面的实验。
-
-### 分区表：裁剪与删文件
-
-```
-| == 每个分区一个 .ibd，一个分区一张"引擎表" == |
-+----------------+------------+
-| PARTITION_NAME | TABLE_ROWS |
-+----------------+------------+
-| p2023          |        365 |
-| p2024          |        366 |
-| p2025          |        364 |
-| pmax           |          0 |
-+----------------+------------+
-
-EXPLAIN ... WHERE ftime = '2024-04-01'                 → partitions: p2024
-EXPLAIN ... WHERE ftime >= '2024-04-01'                → partitions: p2024,p2025,pmax
-EXPLAIN ... WHERE ftime IN ('2023-06-01','2025-06-01') → partitions: p2023,p2025
-EXPLAIN ... WHERE c = 5                                → partitions: p2023,p2024,p2025,pmax
-EXPLAIN ... WHERE YEAR(ftime) = 2024                   → partitions: p2023,p2024,p2025,pmax   ← 不裁剪
-
-| == DROP PARTITION：删文件，不写 undo/redo/binlog 行 == |
-| rows_before | 1095 |   →   | rows_after | 730 |
--- 每个分区一个独立表空间文件 --
--rw-r----- 1 mysql mysql 131072 pt#p#p2024.ibd
--rw-r----- 1 mysql mysql 131072 pt#p#p2025.ibd
--rw-r----- 1 mysql mysql 131072 pt#p#pmax.ibd      ← p2023 的文件已消失
-```
-
-### 复制一张表：四条路线，5 万行 / 17MB
-
-```
-== 源表规模 ==
-+-------------+----------+
-| rows_in_src | total_mb |
-+-------------+----------+
-|       49725 |     9.03 |
-+-------------+----------+
-
--- 路线一计时：CREATE TABLE LIKE + INSERT ... SELECT --
-耗时 2715 ms，行数 50000
--- SELECT ... INTO OUTFILE + LOAD DATA（在容器内执行）--
-导出耗时 882 ms
-导入耗时 2626 ms，行数 50000
--- mysqldump | mysql --
-耗时 3138 ms，行数 50000
--- 可传输表空间：cp .ibd，物理拷贝 --
-耗时 2791 ms，行数 50000
--- import 不会删掉 .cfg，它会留在库目录里 --
--rw-r----- 1 mysql mysql      843 dst_ts.cfg
--rw-r----- 1 mysql mysql 17825792 dst_ts.ibd     ← 与 src.ibd 字节数完全相同
-```
-
-`rows_in_src` 是 `information_schema` 的估算值（49725），实际 50000 行；`total_mb` 9.03 是"存数据的页"，`.ibd` 实际 17MB，差额是空闲的区与页。
-
-### 共享表空间：删表也不缩
-
-```
--rw-r----- 1 mysql mysql 12582912 /var/lib/mysql/ibdata1     ← 空实例
--- 灌进 10 万行后 --
--rw-r----- 1 mysql mysql 79691776 /var/lib/mysql/ibdata1     ← 12MB → 76MB
--- DROP TABLE 之后 --
--rw-r----- 1 mysql mysql 79691776 /var/lib/mysql/ibdata1     ← 76MB，一个字节没退
-```
+共享表空间：`ibdata1` 空实例 12582912 字节 → 灌 10 万行 79691776 字节 → `DROP TABLE` 后仍是 79691776 字节。
 
 ## 数字怎么浮动
 
 | 数字 | 稳定性 | 说明 |
 |---|---|---|
-| `file_size` 10485760 / 7340032 / 131072 | **稳定** | 页面组织由数据量和主键顺序决定，同一份数据重复跑结果一致 |
-| 三个 `DATA_*` 列（2.52 / 4.00 MB） | 稳定 | 取整到 0.01MB，`ANALYZE` 之后基本不变 |
-| 四条复制路线的耗时 | **会漂 2–20 倍** | 同一台机器上三轮：`LIKE` 1.7s / 2.7s / 41.6s，`mysqldump` 3.1s / 8.2s / 49.9s，`LOAD DATA` 2.6s / 4.8s / 70.1s。第三轮是宿主机上同时跑着 7 个 MySQL 容器做 IO 密集实验时测的。**只看相对次序，绝对数别抄** |
-| `rows_in_src` | 会漂 | `information_schema` 的行数是采样估算，±2% 正常 |
-| `file_size` 20971520 / 28311552 | **稳定** | 独立两次运行（不同端口、不同宿主机负载）字节数完全一致 |
-| `ERROR 1845/1221/1846` 的报错文本 | 稳定 | 8.0.46 实测；版本不同措辞可能微调，错误码一致 |
-| `YEAR(ftime)=2024` 不裁剪 | 8.0.46 实测结论 | 换版本前用 `EXPLAIN` 复核一次 |
+| 10485760 / 7340032 / 131072 | 稳定 | 同一份数据和页大小下可复现 |
+| 20971520 / 28311552 | 稳定 | 两次独立运行字节数一致；行数估算会漂 |
+| `TABLE_ROWS` | 会漂 | `information_schema` 是采样估算，实测读到过 9945 / 9692 / 4896 |
+| 四条复制路线耗时 | 会漂几倍到几十倍 | 本机容器无网络无并发；只比次序，不抄绝对值 |
+| 数字 6 / 5 | 8.0.46 稳定 | 改版本前重跑 `02-ddl.sql`，错误码应一致、措辞可能变 |
+| `YEAR(ftime)=2024` 不裁剪 | 8.0.46 实测 | 换版本前用 `EXPLAIN` 复核 |
 
-## 清理
+## 未实测的边界
 
-`run.sh` 结束会自动 `docker rm -f`。手工确认：
+gh-ost 与 pt-online-schema-change 只在正文里作为"新表 + 增量同步 + 改名切换"的路线出现，**本示例没有跑过**。缺的条件：完整复制账号与 `binlog_format=ROW`（gh-ost）、Percona Toolkit 二进制（pt-osc）。缺这些条件时不给可抄参数；生产上要用，先在预发环境补齐条件再跑一次。
 
-```bash
-docker ps -a --format '{{.Names}}' | grep mysqlex-4427 || echo "clean"
-```
+远程共享机曾被外部进程对容器执行 `SHUTDOWN`，所以 `remote-run.txt` 是截断记录。本书没有把那次中断当成实验结论，也没有清理远程容器、镜像或数据库。

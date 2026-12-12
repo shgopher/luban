@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" role="img" aria-label="IVF 两个簇与边界查询：只探一个簇会漏掉真实近邻">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="19" font-weight="700" fill="#1f2937">IVF 为什么会漏：真实近邻落在没探的簇里</text>
+  <text x="24" y="58" font-family="sans-serif" font-size="13" fill="#4b5563">坐标是原理版的 2 维手算数据；虚线是查询点到两个簇心的距离</text>
+
+  <!-- 两个簇的淡色区域 -->
+  <rect x="60" y="86" width="260" height="248" rx="14" fill="#0f766e" opacity="0.08"/>
+  <rect x="330" y="86" width="290" height="248" rx="14" fill="#1d4ed8" opacity="0.07"/>
+  <text x="78" y="108" font-family="sans-serif" font-size="13" fill="#0f766e">簇 0（数码）· nprobe=1 只搜这里</text>
+  <text x="348" y="108" font-family="sans-serif" font-size="13" fill="#1d4ed8">簇 1（户外）· nprobe=2 才加入</text>
+
+  <!-- 坐标轴示意 -->
+  <line x1="60" y1="334" x2="620" y2="334" stroke="#9ca3af" stroke-width="1"/>
+  <line x1="60" y1="86" x2="60" y2="334" stroke="#9ca3af" stroke-width="1"/>
+  <text x="600" y="352" font-family="sans-serif" font-size="11" fill="#6b7280">数码属性 →</text>
+  <text x="20" y="94" font-family="sans-serif" font-size="11" fill="#6b7280">户外</text>
+
+  <!-- 簇心 -->
+  <circle cx="240" cy="150" r="9" fill="#0f766e"/>
+  <text x="252" y="146" font-family="sans-serif" font-size="12" fill="#0f766e">簇心 c0 (0.9, 0.1)</text>
+  <circle cx="470" cy="270" r="9" fill="#1d4ed8"/>
+  <text x="482" y="274" font-family="sans-serif" font-size="12" fill="#1d4ed8">簇心 c1 (0.1, 0.9)</text>
+
+  <!-- 查询点 -->
+  <circle cx="355" cy="210" r="10" fill="#b45309"/>
+  <text x="368" y="205" font-family="sans-serif" font-size="13" font-weight="700" fill="#b45309">查询 q (0.55, 0.45)</text>
+  <line x1="355" y1="210" x2="240" y2="150" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="355" y1="210" x2="470" y2="270" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="276" y="174" font-family="sans-serif" font-size="11" fill="#b45309">0.245</text>
+  <text x="414" y="250" font-family="sans-serif" font-size="11" fill="#b45309">0.405</text>
+
+  <!-- 文档点 -->
+  <g font-family="sans-serif" font-size="11">
+    <circle cx="150" cy="126" r="7" fill="#0f766e"/><text x="122" y="118" fill="#374151">d1</text>
+    <circle cx="205" cy="176" r="7" fill="#0f766e"/><text x="178" y="196" fill="#374151">d2</text>
+    <circle cx="300" cy="146" r="7" fill="#0f766e"/><text x="306" y="138" fill="#374151">d5</text>
+    <circle cx="410" cy="228" r="7" fill="#1d4ed8"/><text x="420" y="222" fill="#374151">d6 ✓ 真近邻</text>
+    <circle cx="500" cy="150" r="7" fill="#1d4ed8"/><text x="510" y="146" fill="#374151">d3</text>
+    <circle cx="540" cy="240" r="7" fill="#1d4ed8"/><text x="550" y="244" fill="#374151">d4</text>
+  </g>
+
+  <rect x="60" y="352" width="560" height="20" rx="6" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="72" y="366" font-family="sans-serif" font-size="12" fill="#374151">暴力 top3 = d5, d2, d6；只探簇 0 得到 d5, d2, d1 → recall@3 = 66.7%</text>
+</svg>

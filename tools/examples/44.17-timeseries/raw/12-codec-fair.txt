@@ -1,0 +1,10 @@
+$ 建无 codec 声明的同构表（默认 LZ4），不设 TTL
+$ 从 Gorilla 表复制全部 63360 行（同一份数据）
+$ 两表行数与压缩字节数
+metrics_gorilla	63360	618683	1267906
+metrics_lz4	63360	643263	1267906
+$ 各列 codec 确认
+metrics_gorilla	ts	CODEC(DoubleDelta, ZSTD(1))
+metrics_gorilla	value	CODEC(Gorilla, ZSTD(1))
+metrics_lz4	ts	
+metrics_lz4	value	

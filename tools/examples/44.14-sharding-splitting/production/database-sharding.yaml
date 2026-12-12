@@ -1,0 +1,36 @@
+databaseName: sharding_db
+dataSources:
+  ds_0:
+    url: jdbc:mysql://luban4414-mysql:3306/ds_0?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: "root4414"
+    maxPoolSize: 10
+    minPoolSize: 1
+  ds_1:
+    url: jdbc:mysql://luban4414-mysql:3306/ds_1?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: "root4414"
+    maxPoolSize: 10
+    minPoolSize: 1
+rules:
+- !SHARDING
+  tables:
+    t_order:
+      actualDataNodes: ds_${0..1}.t_order_${0..1}
+      tableStrategy:
+        standard:
+          shardingColumn: order_id
+          shardingAlgorithmName: order_inline
+      databaseStrategy:
+        standard:
+          shardingColumn: user_id
+          shardingAlgorithmName: user_inline
+  shardingAlgorithms:
+    order_inline:
+      type: INLINE
+      props:
+        algorithm-expression: "t_order_${order_id % 2}"
+    user_inline:
+      type: INLINE
+      props:
+        algorithm-expression: "ds_${user_id % 2}"

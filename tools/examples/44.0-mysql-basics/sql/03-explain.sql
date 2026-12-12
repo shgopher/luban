@@ -21,8 +21,8 @@ EXPLAIN SELECT id, amount FROM orders WHERE user_id = 42;
 
 EXPLAIN ANALYZE SELECT id, amount FROM orders WHERE user_id = 42;
 
--- 有索引也不用的例子：amount > 0 匹配全部 10 万行，
--- 走二级索引反而要回表 10 万次，优化器干脆全表扫描
+-- 有索引也不用的例子：amount > 0 匹配一半的行，又要在索引外再取 status 列，
+-- 走二级索引等于回表近 10 万次，优化器宁可全表扫描（key=NULL）
 CREATE INDEX idx_orders_amount ON orders(amount);
-EXPLAIN SELECT id, amount FROM orders WHERE amount > 0;
+EXPLAIN SELECT id, status FROM orders WHERE amount > 0;
 DROP INDEX idx_orders_amount ON orders;

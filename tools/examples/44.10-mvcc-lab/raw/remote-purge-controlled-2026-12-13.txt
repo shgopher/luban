@@ -1,0 +1,15 @@
+$ 老视图已建，基线 HLL
+History list length 1
+$ 200 个独立事务更新 200 行
+$ 老视图还在时的 HLL
+History list length 201
+$ A 提交 1 秒后的 HLL
+History list length 201
+$ 再做一次写入触发 purge
+History list length 202
+--- A 会话输出 ---
+PA-Begin	203
+0
+PA-Committed
+稍后复查 HLL:
+History list length 202

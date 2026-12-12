@@ -1,0 +1,33 @@
+$ EXPLAIN：按天过滤只读 1/3 个分区
+Expression ((Project names + Projection))
+  Aggregating
+    Expression (Before GROUP BY)
+      Filter ((WHERE + Change column names to column identifiers))
+        ReadFromMergeTree (luban4417.metrics_raw)
+        Indexes:
+          MinMax
+            Keys: 
+              ts
+            Condition: and((ts in (-Inf, 1797119999]), (ts in [1797033600, +Inf)))
+            Parts: 1/3
+            Granules: 2/6
+          Partition
+            Keys: 
+              toYYYYMMDD(ts)
+            Condition: and((toYYYYMMDD(ts) in (-Inf, 20261213]), (toYYYYMMDD(ts) in [20261212, +Inf)))
+            Parts: 1/1
+            Granules: 2/2
+          PrimaryKey
+            Keys: 
+              ts
+            Condition: and((ts in (-Inf, 1797119999]), (ts in [1797033600, +Inf)))
+            Parts: 1/1
+            Granules: 2/2
+$ 两条带 log_comment 的查询
+17280
+45492
+$ query_log：读到的行数与 SelectedParts
+4417-all	1	16	0
+4417-day	17280	69120	1
+4417-all	1	16	0
+4417-day	17280	69120	1

@@ -1,0 +1,4 @@
+GET order:o4 = "u2|i3", err=<nil>
+KEYS order:* = [order:o2 order:o4 order:o1 order:o3], err=<nil>
+在应用层过滤出 u1 的订单：2 笔（扫描了 4 个 key）
+HGET user:u1 orders 的错误：WRONGTYPE Operation against a key holding the wrong kind of value

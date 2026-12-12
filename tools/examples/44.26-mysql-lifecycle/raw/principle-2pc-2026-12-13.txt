@@ -1,0 +1,12 @@
+===== CRASH_AT=A =====
+输入：XID=40，c: 0→1，崩溃点=A
+恢复动作：redo 只有 PREPARE + binlog 不完整 → 回滚，c=0
+===== CRASH_AT=I =====
+输入：XID=40，c: 0→1，崩溃点=I
+恢复动作：redo 只有 PREPARE + binlog 不完整 → 回滚，c=0
+===== CRASH_AT=B =====
+输入：XID=40，c: 0→1，崩溃点=B
+恢复动作：redo 只有 PREPARE + binlog 完整(Xid) → 补提交，c=1
+===== CRASH_AT=C =====
+输入：XID=40，c: 0→1，崩溃点=C
+恢复动作：redo 有 COMMIT → 直接提交，c=1

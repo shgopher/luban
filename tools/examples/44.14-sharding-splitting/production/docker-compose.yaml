@@ -1,0 +1,35 @@
+# 生产版：2 库 × 2 表分库分表，ShardingSphere-Proxy 5.5.0 + MySQL 8.0.46
+# 前置：Docker 20+；两个容器加同一网络，Proxy 用 ext-lib 挂 MySQL JDBC 驱动。
+# 注意：本文件钉死版本；换版本可能改配置格式（5.5 的 standard 策略不接受 MOD 自动算法，见正文）。
+services:
+  mysql:
+    image: mysql:8.0.46
+    container_name: luban4414-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: "root4414"
+    command: --lower_case_table_names=1
+    networks: ["4414net"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -uroot -proot4414"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  proxy:
+    image: apache/shardingsphere-proxy:5.5.0
+    container_name: luban4414-proxy
+    ports: ["13314:3307"]
+    environment:
+      # 1.9GB 内存的共享机：限制 JVM 堆，避免和别的实验抢内存
+      JAVA_OPTS: "-Xms128m -Xmx256m"
+    volumes:
+      - ../conf:/opt/shardingsphere-proxy/conf
+      - ../ext-lib:/opt/shardingsphere-proxy/ext-lib
+    networks: ["4414net"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+networks:
+  4414net:
+    name: luban4414-net

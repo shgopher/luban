@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">同一行数据：走目录，还是从头翻到尾</text>
+
+    <!-- 左侧 B+ 树 -->
+    <text x="24" y="58" fill="#0f766e" font-weight="700">B+ 树索引：自上而下 3 跳定位</text>
+    <rect x="90" y="72" width="120" height="34" rx="6" fill="#0f766e"/>
+    <text x="150" y="94" text-anchor="middle" fill="#ffffff">根：范围目录</text>
+    <line x1="150" y1="106" x2="90" y2="132" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="150" y1="106" x2="210" y2="132" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="40" y="132" width="100" height="32" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="160" y="132" width="100" height="32" rx="6" fill="#0f766e"/>
+    <text x="90" y="153" text-anchor="middle">小键区间</text>
+    <text x="210" y="153" text-anchor="middle" fill="#ffffff">目标区间</text>
+    <line x1="210" y1="164" x2="210" y2="194" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="160" y="194" width="100" height="34" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="210" y="216" text-anchor="middle">叶子：目标行</text>
+    <path d="M160 211 L128 211" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="24" y="248" fill="#b45309">命中后若列不全 → 回主键树取整行（回表）</text>
+    <text x="24" y="272" fill="#64748b">Extra = Using index 表示不用回表</text>
+
+    <!-- 右侧全表扫描 -->
+    <line x1="340" y1="20" x2="340" y2="290" stroke="#e2e8f0" stroke-width="2"/>
+    <text x="364" y="58" fill="#b45309" font-weight="700">全表扫描 / 全索引扫描</text>
+    <g fill="#ffffff" stroke="#94a3b8">
+      <rect x="364" y="76" width="280" height="28" rx="4"/>
+      <rect x="364" y="108" width="280" height="28" rx="4"/>
+      <rect x="364" y="140" width="280" height="28" rx="4"/>
+      <rect x="364" y="172" width="280" height="28" rx="4"/>
+      <rect x="364" y="204" width="280" height="28" rx="4"/>
+      <rect x="364" y="236" width="280" height="28" rx="4"/>
+    </g>
+    <g fill="#64748b" font-size="12">
+      <text x="376" y="94">第 1 行</text><text x="376" y="126">第 2 行</text>
+      <text x="376" y="158">第 3 行</text><text x="376" y="190">…</text>
+      <text x="376" y="222">第 n−1 行</text><text x="376" y="254">第 n 行</text>
+    </g>
+    <rect x="568" y="140" width="76" height="28" rx="4" fill="#b45309"/>
+    <text x="606" y="159" text-anchor="middle" fill="#ffffff" font-size="12">目标行</text>
+    <path d="M372 250 L372 90" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="364" y="280" fill="#64748b">type = ALL，rows ≈ 表行数</text>
+
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

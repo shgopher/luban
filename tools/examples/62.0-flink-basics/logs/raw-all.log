@@ -1,0 +1,212 @@
+$ bash start.sh
+681f96b9fb571dc06842c0e0f9ff3da6e93dd31c34880c412598fcaee8a746aa
+4f37809ede86c31561cabb55c10d09f1904dbec020881a7f777be1afb9960298
+flink-taskmanager	Up 16 seconds
+flink-jobmanager	Up 18 seconds
+$ sleep 50; curl -s --noproxy "*" http://127.0.0.1:8081/overview
+{"taskmanagers":1,"slots-total":1,"slots-available":1,"jobs-running":0,"jobs-finished":0,"jobs-cancelled":0,"jobs-failed":0,"flink-version":"1.20.6","flink-commit":"d0c1816"}$ docker exec flink-jobmanager bash -c "cd /work/app && javac -cp \"/opt/flink/lib/*\" -d classes CounterJob.java && jar cf counter.jar -C classes . && ls -l counter.jar"
+CounterJob.java:24: error: cannot find symbol
+        words.keyBy(word -> word, Types.STRING())    // æŒ‰è¯åˆ†ç»„ï¼šåŒä¸€ä¸ªè¯è¿›åŒä¸€ä¸ªå¹¶è¡Œå®ä¾‹
+                                       ^
+  symbol:   method STRING()
+  location: class Types
+CounterJob.java:41: error: cannot find symbol
+                    new ValueStateDescriptor<>("count", Types.INT()));
+                                                             ^
+  symbol:   method INT()
+  location: class Types
+2 errors
+$ docker exec flink-jobmanager bash -c "cd /work/app && javac -cp \"/opt/flink/lib/*\" -d classes CounterJob.java && jar cf counter.jar -C classes . && ls -l counter.jar"
+-rw-r--r-- 1 root root 3144 Dec 12 14:45 counter.jar
+$ docker exec -d flink-jobmanager python3 /work/app/feeder.py
+$ docker exec flink-jobmanager flink run -d -c CounterJob /work/app/counter.jar 2>&1 | tail -3
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Job has been submitted with JobID 2c5390981b9573e9e6f5f6411a0eac4a
+$ sleep 20; docker logs flink-taskmanager 2>&1 | grep -E "^[a-z]+.	" | tail -6
+hello	19
+spark	19
+flink	19
+world	19
+hello	20
+spark	20
+$ docker exec flink-jobmanager flink list
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Waiting for response...
+------------------ Running/Restarting Jobs -------------------
+12.12.2026 14:45:53 : 2c5390981b9573e9e6f5f6411a0eac4a : 62.0-word-counter (RUNNING)
+--------------------------------------------------------------
+No scheduled jobs.
+$ curl -s --noproxy "*" http://127.0.0.1:8081/jobs/2c5390981b9573e9e6f5f6411a0eac4a/checkpoints
+{"counts":{"restored":0,"total":10,"in_progress":0,"completed":9,"failed":1},"summary":{"checkpointed_size":{"min":3899,"max":3910,"avg":3908,"p50":3910.0,"p90":3910.0,"p95":3910.0,"p99":3910.0,"p999":3910.0},"state_size":{"min":3899,"max":3910,"avg":3908,"p50":3910.0,"p90":3910.0,"p95":3910.0,"p99":3910.0,"p999":3910.0},"end_to_end_duration":{"min":41,"max":393,"avg":204,"p50":121.0,"p90":393.0,"p95":393.0,"p99":393.0,"p999":393.0},"alignment_buffered":{"min":0,"max":0,"avg":0,"p50":0.0,"p90":0.0,"p95":0.0,"p99":0.0,"p999":0.0},"processed_data":{"min":0,"max":0,"avg":0,"p50":0.0,"p90":0.0,"p95":0.0,"p99":0.0,"p999":0.0},"persisted_data":{"min":0,"max":0,"avg":0,"p50":0.0,"p90":0.0,"p95":0.0,"p99":0.0,"p999":0.0}},"latest":{"completed":{"className":"completed","id":9,"status":"COMPLETED","is_savepoint":false,"savepointFormat":null,"trigger_timestamp":1797086800776,"latest_ack_timestamp":1797086800817,"checkpointed_size":3910,"state_size":3910,"end_to_end_duration":41,"alignment_buffered":0,"processed_data":0,"persisted_data":0,"num_subtasks":2,"num_acknowledged_subtasks":2,"checkpoint_type":"CHECKPOINT","tasks":{},"external_path":"file:/ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-9","discarded":false},"savepoint":null,"failed":null,"restored":null},"history":[{"className":"completed","id":9,"status":"COMPLETED","is_savepoint":false,"savepointFormat":null,"trigger_timestamp":1797086800776,"latest_ack_timestamp":1797086800817,"checkpointed_size":3910,"state_size":3910,"end_to_end_duration":41,"alignment_buffered":0,"processed_data":0,"persisted_data":0,"num_subtasks":2,"num_acknowledged_subtasks":2,"checkpoint_type":"CHECKPOINT","tasks":{},"external_path":"file:/ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-9","discarded":false},{"className":"completed","id":8,"status":"COMPLETED","is_savepoint":false,"savepointFormat":null,"trigger_timestamp":1797086795806,"latest_ack_timestamp":1797086796111,"checkpointed_size":3910,"state_size":3910,"end_to_end_duration":305,"alignment_buffered":0,"processed_data":0,"persisted_data":0,"num_subtasks":2,"num_acknowledged_subtasks":2,"checkpoint_type":"CHECKPOINT","tasks":{},"external_path":"file:/ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-8","discarded":true},{"className":"completed","id":7,"status":"COMPLETED","is_savepoint":false,"savepointFormat":null,"trigger_timestamp":1797086790872,"latest_ack_timestamp":1797086790977,"checkpointed_size":3910,"state_size":3910,"end_to_end_duration":105,"alignment_buffered":0,"processed_data":0,"persisted_data":0,"num_subtasks":2,"num_acknowledged_subtasks":2,"checkpoint_type":"CHECKPOINT","tasks":{},"external_path":"file:/ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-7","discarded":true},{"className":"completed","id":6,"status":"COMPLETED","is_savepoint":false,"savepointFormat":null,"trigger_timestamp":1797086785891,"latest_ack_timestamp":1797086786161,"checkpointed_size":3910,"state_size":3910,"end_to_end_duration":270,"alignment_buffered":0,"processed_data":0,"persisted_data":0,"num_subtasks":2,"num_acknowledged_subtasks":2,"checkpoint_type":"CHECKPOINT","tasks":{},"external_path":"file:/ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-6","discarded":true},{"className":"completed","id":5,"status":"COMPLETED","is_savepoint":false,"savepointFormat":null,"trigger_timestamp":1797086780780,"latest_ack_timestamp":1797086780886,"checkpointed_size":3910,"state_size":3910,"end_to_end_duration":106,"alignment_buffered":0,"processed_data":0,"persisted_data":0,"num_subtasks":2,"num_acknowledged_subtasks":2,"checkpoint_type":"CHECKPOINT","tasks":{},"external_path":"file:/ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-5","discarded":true},{"className":"completed","id":4,"status":"COMPLETED","is_savepoint":false,"savepointFormat":null,"trigger_timestamp":1797086775780,"latest_ack_timestamp":1797086775901,"checkpointed_size":3910,"state_size":3910,"end_to_end_duration":121,"alignment_buffered":0,"processed_data":0,"persisted_data":0,"num_subtasks":2,"num_acknowledged_subtasks":2,"checkpoint_type":"CHECKPOINT","tasks":{},$ docker logs flink-taskmanager 2>&1 | grep -E "^(hello|spark|flink|world)" | tail -4
+spark	58
+flink	58
+world	58
+hello	59
+$ docker kill flink-taskmanager
+flink-taskmanager
+$ sleep 5; docker start flink-taskmanager
+flink-taskmanager
+$ sleep 45; docker logs flink-taskmanager 2>&1 | grep -iE "restor|from Checkpoint" | tail -6
+2026-12-12 14:47:21,370 INFO  org.apache.flink.runtime.state.heap.HeapRestoreOperation     [] - Starting to restore from state handle: KeyGroupsStateHandle{groupRangeOffsets=KeyGroupRangeOffsets{keyGroupRange=KeyGroupRange{startKeyGroup=0, endKeyGroup=127}}, stateHandle=ByteStreamStateHandle{handleName='file:/ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-10/e97bc50d-d94d-40be-ba8c-79cd386ce4c1', dataBytes=3910}}.
+2026-12-12 14:47:21,420 INFO  org.apache.flink.runtime.state.heap.HeapRestoreOperation     [] - Finished restoring from state handle: KeyGroupsStateHandle{groupRangeOffsets=KeyGroupRangeOffsets{keyGroupRange=KeyGroupRange{startKeyGroup=0, endKeyGroup=127}}, stateHandle=ByteStreamStateHandle{handleName='file:/ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-10/e97bc50d-d94d-40be-ba8c-79cd386ce4c1', dataBytes=3910}}.
+$ docker logs flink-taskmanager 2>&1 | grep -E "^(hello|spark|flink|world)" | head -8
+hello	1
+spark	1
+flink	1
+world	1
+hello	2
+spark	2
+flink	2
+world	2
+$ curl -s --noproxy "*" http://127.0.0.1:8081/jobs/2c5390981b9573e9e6f5f6411a0eac4a/checkpoints | head -c 200
+{"counts":{"restored":1,"total":23,"in_progress":0,"completed":15,"failed":8},"summary":{"checkpointed_size":{"min":3899,"max":3910,"avg":3909,"p50":3910.0,"p90":3910.0,"p95":3910.0,"p99":3910.0,"p999$ docker logs flink-taskmanager 2>&1 | grep -E "^(hello|spark|flink|world)" | tail -10
+spark	97
+flink	97
+world	97
+hello	97
+spark	98
+flink	98
+world	98
+hello	98
+spark	99
+flink	99
+$ docker logs flink-taskmanager --since 2026-12-12T14:47:25 2>&1 | grep -E "^(hello|spark|flink|world)" | head -6
+world	59
+hello	59
+spark	60
+flink	60
+world	60
+hello	60
+$ docker exec flink-jobmanager flink stop 2c5390981b9573e9e6f5f6411a0eac4a 2>&1 | tail -6
+	at java.base/java.io.BufferedReader.read(Unknown Source)
+	at java.base/java.io.Reader.read(Unknown Source)
+	at org.apache.flink.streaming.api.functions.source.SocketTextStreamFunction.run(SocketTextStreamFunction.java:115)
+	at org.apache.flink.streaming.api.operators.StreamSource.run(StreamSource.java:113)
+	at org.apache.flink.streaming.api.operators.StreamSource.run(StreamSource.java:71)
+	at org.apache.flink.streaming.runtime.tasks.SourceStreamTask$LegacySourceFunctionThread.run(SourceStreamTask.java:338)
+$ docker exec flink-jobmanager ls -R /ckp/savepoints 2>/dev/null | head -12
+/ckp/savepoints:
+$ docker exec flink-jobmanager flink savepoint 2c5390981b9573e9e6f5f6411a0eac4a file:///ckp/savepoints
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Triggering savepoint for job 2c5390981b9573e9e6f5f6411a0eac4a.
+Waiting for response...
+Savepoint completed. Path: file:/ckp/savepoints/savepoint-2c5390-a0e34e506be4
+You can resume your program from this savepoint with the run command.
+$ docker exec flink-jobmanager flink cancel 2c5390981b9573e9e6f5f6411a0eac4a 2>&1 | tail -3
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Cancelling job 2c5390981b9573e9e6f5f6411a0eac4a.
+Cancelled job 2c5390981b9573e9e6f5f6411a0eac4a.
+$ docker exec flink-jobmanager flink run -d -s file:///ckp/savepoints/savepoint-2c5390-a0e34e506be4 -c CounterJob /work/app/counter.jar 2>&1 | tail -3
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Job has been submitted with JobID bf7b54d631b97e84b1d85ddf8f7c430e
+$ docker logs flink-taskmanager --since 2026-12-12T14:49:30 2>&1 | grep -E "^(hello|spark|flink|world)" | head -6
+world	196
+hello	196
+spark	197
+flink	197
+world	197
+hello	197
+$ docker logs flink-taskmanager 2>&1 | grep -E "^(hello|spark|flink|world)" | tail -4
+hello	213
+spark	215
+flink	215
+world	215
+$ docker run --rm --entrypoint flink flink-py:1.20.6 list 2>&1 | tail -6
+	at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:724)
+	at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:650)
+	at org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562)
+	at org.apache.flink.shaded.netty4.io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)
+	at org.apache.flink.shaded.netty4.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)
+	at java.base/java.lang.Thread.run(Unknown Source)
+$ docker exec flink-jobmanager flink stop bf7b54d631b97e84b1d85ddf8f7c430e 2>&1 | head -20
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Suspending job "bf7b54d631b97e84b1d85ddf8f7c430e" with a CANONICAL savepoint.
+Triggering stop-with-savepoint for job bf7b54d631b97e84b1d85ddf8f7c430e.
+Waiting for response...
+
+------------------------------------------------------------
+ The program finished with the following exception:
+
+org.apache.flink.util.FlinkException: Could not stop with a savepoint job "bf7b54d631b97e84b1d85ddf8f7c430e".
+	at org.apache.flink.client.cli.CliFrontend.stopWithSavepoint(CliFrontend.java:833)
+	at org.apache.flink.client.cli.CliFrontend.lambda$stop$4(CliFrontend.java:596)
+	at org.apache.flink.client.cli.CliFrontend.runClusterAction(CliFrontend.java:1216)
+	at org.apache.flink.client.cli.CliFrontend.stop(CliFrontend.java:580)
+	at org.apache.flink.client.cli.CliFrontend.parseAndRun(CliFrontend.java:1285)
+	at org.apache.flink.client.cli.CliFrontend.lambda$mainInternal$10(CliFrontend.java:1367)
+	at org.apache.flink.runtime.security.contexts.NoOpSecurityContext.runSecured(NoOpSecurityContext.java:28)
+$ docker run --rm --entrypoint flink flink-py:1.20.6 list 2>&1 | head -8
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Waiting for response...
+
+------------------------------------------------------------
+$ docker exec flink-jobmanager flink stop bf7b54d631b97e84b1d85ddf8f7c430e 2>&1 | sed -n "20,34p"
+$ docker exec flink-jobmanager sh -c "ls -l /ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a | head -6; ls -l /ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-10"
+total 8
+drwxr-xr-x 2 flink flink 4096 Dec 12 14:45 shared
+drwxr-xr-x 2 flink flink 4096 Dec 12 14:45 taskowned
+ls: cannot access '/ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-10': No such file or directory
+$ docker exec flink-jobmanager sh -c "cat /ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-10/_metadata | head -c 400"
+cat: /ckp/checkpoints/2c5390981b9573e9e6f5f6411a0eac4a/chk-10/_metadata: No such file or directory
+$ docker exec flink-jobmanager flink run -d -c CounterJob /work/app/counter.jar 2>&1 | tail -2
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Job has been submitted with JobID 0f9efb6df49d790ed13cbd10244f37f4
+$ sleep 25; curl -s --noproxy "*" http://127.0.0.1:8081/jobs/overview | head -c 260
+{"jobs":[{"jid":"0f9efb6df49d790ed13cbd10244f37f4","name":"62.0-word-counter","start-time":1797087361884,"end-time":-1,"duration":25459,"state":"RUNNING","last-modification":1797087362486,"tasks":{"running":2,"canceling":0,"canceled":0,"total":2,"created":0,"s$ docker exec flink-jobmanager sh -c "ls -l /ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4 | tail -3"
+drwxr-xr-x 2 flink flink 4096 Dec 12 14:56 chk-6
+drwxr-xr-x 2 flink flink 4096 Dec 12 14:56 shared
+drwxr-xr-x 2 flink flink 4096 Dec 12 14:56 taskowned
+$ docker exec flink-jobmanager sh -c "ls -l /ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-4; head -c 300 /ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-4/_metadata"
+ls: cannot access '/ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-4': No such file or directory
+head: cannot open '/ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-4/_metadata' for reading: No such file or directory
+$ docker exec flink-jobmanager sh -c "ls -l /ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-6"
+ls: cannot access '/ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-6': No such file or directory
+$ docker exec flink-jobmanager sh -c "head -c 420 /ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-6/_metadata"
+head: cannot open '/ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-6/_metadata' for reading: No such file or directory
+$ docker exec flink-jobmanager bash -c "d=\$(ls -d /ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-* | tail -1); echo \$d; ls -l \$d; head -c 400 \$d/_metadata"
+/ckp/checkpoints/0f9efb6df49d790ed13cbd10244f37f4/chk-9
+total 8
+-rw-r--r-- 1 flink flink 5843 Dec 12 14:56 _metadata
+I`g-          	        ºkeùtÕW pŞäç‘      €                       €            0      F      \      r      ˆ            ´      Õ      ë                  -      C      Y      o      …      ›      ±      Ç      İ      ó      	            5      K      a      w            £      ¹      Ï      å      û            '      H      ^      t      Š      $ docker exec flink-jobmanager flink run -d -Dstate.checkpoints.dir=file:///data/ckp -c CounterJob /work/app/counter.jar 2>&1 | tail -3
+	at org.apache.flink.runtime.state.filesystem.FsCheckpointStorageAccess.initializeBaseLocationsForCheckpoint(FsCheckpointStorageAccess.java:143)
+	at org.apache.flink.runtime.checkpoint.CheckpointCoordinator.<init>(CheckpointCoordinator.java:361)
+	... 19 more
+$ sleep 8; curl -s --noproxy "*" http://127.0.0.1:8081/jobs/overview | python3 -c "import json,sys; d=json.load(sys.stdin); print([(j[\"jid\"][:8], j[\"state\"]) for j in d[\"jobs\"]])"
+[('0f9efb6d', 'RUNNING'), ('bf7b54d6', 'FINISHED'), ('2c539098', 'CANCELED'), ('613f1490', 'FAILED')]
+$ curl -s --noproxy "*" http://127.0.0.1:8081/jobs/613f1490*/exceptions
+{"errors":["org.apache.flink.runtime.rest.handler.RestHandlerException: Bad request, could not parse parameters: Cannot resolve path parameter (jobid) from value \"613f1490*\".\n\tat org.apache.flink.runtime.rest.handler.AbstractHandler.respondAsLeader(AbstractHandler.java:188)\n\tat org.apache.flink.runtime.rest.handler.LeaderRetrievalHandler.lambda$channelRead0$0(LeaderRetrievalHandler.java:88)\n\tat java.base/java.util.Optional.ifPresent(Unknown Source)\n\tat org.apache.flink.util.OptionalConsumer.ifPresent(OptionalConsumer.java:45)\n\tat org.apache.flink.runtime.rest.handler.LeaderRetrievalHandler.channelRead0(LeaderRetrievalHandler.java:85)\n\tat org.apache.flink.runtime.rest.handler.LeaderRetrievalHandler.channelRead0(LeaderRetrievalHandler.java:50)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.SimpleChannelInboundHandler.channelRead(SimpleChannelInboundHandler.java:99)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)\n\tat org.apache.flink.runtime.rest.handler.router.RouterHandler.routed(RouterHandler.java:115)\n\tat org.apache.flink.runtime.rest.handler.router.RouterHandler.channelRead0(RouterHandler.java:94)\n\tat org.apache.flink.runtime.rest.handler.router.RouterHandler.channelRead0(RouterHandler.java:55)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.SimpleChannelInboundHandler.channelRead(SimpleChannelInboundHandler.java:99)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)\n\tat org.apache.flink.shaded.netty4.io.netty.handler.codec.MessageToMessageDecoder.channelRead(MessageToMessageDecoder.java:103)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)\n\tat org.apache.flink.runtime.rest.FileUploadHandler.channelRead0(FileUploadHandler.java:233)\n\tat org.apache.flink.runtime.rest.FileUploadHandler.channelRead0(FileUploadHandler.java:70)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.SimpleChannelInboundHandler.channelRead(SimpleChannelInboundHandler.java:99)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:444)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.CombinedChannelDuplexHandler$DelegatingChannelHandlerContext.fireChannelRead(CombinedChannelDuplexHandler.java:436)\n\tat org.apache.flink.shaded.netty4.io.netty.handler.codec.ByteToMessageDecoder.fireChannelRead(ByteToMessageDecoder.java:346)\n\tat org.apache.flink.shaded.netty4.io.netty.handler.codec.ByteToMessageDecoder.channelRead(ByteToMessageDecoder.java:318)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.CombinedChannelDuplexHandler.channelRead(CombinedChannelDuplexHandler.java:251)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:442)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.fireChannelRead(AbstractChannelHandlerContext.java:412)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.DefaultChannelPipeline$HeadContext.channelRead(DefaultChannelPipeline.java:1410)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:440)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.AbstractChannelHandlerContext.invokeChannelRead(AbstractChannelHandlerContext.java:420)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.DefaultChannelPipeline.fireChannelRead(DefaultChannelPipeline.java:919)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.nio.AbstractNioByteChannel$NioByteUnsafe.read(AbstractNioByteChannel.java:166)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.processSelectedKey(NioEventLoop.java:788)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.processSelectedKeysOptimized(NioEventLoop.java:724)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.processSelectedKeys(NioEventLoop.java:650)\n\tat org.apache.flink.shaded.netty4.io.netty.channel.nio.NioEventLoop.run(NioEventLoop.java:562)\n\tat org.apache.flink.shaded.netty4.io.netty.util.concurrent.SingleThreadEventExecutor$4.run(SingleThreadEventExecutor.java:997)\n\tat org.apache.flink.shaded.netty4.io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)\n\tat java.base/java.lang.Thread.run(Unknown Source)\nCaused by: org.apache.flink.runtime.rest.handler.HandlerRequestException: Cannot resolve path parameter (jobid) from value \"613f1490*\".\n\tat org.apache.flink.runtime.rest.handler.HandlerRequest.resolvePathParameters(HandlerRequest.java:177)\n\tat org.apache.flink.runtime.rest.handler.HandlerRequest.resolveParametersAndCreate(HandlerRequest.java:159)\n\tat org.apache.flink.runtime.rest.handler.AbstractHandler.respondAsLeader(AbstractHandler.java:179)\n\t... 45 more\n"]}$ docker run --rm --network flink-net -e FLINK_PROPERTIES="jobmanager.rpc.address: flink-jobmanager
+taskmanager.memory.process.size: 512m" flink-py:1.20.6 taskmanager 2>&1 | tail -6
+	at org.apache.flink.runtime.util.config.memory.taskmanager.TaskExecutorFlinkMemoryUtils.deriveFromTotalFlinkMemory(TaskExecutorFlinkMemoryUtils.java:178)
+	at org.apache.flink.runtime.util.config.memory.taskmanager.TaskExecutorFlinkMemoryUtils.deriveFromTotalFlinkMemory(TaskExecutorFlinkMemoryUtils.java:42)
+	at org.apache.flink.runtime.util.config.memory.ProcessMemoryUtils.deriveProcessSpecWithTotalProcessMemory(ProcessMemoryUtils.java:119)
+	at org.apache.flink.runtime.util.config.memory.ProcessMemoryUtils.memoryProcessSpecFromConfig(ProcessMemoryUtils.java:84)
+	at org.apache.flink.runtime.clusterframework.TaskExecutorProcessUtils.processSpecFromConfig(TaskExecutorProcessUtils.java:163)
+	... 3 more
+$ docker rm -f flink-jobmanager flink-taskmanager
+flink-jobmanager
+flink-taskmanager
+$ docker network rm flink-net
+flink-net
+$ docker volume rm flink-ckp
+flink-ckp
+$ ss -ltn | grep -E ":(8081|6123) " || echo 8081/6123 å·²é‡Šæ”¾
+8081/6123 å·²é‡Šæ”¾
+$ docker ps -a --filter name=flink- --format "{{.Names}}"

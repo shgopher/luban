@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="420" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="24" font-weight="700" fill="#172033">号段模式：DB 只管发区间，进程内自增发 ID</text>
+  <text x="40" y="74" font-size="14" fill="#667085">一次 UPDATE 买一段，之后 1000 次发号都不碰数据库；双 buffer 让换段不发生阻塞</text>
+
+  <rect x="40" y="110" width="230" height="130" rx="10" fill="#1d4ed8" opacity="0.10" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="155" y="142" font-size="17" font-weight="700" fill="#1d4ed8" text-anchor="middle">MySQL 8.0.46</text>
+  <text x="155" y="169" font-size="13" fill="#475467" text-anchor="middle">id_segment 一行</text>
+  <text x="155" y="195" font-size="15" font-family="monospace" fill="#172033" text-anchor="middle">biz=order</text>
+  <text x="155" y="218" font-size="15" font-family="monospace" fill="#172033" text-anchor="middle">max_id=10 step=10</text>
+
+  <rect x="350" y="110" width="240" height="130" rx="10" fill="#0f766e" opacity="0.10" stroke="#0f766e" stroke-width="2"/>
+  <text x="470" y="142" font-size="17" font-weight="700" fill="#0f766e" text-anchor="middle">当前段（正在发）</text>
+  <text x="470" y="170" font-size="15" font-family="monospace" fill="#172033" text-anchor="middle">[1, 10]</text>
+  <text x="470" y="197" font-size="13" fill="#475467" text-anchor="middle">next=9，本地 +1 不访问 DB</text>
+  <text x="470" y="222" font-size="13" fill="#b45309" text-anchor="middle">余量 ≤ 20% → 触发预取</text>
+
+  <rect x="680" y="110" width="240" height="130" rx="10" fill="#b45309" opacity="0.10" stroke="#b45309" stroke-width="2"/>
+  <text x="800" y="142" font-size="17" font-weight="700" fill="#b45309" text-anchor="middle">备用段（后台取回）</text>
+  <text x="800" y="170" font-size="15" font-family="monospace" fill="#172033" text-anchor="middle">[11, 20]</text>
+  <text x="800" y="197" font-size="13" fill="#475467" text-anchor="middle">max_id 已推进到 20</text>
+  <text x="800" y="222" font-size="13" fill="#475467" text-anchor="middle">当前段耗尽 → 直接换段</text>
+
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker></defs>
+  <path d="M270 160 C 300 145, 320 145, 350 160" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ar)"/>
+  <text x="310" y="137" font-size="12" fill="#1d4ed8" text-anchor="middle">取段</text>
+  <path d="M590 160 C 630 140, 650 140, 680 160" fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+  <text x="635" y="137" font-size="12" fill="#b45309" text-anchor="middle">异步预取</text>
+
+  <rect x="40" y="270" width="880" height="122" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+  <text x="60" y="302" font-size="15" font-weight="700" fill="#172033">为什么不会重号：段的边界存在 DB 里，进程崩溃只丢「本地没发完的号」</text>
+  <text x="60" y="329" font-size="14" fill="#475467">本次实测：第一次进程发 1–5，本地 6–10 未用完；重启后库里 max_id=10，新进程从 [11,20] 开始</text>
+  <text x="60" y="354" font-size="14" fill="#b45309">代价是 6–10 永远作废（号段越大浪费越多），换来的收益是「号绝不重复」</text>
+  <text x="60" y="379" font-size="13" fill="#475467">唯一会重号的情况：有人把 max_id 改回旧值——本节的失败路径用一条 UPDATE 真实注入了它</text>
+</svg>

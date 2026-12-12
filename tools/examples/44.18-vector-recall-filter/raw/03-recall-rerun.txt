@@ -1,0 +1,8 @@
+spawn ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=25 -o LogLevel=ERROR -o ServerAliveInterval=30 root@189.24.91.75 cd /root/luban4418/production && GOFLAGS="-p=1" go run . -mode=recall -queries=20 -k=10
+root@189.24.91.75's password: 
+表 docs4418，查询 20 条，租户 B，top-10，标准答案=关索引全表扫
+索引         参数       p50延迟ms        recall@10 
+ivfflat    1        102.81         0.440
+ivfflat    3        12.44          0.865
+ivfflat    8        294.73         1.000
+SSH_EXIT_MARK=0

@@ -1,0 +1,16 @@
+SET GLOBAL binlog_rows_query_log_events=ON;
+DROP DATABASE IF EXISTS lab4425;
+CREATE DATABASE lab4425;
+USE lab4425;
+CREATE TABLE orders(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, user_id INT, amount INT, note VARCHAR(50));
+INSERT INTO orders(user_id,amount,note) VALUES (101,199,'alice'),(102,299,'bob'),(103,399,'carol');
+SELECT * FROM orders;
+SHOW MASTER STATUS;
+DELETE FROM orders WHERE id=2;
+SELECT * FROM orders;
+SHOW MASTER STATUS;
+CREATE DATABASE IF NOT EXISTS recover4425;
+USE recover4425;
+CREATE TABLE orders LIKE lab4425.orders;
+INSERT INTO orders(id,user_id,amount,note) VALUES (2,102,299,'bob');
+SELECT COUNT(*) AS restored FROM orders;

@@ -1,0 +1,65 @@
+# 61.0 Spark 上手 —— 真实回显汇总
+# 环境：Ubuntu 24.04.1 LTS x86_64 / 1 核 1.9G / Docker 29.10.2 / apache/spark:3.5.10-python3（Java 11.0.33 / Scala 2.12.18 / Python 3.10.12）
+# 采集日期：2026-12-12。所有内容来自远端真机执行，经 scp 回传，未经改写。
+
+==================== 起：master Web UI worker 注册 ====================
+$ curl -s http://127.0.0.1:8080/   # 从页面抽关键行
+Alive Workers: 1 Cores in use: 1 Total, 0 Used Memory in use: 900.0 MiB Total, 0.0 B Used Resources in use: Applications: 0 Running , 1 Comp
+
+$ curl -s http://127.0.0.1:8081/ | grep -oE "Spark Worker at [^\"<]+"
+Spark Worker at 172.19.0.3:40319
+
+==================== 连：版本 ====================
+$ docker exec spark-master /opt/spark/bin/spark-submit --version
+   /___/ .__/\_,_/_/ /_/\_\   version 3.5.10
+Using Scala version 2.12.18, OpenJDK 64-Bit Server VM, 11.0.33
+
+==================== 验 1：WordCount 提交集群 ====================
+$ docker exec spark-master spark-submit --master spark://spark-master:7077 ... wordcount.py /work/data/words.txt
+26/12/12 13:49:07 INFO SparkContext: Running Spark version 3.5.10
+26/12/12 13:49:09 INFO SparkContext: Submitted application: WordCount
+26/12/12 13:49:15 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261212134914-0000
+26/12/12 13:49:15 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261212134914-0000/0 on worker-20261212134840-172.19.0.3-40319 (172.19.0.3:40319) with 1 core(s)
+26/12/12 13:49:15 INFO StandaloneSchedulerBackend: Granted executor ID app-20261212134914-0000/0 on hostPort 172.19.0.3:40319 with 1 core(s), 512.0 MiB RAM
+26/12/12 13:49:17 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261212134914-0000/0 is now RUNNING
+--- 业务输出 ---
+WORDCOUNT	fast	1
+WORDCOUNT	hello	4
+WORDCOUNT	is	1
+WORDCOUNT	spark	5
+WORDCOUNT	world	1
+
+==================== 验 2：DataFrame + Spark SQL ====================
+$ docker exec spark-master spark-submit ... dataframe.py /work/data/words.txt
+=== DataFrame schema ===
+root
+ |-- value: string (nullable = true)
+=== row count === 4
+=== group-by result ===
+DF	fast	1
+DF	hello	4
+DF	is	1
+DF	spark	5
+DF	world	1
+
+==================== 失败 1：连错 master ====================
+$ docker exec spark-master spark-submit --master spark://no-such-master:7077 ...
+26/12/12 13:45:09 WARN StandaloneAppClient$ClientEndpoint: Failed to connect to master no-such-master:7077
+Caused by: java.net.UnknownHostException: no-such-master
+
+==================== 失败 2：输入文件不存在 ====================
+$ docker exec spark-master spark-submit ... wordcount.py /work/data/nope.txt
+: org.apache.hadoop.mapred.InvalidInputException: Input path does not exist: file:/work/data/nope.txt
+Caused by: java.io.IOException: Input path does not exist: file:/work/data/nope.txt
+
+==================== 失败 3：driver 内存低于下限 ====================
+$ docker exec spark-master spark-submit --driver-memory 256m ...
+org.apache.spark.SparkIllegalArgumentException: [INVALID_DRIVER_MEMORY] System memory 259522560 must be at least 471859200. Please increase heap size using the --driver-memory option or "spark.driver.memory" in Spark configuration.
+
+==================== 补充：local 模式同样结果（不依赖集群） ====================
+$ docker run --rm -v /root/luban-spark:/work apache/spark:3.5.10-python3 spark-submit --master local[1] ...
+WORDCOUNT	fast	1
+WORDCOUNT	hello	4
+WORDCOUNT	is	1
+WORDCOUNT	spark	5
+WORDCOUNT	world	1

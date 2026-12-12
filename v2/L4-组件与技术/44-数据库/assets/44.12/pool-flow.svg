@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <text x="450" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2933">连接池：借连接、排队、归还的三条路</text>
+
+  <!-- 请求方 -->
+  <rect x="28" y="70" width="150" height="300" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="103" y="96" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2933">应用 goroutine</text>
+  <g fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.2">
+    <rect x="46" y="112" width="114" height="34" rx="6"/>
+    <rect x="46" y="156" width="114" height="34" rx="6"/>
+    <rect x="46" y="200" width="114" height="34" rx="6"/>
+  </g>
+  <g font-size="12" fill="#1d4ed8" text-anchor="middle">
+    <text x="103" y="134">请求 A</text>
+    <text x="103" y="178">请求 B</text>
+    <text x="103" y="222">请求 C</text>
+  </g>
+  <text x="103" y="270" text-anchor="middle" font-size="11" fill="#64748b">每个请求都要先</text>
+  <text x="103" y="288" text-anchor="middle" font-size="11" fill="#64748b">“借”一条连接</text>
+  <text x="103" y="330" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">借不到 → 排队</text>
+  <text x="103" y="350" text-anchor="middle" font-size="11" fill="#64748b">等超过 maxWait</text>
+  <text x="103" y="368" text-anchor="middle" font-size="11" fill="#64748b">就报错放弃</text>
+
+  <!-- 连接池 -->
+  <rect x="238" y="70" width="380" height="300" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="428" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">连接池（*sql.DB）</text>
+
+  <!-- 等待队列 -->
+  <rect x="258" y="118" width="150" height="120" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="333" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">等待队列</text>
+  <g fill="#fef3c7" stroke="#b45309" stroke-width="1">
+    <rect x="272" y="152" width="122" height="22" rx="4"/>
+    <rect x="272" y="180" width="122" height="22" rx="4"/>
+  </g>
+  <text x="333" y="222" text-anchor="middle" font-size="11" fill="#b45309">有空闲就借出 →</text>
+
+  <!-- 池中连接 -->
+  <rect x="430" y="118" width="170" height="220" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="515" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">连接（maxOpen 条）</text>
+  <g font-size="11">
+    <rect x="446" y="154" width="138" height="30" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+    <text x="515" y="174" text-anchor="middle" fill="#1d4ed8">连接1 · 在用</text>
+    <rect x="446" y="192" width="138" height="30" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+    <text x="515" y="212" text-anchor="middle" fill="#1d4ed8">连接2 · 在用</text>
+    <rect x="446" y="230" width="138" height="30" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1"/>
+    <text x="515" y="250" text-anchor="middle" fill="#0f766e">连接3 · 空闲</text>
+    <rect x="446" y="268" width="138" height="30" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1"/>
+    <text x="515" y="288" text-anchor="middle" fill="#0f766e">连接4 · 空闲</text>
+  </g>
+  <text x="428" y="360" text-anchor="middle" font-size="11.5" fill="#0f766e">用 SetMaxOpenConns / SetMaxIdleConns</text>
+  <text x="428" y="378" text-anchor="middle" font-size="11.5" fill="#0f766e">SetConnMaxLifetime / SetConnMaxIdleTime 调</text>
+
+  <!-- 数据库 -->
+  <rect x="678" y="120" width="194" height="200" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="775" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">MySQL 8.0.46</text>
+  <text x="775" y="178" text-anchor="middle" font-size="11.5" fill="#64748b">max_connections=100</text>
+  <g fill="#f1f5f9" stroke="#94a3b8" stroke-width="1">
+    <rect x="700" y="196" width="150" height="30" rx="5"/>
+    <rect x="700" y="234" width="150" height="30" rx="5"/>
+    <rect x="700" y="272" width="150" height="30" rx="5"/>
+  </g>
+  <g font-size="11" fill="#475569" text-anchor="middle">
+    <text x="775" y="216">线程/会话 1</text>
+    <text x="775" y="254">线程/会话 2</text>
+    <text x="775" y="292">线程/会话 3</text>
+  </g>
+  <text x="775" y="336" text-anchor="middle" font-size="11" fill="#b45309">被 1040 拒绝：连接配额是硬上限</text>
+
+  <!-- 箭头 -->
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowB" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <line x1="178" y1="180" x2="252" y2="180" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="215" y="172" text-anchor="middle" font-size="11" fill="#0f766e">借</text>
+  <line x1="408" y1="200" x2="428" y2="200" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="600" y1="220" x2="674" y2="220" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="637" y="212" text-anchor="middle" font-size="11" fill="#0f766e">执行 SQL</text>
+  <line x1="600" y1="290" x2="674" y2="290" stroke="#b45309" stroke-width="2" marker-end="url(#arrowB)" stroke-dasharray="5 4"/>
+  <text x="637" y="308" text-anchor="middle" font-size="10.5" fill="#b45309">连接太多被拒</text>
+
+  <text x="450" y="425" text-anchor="middle" font-size="12.5" fill="#475569">连接池在应用进程里，它限制“同时最多几条连接打进数据库”；数据库那边还有一个更大的硬配额。</text>
+  <text x="450" y="448" text-anchor="middle" font-size="12.5" fill="#475569">池调大只是让更多请求进得去，数据库的处理能力并没有变——这就是“问题从应用层搬到数据库层”。</text>
+</svg>

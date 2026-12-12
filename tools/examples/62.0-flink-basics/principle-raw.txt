@@ -1,0 +1,36 @@
+$ go build -o checkpoint-demo . && ./checkpoint-demo ../data/words.txt
+CHECKPOINT offset=5 flink:1 hello:2 spark:1 world:1
+CHECKPOINT offset=10 flink:2 hello:3 spark:3 world:2
+CHECKPOINT offset=15 flink:4 hello:4 spark:4 world:3
+CHECKPOINT offset=20 flink:5 hello:5 spark:5 world:5
+RESULT flink:6 hello:6 spark:6 world:6 total=24 processed=24
+exit=0
+
+$ cat snapshot.json
+{"offset":20,"counts":{"flink":5,"hello":5,"spark":5,"world":5}}
+
+$ rm -f snapshot.json && ./checkpoint-demo --crash-at 15 ../data/words.txt
+CHECKPOINT offset=5 flink:1 hello:2 spark:1 world:1
+CHECKPOINT offset=10 flink:2 hello:3 spark:3 world:2
+CRASH offset=15 processed=15（模拟被 kill -9：内存里的状态全没了）
+exit=3
+
+$ ./checkpoint-demo --resume ../data/words.txt
+RESTORE offset=10 flink:2 hello:3 spark:3 world:2
+CHECKPOINT offset=15 flink:4 hello:4 spark:4 world:3
+CHECKPOINT offset=20 flink:5 hello:5 spark:5 world:5
+RESULT flink:6 hello:6 spark:6 world:6 total=24 processed=14
+exit=0
+
+$ rm -f snapshot.json && ./checkpoint-demo --crash-at 15 --no-checkpoint ../data/words.txt
+CRASH offset=15 processed=15（模拟被 kill -9：内存里的状态全没了）
+exit=3
+
+$ ./checkpoint-demo --resume ../data/words.txt    # 没有快照，只能从头重来
+没有快照可恢复，从 0 开始: open snapshot.json: no such file or directory
+CHECKPOINT offset=5 flink:1 hello:2 spark:1 world:1
+CHECKPOINT offset=10 flink:2 hello:3 spark:3 world:2
+CHECKPOINT offset=15 flink:4 hello:4 spark:4 world:3
+CHECKPOINT offset=20 flink:5 hello:5 spark:5 world:5
+RESULT flink:6 hello:6 spark:6 world:6 total=24 processed=24
+exit=0

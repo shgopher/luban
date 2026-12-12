@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="数据库选型五步流程：负载画像、硬约束淘汰、加权打分、PoC 验证、ADR 与退路">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#1f2937">数据库选型不是排名赛，是逐层收窄</text>
+  <text x="24" y="56" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">每一步都把候选变少；打分只在剩下的 2–3 个里排序</text>
+
+  <g font-family="system-ui, sans-serif">
+    <rect x="24" y="82" width="118" height="74" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="83" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">1 负载画像</text>
+    <text x="83" y="128" text-anchor="middle" font-size="11" fill="#374151">写读比 · 数据量</text>
+    <text x="83" y="144" text-anchor="middle" font-size="11" fill="#374151">查询模式</text>
+
+    <rect x="158" y="82" width="118" height="74" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="217" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">2 硬约束淘汰</text>
+    <text x="217" y="128" text-anchor="middle" font-size="11" fill="#374151">事务 · 合规</text>
+    <text x="217" y="144" text-anchor="middle" font-size="11" fill="#374151">团队运维能力</text>
+
+    <rect x="292" y="82" width="118" height="74" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="351" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">3 加权打分</text>
+    <text x="351" y="128" text-anchor="middle" font-size="11" fill="#374151">六个维度</text>
+    <text x="351" y="144" text-anchor="middle" font-size="11" fill="#374151">业务权重</text>
+
+    <rect x="426" y="82" width="118" height="74" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="485" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">4 PoC 验证</text>
+    <text x="485" y="128" text-anchor="middle" font-size="11" fill="#374151">真实数据量</text>
+    <text x="485" y="144" text-anchor="middle" font-size="11" fill="#374151">延迟 · 故障 · 成本</text>
+
+    <rect x="560" y="82" width="96" height="74" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="608" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">5 ADR</text>
+    <text x="608" y="128" text-anchor="middle" font-size="11" fill="#374151">为什么选</text>
+    <text x="608" y="144" text-anchor="middle" font-size="11" fill="#374151">怎么退回来</text>
+
+    <g stroke="#6b7280" stroke-width="1.5" fill="none">
+      <path d="M142 119 L158 119" marker-end="url(#arrow)"/>
+      <path d="M276 119 L292 119" marker-end="url(#arrow)"/>
+      <path d="M410 119 L426 119" marker-end="url(#arrow)"/>
+      <path d="M544 119 L560 119" marker-end="url(#arrow)"/>
+    </g>
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/>
+      </marker>
+    </defs>
+
+    <rect x="24" y="188" width="632" height="80" rx="10" fill="#eef7f5" stroke="#0f766e"/>
+    <text x="40" y="212" font-size="13" font-weight="700" fill="#0f766e">常见错误</text>
+    <text x="40" y="234" font-size="12" fill="#374151">先打分再淘汰 → 分最高的候选可能根本不能用；只打分不 PoC → 小数据量的缓存速度被当成生产速度。</text>
+    <text x="40" y="254" font-size="12" fill="#374151">写 ADR 不是走流程，是给半年后的自己留下「当时为什么这么定、什么条件下要改」。</text>
+  </g>
+</svg>

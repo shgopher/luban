@@ -1,0 +1,30 @@
+=== 订单服务（正确：先硬约束） ===
+硬约束：多行事务 + 按用户/状态组合查询
+  出局 SQLite             查询灵活 需 ≥4，实际 3
+  出局 Redis              强一致事务 需 ≥4，实际 2
+  出局 ClickHouse         强一致事务 需 ≥4，实际 2
+  出局 Elasticsearch      强一致事务 需 ≥4，实际 1
+  留下（按加权分排序）：
+    TiDB                 4.20
+    MySQL / PostgreSQL   4.10
+
+=== 内容检索（正确：全文检索当硬约束） ===
+硬约束：没有全文检索能力直接出局
+  出局 MySQL / PostgreSQL 查询灵活 需 ≥5，实际 4
+  出局 TiDB               查询灵活 需 ≥5，实际 4
+  出局 SQLite             查询灵活 需 ≥5，实际 3
+  出局 Redis              查询灵活 需 ≥5，实际 2
+  出局 ClickHouse         查询灵活 需 ≥5，实际 3
+  留下（按加权分排序）：
+    Elasticsearch        3.75
+
+=== 内容检索（错误：只加权、不淘汰） ===
+硬约束：演示加权如何掩盖刚性需求
+  留下（按加权分排序）：
+    MySQL / PostgreSQL   4.05
+    TiDB                 3.85
+    Elasticsearch        3.75
+    SQLite               3.45
+    ClickHouse           3.30
+    Redis                3.10
+

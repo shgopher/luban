@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">拿到一条慢 SQL：先分路，再进案例</text>
+    <rect x="205" y="46" width="270" height="38" rx="8" fill="#0f766e"/>
+    <text x="340" y="70" text-anchor="middle" fill="#ffffff" font-size="13">SHOW PROCESSLIST 看 state</text>
+
+    <!-- 三条主路 -->
+    <line x1="300" y1="84" x2="120" y2="120" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="340" y1="84" x2="340" y2="120" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="380" y1="84" x2="560" y2="120" stroke="#94a3b8" stroke-width="2"/>
+
+    <rect x="30" y="120" width="180" height="40" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="120" y="145" text-anchor="middle" fill="#b45309" font-weight="700">不在算，在等</text>
+    <rect x="250" y="120" width="180" height="40" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="340" y="145" text-anchor="middle" fill="#1d4ed8" font-weight="700">在算，但索引用不上</text>
+    <rect x="470" y="120" width="180" height="40" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="560" y="145" text-anchor="middle" fill="#0f766e" font-weight="700">在算，代价估错 / 需求错</text>
+
+    <!-- 左：等待类 -->
+    <line x1="120" y1="160" x2="70" y2="200" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="120" y1="160" x2="170" y2="200" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="20" y="200" width="100" height="46" rx="6" fill="#b45309"/>
+    <text x="70" y="218" text-anchor="middle" fill="#ffffff">案例 7</text>
+    <text x="70" y="236" text-anchor="middle" fill="#ffffff" font-size="11">MDL / 行锁</text>
+    <rect x="120" y="200" width="100" height="46" rx="6" fill="#b45309"/>
+    <text x="170" y="218" text-anchor="middle" fill="#ffffff">案例 8</text>
+    <text x="170" y="236" text-anchor="middle" fill="#ffffff" font-size="11">undo 版本链</text>
+
+    <!-- 中：索引失效类 -->
+    <line x1="300" y1="160" x2="250" y2="200" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="340" y1="160" x2="340" y2="200" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="380" y1="160" x2="430" y2="200" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="200" y="200" width="100" height="46" rx="6" fill="#1d4ed8"/>
+    <text x="250" y="218" text-anchor="middle" fill="#ffffff">案例 2</text>
+    <text x="250" y="236" text-anchor="middle" fill="#ffffff" font-size="11">前缀太短</text>
+    <rect x="290" y="200" width="100" height="46" rx="6" fill="#1d4ed8"/>
+    <text x="340" y="218" text-anchor="middle" fill="#ffffff">案例 6</text>
+    <text x="340" y="236" text-anchor="middle" fill="#ffffff" font-size="11">函数 / 隐式转换</text>
+    <rect x="380" y="200" width="100" height="46" rx="6" fill="#1d4ed8"/>
+    <text x="430" y="218" text-anchor="middle" fill="#ffffff">案例 1</text>
+    <text x="430" y="236" text-anchor="middle" fill="#ffffff" font-size="11">基数估错</text>
+
+    <!-- 右：代价与需求类 -->
+    <line x1="500" y1="160" x2="460" y2="200" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="540" y1="160" x2="560" y2="200" stroke="#94a3b8" stroke-width="2"/>
+    <line x1="580" y1="160" x2="630" y2="200" stroke="#94a3b8" stroke-width="2"/>
+    <rect x="410" y="200" width="100" height="46" rx="6" fill="#0f766e"/>
+    <text x="460" y="218" text-anchor="middle" fill="#ffffff">案例 4</text>
+    <text x="460" y="236" text-anchor="middle" fill="#ffffff" font-size="11">排序没免掉</text>
+    <rect x="510" y="200" width="100" height="46" rx="6" fill="#0f766e"/>
+    <text x="560" y="218" text-anchor="middle" fill="#ffffff">案例 3</text>
+    <text x="560" y="236" text-anchor="middle" fill="#ffffff" font-size="11">count 逐行算</text>
+    <rect x="580" y="200" width="90" height="46" rx="6" fill="#0f766e"/>
+    <text x="625" y="218" text-anchor="middle" fill="#ffffff">案例 5</text>
+    <text x="625" y="236" text-anchor="middle" fill="#ffffff" font-size="11">随机写法</text>
+
+    <!-- 判据条 -->
+    <rect x="24" y="290" width="632" height="112" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+    <text x="44" y="318" font-weight="700" fill="#0f766e">三条主路各自的第一条命令</text>
+    <text x="44" y="346" font-family="ui-monospace, Menlo, monospace" font-size="12">等待类：SHOW PROCESSLIST → sys.innodb_lock_waits / information_schema.innodb_trx</text>
+    <text x="44" y="370" font-family="ui-monospace, Menlo, monospace" font-size="12">索引类：EXPLAIN 看 type / key → SHOW WARNINGS 看 1739</text>
+    <text x="44" y="394" font-family="ui-monospace, Menlo, monospace" font-size="12">代价类：EXPLAIN ANALYZE 对实际行数 → 问一句"这需求能不能改"</text>
+  </g>
+</svg>

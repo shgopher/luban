@@ -1,0 +1,15 @@
+server: checkpoint 1，killed=false
+server: 第 1 行写入 net_buffer
+server: checkpoint 2，killed=false
+server: 第 2 行写入 net_buffer
+server: checkpoint 3，killed=false
+server: 第 3 行写入 net_buffer
+server: checkpoint 4，killed=false
+server: 第 4 行写入 net_buffer
+server: checkpoint 5，killed=false
+client: 读走 2 行 <1> <2>，之后不读
+client: net_buffer 已满，len=2，server 正在等第 5 行可写
+KILL QUERY：killed 置为 true
+等 200ms：server 没有新 checkpoint，仍在等网络可写
+server: 连接已关，网络写失败返回，退出
+结论：置位不等于结束；只有走到检查点或写失败，线程才退出

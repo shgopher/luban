@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="470" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">同一条查询，两种摆放方式各碰多少字节</text>
+  <text x="40" y="74" font-size="14" fill="#667085">查询：按城市统计金额，且只要 2026-07-01 之后的订单</text>
+
+  <text x="40" y="116" font-size="16" font-weight="700" fill="#0f766e">行式：三行连着写，取三列也得把整行的六个字段都读过去</text>
+  <g font-size="14">
+    <rect x="40" y="132" width="880" height="108" rx="8" fill="#ffffff" stroke="#e6e3da" stroke-width="2"/>
+    <rect x="56" y="148" width="125" height="26" rx="5" fill="#94a3b8" opacity="0.22"/>
+    <text x="118" y="166" text-anchor="middle" fill="#475569">id</text>
+    <rect x="189" y="148" width="125" height="26" rx="5" fill="#94a3b8" opacity="0.22"/>
+    <text x="251" y="166" text-anchor="middle" fill="#475569">uid</text>
+    <rect x="322" y="148" width="125" height="26" rx="5" fill="#b45309" opacity="0.20"/>
+    <text x="384" y="166" text-anchor="middle" fill="#b45309">amt</text>
+    <rect x="455" y="148" width="125" height="26" rx="5" fill="#1d4ed8" opacity="0.20"/>
+    <text x="517" y="166" text-anchor="middle" fill="#1d4ed8">city</text>
+    <rect x="588" y="148" width="125" height="26" rx="5" fill="#0f766e" opacity="0.20"/>
+    <text x="650" y="166" text-anchor="middle" fill="#0f766e">ts</text>
+    <rect x="721" y="148" width="125" height="26" rx="5" fill="#94a3b8" opacity="0.22"/>
+    <text x="783" y="166" text-anchor="middle" fill="#475569">flag</text>
+    <text x="870" y="166" fill="#94a3b8">…</text>
+    <rect x="56" y="186" width="790" height="26" rx="5" fill="#f1f5f9"/>
+    <text x="451" y="204" text-anchor="middle" fill="#64748b">下一行：第一个字段又换成整数，压缩窗口里类型混杂</text>
+    <text x="56" y="228" fill="#64748b">橙色 / 蓝色 / 绿色是查询要用的三列，灰色列也被迫从磁盘读过</text>
+  </g>
+
+  <text x="40" y="276" font-size="16" font-weight="700" fill="#0f766e">列式：每列单独一段，只读需要三段；块上还带 min/max，整块不满足条件就跳过</text>
+  <g font-size="14">
+    <rect x="40" y="292" width="880" height="128" rx="8" fill="#ffffff" stroke="#e6e3da" stroke-width="2"/>
+    <text x="56" y="316" fill="#64748b">id 列</text><rect x="130" y="304" width="770" height="18" rx="4" fill="#94a3b8" opacity="0.18"/>
+    <text x="56" y="342" fill="#64748b">uid 列</text><rect x="130" y="330" width="770" height="18" rx="4" fill="#94a3b8" opacity="0.18"/>
+    <text x="56" y="368" fill="#64748b">amt 列</text><rect x="130" y="356" width="770" height="18" rx="4" fill="#b45309" opacity="0.30"/>
+    <text x="56" y="394" fill="#64748b">city 列</text><rect x="130" y="382" width="770" height="18" rx="4" fill="#1d4ed8" opacity="0.30"/>
+    <text x="56" y="420" fill="#64748b">ts 列</text>
+    <rect x="130" y="408" width="360" height="18" rx="4" fill="#0f766e" opacity="0.12"/>
+    <text x="300" y="421" text-anchor="middle" fill="#0f766e" font-size="12">块 1：max &lt; 2026-07-01 → 整块跳过</text>
+    <rect x="500" y="408" width="400" height="18" rx="4" fill="#0f766e" opacity="0.34"/>
+    <text x="700" y="421" text-anchor="middle" fill="#0f766e" font-size="12">块 2：max ≥ 条件 → 解压后参与聚合</text>
+    <text x="56" y="443" fill="#64748b">灰色两段根本不读；ts 的第一块靠 min/max 跳过，也不用读对应的 amt 与 city</text>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+spawn ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=25 -o LogLevel=ERROR root@189.24.91.75 docker exec -i luban4418-pg psql -U postgres -d vlab < /root/luban4418/production/05-rollback.sql
+root@189.24.91.75's password: 
+SET
+ ivfflat.probes 
+----------------
+ 1
+(1 row)
+
+RESET
+ enable_seqscan 
+----------------
+ on
+(1 row)
+
+SSH_EXIT_MARK=0

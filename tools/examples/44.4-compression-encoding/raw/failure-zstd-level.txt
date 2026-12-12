@@ -1,0 +1,4 @@
+$ CREATE TABLE luban444.bad_zstd (x UInt64 CODEC(ZSTD(99))) ...
+Received exception from server (version 24.8.14):
+Code: 433. DB::Exception: Received from localhost:9000. DB::Exception: ZSTD codec can't have level more than 22, given 99. (ILLEGAL_CODEC_PARAMETER)
+(query: CREATE TABLE luban444.bad_zstd (x UInt64 CODEC(ZSTD(99))) ENGINE = MergeTree ORDER BY tuple())

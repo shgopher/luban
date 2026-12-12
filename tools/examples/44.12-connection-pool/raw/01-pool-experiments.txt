@@ -1,0 +1,36 @@
+=== 环境 ===
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+go version go1.24.5 linux/amd64
+Docker 29.10.2
+MySQL 8.0.46
+
+=== 版本与依赖 ===
+go.mod:	github.com/go-sql-driver/mysql v1.9.3 // indirect
+gormcheck/go.mod:	gorm.io/driver/mysql v1.6.0
+gormcheck/go.mod:	gorm.io/gorm v1.30.0
+gormcheck/go.mod:	github.com/go-sql-driver/mysql v1.8.1 // indirect
+
+=== connect-cost 200 ===
+n=200
+不池化(每次新建连接): 合计 822.608471ms  单次 4.113 ms
+池化(SetMaxIdleConns=4): 合计 72.999469ms  单次 0.365 ms
+比值: 11.27x  每次建连净成本≈3.748 ms
+
+=== sweep ===
+负载：并发 60 个请求，每条 SQL 用 SELECT SLEEP(0.05) 持有连接 50ms，等待上限 500ms
+池大小      完成         平均耗时ms       p95耗时ms      超时        
+2        18         428.5        501.1        42        
+5        45         320.1        500.9        15        
+10       60         201.9        338.8        0         
+20       60         129.5        182.5        0         
+40       60         105.9        132.6        0         
+
+=== exhausted ===
+池=2 并发=8 每条 150ms 等待上限 400ms: 完成=4 超时=4 wall=402ms
+
+=== leak ===
+池=2，借出 2 个连接且故意不归还（不调用 Close）
+已借出 2 个连接（rows1/rows2 均未 Close），第 3 次借出等待 500ms：
+第 3 次借出 err=context deadline exceeded
+Stats: OpenConnections=2 InUse=2 Idle=0 WaitCount=1 WaitDuration=503.146652ms
+归还后立刻重试：成功，值=1

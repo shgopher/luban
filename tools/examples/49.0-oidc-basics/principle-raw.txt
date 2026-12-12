@@ -1,0 +1,7 @@
+① RP 生成 state=9cda4a8f417863be，浏览器跳去 IdP 的 /auth
+② IdP 回 302，回调只带 code=581457… 和 state（不带任何令牌）
+   ✓ state 一致，确认这次回调是自己发起的
+③ RP 后端 POST /token（附 client_secret）→ 200 {"id_token":"signed-for-alice","token_type":"Bearer"}
+④ 再用同一个 code 换一次：
+   → 400（code 一次性，第二次必失败）
+兑换总次数=2（成功 1 次 + 重放 1 次）

@@ -1,0 +1,17 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+stage_before
+1
+n
+3
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	t	p2025	ALL	NULL	NULL	NULL	NULL	1	100.00	Using where
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	t	p2023,p2024,p2025	ALL	NULL	NULL	NULL	NULL	3	33.33	Using where
+stage_after_drop
+2
+n
+2
+id	created_at	v
+2	2024-05-01	22
+3	2025-05-01	33
+ERROR 1503 (HY000) at line 15: A PRIMARY KEY must include all columns in the table's partitioning function (prefixed columns are not considered).

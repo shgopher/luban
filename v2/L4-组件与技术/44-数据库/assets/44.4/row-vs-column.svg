@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="430" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="25" font-weight="700" fill="#172033">同一批订单：行挨着放，还是列挨着放</text>
+  <text x="40" y="74" font-size="14" fill="#667085">只有同类型的值挨在一起，字典编号和相邻差值才有机会把字节数压下去</text>
+
+  <!-- 行式 -->
+  <text x="40" y="116" font-size="16" font-weight="700" fill="#0f766e">行式：一行的字段挨着写</text>
+  <g font-size="15" fill="#334155">
+    <rect x="40" y="132" width="880" height="60" rx="8" fill="#ffffff" stroke="#e6e3da" stroke-width="2"/>
+    <rect x="56" y="148" width="150" height="28" rx="5" fill="#0f766e" opacity="0.10"/>
+    <text x="131" y="167" text-anchor="middle" fill="#0f766e">北京</text>
+    <rect x="214" y="148" width="150" height="28" rx="5" fill="#b45309" opacity="0.10"/>
+    <text x="289" y="167" text-anchor="middle" fill="#b45309">paid</text>
+    <rect x="372" y="148" width="150" height="28" rx="5" fill="#1d4ed8" opacity="0.10"/>
+    <text x="447" y="167" text-anchor="middle" fill="#1d4ed8">12.5</text>
+    <rect x="56" y="182" width="150" height="0" fill="none"/>
+    <text x="660" y="167" font-size="13" fill="#94a3b8">→ 下一行又是三种不同类型</text>
+  </g>
+  <text x="40" y="220" font-size="14" fill="#667085">压缩窗口要跨过字符串、小数等不同类型，重复片段短</text>
+
+  <!-- 列式 -->
+  <text x="40" y="262" font-size="16" font-weight="700" fill="#0f766e">列式：同一字段的值挨着写</text>
+  <g>
+    <rect x="40" y="278" width="880" height="58" rx="8" fill="#0f766e" opacity="0.06" stroke="#0f766e" stroke-width="2"/>
+    <text x="58" y="303" font-size="14" fill="#0f766e">城市列</text>
+    <rect x="140" y="290" width="120" height="34" rx="5" fill="#ffffff" stroke="#0f766e"/>
+    <text x="200" y="313" font-size="15" text-anchor="middle" fill="#0f766e">北京</text>
+    <rect x="270" y="290" width="120" height="34" rx="5" fill="#ffffff" stroke="#0f766e"/>
+    <text x="330" y="313" font-size="15" text-anchor="middle" fill="#0f766e">上海</text>
+    <rect x="400" y="290" width="120" height="34" rx="5" fill="#ffffff" stroke="#0f766e"/>
+    <text x="460" y="313" font-size="15" text-anchor="middle" fill="#0f766e">广州</text>
+    <text x="550" y="313" font-size="14" fill="#334155">→ 编号 0, 1, 2（基数 3，每个只要 2 位）</text>
+  </g>
+  <g>
+    <rect x="40" y="344" width="880" height="58" rx="8" fill="#b45309" opacity="0.06" stroke="#b45309" stroke-width="2"/>
+    <text x="58" y="369" font-size="14" fill="#b45309">状态列</text>
+    <rect x="140" y="356" width="120" height="34" rx="5" fill="#ffffff" stroke="#b45309"/>
+    <text x="200" y="379" font-size="15" text-anchor="middle" fill="#b45309">paid</text>
+    <rect x="270" y="356" width="120" height="34" rx="5" fill="#ffffff" stroke="#b45309"/>
+    <text x="330" y="379" font-size="15" text-anchor="middle" fill="#b45309">pending</text>
+    <rect x="400" y="356" width="120" height="34" rx="5" fill="#ffffff" stroke="#b45309"/>
+    <text x="460" y="379" font-size="15" text-anchor="middle" fill="#b45309">paid</text>
+    <text x="550" y="379" font-size="14" fill="#334155">→ 连续相同的段只存 (值, 次数)</text>
+  </g>
+</svg>

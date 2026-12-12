@@ -1,0 +1,83 @@
+### 环境
+$ date
+Sat Dec 12 13:52:28 UTC 2026
+$ docker version --format {{.Server.Version}}
+29.10.2
+$ docker ps kc490o
+kc490o quay.io/keycloak/keycloak:25.0.6 Up 4 minutes 8443/tcp, 9000/tcp, 127.0.0.1:18090->8080/tcp
+$ /opt/go1.27.1/bin/go version
+go version go1.27.1 linux/amd64
+
+### 装起：docker run（重新执行 setup 建 realm/client/user）
+$ bash setup.sh
+== 1. 删除旧 realm（幂等）==
+DELETE /admin/realms/oidc-demo → HTTP 204
+== 2. 建 realm ==
+POST  /admin/realms → HTTP 201
+== 3. 建 client（机密客户端：标准授权码流程 + Basic 认证换 token）==
+POST  /clients → HTTP 201
+== 4. 建 user 并设密码 ==
+POST  /users → HTTP 201
+PUT   /users/f431dccd-ebbd-4d8f-8015-718cfba66347/reset-password → HTTP 204
+== 5. discovery（客户端据此找端点，不写死 URL）==
+  issuer: http://127.0.0.1:18090/realms/oidc-demo
+  authorization_endpoint: http://127.0.0.1:18090/realms/oidc-demo/protocol/openid-connect/auth
+  token_endpoint: http://127.0.0.1:18090/realms/oidc-demo/protocol/openid-connect/token
+  jwks_uri: http://127.0.0.1:18090/realms/oidc-demo/protocol/openid-connect/certs
+  userinfo_endpoint: http://127.0.0.1:18090/realms/oidc-demo/protocol/openid-connect/userinfo
+user_id=f431dccd-ebbd-4d8f-8015-718cfba66347
+
+### 第1步：授权请求 / 登录页
+$ curl /auth?response_type=code&client_id=webapp&redirect_uri=...&scope=openid&state=st-490-abc123&nonce=no-490-xyz789
+  → HTTP 200，登录页 4931 字节
+  Set-Cookie: Set-Cookie: AUTH_SESSION_ID=31705294-b86d-4502-afc3-7143c7b75213;Versi…
+
+### 第2步：登录表单 → 回调 code
+  POST /login-actions/authenticate → HTTP 302
+  Location: http://localhost:9090/callback?state=st-490-abc123&session_state=31705294-b86d-4502-afc3-7143c7b75213&iss=http%3A%2F%2F127.0.0.1%3A18090%2Frealms%2Foidc-demo&code=4cb43343-8407-4d53-842c-dbe97a88d860.31705294-b86d-4502-afc3-7143c7b75213.e36f2be4-aa28-4732-b071-59c59aec00d1
+  code=4cb43343-8407-4d…（共 110 字符）
+  state=st-490-abc123（与发出时一致）
+
+### 第3步：code 换令牌
+$ curl -u webapp:demo-secret-490 -d grant_type=authorization_code -d code=... -d redirect_uri=... /token
+  → HTTP/1.1 200 OK
+
+### 第4步：解开 id_token 看声明（解码≠验证）
+  头: {"alg": "RS256", "typ": "JWT", "kid": "RdQkEs2NZCO_PGObjXmrM97rH0uWUSbQlKXZOaDhoCQ"}
+  声明: {"acr": "1", "at_hash": "d-7i2bW7FSxZsprY9AUxIA", "aud": "webapp", "auth_time": 1797083576, "azp": "webapp", "email": "alice@example.com", "email_verified": true, "exp": 1797083876, "family_name": "Demo", "given_name": "Alice", "iat": 1797083577, "iss": "http://127.0.0.1:18090/realms/oidc-demo", "jti": "3f981ae3-fe6e-4809-bb7a-9fc940e15bb5", "name": "Alice Demo", "nonce": "no-490-xyz789", "preferred_username": "alice", "sid": "31705294-b86d-4502-afc3-7143c7b75213", "sub": "f431dccd-ebbd-4d8f-8015-718cfba66347", "typ": "ID"}
+  签名: 342 个 base64url 字符
+
+### 第5步：JWKS 公钥
+$ curl /protocol/openid-connect/certs
+
+### 第6步：Go 验 id_token
+$ /opt/go1.27.1/bin/go run verify.go
+① 解头       alg=RS256 kid=RdQkEs2NZCO_PGOb…
+② 拉 JWKS    共 2 把公钥
+③ 按 kid 命中 use=sig 的 RSA 公钥（模数 2048 位）
+④ RS256 验签  ✓ 签名有效，内容没被改过
+⑤ 核声明      iss ✓  aud=webapp ✓  nonce ✓  还剩 296s
+   主体 sub=f431dccd-ebbd-4d8f-8015-718cfba66347，会话 sid=31705294-b86d-4502-afc3-7143c7b75213
+结论：身份断言成立，RP 可以据此建立本地会话
+
+### 失败路径
+== 失败路径 A：同一个 code 换第二次（授权码一次性）==
+  第二次兑换 → HTTP 400
+  IdP 原话: {"error":"invalid_grant","error_description":"Code not valid"}
+== 失败路径 B：client_secret 错（换一个新 code，用错 secret）==
+  新 code 拿到：864e9d5e-f4a…（这次是自证的 secret 错，不是 code 错）
+  错误 secret 兑换 → HTTP 401
+  IdP 原话: {"error":"unauthorized_client","error_description":"Invalid client or Invalid client credentials"}
+== 失败路径 C：redirect_uri 不匹配（用新 code 但换一个未登记的回调地址）==
+  redirect_uri 错 → HTTP 400
+  IdP 原话: {"error":"invalid_grant","error_description":"Code not valid"}
+== 失败路径 D：篡改 id_token 一个字节（验签必失败）==
+  已把载荷里的 sub 改掉，签名段原样保留
+① 解头       alg=RS256 kid=RdQkEs2NZCO_PGOb…
+② 拉 JWKS    共 2 把公钥
+③ 按 kid 命中 use=sig 的 RSA 公钥（模数 2048 位）
+✗ crypto/rsa: verification error
+exit status 1
+
+### 退：清理
+$ docker stop kc490o && docker rm kc490o

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="24" y="34" font-size="18" font-weight="700" fill="#0f766e">同样在提交前崩溃：谁来定这笔事务的结局？</text>
+
+  <rect x="20" y="56" width="310" height="336" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="36" y="84" font-size="15" font-weight="700" fill="#b45309">两阶段提交（2PC）</text>
+  <text x="36" y="106" font-size="12" fill="#57534e">决定在协调者手里；它不说话，谁都不敢动</text>
+
+  <rect x="36" y="124" width="278" height="46" rx="6" fill="#fffbeb" stroke="#b45309"/>
+  <text x="48" y="144" font-size="12" fill="#44403c">① 协调者：PREPARE 订单库 / 账户库</text>
+  <text x="48" y="162" font-size="12" fill="#78716c">两库都写好改动，状态 = prepared</text>
+
+  <rect x="36" y="186" width="278" height="46" rx="6" fill="#fef2f2" stroke="#b91c1c"/>
+  <text x="48" y="206" font-size="12" fill="#44403c">② 协调者崩溃，COMMIT 没发出</text>
+  <text x="48" y="224" font-size="12" fill="#78716c">参与者既不能提交，也不能回滚</text>
+
+  <path d="M175 232 L175 254" stroke="#b45309" stroke-width="2" marker-end="url(#arrowOrange)"/>
+  <rect x="36" y="258" width="278" height="52" rx="6" fill="#fff7ed" stroke="#b45309"/>
+  <text x="48" y="278" font-size="12" font-weight="700" fill="#9a3412">③ 悬挂：锁一直占着</text>
+  <text x="48" y="296" font-size="12" fill="#78716c">恢复要靠协调者的日志重放</text>
+
+  <rect x="36" y="326" width="278" height="46" rx="6" fill="#f5f5f4" stroke="#d6d3d1"/>
+  <text x="48" y="346" font-size="12" fill="#57534e">读者此时读到的，是不确定的中间态</text>
+  <text x="48" y="364" font-size="12" fill="#78716c">→ 要么阻塞，要么读到旧值</text>
+
+  <rect x="350" y="56" width="310" height="336" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="366" y="84" font-size="15" font-weight="700" fill="#0f766e">Percolator</text>
+  <text x="366" y="106" font-size="12" fill="#57534e">决定写在主键上；任何读者都能查出来</text>
+
+  <rect x="366" y="124" width="278" height="46" rx="6" fill="#f0fdfa" stroke="#0f766e"/>
+  <text x="378" y="144" font-size="12" fill="#44403c">① prewrite：两行挂锁，值先写进 data</text>
+  <text x="378" y="162" font-size="12" fill="#78716c">此时没有提交记录，读不到新值</text>
+
+  <rect x="366" y="186" width="278" height="46" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="378" y="206" font-size="12" fill="#44403c">② 提交主键：写 commit 记录 + 删主键锁</text>
+  <text x="378" y="224" font-size="12" fill="#78716c">这一步是全局唯一的决定点</text>
+
+  <path d="M505 232 L505 254" stroke="#0f766e" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <rect x="366" y="258" width="278" height="52" rx="6" fill="#f0fdfa" stroke="#0f766e"/>
+  <text x="378" y="278" font-size="12" font-weight="700" fill="#0f766e">③ 写者崩溃，读者接手</text>
+  <text x="378" y="296" font-size="12" fill="#78716c">查主键：有 commit → 前滚；无 → 看 TTL</text>
+
+  <rect x="366" y="326" width="278" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text x="378" y="346" font-size="12" fill="#1d4ed8">锁未过期 → 等；锁过期 → 回滚</text>
+  <text x="378" y="364" font-size="12" fill="#78716c">→ 读者自己把未完成的事务补完</text>
+
+  <text x="24" y="414" font-size="11" fill="#78716c">来源：tools/examples/44.20-distributed-tx/ 的实测；TTL 到期由 Redis 自动删锁，对应生产环境的后台 GC。</text>
+  <defs>
+    <marker id="arrowOrange" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrowTeal" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,40 @@
+module luban44/gorm-demo
+
+go 1.27.1
+
+require (
+	gorm.io/driver/mysql v1.6.0
+	gorm.io/gorm v1.31.2
+)
+
+require (
+	filippo.io/edwards25519 v1.1.0 // indirect
+	github.com/go-sql-driver/mysql v1.8.1 // indirect
+	github.com/jinzhu/inflection v1.0.0 // indirect
+	github.com/jinzhu/now v1.1.5 // indirect
+	golang.org/x/text v0.20.0 // indirect
+)
+
+2026/12/12 11:11:51 [32m/root/lab44/gorm-demo/main.go:34
+[0m[33m[10.350ms] [34;1m[rows:1][0m INSERT INTO `users` (`name`,`phone`,`created_at`) VALUES ('gorm-user','13800009999','2026-12-12 11:11:51.7')
+>> 插入成功，自增主键回填为 id=5
+
+
+2026/12/12 11:11:51 [32m/root/lab44/gorm-demo/main.go:41
+[0m[33m[0.640ms] [34;1m[rows:1][0m SELECT * FROM `users` WHERE `users`.`id` = 5 ORDER BY `users`.`id` LIMIT 1
+>> 查到 id=5 name=gorm-user phone=13800009999
+
+
+2026/12/12 11:11:51 [32m/root/lab44/gorm-demo/main.go:47
+[0m[33m[85.975ms] [34;1m[rows:1][0m UPDATE `users` SET `name`='gorm-renamed' WHERE id = 5
+>> UPDATE 影响行数=1
+
+
+2026/12/12 11:11:51 [32m/root/lab44/gorm-demo/main.go:51
+[0m[33m[10.146ms] [34;1m[rows:1][0m DELETE FROM `users` WHERE `users`.`id` = 5
+>> DELETE 影响行数=1
+
+
+2026/12/12 11:11:51 [31;1m/root/lab44/gorm-demo/main.go:55 [35;1mrecord not found
+[0m[33m[0.670ms] [34;1m[rows:0][0m SELECT * FROM `users` WHERE `users`.`id` = 5 AND `users`.`id` = 5 ORDER BY `users`.`id` LIMIT 1
+>> 删除后再查: err=record not found

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" role="img" aria-label="版本链与一致性视图的可见性判定">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <style>
+    .t { font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; fill: #1f2937; }
+    .h { font-size: 17px; font-weight: 700; }
+    .b { font-size: 13px; }
+    .s { font-size: 11px; fill: #6b7280; }
+    .box { fill: #ffffff; stroke: #0f766e; stroke-width: 1.5; rx: 8; }
+    .amber { fill: #fff7ed; stroke: #b45309; stroke-width: 1.5; rx: 8; }
+    .blue { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.5; rx: 8; }
+    .no { fill: #fef2f2; stroke: #b91c1c; stroke-width: 1.5; rx: 8; }
+    .arrow { stroke: #0f766e; stroke-width: 1.6; fill: none; marker-end: url(#a); }
+    .dash { stroke: #b45309; stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; marker-end: url(#b); }
+  </style>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+
+  <text class="t h" x="24" y="30">一致性视图怎么在版本链上挑版本</text>
+  <text class="t s" x="24" y="48">示例事务 A：m_ids=[99,100] · 低水位 99 · 高水位 101 · 自己 100（仅用于演示判定）</text>
+
+  <rect class="box" x="24" y="66" width="210" height="128"/>
+  <text class="t b" x="36" y="90" font-weight="700">Read View（内存里的几个数）</text>
+  <text class="t b" x="36" y="112">m_ids = [99, 100]</text>
+  <text class="t b" x="36" y="132">min_trx_id = 99（低水位）</text>
+  <text class="t b" x="36" y="152">max_trx_id = 101（高水位）</text>
+  <text class="t b" x="36" y="172">creator_trx_id = 100（自己）</text>
+
+  <rect class="blue" x="250" y="66" width="406" height="54"/>
+  <text class="t b" x="262" y="88" font-weight="700">可见</text>
+  <text class="t b" x="262" y="108">trx_id = 自己 · 或 &lt; 低水位 · 或（低于高水位且已提交）</text>
+  <rect class="no" x="250" y="128" width="406" height="66"/>
+  <text class="t b" x="262" y="150" font-weight="700">不可见</text>
+  <text class="t b" x="262" y="170">trx_id ≥ 高水位：视图之后才启动</text>
+  <text class="t b" x="262" y="188">trx_id 在 m_ids 里：当时活跃未提交</text>
+
+  <text class="t h" x="24" y="240">同一行的版本链（新版本在左，旧版本沿回滚指针往右）</text>
+  <rect class="no" x="24" y="258" width="140" height="86"/>
+  <text class="t b" x="36" y="282" font-weight="700">版本 C</text>
+  <text class="t b" x="36" y="303">trx_id = 102</text>
+  <text class="t s" x="36" y="324">≥ 高水位 → 不可见</text>
+
+  <rect class="no" x="190" y="258" width="140" height="86"/>
+  <text class="t b" x="202" y="282" font-weight="700">版本 B</text>
+  <text class="t b" x="202" y="303">trx_id = 101</text>
+  <text class="t s" x="202" y="324">≥ 高水位 → 不可见</text>
+
+  <rect class="amber" x="356" y="258" width="140" height="86"/>
+  <text class="t b" x="368" y="282" font-weight="700">版本 A（可见）</text>
+  <text class="t b" x="368" y="303">trx_id = 90 &lt; 低水位</text>
+  <text class="t s" x="368" y="324">返回 k = 1</text>
+
+  <path class="dash" d="M164 300 L188 300"/>
+  <path class="dash" d="M330 300 L354 300"/>
+  <text class="t s" x="506" y="296">虚线箭头 =</text>
+  <text class="t s" x="506" y="312">DB_ROLL_PTR</text>
+  <text class="t s" x="506" y="328">旧值在 undo log</text>
+
+  <path class="arrow" d="M130 194 C130 218 90 232 90 256"/>
+  <text class="t b" x="24" y="378">A 读这一行：102 不可见 → 101 不可见 → 90 可见，返回 k=1。</text>
+  <text class="t b" x="24" y="402">「可重复读」靠的是不认新版本，不是把行锁住；回退次数就是这行被改过几次。</text>
+</svg>

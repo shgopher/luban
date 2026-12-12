@@ -1,0 +1,16 @@
+== A. 每 5 秒查一次当前表 ==
+  t= 5s 1001=created   表里只留最终态
+  t=10s 1001=paid      表里只留最终态
+  t=15s 1001=cancelled 表里只留最终态
+  三次查询只看到 1 行最终状态：map[1001:cancelled]
+
+== B. 读变更日志（按位次）==
+  pos=1 op=c id=1001 status=created
+  pos=2 op=u id=1001 status=paid
+  pos=3 op=u id=1001 status=cancelled
+  三条变更一条不少，paid 这个中间态也在
+
+== C. 快照之后从哪个位次续读 ==
+  快照拿到 1001=cancelled，对齐位次 pos=3
+  从 pos=4 续读：只有新写入的 1002=created —— 1 条
+  从 pos=1 重放：1001 会依次变成 created/paid/cancelled —— 旧状态倒灌

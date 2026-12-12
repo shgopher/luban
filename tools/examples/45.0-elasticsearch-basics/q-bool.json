@@ -1,0 +1,24 @@
+{
+  "size": 10,
+  "_source": ["title", "category", "price"],
+  "query": {
+    "bool": {
+      "must": [
+        {
+          "match": {
+            "title": "手机屏幕"
+          }
+        }
+      ],
+      "filter": [
+        {
+          "range": {
+            "price": {
+              "lt": 100
+            }
+          }
+        }
+      ]
+    }
+  }
+}

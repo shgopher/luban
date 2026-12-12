@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <text x="450" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2933">选新主不是选最闲的：先比谁收到的账最全，再补回放缺口</text>
+
+  <!-- 时间线 -->
+  <line x1="70" y1="92" x2="830" y2="92" stroke="#cbd5e1" stroke-width="3"/>
+  <g fill="#0f766e">
+    <circle cx="110" cy="92" r="7"/><circle cx="365" cy="92" r="7"/><circle cx="620" cy="92" r="7"/><circle cx="820" cy="92" r="7"/>
+  </g>
+  <g font-size="12" text-anchor="middle" fill="#334155">
+    <text x="110" y="72">T1 主库提交</text>
+    <text x="365" y="72">T2 从库收到</text>
+    <text x="620" y="72">T3 从库重做完</text>
+    <text x="820" y="72">可读</text>
+  </g>
+
+  <!-- 主库进度条 -->
+  <text x="70" y="140" font-size="13" font-weight="700" fill="#1f2933">主库已提交</text>
+  <rect x="200" y="124" width="620" height="28" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="200" y="124" width="620" height="28" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="510" y="143" text-anchor="middle" font-size="12" fill="#0f766e">400 条（已对客户说「成功」）</text>
+
+  <!-- 从库 A -->
+  <text x="70" y="210" font-size="13" font-weight="700" fill="#1f2933">从库 A</text>
+  <rect x="200" y="194" width="620" height="28" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="200" y="194" width="614" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="510" y="213" text-anchor="middle" font-size="12" fill="#1d4ed8">收到 396 / 重做 396：追得最勤，但少 4 条</text>
+
+  <!-- 从库 C -->
+  <text x="70" y="280" font-size="13" font-weight="700" fill="#1f2933">从库 C</text>
+  <rect x="200" y="264" width="620" height="28" rx="6" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="200" y="264" width="617" height="28" rx="6" fill="#fef3c7" stroke="#b45309"/>
+  <text x="510" y="283" text-anchor="middle" font-size="12" fill="#b45309">收到 398（只差 2 条）/ 重做 199：最全但要等回放</text>
+
+  <!-- 缺口标注 -->
+  <line x1="762" y1="188" x2="762" y2="258" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="770" y="228" font-size="11" fill="#b45309">回放缺口</text>
+
+  <rect x="70" y="326" width="750" height="72" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="90" y="350" font-size="13" font-weight="700" fill="#0f766e">切换判据</text>
+  <text x="90" y="372" font-size="12" fill="#334155">先按「收到多少」选 C，少丢 2 条；再等 C 把 199 条回放完才开放写。想秒级恢复而愿多丢 4 条，才选 A。</text>
+  <text x="90" y="390" font-size="11" fill="#64748b">这是 RPO（能丢多少）与 RTO（多久能写）的交换，得由业务拍板。</text>
+</svg>

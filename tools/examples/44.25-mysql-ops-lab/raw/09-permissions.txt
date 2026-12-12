@@ -1,0 +1,28 @@
+=== P0 setup ===
+=== P1 db-level grant on existing connection ===
+--- grant from root ---
+before_grant
+1
+ERROR 1044 (42000) at line 2: Access denied for user 'app4425'@'%' to database 'lab4425'
+ERROR 1046 (3D000) at line 3: No database selected
+ERRORafter_grant_same_conn
+2
+ 1046 (3D000) at line 5: No database selected
+=== P2 global grant on existing connection ===
+before_global
+1
+ERROR 1142 (42000) at line 2: SELECT command denied to user 'glob4425'@'localhost' for table 'user'
+ERROR 1142 (42000) at line 4: SELECT command denied to user 'glob4425'@'localhost' for table 'user'
+after_global_same_conn
+2
+--- new connection after global grant ---
+new_conn
+7
+=== P3 dirty privilege table ===
+ERROR 1410 (42000) at line 1: You are not allowed to create a user with GRANT
+--- flush then login ---
+1
+1
+=== P4 legacy syntax ===
+ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'IDENTIFIED BY 'App4425Pass'' at line 1
+=== P5 done ===

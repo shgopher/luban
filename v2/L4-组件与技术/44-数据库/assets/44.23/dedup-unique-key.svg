@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <text x="450" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2933">严格未读：靠联合唯一键，在写入时把重复事件挡在外面</text>
+
+  <!-- 事件流 -->
+  <rect x="26" y="62" width="240" height="320" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="146" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">消息投递（可能重复）</text>
+  <g fill="#ffffff" stroke="#1d4ed8" stroke-width="1.2">
+    <rect x="46" y="108" width="200" height="42" rx="6"/><rect x="46" y="160" width="200" height="42" rx="6"/>
+    <rect x="46" y="212" width="200" height="42" rx="6"/><rect x="46" y="264" width="200" height="42" rx="6"/>
+    <rect x="46" y="316" width="200" height="42" rx="6"/>
+  </g>
+  <g font-size="11" fill="#1e40af" text-anchor="middle">
+    <text x="146" y="128">u1001 / 事件5001</text><text x="146" y="180">u1001 / 事件5001</text>
+    <text x="146" y="232">u1001 / 事件5001</text><text x="146" y="284">u1001 / 事件5002</text>
+    <text x="146" y="336">u1002 / 事件5001</text>
+  </g>
+  <text x="146" y="378" text-anchor="middle" font-size="11" fill="#1e40af">5001 重复投了 3 次</text>
+
+  <path d="M266 200 L320 200" stroke="#0f766e" stroke-width="2" marker-end="url(#b1)"/>
+  <defs><marker id="b1" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker></defs>
+
+  <!-- 唯一键判断 -->
+  <rect x="320" y="96" width="248" height="220" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="444" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">UNIQUE(user_id, event_id)</text>
+  <text x="444" y="156" text-anchor="middle" font-size="11" fill="#115e59">插入前先查联合键是否已存在</text>
+  <rect x="344" y="176" width="200" height="40" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="444" y="201" text-anchor="middle" font-size="12" fill="#0f766e">已存在 → 丢弃 / 报 1062</text>
+  <rect x="344" y="230" width="200" height="40" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="444" y="255" text-anchor="middle" font-size="12" fill="#0f766e">不存在 → 落一行 is_read=0</text>
+  <text x="444" y="296" text-anchor="middle" font-size="11" fill="#115e59">去重在写侧完成，不靠读时比对</text>
+
+  <path d="M568 200 L622 200" stroke="#0f766e" stroke-width="2" marker-end="url(#b2)"/>
+  <defs><marker id="b2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker></defs>
+
+  <!-- 结果表 -->
+  <rect x="622" y="96" width="252" height="220" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="748" y="126" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">unread_event（5 投 → 3 行）</text>
+  <g font-size="11" fill="#1e40af">
+    <text x="638" y="158">1001 / 5001 / is_read=0</text>
+    <text x="638" y="190">1001 / 5002 / is_read=0</text>
+    <text x="638" y="222">1002 / 5001 / is_read=0</text>
+  </g>
+  <text x="748" y="262" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">u1001 未读 = count(is_read=0) = 2</text>
+  <text x="748" y="292" text-anchor="middle" font-size="11" fill="#1e40af">进页面 UPDATE is_read=1 → 归零</text>
+
+  <!-- 底部代价 -->
+  <rect x="26" y="398" width="848" height="0" fill="none"/>
+  <text x="450" y="360" text-anchor="middle" font-size="12" fill="#b45309">代价：每个用户每条事件一行 —— 写量与"事件数 × 用户数"成正比，这就是它比偏移量贵的地方</text>
+</svg>

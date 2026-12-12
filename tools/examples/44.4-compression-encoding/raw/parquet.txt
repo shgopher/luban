@@ -1,0 +1,11 @@
+--- Parquet 输出 ---
+/root/luban444-lab/raw/rows-default.parquet 2384428 bytes
+--- 先试大写 ZSTD（会失败） ---
+Error on processing query: Code: 36. DB::Exception: Unexpected value of ParquetCompression: 'ZSTD'. Must be one of ['brotli', 'gzip', 'zstd', 'lz4', 'snappy', 'none']: in attempt to set the value of setting 'output_format_parquet_compression_method' to 'ZSTD'. (BAD_ARGUMENTS) (version 24.8.14.39 (official build))
+(query: SELECT * FROM luban444.codec_lab SETTINGS output_format_parquet_compression_method = 'ZSTD' FORMAT Parquet)
+--- 改成小写 zstd ---
+/root/luban444-lab/raw/rows-zstd.parquet 2384428 bytes
+/root/luban444-lab/raw/rows-snappy.parquet 4109276 bytes
+/root/luban444-lab/raw/rows-gzip.parquet 2392338 bytes
+/root/luban444-lab/raw/rows-lz4.parquet 4114826 bytes
+/root/luban444-lab/raw/rows-none.parquet 5804094 bytes

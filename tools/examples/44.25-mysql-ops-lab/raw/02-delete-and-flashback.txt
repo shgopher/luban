@@ -1,0 +1,36 @@
+=== E1 env ===
+mysql: [Warning] Using a password on the command line interface can be insecure.
+Variable_name	Value
+binlog_format	ROW
+binlog_row_image	FULL
+gtid_mode	ON
+innodb_autoinc_lock_mode	2
+=== E1 setup ===
+mysql: [Warning] Using a password on the command line interface can be insecure.
+id	user_id	amount	note
+1	101	199	alice
+2	102	299	bob
+3	103	399	carol
+File	Position	Binlog_Do_DB	Binlog_Ignore_DB	Executed_Gtid_Set
+mysql-bin.000003	1219			24e93532-f658-11f1-9d01-ca30dec36382:1-9
+=== E1 delete ===
+mysql: [Warning] Using a password on the command line interface can be insecure.
+id	user_id	amount	note
+1	101	199	alice
+3	103	399	carol
+File	Position	Binlog_Do_DB	Binlog_Ignore_DB	Executed_Gtid_Set
+mysql-bin.000003	1528			24e93532-f658-11f1-9d01-ca30dec36382:1-10
+=== E1 binlog decode (Delete_rows) ===
+=== E1 flashback on temp instance (recover4425 stands in) ===
+mysql: [Warning] Using a password on the command line interface can be insecure.
+stage	n	notes
+restored	1	bob
+=== E1 truncate/drop ===
+mysql: [Warning] Using a password on the command line interface can be insecure.
+=== E1 binlog decode (statement only) ===
+=== E1 sql_safe_updates ===
+mysql: [Warning] Using a password on the command line interface can be insecure.
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1175 (HY000) at line 1: You are using safe update mode and you tried to update a table without a WHERE that uses a KEY column. 
+mysql: [Warning] Using a password on the command line interface can be insecure.
+=== E1 done ===

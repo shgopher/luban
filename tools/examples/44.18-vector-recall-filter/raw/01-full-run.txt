@@ -1,0 +1,130 @@
+spawn ssh -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no -o ConnectTimeout=25 -o LogLevel=ERROR -o ServerAliveInterval=30 root@189.24.91.75 cd /root/luban4418/production && ./run.sh
+root@189.24.91.75's password: 
+容器 luban4418-pg 已存在，直接使用
+Postgres 就绪：第 1 秒
+=== 建表 ===
+CREATE EXTENSION
+ extversion 
+------------
+ 1.0.0
+(1 row)
+
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+=== 灌数据 ===
+go: downloading github.com/jackc/pgx/v5 v5.7.2
+go: downloading github.com/jackc/pgpassfile v1.0.0
+go: downloading github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761
+go: downloading golang.org/x/crypto v0.31.0
+go: downloading golang.org/x/text v0.21.0
+灌入 3 个租户 × 4000 条 = 12000 条，耗时 6.024s；表内现有 12000 条
+=== 复制到分区表 ===
+INSERT 0 12000
+=== 建索引 ===
+CREATE INDEX
+ANALYZE
+CREATE INDEX
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+=== 召回 ===
+表 docs4418，查询 20 条，租户 B，top-10，标准答案=关索引全表扫
+索引         参数       p50延迟ms        recall@10 
+ivfflat    1        10.89          0.440
+ivfflat    3        2.55           0.865
+ivfflat    8        18.24          1.000
+=== 三种过滤的 EXPLAIN ===
+Timing is on.
+=== 后过滤：先全局 top-10，再筛 tenant=B ===
+                                                                 QUERY PLAN                                                                  
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Subquery Scan on t  (cost=85.50..86.69 rows=3 width=18) (actual time=0.472..0.525 rows=9 loops=1)
+   Filter: (t.tenant = 'B'::text)
+   Rows Removed by Filter: 1
+   ->  Limit  (cost=85.50..86.57 rows=10 width=18) (actual time=0.463..0.521 rows=10 loops=1)
+         ->  Index Scan using docs4418_ivf on docs4418  (cost=85.50..1365.50 rows=12000 width=18) (actual time=0.461..0.518 rows=10 loops=1)
+               Order By: (emb <=> '[0.707107,0.707107,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector)
+ Planning Time: 42.050 ms
+ Execution Time: 57.166 ms
+(8 rows)
+
+Time: 478.930 ms
+=== 前过滤：WHERE tenant=B 后再排序 ===
+                                                              QUERY PLAN                                                              
+--------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=85.50..88.72 rows=10 width=16) (actual time=0.312..0.353 rows=10 loops=1)
+   ->  Index Scan using docs4418_ivf on docs4418  (cost=85.50..1375.50 rows=4000 width=16) (actual time=0.311..0.351 rows=10 loops=1)
+         Order By: (emb <=> '[0.707107,0.707107,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector)
+         Filter: (tenant = 'B'::text)
+         Rows Removed by Filter: 4
+ Planning Time: 0.102 ms
+ Execution Time: 0.368 ms
+(7 rows)
+
+Time: 3.416 ms
+=== 分区过滤：tenant=B 直接剪掉两个分区 ===
+SET
+Time: 0.058 ms
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=91.18..93.65 rows=10 width=16) (actual time=0.540..0.577 rows=10 loops=1)
+   ->  Index Scan using docs4418_part_b_hnsw on docs4418_part_b docs4418_part  (cost=91.18..1082.00 rows=4000 width=16) (actual time=0.538..0.574 rows=10 loops=1)
+         Order By: (emb <=> '[0.707107,0.707107,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector)
+         Filter: (tenant = 'B'::text)
+ Planning Time: 13.859 ms
+ Execution Time: 0.612 ms
+(6 rows)
+
+Time: 17.414 ms
+RESET
+Time: 0.069 ms
+=== 前/后过滤与分区过滤实测 ===
+边界查询向量： [0.707107,0.707107,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000,0.000000]
+租户 B 精确 top10：[6502 4438 6206 4917 6536 7325 5245 7013 7818 4594]
+后过滤：全局 top10 再筛租户 B → 剩 9 条，命中 9/10
+前过滤：WHERE tenant='B' ORDER BY ... LIMIT 10 → 命中 1.000，p50 9.91 ms
+分区过滤：docs4418_part 按租户分区 → 命中 1.000，p50 65.47 ms
+=== 失败路径 ===
+=== ① 没开 vector 扩展 ===
+CREATE DATABASE
+You are now connected to database "novec4418" as user "postgres".
+ERROR:  type "vector" does not exist
+LINE 1: CREATE TABLE t_novec (emb vector(16));
+                                  ^
+You are now connected to database "vlab" as user "postgres".
+=== ② 插入维度不符 ===
+=== ③ opclass 与运算符不匹配：建的是 L2 索引，查询用余弦 <=> ===
+ERROR:  expected 16 dimensions, not 3
+CREATE TABLE
+INSERT 0 500
+CREATE INDEX
+ANALYZE
+SET
+                                          QUERY PLAN                                          
+----------------------------------------------------------------------------------------------
+ Limit  (cost=10000000021.55..10000000021.57 rows=5 width=16)
+   ->  Sort  (cost=10000000021.55..10000000022.80 rows=500 width=16)
+         Sort Key: ((emb <=> '[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]'::vector))
+         ->  Seq Scan on docs4418_l2  (cost=10000000000.00..10000000013.25 rows=500 width=16)
+ JIT:
+   Functions: 3
+   Options: Inlining true, Optimization true, Expressions true, Deforming true
+(7 rows)
+
+RESET
+=== ④ 空表建 IVF：警告召回低 ===
+CREATE TABLE
+NOTICE:  ivfflat index created with little data
+DETAIL:  This will cause low recall.
+HINT:  Drop the index until the table has more data.
+CREATE INDEX
+=== ⑤ 超过 HNSW 的 2000 维上限 ===
+CREATE TABLE
+ERROR:  vector column cannot have more than 2000 dimensions for hnsw index
+HINT:  Use halfvec or binary quantization.
+=== 可退 ===
+ERROR:  unrecognized configuration parameter "ivfflat.probes"
+SSH_EXIT_MARK=3

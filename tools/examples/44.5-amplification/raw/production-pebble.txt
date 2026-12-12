@@ -1,0 +1,37 @@
+===== 写放大 WA（引擎真实计数）=====
+逻辑写入（3 遍）= 15150000 B（50000 条 × 101 B × 3）
+WAL 写入 BytesIn = 19050658 B
+flush 写 BytesFlushed = 35010466 B
+compaction 写 BytesCompacted = 14740735 B
+物理写合计（flush+compact）= 49751201 B
+WriteAmp (引擎口径 Total.WriteAmp) = 2.61×
+compaction 次数 = 3, 待合并债务 EstimatedDebt = 6182468 B
+
+===== 读放大 RA（引擎真实口径）=====
+ReadAmp = 2（L0 子层数 + 非空层数）
+  L0: 文件 20 个, 大小 951765 B, 子层 1
+  L6: 文件 2 个, 大小 5230703 B, 子层 1
+
+===== 布隆过滤器读收益（5000 个不存在但落在范围内的 key）=====
+ErrNotFound = 5000 / 5000
+Filter.Hits（成功排除、没读数据块）= 4979
+Filter.Misses（没排除、读了数据块）= 21
+Filter 命中率 = 99.6%
+
+===== 空间放大 SA（引擎真实计数）=====
+逻辑数据（一个快照）= 5050000 B（50000 条 × 101 B）
+DiskSpaceUsage = 6328095 B（SST + WAL + 清单文件）
+SA = 6328095 / 5050000 = 1.25×
+
+===== 全量合并后（旧文件尚未清理，新旧并存）=====
+DiskSpaceUsage = 7279626 B, SA = 1.44×
+compaction 次数 = 4, ReadAmp = 1
+Table.ObsoleteSize = 1903139 B（合并后可清理的旧文件）
+2026/12/12 17:12:00 [JOB 1] WAL file /root/luban445/prod-db/000667.log with log number 000667 stopped reading at offset: 0; replayed 0 keys in 0 batches
+
+===== 关闭重开后（旧文件已清理）=====
+DiskSpaceUsage = 5232079 B, SA = 1.04×, ReadAmp = 1
+
+===== 失败路径：两个进程同时打开同一目录 =====
+2026/12/12 17:12:00 [JOB 1] WAL file /root/luban445/prod-db/000670.log with log number 000670 stopped reading at offset: 0; replayed 0 keys in 0 batches
+第一个 Open 成功；第二个 Open 报错: lock held by current process

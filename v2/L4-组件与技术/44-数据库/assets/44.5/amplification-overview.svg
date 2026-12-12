@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1000" height="600" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">三种放大：同一份数据，被「多写、多读、多占」的三个方向</text>
+  <text x="40" y="80" font-size="14" fill="#667085">橙色＝写放大 WA（反复重写）　蓝色＝读放大 RA（翻多个文件）　青色＝空间放大 SA（旧版本占盘）</text>
+
+  <defs>
+    <marker id="w" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#b45309"/></marker>
+    <marker id="r" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#1d4ed8"/></marker>
+    <marker id="t" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#0f766e"/></marker>
+  </defs>
+
+  <!-- ===== 左：写放大，一条记录被重写多次 ===== -->
+  <text x="40" y="126" font-size="15" font-weight="700" fill="#b45309">① 写放大 WA：写 1 遍，落盘写了 5 遍</text>
+  <rect x="40" y="140" width="130" height="46" rx="7" fill="#b45309" opacity="0.12" stroke="#b45309" stroke-width="1.8"/>
+  <text x="105" y="168" font-size="13" fill="#b45309" text-anchor="middle">逻辑写 100 KB</text>
+  <line x1="174" y1="163" x2="214" y2="163" stroke="#b45309" stroke-width="2.2" marker-end="url(#w)"/>
+  <rect x="218" y="140" width="150" height="46" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+  <text x="293" y="162" font-size="13" fill="#334155" text-anchor="middle">memtable 刷盘</text>
+  <text x="293" y="179" font-size="11" fill="#667085" text-anchor="middle">第 1 遍</text>
+  <line x1="372" y1="163" x2="412" y2="163" stroke="#b45309" stroke-width="2.2" marker-end="url(#w)"/>
+  <text x="418" y="156" font-size="12" fill="#b45309">合并一层</text>
+  <text x="418" y="174" font-size="12" fill="#b45309">重写一遍</text>
+  <rect x="530" y="140" width="150" height="46" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+  <text x="605" y="162" font-size="13" fill="#334155" text-anchor="middle">L1 → L2 → …</text>
+  <text x="605" y="179" font-size="11" fill="#667085" text-anchor="middle">每层都重写</text>
+  <line x1="684" y1="163" x2="724" y2="163" stroke="#b45309" stroke-width="2.2" marker-end="url(#w)"/>
+  <rect x="728" y="140" width="220" height="46" rx="7" fill="#b45309" opacity="0.12" stroke="#b45309" stroke-width="1.8"/>
+  <text x="838" y="162" font-size="13" font-weight="600" fill="#b45309" text-anchor="middle">物理写 500 KB → WA = 5×</text>
+  <text x="838" y="179" font-size="11" fill="#b45309" text-anchor="middle">层数越多，写得越多</text>
+
+  <!-- ===== 中：读放大，点查翻多个文件 ===== -->
+  <text x="40" y="248" font-size="15" font-weight="700" fill="#1d4ed8">② 读放大 RA：查 1 个 key，翻了 4 个文件</text>
+  <rect x="40" y="262" width="120" height="44" rx="7" fill="#1d4ed8" opacity="0.12" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="100" y="289" font-size="13" fill="#1d4ed8" text-anchor="middle">点查 key=70</text>
+  <line x1="164" y1="284" x2="204" y2="284" stroke="#1d4ed8" stroke-width="2.2" marker-end="url(#r)"/>
+  <rect x="208" y="262" width="130" height="44" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="273" y="284" font-size="12" fill="#334155" text-anchor="middle">L0 文件 A：没有</text>
+  <rect x="352" y="262" width="130" height="44" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="417" y="284" font-size="12" fill="#334155" text-anchor="middle">L0 文件 B：没有</text>
+  <rect x="496" y="262" width="130" height="44" rx="6" fill="#1d4ed8" opacity="0.12" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="561" y="284" font-size="12" fill="#1d4ed8" text-anchor="middle">L1 文件：命中</text>
+  <line x1="330" y1="284" x2="348" y2="284" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#r)"/>
+  <line x1="486" y1="284" x2="494" y2="284" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#r)"/>
+  <text x="646" y="276" font-size="12" fill="#667085">布隆过滤器 = 每文件挂一张「我有没有这个 key」的门禁卡</text>
+  <text x="646" y="296" font-size="12" fill="#0f766e">门禁说「没有」→ 整个文件跳过，不读盘</text>
+  <rect x="640" y="310" width="308" height="30" rx="6" fill="#0f766e" opacity="0.10" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="794" y="330" font-size="12" fill="#0f766e" text-anchor="middle">实测：5000 次查，排除 4979 次（99.6%）</text>
+
+  <!-- ===== 右：空间放大，旧版本占盘 ===== -->
+  <text x="40" y="382" font-size="15" font-weight="700" fill="#0f766e">③ 空间放大 SA：真实 5 MB，磁盘占了 6.3 MB</text>
+  <rect x="40" y="396" width="200" height="50" rx="7" fill="#0f766e" opacity="0.12" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="140" y="417" font-size="13" fill="#0f766e" text-anchor="middle">当前版本 5 MB</text>
+  <text x="140" y="434" font-size="11" fill="#0f766e" text-anchor="middle">你要的那份数据</text>
+  <line x1="244" y1="421" x2="284" y2="421" stroke="#0f766e" stroke-width="2.2" marker-end="url(#t)"/>
+  <rect x="288" y="396" width="200" height="50" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="388" y="417" font-size="13" fill="#334155" text-anchor="middle">旧版本 1.2 MB</text>
+  <text x="388" y="434" font-size="11" fill="#667085" text-anchor="middle">还没被合并清掉</text>
+  <line x1="492" y1="421" x2="532" y2="421" stroke="#0f766e" stroke-width="2.2" marker-end="url(#t)"/>
+  <rect x="536" y="396" width="412" height="50" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="742" y="417" font-size="13" fill="#334155" text-anchor="middle">WAL + 墓碑 + 待清理文件</text>
+  <text x="742" y="434" font-size="11" fill="#667085" text-anchor="middle">删掉的 key 也会留个「已删」标记</text>
+
+  <rect x="40" y="470" width="908" height="96" rx="8" fill="#ffffff" stroke="#e6e3da" stroke-width="1.6"/>
+  <text x="60" y="498" font-size="14" font-weight="700" fill="#172033">三者互相牵制：压一个，常常抬另一个</text>
+  <text x="60" y="524" font-size="13" fill="#b45309">fanout 调大 → 层数少 → 写放大降，但单次合并更重、内存峰值更高</text>
+  <text x="60" y="548" font-size="13" fill="#1d4ed8">多挂布隆过滤器 → 读放大降，但多占一点内存、写入时要多算哈希</text>
+  <text x="60" y="572" font-size="13" fill="#0f766e">勤合并 → 空间放大降，但重写更频繁 → 写放大升</text>
+</svg>

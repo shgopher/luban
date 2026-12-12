@@ -1,0 +1,7 @@
+# 脚本退出后追加观测（2026-12-13，容器 luban4410-mysql）
+$ docker exec luban4410-mysql mysql -uroot -N lab -e "show engine innodb status" | sed "s/\\n/\n/g" | grep -i "History list length"
+History list length 0
+$ docker exec luban4410-mysql mysql -uroot lab -e "UPDATE big SET k=k+1 WHERE id=200"
+Query OK
+$ 同上再查 HLL
+History list length 1

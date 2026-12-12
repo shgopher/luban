@@ -1,0 +1,163 @@
+
+==================== E0 环境 ====================
+ver	id	gtid	fmt	sync_binlog	flush_log	semi_enabled	wait_point	timeout_ms
+8.0.46	44131	ON	ROW	1	1	1	AFTER_SYNC	1000
+ver	id	gtid	ro	sro	workers	semi_enabled
+8.0.46	44132	ON	1	1	4	1
+                  Source_Host: luban4413-local-src
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: 0
+                Last_IO_Error: 
+               Last_SQL_Error: 
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+           Retrieved_Gtid_Set: 368db62e-f655-11f1-8da3-429af666f2cb:1-19
+            Executed_Gtid_Set: 368db62e-f655-11f1-8da3-429af666f2cb:1-19,
+                Auto_Position: 1
+
+==================== E1 基线复制：写入主库，按 GTID 等从库追平 ====================
+source gtid_executed = 368db62e-f655-11f1-8da3-429af666f2cb:1-20,36c1ef1d-f655-11f1-acc6-46add184fb51:1-7
+replica WAIT_FOR_EXECUTED_GTID_SET = 0
+-- source --
+id	note
+1	baseline-1
+2	baseline-2
+3	io-stopped
+4	semi-sync-ack
+5	semi-timeout
+6	promoted-write
+7	baseline-1
+8	baseline-2
+9	io-stopped
+10	semi-sync-ack
+11	semi-timeout
+12	promoted-write
+13	baseline-1
+14	baseline-2
+-- replica --
+id	note
+1	baseline-1
+2	baseline-2
+3	io-stopped
+4	semi-sync-ack
+5	semi-timeout
+6	promoted-write
+7	baseline-1
+8	baseline-2
+9	io-stopped
+10	semi-sync-ack
+11	semi-timeout
+12	promoted-write
+13	baseline-1
+14	baseline-2
+
+==================== E2 过期读：停掉 IO 线程，主库已提交但从库没收到 ====================
+source gtid_executed = 368db62e-f655-11f1-8da3-429af666f2cb:1-21,36c1ef1d-f655-11f1-acc6-46add184fb51:1-7
+-- replica status while IO thread is stopped --
+                  Source_Host: luban4413-local-src
+           Replica_IO_Running: No
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: NULL
+                Last_IO_Error: 
+               Last_SQL_Error: 
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+           Retrieved_Gtid_Set: 368db62e-f655-11f1-8da3-429af666f2cb:1-20
+            Executed_Gtid_Set: 368db62e-f655-11f1-8da3-429af666f2cb:1-20,
+                Auto_Position: 1
+replica rows = 14
+WAIT_FOR_EXECUTED_GTID_SET(gtid,1) before restart = 1
+WAIT_FOR_EXECUTED_GTID_SET(gtid,5) after restart = 0
+id	note
+1	baseline-1
+2	baseline-2
+3	io-stopped
+4	semi-sync-ack
+5	semi-timeout
+6	promoted-write
+7	baseline-1
+8	baseline-2
+9	io-stopped
+10	semi-sync-ack
+11	semi-timeout
+12	promoted-write
+13	baseline-1
+14	baseline-2
+15	io-stopped
+
+==================== E3 半同步：ACK 与超时退化 ====================
+Variable_name	Value
+Rpl_semi_sync_source_status	ON
+Variable_name	Value
+Rpl_semi_sync_source_clients	1
+Variable_name	Value
+Rpl_semi_sync_source_yes_tx	4
+Variable_name	Value
+Rpl_semi_sync_source_no_tx	11
+-- after one write with ACK --
+Variable_name	Value
+Rpl_semi_sync_source_yes_tx	5
+Variable_name	Value
+Rpl_semi_sync_source_no_tx	11
+-- stop replica IO thread, then one write --
+mysql: [Warning] Using a password on the command line interface can be insecure.
+elapsed_ms=1269
+Variable_name	Value
+Rpl_semi_sync_source_status	OFF
+Variable_name	Value
+Rpl_semi_sync_source_clients	1
+Variable_name	Value
+Rpl_semi_sync_source_yes_tx	5
+Variable_name	Value
+Rpl_semi_sync_source_no_tx	12
+
+==================== E4 只读失败路径：普通账号与 SUPER 都写不进从库 ====================
+-- app user on replica --
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1290 (HY000) at line 1: The MySQL server is running with the --read-only option so it cannot execute this statement
+-- root / SUPER on replica (super_read_only=ON) --
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1290 (HY000) at line 1: The MySQL server is running with the --super-read-only option so it cannot execute this statement
+
+==================== E5 切换与回滚：提升从库、旧主接回、恢复原角色 ====================
+replica caught up, WAIT = 0
+-- fence old source, promote replica --
+-- new primary (replica) newest rows --
+id	note
+18	promoted-write
+17	semi-timeout
+16	semi-sync-ack
+-- old source still missing the promoted write --
+id	note
+17	semi-timeout
+16	semi-sync-ack
+15	io-stopped
+-- attach old source back to new primary by GTID --
+old source WAIT after attach = 0
+-- old source caught up --
+id	note
+18	promoted-write
+17	semi-timeout
+16	semi-sync-ack
+-- restore original roles --
+                  Source_Host: luban4413-local-src
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: 0
+                Last_IO_Error: 
+               Last_SQL_Error: 
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+           Retrieved_Gtid_Set: 368db62e-f655-11f1-8da3-429af666f2cb:1-23
+            Executed_Gtid_Set: 368db62e-f655-11f1-8da3-429af666f2cb:1-23,
+                Auto_Position: 1
+
+==================== E6 GTID 关闭下的两个函数 ====================
+gtid_mode	log_bin
+OFF	1
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 3062 (HY000) at line 1: Cannot use WAIT_FOR_EXECUTED_GTID_SET when GTID_MODE = OFF.
+SHOW MASTER STATUS = binlog.000002	157			
+mysql: [Warning] Using a password on the command line interface can be insecure.
+MASTER_POS_WAIT('binlog.000002', 157, 1)
+NULL
+
+=== ALL EXPERIMENTS FINISHED ===

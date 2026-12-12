@@ -1,0 +1,23 @@
+phase
+wrong-index
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	orders	NULL	ALL	NULL	NULL	NULL	NULL	199797	100.00	Using where; Using filesort
+EXPLAIN
+-> Limit: 20 row(s)  (cost=20148 rows=20) (actual time=249..249 rows=20 loops=1)\n    -> Sort: orders.created_at DESC, limit input to 20 row(s) per chunk  (cost=20148 rows=199797) (actual time=249..249 rows=20 loops=1)\n        -> Filter: (cast(orders.created_at as date) = '2026-12-01')  (cost=20148 rows=199797) (actual time=0.31..248 rows=5000 loops=1)\n            -> Table scan on orders  (cost=20148 rows=199797) (actual time=0.301..145 rows=200000 loops=1)\n
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Collation	Cardinality	Sub_part	Packed	Null	Index_type	Comment	Index_comment	Visible	Expression
+orders	0	PRIMARY	1	id	A	199797	NULL	NULL		BTREE			YES	NULL
+orders	1	idx_status	1	status	A	2	NULL	NULL		BTREE			YES	NULL
+orders	1	idx_created_cover	1	created_at	A	86059	NULL	NULL		BTREE			YES	NULL
+orders	1	idx_created_cover	2	status	A	87986	NULL	NULL		BTREE			YES	NULL
+orders	1	idx_created_cover	3	user_id	A	199797	NULL	NULL		BTREE			YES	NULL
+orders	1	idx_created_cover	4	amount	A	199321	NULL	NULL		BTREE			YES	NULL
+phase
+cover-index + rewritten sql
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	orders	NULL	range	idx_created_cover	idx_created_cover	5	NULL	8996	100.00	Using where; Backward index scan; Using index
+EXPLAIN
+-> Limit: 20 row(s)  (cost=1896 rows=20) (actual time=0.237..0.244 rows=20 loops=1)\n    -> Filter: ((orders.created_at >= TIMESTAMP'2026-12-01 00:00:00') and (orders.created_at < TIMESTAMP'2026-12-02 00:00:00'))  (cost=1896 rows=8996) (actual time=0.236..0.242 rows=20 loops=1)\n        -> Covering index range scan on orders using idx_created_cover over ('2026-12-01 00:00:00' <= created_at < '2026-12-02 00:00:00') (reverse)  (cost=1896 rows=8996) (actual time=0.233..0.236 rows=20 loops=1)\n
+phase
+cover-index + old sql
+EXPLAIN
+-> Limit: 20 row(s)  (cost=0.017 rows=20) (actual time=84.2..84.3 rows=20 loops=1)\n    -> Filter: (cast(orders.created_at as date) = '2026-12-01')  (cost=0.017 rows=20) (actual time=84.2..84.3 rows=20 loops=1)\n        -> Covering index scan on orders using idx_created_cover (reverse)  (cost=0.017 rows=20) (actual time=0.0206..79.4 rows=45020 loops=1)\n

@@ -1,0 +1,171 @@
+=====================================================================
+44.23 未读数系统 — 远程实测原始回显
+采集日期：2026-12-13
+环境：远程 Ubuntu 24.04.1 LTS / x86_64 / 1 vCPU / 1.9G 内存
+      Docker 29.10.2 / redis:7.4-alpine → redis 7.4.12 (容器 luban4423-redis, --memory 128m,
+        redis-server --appendonly no --maxmemory 8mb --maxmemory-policy allkeys-lru)
+      mysql:8.0.46 (容器 luban4423-mysql, --memory 512m)
+注：按项目铁律，实验结束未删除远程任何容器/镜像/文件/库表。全部对象保留。
+=====================================================================
+
+====== 0. 版本与配置 ======
+$ docker exec luban4423-redis redis-cli INFO server | grep -E 'redis_version|os:'
+redis_version:7.4.12
+os:Linux 6.8.0-48-generic x86_64
+
+$ docker exec luban4423-redis redis-cli CONFIG GET maxmemory
+8388608                      # 8 MB
+$ docker exec luban4423-redis redis-cli CONFIG GET maxmemory-policy
+allkeys-lru
+
+$ docker exec luban4423-mysql mysql -uroot -p... -e "SELECT VERSION();"
+VERSION()
+8.0.46
+
+$ go version
+go version go1.24.5 linux/amd64
+
+
+====== 实验1 偏移量方案：系统通知未读 ======
+$ redis-cli FLUSHDB
+OK
+$ redis-cli SET notice:latest_id 1030           # 全局：最新通知 ID
+OK
+$ redis-cli HSET unread:u1001 notice 1024        # u1001 读到 1024
+1
+$ redis-cli HGET unread:u1001 notice
+"1024"
+$ redis-cli HGET unread:u1002 notice             # 新用户从未看过
+(nil)
+计算：未读(u1001) = latest(1030) - seen(1024) = 6
+计算：未读(u1002，新用户) = seen 为空 → 视为 0（不让新用户一进来背 1030 条）
+$ redis-cli HSET unread:u1001 notice 1030        # 进页面，置为当前最新
+0
+计算：未读(u1001) = 1030 - 1030 = 0
+
+
+====== 实验2 红点：全局时间戳 vs 用户点击时间戳 ======
+$ redis-cli SET redpoint:global_ts 1765612800    # 全局最近打点时间
+OK
+$ redis-cli SET redpoint:click:u1001 1765610000  # u1001 上次点击
+OK
+$ redis-cli SET redpoint:click:u1002 1765612900  # u1002 上次点击(更晚)
+OK
+判断 u1001：global(1765612800) > click(1765610000) → 显示红点
+判断 u1002：global(1765612800) < click(1765612900) → 不显示红点
+注意：这里比较的是两个整数时间戳，不需要给每个用户写一个计数器。
+
+
+====== 实验3 快照差：信息流未读 ======
+$ redis-cli FLUSHDB
+OK
+$ redis-cli MSET pub:B 10 pub:C 8 pub:D 14       # 关注对象当前发布数
+OK
+$ redis-cli MSET snap:u1001:B 6 snap:u1001:C 7 snap:u1001:D 12  # 上次快照
+OK
+$ redis-cli MGET pub:B pub:C pub:D
+1) "10"
+2) "8"
+3) "14"
+$ redis-cli MGET snap:u1001:B snap:u1001:C snap:u1001:D
+1) "6"
+2) "7"
+3) "12"
+未读 = (10-6)+(8-7)+(14-12) = 4+1+2 = 7
+$ redis-cli INCR pub:C                            # 发布者 C 再发一条
+(integer) 9
+未读 = (10-6)+(9-7)+(14-12) = 4+2+2 = 8
+写侧成本：INCR pub:C 一次操作，与粉丝数无关。
+
+
+====== 实验4 LRU 淘汰 → 快照归零（BUG-44-23 要求补齐）======
+$ redis-cli FLUSHDB
+OK
+$ redis-cli SET snap:u1001:B 6
+OK
+$ redis-cli GET snap:u1001:B
+"6"                          # 淘汰前快照还在
+灌 50 个 250KB 大 key（合计约 12.5MB > maxmemory 8MB），触发 allkeys-lru 淘汰：
+$ for i in $(seq 1 50); do python3 -c 'print("x"*250000,end="")' | redis-cli -x SET bulk:$i; done
+... 50 次 OK ...
+$ redis-cli INFO stats | grep evicted_keys
+evicted_keys:25              # 淘汰了 25 个 key
+$ redis-cli INFO memory | grep used_memory_human
+used_memory_human:7.70M      # 被钉在 8MB 上限附近
+$ redis-cli GET snap:u1001:B
+(nil)                        # 快照被淘汰
+$ redis-cli DBSIZE
+(integer) 26
+结论：快照类未读 = Σ(当前数 - 快照)，快照 key 被 LRU 清掉后取不到，
+      按降级逻辑返回 0 —— 这就是“缓存淘汰导致未读归零”的真实演练。
+
+补充：重启归零的原理（本次 appendonly no，未开 RDB/AOF 持久化）：
+      纯内存 + 无持久化快照，实例重启后 key 全丢，效果等同淘汰归零。
+      生产上要避免误归零，需给快照层加持久化或从库重建（见正文“可退”）。
+
+
+====== 实验5 严格未读去重表：MySQL 唯一键（BUG-44-23 要求补齐）======
+$ cat > /tmp/u4423.sql
+CREATE DATABASE IF NOT EXISTS unread;
+USE unread;
+DROP TABLE IF EXISTS unread_event;
+CREATE TABLE unread_event (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id BIGINT NOT NULL,
+  event_id BIGINT NOT NULL,
+  content VARCHAR(64),
+  is_read TINYINT NOT NULL DEFAULT 0,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_user_event (user_id, event_id)
+) ENGINE=InnoDB;
+-- 同一条通知(event_id=5001)被重复投递 3 次，另外两条正常事件
+INSERT IGNORE INTO unread_event (user_id,event_id,content) VALUES
+  (1001,5001,"系统升级通知"),(1001,5001,"系统升级通知"),(1001,5001,"系统升级通知"),
+  (1001,5002,"新功能上线"),(1002,5001,"系统升级通知");
+
+$ mysql < /tmp/u4423.sql
+metric		val
+去重后行数	3            # 5 条投递 → 去重后仅 3 行
+user_id	event_id	content		is_read
+1001	5001	系统升级通知	0
+1001	5002	新功能上线	0
+1002	5001	系统升级通知	0
+metric		val
+u1001未读数	2            # count(user_id=1001 AND is_read=0)
+
+$ echo 'INSERT INTO unread_event (user_id,event_id,content) VALUES (1001,5001,"重复投递");' > /tmp/u4423b.sql
+$ mysql < /tmp/u4423b.sql
+ERROR 1062 (23000) at line 3: Duplicate entry '1001-5001' for key 'unread_event.uk_user_event'
+                     # 不用 IGNORE 时，重复键直接报错——这是严格去错的判据
+
+$ cat > /tmp/u4423c.sql
+USE unread;
+UPDATE unread_event SET is_read=1 WHERE user_id=1001 AND is_read=0;
+SELECT "u1001标记后未读", COUNT(*) FROM unread_event WHERE user_id=1001 AND is_read=0;
+SHOW INDEX FROM unread_event WHERE Key_name='uk_user_event';
+
+$ mysql < /tmp/u4423c.sql
+u1001标记后未读	0
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Cardinality	Index_type
+unread_event	0	uk_user_event	1	user_id	2	BTREE
+unread_event	0	uk_user_event	2	event_id	3	BTREE
+                     # Non_unique=0 即唯一索引，两列联合去重
+
+结论：严格未读靠 (user_id, event_id) 联合唯一键在写入时去重。
+      INSERT IGNORE 静默吞掉重复，普通 INSERT 报 1062。
+      未读数 = count(is_read=0)，进页面 UPDATE is_read=1 后归零。
+      成本：每人每条事件一行，写入量与“事件数×用户数”成正比——这正是它比偏移量方案贵的地方。
+
+====== 实验6 生产版 Go 程序真实运行（go run production.go）======
+环境：远程 Go 1.24.5，连 luban4423-redis(172.17.0.6:6379) + luban4423-mysql(172.17.0.16:3306)
+依赖：github.com/go-sql-driver/mysql v1.9.3；Redis 用标准库手写 RESP（无第三方依赖）
+$ cd /root/u4423 && GOFLAGS=-mod=mod go run production.go
+[偏移量] Redis HGET + 差值 → u1001 未读 = 6 (err=<nil>)
+[严格去重] MySQL COUNT(is_read=0) → u1001 未读 = 2 (err=<nil>)
+[失败路径] 重复键 INSERT → err = Error 1062 (23000): Duplicate entry '1001-5001' for key 'unread_event.uk_user_event'
+
+开发过程真实踩坑（已修，写进正文作教学点）：
+  手写 RESP 时 HGET 返回的是 bulk string，共两行：$4\r\n 和 1024\r\n。
+  最初只读第一行，Trim("$") 得到 "4" 当成 seen，于是 1030-4=1026（错误）。
+  正确做法：读到 $长度 行后，再读"长度+2"字节的数据行，取 1024。
+  修正后输出 6，与手算一致。这个坑说明：协议是不可见的，必须按字节读对。

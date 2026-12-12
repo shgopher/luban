@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="680" height="310" role="img" aria-label="按天分区的时序表：TTL 只丢整块，写入时同步生成分钟级降采样">
+  <rect width="680" height="310" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">原始表 metrics_raw：PARTITION BY 日期</text>
+  <g font-family="sans-serif" font-size="13">
+    <rect x="24" y="56" width="188" height="64" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="38" y="80" fill="#b45309">2026-12-10</text><text x="38" y="102" fill="#b45309">整块过期 → 丢弃</text>
+    <rect x="228" y="56" width="188" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="242" y="80">2026-12-11</text><text x="242" y="102" fill="#0f766e">部分过期，整块保留</text>
+    <rect x="432" y="56" width="188" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="446" y="80">2026-12-12</text><text x="446" y="102" fill="#0f766e">未过期，正常查询</text>
+  </g>
+  <line x1="212" y1="128" x2="212" y2="150" stroke="#b45309" stroke-width="2"/>
+  <text x="24" y="168" font-family="sans-serif" font-size="13" fill="#b45309">TTL 线 = 现在 − 2 天（约 12-10 18:11 UTC）；ttl_only_drop_parts=1 只丢「全块都过期」的分区</text>
+  <text x="24" y="204" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1d4ed8">写入时：物化视图顺手算好分钟聚合</text>
+  <g font-family="sans-serif" font-size="13" fill="#1f2937">
+    <rect x="24" y="222" width="200" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="38" y="244">每 15 秒一个点</text><text x="38" y="264" fill="#1d4ed8">63360 行原始点</text>
+    <line x1="226" y1="250" x2="276" y2="250" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)"/>
+    <rect x="278" y="222" width="180" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="292" y="244">GROUP BY 分钟</text><text x="292" y="264" fill="#1d4ed8">avg / max / count</text>
+    <line x1="460" y1="250" x2="510" y2="250" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)"/>
+    <rect x="512" y="222" width="144" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="526" y="244">metrics_1m</text><text x="526" y="264" fill="#1d4ed8">查一周只读它</text>
+  </g>
+  <text x="24" y="300" font-family="sans-serif" font-size="12" fill="#6b7280">图中数据是 2026-12-13 远程实测；分区是否按预期消失，以正文的 system.parts 回显为准。</text>
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1d4ed8"/></marker></defs>
+</svg>

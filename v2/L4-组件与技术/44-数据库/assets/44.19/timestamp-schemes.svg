@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="三种时间戳方案如何给同一次提交定序：TrueTime 等区间上界、TSO 向中心要号、HLC 本地生成并在冲突时重启">
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <g font-family="-apple-system, Segoe UI, sans-serif" font-size="15" fill="#1f2937">
+    <text x="36" y="42" font-size="21" font-weight="700">同一次写，三种定序办法</text>
+    <text x="36" y="68" fill="#6b7280">横轴是本机毫秒；节点只知道自己这里发生的事</text>
+
+    <!-- TrueTime lane -->
+    <rect x="36" y="92" width="828" height="88" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="56" y="120" font-weight="700" fill="#0f766e">TrueTime · Spanner</text>
+    <line x1="220" y1="145" x2="830" y2="145" stroke="#9ca3af" stroke-width="2"/>
+    <rect x="300" y="130" width="180" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="310" y="151" font-size="13" fill="#0f766e">[t−ε, t+ε] 不确定区间</text>
+    <circle cx="480" cy="145" r="6" fill="#b45309"/>
+    <text x="492" y="151" font-size="13" fill="#b45309">提交时间戳取上界</text>
+    <path d="M480 168 L480 180 L640 180" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrow-amber)"/>
+    <text x="646" y="175" font-size="13" fill="#b45309">等区间过去（约 2ε）</text>
+
+    <!-- TSO lane -->
+    <rect x="36" y="194" width="828" height="88" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="56" y="222" font-weight="700" fill="#1d4ed8">TSO · TiDB</text>
+    <line x1="220" y1="247" x2="830" y2="247" stroke="#9ca3af" stroke-width="2"/>
+    <rect x="520" y="226" width="120" height="42" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="536" y="253" font-size="13" fill="#1d4ed8">PD 单调发号</text>
+    <path d="M300 247 L520 247" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow-blue)"/>
+    <text x="316" y="240" font-size="13" fill="#1d4ed8">要一次号</text>
+    <path d="M520 282 L520 294 L700 294" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow-blue)"/>
+    <text x="706" y="289" font-size="13" fill="#1d4ed8">拿到号就提交，但多一次往返</text>
+
+    <!-- HLC lane -->
+    <rect x="36" y="296" width="828" height="88" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="56" y="324" font-weight="700" fill="#7c3aed">HLC · CockroachDB</text>
+    <line x1="220" y1="349" x2="830" y2="349" stroke="#9ca3af" stroke-width="2"/>
+    <rect x="330" y="334" width="170" height="30" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+    <text x="342" y="355" font-size="13" fill="#7c3aed">本地物理钟 + 逻辑位</text>
+    <path d="M520 349 L640 349" stroke="#7c3aed" stroke-width="2" fill="none" marker-end="url(#arrow-purple)"/>
+    <rect x="646" y="332" width="190" height="34" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="658" y="354" font-size="13" fill="#b45309">区间重叠 → 重启事务</text>
+
+    <text x="36" y="404" fill="#6b7280" font-size="13">钥匙：都不免费。等待 / 往返 / 重启，只是账单寄到哪里不同。</text>
+  </g>
+  <defs>
+    <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="arrow-purple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7c3aed"/></marker>
+  </defs>
+</svg>

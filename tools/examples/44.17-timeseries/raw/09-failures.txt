@@ -1,0 +1,44 @@
+$ 失败 1：建 MergeTree 不给 ORDER BY
+Received exception from server (version 24.8.14):
+Code: 42. DB::Exception: Received from localhost:9000. DB::Exception: ORDER BY or PRIMARY KEY clause is missing. Consider using extended storage definition syntax with ORDER BY or PRIMARY KEY clause. With deprecated old syntax (highly not recommended) storage MergeTree requires 3 to 4 parameters: 
+name of column with date,
+[sampling element of primary key],
+primary key expression,
+index granularity
+
+Syntax for the MergeTree table engine:
+
+CREATE TABLE [IF NOT EXISTS] [db.]table_name [ON CLUSTER cluster]
+(
+    name1 [type1] [DEFAULT|MATERIALIZED|ALIAS expr1] [TTL expr1],
+    name2 [type2] [DEFAULT|MATERIALIZED|ALIAS expr2] [TTL expr2],
+    ...
+    INDEX index_name1 expr1 TYPE type1(...) [GRANULARITY value1],
+    INDEX index_name2 expr2 TYPE type2(...) [GRANULARITY value2]
+) ENGINE = MergeTree()
+ORDER BY expr
+[PARTITION BY expr]
+[PRIMARY KEY expr]
+[SAMPLE BY expr]
+[TTL expr [DELETE|TO DISK 'xxx'|TO VOLUME 'xxx'], ...]
+[SETTINGS name=value, ...]
+[COMMENT 'comment']
+
+See details in documentation: https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/mergetree/. Other engines of the family support different syntax, see details in the corresponding documentation topics.
+
+If you use the Replicated version of engines, see https://clickhouse.com/docs/en/engines/table-engines/mergetree-family/replication/.
+. (NUMBER_OF_ARGUMENTS_DOESNT_MATCH)
+(query: CREATE TABLE luban4417.bad_no_order (ts DateTime) ENGINE = MergeTree)
+$ 失败 2：TTL 表达式用高基数字符串
+Received exception from server (version 24.8.14):
+Code: 450. DB::Exception: Received from localhost:9000. DB::Exception: TTL expression result column should have DateTime or Date type, but has DateTime64(3). (BAD_TTL_EXPRESSION)
+(query: CREATE TABLE luban4417.bad_ttl (ts DateTime, device String) ENGINE = MergeTree ORDER BY ts TTL device + INTERVAL 1 DAY DELETE)
+$ 失败 3：Gorilla codec 用在字符串上
+Received exception from server (version 24.8.14):
+Code: 36. DB::Exception: Received from localhost:9000. DB::Exception: Codec Gorilla is not applicable for String because the data type is not of fixed size. (BAD_ARGUMENTS)
+(query: CREATE TABLE luban4417.bad_codec (ts DateTime, device String CODEC(Gorilla)) ENGINE = MergeTree ORDER BY ts)
+$ 失败 4：时间戳写成非时间文本
+Error on processing query: Code: 41. DB::Exception: Cannot parse datetime: Cannot parse DateTime from String: while executing 'FUNCTION if(isNull(-dummy-0) : 3, defaultValueOfTypeName('DateTime') :: 2, _CAST(-dummy-0, 'DateTime') :: 4) -> if(isNull(-dummy-0), defaultValueOfTypeName('DateTime'), _CAST(-dummy-0, 'DateTime')) DateTime : 1': While executing ValuesBlockInputFormat: data for INSERT was parsed from query. (CANNOT_PARSE_DATETIME) (version 24.8.14.39 (official build))
+(query: INSERT INTO luban4417.metrics_raw (ts) VALUES ('not-a-time'))
+$ 失败后原表行数未变
+63360
