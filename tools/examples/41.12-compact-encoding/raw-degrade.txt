@@ -1,0 +1,12 @@
+Redis 版本: 8.10.2
+
+① 新建 513 个字段的 hash（每个值 64 字节）
+   512 字段: encoding=listpack memory=37296 B (每字段 72 B)
+   513 字段: encoding=hashtable memory=54331 B (每字段 105 B)
+
+② 把字段删回 5 个：编码会自己退回 listpack 吗
+   删到 5 字段: encoding=hashtable memory=9735 B
+   新建同样 5 字段: encoding=listpack memory=386 B
+
+③ 想让它回到 listpack：只能重建这个 key（读出来再写一遍）
+   重建后: encoding=listpack memory=385 B（内容与①的 5 字段完全一致）

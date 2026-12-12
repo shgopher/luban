@@ -1,0 +1,75 @@
+== 起一个单节点 broker（1883 给 MQTT，18083 给控制台）==
+Node 'emqx@172.19.0.2' 5.8.4 is started
+tcp:default
+  listen_on       : 0.0.0.0:1883
+  acceptors       : 16
+  proxy_protocol  : false
+  enbale          : true
+  running         : true
+  current_conn    : 0
+  max_conns       : 1048576
+
+== broker 上和会话、离线队列直接相关的四个默认值 ==
+  idle_timeout = "15s"
+  keepalive_multiplier = 1.5
+  max_inflight = 32
+  max_mqueue_len = 1000
+  max_qos_allowed = 2
+  mqueue_store_qos0 = true
+  session_expiry_interval = "2h"
+
+== 1. 三种 QoS 的单条确认耗时（200 条，同一台机器）==
+QoS 0 发出 200 条：成功 200 失败 0；单条确认耗时 p50=12µs p95=24µs 均值=15µs
+QoS 1 发出 200 条：成功 200 失败 0；单条确认耗时 p50=255µs p95=362µs 均值=273µs
+QoS 2 发出 200 条：成功 200 失败 0；单条确认耗时 p50=344µs p95=553µs 均值=379µs
+
+== 2. 会话保留：clean=false 订阅读 QoS1，断开，离线发 3 条，再连回来 ==
+已连接 tcp://127.0.0.1:1883，clientID=dev-1001 cleanSession=false
+已订阅 dev/1001/temp（QoS 1），等 1s
+共收到 0 条
+已连接 tcp://127.0.0.1:1883，clientID=dev-pub cleanSession=true
+QoS 1 发出 3 条：成功 3 失败 0；单条确认耗时 p50=482µs p95=615µs 均值=518µs
+已断开
+--- 重新连上 ---
+已连接 tcp://127.0.0.1:1883，clientID=dev-1001 cleanSession=false
+已订阅 dev/1001/temp（QoS 1），等 3s
+[01:45:01.119] qos=1 retain=false topic=dev/1001/temp payload={"t":23.5}
+[01:45:01.119] qos=1 retain=false topic=dev/1001/temp payload={"t":23.5}
+[01:45:01.119] qos=1 retain=false topic=dev/1001/temp payload={"t":23.5}
+共收到 3 条
+已断开
+
+== 3. 会话丢弃：一样的三步，只把 clean 改成 true ==
+已连接 tcp://127.0.0.1:1883，clientID=dev-1002 cleanSession=true
+已订阅 dev/1002/temp（QoS 1），等 1s
+共收到 0 条
+已连接 tcp://127.0.0.1:1883，clientID=dev-pub cleanSession=true
+QoS 1 发出 3 条：成功 3 失败 0；单条确认耗时 p50=788µs p95=1.071ms 均值=811µs
+已断开
+--- 重新连上 ---
+已连接 tcp://127.0.0.1:1883，clientID=dev-1002 cleanSession=true
+已订阅 dev/1002/temp（QoS 1），等 3s
+共收到 0 条
+已断开
+
+== 4. 反直觉：clean=false 时 QoS0 的离线消息也会补发（mqueue_store_qos0 默认 true）==
+已连接 tcp://127.0.0.1:1883，clientID=dev-1003 cleanSession=false
+已订阅 dev/1003/temp（QoS 0），等 1s
+共收到 0 条
+已连接 tcp://127.0.0.1:1883，clientID=dev-pub cleanSession=true
+QoS 0 发出 3 条：成功 3 失败 0；单条确认耗时 p50=18µs p95=51µs 均值=26µs
+已断开
+--- 重新连上 ---
+[01:45:09.251] qos=0 retain=false topic=dev/1003/temp payload={"t":23.5}
+[01:45:09.251] qos=0 retain=false topic=dev/1003/temp payload={"t":23.5}
+[01:45:09.251] qos=0 retain=false topic=dev/1003/temp payload={"t":23.5}
+共收到 3 条
+
+== 5. 离线队列上限：离线期间发 1500 条，看补发多少、丢了哪一段 ==
+QoS 1 发出 1500 条：成功 1500 失败 0；单条确认耗时 p50=187µs p95=346µs 均值=210µs
+补发条数：1000
+首条：m#0
+末条：m#999
+
+== 收尾：删掉容器 ==
+done

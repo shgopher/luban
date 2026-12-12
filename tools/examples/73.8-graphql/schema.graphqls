@@ -1,0 +1,22 @@
+# 订单页的聚合 schema：一个入口，客户端按需声明字段
+type Query {
+  """订单列表。first 限制条数，防止一次查询把下游打穿"""
+  orders(first: Int! = 20): [Order!]!
+  """单个用户。id=missing 时演示「错误装在 200 里」"""
+  user(id: ID!): User!
+}
+
+type Order {
+  id: ID!
+  totalCents: Int!
+  status: String!
+  """下单人。列表页里每个 order 都会触发一次解析 —— N+1 的主战场"""
+  user: User!
+}
+
+type User {
+  id: ID!
+  name: String!
+  """好友列表。自引用类型让查询可以嵌到任意深 —— 深度限制与成本限制的主战场"""
+  friends: [User!]!
+}

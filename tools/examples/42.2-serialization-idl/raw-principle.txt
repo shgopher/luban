@@ -1,0 +1,14 @@
+=== 手算对拍：int32 -1 为什么是 11 字节 ===
+tag(1,varint) = 08；varint(-1) = ffffffffffffffffff01（10 B）→ 合计 11 B
+sint32 -1 → zigzag 1 → varint 01 → 合计 2 B
+
+=== tag 的字节数：编号 1–15 只占 1 字节 ===
+field    1 → 08（1 B）
+field   15 → 78（1 B）
+field   16 → 8001（2 B）
+field 2047 → f87f（2 B）
+8 字段 × 1000 条：小编号 8000 B，编号 16–23 是 16000 B
+
+=== 前向兼容：旧解析器遇到新字段 ===
+消息 hex = 0a06e5bca0e4b8899806b960
+解析结果 map[name:张三] —— 字段 99 被跳过，没有报错

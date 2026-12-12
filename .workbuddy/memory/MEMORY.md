@@ -12,13 +12,14 @@
 1. **通过的文章正文不留任何状态标签**：不写 BUG 头、不写「✅ 修复记录」、不写「复核记录 / 判定通过」。判定只写在审查报告的表格行（`✅ 通过（YYYY-MM-DD 复测）`）和「复核」段里。48.2 / 48.5 / 48.6 / 47.1 已是这个样式。
 2. 文章正文不出现「本文」「这一讲」「众所周知」等自指与草稿口吻。
 3. 实测数字必须能复跑：正文指向 `tools/examples/<dir>/`，命令贴真实回显；跑不了的（如 K8s 清单）标「未验证 + 缺什么条件」，不冒充实测。
+4. **判 T0 通过必须过首读闸门**（2026-12-12 用户明确要求）：审阅时跑 `python3 ~/.workbuddy/skills/luban-writing/scripts/first-read-gate.py exam <节.md>` → 逐项填「▸ 答：」→ `verify <节.md> --audit <工件>`，**退出码 0 才能写通过**（2 = 合法打回，1 = 没审）。不许用 `check-readability` / `check-coverage` 全绿、自己填空的卡点表、自己挑的「随机三段」代替首读；**脚本扫出的候选不是术语全集**——小写英文、中文生造词、词表外动作、新记号四类它扫不到，工件第 2b 步必须补 ≥3 条，只答脚本给的题判卷直接不合格；稿改过要重新出题重读（工件带 `source-sha1`）。42.3 第二轮判通过就是这么放水的，已撤销。
 
 ## 全书读者画像（用户 2026-12-11 明确要求，提到全文层级；每一章、每一节都按这个人写）
 
 - **画像**：Go **初级**工程师；会 Go 基本语法；**只会一点 GORM**（会写 `db.Where(...).Find(...)` 这种调用）；**从没亲手写过 SQL**；**也没用过 Redis、Kafka、RPC 框架**等各类中间件与组件。
 - **推论**：① 没亲手用过的一律按「第一次见」处理——SQL（`SELECT`/`JOIN`/`GROUP BY`/索引/`EXPLAIN`/事务语句）、Redis、Kafka、RPC、消息队列、注册中心、网关……都不能假设"写过 SQL 就懂"；名词首次出现处必须解释（先说是什么、解决什么问题，再展开）。② 读者唯一的锚点是 GORM 调用和 Go 语法：能搭桥就并排给出「这条 SQL ⇄ 等价的 GORM 写法」；主库/从库、行/列/页、key/value 这类"太常见"的词也不能跳过定义。③ 画像只规定起点不规定终点：生产级代码、真实配置与输出、失败路径一条不减，只是每引入一个新组件多铺一级台阶（是什么 → 不用它会怎样 → 最小可跑示例 → 真实用法）。
 - **落地位置**：已同步写进写作规范 `~/.workbuddy/skills/luban-writing/` 的 0.1 读者画像（源文件 `src/sections/00-头部.md`，已重新生成 `SKILL.md`；改前备份为 `*.bak-2026-12-11`）。
-- **可读性必须验证**：每节写完/改完都按这位读者做首读模拟，逐段查陌生词与卡点，登记并修掉后才判通过；按**首现行**核对术语；"太常见"的基础词最易漏；首读至少两遍。
+- **可读性必须验证**：每节写完/改完都按这位读者做首读模拟，逐段查陌生词与卡点，登记并修掉后才判通过；按**首现行**核对术语；"太常见"的基础词最易漏；首读至少两遍。**首读按 0.4 协议走 `first-read-gate.py`（exam → 作答 → verify），不接受自证**（见「约定」第 4 条）。
 
 ## 第 44 章 数据库：额外要求（在全书画像之上）
 
@@ -28,14 +29,27 @@
 
 - **缓存 TTL 与复制延迟**：TTL 决定"被固化的旧值能活多久"，不决定"旧值会不会出现"；回填源是从库时，拉大 TTL 只会让旧读比例上升（46.3 实测 53% → 89%），修法是回填读主库。"T 要远大于主库延迟"说的是**延迟双删的第二次删除**，不是缓存 TTL。
 - **一致性分级 vs 一致性模型**：第 16 章（线性/顺序/因果/最终 + 会话保证）是约束强度轴、是词汇表；46.3 是陈旧时长轴、是定价与预算；18.4 提供"读到旧值的概率"这类测量口径。三处引用时别把谱系图当分级表。
+- **Hash Tag 的口径（41.6 已写死，41.11 一致，别写反）**：花括号是**把一组 key 聚到同一个槽**的工具（服务于 MGET/事务/Lua 的同槽要求），不是打散热点的手段；拆热点 key 用**不带花括号的后缀**让每个 key 独立哈希（41.6 实测：无花括号 16 片 5/6/5，`{product:42}:rN` 与 `product:{42}:rN` 两种写法都 16 key 全落 1 槽）。用 Hash Tag 换批量便利就要接受该实例成新热点。
 
 ## 环境坑（踩过的）
 
 - Docker Desktop 用 `-v 单文件:/etc/nginx/nginx.conf` 挂载时，宿主改文件后容器可能读到半截内容（`nginx -t` 报 unexpected EOF）→ **挂整个目录**。
+- Docker Redis Cluster（41.6 实测）：宿主 7000 被 AirPlay 占用 → 容器内统一 7000 靠 IP 区分；bridge 网络 announce 127.0.0.1 会卡死 gossip（容器内 loopback 不是宿主）→ announce 固定容器 IP（如 172.30.0.10-15），cluster create 与 Go 客户端都进网络内容器跑（宿主机连不到容器内网）；`CLUSTER NODES` 副本行只有 8 字段（无槽位段），解析判据 `len(f)>3`。
 - 不要 `pkill -f backend`：会匹配到 Docker Desktop 的 `com.docker.backend`，把守护进程打掉。
 - 本机 curl 一律加 `--noproxy '*'`，否则会走代理隧道。
 - bash 3.2（macOS 自带）：`$var，` 里中文全角逗号会被当成变量名的一部分 → 用 `${var}`。
 - Debezium/Kafka Connect：关 schema 信封要在 **connector JSON** 里写 `value.converter.schemas.enable=false`（worker 级 env `KEY_CONVERTER_SCHEMAS_ENABLE` 不生效）；`PUT /connectors/{name}/offsets` 是 405，写位点要直写 `connect_offsets` topic（指已删文件才稳定 1236，指中间文件会意外恢复）；`DELETE .../offsets` 必须先 stop；数消息用 `kafka-get-offsets.sh`，console consumer 的 `--timeout-ms` 不可靠。
 - dbt 1.12+：schema.yml 用 `data_tests:` 替代旧 `tests:`；`set -euo pipefail` 的演示脚本里，预期失败的 `dbt test` 要 `|| true`。
 - luban-writing 脚本：check-coverage 的"节"到**第一个三级标题**为止——给标题概念补代码要放在 H2 直属段落；`check-examples.py` 要从仓库根跑。
+- franz-go `PollFetches` 空轮询永不返回（`source.go` 只在含数据/错误时唤醒 poller）：「没新消息就退出」必须给每次 poll 挂超时 context；FetchMaxWait 只管 broker 侧长轮询时长。死信 topic 必须先建，否则写死信报 UNKNOWN_TOPIC_OR_PARTITION 且 producer 静默内部重试，消费者表象卡死。
+- Kafka 实验间要 `redis-cli flushdb`：dedupe:* 键 TTL 24h 残留会污染后续去重实验。
 - 写作教训（46.8/46.7 两次踩中）：生词最易漏定义的位置是开篇「不解决的问题」段和"太常见"的基础词（主库/从库级）；首读模拟至少两遍，改造本身会引入新卡点。
+- 过期字典开销口径（41.5/41.9）：41.5 实测约 **30 B/条**（12 万条 +3.64 MB），41.9 测得约 36 B/条——同一量级，差别来自哈希表扩容时机摊销；两处都别改反，正文写「30–36 字节/条」即可。
+- Redis 演示坑：LRU「空闲时间」时钟精度是秒级（程序毫秒级写完洪泛时热 key 与冷 key 一样新，LRU 不会淘汰它，演示前要 sleep ≥1s）；`lfu-decay-time` 单位是分钟；Redis 8 要 `--enable-debug-command yes` 才能用 DEBUG，`DEBUG SET-ACTIVE-EXPIRE 0` 下惰性删除照样 `expired_keys` +1 并同步 DEL 给从库，从库自己恒为 0。
+- Thrift 编译器没有官方 Docker 镜像：Docker Hub 上 `apache/thrift` / `thrift` 都会报 `not found`（不是凭据问题；本机 `credsStore=desktopfallback` 拉公共镜像正常）。可行路径是 `docker run --rm -v "$PWD":/data -w /data alpine:3.20 sh -c "apk add --no-cache thrift && thrift --gen go -out /data/thriftgen /data/idl/x.thrift"`（Alpine 3.20 = 0.20.0）。生成的 Stub 必须与 `apache/thrift` 运行时同代：0.14 起 `TProtocol` 方法带 `ctx`，`thriftgo 0.4.5` 生成的是不带 ctx 的一代，两者互塞都是编译期报错。
+- gqlgen v0.17.98 + gqlparser v2.5.64 配对（73.8 实测）：schema 校验要用顶层 `gqlparser.LoadSchema`（自带 Prelude；`validator.LoadSchema` 不带内建标量会报 Undefined type ID）；`validator.Validate` 返回 `gqlerror.List`；列表字段要生成逐条 resolver 必须在 gqlgen.yml 写 `fields: <f>: { resolver: true }`（只写 fieldName 会直接映射结构体字段）；gqlgen 对列表字段**并发**调 resolver——N+1 的墙钟看不出来，伤的是下游连接数；未知字段默认 422 + GRAPHQL_VALIDATION_FAILED，`__schema` 默认 200 开放。
+- **两种 quorum 的口径（21.2 已写死，别处别写反）**：多数派 quorum 只有一个 `q = ⌊N/2⌋+1`，在 Raft 里出现**两次**（提交一次、选举一次），两次交集 + 选举限制 ⇒ **已提交的写不丢**；读写 quorum 有 `W`、`R` 两个独立参数，只出现**一次**交集（写∩读），只保证「读看得到最近一次成功的写」，不定序、不防丢、不防脑裂。**Raft/Paxos 是完整共识算法，多数派 quorum 是它内部的一个零件；`W + R > N` 什么算法都不是，只是无主复制的一致性配置条件。** 关键反直觉数字：满足 `W+R>N` 的 `(W,R)` 组合里约 **24%**（N=3..7 共 80 组中的 19 组）允许两次写落在完全不相交的副本上——「把 W 抬到过半数」是充分条件，不是 `W+R>N` 的推论。
+- `first-read-gate.py exam` 把工件写到 **skill 目录的 `.audit/`**，不在项目根，验完要手动 cp 到项目 `.audit/`。S 题抽样窗口可能整窗落在表格/列表/代码块上（答「全条目/全代码」= 该段不通过）→ 必须给这些 H2 补引导叙述，并把内联程序压成**单个代码块**（去掉代码块内空行），改完重跑确认输出逐字不变。`verify` 还会把答案文本里的「卡点」二字当未解决标记（报「还挂着卡点，判定却写通过」）——复核轮答案只写「已补齐/已复核 + 行号」，不写「卡点已补」。
+- first-read-gate verify 的**答卷格式契约（2026-12-12 实测，脚本比早期版严）**：①答案含「卡点/未解释/没解释/看不懂」任一词就必须有「补法」+「复核：Lxx」（复核后有行号才认），否则直接不合格——所以终轮全部答案写 `ok · 判据/复核：Lxx …`，禁用这些触发词；②S 题首句必须带 `「」`（正则 `首句[:：]\s*[「"]`）；③V 只认裸「通过/打回」；④填充工件按**题号映射**（解析 `- [ ] T57` 填对应 `▸ 答`），按顺序填漏一项就整体错位；⑤关联 H2 被抽中朗读时裸列表 = 不合格 → 给关联节补一句引导叙述（41.6/41.7/41.8 同解法）；⑥判「通过」时任何答案不得留触发词（一票否决不可抵消）。
+- RedisBloom 生产实测（41.8）：`BF.RESERVE key error_rate capacity` 误判率在前容量在后，写反报 `ERR (0 < error rate range < 1)`；容量满自动扩层，`Number of filters > 1` 即容量告警信号；**BF.ADD 遇假阳性返回 0 且不登记**（11 万条约 105 条 = 0.1% 被静默跳过），别拿 ADD 返回 0 当已登记证据；`COPY` 对模块 key 报 `ERR not supported for this module key`，备份/切换只能 RENAME（RENAME 覆盖目标 key）。单机版 `redis:7.4` 镜像没有 BF.*，布隆在 redis-stack-server / Redis 8 才内置。
+- 大规模 Redis 写入：`docker exec` 参数列表有上限（BF.MADD 10 万参数直接 argument list too long，分批也不稳），用 `seq | awk | redis-cli --pipe`；但 --pipe 在百万级会出现 replies 正常而 ITEMS 短缺且不稳定复现——对账实验用**中规模（10 万容量 / 11 万条）**，结果干净；跑实验前先 `docker ps` 确认容器还活着（41.8 当天容器消失过一次）。

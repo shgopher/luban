@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 470" width="680" height="470">
+<style>text{font-family:-apple-system,"Noto Sans CJK SC",sans-serif;fill:#1b1f24;font-size:13px}
+.hi{font-weight:700;fill:#1d6fc4}.small{font-size:11px;fill:#5b6570}</style>
+<rect width="680" height="470" fill="#fff"/>
+<text x="20" y="30" style="font-size:17px;font-weight:700">窗口 100：第 14 次关键帧（在途稳在 97）</text>
+<text x="20" y="52" class="small">输入：每毫秒生产 10、消费 3；与 toy.txt 第 14 次输出同源</text>
+<rect x="20" y="72" width="180" height="90" rx="10" fill="#eaf3fd" stroke="#1d6fc4"/>
+<text x="36" y="100">生产者</text><text x="36" y="124" style="font-size:22px">想发 10</text>
+<text x="36" y="148" class="small">窗口满 → 只能发 9</text>
+<rect x="250" y="72" width="180" height="90" rx="10" fill="#f3f6fa" stroke="#d8dee5"/>
+<text x="266" y="100">在途窗口</text><text x="266" y="124" style="font-size:22px">91 → 100 → 97</text>
+<text x="266" y="148" class="small">发后 100，消费 3</text>
+<rect x="480" y="72" width="180" height="90" rx="10" fill="#eaf7f2" stroke="#0f8a62"/>
+<text x="496" y="100">消费者</text><text x="496" y="124" style="font-size:22px">消费 3</text>
+<text x="496" y="148" class="small">每毫秒处理 3 条</text>
+<rect x="20" y="190" width="640" height="24" rx="6" fill="#e8edf3"/>
+<rect x="20" y="190" width="620.8" height="24" rx="6" fill="#1d6fc4"/>
+<text x="290" y="207" style="fill:#fff;font-size:12px">在途 97 / 窗口 100</text>
+<text x="20" y="240" style="font-weight:700">手算表（与动画逐帧一致）</text>
+<text x="20" y="258" class="small">次数</text><text x="90" y="258" class="small">send</text><text x="160" y="258" class="small">消费后在途</text>
+<text x="20" y="275" class="small">1</text><text x="90" y="275" class="small">10</text><text x="160" y="275" class="small">7</text><text x="20" y="287" class="small">2</text><text x="90" y="287" class="small">10</text><text x="160" y="287" class="small">14</text><text x="20" y="299" class="small">3</text><text x="90" y="299" class="small">10</text><text x="160" y="299" class="small">21</text><text x="20" y="311" class="small">4</text><text x="90" y="311" class="small">10</text><text x="160" y="311" class="small">28</text><text x="20" y="323" class="small">5</text><text x="90" y="323" class="small">10</text><text x="160" y="323" class="small">35</text><text x="20" y="335" class="small">6</text><text x="90" y="335" class="small">10</text><text x="160" y="335" class="small">42</text><text x="20" y="347" class="small">7</text><text x="90" y="347" class="small">10</text><text x="160" y="347" class="small">49</text><text x="20" y="359" class="small">8</text><text x="90" y="359" class="small">10</text><text x="160" y="359" class="small">56</text><text x="20" y="371" class="small">9</text><text x="90" y="371" class="small">10</text><text x="160" y="371" class="small">63</text><text x="20" y="383" class="small">10</text><text x="90" y="383" class="small">10</text><text x="160" y="383" class="small">70</text><text x="20" y="395" class="small">11</text><text x="90" y="395" class="small">10</text><text x="160" y="395" class="small">77</text><text x="20" y="407" class="small">12</text><text x="90" y="407" class="small">10</text><text x="160" y="407" class="small">84</text><text x="20" y="419" class="small">13</text><text x="90" y="419" class="small">10</text><text x="160" y="419" class="small">91</text><text x="20" y="431" class="hi">14</text><text x="90" y="431" class="hi">9</text><text x="160" y="431" class="hi">97</text><text x="20" y="443" class="small">15</text><text x="90" y="443" class="small">3</text><text x="160" y="443" class="small">97</text>
+<text x="300" y="290">15097 = 13 × 10 + 9 + 4986 × 3</text>
+<text x="300" y="312" class="small">推完 50000 条要 16.7 秒</text>
+<text x="300" y="330" class="small">不流控 5 秒积压 35000 条</text>
+</svg>

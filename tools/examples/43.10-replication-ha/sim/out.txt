@@ -1,0 +1,14 @@
+== 场景 A：两个从站只落后 3 条，都还在同步窗口内 ==
+配置                      ISR  这次写  已 ack 新主位点  丢失  还能写  结论
+acks=1                    3    成功    500    497       3     能      
+acks=all + min.insync=2   3    成功    497    497       0     能      
+acks=all + min.insync=3   3    成功    497    497       0     不能    
+acks=1 + 允许脏选举       3    成功    500    497       3     能      
+
+== 场景 B：两个从站落后 50 条，都已被踢出同步副本 ==
+配置                      ISR  这次写  已 ack 新主位点  丢失  还能写  结论
+acks=1                    1    成功    500    —         0     不能    没有可当主的副本：分区离线
+acks=all + min.insync=2   1    拒绝    —      —         0     不能    拒绝写入：ISR 少于 min.insync.replicas
+acks=all + min.insync=3   1    拒绝    —      —         0     不能    拒绝写入：ISR 少于 min.insync.replicas
+acks=1 + 允许脏选举       1    成功    500    450       50    能      脏选举：落后的副本当了主
+

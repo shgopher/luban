@@ -25,7 +25,6 @@ import (
 	"time"
 
 	"github.com/go-sql-driver/mysql"
-	_ "github.com/go-sql-driver/mysql"
 	"github.com/redis/go-redis/v9"
 	"github.com/twmb/franz-go/pkg/kgo"
 )
@@ -173,17 +172,25 @@ func consume() error {
 	ctx := context.Background()
 	var pending []*kgo.Record // 已处理、还没提交位点的记录
 	handled := 0
-	lastSeen := time.Now()
 
 	for *limit == 0 || handled < *limit {
-		fetches := cl.PollFetches(ctx)
-		if err := fetches.Err(); err != nil {
+		// franz-go 的 PollFetches 只在有数据或错误时返回，空轮询永远不醒。
+		// 所以「多久没新消息就退出」要靠给每次 poll 设超时来实现：超时返回空，
+		// 就说明 broker 上已经没有待投递的消息了。
+		pollCtx := ctx
+		cancel := context.CancelFunc(func() {})
+		if *idle > 0 && handled > 0 {
+			pollCtx, cancel = context.WithTimeout(ctx, *idle)
+		}
+		fetches := cl.PollFetches(pollCtx)
+		cancel()
+		// poll 超时是预期的空闲信号；其他错误才是真错误。
+		if err := fetches.Err(); err != nil &&
+			!errors.Is(err, context.DeadlineExceeded) && !errors.Is(err, context.Canceled) {
 			return err
 		}
-		if fetches.NumRecords() > 0 {
-			lastSeen = time.Now()
-		} else if *idle > 0 && handled > 0 && time.Since(lastSeen) > *idle {
-			break // 重放场景：剩下的都取完了就收工
+		if *idle > 0 && handled > 0 && fetches.NumRecords() == 0 {
+			break // 一个空批 + 达到空闲时限：broker 上没有更多消息了，收工
 		}
 		iter := fetches.RecordIter()
 		for !iter.Done() {
@@ -391,7 +398,9 @@ func race() error {
 			key := fmt.Sprintf("race:%s:%d", *topic, i)
 			rdb.Del(ctx, key)
 
-			// 先查再插：两个消费者都查完，再各自写
+			// 先查再插：两个消费者都查完，再各自写。
+			// 事故写法的要点：写入用普通 SET，不做原子检查——
+			// 检查时都没有键，写入时两条都成功。
 			var wg sync.WaitGroup
 			gate := make(chan struct{})
 			passed := make([]bool, 2)
@@ -401,8 +410,8 @@ func race() error {
 					defer wg.Done()
 					got, _ := rdb.Get(ctx, key).Result()
 					<-gate // 两个都查完了，才允许写
-					ok, _ := rdb.SetNX(ctx, key, "1", time.Minute).Result()
-					passed[k] = got == "" && ok
+					err := rdb.Set(ctx, key, "1", time.Minute).Err()
+					passed[k] = got == "" && err == nil
 				}(k)
 			}
 			close(gate)

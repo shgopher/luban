@@ -1,0 +1,23 @@
+# 副本是 SOURCE_DELAY=5 的延迟副本：SQL_Delay 就是「每条变更故意晚 5 秒执行」
+$ mysql -h127.0.0.1 -P33062 -uroot -E -e "SHOW REPLICA STATUS" | grep -E "Replica_IO_Running|Replica_SQL_Running|Source_Port|SQL_Delay|Seconds_Behind"
+                  Source_Port: 33061
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: 0
+                    SQL_Delay: 5
+
+# 先把两边拉回 price=89 ver=2，等副本追平
+$ 主库: 
+89	2
+$ 从库: 
+89	2
+
+# 改主库 89 -> 79，然后同一秒里读从库
+$ 主库: 
+79	3
+$ 从库(同一秒): 
+89	2
+
+# 6 秒后再看从库
+$ 从库(6 秒后): 
+79	3

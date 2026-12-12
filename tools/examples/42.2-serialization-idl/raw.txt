@@ -1,0 +1,22 @@
+=== 对拍 1：同一条订单，v1 / v2 的字节 ===
+v1 20 B: 0a076f726465722d3910cf0f1a06e5bca0e4b889
+v2 21 B: 0a076f726465722d3910cf0f220553415645352803
+公共前缀 12 字节；从第一个新字段开始分叉
+
+=== 对拍 2：旧代码读新消息 ===
+order_id="order-9" amount_cents=1999 buyer=""
+v1 不认识的原始字节（字段 4、5）= 220553415645352803
+v1 再序列化 = 0a076f726465722d3910cf0f220553415645352803
+与 v2 原始字节逐字节相同 = true（回滚不会丢新字段）
+
+=== 失败路径 1：编号 3 从 string 换成 uint64（线格式不同）===
+unmarshal 返回：<nil>（不报错）
+前半段仍可读：order_id="order-9" amount_cents=1999；item_count=0（丢了）
+那 8 字节被塞进未知字段：1a06e5bca0e4b889
+
+=== 失败路径 2：编号 3 从 buyer 换成 sku（线格式相同）===
+unmarshal 返回：<nil>（不报错）
+sku="张三" —— v1 发来的其实是 buyer，值被静默安到新字段上
+
+=== 失败路径 3：截断了消息，才会真的报错 ===
+unmarshal 返回：proto: cannot parse invalid wire-format data

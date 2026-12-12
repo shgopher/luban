@@ -1,5 +1,5 @@
 // 43.8 生产版（RabbitMQ 3.13）：TTL + 死信交换机拼出延迟消息；以及“消费即删、不可回放”
-// 跑法：go run . （需要 127.0.0.1:5672 上的 RabbitMQ，账号密码 luban/luban，见 README）
+// 跑法：go run . （需要 127.0.0.1:15673 上的 RabbitMQ，账号密码 luban/luban，见 README）
 package main
 
 import (
@@ -22,7 +22,7 @@ func must(err error, what string) {
 }
 
 func main() {
-	conn, err := amqp.Dial("amqp://luban:luban@127.0.0.1:5672/")
+	conn, err := amqp.Dial("amqp://luban:luban@127.0.0.1:15673/")
 	must(err, "拨号")
 	defer conn.Close()
 

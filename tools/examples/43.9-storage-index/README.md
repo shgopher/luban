@@ -66,31 +66,18 @@ docker network create luban439-net 2>/dev/null
 docker run -d --name luban439-ns --network luban439-net -p 19876:9876 apache/rocketmq:5.3.1 sh mqnamesrv
 sleep 8
 
-mkdir -p /tmp/43.9-rmq-store /tmp/43.9-rmq-conf
-cat > /tmp/43.9-rmq-conf/broker.conf <<'EOF'
-brokerClusterName=DefaultCluster
-brokerName=broker-a
-brokerId=0
-brokerIP1=127.0.0.1
-namesrvAddr=luban439-ns:9876
-listenPort=10911
-storePathRootDir=/home/rocketmq/store
-mappedFileSizeCommitLog=1073741824
-mappedFileSizeConsumeQueue=6000000
-autoCreateTopicEnable=true
-brokerRole=ASYNC_MASTER
-flushDiskType=ASYNC_FLUSH
-diskMaxUsedSpaceRatio=98
-EOF
+# 用 Docker named volume 挂 store（关键：见下方「磁盘满的坑」）
+docker volume create rmqstore
+docker run --rm -v rmqstore:/data alpine sh -c 'chown -R 3000:3000 /data && chmod 775 /data'
 
 docker run -d --name luban439-broker --network luban439-net -p 20911:10911 -p 20909:10909 \
-  -v /tmp/43.9-rmq-store:/home/rocketmq/store \
-  -v /tmp/43.9-rmq-conf:/home/rocketmq/conf-ext \
+  -v rmqstore:/home/rocketmq/store \
   -e "NAMESRV_ADDR=luban439-ns:9876" \
-  apache/rocketmq:5.3.1 sh mqbroker -c /home/rocketmq/conf-ext/broker.conf
+  -e "JAVA_OPT_EXT=-Xms512m -Xmx1024m -Xmn256m -XX:MaxDirectMemorySize=512m" \
+  apache/rocketmq:5.3.1 sh mqbroker
 ```
 
-> `diskMaxUsedSpaceRatio=98` 是给宿主机磁盘快满时用的：RocketMQ 默认水位线 90%，超过就拒绝写入，这里放宽到 98% 才能把消息写进去。
+> **磁盘满的坑（真实失败路径）**：RocketMQ 写入前会检查 store 所在文件系统的使用率，默认超过 90% 就报 `CODE: 14 DESC: service not available ... disk is full` 拒绝写入。如果你用 `-v /tmp/xxx:/home/rocketmq/store` 这种 bind mount，容器内看到的是宿主机根分区的使用率（本机当时 94%），调 `diskMaxUsedSpaceRatio` 等参数都绕不过物理磁盘判断。解法是改用 **Docker named volume**（存在 Docker 自己的磁盘镜像里，使用率通常只有 10%），并把目录属主设成 rocketmq 用户（UID 3000），否则 broker 会因权限不足在启动时 NPE。
 
 然后跑实验：
 

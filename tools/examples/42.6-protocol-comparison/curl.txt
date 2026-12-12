@@ -1,0 +1,15 @@
+$ curl -s --noproxy "*" -i -X POST -H "content-type: application/json" -d "{\"sku\":\"sku-9\",\"qty\":2}" http://127.0.0.1:18081/v1/orders
+HTTP/1.1 200 OK
+Content-Type: application/json
+Date: Sat, 12 Dec 2026 04:55:58 GMT
+Content-Length: 42
+
+{"order_id":"o-sku-9","total_cents":1998}
+
+$ curl -s --noproxy "*" --http2-prior-knowledge -i -X POST -H "content-type: application/json" -d "{\"sku\":\"sku-9\",\"qty\":2}" http://127.0.0.1:18082/v1/orders
+HTTP/2 200 
+content-type: application/json
+content-length: 42
+date: Sat, 12 Dec 2026 04:55:58 GMT
+
+{"order_id":"o-sku-9","total_cents":1998}

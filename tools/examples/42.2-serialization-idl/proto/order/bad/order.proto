@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+// 反面演示：把 v1 的编号 3 从 string 换成 uint64（线格式不同）。
+package order.bad;
+
+option go_package = "idldemo/gen/order/bad;orderbad";
+
+message Order {
+  string order_id = 1;
+  int32 amount_cents = 2;
+  uint64 item_count = 3;
+}

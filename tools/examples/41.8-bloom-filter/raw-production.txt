@@ -1,0 +1,98 @@
+# redis/redis-stack-server:7.4.0-v3（redis-cli 7.4.2），macOS arm64 Docker
+# 2026-12-12 实测
+
+$ docker run -d --rm --name bloom41 -p 6401:6379 redis/redis-stack-server:7.4.0-v3
+
+## 失败路径 A：BF.RESERVE 参数顺序写反
+$ redis-cli BF.RESERVE user:bloom 1000000 0.01
+ERR (0 < error rate range < 1)
+
+## 正确创建 + 登记 + 查询
+$ redis-cli BF.RESERVE user:bloom 0.01 1000000
+OK
+$ redis-cli BF.ADD user:bloom "user:42"
+1
+$ redis-cli BF.EXISTS user:bloom "user:42"
+1
+$ redis-cli BF.EXISTS user:bloom "user:9999999"
+0
+$ redis-cli BF.INFO user:bloom
+Capacity
+1000000
+Size
+1378568
+Number of filters
+1
+Number of items inserted
+1
+Expansion rate
+2
+
+## 失败路径一：超容量自动扩层（容量 10 万，塞 11 万）
+$ redis-cli BF.RESERVE mid 0.01 100000
+OK
+$ seq 1 110000 | awk '{print "BF.ADD mid k:"$1}' | redis-cli --pipe
+errors: 0, replies: 110000
+$ redis-cli BF.INFO mid
+Capacity
+300000
+Size
+449776
+Number of filters
+2
+Number of items inserted
+109895
+
+（注意 Number of items inserted 109895 < 110000：约 105 条（0.1%）被假阳性撞位跳过，
+ BF.ADD 返回 0 不报错。这就是「ADD 返回 0 不代表已登记」的实证。）
+
+## 失败路径二：WRONGTYPE
+$ redis-cli SET notbloom hello
+OK
+$ redis-cli BF.ADD notbloom x
+WRONGTYPE Operation against a key holding the wrong kind of value
+
+## 失败路径三：假阴性（DB 写了、布隆没登记）
+$ redis-cli BF.EXISTS mid k:999999
+0
+$ redis-cli BF.ADD mid k:999999
+1
+$ redis-cli BF.EXISTS mid k:999999
+1
+
+## COPY 不支持模块 key
+$ redis-cli COPY mid mid:backup
+ERR not supported for this module key
+
+## 切换与回退
+$ redis-cli BF.RESERVE mid:new 0.01 300000
+OK
+$ seq 1 50000 | awk '{print "BF.ADD mid:new fresh:"$1}' | redis-cli --pipe
+errors: 0, replies: 50000
+$ redis-cli RENAME mid mid:old
+OK
+$ redis-cli BF.EXISTS mid anything
+0
+$ redis-cli RENAME mid:new mid
+OK
+$ redis-cli BF.INFO mid CAPACITY
+300000
+$ redis-cli BF.EXISTS mid fresh:49999
+1
+$ redis-cli RENAME mid mid:bad
+OK
+$ redis-cli RENAME mid:old mid
+OK
+$ redis-cli BF.INFO mid CAPACITY
+300000
+$ redis-cli BF.INFO mid ITEMS
+50000
+
+## Go 程序（prod-main.go，go-redis v9.5.1）
+$ go run prod-main.go
+BF.RESERVE: OK
+BF.ADD    : true
+BF.EXISTS : true
+BF.EXISTS : false
+FILTERS   : map[Number of filters:1]
+布隆不可用模拟: err=true, 耗时=1ms -> 走放行回源

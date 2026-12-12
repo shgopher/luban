@@ -1,0 +1,22 @@
+=== 同一组并发时序，五种写法（+Nms 是相对写请求开始的时间）===
+
+  +0    写: 删缓存                     DEL product:42
+  +5    读: miss                    去库里查
+  +5    读: 读到                      db price=89 ver=2
+  +16   读: 回填                      cache price=89 ver=2
+  +20   写: 写库完成                    db price=79 ver=3
+① 先删缓存 → 写库
+  → db price=79 ver=3 | cache price=89 ver=2 | ✗ 脏：缓存停在旧版本，直到 TTL 或下一次写
+
+  +5    读: miss                    去库里查
+  +5    读: 读到                      db price=89 ver=2
+  +8    写: 写库完成                    db price=79 ver=3
+  +8    写: 删缓存                     DEL product:42
+  +16   读: 回填                      cache price=89 ver=2
+② 先写库 → 删缓存
+  → db price=79 ver=3 | cache price=89 ver=2 | ✗ 脏：缓存停在旧版本，直到 TTL 或下一次写
+
+  +2    写: 写库完成                    db price=79 ver=3
+  +2    写: 第一次删                    DEL product:42
+  +5    读: miss                    去库里查
+  +5    读: 读到                      db price=79 ver=3

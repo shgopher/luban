@@ -1,0 +1,24 @@
+Redis 版本: 8.10.2
+
+  key                          type      count      encoding   bytes    每项
+  --------------------------------------------------------------------------
+  list 30 项 × 240 字节           list      30         listpack   7349     244 B/项
+  list 200 项 × 49 字节           list      200        quicklist  10381    51 B/项
+    DEBUG OBJECT: ql_nodes:2 ql_avg_node:100.00 ql_listpack_max:-2 ql_compressed:0 ql_uncompressed_size:10214
+  list 1 项 × 9000 字节           list      1          quicklist  9119     9119 B/项
+    DEBUG OBJECT: ql_nodes:1 ql_avg_node:1.00 ql_listpack_max:-2 ql_compressed:0 ql_uncompressed_size:9000
+  hash 512 字段 × 64 字节          hash      512        listpack   37296    72 B/项
+    再加 1 个 65 字节字段             hash      513        hashtable  58432    113 B/项
+  set 100 个整数                  set       100        intset     231      2 B/项
+  set 513 个整数                  set       513        hashtable  18934    36 B/项
+  set 100 个字符串                 set       100        listpack   523      5 B/项
+  zset 40 项                    zset      40         listpack   299      7 B/项
+  zset 130 项                   zset      130        skiplist   11790    90 B/项
+
+  当前阈值：
+    list-max-listpack-size       = list-max-listpack-size | -2
+    hash-max-listpack-entries    = hash-max-listpack-entries | 512
+    hash-max-listpack-value      = hash-max-listpack-value | 64
+    set-max-listpack-entries     = set-max-listpack-entries | 128
+    set-max-intset-entries       = set-max-intset-entries | 512
+    zset-max-listpack-entries    = zset-max-listpack-entries | 128

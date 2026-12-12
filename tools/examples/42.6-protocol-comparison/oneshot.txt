@@ -1,0 +1,11 @@
+$ go run . -call http -addr 127.0.0.1:18081
+HTTP/1.1 -> 200 {"order_id":"o-sku-9","total_cents":1998}
+
+$ go run . -call grpc -addr 127.0.0.1:18083
+gRPC    -> orderId=o-sku-9 totalCents=1998 err=<nil>
+
+$ go run . -call thrift -addr 127.0.0.1:18084
+Thrift  -> orderId=o-sku-9 totalCents=1998 err=<nil>
+
+$ go run . -call grpc -addr 127.0.0.1:18081   # 故意指错协议
+gRPC    -> orderId= totalCents=0 err=rpc error: code = Unavailable desc = connection error: desc = "error reading server preface: http2: frame too large"

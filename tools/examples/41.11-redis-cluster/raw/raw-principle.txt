@@ -1,0 +1,12 @@
+1) slot("foo") = crc16("foo") % 16384 = 12182，属主 C
+2) 错发到 A：GET foo → 结果="v1" 请求次数=2
+   同一客户端再 GET 一次（缓存已更新）→ 结果="v1" 请求次数=1
+
+3) MIGRATE 把 foo 搬到 B；槽 12182 仍归 C——这就是 ASK 存在的理由
+   GET foo 用「不认重定向」→ "err: 不认识 ASK（把错误甩给调用方）"   请求次数=1
+   GET foo 用「跟 ASK 不发 ASKING」→ "err: 打转 8 跳仍未取到"          请求次数=8
+   GET foo 用「完整实现」→ "v1"                       请求次数=2
+
+4) SETSLOT 12182 NODE B：槽正式归 B，C 从此只会回 MOVED
+   GET foo 用「缓存里还是 C」→ "v1"             请求次数=2
+   GET foo 用「不认重定向」→ "err: MOVED 12182 B" 请求次数=1

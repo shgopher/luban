@@ -1,0 +1,10 @@
+① 本地调用 add(i, i) 10000000 次：7.342ms，平均 0.7 ns/次（最后一次结果 19999998）
+② 服务端监听 127.0.0.1:65241（同一台机器，回环网卡）
+   第一次调用 Arith.Add(3, 4) = 7，耗时 897µs（含建连后的第一次往返）
+   连续调用 1000 次：共 50.163ms，平均 50.2 µs/次
+③ 走 Stub：val, err := cli.Add(3, 4) → 7, <nil>
+④ 计费服务收到两次 Charge，返回的累计次数：1 → 2（同一笔操作执行了两遍）
+2026/12/12 12:20:58 rpc.Serve: accept:accept tcp 127.0.0.1:65241: use of closed network connection
+⑤ 关掉监听后再调（复用老连接）：3，err=<nil>
+⑥ 新客户端连同一个地址：dial tcp 127.0.0.1:65241: connect: connection refused
+   （真实网络里它还会长成 timeout、connection reset、context deadline exceeded 等形状）

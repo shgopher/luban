@@ -1,0 +1,24 @@
+# go run . -only=1,2,3   （redis-server 8.10.2 在 6393，MySQL 26.7.0 在 33061）
+== ① 穿透：100 个不存在的 ID × 100 次 = 1 万次请求 ==
+   无缓存（对照组）：DB 10000 次
+   空值缓存 + 参数校验：DB 100 次（100 个 ID 各回源一次）
+   非法 ID（负数）1000 次：DB 0 次
+   id=42 连读两次：命中 true、true，DB 1 次（第二次走缓存）
+   创建后忘删空值键：创建前false → 创建并写入 DB 后false → DEL 之后true
+
+== ② 击穿：一个热 key 刚过期，200 个并发同时到达 ==
+   无缓存：DB 200 次
+   单进程 singleflight：DB 1 次
+   3 个实例、各自 singleflight（无锁）：DB 3 次
+   3 个实例 + Redis 锁：DB 1 次
+   持锁者崩溃：A 抢到=true，A 不释放；350ms 后 B 抢到=true（PX 租约兜底）
+
+== ③ 雪崩：300 个 key 同时预热，TTL 名义值都是 300s ==
+   warm:flat TTL 区间 300s–300s，摊在 1 个 10 秒桶里，最忙一桶 300 个
+   warm:jit TTL 区间 270s–330s，摊在 7 个 10 秒桶里，最忙一桶 67 个
+
+# redis-cli -p 6393 shutdown nosave 之后：go run . -only=4
+
+== ④ 降级：Redis 连不上，fail-open + 回源限流 ==
+   Redis Ping：dial tcp 127.0.0.1:6393: connect: connection refused
+   1000 次请求 / 100 并发：放行 688，拒绝 312，DB 688 次，耗时 429ms

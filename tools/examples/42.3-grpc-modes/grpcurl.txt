@@ -1,0 +1,14 @@
+$ grpcurl -plaintext 127.0.0.1:50052 list
+flow.v1.FlowService
+grpc.reflection.v1.ServerReflection
+grpc.reflection.v1alpha.ServerReflection
+
+$ grpcurl -plaintext -H "x-token: demo" -d '{"seq":7}' 127.0.0.1:50052 flow.v1.FlowService/Ping
+{
+  "pong": "pong seq=7"
+}
+
+$ grpcurl -plaintext -d '{"seq":7}' 127.0.0.1:50052 flow.v1.FlowService/Ping
+ERROR:
+  Code: Unauthenticated
+  Message: missing x-token

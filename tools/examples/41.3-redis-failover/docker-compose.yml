@@ -1,0 +1,75 @@
+name: f413
+
+# 41.3 的「主从切换」实测环境：1 主 + 2 从 + 3 哨兵。
+# 应用（app）跑在同一个 docker 网络里，所以哨兵返回的 master 地址（容器名:6379）能直接连上。
+# 端口只是映射出来方便在宿主机用 redis-cli 手工看，程序本身不走宿主机端口。
+
+services:
+  master:
+    image: redis:7.4-alpine
+    container_name: f413-master
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--protected-mode", "no"]
+    ports: ["6501:6379"]
+    networks: [f413]
+
+  replica1:
+    image: redis:7.4-alpine
+    container_name: f413-replica1
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--protected-mode", "no",
+              "--replicaof", "master", "6379"]
+    ports: ["6502:6379"]
+    networks: [f413]
+    depends_on: [master]
+
+  replica2:
+    image: redis:7.4-alpine
+    container_name: f413-replica2
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--protected-mode", "no",
+              "--replicaof", "master", "6379"]
+    ports: ["6503:6379"]
+    networks: [f413]
+    depends_on: [master]
+
+  sentinel1:
+    image: redis:7.4-alpine
+    container_name: f413-sentinel1
+    command: ["redis-sentinel", "/etc/redis/sentinel.conf"]
+    volumes: ["./conf/s1:/etc/redis"]
+    ports: ["26379:26379"]
+    networks: [f413]
+    depends_on: [master, replica1, replica2]
+
+  sentinel2:
+    image: redis:7.4-alpine
+    container_name: f413-sentinel2
+    command: ["redis-sentinel", "/etc/redis/sentinel.conf"]
+    volumes: ["./conf/s2:/etc/redis"]
+    ports: ["26380:26379"]
+    networks: [f413]
+    depends_on: [master, replica1, replica2]
+
+  sentinel3:
+    image: redis:7.4-alpine
+    container_name: f413-sentinel3
+    command: ["redis-sentinel", "/etc/redis/sentinel.conf"]
+    volumes: ["./conf/s3:/etc/redis"]
+    ports: ["26381:26379"]
+    networks: [f413]
+    depends_on: [master, replica1, replica2]
+
+  # 压测程序：宿主机 go build 出静态二进制，扔进 alpine 里跑。
+  # 参数通过 APP_ARGS 传，例如 APP_ARGS="-dur=60s -warm=8s"。
+  app:
+    image: alpine:3.20
+    container_name: f413-app
+    volumes: [".:/work"]
+    working_dir: /work
+    command: ["/bin/sh", "-c", "/work/app ${APP_ARGS:-}"]
+    environment:
+      APP_ARGS: ""
+    networks: [f413]
+    profiles: ["app"]
+
+networks:
+  f413:
+    driver: bridge

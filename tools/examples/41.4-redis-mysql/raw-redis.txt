@@ -1,0 +1,7 @@
+$ redis-cli -p 6393 GET product:42    # 存量：版本|价格
+2|89
+$ redis-cli -p 6393 TTL product:42    # 这条脏值还能活多久
+29
+$ mysql -h127.0.0.1 -P33061 -uroot -e "SELECT price,version FROM demo41_4.product WHERE id=42"
+price	version
+79	3

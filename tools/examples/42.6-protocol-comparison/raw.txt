@@ -1,0 +1,45 @@
+$ go run . -n 1000    # 第一次
+
+=== 并发上限 vs 总耗时（HTTP/2 单连接，300 条请求，RTT 20ms）===
+并发              总耗时        P50        P99
+6 路           1.13s       23ms       23ms
+20 路          342ms       23ms       24ms
+50 路          136ms       23ms       24ms
+100 路          69ms       22ms       26ms
+
+失败路径①：gRPC 客户端指向 HTTP/1.1 端口（只讲 h1 的网关/老服务）
+  err = rpc error: code = Unavailable desc = connection error: desc = "error reading server preface: http2: frame too large"
+场景                                                         总耗时       P50       P99     字节/请求   失败
+回环 HTTP/1.1 + JSON（6 连接）                                  24ms   2.256ms   3.249ms       366    0
+回环 HTTP/2 + JSON（1 连接 / 100 路）                            27ms   2.652ms   4.373ms       148    0
+回环 gRPC 一元（1 连接 / 100 路）                                  11ms   1.088ms   2.202ms       113    0
+回环 Thrift（TBinary + TFramed，6 连接）                         61ms    3.79ms  21.292ms       132    0
+RTT 20ms HTTP/1.1 + JSON（6 连接）                          3.746s 378.811ms 386.857ms       366    0
+RTT 20ms HTTP/2 + JSON（1 连接 / 100 路）                     221ms  21.651ms  26.431ms       148    0
+RTT 20ms gRPC 一元（1 连接 / 100 路）                           225ms  22.492ms  23.286ms       112    0
+RTT 20ms Thrift（6 连接）                                   3.723s 376.142ms  384.65ms       132    0
+RTT 20ms gRPC 客户端流（1 条流发 1000 条）                          34ms  34.413ms  34.413ms        43    0
+回环 HTTP/2（100 路并发，服务端串行 1ms/请求）                          347ms 115.501ms 116.315ms       146    0
+
+$ go run . -n 1000    # 第二次（看波动）
+
+=== 并发上限 vs 总耗时（HTTP/2 单连接，300 条请求，RTT 20ms）===
+并发              总耗时        P50        P99
+6 路          1.137s       23ms       25ms
+20 路          340ms       23ms       24ms
+50 路          137ms       23ms       25ms
+100 路          72ms       23ms       25ms
+
+失败路径①：gRPC 客户端指向 HTTP/1.1 端口（只讲 h1 的网关/老服务）
+  err = rpc error: code = Unavailable desc = connection error: desc = "error reading server preface: http2: frame too large"
+场景                                                         总耗时       P50       P99     字节/请求   失败
+回环 HTTP/1.1 + JSON（6 连接）                                  22ms   2.041ms   2.963ms       366    0
+回环 HTTP/2 + JSON（1 连接 / 100 路）                            24ms   2.259ms   4.265ms       148    0
+回环 gRPC 一元（1 连接 / 100 路）                                  10ms     982µs   1.403ms       112    0
+回环 Thrift（TBinary + TFramed，6 连接）                         30ms   2.912ms   3.928ms       132    0
+RTT 20ms HTTP/1.1 + JSON（6 连接）                          3.755s 379.837ms 388.904ms       366    0
+RTT 20ms HTTP/2 + JSON（1 连接 / 100 路）                     223ms  22.028ms  25.233ms       148    0
+RTT 20ms gRPC 一元（1 连接 / 100 路）                           224ms  22.251ms  24.069ms       112    0
+RTT 20ms Thrift（6 连接）                                   3.733s 377.865ms   385.1ms       132    0
+RTT 20ms gRPC 客户端流（1 条流发 1000 条）                          33ms  33.171ms  33.171ms        43    0
+回环 HTTP/2（100 路并发，服务端串行 1ms/请求）                          347ms 115.354ms 116.436ms       146    0

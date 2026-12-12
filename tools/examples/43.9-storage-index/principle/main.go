@@ -72,7 +72,6 @@ func main() {
 		scannedRecords += int64(n)
 		if !ok {
 			sparseMiss++
-			if sparseMiss < 4 { fmt.Printf("DEBUG miss target=%d scanned=%d recs=%d\n", t, b, n) }
 		}
 	}
 	sparseDur := time.Since(start)

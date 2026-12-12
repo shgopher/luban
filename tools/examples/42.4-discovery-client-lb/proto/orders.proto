@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package luban.v1;
+
+option go_package = "luban424/proto;pb";
+
+service Orders {
+  rpc Get(GetRequest) returns (GetResponse);
+  rpc Chat(stream GetRequest) returns (stream GetResponse);
+}
+
+message GetRequest {
+  string user = 1;
+}
+
+message GetResponse {
+  string backend = 1;
+  int32 server_delay_ms = 2;
+  int32 queue_ms = 3;
+}

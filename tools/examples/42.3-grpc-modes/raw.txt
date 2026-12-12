@@ -1,0 +1,101 @@
+== ① 四种模式：同一份 FlowService，四次真实网络调用 ==
+  auth     进入
+  limit    进入
+  metrics  进入
+  metrics  退出
+  limit    退出
+  auth     退出
+Unary      Ping(7) → pong seq=7, err=<nil>
+  auth     进入(stream)
+  limit    进入(stream)
+  metrics  进入(stream)
+  metrics  统计：recv=1 send=5
+  metrics  退出(stream)
+  limit    退出(stream)
+  auth     退出(stream)
+Server流   Download(5 条) → seq=[0 1 2 3 4]，最后一次 Recv 返回 io.EOF
+  auth     进入(stream)
+  limit    进入(stream)
+  metrics  进入(stream)
+  metrics  统计：recv=5 send=1
+  metrics  退出(stream)
+  limit    退出(stream)
+  auth     退出(stream)
+Client流   Upload(5 条) → 半关闭后服务端回 count=5 bytes=25, err=<nil>
+  auth     进入(stream)
+  limit    进入(stream)
+  metrics  进入(stream)
+  metrics  统计：recv=5 send=5
+  metrics  退出(stream)
+  limit    退出(stream)
+  auth     退出(stream)
+双向流     Chat(5 条) → [echo#1:a echo#2:b echo#3:c echo#4:d echo#5:e]，CloseSend 后 Recv 返回 EOF
+
+== ② 流控：160 × 64 KiB，客户端每条停 2 ms，两组初始窗口 ==
+  auth     进入(stream)
+  limit    进入(stream)
+  metrics  进入(stream)
+  metrics  统计：recv=1 send=160
+  metrics  退出(stream)
+  limit    退出(stream)
+  auth     退出(stream)
+窗口 64 KiB：收到 160 条，服务端发完 389 ms，客户端收完 396 ms，在途峰值 128.0 KiB
+  auth     进入(stream)
+  limit    进入(stream)
+  metrics  进入(stream)
+  metrics  统计：recv=1 send=160
+  metrics  退出(stream)
+  limit    退出(stream)
+  auth     退出(stream)
+窗口 4 MiB：收到 160 条，服务端发完 224 ms，客户端收完 375 ms，在途峰值 4096.7 KiB
+（本机 Go go1.27.1，进程 HeapAlloc=14.0 MiB；在途字节是同一条流上 Send 完成减 Recv 完成的差）
+
+== ③ 失败路径：业务上限、协议上限、半关闭 ==
+  auth     进入(stream)
+  limit    进入(stream)
+  metrics  进入(stream)
+  metrics  统计：recv=51 send=0
+  metrics  退出(stream)
+  limit    退出(stream)
+  auth     退出(stream)
+单流上限   Upload 发 51 条（限制 50）→ rpc error: code = ResourceExhausted desc = too many chunks in one stream (limit 50)
+协议上限   Burst 发 5 MiB → rpc error: code = ResourceExhausted desc = grpc: received message larger than max (5242885 vs. 4194304)
+  auth     进入(stream)
+  limit    进入(stream)
+  metrics  进入(stream)
+  metrics  统计：recv=0 send=0
+  metrics  退出(stream)
+  limit    退出(stream)
+  auth     退出(stream)
+半关闭     Upload 不开口也不关闭，100ms → rpc error: code = DeadlineExceeded desc = context deadline exceeded
+
+== ④ 拦截器顺序：真实 grpc.ChainUnaryInterceptor / ChainStreamInterceptor ==
+服务端 A 注册顺序：auth → limit → metrics → count → handler（顺序正确）
+  带 x-token 调用 Ping(7)：
+  auth     进入
+  limit    进入
+  metrics  进入
+  metrics  退出
+  limit    退出
+  auth     退出
+  client: pong seq=7, err=<nil>
+  不带 x-token 调用 Ping(8)：
+  auth     进入
+  auth     退出
+  client err=rpc error: code = Unauthenticated desc = missing x-token；本次 handler +0，metrics +0
+服务端 B 注册顺序：metrics → auth → limit → count → handler（顺序错误）
+  不带 x-token 调用 Ping(8)：
+  metrics  进入
+  auth     进入
+  auth     退出
+  metrics  退出
+  client err=rpc error: code = Unauthenticated desc = missing x-token；本次 handler +0，metrics +1（多算一次没到业务的调用）
+  服务端 A 的 Chat(stream)，带 x-token：
+  auth     进入(stream)
+  limit    进入(stream)
+  metrics  进入(stream)
+
+  metrics  统计：recv=3 send=3
+  metrics  退出(stream)
+  limit    退出(stream)
+  auth     退出(stream)

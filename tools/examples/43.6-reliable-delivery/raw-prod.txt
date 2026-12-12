@@ -12,12 +12,12 @@ MySQL: 8.0.46
       PRIMARY KEY (`id`)
 
 == 1. 没有去重表：20 条、每 5 条提交一次、处理到第 12 条时 kill -9 ==
-已生产 20 条到 t-nodedupe-220050（非法 JSON: 0，慢消息: 0）
+已生产 20 条到 t-nodedupe-232322（非法 JSON: 0，慢消息: 0）
 --- 崩溃前 ---
   !! 处理到第 12 条，位点还停在上一批提交处，进程被 SIGKILL
-./run-prod.sh: line 62: 76086 Killed: 9               $MQ -mode consume -topic "$T1" -group "$G1" -dedup none -commit-every 5 -crash-at 12 -v=false
+./run-prod.sh: line 62: 65823 Killed: 9               $MQ -mode consume -topic "$T1" -group "$G1" -dedup none -commit-every 5 -crash-at 12 -v=false
 --- 崩溃瞬间 broker 上的位点与 lag（位点停在 10，10 条待投）---
-    partition t-nodedupe-220050  CURRENT-OFFSET=10  LOG-END-OFFSET=20  LAG=10
+    partition t-nodedupe-232322  CURRENT-OFFSET=10  LOG-END-OFFSET=20  LAG=10
 --- 重启后（从位点 10 继续，11..20 重新投递）---
   evt=evt-0011 写入业务表（第 1 次投递）
   evt=evt-0012 写入业务表（第 1 次投递）
@@ -31,3 +31,283 @@ MySQL: 8.0.46
   evt=evt-0019 写入业务表（第 1 次投递）
   evt=evt-0020 写入业务表（第 1 次投递）
      -- 提交位点（已处理 10 条）
+本次共处理 10 条：写业务 10 次、去重跳过 0 次、转死信 0 条、失败 0 次
+    payment_effect_naive = 22 行 / 20 个不同 event_id
+
+== 2. 同一份输入，去重表换成 Redis SET NX EX ==
+已生产 20 条到 t-redis-232322（非法 JSON: 0，慢消息: 0）
+  evt=evt-0001 写入业务表（第 1 次投递）
+  evt=evt-0002 写入业务表（第 1 次投递）
+  evt=evt-0003 写入业务表（第 1 次投递）
+  evt=evt-0004 写入业务表（第 1 次投递）
+  evt=evt-0005 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 5 条）
+  evt=evt-0006 写入业务表（第 1 次投递）
+  evt=evt-0007 写入业务表（第 1 次投递）
+  evt=evt-0008 写入业务表（第 1 次投递）
+  evt=evt-0009 写入业务表（第 1 次投递）
+  evt=evt-0010 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 10 条）
+  evt=evt-0011 写入业务表（第 1 次投递）
+  evt=evt-0012 写入业务表（第 1 次投递）
+  !! 处理到第 12 条，位点还停在上一批提交处，进程被 SIGKILL
+./run-prod.sh: line 76: 66800 Killed: 9               $MQ -mode consume -topic "$T2" -group "$G2" -dedup redis -commit-every 5 -crash-at 12
+  evt=evt-0011 去重键已存在，跳过（第 1 次投递）
+  evt=evt-0012 去重键已存在，跳过（第 1 次投递）
+  evt=evt-0013 写入业务表（第 1 次投递）
+  evt=evt-0014 写入业务表（第 1 次投递）
+  evt=evt-0015 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 5 条）
+  evt=evt-0016 写入业务表（第 1 次投递）
+  evt=evt-0017 写入业务表（第 1 次投递）
+  evt=evt-0018 写入业务表（第 1 次投递）
+  evt=evt-0019 写入业务表（第 1 次投递）
+  evt=evt-0020 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 10 条）
+本次共处理 10 条：写业务 8 次、去重跳过 2 次、转死信 0 条、失败 0 次
+    payment_effect_naive = 20 行 / 20 个不同 event_id
+    Redis 里留下的去重键数量: 20
+    抽查一个键的 TTL（秒）: 86347
+
+== 3. 去重键改由消费者自己生成（每次重投都是新键）==
+已生产 20 条到 t-selfkey-232322（非法 JSON: 0，慢消息: 0）
+  evt=evt-0001 写入业务表（第 1 次投递）
+  evt=evt-0002 写入业务表（第 1 次投递）
+  evt=evt-0003 写入业务表（第 1 次投递）
+  evt=evt-0004 写入业务表（第 1 次投递）
+  evt=evt-0005 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 5 条）
+  evt=evt-0006 写入业务表（第 1 次投递）
+  evt=evt-0007 写入业务表（第 1 次投递）
+  evt=evt-0008 写入业务表（第 1 次投递）
+  evt=evt-0009 写入业务表（第 1 次投递）
+  evt=evt-0010 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 10 条）
+  evt=evt-0011 写入业务表（第 1 次投递）
+  evt=evt-0012 写入业务表（第 1 次投递）
+  !! 处理到第 12 条，位点还停在上一批提交处，进程被 SIGKILL
+./run-prod.sh: line 90: 67873 Killed: 9               $MQ -mode consume -topic "$T3" -group "$G3" -dedup redis -keygen consumer -commit-every 5 -crash-at 12
+  evt=evt-0011 写入业务表（第 1 次投递）
+  evt=evt-0012 写入业务表（第 1 次投递）
+  evt=evt-0013 写入业务表（第 1 次投递）
+  evt=evt-0014 写入业务表（第 1 次投递）
+  evt=evt-0015 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 5 条）
+  evt=evt-0016 写入业务表（第 1 次投递）
+  evt=evt-0017 写入业务表（第 1 次投递）
+  evt=evt-0018 写入业务表（第 1 次投递）
+  evt=evt-0019 写入业务表（第 1 次投递）
+  evt=evt-0020 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 10 条）
+本次共处理 10 条：写业务 10 次、去重跳过 0 次、转死信 0 条、失败 0 次
+    payment_effect_naive = 22 行 / 20 个不同 event_id
+
+== 4. 去重位交给 MySQL 的唯一键（不再单独维护键）==
+已生产 20 条到 t-mysql-232322（非法 JSON: 0，慢消息: 0）
+  evt=evt-0001 写入业务表（第 1 次投递）
+  evt=evt-0002 写入业务表（第 1 次投递）
+  evt=evt-0003 写入业务表（第 1 次投递）
+  evt=evt-0004 写入业务表（第 1 次投递）
+  evt=evt-0005 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 5 条）
+  evt=evt-0006 写入业务表（第 1 次投递）
+  evt=evt-0007 写入业务表（第 1 次投递）
+  evt=evt-0008 写入业务表（第 1 次投递）
+  evt=evt-0009 写入业务表（第 1 次投递）
+  evt=evt-0010 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 10 条）
+  evt=evt-0011 写入业务表（第 1 次投递）
+  evt=evt-0012 写入业务表（第 1 次投递）
+  !! 处理到第 12 条，位点还停在上一批提交处，进程被 SIGKILL
+./run-prod.sh: line 101: 68874 Killed: 9               $MQ -mode consume -topic "$T4" -group "$G4" -dedup mysql -commit-every 5 -crash-at 12
+  evt=evt-0013 写入业务表（第 1 次投递）
+  evt=evt-0014 写入业务表（第 1 次投递）
+  evt=evt-0015 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 5 条）
+  evt=evt-0016 写入业务表（第 1 次投递）
+  evt=evt-0017 写入业务表（第 1 次投递）
+  evt=evt-0018 写入业务表（第 1 次投递）
+  evt=evt-0019 写入业务表（第 1 次投递）
+  evt=evt-0020 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 10 条）
+本次共处理 10 条：写业务 8 次、去重跳过 2 次、转死信 0 条、失败 0 次
+    payment_effect = 20 行 / 20 个不同 event_id
+
+== 5. 原子性：两个消费者同时抢同一个去重位 ==
+（重跑于修正版：先查再插的写入改用普通 SET，见 raw-race.txt）
+Redis 7，20 轮，每轮两个消费者抢同一个键
+  先查再插：两个都放行 19 轮
+  SETNX   ：两个都放行 0 轮
+
+MySQL 8.0，20 轮，每轮两个并发 INSERT 同一个 event_id
+  payment_effect_naive   写入 40 行（正确值 20）
+  payment_effect         写入 1 行（正确值 20）
+
+== 6. 毒消息：无限重试 vs 重试上限 + 死信（100 条，第 7 条是坏 JSON）==
+已生产 100 条到 t-poison-232322（非法 JSON: 7，慢消息: 0）
+--- 6a. 无限重试：一条坏消息把整条分区卡住 ---
+    8 秒内处理完的条数 / 业务表行数:
+    payment_effect_naive = 6 行 / 6 个不同 event_id
+    broker 上的 lag（94 条一条都过不去）:
+    partition t-poison-232322  CURRENT-OFFSET=5  LOG-END-OFFSET=100  LAG=95
+--- 6b. 同一份输入，重试 3 次后转死信 ---
+  evt=evt-0001 写入业务表（第 1 次投递）
+  evt=evt-0002 写入业务表（第 1 次投递）
+  evt=evt-0003 写入业务表（第 1 次投递）
+  evt=evt-0004 写入业务表（第 1 次投递）
+  evt=evt-0005 写入业务表（第 1 次投递）
+  evt=evt-0006 写入业务表（第 1 次投递）
+  evt={"event_id": "evt-0007", "amount":  第 1 次尝试失败: 反序列化失败: unexpected end of JSON input
+  evt={"event_id": "evt-0007", "amount":  第 2 次尝试失败: 反序列化失败: unexpected end of JSON input
+  evt={"event_id": "evt-0007", "amount":  第 3 次尝试失败: 反序列化失败: unexpected end of JSON input
+  evt={"event_id": "evt-0007", "amount":  试满 3 次，转入死信 t-poison-232322-dlq
+  evt=evt-0008 写入业务表（第 1 次投递）
+  evt=evt-0009 写入业务表（第 1 次投递）
+  evt=evt-0010 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 10 条）
+  evt=evt-0011 写入业务表（第 1 次投递）
+  evt=evt-0012 写入业务表（第 1 次投递）
+  evt=evt-0013 写入业务表（第 1 次投递）
+  evt=evt-0014 写入业务表（第 1 次投递）
+  evt=evt-0015 写入业务表（第 1 次投递）
+  evt=evt-0016 写入业务表（第 1 次投递）
+  evt=evt-0017 写入业务表（第 1 次投递）
+  evt=evt-0018 写入业务表（第 1 次投递）
+  evt=evt-0019 写入业务表（第 1 次投递）
+  evt=evt-0020 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 20 条）
+  evt=evt-0021 写入业务表（第 1 次投递）
+  evt=evt-0022 写入业务表（第 1 次投递）
+  evt=evt-0023 写入业务表（第 1 次投递）
+  evt=evt-0024 写入业务表（第 1 次投递）
+  evt=evt-0025 写入业务表（第 1 次投递）
+  evt=evt-0026 写入业务表（第 1 次投递）
+  evt=evt-0027 写入业务表（第 1 次投递）
+  evt=evt-0028 写入业务表（第 1 次投递）
+  evt=evt-0029 写入业务表（第 1 次投递）
+  evt=evt-0030 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 30 条）
+  evt=evt-0031 写入业务表（第 1 次投递）
+  evt=evt-0032 写入业务表（第 1 次投递）
+  evt=evt-0033 写入业务表（第 1 次投递）
+  evt=evt-0034 写入业务表（第 1 次投递）
+  evt=evt-0035 写入业务表（第 1 次投递）
+  evt=evt-0036 写入业务表（第 1 次投递）
+  evt=evt-0037 写入业务表（第 1 次投递）
+  evt=evt-0038 写入业务表（第 1 次投递）
+  evt=evt-0039 写入业务表（第 1 次投递）
+  evt=evt-0040 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 40 条）
+  evt=evt-0041 写入业务表（第 1 次投递）
+  evt=evt-0042 写入业务表（第 1 次投递）
+  evt=evt-0043 写入业务表（第 1 次投递）
+  evt=evt-0044 写入业务表（第 1 次投递）
+  evt=evt-0045 写入业务表（第 1 次投递）
+  evt=evt-0046 写入业务表（第 1 次投递）
+  evt=evt-0047 写入业务表（第 1 次投递）
+  evt=evt-0048 写入业务表（第 1 次投递）
+  evt=evt-0049 写入业务表（第 1 次投递）
+  evt=evt-0050 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 50 条）
+  evt=evt-0051 写入业务表（第 1 次投递）
+  evt=evt-0052 写入业务表（第 1 次投递）
+  evt=evt-0053 写入业务表（第 1 次投递）
+  evt=evt-0054 写入业务表（第 1 次投递）
+  evt=evt-0055 写入业务表（第 1 次投递）
+  evt=evt-0056 写入业务表（第 1 次投递）
+  evt=evt-0057 写入业务表（第 1 次投递）
+  evt=evt-0058 写入业务表（第 1 次投递）
+  evt=evt-0059 写入业务表（第 1 次投递）
+  evt=evt-0060 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 60 条）
+  evt=evt-0061 写入业务表（第 1 次投递）
+  evt=evt-0062 写入业务表（第 1 次投递）
+  evt=evt-0063 写入业务表（第 1 次投递）
+  evt=evt-0064 写入业务表（第 1 次投递）
+  evt=evt-0065 写入业务表（第 1 次投递）
+  evt=evt-0066 写入业务表（第 1 次投递）
+  evt=evt-0067 写入业务表（第 1 次投递）
+  evt=evt-0068 写入业务表（第 1 次投递）
+  evt=evt-0069 写入业务表（第 1 次投递）
+  evt=evt-0070 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 70 条）
+  evt=evt-0071 写入业务表（第 1 次投递）
+  evt=evt-0072 写入业务表（第 1 次投递）
+  evt=evt-0073 写入业务表（第 1 次投递）
+  evt=evt-0074 写入业务表（第 1 次投递）
+  evt=evt-0075 写入业务表（第 1 次投递）
+  evt=evt-0076 写入业务表（第 1 次投递）
+  evt=evt-0077 写入业务表（第 1 次投递）
+  evt=evt-0078 写入业务表（第 1 次投递）
+  evt=evt-0079 写入业务表（第 1 次投递）
+  evt=evt-0080 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 80 条）
+  evt=evt-0081 写入业务表（第 1 次投递）
+  evt=evt-0082 写入业务表（第 1 次投递）
+  evt=evt-0083 写入业务表（第 1 次投递）
+  evt=evt-0084 写入业务表（第 1 次投递）
+  evt=evt-0085 写入业务表（第 1 次投递）
+  evt=evt-0086 写入业务表（第 1 次投递）
+  evt=evt-0087 写入业务表（第 1 次投递）
+  evt=evt-0088 写入业务表（第 1 次投递）
+  evt=evt-0089 写入业务表（第 1 次投递）
+  evt=evt-0090 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 90 条）
+  evt=evt-0091 写入业务表（第 1 次投递）
+  evt=evt-0092 写入业务表（第 1 次投递）
+  evt=evt-0093 写入业务表（第 1 次投递）
+  evt=evt-0094 写入业务表（第 1 次投递）
+  evt=evt-0095 写入业务表（第 1 次投递）
+  evt=evt-0096 写入业务表（第 1 次投递）
+  evt=evt-0097 写入业务表（第 1 次投递）
+  evt=evt-0098 写入业务表（第 1 次投递）
+  evt=evt-0099 写入业务表（第 1 次投递）
+  evt=evt-0100 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 100 条）
+本次共处理 100 条：写业务 99 次、去重跳过 0 次、转死信 1 条、失败 3 次
+    payment_effect_naive = 99 行 / 99 个不同 event_id
+    broker 上的 lag:
+    partition t-poison-232322  CURRENT-OFFSET=100  LOG-END-OFFSET=100  LAG=0
+    死信主题 t-poison-232322-dlq 里的内容（含 attempts / last_error 头）:
+      attempts:3,last_error:反序列化失败: unexpected end of JSON input,from:t-poison-232322	{"event_id": "evt-0007", "amount": 
+
+== 7. 超时：一条要处理 5 秒的消息，超时预算怎么设 ==
+已生产 20 条到 t-hang-232322（非法 JSON: 0，慢消息: 13）
+--- 7a. 超时 10s（比慢消息长）：让它慢慢成功 ---
+本次共处理 20 条：写业务 20 次、去重跳过 0 次、转死信 0 条、失败 0 次
+    耗时 8 秒
+    payment_effect_naive = 20 行 / 20 个不同 event_id
+--- 7b. 超时 500ms（短于慢消息）：3 次失败后进死信，不再拖住分区 ---
+  evt=evt-0001 写入业务表（第 1 次投递）
+  evt=evt-0002 写入业务表（第 1 次投递）
+  evt=evt-0003 写入业务表（第 1 次投递）
+  evt=evt-0004 写入业务表（第 1 次投递）
+  evt=evt-0005 写入业务表（第 1 次投递）
+  evt=evt-0006 写入业务表（第 1 次投递）
+  evt=evt-0007 写入业务表（第 1 次投递）
+  evt=evt-0008 写入业务表（第 1 次投递）
+  evt=evt-0009 写入业务表（第 1 次投递）
+  evt=evt-0010 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 10 条）
+  evt=evt-0011 写入业务表（第 1 次投递）
+  evt=evt-0012 写入业务表（第 1 次投递）
+  evt=evt-0013 第 1 次尝试失败: 处理超时（500ms）
+  evt=evt-0013 第 2 次尝试失败: 处理超时（500ms）
+  evt=evt-0013 第 3 次尝试失败: 处理超时（500ms）
+  evt=evt-0013 试满 3 次，转入死信 t-hang-232322-dlq
+  evt=evt-0014 写入业务表（第 1 次投递）
+  evt=evt-0015 写入业务表（第 1 次投递）
+  evt=evt-0016 写入业务表（第 1 次投递）
+  evt=evt-0017 写入业务表（第 1 次投递）
+  evt=evt-0018 写入业务表（第 1 次投递）
+  evt=evt-0019 写入业务表（第 1 次投递）
+  evt=evt-0020 写入业务表（第 1 次投递）
+     -- 提交位点（已处理 20 条）
+本次共处理 20 条：写业务 19 次、去重跳过 0 次、转死信 1 条、失败 3 次
+    耗时 6 秒
+    payment_effect_naive = 19 行 / 19 个不同 event_id
+    broker 上的 lag:
+    partition t-hang-232322  CURRENT-OFFSET=20  LOG-END-OFFSET=20  LAG=0
+
+== 收尾 ==
+./run-prod.sh: line 160: S�: unbound variable

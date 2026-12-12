@@ -1,0 +1,121 @@
+# 第一组：哨兵默认参数（down-after-milliseconds=30000，failover-timeout=180000）
+# ./run.sh 30000 180000 75 8
+
+# ./run.sh 30000 180000 75 8
+# 环境：redis:7.4-alpine × 5（1 主 2 从 3 哨兵，quorum 2），go-redis v9.7.0
+
+## 压测程序输出（docker logs f413-app）
+redis: 2026/12/12 05:09:52 sentinel.go:745: sentinel: discovered new sentinel="172.18.0.6:26379" for master="mymaster"
+redis: 2026/12/12 05:09:52 sentinel.go:745: sentinel: discovered new sentinel="172.18.0.5:26379" for master="mymaster"
+redis: 2026/12/12 05:09:52 sentinel.go:709: sentinel: new master="mymaster" addr="172.18.0.2:6379"
+=== 实验条件 ===
+拓扑：1 主（master:6379）+ 2 从 + 3 哨兵（quorum 2）
+哨兵参数：down-after-milliseconds=30000，failover-timeout=180000
+数据：1000 个 key（product:1..1000），切换前 A 读到 1000 个、B 读到 1000 个
+压测：两个客户端各 500 QPS，持续 1m15s；超时 200ms，MaxRetries=1
+折算口径：生产读 QPS 30000，回源限流 500 QPS
+哨兵认为的主库（切换前）：172.18.0.2:6379
+
+[ready] t=1.95s，等待宿主机 kill 主库（约 8s 后）
+[kill] 主库在 t=10.24s 被 kill（killed_at=1797052201138）
+redis: 2026/12/12 05:10:31 sentinel.go:709: sentinel: new master="mymaster" addr="172.18.0.3:6379"
+
+=== 切换结果 ===
+哨兵认为的主库（切换后）：172.18.0.3:6379
+
+── 客户端 A（写死主库地址 master:6379）
+   请求 8099 个：成功 4154，失败 3945
+   第一个失败在 t=10.32s，最后一个失败在 t=76.95s
+   第一条错误：dial tcp 172.18.0.2:6379: connect: connection refused
+   最后一条错误：context deadline exceeded
+   错误分布：3884× dial tcp: lookup master on 127.0.0.11:53: no such host；60× dial tcp 172.18.0.2:6379: connect: connection refused；1× context deadline exceeded
+   每秒失败数（前 40 秒）：10s:39 11s:56 12s:60 13s:60 14s:60 15s:61 16s:58 17s:61 18s:58 19s:48 20s:61 21s:59 22s:59 23s:56 24s:56 25s:60 26s:64 27s:63 28s:64 29s:65 30s:56 31s:60 32s:61 33s:62 34s:56 35s:62 36s:61 37s:56 38s:58 39s:61
+   不可用窗口：t=10.24s → 实验结束（t=76.95s），共 66.71s，**一直没恢复**
+   折算：读 QPS 30000 全放行 → 2001301 次回源；限流 500 QPS → 33355 次落到库，剩下 1967946 次被拒
+
+── 客户端 B（走哨兵 mymaster（go-redis NewFailoverClient））
+   请求 35678 个：成功 21146，失败 14532
+   第一个失败在 t=10.32s，最后一个失败在 t=41.53s
+   第一条错误：dial tcp 172.18.0.2:6379: connect: connection refused
+   最后一条错误：dial tcp 172.18.0.2:6379: i/o timeout
+   错误分布：14462× dial tcp 172.18.0.2:6379: i/o timeout；70× dial tcp 172.18.0.2:6379: connect: connection refused
+   每秒失败数（前 40 秒）：10s:39 11s:224 12s:495 13s:493 14s:486 15s:498 16s:489 17s:497 18s:418 19s:314 20s:497 21s:480 22s:493 23s:474 24s:477 25s:497 26s:498 27s:494 28s:496 29s:499 30s:494 31s:500 32s:500 33s:497 34s:497 35s:498 36s:497 37s:480 38s:483 39s:498
+   不可用窗口：t=10.24s（kill）→ t=41.53s（最后一个失败），共 31.30s；t=41.54s 起恢复成功
+   窗口内失败 14532 次（按 30000 QPS 折算，生产上这段时间回源 938858 次）
+   折算：全放行 → 938858 次回源；限流 500 QPS → 15648 次落到库，剩下 923210 次被拒
+
+=== 数据完整性（切换后，用客户端 B 读） ===
+DBSIZE=1000，1000 个 key 里读到 1000 个、丢 0 个
+
+[done] 实验在 t=76.95s 结束
+
+## 哨兵事件时间线（docker logs -t f413-sentinel1，相对 kill 时刻）
+哨兵 down-after-milliseconds=30000，failover-timeout=180000
+相对 kill 的时刻 | 事件
+---|---
++30.15s | +sdown master mymaster 172.18.0.2 6379
++30.20s | +odown master mymaster 172.18.0.2 6379 #quorum 3/2
++30.20s | +try-failover master mymaster 172.18.0.2 6379
++30.81s | +switch-master mymaster 172.18.0.2 6379 172.18.0.3 6379
++60.88s | +sdown slave :6379 6379 @ mymaster 172.18.0.3 6379
+
+
+# 第二组：调优参数（down-after-milliseconds=5000，failover-timeout=10000）
+# ./run.sh 5000 10000 60 8
+
+# ./run.sh 5000 10000 60 8
+# 环境：redis:7.4-alpine × 5（1 主 2 从 3 哨兵，quorum 2），go-redis v9.7.0
+
+## 压测程序输出（docker logs f413-app）
+redis: 2026/12/12 05:08:36 sentinel.go:745: sentinel: discovered new sentinel="172.18.0.7:26379" for master="mymaster"
+redis: 2026/12/12 05:08:36 sentinel.go:745: sentinel: discovered new sentinel="172.18.0.6:26379" for master="mymaster"
+redis: 2026/12/12 05:08:36 sentinel.go:709: sentinel: new master="mymaster" addr="172.18.0.2:6379"
+=== 实验条件 ===
+拓扑：1 主（master:6379）+ 2 从 + 3 哨兵（quorum 2）
+哨兵参数：down-after-milliseconds=5000，failover-timeout=10000
+数据：1000 个 key（product:1..1000），切换前 A 读到 1000 个、B 读到 1000 个
+压测：两个客户端各 500 QPS，持续 1m0s；超时 200ms，MaxRetries=1
+折算口径：生产读 QPS 30000，回源限流 500 QPS
+哨兵认为的主库（切换前）：172.18.0.2:6379
+
+[ready] t=2.08s，等待宿主机 kill 主库（约 8s 后）
+[kill] 主库在 t=10.21s 被 kill（killed_at=1797052124858）
+redis: 2026/12/12 05:08:51 sentinel.go:709: sentinel: new master="mymaster" addr="172.18.0.3:6379"
+
+=== 切换结果 ===
+哨兵认为的主库（切换后）：172.18.0.3:6379
+
+── 客户端 A（写死主库地址 master:6379）
+   请求 7158 个：成功 4060，失败 3098
+   第一个失败在 t=10.30s，最后一个失败在 t=62.07s
+   第一条错误：dial tcp 172.18.0.2:6379: connect: connection refused
+   最后一条错误：context deadline exceeded
+   错误分布：3034× dial tcp: lookup master on 127.0.0.11:53: no such host；63× dial tcp 172.18.0.2:6379: connect: connection refused；1× context deadline exceeded
+   每秒失败数（前 40 秒）：10s:40 11s:50 12s:61 13s:59 14s:61 15s:60 16s:58 17s:62 18s:63 19s:62 20s:61 21s:61 22s:57 23s:58 24s:58 25s:61 26s:63 27s:63 28s:67 29s:61 30s:59 31s:56 32s:65 33s:59 34s:57 35s:62 36s:59 37s:59 38s:58 39s:62
+   不可用窗口：t=10.21s → 实验结束（t=62.08s），共 51.87s，**一直没恢复**
+   折算：读 QPS 30000 全放行 → 1556047 次回源；限流 500 QPS → 25934 次落到库，剩下 1530113 次被拒
+
+── 客户端 B（走哨兵 mymaster（go-redis NewFailoverClient））
+   请求 29029 个：成功 26079，失败 2950
+   第一个失败在 t=10.30s，最后一个失败在 t=17.41s
+   第一条错误：dial tcp 172.18.0.2:6379: connect: connection refused
+   最后一条错误：dial tcp 172.18.0.2:6379: i/o timeout
+   错误分布：2882× dial tcp 172.18.0.2:6379: i/o timeout；68× dial tcp 172.18.0.2:6379: connect: connection refused
+   每秒失败数（前 40 秒）：10s:41 11s:226 12s:498 13s:495 14s:497 15s:493 16s:498 17s:202
+   不可用窗口：t=10.21s（kill）→ t=17.41s（最后一个失败），共 7.19s；t=17.41s 起恢复成功
+   窗口内失败 2950 次（按 30000 QPS 折算，生产上这段时间回源 215736 次）
+   折算：全放行 → 215736 次回源；限流 500 QPS → 3596 次落到库，剩下 212140 次被拒
+
+=== 数据完整性（切换后，用客户端 B 读） ===
+DBSIZE=1000，1000 个 key 里读到 1000 个、丢 0 个
+
+[done] 实验在 t=62.08s 结束
+
+## 哨兵事件时间线（docker logs -t f413-sentinel1，相对 kill 时刻）
+哨兵 down-after-milliseconds=5000，failover-timeout=10000
+相对 kill 的时刻 | 事件
+---|---
++5.18s | +sdown master mymaster 172.18.0.2 6379
++5.24s | +odown master mymaster 172.18.0.2 6379 #quorum 3/2
++6.42s | +switch-master mymaster 172.18.0.2 6379 172.18.0.3 6379
++11.49s | +sdown slave :6379 6379 @ mymaster 172.18.0.3 6379

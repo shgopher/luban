@@ -1,0 +1,36 @@
+== ① 1 万个独立 key（key 14 字节 + value 32 字节）==
+内存增量 / 10000 = 105.0 B/key
+
+== ② 同样 1 万条装进 100 个 hash（每个 100 field）==
+h:000 的内部编码 = listpack
+内存增量 / 10000 = 46.6 B/field
+
+== ③ 12 万个短 key（t:N）：带 TTL 与不带 TTL 两组（完全沉降后）==
+每条 TTL 的稳态开销 = 30.3 B/key
+
+== ④ 10 万 field 的大 hash HGETALL（编码 hashtable，共 100000 条）==
+单次 HGETALL：最快 20.047ms，5 次平均 22.791ms
+
+== ⑤ maxmemory 8mb + allkeys-lfu，写 20 万个 key ==
+保留 86473 个，淘汰 113527 个，used_memory = 8.00M
+
+== ⑥ 同样的内存压力换成 noeviction ==
+换策略时 DBSIZE=86472，之后又成功写入 1 个才撞上限（used_memory=8388784 字节，maxmemory=8388608 字节）
+真实报错：OOM command not allowed when used memory > 'maxmemory'.
+100.000% <= 16.103 milliseconds (cumulative count 100000)
+
+Summary:
+  throughput summary: 143061.52 requests per second
+  latency summary (msec):
+          avg       min       p50       p95       p99       max
+        0.288     0.104     0.247     0.511     0.895    15.295
+
+=====
+100.000% <= 3.103 milliseconds (cumulative count 100000)
+
+Summary:
+  throughput summary: 157728.70 requests per second
+  latency summary (msec):
+          avg       min       p50       p95       p99       max
+        0.253     0.096     0.231     0.407     0.807     2.535
+

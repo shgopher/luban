@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package flow.v1;
+
+option go_package = "grpcdemoflow/gen;flowv1";
+
+// FlowService 把四种流模式放在同一个服务里，便于对照。
+service FlowService {
+  // 一元调用：一个请求，一个响应。
+  rpc Ping(PingRequest) returns (PingReply);
+  // 服务端流：一个请求，N 个响应。
+  rpc Download(DownloadRequest) returns (stream Chunk);
+  // 客户端流：N 个请求，一个响应。
+  rpc Upload(stream Chunk) returns (UploadReply);
+  // 双向流：双方各自独立地发 N 条。
+  rpc Chat(stream ChatMessage) returns (stream ChatMessage);
+  // 用来触发默认 4 MiB 收包上限的一元调用。
+  rpc Burst(BurstRequest) returns (BurstReply);
+}
+
+message PingRequest {
+  int32 seq = 1;
+}
+
+message PingReply {
+  string pong = 1;
+}
+
+message DownloadRequest {
+  int32 count = 1;
+  int32 size = 2;
+}
+
+message Chunk {
+  int32 seq = 1;
+  bytes payload = 2;
+}
+
+message UploadReply {
+  int32 count = 1;
+  int64 bytes = 2;
+}
+
+message ChatMessage {
+  string text = 1;
+}
+
+message BurstRequest {
+  bytes payload = 1;
+}
+
+message BurstReply {
+  int64 bytes = 1;
+}

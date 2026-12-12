@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package order.v1;
+
+option go_package = "demo/gen;orderv1";
+
+message CreateOrderRequest {
+  string sku = 1;
+  int32 qty = 2;
+  string trace_id = 3;
+}
+
+message CreateOrderReply {
+  string order_id = 1;
+  int32 total_cents = 2;
+}
+
+service OrderService {
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderReply);
+  // 客户端流：一次调用里连发 N 条，只收一个汇总
+  rpc CreateOrders(stream CreateOrderRequest) returns (CreateOrderReply);
+}

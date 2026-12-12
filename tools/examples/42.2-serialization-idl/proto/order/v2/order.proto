@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package order.v2;
+
+option go_package = "idldemo/gen/order/v2;orderv2";
+
+// 演进后的版本：删掉 buyer，把编号 3 永久占住；只新增编号 4、5。
+message Order {
+  string order_id = 1;
+  int32 amount_cents = 2;
+  reserved 3;
+
+  string coupon_code = 4;
+  sint32 delta_cents = 5;
+}

@@ -1,0 +1,35 @@
+=== [1] CommitLog 全校混写：两个主题的消息交叉贴进同一个文件 ===
+（store 目录里 commitlog 只有一组文件，不分主题/队列）
+-rw-r--r-- 1 rocketmq rocketmq 1073741824 Dec 11 15:18 00000000000000000000
+-rw-r--r-- 1 rocketmq rocketmq 1073741824 Dec 11 15:17 00000000001073741824
+
+用 Go 工具按 RocketMQ 88 字节头逐条解出前 8 条：
+物理位置       总长       队列    队列位点   体长     时间戳      主题         消息体前 24 字节
+0          267      1     0      53     39080    st-orders  "order-body-1-xxxxxxxxxxx"
+267        260      1     0      49     43751    st-pay     "pay-body-1-yyyyyyyyyyyyy"
+527        267      1     1      53     47940    st-orders  "order-body-2-xxxxxxxxxxx"
+794        260      0     0      49     52106    st-pay     "pay-body-2-yyyyyyyyyyyyy"
+1054       267      1     2      53     56426    st-orders  "order-body-3-xxxxxxxxxxx"
+1321       260      0     1      49     60667    st-pay     "pay-body-3-yyyyyyyyyyyyy"
+1581       267      1     3      53     65172    st-orders  "order-body-4-xxxxxxxxxxx"
+1848       260      0     2      49     70784    st-pay     "pay-body-4-yyyyyyyyyyyyy"
+
+注意「物理位置」列：order-body-1=0、pay-body-1=267、order-body-2=527……严格交叉。
+
+=== [2] ConsumeQueue 20 字节定长项：N×20 一步定位 ===
+--- st-orders/1 的 ConsumeQueue（每项 20 字节 = 8B 偏移 + 4B 长度 + 8B tag）---
+队列内第 N 条 → 索引位置 N×20 → ConsumeQueue 里的偏移 → 跳到 CommitLog 读本体
+
+第N条   索引位置     偏移       长度         tagHash   跳到该位置读到    消息体前 24 字节
+0     0        0        267        0         st-orders  "order-body-1-xxxxxxxxxxx" ✓
+1     20       527      267        0         st-orders  "order-body-2-xxxxxxxxxxx" ✓
+2     40       1054     267        0         st-orders  "order-body-3-xxxxxxxxxxx" ✓
+3     60       1581     267        0         st-orders  "order-body-4-xxxxxxxxxxx" ✓
+
+--- st-pay/0 的 ConsumeQueue（这个队列只分到 1 条消息，所以只有第 0 条有效）---
+队列内第 N 条 → 索引位置 N×20 → ConsumeQueue 里的偏移 → 跳到 CommitLog 读本体
+
+第N条   索引位置     偏移       长度         tagHash   跳到该位置读到    消息体前 24 字节
+0     0        794      260        0         st-pay     "pay-body-2-yyyyyyyyyyyyy" ✓
+
+第 0 条索引在位置 0，第 1 条在位置 20，第 2 条在位置 40……每条索引位置 = N×20，零扫描。

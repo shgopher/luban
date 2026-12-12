@@ -1,0 +1,57 @@
+# RocketMQ 5.3.1 + DLedger：三个 broker 组成一个 Raft 组，写成功 = 多数派（2/3）落盘
+# 起：docker compose up -d    看主：docker exec rmq-1 sh mqadmin getBrokerClusterInfo -n rmq-ns:9876
+# 清：docker compose down -v
+services:
+  namesrv:
+    image: apache/rocketmq:5.3.1
+    container_name: rmq-ns
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: -Xms256m -Xmx256m -Xmn128m
+
+  rmq-1:
+    image: apache/rocketmq:5.3.1
+    container_name: rmq-1
+    command: sh mqbroker -c /opt/conf/broker.conf
+    # 卷是 root 建的，镜像默认用 rocketmq(3000) 跑，写不进去；这里用 root
+    user: "0"
+    environment:
+      JAVA_OPT_EXT: -Xms512m -Xmx512m -Xmn256m
+    volumes:
+      - ./conf/n0:/opt/conf:ro
+      - n0-store:/home/rocketmq/store
+    depends_on:
+      - namesrv
+
+  rmq-2:
+    image: apache/rocketmq:5.3.1
+    container_name: rmq-2
+    command: sh mqbroker -c /opt/conf/broker.conf
+    # 卷是 root 建的，镜像默认用 rocketmq(3000) 跑，写不进去；这里用 root
+    user: "0"
+    environment:
+      JAVA_OPT_EXT: -Xms512m -Xmx512m -Xmn256m
+    volumes:
+      - ./conf/n1:/opt/conf:ro
+      - n1-store:/home/rocketmq/store
+    depends_on:
+      - namesrv
+
+  rmq-3:
+    image: apache/rocketmq:5.3.1
+    container_name: rmq-3
+    command: sh mqbroker -c /opt/conf/broker.conf
+    # 卷是 root 建的，镜像默认用 rocketmq(3000) 跑，写不进去；这里用 root
+    user: "0"
+    environment:
+      JAVA_OPT_EXT: -Xms512m -Xmx512m -Xmn256m
+    volumes:
+      - ./conf/n2:/opt/conf:ro
+      - n2-store:/home/rocketmq/store
+    depends_on:
+      - namesrv
+
+volumes:
+  n0-store:
+  n1-store:
+  n2-store:

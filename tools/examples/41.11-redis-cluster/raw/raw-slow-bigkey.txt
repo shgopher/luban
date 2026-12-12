@@ -1,0 +1,22 @@
+HGETALL 第 1 次：取回 100000 个 field，客户端侧耗时 28.058ms（err=<nil>）
+HGETALL 第 2 次：取回 100000 个 field，客户端侧耗时 32.815ms（err=<nil>）
+HGETALL 第 3 次：取回 100000 个 field，客户端侧耗时 28.667ms（err=<nil>）
+HSCAN 分 100 批扫完（每批 1000 个 field），单批最长 873µs
+DEL 第 1 次：删除 10 万 field 的 key，耗时 6.328ms
+DEL 第 2 次：删除 10 万 field 的 key，耗时 6.139ms
+DEL 第 3 次：删除 10 万 field 的 key，耗时 5.772ms
+UNLINK 第 1 次：只摘链，耗时 99µs
+UNLINK 第 2 次：只摘链，耗时 96µs
+UNLINK 第 3 次：只摘链，耗时 341µs
+
+SLOWLOG 最近 10 条（阈值 5ms）：
+  07:40:07 前     7.8ms  hset un3 f80021 vvvvvvvvvvvvvvvv
+  07:40:06 前     5.7ms  del del3
+  07:40:06 前     6.0ms  del del2
+  07:40:06 前     6.2ms  del del1
+  07:40:06 前    11.4ms  hgetall big
+  07:40:06 前     9.2ms  hgetall big
+  07:40:06 前    10.7ms  hgetall big
+  07:39:51 前    34.1ms  del big
+  07:39:50 前    16.1ms  hgetall big
+  07:39:39 前     9.1ms  del big

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+// 反面演示：想复用 v2 里已经 reserved 的编号 3，编译期就该拦住。
+package order.reservedfail;
+
+option go_package = "idldemo/gen/order/reservedfail;orderreservedfail";
+
+message Order {
+  string order_id = 1;
+  int32 amount_cents = 2;
+  reserved 3;
+  string buyer = 3;
+}

@@ -1,0 +1,377 @@
+{
+  "window": [
+    {
+      "t": 1,
+      "before": 0,
+      "send": 10,
+      "after_send": 10,
+      "consume": 3,
+      "inflight": 7,
+      "produced": 10,
+      "consumed": 3,
+      "note": ""
+    },
+    {
+      "t": 2,
+      "before": 7,
+      "send": 10,
+      "after_send": 17,
+      "consume": 3,
+      "inflight": 14,
+      "produced": 20,
+      "consumed": 6,
+      "note": ""
+    },
+    {
+      "t": 3,
+      "before": 14,
+      "send": 10,
+      "after_send": 24,
+      "consume": 3,
+      "inflight": 21,
+      "produced": 30,
+      "consumed": 9,
+      "note": ""
+    },
+    {
+      "t": 4,
+      "before": 21,
+      "send": 10,
+      "after_send": 31,
+      "consume": 3,
+      "inflight": 28,
+      "produced": 40,
+      "consumed": 12,
+      "note": ""
+    },
+    {
+      "t": 5,
+      "before": 28,
+      "send": 10,
+      "after_send": 38,
+      "consume": 3,
+      "inflight": 35,
+      "produced": 50,
+      "consumed": 15,
+      "note": ""
+    },
+    {
+      "t": 6,
+      "before": 35,
+      "send": 10,
+      "after_send": 45,
+      "consume": 3,
+      "inflight": 42,
+      "produced": 60,
+      "consumed": 18,
+      "note": ""
+    },
+    {
+      "t": 7,
+      "before": 42,
+      "send": 10,
+      "after_send": 52,
+      "consume": 3,
+      "inflight": 49,
+      "produced": 70,
+      "consumed": 21,
+      "note": ""
+    },
+    {
+      "t": 8,
+      "before": 49,
+      "send": 10,
+      "after_send": 59,
+      "consume": 3,
+      "inflight": 56,
+      "produced": 80,
+      "consumed": 24,
+      "note": ""
+    },
+    {
+      "t": 9,
+      "before": 56,
+      "send": 10,
+      "after_send": 66,
+      "consume": 3,
+      "inflight": 63,
+      "produced": 90,
+      "consumed": 27,
+      "note": ""
+    },
+    {
+      "t": 10,
+      "before": 63,
+      "send": 10,
+      "after_send": 73,
+      "consume": 3,
+      "inflight": 70,
+      "produced": 100,
+      "consumed": 30,
+      "note": ""
+    },
+    {
+      "t": 11,
+      "before": 70,
+      "send": 10,
+      "after_send": 80,
+      "consume": 3,
+      "inflight": 77,
+      "produced": 110,
+      "consumed": 33,
+      "note": ""
+    },
+    {
+      "t": 12,
+      "before": 77,
+      "send": 10,
+      "after_send": 87,
+      "consume": 3,
+      "inflight": 84,
+      "produced": 120,
+      "consumed": 36,
+      "note": ""
+    },
+    {
+      "t": 13,
+      "before": 84,
+      "send": 10,
+      "after_send": 94,
+      "consume": 3,
+      "inflight": 91,
+      "produced": 130,
+      "consumed": 39,
+      "note": "第 13 次后在途 91"
+    },
+    {
+      "t": 14,
+      "before": 91,
+      "send": 9,
+      "after_send": 100,
+      "consume": 3,
+      "inflight": 97,
+      "produced": 139,
+      "consumed": 42,
+      "note": "窗口只剩 9 个名额：send=min(10,100-91)=9"
+    },
+    {
+      "t": 15,
+      "before": 97,
+      "send": 3,
+      "after_send": 100,
+      "consume": 3,
+      "inflight": 97,
+      "produced": 142,
+      "consumed": 45,
+      "note": "稳态：每次发 3、收 3，在途稳在 97"
+    }
+  ],
+  "windowSummary": {
+    "produced": 15097,
+    "consumed": 15000,
+    "max_inflight": 97,
+    "uncontrolled_inflight": 35000,
+    "drain_seconds": 16.7,
+    "formula": "15097 = 13 × 10 + 9 + 4986 × 3"
+  },
+  "modes": {
+    "unary": {
+      "title": "一元 Unary：Ping(7)",
+      "legend": "一问一答；没有需要主动关闭的发送方向",
+      "frames": [
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "请求 Ping(seq=7)",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "响应 pong seq=7",
+          "kind": "msg"
+        },
+        {
+          "src": "-",
+          "dst": "-",
+          "label": "调用结束（无 EOF）",
+          "kind": "end"
+        }
+      ]
+    },
+    "server": {
+      "title": "服务端流 Server streaming：Download(5)",
+      "legend": "服务端连发 5 条 Chunk，再关自己那一侧",
+      "frames": [
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "请求 Download(5)",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "Chunk seq=0",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "Chunk seq=1",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "Chunk seq=2",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "Chunk seq=3",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "Chunk seq=4",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "EOF（发送方向关闭）",
+          "kind": "eof"
+        }
+      ]
+    },
+    "client": {
+      "title": "客户端流 Client streaming：Upload(5)",
+      "legend": "客户端发完 5 条后 CloseSend（半关闭：只关发送方向），服务端才回汇总",
+      "frames": [
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "Chunk seq=0",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "Chunk seq=1",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "Chunk seq=2",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "Chunk seq=3",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "Chunk seq=4",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "CloseSend（半关闭，仍在听）",
+          "kind": "eof"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "汇总 count=5 bytes=25",
+          "kind": "msg"
+        }
+      ]
+    },
+    "bidi": {
+      "title": "双向流 Bidirectional：Chat(5)",
+      "legend": "双方独立收发；各自 CloseSend，各自读 EOF 才收尾",
+      "frames": [
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "消息 a",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "echo#1:a",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "消息 b",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "echo#2:b",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "消息 c",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "echo#3:c",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "消息 d",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "echo#4:d",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "消息 e",
+          "kind": "msg"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "echo#5:e",
+          "kind": "msg"
+        },
+        {
+          "src": "C",
+          "dst": "S",
+          "label": "CloseSend（客户端只关自己这一侧）",
+          "kind": "eof"
+        },
+        {
+          "src": "S",
+          "dst": "C",
+          "label": "EOF（服务端也关了自己那一侧）",
+          "kind": "eof"
+        }
+      ]
+    }
+  }
+}

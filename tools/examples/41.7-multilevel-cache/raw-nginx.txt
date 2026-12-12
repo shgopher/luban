@@ -1,0 +1,46 @@
+== ① 冷启动：第一次 MISS（回源到应用），第二次 HIT（L3 命中，不碰应用）==
+$ curl -D - http://localhost:8091/price
+HTTP/1.1 200 OK
+Server: nginx/1.27.5
+Date: Sat, 12 Dec 2026 06:35:09 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 22
+Connection: keep-alive
+X-Hit-Layer: DB
+X-Cache-Status: MISS
+
+{"id":42,"price":8900}
+$ 再请求一次（看 X-Cache-Status）
+HTTP/1.1 200 OK
+X-Cache-Status: HIT
+{"id":42,"price":8900}
+
+== ② 失败路径：写新值（DB=9900，删 L2），但 L3 没人失效 ==
+$ curl -X POST http://localhost:8090/write
+db updated, L2 deleted
+
+-- 直接问应用：L2 已删，回源 DB 拿到新值 --
+X-Hit-Layer: DB
+{"id":42,"price":9900}
+
+-- 但经过 Nginx 的用户仍然拿到旧值 8900（HIT，源站再新也传不出去）--
+X-Cache-Status: HIT
+{"id":42,"price":8900}
+
+== ③ TTL 兜底：proxy_cache_valid 10s 过期后，自动回源拿到新值 ==
+X-Cache-Status: EXPIRED
+{"id":42,"price":9900}
+
+== 附：Redis 里 key 的 TTL 与命中计数（应用读路径给 L2 写了 5min TTL）==
+$ redis-cli -p 6394 TTL demo:probe
+287
+$ redis-cli -p 6394 INFO stats | grep -E "keyspace_hits|keyspace_misses"
+keyspace_hits:6
+keyspace_misses:6
+
+== 应用进程的逐请求日志（hit= 命中层，dbLoads= 累计回源次数）==
+req 14:35:09.008 hit=DB dbLoads=1 cost=30.206833ms
+req 14:35:09.109 hit=DB dbLoads=2 cost=21.786958ms
+req 14:35:20.181 hit=L2 dbLoads=2 cost=694.667µs
+nginx41
+./nginx-demo.sh: line 54: 70277 Terminated: 15          ./prod -scenario=serve 2> serve.log

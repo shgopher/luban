@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260">
+<style>text{font-family:-apple-system,"Noto Sans CJK SC",sans-serif;fill:#1b1f24;font-size:14px}
+.small{font-size:12px;fill:#5b6570}</style>
+<rect width="680" height="260" fill="#fff"/>
+<text x="20" y="28" style="font-size:17px;font-weight:700">双向流关键帧：客户端 CloseSend（半关闭）</text>
+<text x="20" y="50" class="small">红色箭头 = 关闭发送方向；不是错误，也不关接收方向</text>
+<rect x="30" y="80" width="150" height="60" rx="10" fill="#eaf3fd" stroke="#1d6fc4"/>
+<text x="60" y="116">客户端 C</text>
+<rect x="500" y="80" width="150" height="60" rx="10" fill="#f3f6fa" stroke="#d8dee5"/>
+<text x="530" y="116">服务端 S</text>
+<line x1="180" y1="110" x2="500" y2="110" stroke="#b23a34" stroke-width="3"/>
+<polygon points="500,110 488,104 488,116" fill="#b23a34"/>
+<text x="250" y="100" style="fill:#b23a34">CloseSend：我这边说完了</text>
+<text x="250" y="140" class="small">仍在听：下一步服务端回 EOF</text>
+<text x="20" y="190" class="small">此前收发：a→echo#1:a，b→echo#2:b，c→echo#3:c，d→echo#4:d，e→echo#5:e</text>
+<text x="20" y="216" class="small">关键判据：半关闭只关发送方向；服务端读完 io.EOF 才收尾</text>
+<text x="20" y="240" class="small">与 raw.txt 双向流那行同源；动画用 5 条，拦截器小节的 3 条是另一次调用</text>
+</svg>

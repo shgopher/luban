@@ -1,0 +1,10 @@
+$ grpcurl -plaintext 127.0.0.1:18083 list
+grpc.reflection.v1.ServerReflection
+grpc.reflection.v1alpha.ServerReflection
+order.v1.OrderService
+
+$ grpcurl -plaintext -d "{\"sku\":\"sku-9\",\"qty\":2,\"trace_id\":\"7f3a\"}" 127.0.0.1:18083 order.v1.OrderService/CreateOrder
+{
+  "orderId": "o-sku-9",
+  "totalCents": 1998
+}

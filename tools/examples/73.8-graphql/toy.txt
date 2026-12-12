@@ -1,0 +1,9 @@
+裸 resolver（逐条查）          下游调用 101 次，耗时 26.980042ms
+DataLoader（批量合并）         下游调用   2 次，耗时 656.167µs
+
+同一个查询 query { orders { id user { name } } }：
+  裸 resolver：1（orders）+ 100（user）= 101 次 —— 这就是 N+1
+  DataLoader：1（orders）+ 1（batch users）= 2 次
+
+N+1 不是写法笨，是执行模型决定的：GraphQL 按「字段」解析，列表里每一条都要走一遍 user 这个字段的 resolver。
+决定权从服务端挪到了客户端（客户端写「每条要带 user.name」），合并请求的责任就落回服务端（DataLoader）。

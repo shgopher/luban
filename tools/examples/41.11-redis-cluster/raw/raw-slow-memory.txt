@@ -1,0 +1,26 @@
+### --bigkeys 扫描（单机实例，当前有 3 个 10 万 field 的 hash 残留）
+# Scanning the entire keyspace to find biggest keys as well as
+# average sizes per key type.  You can use -i 0.1 to sleep 0.1 sec
+# per 100 SCAN commands (not usually needed).
+[00.00%] Biggest hash   found so far "big" with 100000 fields
+-------- summary -------
+Sampled 1 keys in the keyspace!
+Total key length in bytes is 3 (avg len 3.00)
+Biggest   hash found "big" has 100000 fields
+0 sets with 0 members (00.00% of keys, avg size 0.00)
+0 lists with 0 items (00.00% of keys, avg size 0.00)
+1 hashs with 100000 fields (100.00% of keys, avg size 100000.00)
+0 streams with 0 entries (00.00% of keys, avg size 0.00)
+0 strings with 0 bytes (00.00% of keys, avg size 0.00)
+0 zsets with 0 members (00.00% of keys, avg size 0.00)
+
+### 内存与碎片
+used_memory_human:8.17M
+used_memory_rss_human:26.47M
+allocator_frag_ratio:2.31
+allocator_frag_bytes:11479376
+mem_fragmentation_ratio:3.26
+
+### fork：BGSAVE 之后的 latest_fork_usec
+Background saving started
+latest_fork_usec:1113

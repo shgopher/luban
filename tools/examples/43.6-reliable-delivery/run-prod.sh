@@ -113,7 +113,7 @@ $MQ -mode race -backend mysql -rounds 20
 # ---------------------------------------------------------------- 实验 6
 echo
 echo "== 6. 毒消息：无限重试 vs 重试上限 + 死信（100 条，第 7 条是坏 JSON）=="
-T5="t-poison-$S"; newtopic "$T5"
+T5="t-poison-$S"; newtopic "$T5"; newtopic "$T5-dlq"
 $MQ -mode produce -topic "$T5" -n 100 -bad-at 7 -v=false
 echo "--- 6a. 无限重试：一条坏消息把整条分区卡住 ---"
 G5="g-poison-inf-$S"
@@ -128,20 +128,22 @@ echo "    broker 上的 lag（94 条一条都过不去）:"; lag "$G5"
 echo "--- 6b. 同一份输入，重试 3 次后转死信 ---"
 G6="g-poison-dlq-$S"
 M "TRUNCATE payment_effect_naive;"
+redis-cli -p 16379 flushdb >/dev/null
 $MQ -mode consume -topic "$T5" -group "$G6" -dedup redis -max-retry 3 -commit-every 10 -limit 100
 rows payment_effect_naive
 echo "    broker 上的 lag:"; lag "$G6"
 echo "    死信主题 $T5-dlq 里的内容（含 attempts / last_error 头）:"
-K kafka-console-consumer.sh --topic "$T5-dlq" --from-beginning --timeout-ms 3000 \
-  --property print.headers=true 2>/dev/null | head -3 | sed 's/^/      /'
+K kafka-console-consumer.sh --topic "$T5-dlq" --from-beginning --max-messages 1 --timeout-ms 8000 \
+  --property print.headers=true 2>/dev/null | sed 's/^/      /'
 
 # ---------------------------------------------------------------- 实验 7
 echo
 echo "== 7. 超时：一条要处理 5 秒的消息，超时预算怎么设 =="
-T6="t-hang-$S"; newtopic "$T6"
+T6="t-hang-$S"; newtopic "$T6"; newtopic "$T6-dlq"
 $MQ -mode produce -topic "$T6" -n 20 -hang-at 13 -hang-ms 5000 -v=false
 echo "--- 7a. 超时 10s（比慢消息长）：让它慢慢成功 ---"
 M "TRUNCATE payment_effect_naive;"
+redis-cli -p 16379 flushdb >/dev/null
 T0=$SECONDS
 $MQ -mode consume -topic "$T6" -group "g-hang-slow-$S" -dedup redis -timeout 10s -commit-every 10 -limit 20 -v=false
 echo "    耗时 $((SECONDS-T0)) 秒"; rows payment_effect_naive
@@ -155,4 +157,4 @@ echo "    broker 上的 lag:"; lag "g-hang-fast-$S"
 
 echo
 echo "== 收尾 =="
-echo "    本次用的 topic 后缀: $S（可留作复跑对照，不影响下次运行）"
+echo "    本次用的 topic 后缀: ${S}（可留作复跑对照，不影响下次运行）"

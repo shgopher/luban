@@ -1,0 +1,18 @@
+schema: schema.graphqls
+exec:
+  filename: graph/generated.go
+  package: graph
+model:
+  filename: graph/models_gen.go
+  package: graph
+resolver:
+  layout: follow-schema
+  dir: graph
+  package: graph
+models:
+  Order:
+    fields:
+      user:
+        # resolver: true 强制为 user 生成逐条调用的字段级 resolver —— 这正是 N+1 的来源
+        resolver: true
+        fieldName: Buyer

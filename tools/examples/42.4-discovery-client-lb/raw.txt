@@ -1,0 +1,52 @@
+$ go version
+go version go1.27.1 darwin/arm64
+
+$ ETCD_BIN=/tmp/luban424-bin/etcd-v3.5.16-darwin-arm64/etcd go run ./cmd/verify
+=== 42.4 服务发现与客户端负载均衡：真实组件复跑 ===
+Go go1.27.1 / darwin arm64
+注册中心：etcd v3.5.16 (lease + watch)
+--- 1 注册与发现 ---
+etcd keys: /luban/42.4/orders/127.0.0.1:18081 /luban/42.4/orders/127.0.0.1:18082 /luban/42.4/orders/127.0.0.1:18083
+--- 2 开环轮询 vs 闭环 P2C，各 300 次一元调用 ---
+round_robin ok=300 failed=0 p50=5.982875ms p99=14.351667ms
+   127.0.0.1:18081 picks=100
+   127.0.0.1:18082 picks=99
+   127.0.0.1:18083 picks=101
+p2c        ok=300 failed=0 p50=2.749958ms p99=15.116125ms
+   127.0.0.1:18081 picks=201 select=201 connect_fail=0
+   127.0.0.1:18082 picks=97 select=97 connect_fail=0
+   127.0.0.1:18083 picks=2 select=2 connect_fail=0
+--- 3 优雅下线：SIGTERM -> 反注册 ---
+just-after-SIGTERM view=127.0.0.1:18081,127.0.0.1:18082,127.0.0.1:18083 stale=false updates=1
+after-watch view=127.0.0.1:18081,127.0.0.1:18082 stale=false updates=2
+p2c-after-graceful ok=200 failed=0 p50=2.435375ms p99=2.993375ms
+   127.0.0.1:18081 picks=200 select=200 connect_fail=0
+--- 4 突然死亡：SIGKILL，不反注册，等租约到期 ---
+t+0s view=127.0.0.1:18081,127.0.0.1:18082,127.0.0.1:18083 （进程已死，租约还在）
+p2c-immediate ok=40 failed=0 p50=2.573834ms p99=6.23575ms
+   127.0.0.1:18081 picks=39 select=39 connect_fail=0
+   127.0.0.1:18082 picks=1 select=1 connect_fail=0
+t+8s view=127.0.0.1:18081,127.0.0.1:18082
+after-lease-expiry view=127.0.0.1:18081,127.0.0.1:18082 stale=false updates=5
+--- 5 注册中心停机：客户端拿不到新视图，继续用旧视图 ---
+p2c-registry-down ok=50 failed=0 p50=2.428958ms p99=5.964583ms
+   127.0.0.1:18081 picks=49 select=49 connect_fail=0
+   127.0.0.1:18082 picks=1 select=1 connect_fail=0
+registry-down view=127.0.0.1:18081,127.0.0.1:18082 stale=true updates=5
+registry-back view=127.0.0.1:18081,127.0.0.1:18082 stale=false updates=5
+--- 6 长流黏连：一条 stream vs 每次新 stream ---
+one-stream  127.0.0.1:18082=100
+new-stream  127.0.0.1:18081=61 127.0.0.1:18082=39
+=== 完成 ===
+
+$ go run ./cmd/verify consul
+=== 42.4 服务发现与客户端负载均衡：真实组件复跑 ===
+Go go1.27.1 / darwin arm64
+注册中心：Consul v1.20.5 (HTTP check + blocking query)
+--- Consul 第二套实现：HTTP 注册 + blocking query ---
+consul view: 127.0.0.1:18081,127.0.0.1:18082
+consul-p2c ok=100 failed=0 p50=2.493542ms p99=13.901792ms
+   127.0.0.1:18081 picks=99 select=99 connect_fail=0
+   127.0.0.1:18082 picks=1 select=1 connect_fail=0
+after-health-check view: 127.0.0.1:18081
+=== 完成 ===

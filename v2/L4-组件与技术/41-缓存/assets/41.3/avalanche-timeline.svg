@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="700" viewBox="0 0 1080 700" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1080" height="700" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="26" font-weight="700" fill="#172033">TTL 抖动：不减少回源总量，只把「同一秒」摊成「两分钟」</text>
+  <text x="40" y="82" font-size="14" fill="#667085">1000 个 key、TTL 600s、抖动 ±10%（540–660s）。10 秒一个桶：不抖动时最忙一桶 1000 个，抖动后 101 个，摊到 12 个桶</text>
+  <defs><marker id="d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#667085"/></marker></defs>
+  <text x="60" y="146" font-size="17" font-weight="700" fill="#172033">不抖动：1000 个 key 全在 600s 那一刻过期</text>
+  <text x="60" y="170" font-size="12.5" fill="#667085">DB 看到的是一条 1000 个请求的竖线：这批 key 的回源并发全叠在一秒里</text>
+  <line x1="150" y1="320" x2="1000" y2="320" stroke="#e6e3da" stroke-width="2"/>
+  <polygon points="428.6111111111111,320 433.3333333333333,210 438.05555555555554,320" fill="#b91c1c"/>
+  <text x="433.3333333333333" y="198" font-size="13" font-weight="700" fill="#b91c1c" text-anchor="middle">1000 个</text>
+  <line x1="150.0" y1="320" x2="150.0" y2="326" stroke="#e6e3da" stroke-width="2"/>
+  <text x="150.0" y="344" font-size="12" fill="#667085" text-anchor="middle">540s</text>
+  <line x1="291.66666666666663" y1="320" x2="291.66666666666663" y2="326" stroke="#e6e3da" stroke-width="2"/>
+  <text x="291.66666666666663" y="344" font-size="12" fill="#667085" text-anchor="middle">570s</text>
+  <line x1="433.3333333333333" y1="320" x2="433.3333333333333" y2="326" stroke="#e6e3da" stroke-width="2"/>
+  <text x="433.3333333333333" y="344" font-size="12" fill="#667085" text-anchor="middle">600s</text>
+  <line x1="575.0" y1="320" x2="575.0" y2="326" stroke="#e6e3da" stroke-width="2"/>
+  <text x="575.0" y="344" font-size="12" fill="#667085" text-anchor="middle">630s</text>
+  <line x1="716.6666666666666" y1="320" x2="716.6666666666666" y2="326" stroke="#e6e3da" stroke-width="2"/>
+  <text x="716.6666666666666" y="344" font-size="12" fill="#667085" text-anchor="middle">660s</text>
+  <line x1="1000.0" y1="320" x2="1000.0" y2="326" stroke="#e6e3da" stroke-width="2"/>
+  <text x="1000.0" y="344" font-size="12" fill="#667085" text-anchor="middle">720s</text>
+  <text x="60" y="416" font-size="17" font-weight="700" fill="#172033">抖动 ±10%：过期时刻落在 540–660s，摊到 12 个 10 秒桶</text>
+  <text x="60" y="440" font-size="12.5" fill="#667085">峰值从 1000 降到 101；代价是有 key 早 60 秒过期、有 key 晚 60 秒</text>
+  <line x1="150" y1="620" x2="1000" y2="620" stroke="#e6e3da" stroke-width="2"/>
+  <rect x="150.0" y="537" width="41.22222222222222" height="83" fill="#0f766e" opacity="0.75"/>
+  <rect x="197.22222222222223" y="534" width="41.22222222222222" height="86" fill="#0f766e" opacity="0.75"/>
+  <rect x="244.44444444444446" y="532" width="41.22222222222222" height="88" fill="#0f766e" opacity="0.75"/>
+  <rect x="291.66666666666663" y="528" width="41.22222222222222" height="92" fill="#0f766e" opacity="0.75"/>
+  <rect x="338.8888888888889" y="524" width="41.22222222222222" height="96" fill="#0f766e" opacity="0.75"/>
+  <rect x="386.1111111111111" y="519" width="41.22222222222222" height="101" fill="#0f766e" opacity="0.75"/>
+  <rect x="433.3333333333333" y="521" width="41.22222222222222" height="99" fill="#0f766e" opacity="0.75"/>
+  <rect x="480.55555555555554" y="525" width="41.22222222222222" height="95" fill="#0f766e" opacity="0.75"/>
+  <rect x="527.7777777777778" y="530" width="41.22222222222222" height="90" fill="#0f766e" opacity="0.75"/>
+  <rect x="575.0" y="536" width="41.22222222222222" height="84" fill="#0f766e" opacity="0.75"/>
+  <rect x="622.2222222222222" y="540" width="41.22222222222222" height="80" fill="#0f766e" opacity="0.75"/>
+  <rect x="669.4444444444445" y="546" width="41.22222222222222" height="74" fill="#0f766e" opacity="0.75"/>
+  <text x="386.1111111111111" y="502" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">最忙一桶 101 个</text>
+  <line x1="150.0" y1="620" x2="150.0" y2="626" stroke="#e6e3da" stroke-width="2"/>
+  <text x="150.0" y="644" font-size="12" fill="#667085" text-anchor="middle">540s</text>
+  <line x1="291.66666666666663" y1="620" x2="291.66666666666663" y2="626" stroke="#e6e3da" stroke-width="2"/>
+  <text x="291.66666666666663" y="644" font-size="12" fill="#667085" text-anchor="middle">570s</text>
+  <line x1="433.3333333333333" y1="620" x2="433.3333333333333" y2="626" stroke="#e6e3da" stroke-width="2"/>
+  <text x="433.3333333333333" y="644" font-size="12" fill="#667085" text-anchor="middle">600s</text>
+  <line x1="575.0" y1="620" x2="575.0" y2="626" stroke="#e6e3da" stroke-width="2"/>
+  <text x="575.0" y="644" font-size="12" fill="#667085" text-anchor="middle">630s</text>
+  <line x1="716.6666666666666" y1="620" x2="716.6666666666666" y2="626" stroke="#e6e3da" stroke-width="2"/>
+  <text x="716.6666666666666" y="644" font-size="12" fill="#667085" text-anchor="middle">660s</text>
+  <line x1="1000.0" y1="620" x2="1000.0" y2="626" stroke="#e6e3da" stroke-width="2"/>
+  <text x="1000.0" y="644" font-size="12" fill="#667085" text-anchor="middle">720s</text>
+  <text x="40" y="676" font-size="13" fill="#172033">它治的是「一批 key 同刻失效」，治不了「一个热 key 的 5 万 QPS」——单个 key 抖到哪一秒，那一秒还是 5 万。</text>
+</svg>

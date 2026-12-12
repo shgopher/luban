@@ -80,8 +80,8 @@ func main() {
 func benchKafka(body []byte) (result, error) {
 	r := result{name: "Kafka 3.7.0"}
 	cl, err := kgo.NewClient(
-		kgo.SeedBrokers("127.0.0.1:19093"),
-		kgo.RequiredAcks(kgo.AllReplicasAcked),
+		kgo.SeedBrokers("127.0.0.1:19593"),
+		kgo.RequiredAcks(kgo.AllISRAcks()),
 		kgo.DefaultProduceTopic("bench-438"),
 	)
 	if err != nil {
@@ -147,7 +147,7 @@ func benchRocketMQ(body []byte) (result, error) {
 
 func benchRabbitMQ(body []byte) (result, error) {
 	r := result{name: "RabbitMQ 3.13"}
-	conn, err := amqp091.Dial("amqp://luban:luban@127.0.0.1:5672/")
+	conn, err := amqp091.Dial("amqp://luban:luban@127.0.0.1:15673/")
 	if err != nil {
 		return r, err
 	}

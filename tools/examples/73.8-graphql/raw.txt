@@ -1,0 +1,52 @@
+== 实验 A：裸 resolver（-preload=false，每次下游 3ms）
+一次 OrderPage 请求（20 条订单 + 20 个下单人）：耗时 0.004091s  下游计数={"downstream_calls":20,"preload":false}
+{"data":{"user":{"id":"u-007","name":"user-007"}}}
+
+== 实验 B：批量合并（-preload=true，等价 DataLoader）
+同样的 OrderPage 请求：耗时 0.004416s  下游计数={"downstream_calls":1,"preload":true}
+
+== 实验 C：护栏
+--- C1 错误装在 200 里（id=missing）：注意 HTTP 状态行
+{"errors":[{"message":"user not found: missing","path":["user"],"locations":[{"line":1,"column":3}]}],"data":null}
+HTTP=200
+--- C2 深度超限（6 层 > 5）
+{"errors":[{"message":"query depth 8 exceeds limit 5 at .orders.user.friends.friends.friends.friends.friends.id"}],"data":null}
+HTTP=400
+--- C3 成本超限（first:100 + friends 嵌套）
+{"errors":[{"message":"query cost 2300 exceeds limit 600; shrink first or reduce fields"}],"data":null}
+HTTP=400
+--- C4 introspection 被拒
+{"errors":[{"message":"introspection (__schema/__type) is disabled in production"}],"data":null}
+HTTP=400
+--- C5 未知字段：同样 200 + errors
+{"errors":[{"message":"validate: input:1:25: Cannot query field "bogus" on type "Order".
+"}]}
+
+HTTP=400
+
+== 实验 D：persisted query 白名单
+--- D1 未登记的查询被拒（附 sha256，便于登记）
+{"errors":[{"message":"query not persisted; register it first (sha256=1a9a812563bdbbd772708017f1e9918b6752293cf9502f77f49560f3b68d7505)"}],"data":null}
+HTTP=403
+
+== 实验 E：可退（-fallback，网关把 /graphql 切回 REST）
+HTTP/1.1 503 Service Unavailable
+{"errors":[{"message":"graphql offline, fallback to REST: use /rest/orders + /rest/users/{id}"}],"data":null}
+== 实验 F：REST 对照 —— 同一个订单页，REST 要 1+20 次请求
+REST 请求次数=21（1 次 /rest/orders + 20 次 /rest/users/...）  耗时=0.275s
+下游计数={"downstream_calls":20,"preload":false}
+对照：同样 20 条订单 + 20 个下单人，GraphQL 一次请求（实验 A）=0.004091s / 实验 B=0.004416s
+done
+
+== 实验 G：墙钟时间为什么不差 —— gqlgen 并发解析列表字段（-latency 30）
+Q={ "query": "{ orders(first: 20) { id user { name } } }" }
+裸 resolver（20 次下游 × 30ms）：time=0.036500s   下游计数=20   ← 20 个 resolver 并发跑，墙钟 ≈ 1 次调用
+批量合并（1 次下游 × 30ms）：    time=0.032192s   下游计数=1
+结论：墙钟时间几乎一样；N+1 伤的不是这一次请求的延迟，是下游要扛 20 个并发连接
+（真实数据库里 = 连接池被打满），批量合并把它变成 1 个连接里的 1 条 IN 查询
+（GORM 写法：db.Where("id IN ?", ids).Find(&users)）。
+
+== 实验 H：gqlgen 默认行为对照（/graphql/raw 直通，无护栏）
+未知字段：  HTTP=422  {"errors":[{"message":"Cannot query field \"bogus\" on type \"Order\".","locations":[...],"extensions":{"code":"GRAPHQL_VALIDATION_FAILED"}}],"data":null}
+__schema：  HTTP=200  ← introspection 默认开放，生产必须自己关（护栏 4 的存在理由）
+执行期业务错误（user not found）仍是 HTTP 200 + errors 数组（见实验 C1）。

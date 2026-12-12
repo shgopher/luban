@@ -1,0 +1,8 @@
+== 5. 原子性：两个消费者同时抢同一个去重位（修正版：先查再插的写入用普通 SET）==
+Redis 7，20 轮，每轮两个消费者抢同一个键
+  先查再插：两个都放行 19 轮
+  SETNX   ：两个都放行 0 轮
+
+MySQL 8.0，20 轮，每轮两个并发 INSERT 同一个 event_id
+  payment_effect_naive   写入 40 行（正确值 20）
+  payment_effect         写入 1 行（正确值 20）
