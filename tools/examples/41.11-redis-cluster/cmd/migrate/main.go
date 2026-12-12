@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"sort"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -99,39 +98,6 @@ func main() {
 	n0 := sc.ClusterCountKeysInSlot(ctx, *slotN).Val()
 	fmt.Printf("迁移前：属主节点上这个槽有 %d 个 key\n", n0)
 
-	// 探针：每 200µs 发一个 GET 小 key，记录最长一次。
-	var mu sync.Mutex
-	worst := time.Duration(0)
-	stop := make(chan struct{})
-	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		for {
-			select {
-			case <-stop:
-				return
-			default:
-			}
-			t0 := time.Now()
-			sc.Ping(ctx).Err() // PING 也走主线程：它慢就说明主线程被占住了
-			d := time.Since(t0)
-			mu.Lock()
-			if d > worst {
-				worst = d
-			}
-			mu.Unlock()
-			time.Sleep(200 * time.Microsecond)
-		}
-	}()
-	reset := func() time.Duration {
-		mu.Lock()
-		d := worst
-		worst = 0
-		mu.Unlock()
-		return d
-	}
-
 	// 第 1-2 步：两边各自标记「正在导入 / 正在迁出」
 	if err := tc.Do(ctx, "CLUSTER", "SETSLOT", *slotN, "IMPORTING", addr2id[src]).Err(); err != nil {
 		fmt.Println("SETSLOT IMPORTING 失败:", err)
@@ -151,7 +117,6 @@ func main() {
 			break
 		}
 		batch++
-		reset()
 		t0 := time.Now()
 		host, port, _ := strings.Cut(tgt, ":")
 		args := []interface{}{"MIGRATE", host, port, "", 0, 5000, "KEYS"}
@@ -165,14 +130,8 @@ func main() {
 		d := time.Since(t0)
 		migrateTimes = append(migrateTimes, d)
 		total += len(ks)
-		mu.Lock()
-		probe := worst
-		mu.Unlock()
-		mu.Lock()
-		worst = 0
-		mu.Unlock()
 		if batch < 3 || d > 10*time.Millisecond || len(ks) < 100 {
-			fmt.Printf("  第 %2d 批：搬 %3d 个 key，MIGRATE 耗时 %-8v 同期探针最长 %v\n", batch, len(ks), d.Round(time.Microsecond), probe.Round(time.Microsecond))
+			fmt.Printf("  第 %2d 批：搬 %3d 个 key，MIGRATE 耗时 %v\n", batch, len(ks), d.Round(time.Microsecond))
 		}
 	}
 	sort.Slice(migrateTimes, func(i, j int) bool { return migrateTimes[i] < migrateTimes[j] })
@@ -185,8 +144,7 @@ func main() {
 	for _, m := range masters {
 		cli(m).Do(ctx, "CLUSTER", "SETSLOT", *slotN, "NODE", addr2id[tgt])
 	}
-	close(stop)
-	wg.Wait()
+
 	fmt.Printf("第 5 步：SETSLOT NODE %s，迁移完成\n", tgt)
 	fmt.Printf("迁移后：源节点剩 %d 个 key，目标节点有 %d 个 key\n",
 		sc.ClusterCountKeysInSlot(ctx, *slotN).Val(), tc.ClusterCountKeysInSlot(ctx, *slotN).Val())

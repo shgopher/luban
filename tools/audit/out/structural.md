@@ -1,18 +1,20 @@
 # 结构审计
 
-- 节：666；章：87；概论：87；总字数：6,641,121
-- README 目录：问题 42；目录缺节 0；目录多节 0
+- 节：668；章：87；概论：87；总字数：7,761,542
+- README 目录：问题 55；目录缺节 0；目录多节 0
 - 缺概论章：[]
 
 ## 问题类型统计
 
-- h1_vs_index: 32  ['0.10', '0.11', '0.12', '0.13', '0.14', '0.15', '0.16', '0.4', '0.5', '0.6', '0.9', '34.1', '34.2', '34.3', '34.4', '34.5', '34.6', '34.7', '35.1', '35.10'] …
-- link_broken: 7  ['0.9', '15.10', '15.12', '39.2', '39.4', '39.5', '39.6']
+- h1_vs_index: 75  ['0.10', '0.11', '0.12', '0.13', '0.14', '0.15', '0.16', '0.4', '0.5', '0.6', '0.9', '34.1', '34.2', '34.3', '34.4', '34.5', '34.6', '34.7', '35.1', '35.10'] …
+- related_self_link: 8  ['0.8', '34.5', '41.7', '42.3', '47.1', '47.4', '47.5', '49.2']
+- link_broken: 8  ['0.9', '15.10', '15.12', '39.2', '39.4', '39.5', '39.6', '48.2']
 - orphan_table_row: 6  ['34.2', '34.2', '34.2', '34.2', '34.2', '34.2']
-- yijuhua_multiline: 3  ['0.1', '0.2', '0.3']
-- related_self_link: 2  ['0.8', '34.5']
-- q_no_answer: 1  ['0.15']
-- related_too_long: 1  ['0.16']
+- yijuhua_multiline: 4  ['0.1', '0.2', '0.3', '18.8']
+- related_too_long: 3  ['0.16', '21.2', '41.7']
+- q_no_answer: 2  ['0.15', '45.1']
+- no_selftest: 1  ['42.3']
+- yijuhua_count: 1  ['43.11']
 
 ## README 目录问题
 
@@ -53,7 +55,20 @@
 - {'type': 'toc_title_mismatch', 'num': '38.2', 'toc': '认证：Session / JWT / OAuth2 / OIDC', 'file': '认证：审阅与改造记录（2026-12）'}
 - {'type': 'toc_title_mismatch', 'num': '41.1', 'toc': '缓存模式：旁路 / 读穿 / 写穿 / 写回', 'file': '缓存模式 (旁路 / 读穿 / 写穿 / 写回)'}
 - {'type': 'toc_title_mismatch', 'num': '41.2', 'toc': '本地缓存与分布式缓存：本地缓存 / 分布式缓存 / 两级缓存', 'file': '本地缓存与分布式缓存'}
+- {'type': 'toc_title_mismatch', 'num': '43.1', 'toc': '消息模型：点对点 / 发布订阅', 'file': '消息模型 (点对点 / 发布订阅)'}
+- {'type': 'toc_title_mismatch', 'num': '43.2', 'toc': '投递语义：at-most / at-least / exactly-once', 'file': '投递语义 (at-most / at-least / exactly-once)'}
+- {'type': 'toc_title_mismatch', 'num': '43.4', 'toc': '消费组与再均衡：全停 / 增量', 'file': '消费组与再均衡'}
+- {'type': 'toc_title_mismatch', 'num': '43.5', 'toc': '积压与背压：三个数、一条控制环', 'file': '积压与背压'}
+- {'type': 'toc_title_mismatch', 'num': '45.1', 'toc': '倒排索引与分词：倒排索引、分词、位置信息', 'file': '倒排索引与分词'}
+- {'type': 'toc_title_mismatch', 'num': '45.3', 'toc': '搜索引擎架构：分片数、副本数、refresh 间隔', 'file': '搜索引擎架构'}
+- {'type': 'toc_title_mismatch', 'num': '46.1', 'toc': '数据建模：星型模型、缓慢变化维（SCD-2）', 'file': '数据建模'}
+- {'type': 'toc_title_mismatch', 'num': '48.5', 'toc': 'Watch 与通知机制：续传、压缩', 'file': 'Watch 与通知机制'}
+- {'type': 'toc_title_mismatch', 'num': '48.6', 'toc': '产品：etcd / Consul / ZooKeeper / Nacos', 'file': '产品 (etcd / Consul / ZooKeeper / Nacos)'}
+- {'type': 'toc_title_mismatch', 'num': '50.2', 'toc': '日志：结构化、trace_id、分级、采样', 'file': '日志（结构化 / trace_id / 分级 / 采样）'}
+- {'type': 'toc_title_mismatch', 'num': '50.4', 'toc': '度量：四黄金指标、直方图、基数爆炸', 'file': '度量（四黄金指标 / 直方图 / 基数爆炸）'}
+- {'type': 'toc_title_mismatch', 'num': '50.8', 'toc': '持续性能剖析：采样误差、off-CPU、版本差分', 'file': '持续性能剖析 (Profiling)'}
 - {'type': 'toc_title_mismatch', 'num': '59.6', 'toc': '度量体系与数据平台', 'file': 'Apache Superset 远程部署验证（真实执行）'}
+- {'type': 'toc_title_mismatch', 'num': '73.8', 'toc': 'GraphQL：按需取字段的聚合层', 'file': 'GraphQL'}
 - {'type': 'toc_title_mismatch', 'num': '82.6', 'toc': '互联网系统参考架构：六层 + 平台，与怎么裁剪', 'file': '互联网系统参考架构'}
 - {'type': 'toc_title_mismatch', 'num': '83.8', 'toc': '架构的定义与 4R 视图 (Rank / Role / Relation / Rule)', 'file': '架构的定义与 4R 视图'}
 - {'type': 'toc_title_mismatch', 'num': '83.9', 'toc': '六类架构图的分工与画法 (业务 / 客户端前端 / 系统 / 应用 / 部署 / 序列)', 'file': '六类架构图的分工与画法'}
@@ -78,6 +93,8 @@
 - 0.9 结构型 7 种：适配器、装饰器、代理、门面、组合、桥接、享元 〔26087字〕 — link_broken@181:h；h1_vs_index
 - 15.10 给新时代的 Go 编程 〔16401字〕 — link_broken@53:err
 - 15.12 Go 语义陷阱：编译器不报的 11 个错 〔13832字〕 — link_broken@279:err
+- 18.8 复制与事务日志的关系 〔4001字〕 — yijuhua_multiline
+- 21.2 Quorum 与 `W + R > N` 的证明 〔21649字〕 — related_too_long
 - 34.1 性能指标：延迟、吞吐、P99 〔15213字〕 — h1_vs_index
 - 34.2 性能建模：利特尔法则、排队论 〔25017字〕 — orphan_table_row@350:|---|---|---|---|；| 0.50 | 2.0×Ws | 9.2×Ws | 13.8×Ws ；| 0.70 | 3.3×Ws | 15.4×Ws | 23.0×Ws；h1_vs_index
 - 34.3 性能分析方法：火焰图、pprof、perf 〔16793字〕 — h1_vs_index
@@ -87,7 +104,7 @@
 - 34.7 多级分流：透明多级分流 〔22108字〕 — h1_vs_index
 - 35.1 可用性定义与 9 的换算 〔17245字〕 — h1_vs_index
 - 35.10 FMEA：故障模式与影响分析 〔18438字〕 — h1_vs_index
-- 35.2 SLA / SLO / SLI / 错误预算 〔21516字〕 — h1_vs_index
+- 35.2 SLA / SLO / SLI / 错误预算 〔21500字〕 — h1_vs_index
 - 35.3 冗余：主备 / 双活 / 多活 〔25122字〕 — h1_vs_index
 - 35.5 超时、重试与退避：重试是乘法、超时是预算 〔20051字〕 — h1_vs_index
 - 35.6 熔断与降级：请求路径上的两道闸 〔25416字〕 — h1_vs_index
@@ -100,6 +117,53 @@
 - 39.4 弹性与预留实例 〔11465字〕 — link_broken@169:../../../tools/examples/39-cost-mod
 - 39.5 FinOps 与账单治理 〔12343字〕 — link_broken@225:../../../tools/examples/39-cost-mod
 - 39.6 成本驱动的架构决策 〔13330字〕 — link_broken@188:../../../tools/examples/39-cost-mod
-- 41.1 缓存模式：旁路 / 读穿 / 写穿 / 写回 〔22936字〕 — h1_vs_index
-- 41.2 本地缓存与分布式缓存：本地缓存 / 分布式缓存 / 两级缓存 〔15775字〕 — h1_vs_index
+- 41.1 缓存模式：旁路 / 读穿 / 写穿 / 写回 〔23140字〕 — h1_vs_index
+- 41.2 本地缓存与分布式缓存：本地缓存 / 分布式缓存 / 两级缓存 〔18573字〕 — h1_vs_index
+- 41.3 缓存穿透 / 击穿 / 雪崩：穿透 / 击穿 / 雪崩 〔28525字〕 — h1_vs_index
+- 41.4 缓存一致性策略：脏缓存窗口 / 延迟双删 / 版本号 〔23447字〕 — h1_vs_index
+- 41.5 淘汰策略与 TTL：内存满了先扔谁，谁到点必须走 〔17137字〕 — h1_vs_index
+- 41.7 多级缓存 〔20249字〕 — related_too_long；related_self_link
+- 42.1 RPC 原理与 Stub：RPC / Stub 〔26769字〕 — h1_vs_index
+- 42.2 序列化与 IDL：序列化 / IDL 〔19246字〕 — h1_vs_index
+- 42.3 gRPC：四种模式 / 流控 / 拦截器 〔25784字〕 — no_selftest；related_self_link；h1_vs_index
+- 42.4 服务发现与客户端负载均衡：服务发现、客户端负载均衡 〔23068字〕 — h1_vs_index
+- 43.1 消息模型：点对点 / 发布订阅 〔19545字〕 — h1_vs_index
+- 43.10 复制与高可用：写几个副本才回 ack 〔20026字〕 — h1_vs_index
+- 43.11 MQTT 与海量连接：协议、单连接成本、十万连接与重连风暴 〔27001字〕 — yijuhua_count；h1_vs_index
+- 43.2 投递语义：at-most / at-least / exactly-once 〔25607字〕 — h1_vs_index
+- 43.4 消费组与再均衡：全停 / 增量 〔24983字〕 — h1_vs_index
+- 43.5 积压与背压：三个数、一条控制环 〔23845字〕 — h1_vs_index
+- 43.6 可靠投递与幂等消费：位点提交、去重位、死信队列、超时 〔17666字〕 — h1_vs_index
+- 43.7 延迟消息与定时消息：时间轮、档位、定时消息、落盘 〔26069字〕 — h1_vs_index
+- 43.9 存储与索引：只追加、稀疏、稠密 〔20847字〕 — h1_vs_index
+- 45.1 倒排索引与分词：倒排索引、分词、位置信息 〔19477字〕 — q_no_answer；h1_vs_index
+- 45.2 相关性排序：TF-IDF、BM25、字段权重、离线评估 〔27495字〕 — h1_vs_index
+- 45.3 搜索引擎架构：分片数、副本数、refresh 间隔 〔24343字〕 — h1_vs_index
+- 46.1 数据建模：星型模型、缓慢变化维（SCD-2） 〔23525字〕 — h1_vs_index
+- 46.2 数据角色：主数据 / 副本 / 派生数据 〔22163字〕 — h1_vs_index
+- 46.3 数据一致性分级：把"允许多旧"折成预算 〔21790字〕 — h1_vs_index
+- 46.4 CDC（变更数据捕获）：从状态同步到变更流 〔20459字〕 — h1_vs_index
+- 46.5 数据治理与血缘：把爆炸半径算出来 〔21206字〕 — h1_vs_index
+- 46.6 数据生命周期：让数据按价值搬家，按期限退场 〔22549字〕 — h1_vs_index
+- 46.7 数据库架构定位与部署拓扑选型 〔18629字〕 — h1_vs_index
+- 47.1 反向代理：连接复用、超时、生产配置 〔43156字〕 — related_self_link；h1_vs_index
+- 47.2 API 网关：配额、插件链、生产落地 〔30228字〕 — h1_vs_index
+- 47.4 鉴权与限流应放在哪一层 〔25176字〕 — related_self_link
+- 47.5 南北向与东西向流量 〔22422字〕 — related_self_link
+- 47.6 API 设计规范（REST / OpenAPI / 版本策略） 〔23724字〕 — h1_vs_index
+- 48.1 配置中心：全景 〔29619字〕 — h1_vs_index
+- 48.2 服务发现：全景 〔27645字〕 — link_broken@50:48.2-服务发现.md#健康检查三种手段三种误判；h1_vs_index
+- 48.3 分布式锁：双持有 / fencing 〔26836字〕 — h1_vs_index
+- 48.4 Leader 选举：租约、任期与 fencing 〔25239字〕 — h1_vs_index
+- 48.5 Watch 与通知机制：续传、压缩 〔20926字〕 — h1_vs_index
+- 48.6 产品：etcd / Consul / ZooKeeper / Nacos 〔24853字〕 — h1_vs_index
+- 49.2 单点登录 (SSO) 〔31511字〕 — related_self_link
+- 50.2 日志：结构化、trace_id、分级、采样 〔27925字〕 — h1_vs_index
+- 50.3 链路：Trace、Span、上下文传播、采样 〔28322字〕 — h1_vs_index
+- 50.4 度量：四黄金指标、直方图、基数爆炸 〔24552字〕 — h1_vs_index
+- 50.5 告警：分级、症状 vs 原因、runbook、降噪 〔23175字〕 — h1_vs_index
+- 50.6 看板设计：决策先行、首屏六格、看板即代码 〔26898字〕 — h1_vs_index
+- 50.7 SLO 与错误预算：SLI 口径、燃烧率、多窗口告警、预算策略 〔26624字〕 — h1_vs_index
+- 50.8 持续性能剖析：采样误差、off-CPU、版本差分 〔21988字〕 — h1_vs_index
+- 50.9 OpenTelemetry 标准：四层契约、双写迁移 〔14861字〕 — h1_vs_index
 - 59.6 度量体系与数据平台 〔10615字〕 — h1_vs_index

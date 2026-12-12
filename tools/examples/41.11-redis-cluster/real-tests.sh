@@ -93,12 +93,12 @@ migrate_demo() {
   say "实验③ 带着负载迁移一个槽：2000 个小 key + 1 个 20 万 field 的 hash"
   docker rm -f load41 >/dev/null 2>&1 || true
   docker run -d --name load41 --net $NET -v "$PWD":/w -w /w alpine:3.20 \
-    /w/bin/c411-goredis -dur=45s -prefix='{foo}load:' >/dev/null
+    /w/bin/c411-goredis -dur=8s -prefix='{foo}load:' >/dev/null
   sleep 2
   run_go /w/bin/c411-migrate -slot=$SLOT -tag=foo -keys=2000 -big=200000 2>&1
   sleep 1
   say "实验②-b 同一段负载，在迁移期间的统计（对比基线）"
-  sleep 45
+  sleep 7
   docker logs load41 2>&1 || true
 }
 

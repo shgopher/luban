@@ -1,0 +1,16 @@
+== ① 一条 SET 在网络上就是这串字节 ==
+"*3\r\n$3\r\nSET\r\n$8\r\ngreeting\r\n$5\r\nhello\r\n"
+
+SET greeting hello → OK
+GET greeting     → hello
+GET nosuchkey    → (nil)   ← $-1，客户端库把它翻译成 redis.Nil
+
+== ② 拿 1000 个 key 做同一件事，只改「怎么发」 ==
+做法                                  总耗时       折算每条
+逐条 GET（1000 次往返）                72.48ms     72.5µs
+pipeline（1 次往返）                  1.15ms      1.2µs
+MGET 1000 个 key（1 次往返）           0.44ms      0.4µs
+
+往返省下的倍数：62.9x（逐条 / pipeline）
+这些数会漂：loopback 上单次往返 30–70µs，取决于机器负载；
+不变的是比例——逐条的时间几乎全是 1000 次往返的排队等待。
