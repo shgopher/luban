@@ -1,0 +1,12 @@
+[Unit]
+Description=Luban 42.0 minimal gRPC server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/luban-grpc-42.0/minimal
+ExecStart=/opt/luban-grpc-42.0/minimal/bin/hello-server -addr 127.0.0.1:50051 -reflection=true
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

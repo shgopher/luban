@@ -1,0 +1,18 @@
+# 失败路径样本 1：命令起来就退出 → CrashLoopBackOff（k8s 会不停重启，间隔越拉越长）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-crash
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: bad-crash}
+  template:
+    metadata:
+      labels: {app: bad-crash}
+    spec:
+      containers:
+        - name: app
+          image: demo/svc:1.0
+          command: ["sh", "-c", "echo 启动即退出; exit 1"]

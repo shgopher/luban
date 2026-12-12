@@ -1,0 +1,5 @@
+# 坏顺序：先拷二进制、再装依赖。改一行代码，下面那条 apk add 就跟着重跑一遍
+FROM alpine:3.20
+COPY bin/server /app
+RUN apk add --no-cache ca-certificates tzdata
+ENTRYPOINT ["/app"]

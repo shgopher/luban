@@ -1,0 +1,21 @@
+# 失败路径样本 2：要 4 核 CPU，单节点集群给不出 → Pending（永远调度不上去）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-big
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: bad-big}
+  template:
+    metadata:
+      labels: {app: bad-big}
+    spec:
+      containers:
+        - name: app
+          image: demo/svc:1.0
+          resources:
+            requests:
+              cpu: "4"
+              memory: 8Gi

@@ -1,0 +1,183 @@
+### 0 环境（版本要钉死，回显才对得上）
+client 29.9.2 / server 29.9.2 / API 1.56
+storage driver=overlayfs arch=aarch64
+
+### 1 编译 + 第一次构建（冷，--no-cache 让每一步都真跑）
+-rwxr-xr-x 1 shgopher staff 5.8M 2026-12-12 16:44 bin/server
+sha256:41b6811164b7e710cad65a93f730595c7a21a5a571442962afd3566d3073cf9d
+第一次构建耗时：7.81s
+demo/svc:1.0  25.6MB
+
+--- 镜像里有哪些层（从下往上看：越靠下越底层）
+0B	ENTRYPOINT ["/app"]
+0B	EXPOSE [8080/tcp]
+0B	ENV VERSION=dev PORT=8080 DATA_DIR=/data
+6.1MB	COPY bin/server /app # buildkit
+0B	ARG VERSION=dev
+2.89MB	RUN /bin/sh -c apk add --no-cache ca-certifi…
+0B	CMD ["/bin/sh"]
+9.49MB	ADD alpine-minirootfs-3.20.10-aarch64.tar.gz…
+
+### 2 改一版，重建：好顺序只有最后一层重建
+#1 DONE 0.0s
+#2 DONE 0.0s
+#3 DONE 0.0s
+#4 [1/3] FROM docker.io/library/alpine:3.20@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+#4 DONE 0.0s
+#5 DONE 0.1s
+#6 [2/3] RUN apk add --no-cache ca-certificates tzdata
+#6 CACHED
+#7 [3/3] COPY bin/server /app
+#7 DONE 0.0s
+#8 DONE 0.3s
+好顺序重建耗时：0.92s
+
+### 3 同样的改动，坏顺序（先拷二进制再装依赖）
+#7 [3/3] RUN apk add --no-cache ca-certificates tzdata
+#7 2.568 OK: 11 MiB in 16 packages
+坏顺序第一次构建耗时：3.38s
+#4 CACHED
+#7 [3/3] RUN apk add --no-cache ca-certificates tzdata
+#7 4.663 OK: 11 MiB in 16 packages
+坏顺序改一版后重建耗时：5.68s
+
+### 4 起容器：-d -p
+47dbdfb43ec542ff0f6ea9f867b13be6720357994aee957faf6398f0c53c37e5
+--- docker ps（只看自己这个）
+demo60-svc	demo/svc:1.0	Up Less than a second	0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+--- 端口映射
+8080/tcp -> 0.0.0.0:8080
+8080/tcp -> [::]:8080
+--- 从宿主请求
+{"hostname":"47dbdfb43ec5","msg":"hello from container","pid":1,"requests":1,"uptime_s":0,"version":"1.0"}
+
+### 5 logs / exec / cp
+--- docker logs
+2026/12/12 08:45:10 listening on 0.0.0.0:8080 (version=1.0, data=/data)
+--- docker logs -t --tail 1（带时间戳）
+2026-12-12T08:45:10.838582922Z 2026/12/12 08:45:10 listening on 0.0.0.0:8080 (version=1.0, data=/data)
+--- docker exec：容器里谁是 PID 1
+PID   USER     TIME  COMMAND
+    1 root      0:00 /app
+   11 root      0:00 ps -ef
+--- docker exec：容器里的系统版本
+NAME="Alpine Linux"
+ID=alpine
+--- docker cp：从容器拷出来
+3.20.10
+--- docker cp：拷进去
+hello-from-host
+--- docker cp 一个不存在的路径
+Error response from daemon: Could not find the file /nope in container demo60-svc
+
+### 6 可写层：容器里写的东西，删容器就没了
+hits.log 现在有 1 行（挂在 /data 上）
+hits.log 现在有 2 行（挂在 /data 上）
+hits.log 现在有 3 行（挂在 /data 上）
+--- docker diff（A=新增，C=改动，D=删除）
+C /tmp
+A /tmp/to-container.txt
+A /data
+A /data/hits.log
+--- 删容器、用同一个镜像再起一个
+hits.log 现在有 1 行（挂在 /data 上）
+--- 可写层有多大：往容器里写 200 MiB
+demo60-fat	镜像alpine:3.20	210MB (virtual 219MB)
+
+### 7 卷：换个容器，数据还在
+demo60-data
+hits.log 现在有 1 行（挂在 /data 上）
+hits.log 现在有 2 行（挂在 /data 上）
+--- 容器是新的，卷是旧的：
+hits.log 现在有 3 行（挂在 /data 上）
+数据落在：/var/lib/docker/volumes/demo60-data/_data
+
+### 8 网络：默认 bridge 里名字不通，自定义网络里通
+--- 默认 bridge：按名字
+ping: bad address 'demo60-db'
+--- 默认 bridge：按 IP
+demo60-db 的 IP：172.17.0.4
+PING 172.17.0.4 (172.17.0.4): 56 data bytes
+64 bytes from 172.17.0.4: seq=0 ttl=64 time=1.080 ms
+--- 自定义网络：按名字
+172.20.0.2        demo60-db  demo60-db
+
+### 9 失败路径（五条，都是线上会遇到的原话）
+--- ① 容器「起来了」又退出：docker ps 里根本看不见它
+bye
+docker ps：
+docker ps -a：
+demo60-svc2	Exited (1) Less than a second ago
+docker logs：
+2026/12/12 08:45:18 listening on 0.0.0.0:8080 (version=1.0, data=/data)
+2026/12/12 08:45:18 收到 /crash，主动退出
+
+--- ② 端口被占
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint demo60-svc2 (243c7fa07379fcf9c03ee97ce9e6a8ceb0e731007e9410c96e7aa83f9da85f84): Bind for 0.0.0.0:8080 failed: port is already allocated
+留下的东西：demo60-svc2 Created
+
+--- ③ 服务只听 127.0.0.1：容器里能访问，宿主访问不到
+容器内：ok
+宿主上：
+curl: (56) Recv failure: Connection reset by peer
+
+--- ④ 内存上限 64 MiB，业务要 200 MiB
+容器看到的 memory.max：67108864 字节
+curl: (52) Empty reply from server
+demo60-oom	Exited (137) Less than a second ago
+OOMKilled=true ExitCode=137
+logs 里有什么：
+2026/12/12 08:45:20 listening on 0.0.0.0:8080 (version=1.0, data=/data)
+
+--- ⑤ 镜像 tag 打错 / 入口文件不存在
+Unable to find image 'demo/svc:9.9' locally
+docker: Error response from daemon: pull access denied for demo/svc, repository does not exist or may require 'docker login'
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/etc/missing": stat /etc/missing: no such file or directory
+
+### 10 生产上再加三件小事
+--- 健康检查：探对了是 healthy
+demo60-hc	Up 5 seconds (healthy)
+--- 健康检查：探错了是 unhealthy（探针自己写的端口不对，是常见事故）
+demo60-hc	Up 6 seconds (unhealthy)
+{"Status":"unhealthy","FailingStreak":2,"Log":[{"Start":"2026-12-12T08:45:31.829670209Z","End":"2026-12-12T08:45:31.886596626Z","ExitCode":1,"Output":"wget: can't connect to remote host (127.0.0.1): C
+
+
+--- 进程崩了自动拉起：--restart=always
+bye
+demo60-ar	Up 2 seconds
+RestartCount=1
+2026/12/12 08:45:36 listening on 0.0.0.0:8080 (version=1.0, data=/data)
+2026/12/12 08:45:36 收到 /crash，主动退出
+2026/12/12 08:45:37 listening on 0.0.0.0:8080 (version=1.0, data=/data)
+
+--- 加固：只读根 + 非 root + 丢掉所有 capabilities
+先按原样加：
+b861aca3eb628dfa7b48e67fae120d21fe9aaa06e0aed2ca040328ae547d447c
+Exited (1) 1 second ago
+2026/12/12 08:45:39 建不出 /data：mkdir /data: read-only file system
+给 /data 一个可写的 tmpfs 之后：
+Up Less than a second
+hits.log 现在有 1 行（挂在 /data 上）
+uid=10001 gid=10001 groups=10001
+
+--- 推到仓库、再拉回来（本机起一个 registry）
+80133f845825: Pushed
+1.0: digest: sha256:41b6811164b7e710cad65a93f730595c7a21a5a571442962afd3566d3073cf9d size: 855
+仓库里现在有：
+{"name":"demo/svc","tags":["1.0"]}
+
+--- 拉一个不存在的 tag
+Error response from daemon: failed to resolve reference "127.0.0.1:5001/demo/svc:9.9": 127.0.0.1:5001/demo/svc:9.9: not found
+
+### 11 附：两条只在出错时才会看到的原文
+--- exec 一个已经停止的容器：
+Error response from daemon: container 6629a1d1fb5df20d9a3897df53184e38143a318e14be25ada1a28642baa9f434 is not running
+--- rm 一个还在跑的容器（不加 -f）：
+Error response from daemon: cannot remove container "demo60-x": container is running: stop the container before removing or force remove
+
+### 12 收尾：停、删、清
+demo60-svc
+demo60-svc
+--- 删完再查：
+（这一行没有输出 = 已经删干净）
+清理完成。demo/svc:1.0 保留着，方便你接着手动敲。

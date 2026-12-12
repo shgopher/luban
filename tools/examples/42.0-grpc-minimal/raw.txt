@@ -1,0 +1,83 @@
+$ /opt/go1.27.1/bin/go version
+go version go1.27.1 linux/amd64
+$ /usr/local/bin/protoc --version
+libprotoc 36.2
+$ /usr/local/bin/grpcurl -version
+grpcurl v1.9.4
+$ /root/go/bin/protoc-gen-go --version
+protoc-gen-go v1.36.3
+$ /root/go/bin/protoc-gen-go-grpc --version
+protoc-gen-go-grpc 1.5.1
+$ go build -o bin/hello-server ./server
+(no output means success)
+$ go build -o bin/hello-client ./client
+(no output means success)
+$ systemctl daemon-reload
+$ systemctl enable --now hello-grpc
+Created symlink /etc/systemd/system/multi-user.target.wants/hello-grpc.service → /etc/systemd/system/hello-grpc.service.
+$ systemctl is-active hello-grpc
+active
+$ systemctl status hello-grpc --no-pager -l | head -12
+● hello-grpc.service - Luban 42.0 minimal gRPC server
+     Loaded: loaded (/etc/systemd/system/hello-grpc.service; enabled; preset: enabled)
+     Active: active (running) since Sat 2026-12-12 10:25:07 UTC; 1s ago
+   Main PID: 767605 (hello-server)
+      Tasks: 4 (limit: 2276)
+     Memory: 1.7M (peak: 1.9M)
+        CPU: 6ms
+     CGroup: /system.slice/hello-grpc.service
+             └─767605 /opt/luban-grpc-42.0/minimal/bin/hello-server -addr 127.0.0.1:50051 -reflection=true
+
+Dec 12 10:25:07 decn2JoL49VcE systemd[1]: Started hello-grpc.service - Luban 42.0 minimal gRPC server.
+Dec 12 10:25:07 decn2JoL49VcE hello-server[767605]: 2026/12/12 10:25:07 listening on 127.0.0.1:50051 reflection=true
+$ grpcurl -plaintext 127.0.0.1:50051 list
+grpc.reflection.v1.ServerReflection
+grpc.reflection.v1alpha.ServerReflection
+hello.v1.Greeter
+$ grpcurl -plaintext 127.0.0.1:50051 describe hello.v1.Greeter
+hello.v1.Greeter is a service:
+service Greeter {
+  rpc SayHello ( .hello.v1.HelloRequest ) returns ( .hello.v1.HelloReply );
+}
+$ grpcurl -plaintext -d '{"name":"Ada"}' 127.0.0.1:50051 hello.v1.Greeter/SayHello
+{
+  "message": "Hello, Ada"
+}
+$ ./bin/hello-client -name Ada
+reply="Hello, Ada"
+--- 失败路径 1：服务没起，连不上 ---
+$ systemctl stop hello-grpc
+$ systemctl is-active hello-grpc
+inactive
+$ ./bin/hello-client -name Ada -timeout 2s
+err=rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:50051: connect: connection refused"
+$ grpcurl -plaintext 127.0.0.1:50051 list
+Failed to dial target host "127.0.0.1:50051": context deadline exceeded
+--- 失败路径 2：服务端拒绝 ---
+$ systemctl start hello-grpc
+$ ./bin/hello-client -name ""
+err=rpc error: code = InvalidArgument desc = name 不能为空
+--- 失败路径 3：客户端 deadline 到期 ---
+$ ./bin/hello-client -name slow -timeout 500ms
+err=rpc error: code = DeadlineExceeded desc = context deadline exceeded
+$ grpcurl -plaintext -max-time 0.5 -d '{"name":"slow"}' 127.0.0.1:50051 hello.v1.Greeter/SayHello
+ERROR:
+  Code: DeadlineExceeded
+  Message: context deadline exceeded
+$ journalctl -u hello-grpc -n 4 --no-pager
+Dec 12 10:25:08 decn2JoL49VcE systemd[1]: hello-grpc.service: Deactivated successfully.
+Dec 12 10:25:08 decn2JoL49VcE systemd[1]: Stopped hello-grpc.service - Luban 42.0 minimal gRPC server.
+Dec 12 10:25:18 decn2JoL49VcE systemd[1]: Started hello-grpc.service - Luban 42.0 minimal gRPC server.
+Dec 12 10:25:18 decn2JoL49VcE hello-server[767637]: 2026/12/12 10:25:18 listening on 127.0.0.1:50051 reflection=true
+--- 失败路径 4：关掉反射，Stub 仍能调 ---
+$ ./bin/hello-server -addr 127.0.0.1:50053 -reflection=false &
+$ grpcurl -plaintext 127.0.0.1:50053 list
+Failed to list services: server does not support the reflection API
+$ ./bin/hello-client -addr 127.0.0.1:50053 -name Ada
+reply="Hello, Ada"
+--- 退：停服务、取消开机自启、删单元 ---
+$ systemctl disable --now hello-grpc
+Removed "/etc/systemd/system/multi-user.target.wants/hello-grpc.service".
+$ rm /etc/systemd/system/hello-grpc.service && systemctl daemon-reload
+$ systemctl is-active hello-grpc
+inactive

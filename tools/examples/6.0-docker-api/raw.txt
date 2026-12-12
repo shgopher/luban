@@ -1,0 +1,92 @@
+===== 第 1 次运行 =====
+== ① 先敲一下门：daemon 在不在 ==
+GET  /v1.56/_ping                      → 200 "OK"  (17.659ms)
+
+== ② 一条 docker run 在 API 上就是这 4 个请求 ==
+POST /v1.56/containers/create         → 201  id=c8c6bae4e6b5  (92.505ms)
+POST /v1.56/containers/{id}/start     → 204（204 = 成功且没有响应体）  (154.851ms)
+GET  /v1.56/containers/{id}/logs      → 200  (5.021ms)
+     stdout 帧："这是 stdout\nc8c6bae4e6b5"
+     stderr 帧："这是 stderr"
+
+== ③ 容器停止后还剩什么 ==
+State: status=exited exitcode=0 oom=false
+可写层 改：/tmp
+可写层 增：/tmp/hello.txt
+
+== ④ 谁快谁慢（同一台机器，各测一次）==
+start（建 namespace、exec 进程）            154.8ms
+create（准备 rootfs、写容器记录）                92.5ms
+logs（取回输出）                              5.0ms
+
+DELETE /v1.56/containers/{id}          → 204
+
+===== 第 2 次运行 =====
+== ① 先敲一下门：daemon 在不在 ==
+GET  /v1.56/_ping                      → 200 "OK"  (3.839ms)
+
+== ② 一条 docker run 在 API 上就是这 4 个请求 ==
+POST /v1.56/containers/create         → 201  id=b44a4f4672d1  (26.306ms)
+POST /v1.56/containers/{id}/start     → 204（204 = 成功且没有响应体）  (79.51ms)
+GET  /v1.56/containers/{id}/logs      → 200  (4.128ms)
+     stdout 帧："这是 stdout\nb44a4f4672d1"
+     stderr 帧："这是 stderr"
+
+== ③ 容器停止后还剩什么 ==
+State: status=exited exitcode=0 oom=false
+可写层 改：/tmp
+可写层 增：/tmp/hello.txt
+
+== ④ 谁快谁慢（同一台机器，各测一次）==
+start（建 namespace、exec 进程）             79.5ms
+create（准备 rootfs、写容器记录）                26.3ms
+logs（取回输出）                              4.1ms
+
+DELETE /v1.56/containers/{id}          → 204
+
+===== 第 3 次运行 =====
+== ① 先敲一下门：daemon 在不在 ==
+GET  /v1.56/_ping                      → 200 "OK"  (3.276ms)
+
+== ② 一条 docker run 在 API 上就是这 4 个请求 ==
+POST /v1.56/containers/create         → 201  id=5340b70cf5ea  (34.149ms)
+POST /v1.56/containers/{id}/start     → 204（204 = 成功且没有响应体）  (123.61ms)
+GET  /v1.56/containers/{id}/logs      → 200  (4.073ms)
+     stdout 帧："这是 stdout\n5340b70cf5ea"
+     stderr 帧："这是 stderr"
+
+== ③ 容器停止后还剩什么 ==
+State: status=exited exitcode=0 oom=false
+可写层 改：/tmp
+可写层 增：/tmp/hello.txt
+
+== ④ 谁快谁慢（同一台机器，各测一次）==
+start（建 namespace、exec 进程）            123.6ms
+create（准备 rootfs、写容器记录）                34.1ms
+logs（取回输出）                              4.1ms
+
+DELETE /v1.56/containers/{id}          → 204
+
+===== 第 4 次运行 =====
+== ① 先敲一下门：daemon 在不在 ==
+GET  /v1.56/_ping                      → 200 "OK"  (2.189ms)
+
+== ② 一条 docker run 在 API 上就是这 4 个请求 ==
+POST /v1.56/containers/create         → 201  id=05e625729cc9  (30.491ms)
+POST /v1.56/containers/{id}/start     → 204（204 = 成功且没有响应体）  (87.945ms)
+GET  /v1.56/containers/{id}/logs      → 200  (4.697ms)
+     stdout 帧："这是 stdout\n05e625729cc9"
+     stderr 帧："这是 stderr"
+
+== ③ 容器停止后还剩什么 ==
+State: status=exited exitcode=0 oom=false
+可写层 改：/tmp
+可写层 增：/tmp/hello.txt
+
+== ④ 谁快谁慢（同一台机器，各测一次）==
+start（建 namespace、exec 进程）             87.9ms
+create（准备 rootfs、写容器记录）                30.5ms
+logs（取回输出）                              4.7ms
+
+DELETE /v1.56/containers/{id}          → 204
+

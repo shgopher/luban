@@ -1,0 +1,9 @@
+$ protoc --version
+libprotoc 36.2
+$ protoc -I proto --go_out=gen --go_opt=paths=source_relative proto/hello.proto
+(no output means success)
+$ go run .
+name="Ada" bytes=0a 03 41 64 61 (5 bytes)
+roundtrip="Ada"
+name="" bytes=(0 bytes)
+roundtrip=""

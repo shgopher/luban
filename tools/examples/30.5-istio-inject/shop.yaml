@@ -1,0 +1,100 @@
+# 30.5 实验：最小可跑工作负载（起）
+# namespace 打 istio-injection=enabled 后，新建的 Pod 会自动注入 sidecar。
+# 镜像用 python:3.12-alpine：server 用一个计数脚本（前两次 500、第三次 200），client 睡着等 exec。
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop
+  labels:
+    istio-injection: enabled
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: server
+  namespace: shop
+data:
+  server.py: |
+    # 计数服务：GET /work 前两次返回 500，第三次起 200；GET /reset 清零。
+    # 响应体带上游收到的 x- 开头请求头，用来证明流量真的经过了 sidecar（mTLS 时 Envoy 会加 x-forwarded-client-cert）。
+    import http.server, json, threading
+    lock = threading.Lock()
+    n = 0
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            global n
+            if self.path == "/reset":
+                with lock:
+                    n = 0
+                self.send_response(200); self.end_headers(); self.wfile.write(b"reset")
+                return
+            with lock:
+                n += 1
+                k = n
+            code = 500 if k <= 2 else 200
+            body = json.dumps({
+                "hit": k, "code": code,
+                "x_headers": {h: v for h, v in self.headers.items() if h.lower().startswith("x-")},
+            }, ensure_ascii=False).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(body)
+            print("hit=%d -> %d" % (k, code), flush=True)
+        def log_message(self, *a):
+            pass
+    http.server.HTTPServer(("0.0.0.0", 8080), H).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: server}
+  template:
+    metadata:
+      labels: {app: server}
+    spec:
+      containers:
+      - name: server
+        image: python:3.12-alpine
+        command: ["python3", "/app/server.py"]
+        ports: [{containerPort: 8080}]
+        volumeMounts: [{name: src, mountPath: /app}]
+        readinessProbe:
+          tcpSocket: {port: 8080}
+          initialDelaySeconds: 1
+          periodSeconds: 2
+      volumes:
+      - name: src
+        configMap: {name: server}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: server
+  namespace: shop
+spec:
+  selector: {app: server}
+  ports: [{port: 8080, targetPort: 8080}]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: client}
+  template:
+    metadata:
+      labels: {app: client}
+    spec:
+      containers:
+      - name: client
+        image: python:3.12-alpine
+        command: ["sleep", "infinity"]

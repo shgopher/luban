@@ -1,0 +1,17 @@
+# 最小的 Service：把「一组带 app=demo 标签的 Pod」变成一个稳定的名字和端口
+#   selector    选哪些 Pod（和 Deployment 的 selector 是两回事，写错就两头不通）
+#   port        这个 Service 自己对外暴露的端口（集群内的服务访问的是它）
+#   targetPort  转发到 Pod 的哪个端口（用名字 http 指向容器里的 8080）
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo
+  namespace: demo
+spec:
+  type: ClusterIP          # 只在集群内有地址；要外部访问得另配 NodePort / LoadBalancer / Ingress
+  selector:
+    app: demo
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

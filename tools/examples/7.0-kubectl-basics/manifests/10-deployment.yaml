@@ -1,0 +1,29 @@
+# 最小的 Deployment：只要四个字段就能跑起来
+#   replicas  要几个副本（是「期望值」，不是命令）
+#   selector  这个 Deployment 认领哪些 Pod（按标签）
+#   template  每个 Pod 长什么样（里面套的是 Pod 的定义）
+#   image     用哪个镜像
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo
+  namespace: demo
+  labels:
+    app: demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: demo          # 认领「带 app=demo 标签」的 Pod，必须和下面 template 的标签对上
+  template:
+    metadata:
+      labels:
+        app: demo        # 每个 Pod 生下来就带这个标签
+    spec:
+      containers:
+        - name: app
+          image: demo/svc:1.0
+          imagePullPolicy: IfNotPresent   # tag 不是 latest 时的默认值：本地有就不拉
+          ports:
+            - name: http
+              containerPort: 8080

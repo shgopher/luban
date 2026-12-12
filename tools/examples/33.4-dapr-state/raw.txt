@@ -1,0 +1,95 @@
+# 33.4 Dapr 实测留存（2026-12-12）
+# 环境：macOS arm64 / Docker Desktop 29.9.2 / Dapr CLI 1.19.1 / Runtime 1.19.3 / Redis 6（dapr_redis 容器）
+# 全部输出来自本机真实执行；dapr list 在本沙箱里因 ps 被禁而枚举不到进程，改用 pgrep 验证。
+
+$ export PATH="/Users/shgopher/.workbuddy/bin:/Users/shgopher/.dapr/bin:$PATH"
+$ export DOCKER_HOST=unix:///Users/shgopher/.docker/run/docker.sock
+$ dapr init --runtime-version 1.19.3
+⌛  Making the jump to hyperspace...
+ℹ️  Container images will be pulled from Docker Hub
+ℹ️  Installing runtime version 1.19.3
+Dapr runtime installed to /Users/shgopher/.dapr/bin
+✅  Downloading binaries and setting up components...
+✅  Downloaded binaries and completed components set up.
+ℹ️  daprd binary has been installed to /Users/shgopher/.dapr/bin.
+ℹ️  dapr_placement container is running.
+ℹ️  dapr_redis container is running.
+ℹ️  dapr_zipkin container is running.
+ℹ️  dapr_scheduler container is running.
+✅  Success! Dapr is up and running.
+
+$ dapr --version
+CLI version: 1.19.1
+Runtime version: 1.19.3
+$ docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}' | grep dapr_
+dapr_scheduler	daprio/dapr:1.19.3	Up 4 minutes
+dapr_placement	daprio/dapr:1.19.3	Up 4 minutes
+dapr_zipkin	openzipkin/zipkin	Up 4 minutes (healthy)
+dapr_redis	redis:6	Up 5 minutes
+
+## 一、装：CLI 也要连对 Docker socket
+# 本机 docker context 是 desktop-linux，socket 在 ~/.docker/run/docker.sock；
+# 不设 DOCKER_HOST 时 dapr init 报 "could not connect to docker"。
+
+## 二、起：Go 业务进程 + sidecar
+$ APP_ID=order APP_PORT=8080 dapr run --app-id order --app-port 8080 --dapr-http-port 3500 -- ./dapr-app > order.log 2>&1 &
+$ curl --noproxy '*' -sS -o /dev/null -w '%{http_code}' http://localhost:3500/v1.0/healthz
+204
+$ pgrep -fl '^/Users/shgopher/.dapr/bin/daprd'
+39332 /Users/shgopher/.dapr/bin/daprd --config ... --app-id order --app-port 8080 --dapr-http-port 3500 --dapr-grpc-port 51610 --profile-port -1 --metrics-port 51611 --dapr-internal-grpc-port 51612
+$ dapr list
+No Dapr instances found.       ← 沙箱禁用 ps，CLI 枚举不到；pgrep 能看到同一进程
+
+## 三、连：状态存取（三种操作）
+$ curl -X POST localhost:3500/v1.0/state/statestore -H 'Content-Type: application/json' -d '[{"key":"foo","value":{"n":1,"s":"bar"}}]'
+204
+$ curl localhost:3500/v1.0/state/statestore/foo
+{"n":1,"s":"bar"} [200]
+$ curl -X DELETE localhost:3500/v1.0/state/statestore/foo
+204
+$ curl localhost:3500/v1.0/state/statestore/foo
+ [204]                         ← 204 + 空 body，不是 404
+
+## 四、连：服务调用（第二个应用 inventory）
+$ APP_ID=inventory APP_PORT=8081 dapr run --app-id inventory --app-port 8081 --dapr-http-port 3501 -- ./dapr-app > inventory.log 2>&1 &
+$ curl -sS -o /dev/null -w '%{http_code}' localhost:3501/v1.0/healthz
+204
+$ curl localhost:3500/v1.0/invoke/inventory/method/reserve
+{"service":"inventory","path":"/reserve"} [200]
+
+## 五、验：发布订阅端到端（原节缺的那一环）
+$ curl -X POST localhost:3500/v1.0/publish/pubsub/order.placed -H 'Content-Type: application/json' -d '{"orderId":"1001","qty":2}'
+204
+$ cat /tmp/dapr-events.txt
+[order] 18:27:38 {"data":{"orderId":"1001","qty":2},"datacontenttype":"application/json","id":"a883ebfc-a745-480b-a6c6-cbd6f38a7234","pubsubname":"pubsub","source":"order","specversion":"1.0","time":"2026-12-12T18:27:38+08:00","topic":"order.placed","traceid":"00-9c77b8197a134b28ffa0b576a85303f3-03f4920b519e3614-01","traceparent":"00-9c77b8197a134b28ffa0b576a85303f3-03f4920b519e3614-01","tracestate":"","type":"com.dapr.event.sent"}
+$ grep -F 'SUBSCRIBED /orders' order.log | tail -1
+[order] SUBSCRIBED /orders {"data":{"orderId":"1001","qty":2},...}
+$ grep -c 'SUBSCRIBED /orders' inventory.log
+0                              ← inventory 的 /dapr/subscribe 返回 []，没有订阅
+
+## 六、三条失败路径
+# ① 组件名写错
+$ curl -X POST localhost:3500/v1.0/state/nope -H 'Content-Type: application/json' -d '[{"key":"x","value":1}]'
+{"errorCode":"ERR_STATE_STORE_NOT_FOUND","message":"state store nope is not found","details":[{"@type":"type.googleapis.com/google.rpc.ErrorInfo","domain":"dapr.io","metadata":{"appID":"order"},"reason":"DAPR_STATE_NOT_FOUND"}]} [400]
+
+# ② dapr-http-port 撞端口（3500 已被 order 占用）
+$ APP_ID=clash APP_PORT=8082 dapr run --app-id clash --app-port 8082 --dapr-http-port 3500 -- ./dapr-app
+❌  invalid configuration for HTTPPort. Port 3500 is not available
+
+# ③ 依赖 Redis 挂掉
+$ docker stop dapr_redis
+$ curl -X POST localhost:3500/v1.0/state/statestore -H 'Content-Type: application/json' -d '[{"key":"foo","value":1}]'
+{"errorCode":"ERR_STATE_SAVE","message":"failed saving state in state store statestore: failed to set key order||foo: dial tcp [::1]:6379: connect: connection refused"} [500]
+$ docker start dapr_redis
+$ curl -X POST localhost:3500/v1.0/state/statestore -H 'Content-Type: application/json' -d '[{"key":"foo","value":1}]'
+204
+
+## 七、退：sidecar 停了就断，另一个不受影响
+$ kill 39332 39333              ← 沙箱里 dapr stop 因 ps 被禁也找不到 app id，实际用 kill 验退场
+$ curl -m 2 localhost:3500/v1.0/healthz
+upstream connect failed: Connection refused (os error 61)
+$ curl -sS -o /dev/null -w '%{http_code}' localhost:3501/v1.0/healthz
+204
+$ kill 39428 39429
+$ echo "daprd=$(pgrep -x daprd | wc -l) app=$(pgrep -f '^/tmp/dapr-lab/dapr-app' | wc -l)"
+daprd=0 app=0

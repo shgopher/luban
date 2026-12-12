@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package hello.v1;
+
+option go_package = "example.com/luban/wire/gen;gen";
+
+message HelloRequest {
+  string name = 1;
+}
+
+message HelloReply {
+  string message = 1;
+}

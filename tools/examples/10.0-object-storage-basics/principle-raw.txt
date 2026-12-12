@@ -1,0 +1,24 @@
+===== 服务启动输出 =====
+PUT /photo-backup/note.txt?exp=1797070855&sig=78f90fa485e1f7546475c8d46b9bb8eae5caf897f82afed9377938950cb8dbe0
+listening on http://127.0.0.1:19100
+
+===== 1 带正确签名的 PUT =====
+PUT ok
+
+===== 2 同一个 URL 换 GET，会 403（签名绑方法） =====
+403 signature mismatch or expired
+
+HTTP=403
+===== 3 改一个字符的签名 =====
+403 signature mismatch or expired
+
+HTTP=403
+===== 4 用 GET 方法重新签一个 URL（本地手算，见 README）=====
+GET sig=fce8eb2979418479106a0957c188b2fdb843206922df8d053c1a53bb777a6f02
+stored: hello
+HTTP=200
+===== 5 过期（exp=1）=====
+403 signature mismatch or expired
+
+HTTP=403
+===== 6 停服务 =====

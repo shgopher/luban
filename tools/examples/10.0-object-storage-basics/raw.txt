@@ -1,0 +1,278 @@
+########## 0 环境 ##########
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+
+########## 1 下载并校验（版本钉死） ##########
+minio published: 7c5bd8512c6e966455b1d198209358b2d191c77a83ab377c4073281065fb855f
+minio actual:    7c5bd8512c6e966455b1d198209358b2d191c77a83ab377c4073281065fb855f
+minio checksum: PASS
+mc published: 01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891
+mc actual:    01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891
+mc checksum: PASS
+minio version RELEASE.2025-09-07T16-13-09Z (commit-id=07c3a429bfed433e49018cb0f78a52145d4bedeb)
+Runtime: go1.24.6 linux/amd64
+License: GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html
+mc version RELEASE.2025-08-13T08-35-41Z (commit-id=7394ce0dd2a80935aded936b09fa12cbb3cb8096)
+Runtime: go1.24.6 linux/amd64
+
+########## 2 起服务 ##########
+MinIO Object Storage Server
+Copyright: 2015-2026 MinIO, Inc.
+License: GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html
+Version: RELEASE.2025-09-07T16-13-09Z (go1.24.6 linux/amd64)
+
+API: http://189.24.91.75:9000  http://172.17.0.1:9000  http://127.0.0.1:9000 
+WebUI: http://189.24.91.75:9001 http://172.17.0.1:9001 http://127.0.0.1:9001 
+--- health live ---
+HTTP/1.1 200 OK
+Server: MinIO
+
+########## 3 连 + 建桶 ##########
+Added `local` successfully.
+--- admin info ---
+●  127.0.0.1:9000
+   Uptime: 1 second 
+   Version: 2025-09-07T16:13:09Z
+   Network: 1/1 OK 
+   Drives: 1/1 OK 
+   Pool: 1
+Bucket created successfully `local/photo-backup`.
+--- ls buckets ---
+[2026-12-12 10:17:12 UTC]     0B photo-backup/
+--- bucket info ---
+Name      : photo-backup
+Date      : 2026-12-12 10:17:12 UTC 
+Size      : N/A    
+Type      : folder 
+Properties:
+  Versioning: Un-versioned
+  Location: us-east-1
+  Anonymous: Disabled
+  ILM: Disabled
+
+########## 4 对象：上传下载 ##########
+--- source file ---
+hello minio from remote linux
+cae5d529311619367e12a1c3204b5f6797095e00d1ddf8e4ef82ea73983d7a32  /opt/demo-note.txt
+--- cp put ---
+`/opt/demo-note.txt` -> `local/photo-backup/demo-note.txt`
+┌───────┬─────────────┬──────────┬────────────┐
+│ Total │ Transferred │ Duration │ Speed      │
+│ 30 B  │ 30 B        │ 00m00s   │ 3.75 KiB/s │
+└───────┴─────────────┴──────────┴────────────┘
+--- ls object ---
+[2026-12-12 10:17:19 UTC]    30B STANDARD demo-note.txt
+--- stat object ---
+Name      : demo-note.txt
+Date      : 2026-12-12 10:17:19 UTC 
+Size      : 30 B   
+ETag      : 580437be18da5770260383cc48db3838 
+Type      : file 
+Metadata  :
+  Content-Type: text/plain 
+
+--- cat object ---
+hello minio from remote linux
+--- cp get ---
+
+`local/photo-backup/demo-note.txt` -> `/opt/downloaded-note.txt`
+┌───────┬─────────────┬──────────┬────────────┐
+│ Total │ Transferred │ Duration │ Speed      │
+│ 30 B  │ 30 B        │ 00m00s   │ 5.79 KiB/s │
+└───────┴─────────────┴──────────┴────────────┘
+--- downloaded ---
+hello minio from remote linux
+cae5d529311619367e12a1c3204b5f6797095e00d1ddf8e4ef82ea73983d7a32  /opt/downloaded-note.txt
+
+########## 5 分片上传 ##########
+--- bigfile ---
+-rw-r--r-- 1 root root 25M Dec 12 10:17 /opt/bigfile.bin
+5436770f4dcd7921ef535519045464e951e9d7fba520062f42f3f902dc4fce6d  /opt/bigfile.bin
+--- mc cp (part-size 5MiB) ---
+mc: <ERROR> Invalid command usage, flag provided but not defined: -part-size
+
+SUPPORTED FLAGS:
+   --rewind value                     roll back object(s) to current version at specified time
+   --version-id value, --vid value    select an object version to copy
+   --recursive, -r                    copy recursively
+   --older-than value                 copy objects older than value in duration string (e.g. 7d10h31s)
+   --newer-than value                 copy objects newer than value in duration string (e.g. 7d10h31s)
+   --storage-class value, --sc value  set storage class for new object(s) on target
+   --attr value                       add custom metadata for the object
+   --preserve, -a                     preserve filesystem attributes (mode, ownership, timestamps)
+   --disable-multipart                disable multipart upload feature
+   --tags value                       apply one or more tags to the uploaded objects
+   --retention-mode value             retention mode to be applied on the object (governance, compliance)
+   --retention-duration value         retention duration for the object in d days or y years
+   --legal-hold value                 apply legal hold to the copied object (on, off)
+   --zip                              Extract from remote zip file (MinIO server source only)
+   --max-workers value                maximum number of concurrent copies (default: autodetect) (default: 0)
+   --checksum value                   Add checksum to uploaded object. Values: CRC64NVME, CRC32, CRC32C, SHA1 or SHA256. Requires server trailing headers (AWS, MinIO)
+   --enc-c value                      encrypt/decrypt objects using client provided keys. (multiple keys can be provided) Formats: RawBase64 or Hex.
+   --enc-kms value                    encrypt/decrypt objects using specific server-side encryption keys. (multiple keys can be provided) [$MC_ENC_KMS]
+   --enc-s3 value                     encrypt/decrypt objects using server-side default keys and configurations. (multiple keys can be provided). [$MC_ENC_S3]
+   --config-dir value, -C value       path to configuration folder (default: "/root/.mc") [$MC_CONFIG_DIR]
+   --quiet, -q                        disable progress bar display [$MC_QUIET]
+   --disable-pager, --dp              disable mc internal pager and print to raw stdout [$MC_DISABLE_PAGER]
+   --no-color                         disable color theme [$MC_NO_COLOR]
+   --json                             enable JSON lines formatted output [$MC_JSON]
+   --debug                            enable debug output [$MC_DEBUG]
+   --resolve value                    resolves HOST[:PORT] to an IP address. Example: minio.local:9000=10.10.75.1 [$MC_RESOLVE]
+   --insecure                         disable SSL certificate verification [$MC_INSECURE]
+   --limit-upload value               limits uploads to a maximum rate in KiB/s, MiB/s, GiB/s. (default: unlimited) [$MC_LIMIT_UPLOAD]
+   --limit-download value             limits downloads to a maximum rate in KiB/s, MiB/s, GiB/s. (default: unlimited) [$MC_LIMIT_DOWNLOAD]
+   --custom-header value, -H value    add custom HTTP header to the request. 'key:value' format.
+   --help, -h                         show help
+--- stat bigfile ---
+mc: <ERROR> Unable to stat `local/photo-backup/bigfile.bin`. Object does not exist.
+
+########## 6 预签名 URL ##########
+--- mc share download ---
+URL: http://127.0.0.1:9000/photo-backup/demo-note.txt
+Expire: 2 hours 0 minutes 0 seconds
+Share: http://127.0.0.1:9000/photo-backup/demo-note.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=demo1user%2F20261212%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261212T101720Z&X-Amz-Expires=7200&X-Amz-SignedHeaders=host&X-Amz-Signature=b2bab77e9faf5ae698a449608ded6ab6a7c316bcb7eb190fa67caa7b235c7aaa
+--- mc share upload ---
+URL: http://127.0.0.1:9000/photo-backup/presigned-upload.txt
+Expire: 2 hours 0 minutes 0 seconds
+Share: curl http://127.0.0.1:9000/photo-backup/ -F policy=eyJleHBpcmF0aW9uIjoiMjAyNi0xMi0xMlQxMjoxNzoyMC4wOTlaIiwiY29uZGl0aW9ucyI6W1siZXEiLCIkYnVja2V0IiwicGhvdG8tYmFja3VwIl0sWyJlcSIsIiRrZXkiLCJwcmVzaWduZWQtdXBsb2FkLnR4dCJdLFsiZXEiLCIkeC1hbXotZGF0ZSIsIjIwMjYxMjEyVDEwMTcyMFoiXSxbImVxIiwiJHgtYW16LWFsZ29yaXRobSIsIkFXUzQtSE1BQy1TSEEyNTYiXSxbImVxIiwiJHgtYW16LWNyZWRlbnRpYWwiLCJkZW1vMXVzZXIvMjAyNjEyMTIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdXX0= -F x-amz-algorithm=AWS4-HMAC-SHA256 -F x-amz-credential=demo1user/20261212/us-east-1/s3/aws4_request -F x-amz-date=20261212T101720Z -F x-amz-signature=f40d20f6fd01a3f7644df8d4ca5a31ccc59b49c718d85cb9655840eac27e02ef -F bucket=photo-backup -F key=presigned-upload.txt -F file=@<FILE>
+
+########## 5b 分片上传（正确命令）##########
+--- 大文件 25 MiB ---
+-rw-r--r-- 1 root root 25M Dec 12 10:17 /opt/bigfile.bin
+5436770f4dcd7921ef535519045464e951e9d7fba520062f42f3f902dc4fce6d  /opt/bigfile.bin
+--- mc cp 自动分片 ---
+`/opt/bigfile.bin` -> `local/photo-backup/bigfile.bin`
+┌───────────┬─────────────┬──────────┬─────────────┐
+│ Total     │ Transferred │ Duration │ Speed       │
+│ 25.00 MiB │ 25.00 MiB   │ 00m00s   │ 52.18 MiB/s │
+└───────────┴─────────────┴──────────┴─────────────┘
+--- stat 大对象 ---
+Name      : bigfile.bin
+Date      : 2026-12-12 10:17:29 UTC 
+Size      : 25 MiB 
+ETag      : 02ee1ed766e6c8cdd579127dc9e20afc-2 
+Type      : file 
+Metadata  :
+  Content-Type: application/octet-stream 
+
+--- 回读校验 ---
+`local/photo-backup/bigfile.bin` -> `/opt/bigfile-back.bin`
+┌───────────┬─────────────┬──────────┬──────────────┐
+│ Total     │ Transferred │ Duration │ Speed        │
+│ 25.00 MiB │ 25.00 MiB   │ 00m00s   │ 574.27 MiB/s │
+└───────────┴─────────────┴──────────┴──────────────┘
+5436770f4dcd7921ef535519045464e951e9d7fba520062f42f3f902dc4fce6d  /opt/bigfile.bin
+5436770f4dcd7921ef535519045464e951e9d7fba520062f42f3f902dc4fce6d  /opt/bigfile-back.bin
+
+########## 6b 预签名下载实际使用 ##########
+URL=
+--- 匿名 curl 下载（不带 key）---
+curl: (3) URL rejected: Malformed input to a URL function
+
+--- 复制 URL 里的签名改一字节 ---
+curl: (3) URL rejected: Malformed input to a URL function
+
+HTTP=000
+
+########## 7 生命周期 ##########
+--- 写 JSON 规则（7 天后过期）---
+{
+  "Rules": [
+    {
+      "ID": "expire-after-7d",
+      "Status": "Enabled",
+      "Filter": {"Prefix": "tmp/"},
+      "Expiration": {"Days": 7}
+    }
+  ]
+}
+--- mc ilm rule add ---
+Lifecycle configuration rule added with ID `dcehue8ingeqkrjs7i60` to local/photo-backup.
+--- mc ilm rule ls ---
+┌───────────────────────────────────────────────────────────────────────────────────────┐
+│ Expiration for latest version (Expiration)                                            │
+├──────────────────────┬─────────┬────────┬──────┬────────────────┬─────────────────────┤
+│ ID                   │ STATUS  │ PREFIX │ TAGS │ DAYS TO EXPIRE │ EXPIRE DELETEMARKER │
+├──────────────────────┼─────────┼────────┼──────┼────────────────┼─────────────────────┤
+│ dcehue8ingeqkrjs7i60 │ Enabled │ tmp/   │ -    │              7 │ false               │
+└──────────────────────┴─────────┴────────┴──────┴────────────────┴─────────────────────┘
+--- bucket stat（ILM 已启用）---
+Name      : photo-backup
+Date      : 2026-12-12 10:17:29 UTC 
+Size      : N/A    
+Type      : folder 
+
+Properties:
+  Versioning: Un-versioned
+  Location: us-east-1
+  Anonymous: Disabled
+  ILM: Enabled
+
+Usage:
+
+########## 6c 预签名下载：真实匿名 GET ##########
+URL: http://127.0.0.1:9000/photo-backup/demo-note.txt
+Expire: 1 hours 0 minutes 0 seconds
+Share: http://127.0.0.1:9000/photo-backup/demo-note.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=demo1user%2F20261212%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261212T101738Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=12d352dd47763c308003b18174c284e973a3981a42f2b207ff044d3899f132d4
+URL=http://127.0.0.1:9000/photo-backup/demo-note.txt?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=demo1user%2F20261212%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261212T101738Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=12d352dd47763c308003b18174c284e973a3981a42f2b207ff044d3899f132d4
+--- 匿名 curl（不带任何 key）---
+hello minio from remote linux
+
+HTTP=200
+--- 把签名第一个字符改成 0 ---
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>SignatureDoesNotMatch</Code><Message>The request signature we calculated does not match the signature you provided. Check your key and signing method.</Message><Key>demo-note.txt</Key><BucketName>photo-backup</BucketName><Resource>/photo-backup/demo-note.txt</Resource><RequestId>18F07A3E38F9B5E4</RequestId><HostId>dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8</HostId></Error>
+HTTP=403
+--- expire 设为 1 秒，等 3 秒再请求 ---
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>AccessDenied</Code><Message>Request has expired</Message><Key>demo-note.txt</Key><BucketName>photo-backup</BucketName><Resource>/photo-backup/demo-note.txt</Resource><RequestId>18F07A3EEEE93AF4</RequestId><HostId>dd9025bab4ad464b049177c95eb6ebf374d3b3fd1af9251148b658df7ac2e3e8</HostId></Error>
+HTTP=403
+
+########## 8 三条失败路径 ##########
+--- A 密码错：alias set 用错密码后 mc ls ---
+mc: <ERROR> Unable to initialize new alias from the provided credentials. The request signature we calculated does not match the signature you provided. Check your key and signing method.
+--- B 桶名非法（大写）---
+mc: <ERROR> Unable to make bucket `local/BadBucketName`. Bucket name contains invalid characters
+--- C 服务没起：连一个没监听的端口 ---
+
+########## C 续：服务没起 ##########
+mc: <ERROR> Unable to initialize new alias from the provided credentials. Get "http://127.0.0.1:9999/probe-bsign-qc0jztu1iybkwyh5ydbmte9xx4n0bx/?location=": dial tcp 127.0.0.1:9999: connect: connection refused.
+########## 6d 预签名上传实际使用 ##########
+generated curl cmd (tail): ... -F x-amz-signature=936e2da26b7c1409419b7d25f87cfb4b5ea7d5646b8d4d2995e412eed160e5f3 -F key=via-url.txt -F file=@<FILE>
+/tmp/mr5.sh: line 14: http://127.0.0.1:9000/photo-backup/: No such file or directory
+--- 回读 ---
+mc: <ERROR> Unable to read from `local/photo-backup/via-url.txt`. Object does not exist.
+
+########## 9 退：清理并验证 ##########
+--- 删对象 ---
+Removed `local/photo-backup/demo-note.txt`.
+Removed `local/photo-backup/bigfile.bin`.
+mc: <ERROR> Failed to remove `local/photo-backup/via-url.txt`. Object does not exist
+--- 删桶 ---
+Removed `local/photo-backup` successfully.
+--- 验证桶没了 ---
+--- 停服务 ---
+--- pid 状态 ---
+    PID TTY          TIME CMD
+--- 停后健康探针 ---
+curl: (7) Failed to connect to 127.0.0.1 port 9000 after 0 ms: Couldn't connect to server
+
+HTTP=000
+
+########## 预签名上传：修正版 ##########
+URL: http://127.0.0.1:9000/photo-backup/via-url.txt
+Expire: 1 hours 0 minutes 0 seconds
+Share: curl http://127.0.0.1:9000/photo-backup/ -F bucket=photo-backup -F policy=eyJleHBpcmF0aW9uIjoiMjAyNi0xMi0xMlQxMToxODowMy45NzZaIiwiY29uZGl0aW9ucyI6W1siZXEiLCIkYnVja2V0IiwicGhvdG8tYmFja3VwIl0sWyJlcSIsIiRrZXkiLCJ2aWEtdXJsLnR4dCJdLFsiZXEiLCIkeC1hbXotZGF0ZSIsIjIwMjYxMjEyVDEwMTgwM1oiXSxbImVxIiwiJHgtYW16LWFsZ29yaXRobSIsIkFXUzQtSE1BQy1TSEEyNTYiXSxbImVxIiwiJHgtYW16LWNyZWRlbnRpYWwiLCJkZW1vMXVzZXIvMjAyNjEyMTIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdXX0= -F x-amz-algorithm=AWS4-HMAC-SHA256 -F x-amz-credential=demo1user/20261212/us-east-1/s3/aws4_request -F x-amz-date=20261212T101803Z -F x-amz-signature=ad29e50c07cce4433d1a0965afe1e5db4f0db3359697ba52053bf4194d776872 -F key=via-url.txt -F file=@<FILE>
+--- 执行 mc 生成的 curl 命令 ---
+CMD=curl http://127.0.0.1:9000/photo-backup/ -F bucket=photo-backup -F policy=eyJleHBpcmF0aW9uIjoiMjAyNi0xMi0xMlQxMToxODowMy45NzZaIiwiY29uZGl0aW9ucyI6W1siZXEiLCIkYnVja2V0IiwicGhvdG8tYmFja3VwIl0sWyJlcSIsIiRrZXkiLCJ2aWEtdXJsLnR4dCJdLFsiZXEiLCIkeC1hbXotZGF0ZSIsIjIwMjYxMjEyVDEwMTgwM1oiXSxbImVxIiwiJHgtYW16LWFsZ29yaXRobSIsIkFXUzQtSE1BQy1TSEEyNTYiXSxbImVxIiwiJHgtYW16LWNyZWRlbnRpYWwiLCJkZW1vMXVzZXIvMjAyNjEyMTIvdXMtZWFzdC0xL3MzL2F3czRfcmVxdWVzdCJdXX0= -F x-amz-algorithm=AWS4-HMAC-SHA256 -F x-amz-credential=demo1user/20261212/us-east-1/s3/aws4_request -F x-amz-date=20261212T101803Z -F x-amz-signature=ad29e50c07cce4433d1a0965afe1e5db4f0db3359697ba52053bf4194d776872 -F key=via-url.txt -F file=@<FILE>
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+100  1502    0     0  100  1502      0   408k --:--:-- --:--:-- --:--:--  488k
+--- 回读对象 ---
+hello via presigned upload
+--- 对象清单 ---
+[2026-12-12 10:18:03 UTC]    27B STANDARD via-url.txt

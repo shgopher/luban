@@ -1,0 +1,65 @@
+# 生产版：在同一个 Deployment 上补齐「资源额度 + 探针 + 滚动参数 + 安全上下文」
+# apply 一次就是一次滚动更新（注意 image 仍是 1.0，所以只有配置变了）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: demo
+  namespace: demo
+spec:
+  replicas: 2
+  revisionHistoryLimit: 3        # 留 3 个历史版本给 rollout undo 用
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                # 先多起 1 个新的
+      maxUnavailable: 0          # 且不许先杀掉旧的：保证滚动期间容量不掉
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    metadata:
+      labels:
+        app: demo
+    spec:
+      terminationGracePeriodSeconds: 15   # 删 Pod 时给进程 15 秒收尾
+      containers:
+        - name: app
+          image: demo/svc:1.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: DATA_DIR
+              value: /data
+          resources:
+            requests:              # 调度依据：节点至少要空出这么多才放得下
+              cpu: 50m
+              memory: 32Mi
+            limits:                # 上限：超了就被限流 / 被 OOM 杀
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:          # 「能不能接流量」——失败就从 Service 的 endpoints 里摘掉
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 2
+            failureThreshold: 2
+          livenessProbe:           # 「还活着吗」——连续失败就重启容器
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:         # 和 6.0 那三条 docker 参数一一对应
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data           # 可写目录只能靠挂载给，因为根文件系统只读
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir: {}             # Pod 内临时目录：Pod 删了就没，要活过 Pod 得换 PVC

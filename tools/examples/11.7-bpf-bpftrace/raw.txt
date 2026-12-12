@@ -1,0 +1,180 @@
+# 11.7 eBPF 实测留存（2026-12-12）
+# 环境：阿里云 ECS，Ubuntu 24.04.1 LTS / Linux 6.8.0-48-generic / x86_64 / 1 vCPU / 1.9 GB
+# 全部输出来自该机真实执行；命令在下面逐条给出，未跑的一律不写。
+
+$ grep PRETTY /etc/os-release; uname -sr; uname -m; nproc; free -m | head -2
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+Linux 6.8.0-48-generic
+x86_64
+1
+               total        used        free      shared  buff/cache   available
+Mem:            1968         451         375           2        1335        1516
+
+$ ls -l /sys/kernel/btf/vmlinux
+-r--r--r-- 1 root root 6061247 Dec 12 09:33 /sys/kernel/btf/vmlinux
+
+$ for t in bpftool bpftrace clang llvm-strip docker perf git curl make gcc; do printf "%-10s" $t; command -v $t || echo MISSING; done
+bpftool   /usr/sbin/bpftool
+bpftrace  /usr/bin/bpftrace
+clang     MISSING
+llvm-stripMISSING
+docker    MISSING
+perf      /usr/bin/perf
+git       /usr/bin/git
+curl      /usr/bin/curl
+make      MISSING
+gcc       /usr/bin/gcc
+
+$ mount | grep -E 'debugfs|tracefs'
+tracefs on /sys/kernel/tracing type tracefs (rw,nosuid,nodev,noexec,relatime)
+debugfs on /sys/kernel/debug type debugfs (rw,nosuid,nodev,noexec,relatime)
+tracefs on /sys/kernel/debug/tracing type tracefs (rw,nosuid,nodev,noexec,relatime)
+
+$ sysctl kernel.perf_event_paranoid kernel.unprivileged_bpf_disabled
+kernel.perf_event_paranoid = 1
+kernel.unprivileged_bpf_disabled = 2
+
+## 一、装：安装工具链（apt 静默安装，输出为安装后逐条验证）
+
+$ export DEBIAN_FRONTEND=noninteractive
+$ apt-get install -y clang llvm libbpf-dev make golang-go
+$ clang --version | head -1
+Ubuntu clang version 18.1.3 (1ubuntu1)
+$ llvm-strip --version | head -1
+llvm-strip, compatible with GNU strip
+$ bpftool version
+bpftool v7.4.0
+using libbpf v1.4
+features:
+$ go version
+go version go1.22.2 linux/amd64
+$ ls -l /usr/include/bpf/bpf_helpers.h
+-rw-r--r-- 1 root root 15129 Mar 31 2024 /usr/include/bpf/bpf_helpers.h
+
+## 二、起：最短路径 bpftrace
+
+$ bpftrace --version
+bpftrace v0.20.2
+$ bpftrace -l 'tracepoint:syscalls:sys_enter_execve'
+tracepoint:syscalls:sys_enter_execve
+
+$ timeout 8 bpftrace execve.bt > bt.txt 2>&1 & PID=$!; sleep 1; /root/ebpf-lab/trigger.sh >/dev/null; wait $PID
+$ cat bt.txt
+Attaching 1 probe...
+762425 bash         /root/ebpf-lab/trigger.sh
+762426 trigger.sh   /bin/ls
+762427 trigger.sh   /bin/echo
+762428 trigger.sh   /usr/bin/id
+$ echo $?   # timeout 的退出码
+124
+
+## 三、起：可分发路径 libbpf + CO-RE
+
+$ cd /root/ebpf-lab
+$ bpftool btf dump file /sys/kernel/btf/vmlinux format c > vmlinux.h
+$ echo $? size=$(wc -c < vmlinux.h)
+btf dump exit=0 size=3136090
+$ clang -g -O2 -target bpf -D__TARGET_ARCH_x86_64 -I. -c execve.bpf.c -o execve.bpf.o
+$ echo "clang exit=$?"
+clang exit=0
+$ bpftool gen skeleton execve.bpf.o > execve.skel.h
+$ echo "skel exit=$? size=$(wc -c < execve.skel.h)"
+skel exit=0 size=26421
+$ gcc -O2 -g -Wall -I. execve.c -lbpf -lelf -lz -o execve
+$ echo "gcc exit=$?"
+gcc exit=0
+$ ls -lh execve.bpf.o execve.skel.h execve
+-rwxr-xr-x 1 root root  34K Dec 12 09:59 execve
+-rw-r--r-- 1 root root 7.4K Dec 12 09:59 execve.bpf.o
+-rw-r--r-- 1 root root  26K Dec 12 09:59 execve.skel.h
+
+$ ./execve > run2.txt 2>&1 & EPID=$!; sleep 1; /bin/ls /tmp >/dev/null; /bin/echo marker; /usr/bin/id >/dev/null; wait $EPID
+$ cat run2.txt
+探针已挂载，5 秒内在本机执行几次 ls / 即可看到事件
+PID=760317 UID=0     COMM=bash         FILE=/bin/ls
+PID=760318 UID=0     COMM=bash         FILE=/bin/echo
+PID=760319 UID=0     COMM=bash         FILE=/usr/bin/id
+
+## 四、连：Go 侧只写用户态（cilium/ebpf）
+
+$ export GOPROXY=https://goproxy.cn,direct
+$ go mod init ebpf-lab
+$ go get github.com/cilium/ebpf@v0.16.0
+$ go build -o execve-go .
+$ ls -lh execve-go
+-rwxr-xr-x 1 root root 4.1M Dec 12 10:01 execve-go
+
+$ ./execve-go > gorun.txt 2>&1 & PID=$!; sleep 1; /bin/ls /tmp >/dev/null; /bin/echo go-marker; /usr/bin/whoami >/dev/null; wait $PID
+$ cat gorun.txt
+Go 侧已挂载，等待 3 条 execve 事件……
+PID=761544 UID=0     COMM=bash         FILE=/bin/ls
+PID=761545 UID=0     COMM=bash         FILE=/bin/echo
+PID=761546 UID=0     COMM=bash         FILE=/usr/bin/whoami
+
+## 五、验：别靠猜
+
+$ bpftool feature probe 2>/dev/null | grep program_type | head -6
+eBPF program_type socket_filter is available
+eBPF program_type kprobe is available
+eBPF program_type sched_cls is available
+eBPF program_type sched_act is available
+eBPF program_type tracepoint is available
+eBPF program_type xdp is available
+
+$ cd /root/ebpf-lab && ./execve >/dev/null 2>&1 & sleep 1; bpftool prog list | tail -4
+3054: tracepoint  name handle_execve  tag 67493cf06651fb69  gpl
+	loaded_at 2026-12-12T10:02:24+0000  uid 0
+	xlated 216B  jited 126B  memlock 4096B  map_ids 234
+	btf_id 203
+
+## 六、退：程序退出 = 卸载；pin 的文件要手动删
+
+$ echo BEFORE=$(bpftool prog list | grep -c handle_execve); ./execve >/dev/null 2>&1 & sleep 1; echo DURING=$(bpftool prog list | grep -c handle_execve); wait; echo AFTER=$(bpftool prog list | grep -c handle_execve); echo PINS=$(ls -A /sys/fs/bpf | wc -l)
+BEFORE=0
+DURING=1
+AFTER=0
+PINS=0
+
+$ bpftool map create /sys/fs/bpf/luban_tiny type hash key 4 value 4 entries 1 name luban_tiny
+$ rm -f /sys/fs/bpf/luban_tiny   # pin 的程序/map 只能这样取消
+
+## 七、三条失败路径（真实报错原文）
+
+# ① 权限：非 root 连 map 都建不了
+$ setpriv --reuid=65534 --regid=65534 --clear-groups bpftool map create /sys/fs/bpf/luban_noperm type hash key 4 value 4 entries 1 name luban_noperm
+Error: map create failed: Operation not permitted
+exit=255
+$ su -s /bin/bash nobody -c "bpftrace -e 'tracepoint:syscalls:sys_enter_execve { printf(\"hit\n\"); }' -c /bin/true"
+ERROR: bpftrace currently only supports running as the root user.
+exit=1
+
+# ② 资源满：map 的 max_entries=1，写第二个 key 被拒
+$ bpftool map update pinned /sys/fs/bpf/luban_tiny key 1 0 0 0 value 1 0 0 0
+first=0
+$ bpftool map update pinned /sys/fs/bpf/luban_tiny key 2 0 0 0 value 2 0 0 0
+Error: update failed: Argument list too long
+second=249
+$ bpftool map dump pinned /sys/fs/bpf/luban_tiny
+key: 01 00 00 00  value: 01 00 00 00
+Found 1 element
+
+# ③ 配置错：验证器拒绝无出口的循环（clang 编译通过，加载被拒）
+$ clang -g -O2 -target bpf -D__TARGET_ARCH_x86_64 -I. -c bad.bpf.c -o bad.bpf.o
+clang OK, size=4848
+$ bpftool prog load bad.bpf.o /sys/fs/bpf/luban_bad type tracepoint
+libbpf: prog 'bad': BPF program load failed: Invalid argument
+libbpf: prog 'bad': -- BEGIN PROG LOAD LOG --
+0: R1=ctx() R10=fp0
+; int bad(struct trace_event_raw_sys_enter *ctx)
+...
+; while (1) {
+5: (05) goto pc-4
+; i++;
+2: (61) r1 = *(u32 *)(r10 -4)         ; R1_w=scalar(smin=0,smax=umax=0xffffffff,var_off=(0x0; 0xffffffff)) R10=fp0 fp-8=mmmm????
+infinite loop detected at insn 2
+cur state: R1_w=scalar(smin=umin=1,smax=umax=0x100000000,var_off=(0x0; 0x1ffffffff)) R10=fp0 fp-8=mmmm????
+old state: R1_w=scalar(smin=umin=1,smax=umax=0x100000000,var_off=(0x0; 0x1ffffffff)) R10=fp0 fp-8_r=mmmm????
+libbpf: prog 'bad': failed to load: -22
+libbpf: failed to load object 'bad.bpf.o'
+Error: failed to load object file
+load exit=255

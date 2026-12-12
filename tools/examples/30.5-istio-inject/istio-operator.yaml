@@ -1,0 +1,17 @@
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+metadata:
+  name: luban-istio
+spec:
+  profile: default
+  components:
+    ingressGateways:
+    - name: istio-ingressgateway
+      enabled: false
+  values:
+    pilot:
+      autoscaleEnabled: false
+      resources:
+        requests:
+          cpu: 50m
+          memory: 256Mi

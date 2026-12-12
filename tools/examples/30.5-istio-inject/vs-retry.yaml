@@ -1,0 +1,19 @@
+# 30.5 实验：重试策略（验）
+# 挂在客户端侧：调 server 的请求失败 5xx 时最多重试 2 次（共 3 次尝试）。
+# 配套 server 的计数逻辑：前两次 500、第三次 200 —— 打开 VS 前一次就拿到 500，打开后拿到 200 且 server 日志出现 3 条 hit。
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: server
+  namespace: shop
+spec:
+  hosts:
+  - server
+  http:
+  - route:
+    - destination:
+        host: server
+        port: {number: 8080}
+    retries:
+      attempts: 2
+      retryOn: 5xx

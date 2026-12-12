@@ -1,0 +1,272 @@
+### 0 版本（节点镜像要和 kubectl 同一代，别混着用）
+kind v0.33.0 go1.27.1 darwin/arm64
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+
+### 1 起集群：kind 把控制面跑在一个 Docker 容器里
+集群 d70 已存在，直接复用
+Kubernetes control plane is running at https://127.0.0.1:64249
+CoreDNS is running at https://127.0.0.1:64249/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+NAME                STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION            CONTAINER-RUNTIME
+d70-control-plane   Ready    control-plane   15m   v1.37.0   172.20.0.2    <none>        Debian GNU/Linux 13 (trixie)   7.0.14-linuxkit (arm64)   containerd://2.3.4
+
+### 1b 把本地镜像塞进集群（kind 没有 registry，用 load）
+Image: "demo/svc:1.0" with ID "sha256:492d4414daebd4d457c59b0420ab74b3e72bc1883e62f69e2ce3bc043ee08a30" not yet present on node "d70-control-plane", loading...
+Image: "demo/svc:1.1" with ID "sha256:43fc7207d2fa89fb4bc6f2efad2f33eb8bf2acd21c7acae66c80ee2664fe50b0" not yet present on node "d70-control-plane", loading...
+
+### 2 第一个对象：namespace + 最小 Deployment
+--- 不知道自己该写哪些字段时，先让 kubectl 生成一份骨架（--dry-run=client 只生成不发请求）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: skel
+  name: skel
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: skel
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: skel
+    spec:
+
+namespace/demo created
+deployment.apps/demo created
+deployment "demo" successfully rolled out
+NAME                   READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES         SELECTOR
+deployment.apps/demo   2/2     2            2           1s    app          demo/svc:1.0   app=demo
+
+NAME                             DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES         SELECTOR
+replicaset.apps/demo-f7d6999b6   2         2         2       1s    app          demo/svc:1.0   app=demo,pod-template-hash=f7d6999b6
+
+NAME                       READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+pod/demo-f7d6999b6-rk2hp   1/1     Running   0          1s    10.244.0.65   d70-control-plane   <none>           <none>
+pod/demo-f7d6999b6-wmz2b   1/1     Running   0          1s    10.244.0.66   d70-control-plane   <none>           <none>
+
+--- describe deploy：它的 selector 与 template 标签必须对上
+Name:                   demo
+Namespace:              demo
+CreationTimestamp:      Sat, 12 Dec 2026 17:34:30 +0800
+Labels:                 app=demo
+Annotations:            deployment.kubernetes.io/revision: 1
+Selector:               app=demo
+Replicas:               2 desired | 2 updated | 2 total | 2 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app=demo
+Events:
+  Type    Reason             Age   From                   Message
+  ----    ------             ----  ----                   -------
+  Normal  ScalingReplicaSet  1s    deployment-controller  Scaled up replica set demo-f7d6999b6 from 0 to 2
+
+--- 对照实验：kubectl run 起的那一个 Pod，没有控制器负责，删了就是删了
+pod/solo created
+NAME                   READY   STATUS    RESTARTS   AGE
+demo-f7d6999b6-rk2hp   1/1     Running   0          4s
+demo-f7d6999b6-wmz2b   1/1     Running   0          4s
+solo                   1/1     Running   0          3s
+pod "solo" deleted from demo namespace
+NAME                   READY   STATUS    RESTARTS   AGE
+demo-f7d6999b6-rk2hp   1/1     Running   0          9s
+demo-f7d6999b6-wmz2b   1/1     Running   0          9s
+（清单里只剩 Deployment 的两个 Pod：solo 没了，也没人补它）
+
+--- kubectl 自己发的就是一个 HTTP 请求（-v=8 把请求行打出来）
+I1212 17:34:39.112010   83165 round_trippers.go:527] "Request" verb="GET" url="https://127.0.0.1:64249/api/v1/namespaces/demo/pods?limit=500" headers=
+I1212 17:34:39.122232   83165 round_trippers.go:632] "Response" status="200 OK" headers=<
+
+### 3 三条看状态与进容器：get / describe / logs / exec
+随便挑一个：demo-f7d6999b6-rk2hp
+Name:             demo-f7d6999b6-rk2hp
+Namespace:        demo
+Priority:         0
+Service Account:  default
+Node:             d70-control-plane/172.20.0.2
+Start Time:       Sat, 12 Dec 2026 17:34:30 +0800
+Labels:           app=demo
+                  pod-template-hash=f7d6999b6
+Annotations:      <none>
+Status:           Running
+IP:               10.244.0.65
+IPs:
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+--- logs（一个 Deployment 有多个 Pod 时，logs 会随便挑一个）
+Found 2 pods, using pod/demo-f7d6999b6-rk2hp
+2026/12/12 09:34:31 listening on 0.0.0.0:8080 (version=1.0, data=/data)
+--- exec
+PID   USER     TIME  COMMAND
+    1 root      0:00 /app
+   15 root      0:00 ps -ef
+
+### 4 Service：一个稳定的名字 + 一组 endpoints
+service/demo created
+NAME   TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)   AGE
+demo   ClusterIP   10.96.82.13   <none>        80/TCP    0s
+NAME         ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+demo-pvr2s   IPv4          8080    10.244.0.66,10.244.0.65   0s
+--- 集群内按名字访问（拿同一个镜像当客户端，省一次拉取）
+短名 demo → ok
+全名 → ok
+--- 从本机进集群：port-forward（临时隧道，不是对外发布）
+{"hostname":"demo-f7d6999b6-rk2hp","msg":"hello from container","pid":1,"requests":1,"uptime_s":13,"version":"1.0"}
+Forwarding from 127.0.0.1:18080 -> 8080
+Forwarding from [::1]:18080 -> 8080
+Handling connection for 18080
+
+### 5 自愈：删一个 Pod，谁把它补回来
+删掉 demo-f7d6999b6-rk2hp（删的时候计时）
+pod "demo-f7d6999b6-rk2hp" deleted from demo namespace
+从发出删除到「旧 Pod 消失 + 两个新副本都 Ready」：1.04s
+NAME                   READY   STATUS    RESTARTS   AGE
+demo-f7d6999b6-4bbsv   1/1     Running   0          1s
+demo-f7d6999b6-wmz2b   1/1     Running   0          19s
+--- watch 流里看到的事件（时间戳是事件到达客户端的时刻）
+GET https://127.0.0.1:64249/api/v1/namespaces/demo/pods?watch=1&resourceVersion=0
+→ 200 OK（连上了就会挂着，不再返回）
+
+17:34:46.308  ADDED     demo-f7d6999b6-rk2hp         phase=Running  node=d70-control-plane
+17:34:46.308  ADDED     demo-f7d6999b6-wmz2b         phase=Running  node=d70-control-plane
+17:34:48.394  MODIFIED  demo-f7d6999b6-rk2hp         phase=Running  node=d70-control-plane
+17:34:48.468  ADDED     demo-f7d6999b6-4bbsv         phase=Pending  node=
+17:34:48.468  MODIFIED  demo-f7d6999b6-rk2hp         phase=Running  node=d70-control-plane
+17:34:48.509  MODIFIED  demo-f7d6999b6-4bbsv         phase=Pending  node=d70-control-plane
+17:34:48.558  MODIFIED  demo-f7d6999b6-4bbsv         phase=Pending  node=d70-control-plane
+17:34:48.686  MODIFIED  demo-f7d6999b6-rk2hp         phase=Failed   node=d70-control-plane
+17:34:48.951  MODIFIED  demo-f7d6999b6-4bbsv         phase=Pending  node=d70-control-plane
+17:34:49.027  MODIFIED  demo-f7d6999b6-4bbsv         phase=Running  node=d70-control-plane
+17:34:49.040  MODIFIED  demo-f7d6999b6-rk2hp         phase=Failed   node=d70-control-plane
+17:34:49.046  DELETED   demo-f7d6999b6-rk2hp         phase=Failed   node=d70-control-plane
+
+### 5b 扩容、缩容
+deployment.apps/demo scaled
+deployment "demo" successfully rolled out
+NAME                   READY   STATUS    RESTARTS   AGE
+demo-f7d6999b6-4bbsv   1/1     Running   0          10s
+demo-f7d6999b6-spj9n   1/1     Running   0          1s
+demo-f7d6999b6-wmz2b   1/1     Running   0          28s
+deployment.apps/demo scaled
+deployment "demo" successfully rolled out
+
+### 6 滚动更新与回滚（先看两个 ReplicaSet 并存）
+deployment.apps/demo image updated
+Waiting for deployment "demo" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "demo" rollout to finish: 1 old replicas are pending termination...
+deployment "demo" successfully rolled out
+两个副本从 1.0 换到 1.1 的墙钟：0.97s
+NAME             DESIRED   CURRENT   READY   AGE
+demo-84c9fbff7   2         2         2       1s
+demo-f7d6999b6   0         0         0       29s
+NAME                   IMAGE
+demo-84c9fbff7-fnndn   demo/svc:1.1
+demo-84c9fbff7-nj6bp   demo/svc:1.1
+demo-f7d6999b6-4bbsv   demo/svc:1.0
+demo-f7d6999b6-spj9n   demo/svc:1.0
+demo-f7d6999b6-wmz2b   demo/svc:1.0
+--- 历史
+deployment.apps/demo 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         镜像 1.0 → 1.1
+
+--- 回滚
+Warning: resource deployments/demo was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/demo rolled back
+deployment "demo" successfully rolled out
+NAME                   IMAGE
+demo-84c9fbff7-fnndn   demo/svc:1.1
+demo-f7d6999b6-6zbz4   demo/svc:1.0
+demo-f7d6999b6-nwcsx   demo/svc:1.0
+
+### 7 生产版清单：额度 + 探针 + 滚动参数 + 安全上下文
+deployment.apps/demo configured
+deployment "demo" successfully rolled out
+--- 再 apply 一次：什么都没变，它就什么都不做（幂等）
+deployment.apps/demo unchanged
+NAME                    READY   STATUS    RESTARTS   AGE
+demo-66dd55fb4c-bvhfm   1/1     Running   0          2s
+demo-66dd55fb4c-dzqvk   1/1     Running   0          1s
+demo-f7d6999b6-6zbz4    0/1     Error     0          2s
+demo-f7d6999b6-nwcsx    0/1     Error     0          3s
+--- 加固生效：容器里不是 root，根文件系统只读
+uid=10001 gid=0(root) groups=0(root)
+touch: /tmp/x: Read-only file system
+--- 查字段不知道叫什么的时候
+GROUP:      apps
+KIND:       Deployment
+VERSION:    v1
+
+FIELD: rollingUpdate <RollingUpdateDeployment>
+
+
+DESCRIPTION:
+    Rolling update config params. Present only if DeploymentStrategyType =
+    RollingUpdate.
+    Spec to control the desired behavior of rolling update.
+    
+FIELDS:
+  maxSurge	<IntOrString>
+
+### 8 五条失败路径
+--- ① 镜像 tag 打错：ImagePullBackOff
+NAME                    READY   STATUS             RESTARTS   AGE
+demo-57d46649c4-dht8d   0/1     ImagePullBackOff   0          15s
+demo-66dd55fb4c-bvhfm   1/1     Running            0          17s
+demo-66dd55fb4c-dzqvk   1/1     Running            0          16s
+  Warning  Failed     13s               kubelet            spec.containers{app}: Failed to pull image "demo/svc:9.9": failed to pull and unpack image "docker.io/demo/svc:9.9": failed to resolve reference "docker.io/demo/svc:9.9": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     13s               kubelet            spec.containers{app}: Error: ErrImagePull
+  Warning  Failed     12s               kubelet            spec.containers{app}: Error: ImagePullBackOff
+Warning: resource deployments/demo was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment "demo" successfully rolled out
+
+--- ② 命令起来就退出：反复重启
+NAME                         READY   STATUS   RESTARTS      AGE
+bad-crash-5d9f85c7b7-dkmpl   0/1     Error    2 (24s ago)   25s
+启动即退出
+  Warning  BackOff    11s (x3 over 23s)  kubelet            spec.containers{app}: Back-off restarting failed container app in pod bad-crash-5d9f85c7b7-dkmpl_demo(da82ad00-32e0-4222-b5ca-f311ee6e34ab)
+Error exit=1
+
+--- ③ 要的资源节点给不出：Pending
+NAME                       READY   STATUS    RESTARTS   AGE
+bad-big-6bfc4f5448-l7hz6   0/1     Pending   0          8s
+  Warning  FailedScheduling  9s (x2 over 9s)  default-scheduler  0/1 nodes are available: 1 Insufficient memory. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+--- 对着没起来的 Pod 做 port-forward：
+error: unable to forward port because pod is not running. Current status=Pending
+
+--- ④ Service 的 selector 写错：endpoints 空了
+NAME         ADDRESSTYPE   PORTS     ENDPOINTS   AGE
+demo-pvr2s   IPv4          <unset>   <unset>     76s
+wget: can't connect to remote host (10.96.82.13): Connection refused
+wget 退出码 1
+
+--- ⑤ 探针端口写错：滚动卡住，新 Pod 永远不 Ready
+Waiting for deployment "demo" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+NAME                    READY   STATUS    RESTARTS   AGE
+demo-5d4c666566-g7sjm   0/1     Running   0          18s
+demo-66dd55fb4c-bvhfm   1/1     Running   0          78s
+demo-66dd55fb4c-dzqvk   1/1     Running   0          77s
+10.244.0.75 ready = True ← demo-66dd55fb4c-bvhfm
+10.244.0.76 ready = True ← demo-66dd55fb4c-dzqvk
+10.244.0.80 ready = False ← demo-5d4c666566-g7sjm
+Warning: resource deployments/demo was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment "demo" successfully rolled out
+
+### 9 收尾：删 namespace 就是删掉里面的一切
+namespace "demo" deleted
+demo                 Terminating   110s
+
+集群还在，想继续玩就接着敲；要彻底清掉：kind delete cluster --name d70

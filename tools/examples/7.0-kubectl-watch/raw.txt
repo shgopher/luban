@@ -1,0 +1,15 @@
+GET https://127.0.0.1:64249/api/v1/namespaces/demo/pods?watch=1&resourceVersion=0
+→ 200 OK（连上了就会挂着，不再返回）
+
+17:34:46.308  ADDED     demo-f7d6999b6-rk2hp         phase=Running  node=d70-control-plane
+17:34:46.308  ADDED     demo-f7d6999b6-wmz2b         phase=Running  node=d70-control-plane
+17:34:48.394  MODIFIED  demo-f7d6999b6-rk2hp         phase=Running  node=d70-control-plane
+17:34:48.468  ADDED     demo-f7d6999b6-4bbsv         phase=Pending  node=
+17:34:48.468  MODIFIED  demo-f7d6999b6-rk2hp         phase=Running  node=d70-control-plane
+17:34:48.509  MODIFIED  demo-f7d6999b6-4bbsv         phase=Pending  node=d70-control-plane
+17:34:48.558  MODIFIED  demo-f7d6999b6-4bbsv         phase=Pending  node=d70-control-plane
+17:34:48.686  MODIFIED  demo-f7d6999b6-rk2hp         phase=Failed   node=d70-control-plane
+17:34:48.951  MODIFIED  demo-f7d6999b6-4bbsv         phase=Pending  node=d70-control-plane
+17:34:49.027  MODIFIED  demo-f7d6999b6-4bbsv         phase=Running  node=d70-control-plane
+17:34:49.040  MODIFIED  demo-f7d6999b6-rk2hp         phase=Failed   node=d70-control-plane
+17:34:49.046  DELETED   demo-f7d6999b6-rk2hp         phase=Failed   node=d70-control-plane

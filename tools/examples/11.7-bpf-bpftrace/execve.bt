@@ -1,0 +1,4 @@
+tracepoint:syscalls:sys_enter_execve
+{
+    printf("%-6d %-12s %s\n", pid, comm, str(args.filename));
+}
