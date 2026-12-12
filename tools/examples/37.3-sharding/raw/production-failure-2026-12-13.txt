@@ -1,0 +1,22 @@
+【连】两库均连上，MySQL 版本 legacy=8.0.46 / new=8.0.46
+
+【分区】同一库内 PARTITION BY HASH(user_id) PARTITIONS 4，EXPLAIN 看扫了哪几段：
+  WHERE user_id=1        → 分区 p1
+  WHERE user_id IN (1,2) → 分区 p1,p2
+  物理段数量：4（SQL 仍打到一个库，事务/JOIN/唯一索引都在库内）
+
+【分片】user_id % 2 路由到两个库（本机用两个 schema 代替两台实例，连接与 SQL 都是真的）：
+  user_id=1 → newshard(B)
+  user_id=2 → legacy(A)
+  user_id=3 → newshard(B)
+  user_id=4 → legacy(A)
+  查全部订单：legacy=2 条 + newshard=2 条，应用层归并得 4 条（不带分片键就扇出）
+
+【失败1】两片各自自增：legacy 新 id=1，newshard 新 id=1 → 全局撞号 true
+
+【失败2】新片 DSN 故意写错密码，模拟双写时新片写失败：
+  新片写返回：Error 1045 (28000): Access denied for user 'root'@'192.168.65.1' (using password: YES)
+  老片照常提交，当前 legacy=3 条 / newshard=2 条；差异 1 条
+
+【校验】切流前对比两片行数，差异=1 条
+  校验不通过：拒绝切流，读仍 100% 走 legacy（可退）

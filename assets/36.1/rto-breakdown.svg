@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="470" viewBox="0 0 900 470" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <text x="32" y="42" font-size="21" fill="#1f2937" font-weight="bold">58 分钟 RTO 被谁吃掉</text>
+  <text x="32" y="68" font-size="13" fill="#4b5563">条形长度 = 耗时（分钟）。蓝＝搬数据，橙＝等人/验证/切流，灰＝资源与启动</text>
+
+  <!-- scale: x0=250, 1 min = 18px, 18 min = 324px -->
+  <g font-size="13">
+    <!-- detection 3 -->
+    <text x="32" y="112" fill="#374151">检测（故障→确认）</text>
+    <rect x="250" y="98" width="54" height="22" fill="#64748b"/>
+    <text x="312" y="114" fill="#64748b">3 min · 5.2%</text>
+    <!-- decision 12 -->
+    <text x="32" y="152" fill="#374151">决策 / 审批</text>
+    <rect x="250" y="138" width="216" height="22" fill="#b45309"/>
+    <text x="474" y="154" fill="#b45309">12 min · 20.7%</text>
+    <!-- resource 5 -->
+    <text x="32" y="192" fill="#374151">资源就绪</text>
+    <rect x="250" y="178" width="90" height="22" fill="#94a3b8"/>
+    <text x="348" y="194" fill="#64748b">5 min · 8.6%</text>
+    <!-- data 18 -->
+    <text x="32" y="232" fill="#1d4ed8" font-weight="bold">数据恢复（重放日志）</text>
+    <rect x="250" y="218" width="324" height="22" fill="#1d4ed8"/>
+    <text x="582" y="234" fill="#1d4ed8" font-weight="bold">18 min · 31.0%</text>
+    <!-- warmup 6 -->
+    <text x="32" y="272" fill="#374151">服务启动与预热</text>
+    <rect x="250" y="258" width="108" height="22" fill="#94a3b8"/>
+    <text x="366" y="274" fill="#64748b">6 min · 10.3%</text>
+    <!-- verify 10 -->
+    <text x="32" y="312" fill="#374151">验证（功能/数据一致）</text>
+    <rect x="250" y="298" width="180" height="22" fill="#b45309"/>
+    <text x="438" y="314" fill="#b45309">10 min · 17.2%</text>
+    <!-- traffic 4 -->
+    <text x="32" y="352" fill="#374151">流量切入（DNS/网关）</text>
+    <rect x="250" y="338" width="72" height="22" fill="#b45309"/>
+    <text x="330" y="354" fill="#b45309">4 min · 6.9%</text>
+  </g>
+
+  <!-- conclusion -->
+  <line x1="32" y1="382" x2="868" y2="382" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="32" y="412" font-size="15" fill="#1d4ed8" font-weight="bold">真正搬数据：18 分钟（31%）</text>
+  <text x="380" y="412" font-size="15" fill="#b45309" font-weight="bold">等人 + 验证 + 切流：29 分钟（50%）</text>
+  <text x="32" y="444" font-size="13" fill="#4b5563">结论：换更快的存储只动那 18 分钟；压缩 RTO 的主要杠杆在审批和验证流程。</text>
+</svg>

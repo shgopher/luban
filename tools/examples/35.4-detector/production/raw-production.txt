@@ -1,0 +1,39 @@
+== 0 构建镜像 ==
+image: sha256:72020a75227b9f9d30e9b2e59ba2e2c0083e452425be397cd070a6a2460b949e
+
+== A 默认：探针与 φ ==
+GET /livez  -> 200 live ok
+GET /readyz -> 200 ready ok
+GET /phi    -> {"phi":0.0015829549193172746,"wait_s":0.631130833,"mean_s":1,"std_s":0.13743685418725535}
+docker inspect health -> healthy
+
+== B 注入依赖故障：readiness 失败，liveness 仍成功 ==
+GET /livez  -> 200 live ok
+GET /readyz -> 503 ready down (dependency injected)
+docker inspect health -> unhealthy
+
+== C 注入进程故障：liveness 失败，健康检查盯 /livez 才看见 ==
+GET /livez  -> 500 live down (injected)
+GET /readyz -> 200 ready ok
+docker inspect health -> unhealthy
+
+== D 注入一次 1.2s 心跳停顿：每 200ms 采样一次 ==
+t≈0.2s  phi=0.00 wait=0.08  ready=200  live=200
+t≈0.4s  phi=0.00 wait=0.40  ready=200  live=200
+t≈0.6s  phi=0.01 wait=0.72  ready=200  live=200
+t≈0.8s  phi=0.61 wait=1.09  ready=200  live=200
+t≈1.0s  phi=2.65 wait=1.39  ready=503  live=200
+t≈1.2s  phi=6.72 wait=1.70  ready=503  live=200
+t≈1.4s  phi=14.13 wait=2.06  ready=503  live=200
+t≈1.6s  phi=0.00 wait=0.20  ready=200  live=200
+t≈1.8s  phi=0.02 wait=0.49  ready=200  live=200
+t≈2.0s  phi=0.09 wait=0.76  ready=200  live=200
+t≈2.2s  phi=0.00 wait=0.05  ready=200  live=200
+t≈2.4s  phi=0.01 wait=0.33  ready=200  live=200
+t≈2.6s  phi=0.04 wait=0.61  ready=200  live=200
+t≈2.8s  phi=0.14 wait=0.89  ready=200  live=200
+
+== E K8s 配置：本机无集群，Pod 重启行为未验证 ==
+kubectl: E1213 06:07:03.348099   78180 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+kubectl: error: unable to recognize "k8s.yaml": Get "http://localhost:8080/api?timeout=32s": dial tcp [::1]:8080: connect: connection refused
+YAML OK: Deployment luban354-demo

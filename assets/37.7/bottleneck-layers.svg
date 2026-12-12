@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" role="img" aria-label="三层管道中只扩 service 层，数据库利用率仍贴着上限">
+  <rect width="680" height="280" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">扩了 8 倍 service，天花板仍在 db</text>
+  <text x="24" y="54" font-family="sans-serif" font-size="12" fill="#57534e">同一组输入：gateway 64×0.2ms，service 4→32×2.58ms，db 8×5ms</text>
+
+  <g font-family="sans-serif" font-size="12">
+    <rect x="20" y="84" width="180" height="92" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="110" y="108" text-anchor="middle" fill="#1d4ed8" font-weight="bold">gateway</text>
+    <text x="110" y="130" text-anchor="middle" fill="#57534e">并发 64 · 容量 320000</text>
+    <rect x="36" y="144" width="148" height="12" rx="4" fill="#eff6ff"/>
+    <rect x="36" y="144" width="4" height="12" rx="4" fill="#1d4ed8"/>
+    <text x="110" y="171" text-anchor="middle" fill="#1d4ed8">利用率低 · 有充足余量</text>
+
+    <rect x="250" y="84" width="180" height="92" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="340" y="108" text-anchor="middle" fill="#b45309" font-weight="bold">service（4 → 32 副本）</text>
+    <text x="340" y="130" text-anchor="middle" fill="#57534e">可交付 1473 → 1520 QPS</text>
+    <rect x="266" y="144" width="148" height="12" rx="4" fill="#fff7ed"/>
+    <rect x="266" y="144" width="18" height="12" rx="4" fill="#b45309"/>
+    <text x="340" y="171" text-anchor="middle" fill="#b45309">利用率 95% → 12%（排队被擦掉）</text>
+
+    <rect x="480" y="84" width="180" height="92" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="570" y="108" text-anchor="middle" fill="#0f766e" font-weight="bold">db（8 并发，没动）</text>
+    <text x="570" y="130" text-anchor="middle" fill="#57534e">可交付 1520 QPS（天花板）</text>
+    <rect x="496" y="144" width="148" height="12" rx="4" fill="#ccfbf1"/>
+    <rect x="496" y="144" width="141" height="12" rx="4" fill="#0f766e"/>
+    <text x="570" y="171" text-anchor="middle" fill="#0f766e">利用率 92% → 95%（一直贴顶）</text>
+  </g>
+
+  <g fill="#0f766e" font-size="18">
+    <text x="204" y="132">→</text>
+    <text x="434" y="132">→</text>
+  </g>
+
+  <rect x="24" y="204" width="632" height="50" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text x="40" y="226" font-family="sans-serif" font-size="12" fill="#1d4ed8" font-weight="bold">判据：找那个「别人都降了、它一直贴顶」的层</text>
+  <text x="40" y="244" font-family="sans-serif" font-size="12" fill="#57534e">端到端 P99 从 100ms 降到 63ms 只说明排队少了；吞吐只涨 3.2% 才是天花板的真面目。</text>
+</svg>

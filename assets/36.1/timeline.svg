@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="300" viewBox="0 0 920 300" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="920" height="300" fill="#fcfbf8"/>
+  <text x="32" y="44" font-size="21" fill="#1f2937" font-weight="bold">四个时刻，两条线段</text>
+  <text x="32" y="70" font-size="13" fill="#4b5563">RPO 从故障点往回量，RTO 从故障点往后量；中间还有一段“服务恢复了、数据没追上”</text>
+
+  <!-- time axis -->
+  <line x1="70" y1="180" x2="872" y2="180" stroke="#374151" stroke-width="3"/>
+  <polygon points="872,180 858,173 858,187" fill="#374151"/>
+  <text x="838" y="210" font-size="13" fill="#374151">时间 t →</text>
+
+  <!-- four points -->
+  <circle cx="160" cy="180" r="8" fill="#1d4ed8"/>
+  <circle cx="410" cy="180" r="8" fill="#b45309"/>
+  <circle cx="660" cy="180" r="8" fill="#0f766e"/>
+  <circle cx="820" cy="180" r="8" fill="#6b7280"/>
+
+  <text x="118" y="155" font-size="13" fill="#1d4ed8" font-weight="bold">最后确认点</text>
+  <text x="368" y="155" font-size="13" fill="#b45309" font-weight="bold">故障 T0</text>
+  <text x="618" y="155" font-size="13" fill="#0f766e" font-weight="bold">服务恢复</text>
+  <text x="780" y="155" font-size="13" fill="#6b7280" font-weight="bold">数据追平</text>
+
+  <!-- RPO segment (backward) -->
+  <line x1="160" y1="180" x2="410" y2="180" stroke="#1d4ed8" stroke-width="7" opacity="0.55"/>
+  <path d="M 410 180 L 392 172 L 392 188 Z" fill="#1d4ed8" opacity="0.55"/>
+  <text x="240" y="238" font-size="15" fill="#1d4ed8" font-weight="bold">RPO（往回量）</text>
+  <text x="243" y="260" font-size="12" fill="#4b5563">这段写入会丢</text>
+
+  <!-- RTO segment (forward) -->
+  <line x1="410" y1="180" x2="660" y2="180" stroke="#0f766e" stroke-width="7" opacity="0.55"/>
+  <path d="M 660 180 L 642 172 L 642 188 Z" fill="#0f766e" opacity="0.55"/>
+  <text x="480" y="238" font-size="15" fill="#0f766e" font-weight="bold">RTO（往后量）</text>
+  <text x="488" y="260" font-size="12" fill="#4b5563">用户看到不可用</text>
+
+  <!-- catch-up gap -->
+  <line x1="660" y1="180" x2="820" y2="180" stroke="#6b7280" stroke-width="7" opacity="0.45" stroke-dasharray="9 5"/>
+  <text x="688" y="238" font-size="15" fill="#6b7280" font-weight="bold">追平窗口</text>
+  <text x="688" y="260" font-size="12" fill="#4b5563">可读到旧值，写可能被覆盖</text>
+
+  <text x="32" y="290" font-size="11" fill="#9ca3af">注：T0 是第一个错误请求被处理的时刻，不是告警响的时刻。</text>
+</svg>

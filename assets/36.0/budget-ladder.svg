@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-label="灾备预算阶梯：四个档位的成本与年停机，以及相邻档位的单价">
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <text x="40" y="42" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2937">灾备预算阶梯：每少停一小时，要付多少钱</text>
+  <text x="40" y="68" font-family="sans-serif" font-size="13" fill="#6b7280">横轴是成本倍数（向右更贵），每级标出年停机；阶梯下方是相邻两档的单价</text>
+
+  <!-- 阶梯：四级，成本递增、年停机递减 -->
+  <!-- 第一级 单中心 -->
+  <rect x="55" y="330" width="185" height="80" rx="6" fill="#0f766e" opacity="0.12" stroke="#0f766e" stroke-width="2"/>
+  <text x="147" y="360" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">单中心 + 异地冷备</text>
+  <text x="147" y="384" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#374151">1.0 倍 · 年停机 34.8h</text>
+
+  <!-- 第二级 同城双活 -->
+  <rect x="260" y="255" width="185" height="80" rx="6" fill="#0f766e" opacity="0.18" stroke="#0f766e" stroke-width="2"/>
+  <text x="352" y="285" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">同城双活 + 异地冷备</text>
+  <text x="352" y="309" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#374151">2.1 倍 · 年停机 2.0h</text>
+
+  <!-- 第三级 两地三中心 -->
+  <rect x="465" y="180" width="185" height="80" rx="6" fill="#b45309" opacity="0.14" stroke="#b45309" stroke-width="2"/>
+  <text x="557" y="210" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">两地三中心</text>
+  <text x="557" y="234" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#374151">3.1 倍 · 年停机 0.1h</text>
+
+  <!-- 第四级 三地五中心 -->
+  <rect x="670" y="105" width="180" height="80" rx="6" fill="#b45309" opacity="0.2" stroke="#b45309" stroke-width="2"/>
+  <text x="760" y="135" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">三地五中心</text>
+  <text x="760" y="159" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#374151">5.2 倍 · 年停机 0.04h</text>
+
+  <!-- 台阶连接线（上升箭头） -->
+  <path d="M240 340 L260 305" stroke="#6b7280" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M445 265 L465 230" stroke="#6b7280" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M650 190 L670 155" stroke="#6b7280" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L7,3 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+
+  <!-- 单价注释：三级台阶的性价比，单独一行、字号缩小避免相邻文字粘连 -->
+  <text x="40" y="433" font-family="sans-serif" font-size="12" fill="#1d4ed8">单价①：+1.1 倍 ÷ 32.8h = 0.03 倍/h（最便宜，几乎总该爬）　单价②：+1.0 倍 ÷ 1.9h = 0.53 倍/h</text>
+  <text x="40" y="455" font-family="sans-serif" font-size="12" fill="#b45309" font-weight="bold">单价③：+2.1 倍 ÷ 0.06h = 35 倍/h（悬崖）：只有「停机按分钟赔钱」时才值得爬最后一级</text>
+</svg>

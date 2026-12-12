@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="阿姆达尔天花板曲线：横轴是执行单元数 n，纵轴是加速比；三条曲线对应可并行比例 p=0.5/0.75/0.9，各自贴近一条水平虚线天花板 1/(1-p)">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#1f2937">加速比随 n 增长，但撞上 p 决定的天花板</text>
+
+  <!-- y = 340 - (S-1)*28.9 ; grid -->
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#94a3b8">
+    <line x1="70" y1="340" x2="640" y2="340" stroke="#e2e8f0"/>
+    <text x="62" y="344" text-anchor="end">1</text>
+    <line x1="70" y1="282" x2="640" y2="282" stroke="#e2e8f0"/>
+    <text x="62" y="286" text-anchor="end">3</text>
+    <line x1="70" y1="224" x2="640" y2="224" stroke="#e2e8f0"/>
+    <text x="62" y="228" text-anchor="end">5</text>
+    <line x1="70" y1="166" x2="640" y2="166" stroke="#e2e8f0"/>
+    <text x="62" y="170" text-anchor="end">7</text>
+    <line x1="70" y1="108" x2="640" y2="108" stroke="#e2e8f0"/>
+    <text x="62" y="112" text-anchor="end">9</text>
+  </g>
+  <line x1="70" y1="340" x2="640" y2="340" stroke="#94a3b8" stroke-width="1.5"/>
+  <line x1="70" y1="340" x2="70" y2="55" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="24" y="200" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#475569" transform="rotate(-90 24 200)">加速比 S(n)</text>
+
+  <!-- x: n=1→90, 2→200, 4→310, 8→420, 16→530, 64→600, 256→620, ∞→635 -->
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#94a3b8">
+    <text x="90" y="356" text-anchor="middle">1</text>
+    <text x="200" y="356" text-anchor="middle">2</text>
+    <text x="310" y="356" text-anchor="middle">4</text>
+    <text x="420" y="356" text-anchor="middle">8</text>
+    <text x="530" y="356" text-anchor="middle">16</text>
+    <text x="635" y="356" text-anchor="middle">∞</text>
+  </g>
+  <text x="355" y="378" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#475569">执行单元数 n</text>
+
+  <!-- ceilings: p=0.5→S2 y311 ; p=0.75→S4 y253 ; p=0.9→S10 y80 -->
+  <line x1="70" y1="311" x2="640" y2="311" stroke="#0f766e" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
+  <line x1="70" y1="253" x2="640" y2="253" stroke="#b45309" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
+  <line x1="70" y1="80" x2="640" y2="80" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
+  <g font-family="system-ui,sans-serif" font-size="11">
+    <text x="644" y="315" fill="#0f766e">2</text>
+    <text x="644" y="257" fill="#b45309">4</text>
+    <text x="644" y="84" fill="#1d4ed8">10</text>
+  </g>
+
+  <!-- S(n)=1/((1-p)+p/n), coordinates = 340-(S-1)*28.9 -->
+  <!-- p=0.5: 1,1.33,1.60,1.78,1.88,1.97,1.99,2 -->
+  <polyline points="90,340 200,331 310,323 420,318 530,315 600,312 620,311 635,311" fill="none" stroke="#0f766e" stroke-width="2.5"/>
+  <!-- p=0.75: 1,1.60,2.29,2.91,3.37,3.82,3.95,4 -->
+  <polyline points="90,340 200,323 310,303 420,285 530,272 600,259 620,255 635,253" fill="none" stroke="#b45309" stroke-width="2.5"/>
+  <!-- p=0.9: 1,1.82,3.08,4.71,6.40,8.77,9.66,10 -->
+  <polyline points="90,340 200,316 310,280 420,233 530,184 600,115 620,90 635,80" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+
+  <!-- annotation in empty lower-right area -->
+  <rect x="360" y="296" width="270" height="42" rx="6" fill="#fcfbf8" stroke="#94a3b8" stroke-width="1"/>
+  <text x="370" y="313" font-family="system-ui,sans-serif" font-size="12" fill="#334155">加机器只让曲线贴近虚线，过不去；</text>
+  <text x="370" y="330" font-family="system-ui,sans-serif" font-size="12" fill="#334155">虚线高度 = 1/(1−p)，由串行占比定。</text>
+
+  <!-- legend -->
+  <g font-family="system-ui,sans-serif" font-size="12">
+    <line x1="92" y1="66" x2="120" y2="66" stroke="#0f766e" stroke-width="2.5"/>
+    <text x="126" y="70" fill="#334155">p=0.5（顶 2.0）</text>
+    <line x1="258" y1="66" x2="286" y2="66" stroke="#b45309" stroke-width="2.5"/>
+    <text x="292" y="70" fill="#334155">p=0.75（顶 4.0）</text>
+    <line x1="440" y1="66" x2="468" y2="66" stroke="#1d4ed8" stroke-width="2.5"/>
+    <text x="474" y="70" fill="#334155">p=0.9（顶 10.0）</text>
+  </g>
+</svg>

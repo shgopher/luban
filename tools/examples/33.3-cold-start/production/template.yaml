@@ -1,0 +1,27 @@
+# AWS SAM 模板（可抄配置；本机无 AWS 账号与 aws/sam CLI，未在云上实跑）
+# 用法：先 aws --version / sam --version 核对版本，再 sam validate --lint && sam deploy --guided
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Resources:
+  ApproveFn:
+    Type: AWS::Serverless::Function
+    Properties:
+      Runtime: provided.al2023   # 自定义运行时：Go 编成 bootstrap 二进制放进包里
+      Handler: bootstrap
+      Timeout: 15                # 秒：本例审批后台热请求 12ms、冷启动 800ms，15 秒足够
+      MemorySize: 128            # MB：按 执行时长 × 内存 计费
+      ReservedConcurrentExecutions: 5  # 并发上限：防止突发流量打挂下游数据库
+      AutoPublishAlias: live           # 版本别名，预置并发挂在别名上
+      ProvisionedConcurrencyConfig:
+        ProvisionedConcurrentExecutions: 1  # 保底 1 个已初始化实例；按常驻付费
+
+  WarmRule:
+    Type: AWS::Events::Rule
+    Properties:
+      ScheduleExpression: rate(5 minutes)   # 5 分钟 < 10 分钟空闲回收，实例不会被回收
+      State: ENABLED
+      Targets:
+        - Arn: !GetAtt ApproveFn.Arn
+          Id: warmTarget
+          Input: '{"warm":true}'   # 函数里识别这个标记：只走初始化，不写业务数据

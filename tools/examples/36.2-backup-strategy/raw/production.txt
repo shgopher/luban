@@ -1,0 +1,27 @@
+环境：Go 1.27.1 · 3.43.2 2023-10-10 13:08:14 1b37c146ee9ebb7acd0160c0ab1fd11017a419fa8a3187386ed8cb32b709aapl (64-bit)
+
+【备份清单】文件名  sha256前16位  字节数
+fullA.db   df09a8f15e4de7f5   8192 B
+incA1.wal  10b929e30170f8d8  24752 B
+incA2.wal  af15f0ad8b5eadbd  12392 B
+fullB.db   df09a8f15e4de7f5   8192 B
+diffB1.wal c55a269dfb99d887  24752 B
+diffB2.wal fe5d51b2ad621a68  37112 B
+
+【三种恢复】
+全量 alone：base=2 audit=missing ship=missing（err=<nil>）
+  增量链 full+inc1+inc2 应用 incA1.wal → base=2 audit=1 ship=missing
+  增量链 full+inc1+inc2 应用 incA2.wal → base=2 audit=1 ship=1
+增量链 full+inc1+inc2：base=2 audit=1 ship=1（err=<nil>）
+  差异 full+diff2 应用 diffB2.wal → base=2 audit=1 ship=1
+差异 full+diff2：base=2 audit=1 ship=1（err=<nil>）
+
+【失败路径一：incA1.wal 被截短到 40 字节（不足一个 WAL 帧）】
+默认开启校验：incA1.wal 校验失败（期望 10b929e30170f8d8，实际 c0405ef2fecbdfa0），拒绝恢复
+  -verify=off（静默少数据） 应用 incA1.wal → base=2 audit=missing ship=missing
+  -verify=off（静默少数据） 应用 incA2.wal → base=2 audit=missing ship=1
+-verify=off（静默少数据）：base=2 audit=missing ship=1（err=<nil>）
+
+【失败路径二：全量备份不存在】
+缺少 fullA.db：全量 does-not-exist.db 不可用 → open /var/folders/n5/0h1wr18j3vv8ky74xyhgwrg80000gn/T/luban362-2819291914/does-not-exist.db: no such file or directory
+  实际查询回显：Parse error near line 1: no such table: base（err=exit status 1）

@@ -1,0 +1,20 @@
+【连】两库均连上，MySQL 版本 legacy=8.0.46 / new=8.0.46
+
+【分区】同一库内 PARTITION BY HASH(user_id) PARTITIONS 4，EXPLAIN 看扫了哪几段：
+  WHERE user_id=1        → 分区 p1
+  WHERE user_id IN (1,2) → 分区 p1,p2
+  物理段数量：4（SQL 仍打到一个库，事务/JOIN/唯一索引都在库内）
+
+【分片】user_id % 2 路由到两个库（本机用两个 schema 代替两台实例，连接与 SQL 都是真的）：
+  user_id=1 → newshard(B)
+  user_id=2 → legacy(A)
+  user_id=3 → newshard(B)
+  user_id=4 → legacy(A)
+  查全部订单：legacy=2 条 + newshard=2 条，应用层归并得 4 条（不带分片键就扇出）
+
+【失败1】两片各自自增：legacy 新 id=1，newshard 新 id=1 → 全局撞号 true
+
+【失败2】未开启（加 -simulate-new-write-fail 重跑，会用错误密码真实写失败）
+
+【校验】切流前对比两片行数，差异=0 条
+【回退】dual_write=true / read_new_percent=0% → 当前读路由：100% legacy / 0% newshard

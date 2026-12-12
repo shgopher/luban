@@ -1,0 +1,17 @@
+=== 加载（bad 因版本不符被拒）===
+[kernel] load sms
+[email] started, 通过内核拿到 sms=true
+[kernel] load email
+[kernel] reject bad: SPI notify/v2 != notify/v1
+[kernel] load boom
+
+=== 调度（email 经内核用 sms，boom 崩被兜住）===
+dispatch sms   : sms -> u1001: 欢迎注册
+dispatch email : email -> u1001: 欢迎注册 | sms -> u1001: 验证码 1234
+dispatch boom  : degraded: boom panic(timeout), 走兜底
+dispatch ghost : degraded: plugin not found, 走兜底
+
+=== 卸载 boom 后内核与其他插件照常 ===
+[kernel] unload boom
+dispatch email: email -> u1001: 欢迎注册 | sms -> u1001: 验证码 1234
+dispatch boom : degraded: plugin not found, 走兜底

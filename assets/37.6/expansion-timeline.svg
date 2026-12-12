@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" width="900" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">一次扩容的六段时间线</title>
+  <desc id="desc">从负载上涨到新实例能接流量，依次经过指标采集、决策、调度与拉镜像、进程启动、预热，最后才进入服务。</desc>
+  <rect width="900" height="340" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#1f2937">一次扩容：负载涨了之后，新副本要过多久才真的能扛活</text>
+  <text x="450" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">横条长度表示典型耗时量级，不是同一比例</text>
+  <g font-family="system-ui, sans-serif" font-size="14">
+    <rect x="40" y="90" width="150" height="46" rx="6" fill="#0f766e"/>
+    <text x="115" y="118" text-anchor="middle" fill="#ffffff">指标采集</text>
+    <text x="115" y="153" text-anchor="middle" fill="#374151">15s + 窗口</text>
+
+    <rect x="190" y="90" width="120" height="46" rx="6" fill="#0f766e"/>
+    <text x="250" y="118" text-anchor="middle" fill="#ffffff">决策</text>
+    <text x="250" y="153" text-anchor="middle" fill="#374151">15s</text>
+
+    <rect x="310" y="90" width="270" height="46" rx="6" fill="#b45309"/>
+    <text x="445" y="118" text-anchor="middle" fill="#ffffff">调度 + 拉镜像</text>
+    <text x="445" y="153" text-anchor="middle" fill="#374151">10s–3min（带宽是硬下限）</text>
+
+    <rect x="580" y="90" width="110" height="46" rx="6" fill="#1d4ed8"/>
+    <text x="635" y="118" text-anchor="middle" fill="#ffffff">进程启动</text>
+    <text x="635" y="153" text-anchor="middle" fill="#374151">Go 0.1s</text>
+
+    <rect x="690" y="90" width="170" height="46" rx="6" fill="#1d4ed8"/>
+    <text x="775" y="118" text-anchor="middle" fill="#ffffff">预热</text>
+    <text x="775" y="153" text-anchor="middle" fill="#374151">1–60s</text>
+  </g>
+  <path d="M40 190 H860" stroke="#9ca3af" stroke-width="2"/>
+  <path d="M40 184 V196 M860 184 V196" stroke="#9ca3af" stroke-width="2"/>
+  <text x="450" y="220" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" fill="#374151">前两段合计约 30 秒，压不动；真正能砍的是「拉镜像」和「预热」</text>
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">
+    <text x="40" y="270">1.5 GB 镜像 @ 25 MB/s ≈ 60 s</text>
+    <text x="40" y="296">换成 200 MB 精简镜像 ≈ 8 s</text>
+    <text x="480" y="270">新副本没预热就接流量：连接池空、缓存未命中、JIT 未热身</text>
+    <text x="480" y="296">结果是 P99 上升而不是下降——扩容把容量变成了负数</text>
+  </g>
+</svg>

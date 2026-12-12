@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="两条请求时间线：上面一条两次请求相隔 20 秒，短于 10 分钟空闲回收时间，第二次请求命中热实例；下面一条相隔 16.7 分钟，长于回收时间，实例被平台回收，第二次请求触发冷启动并多等 800 毫秒">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0f766e">同一个函数：间隔短于 T 是热请求，间隔长于 T 是冷启动</text>
+
+  <text x="22" y="65" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1d4ed8">λ=0.05（20 秒一次）</text>
+  <line x1="180" y1="60" x2="640" y2="60" stroke="#1d4ed8" stroke-width="2"/>
+  <circle cx="230" cy="60" r="6" fill="#1d4ed8"/>
+  <circle cx="430" cy="60" r="6" fill="#1d4ed8"/>
+  <circle cx="630" cy="60" r="6" fill="#1d4ed8"/>
+  <text x="230" y="48" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1d4ed8">请求</text>
+  <text x="430" y="48" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1d4ed8">请求</text>
+  <text x="630" y="48" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1d4ed8">请求</text>
+  <text x="330" y="82" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#0f766e">间隔 20 秒 &lt; T=600 秒 → 实例还在，12ms</text>
+
+  <line x1="180" y1="100" x2="640" y2="100" stroke="#0f766e" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="655" y="104" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#0f766e">时间</text>
+
+  <text x="22" y="155" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#b45309">λ=0.001（16.7 分钟一次）</text>
+  <line x1="180" y1="150" x2="640" y2="150" stroke="#b45309" stroke-width="2"/>
+  <circle cx="230" cy="150" r="6" fill="#b45309"/>
+  <rect x="300" y="138" width="52" height="24" rx="4" fill="#fff8ed" stroke="#b45309" stroke-width="1.5"/>
+  <text x="326" y="154" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#b45309">回收</text>
+  <circle cx="560" cy="150" r="6" fill="#b45309"/>
+  <text x="230" y="138" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#b45309">请求</text>
+  <text x="560" y="138" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#b45309">请求</text>
+  <text x="395" y="182" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#b45309">间隔 1000 秒 &gt; T=600 秒 → 实例已回收，重新初始化 800ms</text>
+
+  <line x1="180" y1="200" x2="640" y2="200" stroke="#0f766e" stroke-width="1" stroke-dasharray="4 4"/>
+
+  <rect x="28" y="224" width="624" height="52" rx="8" fill="#eef2ff" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="340" y="246" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#1d4ed8">判定只用一个间隔：相邻两次请求之间，实例有没有撑过 T 秒</text>
+  <text x="340" y="265" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1d4ed8">撑过 → 冷启动；没撑过 → 热请求。这正是 P(冷启动) = e^(−λT) 的来历</text>
+</svg>

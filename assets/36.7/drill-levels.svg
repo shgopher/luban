@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="920" height="440" fill="#fcfbf8"/>
+  <text x="32" y="42" font-size="21" fill="#1f2937" font-weight="bold">演练分级：越往上，离真实切换越近</text>
+  <text x="32" y="68" font-size="13" fill="#4b5563">横轴＝保真度（离真实切换的距离），不是成本。颜色：灰＝纸面，蓝＝系统，橙＝真实流量</text>
+
+  <!-- L1 -->
+  <rect x="60" y="104" width="180" height="66" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="76" y="130" font-size="16" fill="#475569" font-weight="bold">L1 桌面推演</text>
+  <text x="76" y="154" font-size="12" fill="#64748b">口头走流程 · 风险 0</text>
+
+  <!-- L2 -->
+  <rect x="262" y="140" width="180" height="66" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="278" y="166" font-size="16" fill="#1d4ed8" font-weight="bold">L2 单组件注入</text>
+  <text x="278" y="190" font-size="12" fill="#4b5563">杀实例 / 断依赖 · 低风险</text>
+
+  <!-- L3 -->
+  <rect x="464" y="176" width="180" height="66" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="480" y="202" font-size="16" fill="#b45309" font-weight="bold">L3 单机房切换</text>
+  <text x="480" y="226" font-size="12" fill="#4b5563">真实流量 · 容量要 N+1</text>
+
+  <!-- L4 -->
+  <rect x="666" y="212" width="180" height="66" rx="6" fill="#fff7ed" stroke="#9a3412" stroke-width="2"/>
+  <text x="682" y="238" font-size="16" fill="#9a3412" font-weight="bold">L4 地域级切换</text>
+  <text x="682" y="262" font-size="12" fill="#4b5563">整地域停写 · 高风险</text>
+
+  <!-- fidelity arrow -->
+  <line x1="60" y1="318" x2="846" y2="318" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker></defs>
+  <text x="60" y="342" font-size="13" fill="#0f766e">纸面推演：验证「人知不知道怎么做」</text>
+  <text x="560" y="342" font-size="13" fill="#b45309">真实流量：验证「系统做不做得到」</text>
+
+  <!-- two dividing lines -->
+  <line x1="454" y1="94" x2="454" y2="300" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="462" y="90" font-size="12" fill="#b45309" font-weight="bold">分水岭①：开始用真实流量</text>
+  <line x1="656" y1="130" x2="656" y2="300" stroke="#9a3412" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="580" y="126" font-size="12" fill="#9a3412" font-weight="bold">分水岭②：必须演回切</text>
+
+  <text x="32" y="390" font-size="13" fill="#4b5563">L3/L4 才验证「切过去、数据对、切得回来」；L1/L2 只验证脚本和流程，不验证业务在真实流量下能不能活。</text>
+  <text x="32" y="416" font-size="13" fill="#4b5563">风险随级别上升，所以频率反过来：L1 季度、L2 月/季度、L3 半年、L4 年。</text>
+</svg>

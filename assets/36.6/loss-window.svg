@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-labelledby="t d">
+  <title id="t">切换的四个阶段与丢失窗口</title>
+  <desc id="d">时间轴从主库故障到新主可写，标出滞后、检测、决策、提升四段；旧主在分区里持续接写，红色区间是注定丢失的写入。</desc>
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <g font-family="-apple-system,'PingFang SC',sans-serif">
+    <text x="40" y="42" font-size="19" fill="#1f2937" font-weight="bold">切换时的丢失窗口：110 秒是怎么攒出来的</text>
+    <text x="40" y="66" font-size="13" fill="#6b7280">参数是假设（滞后 20s + 检测 30s + 决策 30s + 提升 30s），不是实测值；5000 TPS 下共 55 万条已确认写不在新主上</text>
+
+    <!-- axis -->
+    <line x1="70" y1="180" x2="850" y2="180" stroke="#374151" stroke-width="2"/>
+    <polygon points="850,180 840,175 840,185" fill="#374151"/>
+    <text x="790" y="205" font-size="12" fill="#6b7280">时间 →</text>
+
+    <!-- four segments -->
+    <rect x="70" y="150" width="130" height="60" fill="#0f766e" opacity="0.85"/>
+    <rect x="200" y="150" width="195" height="60" fill="#1d4ed8" opacity="0.8"/>
+    <rect x="395" y="150" width="195" height="60" fill="#b45309" opacity="0.8"/>
+    <rect x="590" y="150" width="195" height="60" fill="#b45309" opacity="0.8"/>
+
+    <text x="135" y="178" font-size="13" fill="#ffffff" text-anchor="middle">滞后 20s</text>
+    <text x="135" y="197" font-size="11" fill="#ffffff" text-anchor="middle">10 万条</text>
+    <text x="297" y="178" font-size="13" fill="#ffffff" text-anchor="middle">检测 30s</text>
+    <text x="297" y="197" font-size="11" fill="#ffffff" text-anchor="middle">15 万条</text>
+    <text x="492" y="178" font-size="13" fill="#ffffff" text-anchor="middle">决策 30s</text>
+    <text x="492" y="197" font-size="11" fill="#ffffff" text-anchor="middle">15 万条</text>
+    <text x="687" y="178" font-size="13" fill="#ffffff" text-anchor="middle">提升 30s</text>
+    <text x="687" y="197" font-size="11" fill="#ffffff" text-anchor="middle">15 万条</text>
+
+    <!-- tick labels -->
+    <text x="70" y="140" font-size="12" fill="#374151">主库故障</text>
+    <text x="70" y="124" font-size="11" fill="#6b7280">旧主仍接写</text>
+    <text x="785" y="140" font-size="12" fill="#374151" text-anchor="end">新主可写</text>
+
+    <!-- missing data band -->
+    <rect x="70" y="240" width="715" height="30" fill="#fecaca" opacity="0.9"/>
+    <text x="427" y="260" font-size="13" fill="#7f1d1d" text-anchor="middle">这 110 秒里旧主确认的写，新主一条都没有 —— 55 万条</text>
+
+    <!-- fence cut -->
+    <line x1="785" y1="105" x2="785" y2="285" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="785" y="98" font-size="12" fill="#0f766e" text-anchor="end">epoch +1，fencing 生效</text>
+    <text x="800" y="300" font-size="12" fill="#0f766e">之后旧主的写被拒</text>
+
+    <!-- legend -->
+    <text x="70" y="315" font-size="12" fill="#374151">四段相加才是真实 RPO；只压第一段（加带宽、开并行复制）压不掉后三段</text>
+    <text x="70" y="337" font-size="12" fill="#374151">后三段是流程问题：自动检测 + 预授权，成本比堆带宽低得多</text>
+  </g>
+</svg>

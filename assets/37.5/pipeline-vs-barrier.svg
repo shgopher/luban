@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="同步批与流水线的时间线对比：同步批先串行做完再并行，串行段期间并行资源空转；流水线里每个任务先抢锁做串行段再做并行段，任务之间串行段与并行段重叠">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#1f2937">同样的串行+并行工作，两种排法差在哪</text>
+  <text x="340" y="48" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#64748b">深色＝串行段（必须一个一个来）　浅色＝并行段（可同时进行）</text>
+
+  <!-- legend swatches -->
+  <rect x="200" y="60" width="14" height="12" rx="2" fill="#b45309"/>
+  <text x="219" y="70" font-family="system-ui,sans-serif" font-size="11" fill="#475569">串行段</text>
+  <rect x="290" y="60" width="14" height="12" rx="2" fill="#0f766e"/>
+  <text x="309" y="70" font-family="system-ui,sans-serif" font-size="11" fill="#475569">并行段</text>
+  <rect x="380" y="60" width="14" height="12" rx="2" fill="#e2e8f0"/>
+  <text x="399" y="70" font-family="system-ui,sans-serif" font-size="11" fill="#475569">空转</text>
+
+  <!-- ===== 同步批 ===== -->
+  <text x="70" y="105" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#1f2937">同步批</text>
+  <text x="70" y="122" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">先把 4 个串行段做完，再一起做并行段</text>
+  <!-- 串行段 4 块 -->
+  <g font-family="system-ui,sans-serif" font-size="10" fill="#fff" text-anchor="middle">
+    <rect x="200" y="96" width="90" height="26" rx="3" fill="#b45309"><title>任务1 串行段</title></rect>
+    <text x="245" y="112">串1</text>
+    <rect x="292" y="96" width="90" height="26" rx="3" fill="#b45309"><title>任务2 串行段</title></rect>
+    <text x="337" y="112">串2</text>
+    <rect x="384" y="96" width="90" height="26" rx="3" fill="#b45309"><title>任务3 串行段</title></rect>
+    <text x="429" y="112">串3</text>
+    <rect x="476" y="96" width="90" height="26" rx="3" fill="#b45309"><title>任务4 串行段</title></rect>
+    <text x="521" y="112">串4</text>
+  </g>
+  <!-- 并行段：空转期 + 一起跑 -->
+  <rect x="200" y="128" width="366" height="26" rx="3" fill="#f1f5f9" stroke="#e2e8f0" stroke-dasharray="3 3"/>
+  <text x="383" y="145" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#94a3b8">串行段跑的时候，4 路并行资源全在空转</text>
+  <g font-family="system-ui,sans-serif" font-size="10" fill="#fff" text-anchor="middle">
+    <rect x="568" y="128" width="98" height="26" rx="3" fill="#0f766e"><title>4 路并行段同时进行</title></rect>
+    <text x="617" y="145">并1-4 同时</text>
+  </g>
+  <!-- total -->
+  <text x="70" y="152" font-family="system-ui,sans-serif" font-size="11" fill="#334155">总耗时 ≈ 4×串 + 1×并</text>
+
+  <!-- divider -->
+  <line x1="70" y1="176" x2="640" y2="176" stroke="#e2e8f0"/>
+
+  <!-- ===== 流水线 ===== -->
+  <text x="70" y="205" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#1f2937">流水线</text>
+  <text x="70" y="222" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">每个任务先抢锁做串行段，做完立刻做并行段</text>
+  <!-- 交错时间线：串1 | 串2(与并1重叠) | 串3(与并2重叠) | 串4(与并3重叠) | 并4 -->
+  <g font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">
+    <!-- 串行段 4 块，紧凑排列在上方 -->
+    <rect x="200" y="238" width="80" height="24" rx="3" fill="#b45309"/>
+    <text x="240" y="254" fill="#fff">串1</text>
+    <rect x="282" y="238" width="80" height="24" rx="3" fill="#b45309"/>
+    <text x="322" y="254" fill="#fff">串2</text>
+    <rect x="364" y="238" width="80" height="24" rx="3" fill="#b45309"/>
+    <text x="404" y="254" fill="#fff">串3</text>
+    <rect x="446" y="238" width="80" height="24" rx="3" fill="#b45309"/>
+    <text x="486" y="254" fill="#fff">串4</text>
+    <!-- 并行段错开：并1 从串2 开始时就跑 -->
+    <rect x="282" y="268" width="80" height="24" rx="3" fill="#0f766e"/>
+    <text x="322" y="284" fill="#fff">并1</text>
+    <rect x="364" y="268" width="80" height="24" rx="3" fill="#0f766e"/>
+    <text x="404" y="284" fill="#fff">并2</text>
+    <rect x="446" y="268" width="80" height="24" rx="3" fill="#0f766e"/>
+    <text x="486" y="284" fill="#fff">并3</text>
+    <rect x="528" y="268" width="80" height="24" rx="3" fill="#0f766e"/>
+    <text x="568" y="284" fill="#fff">并4</text>
+  </g>
+  <!-- overlap arrows -->
+  <g font-family="system-ui,sans-serif" font-size="10" fill="#334155">
+    <text x="322" y="308" text-anchor="middle">↑ 串2 与 并1 重叠</text>
+    <text x="404" y="308" text-anchor="middle">↑ 串3 与 并2 重叠</text>
+    <text x="486" y="308" text-anchor="middle">↑ 串4 与 并3 重叠</text>
+  </g>
+  <text x="70" y="326" font-family="system-ui,sans-serif" font-size="11" fill="#334155">总耗时 ≈ max(全部串行段, 全部并行段/n)——串行段不再让并行资源空等</text>
+
+  <!-- conclusion -->
+  <rect x="70" y="338" width="540" height="0" fill="none"/>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="冷启动概率随 λT 增大而指数下降的曲线：λT 等于 0.6 时概率约 55%，等于 3 时约 5%，等于 6 时约 0.25%；图上标出 0.1 到 3 是需要预置并发或预热的区间">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0f766e">冷启动概率 P = e^(−λT)：横轴是请求密度 λT，不是函数启动速度</text>
+
+  <line x1="80" y1="250" x2="640" y2="250" stroke="#333" stroke-width="1.5"/>
+  <line x1="80" y1="250" x2="80" y2="55" stroke="#333" stroke-width="1.5"/>
+  <text x="360" y="278" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#333">λT（T 秒内平均来几次请求）</text>
+  <text x="22" y="155" font-family="Helvetica, Arial, sans-serif" font-size="13" fill="#333" transform="rotate(-90 22 155)">冷启动概率</text>
+
+  <path d="M 90 62 C 150 92, 210 195, 320 237 C 400 247, 500 249, 630 250" fill="none" stroke="#b45309" stroke-width="3"/>
+
+  <line x1="310" y1="55" x2="310" y2="250" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="310" y="48" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1d4ed8">λT=3 → P≈5%</text>
+  <line x1="188" y1="55" x2="188" y2="250" stroke="#b45309" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="188" y="48" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#b45309">λT=0.6 → P≈55%</text>
+  <circle cx="188" cy="164" r="5" fill="#b45309"/>
+  <circle cx="310" cy="238" r="5" fill="#1d4ed8"/>
+
+  <text x="90" y="266" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">0</text>
+  <text x="188" y="266" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">0.6</text>
+  <text x="310" y="266" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">3</text>
+  <text x="490" y="266" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">6</text>
+  <text x="630" y="266" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">更大</text>
+  <text x="90" y="75" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">100%</text>
+  <text x="90" y="240" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">0%</text>
+
+  <rect x="360" y="96" width="290" height="88" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="374" y="118" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#0f766e">λT &lt; 0.1：冷启动为主，改常驻/合并</text>
+  <text x="374" y="140" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#b45309">0.1–3：预热或预置并发</text>
+  <text x="374" y="162" font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#1d4ed8">λT ≥ 3：冷启动可忽略</text>
+</svg>

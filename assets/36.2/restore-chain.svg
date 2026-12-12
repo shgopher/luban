@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="恢复链对比：增量需要全量加六份按顺序重放的变化，任意一份损坏后面全部作废；差异只需要全量加最新一份累计变化">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#1f2937">恢复链：同样恢复到第 6 天，依赖的文件数不同</text>
+
+  <text x="24" y="76" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f766e">增量：全量 + 6 份变化，按顺序重放</text>
+  <g font-family="system-ui, sans-serif" font-size="12" text-anchor="middle">
+    <rect x="24" y="90" width="86" height="46" rx="8" fill="#0f766e"/>
+    <text x="67" y="118" fill="#ffffff" font-weight="700">全量</text>
+    <g fill="#ffffff">
+      <rect x="128" y="90" width="62" height="46" rx="8" fill="#1d4ed8"/>
+      <text x="159" y="118">inc1</text>
+      <rect x="198" y="90" width="62" height="46" rx="8" fill="#1d4ed8"/>
+      <text x="229" y="118">inc2</text>
+      <rect x="268" y="90" width="62" height="46" rx="8" fill="#b45309" stroke="#b45309" stroke-width="3"/>
+      <text x="299" y="118" fill="#ffffff">inc3 坏</text>
+      <rect x="338" y="90" width="62" height="46" rx="8" fill="#1d4ed8" opacity="0.35"/>
+      <text x="369" y="118" fill="#374151">inc4</text>
+      <rect x="408" y="90" width="62" height="46" rx="8" fill="#1d4ed8" opacity="0.35"/>
+      <text x="439" y="118" fill="#374151">inc5</text>
+      <rect x="478" y="90" width="62" height="46" rx="8" fill="#1d4ed8" opacity="0.35"/>
+      <text x="509" y="118" fill="#374151">inc6</text>
+    </g>
+    <rect x="558" y="90" width="98" height="46" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="607" y="110" fill="#6b7280">第 6 天</text>
+    <text x="607" y="128" fill="#b45309">恢复失败</text>
+    <g stroke="#6b7280" stroke-width="2">
+      <line x1="110" y1="113" x2="126" y2="113"/>
+      <line x1="190" y1="113" x2="196" y2="113"/>
+      <line x1="260" y1="113" x2="266" y2="113"/>
+      <line x1="330" y1="113" x2="336" y2="113" stroke="#b45309" stroke-dasharray="3 3"/>
+      <line x1="400" y1="113" x2="406" y2="113" stroke="#b45309" stroke-dasharray="3 3"/>
+      <line x1="470" y1="113" x2="476" y2="113" stroke="#b45309" stroke-dasharray="3 3"/>
+      <line x1="540" y1="113" x2="556" y2="113" stroke="#b45309" stroke-dasharray="3 3"/>
+    </g>
+  </g>
+  <text x="24" y="166" font-family="system-ui, sans-serif" font-size="12" fill="#b45309">第 3 份坏 → 第 4、5、6 份都失去基线，整条链作废</text>
+
+  <line x1="24" y1="190" x2="656" y2="190" stroke="#d1d5db"/>
+  <text x="24" y="222" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f766e">差异：全量 + 最新一份累计变化，固定两步</text>
+  <g font-family="system-ui, sans-serif" font-size="12" text-anchor="middle">
+    <rect x="24" y="240" width="96" height="50" rx="8" fill="#0f766e"/>
+    <text x="72" y="270" fill="#ffffff" font-weight="700">全量</text>
+    <rect x="160" y="240" width="112" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="216" y="260" fill="#1d4ed8">diff1（1 天）</text>
+    <text x="216" y="278" fill="#6b7280">被 diff2 取代</text>
+    <rect x="312" y="240" width="112" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="368" y="260" fill="#1d4ed8">diff2（2 天）</text>
+    <text x="368" y="278" fill="#6b7280">被 diff6 取代</text>
+    <rect x="464" y="240" width="112" height="50" rx="8" fill="#1d4ed8"/>
+    <text x="520" y="260" fill="#ffffff" font-weight="700">diff6（6 天）</text>
+    <text x="520" y="278" fill="#ffffff">只用它恢复</text>
+    <rect x="608" y="240" width="48" height="50" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-dasharray="4 3"/>
+    <text x="632" y="270" fill="#6b7280">第 6 天</text>
+    <g stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3">
+      <line x1="120" y1="265" x2="158" y2="265"/>
+      <line x1="272" y1="265" x2="310" y2="265"/>
+      <line x1="424" y1="265" x2="462" y2="265"/>
+      <line x1="576" y1="265" x2="606" y2="265"/>
+    </g>
+  </g>
+  <text x="24" y="322" font-family="system-ui, sans-serif" font-size="12" fill="#1d4ed8">多花的存储买的是「7 个文件 → 2 个文件」，不是更快的字节吞吐</text>
+  <text x="24" y="344" font-family="system-ui, sans-serif" font-size="11" fill="#6b7280">图中 6 天是 30 天周期里的一段；最坏恢复链按「周全量后第 6 天」计算</text>
+</svg>

@@ -1,0 +1,36 @@
+== MySQL 版本与位点 ==
+VERSION: 8.0.46
+GTID_EXECUTED(提升前): 
+LOG_BIN: 1
+
+== 建表：fence 存 epoch，orders 存业务数据 ==
+fence 初始 epoch: 7
+
+== 切换前：旧主 epoch=7 还能写 ==
+OK 写入 id=1 epoch=7 note=before-cutover
+
+== 提升新主：epoch 7 -> 8 ==
+UPDATE 影响行数=1，fence 现在 epoch=8
+GTID_EXECUTED(提升后): 
+
+== 旧主仍活着、拿着 epoch=7 继续写 ==
+REJECT(writer epoch=7 < stored epoch=8) 写入被存储层拒绝，未落地 id=2
+
+== 新主拿 epoch=8 写入成功 ==
+OK 写入 id=3 epoch=8 note=new-master
+
+== 失败路径一：旧主绕过 fencing 直接 INSERT（无 fencing 时双主冲突）==
+直接写成功：此时与 epoch=8 的新主数据分叉（真双主）
+
+== 失败路径二：错误密码连不上 ==
+连不上: Error 1045 (28000): Access denied for user 'root'@'192.168.65.1' (using password: YES)
+
+== 可退：把 epoch 改回 7，旧主重新可写（回滚切换）==
+fence 回退后 epoch: 7
+OK 写入 id=4 epoch=7 note=rollback-old-master
+
+== 收尾：orders 最终内容 ==
+id=1 note=before-cutover epoch=7
+id=2 note=bypass-fencing epoch=7
+id=3 note=new-master epoch=8
+id=4 note=rollback-old-master epoch=7

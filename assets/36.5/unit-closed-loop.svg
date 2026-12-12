@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="t d">
+  <title id="t">单元化闭环：路由把用户钉进一个单元，单元内四件套自闭环</title>
+  <desc id="d">上方是路由层，按 user_id 把请求分到四个单元；每个单元框内都有服务、数据库、缓存、消息队列、配置和监控；三号单元标出拔网线后只影响该单元用户；单元之间有跨单元调用虚线。</desc>
+  <rect width="900" height="520" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;fill:#1f2937}
+    .h{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:19px;font-weight:700;fill:#0f766e}
+    .s{font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;fill:#4b5563}
+    .b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;fill:#1d4ed8}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .warn{fill:#fff7ed;stroke:#b45309;stroke-width:2.5;rx:10}
+  </style>
+
+  <text x="40" y="42" class="h">一个单元 = 数据 + 流量 + 中间件 + 部署的闭环</text>
+  <text x="40" y="68" class="s">同一用户的请求永远落进同一个框；拔掉一个框的网线，其余框里的请求不绕过去</text>
+
+  <!-- 路由层 -->
+  <rect x="300" y="92" width="300" height="52" class="box"/>
+  <text x="450" y="115" text-anchor="middle" class="h">路由层</text>
+  <text x="450" y="135" text-anchor="middle" class="b">unit = route(user_id)</text>
+
+  <!-- 四条箭头 -->
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M360 145 L155 190"/>
+    <path d="M410 145 L345 190"/>
+    <path d="M490 145 L555 190"/>
+    <path d="M540 145 L745 190"/>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <!-- 四个单元 -->
+  <g>
+    <rect x="45" y="195" width="185" height="215" class="box"/>
+    <text x="137" y="222" text-anchor="middle" class="h">单元 0</text>
+    <text x="62" y="252" class="t">服务：订单 / 账户</text>
+    <text x="62" y="279" class="t">DB：这个单元的用户</text>
+    <text x="62" y="306" class="t">缓存 / MQ：本单元独立</text>
+    <text x="62" y="333" class="t">配置：按单元下发</text>
+    <text x="62" y="360" class="t">监控：按单元打标</text>
+    <text x="137" y="393" text-anchor="middle" class="s">user_id % 4 = 0</text>
+  </g>
+  <g>
+    <rect x="255" y="195" width="185" height="215" class="box"/>
+    <text x="347" y="222" text-anchor="middle" class="h">单元 1</text>
+    <text x="272" y="252" class="t">服务：订单 / 账户</text>
+    <text x="272" y="279" class="t">DB：这个单元的用户</text>
+    <text x="272" y="306" class="t">缓存 / MQ：本单元独立</text>
+    <text x="272" y="333" class="t">配置：按单元下发</text>
+    <text x="272" y="360" class="t">监控：按单元打标</text>
+    <text x="347" y="393" text-anchor="middle" class="s">user_id % 4 = 1</text>
+  </g>
+  <g>
+    <rect x="465" y="195" width="185" height="215" class="warn"/>
+    <text x="557" y="222" text-anchor="middle" class="h" fill="#b45309">单元 2（演练拔网线）</text>
+    <text x="482" y="252" class="t">服务：订单 / 账户</text>
+    <text x="482" y="279" class="t">DB：这个单元的用户</text>
+    <text x="482" y="306" class="t">缓存 / MQ：本单元独立</text>
+    <text x="482" y="333" class="t">配置：按单元下发</text>
+    <text x="482" y="360" class="t">监控：按单元打标</text>
+    <text x="557" y="393" text-anchor="middle" class="s">只影响 25% 用户</text>
+  </g>
+  <g>
+    <rect x="675" y="195" width="185" height="215" class="box"/>
+    <text x="767" y="222" text-anchor="middle" class="h">单元 3</text>
+    <text x="692" y="252" class="t">服务：订单 / 账户</text>
+    <text x="692" y="279" class="t">DB：这个单元的用户</text>
+    <text x="692" y="306" class="t">缓存 / MQ：本单元独立</text>
+    <text x="692" y="333" class="t">配置：按单元下发</text>
+    <text x="692" y="360" class="t">监控：按单元打标</text>
+    <text x="767" y="393" text-anchor="middle" class="s">user_id % 4 = 3</text>
+  </g>
+
+  <!-- 跨单元虚线 -->
+  <path d="M230 330 C300 440, 420 440, 490 330" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="360" y="447" text-anchor="middle" class="s" fill="#b45309">跨单元调用：转账 / 库存 / 列表聚合，要专门设计</text>
+
+  <rect x="45" y="470" width="815" height="34" class="box"/>
+  <text x="60" y="492" class="s">判据：拔掉一个单元的网线，其余单元里没有任何一条请求变慢；变慢说明还有共享依赖。</text>
+</svg>

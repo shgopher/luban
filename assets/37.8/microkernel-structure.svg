@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-label="微内核结构图：中央内核含插件管理、插件连接、插件通信三块，插件挂在内核上，插件之间只通过内核的服务注册表通信">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#1f2937">内核只做三件不随业务变的事，变化点全在插件里</text>
+
+  <!-- kernel box -->
+  <rect x="180" y="150" width="320" height="150" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="176" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#0f766e">内核（Kernel）</text>
+  <rect x="196" y="192" width="90" height="40" rx="7" fill="#ffffff" stroke="#0f766e"/>
+  <text x="241" y="209" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#1f2937">插件管理</text>
+  <text x="241" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">注册表</text>
+  <rect x="295" y="192" width="90" height="40" rx="7" fill="#ffffff" stroke="#0f766e"/>
+  <text x="340" y="209" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#1f2937">插件连接</text>
+  <text x="340" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">契约 SPI</text>
+  <rect x="394" y="192" width="90" height="40" rx="7" fill="#ffffff" stroke="#0f766e"/>
+  <text x="439" y="209" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#1f2937">插件通信</text>
+  <text x="439" y="224" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">服务注册表</text>
+  <text x="340" y="262" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">Dispatch 统一入口 + panic 兜底</text>
+  <text x="340" y="282" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">内核里不出现 if type == "sms" 这类业务分支</text>
+
+  <!-- plugins -->
+  <g font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">
+    <rect x="40" y="60" width="110" height="46" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="95" y="80" fill="#1f2937">插件 sms</text><text x="95" y="96" font-size="10" fill="#64748b">发布 sms.send</text>
+    <rect x="180" y="60" width="110" height="46" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="235" y="80" fill="#1f2937">插件 email</text><text x="235" y="96" font-size="10" fill="#64748b">查找 sms.send</text>
+    <rect x="320" y="60" width="110" height="46" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="375" y="80" fill="#1f2937">插件 bad</text><text x="375" y="96" font-size="10" fill="#64748b">v2：被拒</text>
+    <rect x="460" y="60" width="110" height="46" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="515" y="80" fill="#1f2937">插件 boom</text><text x="515" y="96" font-size="10" fill="#64748b">panic：被兜</text>
+  </g>
+
+  <!-- connections to kernel -->
+  <g stroke="#94a3b8" stroke-width="1.5" fill="none">
+    <line x1="95" y1="106" x2="230" y2="150"/>
+    <line x1="235" y1="106" x2="300" y2="150"/>
+    <line x1="375" y1="106" x2="380" y2="150" stroke-dasharray="4 3"/>
+    <line x1="515" y1="106" x2="450" y2="150"/>
+  </g>
+  <text x="330" y="136" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#94a3b8">契约定向连接（bad 虚线＝拒绝）</text>
+
+  <!-- applications -->
+  <rect x="230" y="340" width="220" height="44" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="340" y="360" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" fill="#1f2937">同一个应用 / 同一进程</text>
+  <text x="340" y="377" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#64748b">内核与插件一起打包交付</text>
+  <line x1="340" y1="300" x2="340" y2="340" stroke="#1d4ed8" stroke-width="1.5"/>
+
+  <text x="340" y="414" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">插件之间不允许直接 import；通信必须经由内核服务注册表</text>
+</svg>

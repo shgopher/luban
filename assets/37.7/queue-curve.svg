@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" role="img" aria-label="M/M/1 排队时间随利用率变化的曲线，80% 之后急剧上翘">
+  <rect width="680" height="280" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">排队时间不是线性涨，是双曲线上翘</text>
+  <text x="24" y="54" font-family="sans-serif" font-size="12" fill="#57534e">M/M/1：Wq / S = ρ / (1−ρ)，S 是服务时间，ρ 是利用率</text>
+
+  <g stroke="#e7e5e4" stroke-width="1">
+    <line x1="72" y1="76" x2="72" y2="228"/>
+    <line x1="72" y1="228" x2="640" y2="228"/>
+  </g>
+  <g font-family="sans-serif" font-size="11" fill="#78716c">
+    <text x="50" y="232">0</text>
+    <text x="66" y="80">20×</text>
+    <text x="70" y="232">ρ</text>
+  </g>
+
+  <!-- ρ: 0.5→x=214,y=196 ; 0.8→x=346,y=166 ; 0.9→x=387,y=136 ; 0.95→x=408,y=96 ; 0.99→x=425,y=56 -->
+  <polyline points="100,222 150,214 214,196 280,182 346,166 387,136 408,96 425,56"
+            fill="none" stroke="#b45309" stroke-width="3"/>
+  <line x1="346" y1="76" x2="346" y2="228" stroke="#1d4ed8" stroke-dasharray="4 4"/>
+
+  <g font-family="sans-serif" font-size="12">
+    <circle cx="214" cy="196" r="5" fill="#0f766e"/>
+    <text x="204" y="216" fill="#0f766e">ρ=0.5 · 1 倍</text>
+    <circle cx="346" cy="166" r="5" fill="#1d4ed8"/>
+    <text x="312" y="158" fill="#1d4ed8">ρ=0.8 · 4 倍</text>
+    <circle cx="387" cy="136" r="5" fill="#b45309"/>
+    <text x="396" y="132" fill="#b45309">0.9 · 9 倍</text>
+    <circle cx="408" cy="96" r="5" fill="#b45309"/>
+    <text x="418" y="94" fill="#b45309">0.95 · 19 倍</text>
+  </g>
+
+  <rect x="72" y="246" width="568" height="24" rx="6" fill="#fff7ed"/>
+  <text x="84" y="263" font-family="sans-serif" font-size="12" fill="#b45309">从 0.8 到 0.95 只多 15 个百分点，排队时间却从 4 倍跳到 19 倍。</text>
+</svg>

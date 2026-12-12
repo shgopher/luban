@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="单实例并发度时间线对比：IO 型函数的三段等待可以重叠，一个实例在 200 毫秒内处理三个请求；CPU 型函数的三段计算只能排队，同一个实例处理三个请求要 600 毫秒">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#1f2937">同一个实例、三个请求：等待能重叠，计算只能排队</text>
+  <text x="340" y="48" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#64748b">深青＝CPU 50ms（算）　浅青＝I/O 等待 150ms（等）　横轴＝墙钟毫秒</text>
+
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#94a3b8">
+    <rect x="286" y="60" width="14" height="11" rx="2" fill="#0f766e"/>
+    <text x="305" y="69">算 50ms</text>
+    <rect x="378" y="60" width="14" height="11" rx="2" fill="#99f6e4" stroke="#0f766e" stroke-width="0.6"/>
+    <text x="397" y="69">等 150ms</text>
+  </g>
+
+  <!-- ===== IO 型：等待重叠 ===== -->
+  <text x="24" y="98" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#0f766e">IO 型：并发度 3</text>
+  <text x="24" y="114" font-family="system-ui, sans-serif" font-size="11" fill="#64748b">每个请求算 50ms 就让出，等下游时实例接下一个</text>
+  <g font-family="system-ui, sans-serif" font-size="10" fill="#94a3b8">
+    <text x="150" y="132" text-anchor="middle">0</text>
+    <text x="300" y="132" text-anchor="middle">200</text>
+    <text x="450" y="132" text-anchor="middle">400ms</text>
+    <text x="600" y="132" text-anchor="middle">600ms</text>
+  </g>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="150" y1="138" x2="150" y2="224"/>
+    <line x1="300" y1="138" x2="300" y2="224"/>
+    <line x1="450" y1="138" x2="450" y2="224"/>
+    <line x1="600" y1="138" x2="600" y2="224"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="10" fill="#fff" text-anchor="middle">
+    <rect x="150" y="142" width="37" height="22" rx="3" fill="#0f766e"><title>请求1 CPU 50ms</title></rect>
+    <text x="168" y="157">算1</text>
+    <rect x="187" y="142" width="113" height="22" rx="3" fill="#99f6e4" stroke="#0f766e" stroke-width="0.6"><title>请求1 等待 150ms</title></rect>
+    <text x="243" y="157" fill="#0f766e">等1</text>
+    <rect x="187" y="170" width="37" height="22" rx="3" fill="#0f766e"><title>请求2 CPU 50ms</title></rect>
+    <text x="205" y="185">算2</text>
+    <rect x="224" y="170" width="113" height="22" rx="3" fill="#99f6e4" stroke="#0f766e" stroke-width="0.6"><title>请求2 等待 150ms</title></rect>
+    <text x="280" y="185" fill="#0f766e">等2</text>
+    <rect x="224" y="198" width="37" height="22" rx="3" fill="#0f766e"><title>请求3 CPU 50ms</title></rect>
+    <text x="242" y="213">算3</text>
+    <rect x="261" y="198" width="113" height="22" rx="3" fill="#99f6e4" stroke="#0f766e" stroke-width="0.6"><title>请求3 等待 150ms</title></rect>
+    <text x="317" y="213" fill="#0f766e">等3</text>
+  </g>
+  <text x="410" y="180" font-family="system-ui, sans-serif" font-size="11" fill="#0f766e">三段等待重叠 → 单实例 200ms 内接 3 个请求</text>
+
+  <!-- ===== CPU 型：计算排队 ===== -->
+  <text x="24" y="258" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#b45309">CPU 型：并发度 3</text>
+  <text x="24" y="274" font-family="system-ui, sans-serif" font-size="11" fill="#64748b">计算不能重叠，三个请求在同一份 CPU 上排队</text>
+  <g font-family="system-ui, sans-serif" font-size="10" fill="#94a3b8">
+    <text x="150" y="292" text-anchor="middle">0</text>
+    <text x="300" y="292" text-anchor="middle">200</text>
+    <text x="450" y="292" text-anchor="middle">400ms</text>
+    <text x="600" y="292" text-anchor="middle">600ms</text>
+  </g>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="150" y1="298" x2="150" y2="384"/>
+    <line x1="300" y1="298" x2="300" y2="384"/>
+    <line x1="450" y1="298" x2="450" y2="384"/>
+    <line x1="600" y1="298" x2="600" y2="384"/>
+  </g>
+  <!-- CPU 型单请求 200ms ≈ 150px，三段排队 150→300→450→600 -->
+  <g font-family="system-ui, sans-serif" font-size="10" fill="#fff" text-anchor="middle">
+    <rect x="150" y="303" width="150" height="20" rx="3" fill="#b45309"><title>请求1 计算 200ms</title></rect>
+    <text x="225" y="317">算1（200ms）</text>
+    <rect x="300" y="328" width="150" height="20" rx="3" fill="#b45309"><title>请求2 排队 200ms 后计算 200ms</title></rect>
+    <text x="375" y="342">算2（等 200ms + 算 200ms）</text>
+    <rect x="450" y="353" width="150" height="20" rx="3" fill="#b45309"><title>请求3 排队 400ms 后计算 200ms</title></rect>
+    <text x="525" y="367">算3（等 400ms + 算 200ms）</text>
+  </g>
+  <text x="24" y="392" font-family="system-ui, sans-serif" font-size="10" fill="#b45309">第三个请求墙钟 600ms＝3 × 200ms；三个请求共占 600ms CPU，实例数不随并发度下降</text>
+</svg>

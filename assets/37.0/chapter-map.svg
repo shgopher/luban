@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" role="img" aria-label="第 37 章扩展性章节骨架：先定瓶颈，再按瓶颈类型分三条扩展路线，最后收口到拆不动的单点；流量变化走弹性伸缩，功能变化走插件化">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">第 37 章骨架：先定瓶颈，再扩，最后拆单点</text>
+  <text x="24" y="52" font-family="sans-serif" font-size="12" fill="#57534e">扩错层 = 加机器没效果；三条分支对应三种瓶颈，走错都回到这句话</text>
+
+  <!-- 起点 -->
+  <rect x="230" y="70" width="220" height="44" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="340" y="90" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#1d4ed8" font-weight="bold">流量涨了，加机器却没效果</text>
+  <text x="340" y="106" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">起点：一个具体的症状，不是「上扩展」</text>
+
+  <!-- 定瓶颈 -->
+  <rect x="230" y="132" width="220" height="44" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="340" y="152" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#1d4ed8" font-weight="bold">① 定瓶颈（37.7）</text>
+  <text x="340" y="168" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">分层压测 + 利用率对照 · 找出最小那层</text>
+  <path d="M340 114 L340 132" stroke="#1d4ed8" stroke-width="2" fill="none"/>
+  <path d="M336 127 L340 132 L344 127" stroke="#1d4ed8" stroke-width="2" fill="none"/>
+
+  <!-- 三条分支 -->
+  <g font-family="sans-serif">
+    <rect x="20" y="204" width="200" height="66" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="120" y="224" text-anchor="middle" font-size="12" fill="#b45309" font-weight="bold">串行段长（37.5）</text>
+    <text x="120" y="242" text-anchor="middle" font-size="11" fill="#57534e">削串行 · 天花板 1/(1−p)</text>
+    <text x="120" y="259" text-anchor="middle" font-size="11" fill="#57534e">加机器只决定离顶多远</text>
+
+    <rect x="240" y="204" width="200" height="66" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="340" y="224" text-anchor="middle" font-size="12" fill="#0f766e" font-weight="bold">读多写少（37.1/37.2/37.4）</text>
+    <text x="340" y="242" text-anchor="middle" font-size="11" fill="#57534e">垂直到拐点 · 复制无状态层</text>
+    <text x="340" y="259" text-anchor="middle" font-size="11" fill="#57534e">加从库扩读，但治不了写</text>
+
+    <rect x="460" y="204" width="200" height="66" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="560" y="224" text-anchor="middle" font-size="12" fill="#b45309" font-weight="bold">写多、数据大（37.3）</text>
+    <text x="560" y="242" text-anchor="middle" font-size="11" fill="#57534e">按 key 分片 · 读写一起扩</text>
+    <text x="560" y="259" text-anchor="middle" font-size="11" fill="#57534e">代价是跨片查询与扩容搬家</text>
+  </g>
+  <g stroke="#78716c" stroke-width="1.5" fill="none">
+    <path d="M340 176 L120 204"/>
+    <path d="M340 176 L340 204"/>
+    <path d="M340 176 L560 204"/>
+  </g>
+
+  <!-- 收口：单点 -->
+  <rect x="230" y="292" width="220" height="48" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="340" y="312" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#b45309" font-weight="bold">② 拆不动的那处 = 单点（37.9）</text>
+  <text x="340" y="329" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">所有分支扩完后，必经处决定上限</text>
+  <g stroke="#78716c" stroke-width="1.5" fill="none">
+    <path d="M120 270 L340 292"/>
+    <path d="M340 270 L340 292"/>
+    <path d="M560 270 L340 292"/>
+  </g>
+
+  <!-- 两个正交维度 -->
+  <g font-family="sans-serif">
+    <rect x="90" y="368" width="230" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="205" y="386" text-anchor="middle" font-size="12" fill="#0f766e" font-weight="bold">流量变了 → 弹性伸缩（37.6）</text>
+    <text x="205" y="402" text-anchor="middle" font-size="11" fill="#57534e">容量追上负载，不是一次扩到位</text>
+
+    <rect x="360" y="368" width="230" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="475" y="386" text-anchor="middle" font-size="12" fill="#0f766e" font-weight="bold">功能变了 → 插件化（37.8）</text>
+    <text x="475" y="402" text-anchor="middle" font-size="11" fill="#57534e">留扩展点，不改内核就加功能</text>
+  </g>
+</svg>

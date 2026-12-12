@@ -100,7 +100,7 @@ func compute(in input) result {
 				r.pageP99, in.p99BudgetMs)},
 		{"⑤ 有单元级灰度与演练", in.opsReady,
 			"能按单元灰度发布、能按单元做故障演练",
-			"缺单元级灰度或演练：先补（36.7），否则故障只是换一种形态"},
+			"缺单元级灰度或演练：先补 36.7 演练与验证，否则故障只是换一种形态"},
 	}
 
 	for _, g := range r.gates {

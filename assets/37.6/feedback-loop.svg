@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">缩容如何制造下一次扩容</title>
+  <desc id="desc">从十台缩到九台后，流量分摊到更少的副本，单台 CPU 从百分之五十八升到百分之六十四点四，越过百分之六十阈值，下一轮又被扩回十台。</desc>
+  <rect width="900" height="300" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#1f2937">thrashing：缩容自己生产了扩容的理由</text>
+  <g font-family="system-ui, sans-serif" font-size="15">
+    <rect x="60" y="90" width="170" height="54" rx="8" fill="#0f766e"/>
+    <text x="145" y="122" text-anchor="middle" fill="#ffffff">10 台副本</text>
+    <text x="145" y="170" text-anchor="middle" fill="#374151">单台 CPU 58%</text>
+
+    <path d="M240 117 H340" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="290" y="105" text-anchor="middle" fill="#374151">缩容</text>
+
+    <rect x="350" y="90" width="170" height="54" rx="8" fill="#b45309"/>
+    <text x="435" y="122" text-anchor="middle" fill="#ffffff">9 台副本</text>
+    <text x="435" y="170" text-anchor="middle" fill="#374151">58% × 10/9 = 64.4%</text>
+
+    <path d="M530 117 H630" stroke="#374151" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="580" y="105" text-anchor="middle" fill="#374151">越过 60% 阈值</text>
+
+    <rect x="640" y="90" width="180" height="54" rx="8" fill="#1d4ed8"/>
+    <text x="730" y="122" text-anchor="middle" fill="#ffffff">下一轮扩回 10 台</text>
+    <text x="730" y="170" text-anchor="middle" fill="#374151">如此循环</text>
+
+    <path d="M730 200 C730 250, 145 250, 145 205" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+    <text x="440" y="240" text-anchor="middle" fill="#b45309">稳定窗口就是给这个环加刹车</text>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#374151"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

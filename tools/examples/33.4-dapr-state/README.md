@@ -20,11 +20,19 @@ export DOCKER_HOST=unix:///Users/shgopher/.docker/run/docker.sock
 | `statestore.yaml` / `pubsub.yaml` | 自定义组件（默认 `~/.dapr/components/` 已带同名组件，这两份用于说明格式） |
 | `run.sh` | 一条命令复跑五步 |
 | `raw.txt` | 全部命令的真实回显 |
+| `principle/main.go` | 原理版：同一份 `placeOrder` 配进程内与假 sidecar 两套实现，`go run` 无需 Dapr |
+| `principle/out.txt` | 原理版真实输出（`go run main.go` 留存） |
 
 ## 复跑
 
 ```bash
 bash run.sh
+```
+
+原理版单独跑（不需要 Dapr、Docker）：
+
+```bash
+cd principle && go run main.go
 ```
 
 ## 读法

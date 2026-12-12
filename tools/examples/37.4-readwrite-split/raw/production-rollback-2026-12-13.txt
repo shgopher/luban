@@ -1,0 +1,14 @@
+【连】主库 MySQL 8.0.46 / 从库 MySQL 8.0.46
+【配】从库 super_read_only=ON（写只允许落主库）
+【起】orders_374 已同步；id=1 amount=100，两边都能读到
+【正常】读从库 id=1 → amount=100；IO=Yes SQL=Yes Seconds_Behind_Source=0
+【失败1】纯读从库 id=2 → sql: no rows in result set（用户看到「订单不存在」）
+【修复1】写后读主窗口/回退模式 → 主库 amount=9900
+【监控】IO=No SQL=Yes Seconds_Behind_Source=NULL；Retrieved=5017baf7-f672-11f1-8c50-925c99786cc7:1-90；Executed=5017baf7-f672-11f1-8c50-925c99786cc7:1-90
+【监控】心跳表：从库最新心跳距今 0.4 秒（端到端可见延迟）
+【修复2】WAIT_FOR_EXECUTED_GTID_SET 返回 1（1=超时）
+【修复2】超时回落主库 → amount=9900（用一次主库读换正确性）
+【切主】拒绝：主库 GTID 5017baf7-f672-11f1-8c50-925c99786cc7:1-91，从库只执行到 5017baf7-f672-11f1-8c50-925c99786cc7:1-90；未追平不能顶上
+【失败2】从库写入 → Error 1290 (HY000): The MySQL server is running with the --super-read-only option so it cannot execute this statement
+【恢复】从库已追平 id=2，Seconds_Behind_Source=0
+【回退】read-mode=master → 当前读路由：100% 读主库，主库 amount=9900；从库保留只读排错

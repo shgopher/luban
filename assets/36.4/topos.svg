@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="440" viewBox="0 0 920 440" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="920" height="440" fill="#fcfbf8"/>
+  <text x="32" y="40" font-size="21" fill="#1f2937" font-weight="bold">两地三中心：三个机房，两种复制，三种流量</text>
+  <text x="32" y="66" font-size="13" fill="#4b5563">蓝＝用户请求；青＝同城同步写；橙＝异地异步复制。线旁数字是量级示例，不是 SLA。</text>
+
+  <!-- 城市 A -->
+  <rect x="40" y="110" width="390" height="250" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text x="60" y="140" font-size="16" fill="#334155" font-weight="bold">城市 A</text>
+  <rect x="70" y="180" width="150" height="120" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="92" y="210" font-size="15" fill="#0f766e" font-weight="bold">A1 中心</text>
+  <text x="92" y="236" font-size="12" fill="#475569">接写 · 主库</text>
+  <text x="92" y="258" font-size="12" fill="#475569">用户 50% 流量</text>
+  <rect x="280" y="180" width="150" height="120" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="302" y="210" font-size="15" fill="#0f766e" font-weight="bold">A2 中心</text>
+  <text x="302" y="236" font-size="12" fill="#475569">同步写 · 从库</text>
+  <text x="302" y="258" font-size="12" fill="#475569">用户 50% 流量</text>
+
+  <!-- 同城同步线 -->
+  <line x1="222" y1="240" x2="276" y2="240" stroke="#0f766e" stroke-width="3"/>
+  <polygon points="276,240 268,235 268,245" fill="#0f766e"/>
+  <text x="222" y="228" font-size="12" fill="#0f766e" text-anchor="middle">+1.5ms 同步</text>
+  <text x="222" y="268" font-size="11" fill="#64748b" text-anchor="middle">同城光纤</text>
+
+  <!-- 城市 B -->
+  <rect x="490" y="110" width="390" height="250" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text x="510" y="140" font-size="16" fill="#334155" font-weight="bold">城市 B（异地）</text>
+  <rect x="600" y="180" width="180" height="120" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="622" y="210" font-size="15" fill="#b45309" font-weight="bold">B1 中心</text>
+  <text x="622" y="236" font-size="12" fill="#475569">异步复制 · 灾备</text>
+  <text x="622" y="258" font-size="12" fill="#475569">平时不接写</text>
+
+  <!-- 异地异步线 -->
+  <line x1="432" y1="240" x2="596" y2="240" stroke="#b45309" stroke-width="3" stroke-dasharray="7 5"/>
+  <polygon points="596,240 588,235 588,245" fill="#b45309"/>
+  <text x="514" y="228" font-size="12" fill="#b45309" text-anchor="middle">异步：滞后 20s</text>
+  <text x="514" y="268" font-size="11" fill="#64748b" text-anchor="middle">若改同步：+30ms/次写</text>
+
+  <!-- 用户流量 -->
+  <circle cx="460" cy="50" r="22" fill="#1d4ed8"/>
+  <text x="460" y="56" font-size="13" fill="#ffffff" text-anchor="middle">用户</text>
+  <path d="M445 70 Q330 110 175 180" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+  <polygon points="175,180 184,173 180,184" fill="#1d4ed8"/>
+  <path d="M475 70 Q620 110 680 180" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 4"/>
+  <polygon points="680,180 674,171 685,173" fill="#1d4ed8"/>
+  <text x="300" y="112" font-size="12" fill="#1d4ed8">按单元化规则分流</text>
+  <text x="565" y="128" font-size="12" fill="#1d4ed8">灾备时切流（虚线）</text>
+
+  <text x="40" y="410" font-size="13" fill="#475569">拓扑＝机房怎么摆；多活＝流量怎么用。三个中心都待命只有一套在跑，叫灾备；三套都接流量，才叫多活。</text>
+</svg>

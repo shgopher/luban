@@ -1,0 +1,35 @@
+# 实测环境：macOS arm64 / Go 1.27.1 / 本机 HTTP 服务（非 AWS 云上回显）
+# 启动：COLD_MS=300 WARM_MS=5 MAX_CONCURRENT=1 WARM_TOKEN=secret go run ./production
+2026/12/13 06:44:40 production demo listening on :18080
+
+# 第一次调用：冷实例
+$ curl -sS --noproxy '*' -H 'X-Tenant: tenant-A' http://127.0.0.1:18080/invoke
+{"cold":true,"latency_ms":300,"tenant":"tenant-A"}
+
+# 第二次调用：同一实例还在，热请求
+$ curl -sS --noproxy '*' -H 'X-Tenant: tenant-A' http://127.0.0.1:18080/invoke
+{"cold":false,"latency_ms":5,"tenant":"tenant-A"}
+
+# 失败路径一：预热 token 写错，预热不生效，实例仍会被回收
+$ curl -sS --noproxy '*' -i -X POST -H 'X-Warm-Token: wrong' http://127.0.0.1:18080/warm
+HTTP/1.1 403 Forbidden
+Content-Type: text/plain; charset=utf-8
+403 invalid warm token
+
+# 失败路径一（修好）：token 正确，预热成功
+$ curl -sS --noproxy '*' -X POST -H 'X-Warm-Token: secret' http://127.0.0.1:18080/warm
+warmed: instance kept alive
+
+# 失败路径二：并发上限 MAX_CONCURRENT=1，20 个同时到达的请求里 11 个被 429 挡住
+$ seq 1 20 | xargs -P 20 -I{} sh -c 'curl -sS --noproxy "*" -o /tmp/luban-333-resp-{}.txt -w "%{http_code}\n" http://127.0.0.1:18080/invoke' | sort | uniq -c
+   9 200
+  11 429
+$ cat /tmp/luban-333-resp-1.txt
+429 too many concurrent invocations
+
+# 可退：停掉本地进程
+$ kill $(lsof -ti tcp:18080 | head -1)
+
+# 静态检查
+$ go vet ./...
+go vet OK

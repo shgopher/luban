@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="失败域嵌套图：一个地域包含多个可用区，每个可用区包含节点，节点上跑着多个 Pod；右侧三行分别列出正常、滚动、单 AZ 故障三种容量状态及其 QPS 数值">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" font-weight="bold" fill="#0f766e">失败域一层套一层：把副本散开，才不会一起挂</text>
+
+  <!-- 地域 -->
+  <rect x="24" y="48" width="330" height="288" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="40" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">地域（region）</text>
+
+  <!-- AZ A -->
+  <rect x="40" y="82" width="298" height="112" rx="10" fill="#f0f9ff" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="54" y="102" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">可用区 A（AZ-A）</text>
+  <rect x="54" y="112" width="130" height="68" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+  <text x="66" y="130" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#b45309">节点 1</text>
+  <rect x="64" y="138" width="30" height="30" rx="4" fill="#fff8ed" stroke="#b45309" stroke-width="1"/>
+  <text x="79" y="157" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#7c3f08">Pod</text>
+  <rect x="100" y="138" width="30" height="30" rx="4" fill="#fff8ed" stroke="#b45309" stroke-width="1"/>
+  <text x="115" y="157" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#7c3f08">Pod</text>
+  <text x="143" y="157" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#888">…</text>
+  <rect x="196" y="112" width="130" height="68" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+  <text x="208" y="130" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#b45309">节点 2</text>
+  <rect x="206" y="138" width="30" height="30" rx="4" fill="#fff8ed" stroke="#b45309" stroke-width="1"/>
+  <text x="221" y="157" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#7c3f08">Pod</text>
+  <rect x="242" y="138" width="30" height="30" rx="4" fill="#fff8ed" stroke="#b45309" stroke-width="1"/>
+  <text x="257" y="157" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#7c3f08">Pod</text>
+  <text x="285" y="157" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#888">…</text>
+
+  <!-- AZ B -->
+  <rect x="40" y="204" width="298" height="112" rx="10" fill="#f0f9ff" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="54" y="224" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">可用区 B（AZ-B）</text>
+  <rect x="54" y="234" width="130" height="68" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+  <text x="66" y="252" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#b45309">节点 3</text>
+  <rect x="64" y="260" width="30" height="30" rx="4" fill="#fff8ed" stroke="#b45309" stroke-width="1"/>
+  <text x="79" y="279" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#7c3f08">Pod</text>
+  <rect x="100" y="260" width="30" height="30" rx="4" fill="#fff8ed" stroke="#b45309" stroke-width="1"/>
+  <text x="115" y="279" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#7c3f08">Pod</text>
+  <text x="143" y="279" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#888">…</text>
+  <rect x="196" y="234" width="130" height="68" rx="7" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+  <text x="208" y="252" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#b45309">节点 4</text>
+  <rect x="206" y="260" width="30" height="30" rx="4" fill="#fff8ed" stroke="#b45309" stroke-width="1"/>
+  <text x="221" y="279" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#7c3f08">Pod</text>
+  <rect x="242" y="260" width="30" height="30" rx="4" fill="#fff8ed" stroke="#b45309" stroke-width="1"/>
+  <text x="257" y="279" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10" fill="#7c3f08">Pod</text>
+  <text x="285" y="279" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#888">…</text>
+
+  <!-- 右侧三笔账 -->
+  <text x="380" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="bold" fill="#0f766e">同一批副本的三种状态</text>
+
+  <rect x="380" y="84" width="276" height="66" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="394" y="106" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">正常容量</text>
+  <text x="394" y="128" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#333">9 副本 × 120 = 1080 QPS（够，但只是平时）</text>
+
+  <rect x="380" y="160" width="276" height="66" rx="8" fill="#fff8ed" stroke="#b45309" stroke-width="1.6"/>
+  <text x="394" y="182" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#b45309">滚动容量（发布时）</text>
+  <text x="394" y="204" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#333">停 3 个 → 6 × 120 = 720 QPS（低于峰值 900）</text>
+
+  <rect x="380" y="236" width="276" height="66" rx="8" fill="#fff8ed" stroke="#b45309" stroke-width="1.6"/>
+  <text x="394" y="258" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#b45309">单 AZ 故障容量</text>
+  <text x="394" y="280" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#333">少一个 AZ → 6 × 120 = 720 QPS（同样打穿）</text>
+
+  <text x="380" y="326" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#555">解法：12 副本、每 AZ 放 4 个 → 两种状态都 ≥ 900</text>
+
+  <!-- 箭头：从 region 到三笔账 -->
+  <line x1="356" y1="200" x2="376" y2="200" stroke="#1d4ed8" stroke-width="2"/>
+</svg>

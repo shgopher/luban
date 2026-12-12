@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="故障域对比：快照与源数据同在一个存储域，副本会同步误删；备份要跨账号跨存储跨机房，并留一份离线不可变副本">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#1f2937">同一个误删动作，三种副本的不同命运</text>
+
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <!-- 快照与副本：同一故障域 -->
+    <rect x="24" y="54" width="300" height="150" rx="10" fill="#fef3c7" stroke="#b45309"/>
+    <text x="38" y="78" font-size="14" font-weight="700" fill="#b45309">同一故障域（快照 / 主从副本）</text>
+    <rect x="40" y="94" width="120" height="40" rx="6" fill="#ffffff" stroke="#b45309"/>
+    <text x="100" y="119" text-anchor="middle" fill="#7c2d12">源数据库</text>
+    <rect x="180" y="94" width="120" height="40" rx="6" fill="#ffffff" stroke="#b45309"/>
+    <text x="240" y="112" text-anchor="middle" fill="#7c2d12">存储快照</text>
+    <text x="240" y="128" text-anchor="middle" fill="#b45309">同一套账号</text>
+    <rect x="40" y="150" width="260" height="36" rx="6" fill="#ffffff" stroke="#b45309" stroke-dasharray="4 3"/>
+    <text x="170" y="173" text-anchor="middle" fill="#7c2d12">从库：误删会同步过去</text>
+    <text x="38" y="192" fill="#b45309">阵列故障 / 机房断电 / 账号被盗 → 一起丢</text>
+
+    <!-- 备份：跨故障域 -->
+    <rect x="356" y="54" width="300" height="150" rx="10" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="370" y="78" font-size="14" font-weight="700" fill="#0f766e">跨故障域（备份）</text>
+    <rect x="372" y="94" width="130" height="40" rx="6" fill="#ffffff" stroke="#0f766e"/>
+    <text x="437" y="119" text-anchor="middle" fill="#134e4a">异地对象存储</text>
+    <rect x="518" y="94" width="122" height="40" rx="6" fill="#ffffff" stroke="#0f766e"/>
+    <text x="579" y="112" text-anchor="middle" fill="#134e4a">离线 / 不可变</text>
+    <text x="579" y="128" text-anchor="middle" fill="#0f766e">独立账号</text>
+    <rect x="372" y="150" width="268" height="36" rx="6" fill="#ffffff" stroke="#0f766e" stroke-dasharray="4 3"/>
+    <text x="506" y="173" text-anchor="middle" fill="#134e4a">恢复演练验证过，才算出真正可用</text>
+    <text x="370" y="192" fill="#0f766e">源系统整体消失后，仍能独立恢复</text>
+
+    <!-- 3-2-1 -->
+    <rect x="24" y="226" width="632" height="80" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="40" y="252" font-size="14" font-weight="700" fill="#1f2937">3-2-1 + 两条加固</text>
+    <text x="40" y="276" fill="#374151">3 份副本 · 2 种介质 · 1 份异地 ｜ +1 份离线或不可变（WORM） · +0 错误（演练验证过）</text>
+    <text x="40" y="296" fill="#6b7280">判据：快照能不能在源系统整体消失后独立恢复？不能，就不是备份</text>
+  </g>
+</svg>

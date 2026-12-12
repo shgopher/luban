@@ -1,0 +1,10 @@
+$ curl -c cookie -X POST localhost:8081/login -d user=alice
+login OK on instance A, user=alice, sid=7d792f5d
+$ curl -b cookie localhost:8082/whoami
+whoami on instance B: alice (session read from Redis)
+$ kill A; curl -b cookie localhost:8082/whoami
+whoami on instance B: alice (session read from Redis)
+$ curl -b "sid=deadbeef" localhost:8082/whoami
+HTTP 401
+$ docker stop redis; curl -b cookie localhost:8082/whoami
+HTTP 503

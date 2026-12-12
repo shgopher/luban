@@ -1,0 +1,87 @@
+# 35.7 限流：本机一次完整回显
+# 环境：macOS arm64 / Go 1.27.1 / Docker 29.9.2 / nginx:1.27-alpine (Nginx 1.27.5)
+# 日期：2026-12-12
+
+=== go run main.go ===
+负载：350 个请求 / 3s，含两个骑在窗口边界上的 100 请求突发；限额 100 QPS
+
+固定窗口 100/s             通过  250  拒绝  100  100ms 峰值  100  1s 峰值  195
+滑动窗口计数 100/s           通过  204  拒绝  146  100ms 峰值   57  1s 峰值  105
+令牌桶 rate=100 burst=100 通过  258  拒绝   92  100ms 峰值  105  1s 峰值  159
+令牌桶 rate=100 burst=10  通过  168  拒绝  182  100ms 峰值   19  1s 峰值   69
+
+自适应限额（下游真实容量 250 QPS，SLO 20ms，需求 450 QPS）
+    t=   0ms 限额  50.0  实测延迟   4.0ms  ↑ 放宽 (+10)
+    t=1000ms 限额 100.0  实测延迟   4.0ms  ↑ 放宽 (+10)
+    t=2000ms 限额 150.0  实测延迟   4.0ms  ↑ 放宽 (+10)
+    t=3000ms 限额 200.0  实测延迟   4.0ms  ↑ 放宽 (+10)
+    t=4000ms 限额 250.0  实测延迟   4.0ms  ↑ 放宽 (+10)
+    t=5000ms 限额 300.0  实测延迟  24.0ms  ↓ 收紧 (×0.8)
+    稳态后限额在 240–300 之间锯齿，均值 267 QPS
+
+=== nginx -t ===
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+=== 12 curl on nginx.conf ===
+200 200 200 200 200 200 429 429 429 429 429 200
+
+=== curl -i (429 headers) ===
+HTTP/1.1 429 Too Many Requests
+Server: nginx/1.27.5
+Date: Sat, 12 Dec 2026 21:45:24 GMT
+Content-Type: text/html
+Content-Length: 169
+Connection: keep-alive
+Retry-After: 1
+
+=== ab -n 100 -c 10 ===
+Complete requests:      100
+Failed requests:        0
+Non-2xx responses:      100
+Requests per second:    2280.35 [#/sec] (mean)
+
+=== reload nginx-dry.conf, 12 curl ===
+200 200 200 200 200 200 200 200 200 200 200 200
+2026/12/12 21:45:31 [error] 53#53: *124 limiting requests, dry run, excess: 5.555 by zone "perip", client: 192.168.65.1, server: , request: "GET / HTTP/1.1", host: "127.0.0.1:18080"
+
+=== 2 instances, 12 requests split 6 each ===
+200 200 200 200 200 200 200 200 200 200 200 200
+
+=== Go client obeying Retry-After (go run retry-after/main.go) ===
+第  1 个请求：200
+第  2 个请求：200
+第  3 个请求：200
+第  4 个请求：200
+第  5 个请求：200
+第  6 个请求：200
+第  7 个请求：429，按 Retry-After 等 1s
+        重试结果：200
+第  8 个请求：200
+第  9 个请求：200
+第 10 个请求：200
+第 11 个请求：200
+第 12 个请求：429，按 Retry-After 等 1s
+        重试结果：200
+
+=== per-user key (nginx-user.conf) ===
+12 distinct user IDs: 200 200 200 200 200 200 200 200 200 200 200 200
+12 same user ID:      200 200 200 200 200 200 429 429 429 429 429 429
+HTTP/1.1 429 Too Many Requests
+Server: nginx/1.27.5
+Retry-After: 1
+X-Rate-Limit-Level: strict
+
+=== reload signal (dry-run rollout) ===
+2026/12/12 21:45:29 [notice] 44#44: signal process started
+
+=== nginx -t on bad.conf ===
+2026/12/12 21:45:31 [emerg] 1#1: unexpected "}" in /etc/nginx/nginx.conf:3
+nginx: [emerg] unexpected "}" in /etc/nginx/nginx.conf:3
+nginx: configuration file /etc/nginx/nginx.conf test failed
+
+=== X-Forwarded-For as key (nginx-xff.conf) ===
+12 requests, distinct X-Forwarded-For:
+200 200 200 200 200 200 200 200 200 200 200 200
+12 requests, same X-Forwarded-For:
+200 200 200 200 200 200 429 429 429 429 429 429

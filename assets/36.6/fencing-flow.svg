@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" role="img" aria-labelledby="t d">
+  <title id="t">epoch fencing 与三种劝停手段的对比</title>
+  <desc id="d">上半部分展示劝旧主停的三条路径都要求旧主配合，下半部分展示存储层按 epoch 拒绝：旧主的写请求带 epoch=7，存储层当前 epoch=8，直接拒绝。</desc>
+  <rect width="900" height="330" fill="#fcfbf8"/>
+  <g font-family="-apple-system,'PingFang SC',sans-serif">
+    <text x="40" y="40" font-size="19" fill="#1f2937" font-weight="bold">fencing：不劝旧主停，让它的写根本落不进去</text>
+
+    <!-- upper: three soft means -->
+    <text x="40" y="72" font-size="14" fill="#b45309" font-weight="bold">劝它停（都要求旧主配合）</text>
+    <g font-size="12" fill="#374151">
+      <rect x="40" y="84" width="245" height="44" rx="6" fill="#ffffff" stroke="#b45309"/>
+      <text x="52" y="103">发 RPC / 信号让旧主自杀</text>
+      <text x="52" y="120" fill="#9ca3af">GC 停顿、分区、假死时失效</text>
+
+      <rect x="310" y="84" width="245" height="44" rx="6" fill="#ffffff" stroke="#b45309"/>
+      <text x="322" y="103">网关摘掉旧主入口</text>
+      <text x="322" y="120" fill="#9ca3af">只挡新请求，在途与直连照写</text>
+
+      <rect x="580" y="84" width="280" height="44" rx="6" fill="#ffffff" stroke="#b45309"/>
+      <text x="592" y="103">撤销数据库账号</text>
+      <text x="592" y="120" fill="#9ca3af">下一条语句被拒，当前事务照跑完</text>
+    </g>
+
+    <!-- arrow down -->
+    <line x1="450" y1="132" x2="450" y2="158" stroke="#6b7280" stroke-width="2"/>
+    <polygon points="450,160 444,150 456,150" fill="#6b7280"/>
+    <text x="465" y="152" font-size="12" fill="#6b7280">旧主状态不明时，这些指令可能排在 40 秒的活后面</text>
+
+    <!-- lower: storage layer -->
+    <text x="40" y="190" font-size="14" fill="#0f766e" font-weight="bold">存储层按 epoch 拒绝（旧主配不配合都成立）</text>
+
+    <rect x="40" y="206" width="180" height="74" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="130" y="230" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">旧主</text>
+    <text x="130" y="250" font-size="12" fill="#6b7280" text-anchor="middle">带着 epoch=7</text>
+    <text x="130" y="268" font-size="12" fill="#6b7280" text-anchor="middle">要写 id=2</text>
+
+    <!-- arrow with request -->
+    <line x1="225" y1="243" x2="385" y2="243" stroke="#1d4ed8" stroke-width="2"/>
+    <polygon points="387,243 377,238 377,248" fill="#1d4ed8"/>
+    <text x="305" y="233" font-size="12" fill="#1d4ed8" text-anchor="middle">写请求带 epoch=7</text>
+
+    <!-- storage -->
+    <rect x="390" y="206" width="200" height="74" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="490" y="230" font-size="14" fill="#1f2937" text-anchor="middle" font-weight="bold">存储层</text>
+    <text x="490" y="250" font-size="12" fill="#0f766e" text-anchor="middle">当前 epoch=8</text>
+    <text x="490" y="268" font-size="12" fill="#0f766e" text-anchor="middle">7 &lt; 8 → 拒绝</text>
+
+    <!-- reject arrow -->
+    <line x1="595" y1="243" x2="735" y2="243" stroke="#dc2626" stroke-width="2"/>
+    <polygon points="737,243 727,238 727,248" fill="#dc2626"/>
+    <rect x="740" y="206" width="120" height="74" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+    <text x="800" y="236" font-size="13" fill="#991b1b" text-anchor="middle" font-weight="bold">写被拒</text>
+    <text x="800" y="256" font-size="12" fill="#991b1b" text-anchor="middle">客户端拿到错误</text>
+    <text x="800" y="272" font-size="11" fill="#991b1b" text-anchor="middle">不是静默分叉</text>
+
+    <!-- rules -->
+    <text x="40" y="308" font-size="12" fill="#374151">三条规矩：epoch 单调递增永不回收 · 每次提升 +1 且早于开放写 · 旧主的读也带 epoch</text>
+  </g>
+</svg>

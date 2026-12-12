@@ -1,0 +1,35 @@
+# 生产版四场景真实回显（Go 1.27.1 darwin/arm64, GO111MODULE=off go run production/main.go <mode>）
+
+===== MODE: full =====
+== 演练模式：full ==
+入口(proxy) 127.0.0.1:18100  旧机房 127.0.0.1:18101  新机房 127.0.0.1:18102
+检测(停旧→入口异常)                   602.1 ms
+入口探活：site="" err=HTTP 502
+切流+验证(入口→new)                   0.4 ms
+切后验证：入口 site="new"（339.917µs）
+回切前直探旧机房：ready=true（62.708µs）
+回切+验证(入口→old)                   0.5 ms
+回切验证：入口 site="old"（171.959µs）
+演练结论：切得过去、切得回来，闭环完成
+
+===== MODE: no-new =====
+== 演练模式：no-new ==
+入口(proxy) 127.0.0.1:18200  旧机房 127.0.0.1:18201  新机房 127.0.0.1:18202
+检测(停旧→入口异常)                   602.5 ms
+入口探活：site="" err=HTTP 502
+ABORT 拒绝切流：新机房不健康（Get "http://127.0.0.1:18202/healthz": dial tcp 127.0.0.1:18202: connect: connection refused）——爆炸半径保护生效，留在旧机房
+
+===== MODE: old-down-at-failback =====
+== 演练模式：old-down-at-failback ==
+入口(proxy) 127.0.0.1:18300  旧机房 127.0.0.1:18301  新机房 127.0.0.1:18302
+检测(停旧→入口异常)                   617.0 ms
+入口探活：site="" err=HTTP 502
+切流：入口已指向 new（验证通过）
+ABORT 拒绝回切：旧机房没起来（Get "http://127.0.0.1:18301/healthz": dial tcp 127.0.0.1:18301: connect: connection refused）——保持 new 提供服务，不切到死节点
+
+===== MODE: observe =====
+== 演练模式：observe ==
+入口(proxy) 127.0.0.1:18400  旧机房 127.0.0.1:18401  新机房 127.0.0.1:18402
+-- observe 模式：只探活，不注入、不切流 --
+探活入口：got="old" err=<nil>（演练未执行，线上未受影响）
+

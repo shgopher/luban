@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="插件加载时序图：内核加载插件时先校验 SPI 版本，版本不符直接拒绝；通过后调用 Start 发布服务；调度时若插件 panic，内核 recover 走兜底">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#1f2937">一次加载 + 一次调度，把四件事走一遍</text>
+
+  <!-- lanes -->
+  <g font-family="system-ui,sans-serif" font-size="12">
+    <text x="120" y="60" text-anchor="middle" font-weight="700" fill="#0f766e">内核</text>
+    <text x="340" y="60" text-anchor="middle" font-weight="700" fill="#b45309">插件</text>
+    <text x="560" y="60" text-anchor="middle" font-weight="700" fill="#1d4ed8">服务注册表</text>
+    <line x1="120" y1="70" x2="120" y2="380" stroke="#0f766e" stroke-dasharray="4 4"/>
+    <line x1="340" y1="70" x2="340" y2="380" stroke="#b45309" stroke-dasharray="4 4"/>
+    <line x1="560" y1="70" x2="560" y2="380" stroke="#1d4ed8" stroke-dasharray="4 4"/>
+  </g>
+
+  <!-- step 1 version check -->
+  <g font-family="system-ui,sans-serif" font-size="11">
+    <line x1="120" y1="100" x2="340" y2="100" stroke="#0f766e" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="180" y="94" fill="#1f2937">Load 时读 p.SPI()</text>
+    <rect x="150" y="108" width="160" height="24" rx="5" fill="#fef3c7"/>
+    <text x="230" y="124" text-anchor="middle" fill="#b45309">版本不符 → 直接拒</text>
+    <line x1="340" y1="146" x2="120" y2="146" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="230" y="162" text-anchor="middle" fill="#64748b">reject: SPI v2 != v1，不进注册表</text>
+  </g>
+
+  <!-- step 2 start publish -->
+  <g font-family="system-ui,sans-serif" font-size="11">
+    <line x1="120" y1="190" x2="340" y2="190" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="180" y="184" fill="#1f2937">通过后调 Start</text>
+    <line x1="340" y1="212" x2="560" y2="212" stroke="#b45309" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="450" y="206" text-anchor="middle" fill="#1f2937">Publish("sms.send", fn)</text>
+    <line x1="340" y1="240" x2="560" y2="240" stroke="#b45309" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="450" y="234" text-anchor="middle" fill="#1f2937">Lookup("sms.send") ← 不 import 对方</text>
+  </g>
+
+  <!-- step 3 dispatch -->
+  <g font-family="system-ui,sans-serif" font-size="11">
+    <line x1="120" y1="280" x2="340" y2="280" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="180" y="274" fill="#1f2937">Dispatch → Handle</text>
+    <rect x="270" y="288" width="150" height="24" rx="5" fill="#fee2e2"/>
+    <text x="345" y="304" text-anchor="middle" fill="#b45309">Handle 里 panic</text>
+    <line x1="340" y1="326" x2="120" y2="326" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="230" y="342" text-anchor="middle" fill="#64748b">内核 recover → degraded 兜底</text>
+    <text x="230" y="362" text-anchor="middle" fill="#0f766e">其他插件继续工作</text>
+  </g>
+
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="340" y="404" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#64748b">四件事：契约校验 → 服务发布 → 经内核查找 → 异常兜底，全部在真实回显里可复跑</text>
+</svg>

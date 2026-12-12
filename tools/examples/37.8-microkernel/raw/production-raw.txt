@@ -1,0 +1,19 @@
+=== go 版本（插件必须与宿主同版本同模块）===
+go version go1.27.1 darwin/arm64
+=== 构建三个 .so ===
+built: email.so bad.so boom.so
+=== 正常运行 ===
+[email.so init] registered
+[kernel] load email from production/plugins/email.so
+[kernel] reject: SPI notify/v2 != notify/v1
+[kernel] load boom from production/plugins/boom.so
+[kernel] plugin.Open("production/plugins/missing.so"): realpath failed
+
+=== 调度 ===
+dispatch email : email -> u1001: 欢迎注册
+dispatch boom  : degraded: boom panic(simulated timeout), 走兜底
+dispatch bad   : degraded: plugin not found, 走兜底
+dispatch ghost : degraded: plugin not found, 走兜底
+=== 可退：PLUGINS_ENABLED=off 走内置兜底 ===
+[kernel] PLUGINS_ENABLED=off，跳过动态插件，走内置兜底
+dispatch email: builtin -> u1001: 欢迎注册

@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: luban354-demo
+  labels:
+    app: luban354-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: luban354-demo
+  template:
+    metadata:
+      labels:
+        app: luban354-demo
+    spec:
+      containers:
+        - name: probe
+          image: luban354-probe:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 18054
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: 18054
+            periodSeconds: 2
+            failureThreshold: 10
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: 18054
+            periodSeconds: 5
+            failureThreshold: 2
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 18054
+            periodSeconds: 1
+            failureThreshold: 3

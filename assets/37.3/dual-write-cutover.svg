@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 290" width="760" height="290" role="img" aria-label="双写与灰度迁移六步时间线，含三个可一键回退的开关">
+  <rect width="760" height="290" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">扩容六步：老片一直是主，新片追上来才切</text>
+
+  <line x1="56" y1="96" x2="704" y2="96" stroke="#0f766e" stroke-width="3"/>
+  <g font-family="sans-serif" font-size="12" fill="#1f2937" text-anchor="middle">
+    <circle cx="80" cy="96" r="9" fill="#0f766e"/><text x="80" y="78">1 建新片</text>
+    <circle cx="200" cy="96" r="9" fill="#0f766e"/><text x="200" y="78">2 开双写</text>
+    <circle cx="320" cy="96" r="9" fill="#0f766e"/><text x="320" y="78">3 补历史</text>
+    <circle cx="440" cy="96" r="9" fill="#0f766e"/><text x="440" y="78">4 追增量</text>
+    <circle cx="560" cy="96" r="9" fill="#b45309"/><text x="560" y="78">5 校验</text>
+    <circle cx="680" cy="96" r="9" fill="#b45309"/><text x="680" y="78">6 切读写</text>
+  </g>
+  <g font-family="sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">
+    <text x="80" y="130">只建结构</text><text x="200" y="130">以老片为准</text><text x="320" y="130">每批 1000–5000 行</text>
+    <text x="440" y="130">追到秒级</text><text x="560" y="130">差异 &gt; 0.01% 停</text><text x="680" y="130">1%→10%→50%→100%</text>
+  </g>
+
+  <rect x="24" y="164" width="712" height="96" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="44" y="192" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">三个必须能一键拨回的开关</text>
+  <g font-family="monospace" font-size="13" fill="#1f2937">
+    <text x="44" y="222">dual_write = on/off</text>
+    <text x="290" y="222">read_new_percent = 0…100</text>
+    <text x="570" y="222">old_write = on/off</text>
+  </g>
+  <text x="44" y="248" font-family="sans-serif" font-size="12" fill="#6b7280">任一步发现差异或 P99 异常，把开关拨回：读 100% 老片，老片继续写，新片只留着排错</text>
+</svg>

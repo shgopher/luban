@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="460" viewBox="0 0 920 460" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="920" height="460" fill="#fcfbf8"/>
+  <text x="32" y="42" font-size="21" fill="#1f2937" font-weight="bold">六段 RTO：每一段有明确起点、终点、负责人</text>
+  <text x="32" y="68" font-size="13" fill="#4b5563">横轴＝一次演练记分卡的实测秒数（合计 1805s）。橙＝等人，蓝＝搬数据/系统动作</text>
+
+  <!-- timeline bar: x0=60, total width 800 for 1805s -->
+  <g font-size="12">
+    <!-- detect 45s -> 20px -->
+    <rect x="60" y="120" width="20" height="52" fill="#94a3b8"/>
+    <!-- decision 620s -> 275px -->
+    <rect x="80" y="120" width="275" height="52" fill="#b45309"/>
+    <!-- resource 300s -> 133px -->
+    <rect x="355" y="120" width="133" height="52" fill="#64748b"/>
+    <!-- recover 240s -> 106px -->
+    <rect x="488" y="120" width="106" height="52" fill="#1d4ed8"/>
+    <!-- verify 180s -> 80px -->
+    <rect x="594" y="120" width="80" height="52" fill="#b45309"/>
+    <!-- traffic 420s -> 186px -->
+    <rect x="674" y="120" width="186" height="52" fill="#b45309"/>
+  </g>
+  <text x="70" y="152" font-size="11" fill="#ffffff">45</text>
+  <text x="196" y="152" font-size="14" fill="#ffffff" font-weight="bold">620s · 34.3%  决策</text>
+  <text x="392" y="152" font-size="12" fill="#ffffff">300s 资源</text>
+  <text x="500" y="152" font-size="12" fill="#ffffff">240s 恢复</text>
+  <text x="600" y="152" font-size="12" fill="#ffffff">180s 验证</text>
+  <text x="712" y="152" font-size="13" fill="#ffffff" font-weight="bold">420s 切流</text>
+
+  <!-- segment labels below -->
+  <g font-size="12" fill="#374151">
+    <text x="48" y="196">检测</text>
+    <text x="180" y="196">决策（等人批准）</text>
+    <text x="372" y="196">资源就绪</text>
+    <text x="498" y="196">数据恢复</text>
+    <text x="608" y="196">验证</text>
+    <text x="736" y="196">切流</text>
+  </g>
+
+  <!-- callout for decision -->
+  <line x1="217" y1="196" x2="217" y2="250" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <rect x="80" y="252" width="360" height="58" rx="6" fill="#fffbeb" stroke="#b45309"/>
+  <text x="96" y="276" font-size="13" fill="#b45309" font-weight="bold">最贵的一段是「决策」，它不在任何监控里</text>
+  <text x="96" y="298" font-size="12" fill="#4b5563">620s 里 480s 是人工审批——技术含量最低，占比最高</text>
+
+  <!-- cut result -->
+  <rect x="474" y="252" width="386" height="58" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="490" y="276" font-size="13" fill="#0f766e" font-weight="bold">只删两级审批：1805s → 1325s，从「未达标」变「达标」</text>
+  <text x="490" y="298" font-size="12" fill="#4b5563">省 480s（26.6%），零硬件成本</text>
+
+  <line x1="32" y1="338" x2="888" y2="338" stroke="#e5e7eb"/>
+  <text x="32" y="368" font-size="14" fill="#1f2937" font-weight="bold">掐表的人要做三件事</text>
+  <text x="32" y="394" font-size="13" fill="#4b5563">① 独立记录，不采信操作者「马上好」的主观感受</text>
+  <text x="32" y="418" font-size="13" fill="#4b5563">② 统一时基，所有时间戳来自同一个时钟源</text>
+  <text x="480" y="394" font-size="13" fill="#4b5563">③ 段边界按外部事件算：「监控上 100% 流量到新机房」，不是「我跑完脚本」</text>
+  <text x="480" y="418" font-size="13" fill="#b45309">段边界差一个 DNS TTL，就是几十秒的账对不上</text>
+</svg>

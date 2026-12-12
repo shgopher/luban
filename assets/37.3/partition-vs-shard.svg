@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-label="分区与分片的结构对比：分区在一个数据库实例内切成四段，分片跨两个数据库实例并经过网络">
+  <rect width="760" height="400" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">分区：不动网络　｜　分片：跨网络</text>
+
+  <rect x="24" y="58" width="344" height="300" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="44" y="86" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f766e">分区 partition（同一库实例）</text>
+  <rect x="44" y="104" width="304" height="38" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="56" y="129" font-family="sans-serif" font-size="14" fill="#1f2937">一条 SQL：WHERE user_id = 7</text>
+  <text x="56" y="162" font-family="sans-serif" font-size="13" fill="#b45309">数据库自己决定扫哪一段（分区裁剪）</text>
+  <g font-family="sans-serif" font-size="13" fill="#1f2937">
+    <rect x="44" y="180" width="70" height="52" rx="5" fill="#f3f4f6" stroke="#9ca3af"/><text x="58" y="211">p0</text>
+    <rect x="122" y="180" width="70" height="52" rx="5" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/><text x="136" y="211">p1</text>
+    <rect x="200" y="180" width="70" height="52" rx="5" fill="#f3f4f6" stroke="#9ca3af"/><text x="214" y="211">p2</text>
+    <rect x="278" y="180" width="70" height="52" rx="5" fill="#f3f4f6" stroke="#9ca3af"/><text x="292" y="211">p3</text>
+  </g>
+  <text x="44" y="262" font-family="sans-serif" font-size="13" fill="#1f2937">事务、JOIN、唯一索引仍在一个库内</text>
+  <text x="44" y="288" font-family="sans-serif" font-size="13" fill="#b45309">冷数据可直接 drop 一段</text>
+  <text x="44" y="326" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">不增加写能力：还是同一个主库</text>
+
+  <rect x="392" y="58" width="344" height="300" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="412" y="86" font-family="sans-serif" font-size="16" font-weight="bold" fill="#1d4ed8">分片 sharding（两个库实例）</text>
+  <rect x="412" y="104" width="304" height="38" rx="6" fill="#e8eefc" stroke="#1d4ed8"/>
+  <text x="424" y="129" font-family="sans-serif" font-size="14" fill="#1f2937">路由层：user_id % 2 → A 或 B</text>
+  <g font-family="sans-serif" font-size="13" fill="#1f2937">
+    <rect x="426" y="180" width="120" height="64" rx="6" fill="#e8eefc" stroke="#1d4ed8" stroke-width="2"/><text x="446" y="205">库 A</text><text x="446" y="227">user_id 偶数</text>
+    <rect x="566" y="180" width="120" height="64" rx="6" fill="#e8eefc" stroke="#1d4ed8" stroke-width="2"/><text x="586" y="205">库 B</text><text x="586" y="227">user_id 奇数</text>
+  </g>
+  <path d="M474 168 L474 180 M626 168 L626 180" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#1d4ed8"/></marker></defs>
+  <text x="412" y="274" font-family="sans-serif" font-size="13" fill="#1f2937">跨片就跨网络：事务、JOIN、唯一键都要重新设计</text>
+  <text x="412" y="300" font-family="sans-serif" font-size="13" fill="#b45309">不带 user_id 的查询要扇出到 A 和 B</text>
+  <text x="412" y="326" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">写能力 ≈ 两倍，代价是五件新麻烦</text>
+
+  <text x="24" y="386" font-family="sans-serif" font-size="12" fill="#6b7280">同一张逻辑表：左边只是把表切成物理段，右边把数据放到不同实例；圆点表示真实的网络跳转</text>
+</svg>

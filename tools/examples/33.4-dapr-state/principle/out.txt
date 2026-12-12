@@ -1,0 +1,11 @@
+=== ① runtime = 进程内实现（本地开发/单测）===
+[local] publish order.placed map[orderId:1001]
+placeOrder -> OK <nil>；状态 order:1001=placed
+
+=== ② runtime = HTTP sidecar（同一份业务代码）===
+[sidecar] POST /v1.0/invoke/inventory/method/reserve {"op":"reserve","qty":2}
+[sidecar] POST /v1.0/state/order:1001 "placed"
+[sidecar] POST /v1.0/publish/order.placed {"orderId":"1001"}
+placeOrder -> OK <nil>
+
+两个 runtime 下 placeOrder 的函数体完全一致：切换成本 = main 里换一行构造

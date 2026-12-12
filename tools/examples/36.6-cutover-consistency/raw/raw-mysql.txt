@@ -1,0 +1,28 @@
+# 真 MySQL 8.0.46 位点/半同步验证（容器 luban366-mysql，端口 13396）
+# go1.27.1 darwin/arm64 + mysql client 8.0.46, 2026-12-13
+
+$ mysql -e 'SHOW MASTER STATUS'
+File	Position	Binlog_Do_DB	Binlog_Ignore_DB	Executed_Gtid_Set
+binlog.000002	3557			
+
+$ mysql -e 'SHOW VARIABLES LIKE rpl_semi_sync_master_timeout' （INSTALL PLUGIN 之后）
+Variable_name	Value
+rpl_semi_sync_master_timeout	10000
+
+$ 位点随一次写入推进（Position 变化）
+写入前:
+File	Position	Binlog_Do_DB	Binlog_Ignore_DB	Executed_Gtid_Set
+binlog.000002	3557			
+写入后:
+File	Position	Binlog_Do_DB	Binlog_Ignore_DB	Executed_Gtid_Set
+binlog.000002	3857			
+
+$ COUNT / CHECKSUM 校验命令
+cnt
+6
+checksum
+2590929232
+
+$ 错误密码
+mysql: [Warning] Using a password on the command line interface can be insecure.
+ERROR 1045 (28000): Access denied for user 'root'@'192.168.65.1' (using password: YES)
