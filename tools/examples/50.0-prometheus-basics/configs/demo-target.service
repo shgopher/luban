@@ -1,0 +1,11 @@
+[Unit]
+Description=demo metrics target (luban 50.0 demo)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/demo-target
+Restart=on-failure
+MemoryMax=64M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+[Unit]
+Description=Grafana 13.4.0 (luban 50.0 demo)
+After=network-online.target
+
+[Service]
+User=grafana
+ExecStart=/opt/grafana/bin/grafana server --homepath /opt/grafana --config /opt/grafana/conf/defaults.ini
+Restart=on-failure
+MemoryMax=384M
+Environment=GF_SECURITY_ADMIN_PASSWORD=demo1234
+
+[Install]
+WantedBy=multi-user.target

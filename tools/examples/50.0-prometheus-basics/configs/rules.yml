@@ -1,0 +1,15 @@
+groups:
+  - name: demo
+    rules:
+      # 记录规则：把每秒增量先算好，存成一条新序列，看板直接读它，不用每次现算
+      - record: demo:requests:rate1m
+        expr: rate(demo_requests_total[1m])
+      # 告警规则：job=demo 连续 30 秒抓不到就报警
+      - alert: DemoTargetDown
+        expr: up{job="demo"} == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "demo 目标抓不到了"
+          description: "job=demo 的 up 已经为 0 超过 30 秒（实例 {{ $labels.instance }}）"

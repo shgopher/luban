@@ -1,0 +1,236 @@
+50.0 Prometheus 上手 —— 实测原始输出（raw.txt）
+实测环境：Ubuntu 24.04.1 LTS / x86_64 / 1 vCPU / 2G 内存 / Go 1.22.2 / Docker 29.10.2
+实测日期：2026-12-12
+版本：Prometheus 3.5.0、Grafana 13.4.0（二进制安装，systemd 托管）
+所有输出逐字复制自远程服务器真实执行，未做修饰。
+说明：Grafana 的登录口令通过 systemd 的环境变量注入（见 grafana.service），值不写进任何文件；
+下文 curl 访问 Grafana API 时用 BasicAuth 头携带，写作 -u <账号>:<口令>。
+
+==================================================
+一、原理版（principle/main.go）：最小拉式监控
+运行：go build -o principle-bin main.go && ./principle-bin，
+     另起终端 curl -s 127.0.0.1:9091/hit ×4（间隔 1 秒），约 10 秒后杀掉。
+==================================================
+样本数=2 最新值=2 rate=1.00/s
+样本数=3 最新值=3 rate=1.00/s
+样本数=4 最新值=3 rate=0.67/s
+样本数=5 最新值=3 rate=0.50/s
+样本数=6 最新值=3 rate=0.40/s
+样本数=7 最新值=3 rate=0.33/s
+样本数=8 最新值=3 rate=0.29/s
+
+手算对账：
+  样本数=2：Δ值=2-0=2，Δ时间=2 秒 → rate=2/2=1.00/s ✓
+  样本数=5：Δ值=3-0=3，Δ时间=6 秒 → rate=3/6=0.50/s ✓
+  样本数=8：Δ值=3，Δ时间≈10.4 秒 → rate=3/10.4≈0.29/s ✓
+  后半段没有新流量，窗口越拉越长，rate 只会越来越小——这是算术，不是系统变慢。
+
+==================================================
+二、装：下载 Prometheus 3.5.0 并校验 sha256
+==================================================
+$ curl -sLO https://github.com/prometheus/prometheus/releases/download/v3.5.0/prometheus-3.5.0.linux-amd64.tar.gz
+$ ls -l prometheus-3.5.0.linux-amd64.tar.gz
+-rw-r--r-- 1 root root 121127234 Dec 12 11:03 prometheus-3.5.0.linux-amd64.tar.gz
+
+$ curl -sL https://github.com/prometheus/prometheus/releases/download/v3.5.0/sha256sums.txt -o sha256sums.txt
+$ grep linux-amd64.tar.gz sha256sums.txt | awk '{print $1}' > expected.sha
+$ sha256sum prometheus-3.5.0.linux-amd64.tar.gz | awk '{print $1}' > got.sha
+$ echo expected: $(cat expected.sha)
+expected: e811827af26d822afb09a4f28314f61b618b12cff5369835a67f674d8b46f39a
+$ echo got:      $(cat got.sha)
+got:      e811827af26d822afb09a4f28314f61b618b12cff5369835a67f674d8b46f39a
+$ cmp expected.sha got.sha && echo SHA256_MATCH
+SHA256_MATCH
+
+$ useradd --no-create-home --shell /usr/sbin/nologin prometheus
+$ mkdir -p /etc/prometheus/rules /var/lib/prometheus
+$ cp prometheus-3.5.0.linux-amd64/prometheus prometheus-3.5.0.linux-amd64/promtool /usr/local/bin/
+$ prometheus --version
+prometheus, version 3.5.0 (branch: HEAD, revision: 8be3a9560fbdd18a94dedec4b747c35178177202)
+  build user:       root@4451b64cb451
+  build date:       20250714-16:15:23
+  go version:       go1.24.5
+
+==================================================
+三、配置检查（promtool check config）
+==================================================
+$ promtool check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/rules/rules.yml
+  SUCCESS: 2 rules found
+
+==================================================
+四、起：systemd 启动与就绪检查
+==================================================
+$ systemctl start prometheus demo-target
+$ systemctl is-active prometheus demo-target
+active
+failed            ← demo-target 首次失败：9091 被上一轮演示进程占着（见「失败路径三」）
+
+$ systemctl start demo-target     （清掉占用进程后）
+$ systemctl is-active demo-target prometheus
+active
+active
+
+$ curl -s localhost:9090/-/ready
+Prometheus Server is Ready.
+
+$ curl -s localhost:9090/api/v1/status/buildinfo
+{"status":"success","data":{"version":"3.5.0","revision":"8be3a9560fbdd18a94dedec4b747c35178177202","branch":"HEAD","buildUser":"root@4451b64cb451","buildDate":"20250714-16:15:23","goVersion":"go1.24.5"}}
+
+$ /usr/local/bin/demo-target          （9091 被占时手动起，真实报错）
+2026/12/12 11:07:27 demo-target listening on :9091
+2026/12/12 11:07:27 listen tcp :9091: bind: address already in use
+（exit=1）
+
+==================================================
+五、连：两个抓取目标都 up
+==================================================
+$ curl -s 'localhost:9090/api/v1/targets?state=active' | （摘录字段）
+demo       http://localhost:9091/metrics up ''
+prometheus http://localhost:9090/metrics up ''
+
+==================================================
+六、验：第一条 PromQL（promtool query instant）
+==================================================
+（第一次不带 http:// 前缀，真实报错：）
+$ promtool query instant localhost:9090 demo_requests_total
+query error: Post "localhost:9090": unsupported protocol scheme "localhost"
+
+（带上 http:// 之后：）
+$ promtool query instant http://localhost:9090 demo_requests_total
+demo_requests_total{instance="localhost:9091", job="demo"} => 13 @[1797073718.991]
+
+$ promtool query instant http://localhost:9090 'rate(demo_requests_total[1m])'
+{instance="localhost:9091", job="demo"} => 0.22133924942871036 @[1797073719.172]
+
+$ promtool query instant http://localhost:9090 'demo:requests:rate1m'
+demo:requests:rate1m{instance="localhost:9091", job="demo"} => 0.23500825797468544 @[1797073719.292]
+
+$ promtool query instant http://localhost:9090 'sum(up)'
+{} => 2 @[1797073719.383]
+
+（再打点 5 次、间隔 2 秒后，rate 抬升：）
+$ promtool query instant http://localhost:9090 'rate(demo_requests_total[1m])'
+{instance="localhost:9091", job="demo"} => 0.3109949642772738 @[1797073730.115]
+
+（API 方式查 up，完整 JSON，摘录 value 字段：）
+$ curl -s --get --data-urlencode 'query=up' localhost:9090/api/v1/query
+{
+    "status": "success",
+    "data": {
+        "resultType": "vector",
+        "result": [
+            {"metric": {"__name__": "up", "instance": "localhost:9090", "job": "prometheus"}, "value": [1797073688.172, "1"]},
+            {"metric": {"__name__": "up", "instance": "localhost:9091", "job": "demo"},       "value": [1797073688.172, "1"]}
+        ]
+    }
+}
+
+==================================================
+七、验：告警规则 pending → firing → 解除
+==================================================
+$ systemctl stop demo-target
+$ sleep 8
+$ promtool query instant http://localhost:9090 'up{job="demo"}'
+up{instance="localhost:9091", job="demo"} => 0 @[1797073745.661]
+
+$ curl -s localhost:9090/api/v1/alerts | （摘录）
+alertname: DemoTargetDown
+state:     pending          ← 条件成立但 for 的 30 秒还没满
+value:     0e+00
+
+$ sleep 30
+$ curl -s localhost:9090/api/v1/alerts | （摘录）
+alertname: DemoTargetDown
+state:     firing           ← 满 30 秒，正式报警
+value:     0e+00
+
+（重启 demo-target 后：）
+$ systemctl start demo-target
+$ sleep 10
+$ promtool query instant http://localhost:9090 'up{job="demo"}'
+up{instance="localhost:9091", job="demo"} => 1 @[1797073794.476]
+$ curl -s localhost:9090/api/v1/alerts
+alerts: []
+
+==================================================
+八、失败路径（真实报错原文）
+==================================================
+F1 配置写错字段（promtool 先拦住）：
+$ promtool check config /tmp/bad.yml        （rule_files 被改成了 rue_files）
+  FAILED: parsing YAML file /tmp/bad.yml: yaml: unmarshal errors:
+  line 4: field rue_files not found in type config.plain
+
+$ promtool check config /tmp/bad2.yml       （global 里写了个不存在的 unknow_field）
+  FAILED: parsing YAML file /tmp/bad2.yml: yaml: unmarshal errors:
+  line 3: field unknow_field not found in type config.plain
+
+F2 目标挂掉，targets API 的 lastError：
+$ systemctl stop demo-target && sleep 7
+$ curl -s 'localhost:9090/api/v1/targets?state=active' | （摘录字段）
+demo       down 'Get "http://localhost:9091/metrics": dial tcp [::1]:9091: connect: connection refused'
+prometheus up   ''
+
+F3 端口被占（再起一个 Prometheus 实例）：
+time=2026-12-12T11:25:54.174Z level=INFO source=web.go:656 msg="Start listening for connections" component=web address=:9090
+time=2026-12-12T11:25:54.174Z level=ERROR source=main.go:1054 msg="Unable to start web listener" err="listen tcp :9090: bind: address already in use"
+
+附加（Grafana 安装路上踩的）：把宿主机上一个不存在的文件挂进容器，
+Docker 会把它建成目录，Grafana 启动即失败：
+Datasource provisioning error: read /etc/grafana/provisioning/datasources/prom.yml: is a directory
+
+==================================================
+九、Grafana 13.4.0（二进制安装）
+==================================================
+$ curl -sL -o grafana-13.4.0.linux-amd64.tar.gz https://dl.grafana.com/oss/release/grafana-13.4.0.linux-amd64.tar.gz
+$ ls -l grafana-13.4.0.linux-amd64.tar.gz
+-rw-r--r-- 1 root root 496240043 Dec 12 11:20 grafana-13.4.0.linux-amd64.tar.gz
+$ tar xzf grafana-13.4.0.linux-amd64.tar.gz && mv grafana-13.4.0 /opt/grafana
+$ /opt/grafana/bin/grafana --version
+grafana version 13.4.0
+
+$ systemctl start grafana
+$ systemctl is-active grafana
+active
+（首次启动要建库、迁表，实测 30~60 秒后 API 才就绪——期间 curl 会拒绝连接）
+
+$ curl -s localhost:3000/api/health
+{
+  "database": "ok",
+  "version": "13.4.0",
+  "commit": "e360c799eda31299e1a21c9c4054af28750ded35"
+}
+
+$ curl -s -u <账号>:<口令> localhost:3000/api/datasources
+[{"id":1,"uid":"PBFA97CFB590B2093","orgId":1,"name":"Prometheus","type":"prometheus","access":"proxy","url":"http://localhost:9090","isDefault":true,"readOnly":true}]
+
+$ curl -s -u <账号>:<口令> -H 'Content-Type: application/json' \
+    -d '{"queries":[{"refId":"A","datasource":{"type":"prometheus","uid":"PBFA97CFB590B2093"},"expr":"sum(up)","instant":true}],"from":"now-10m","to":"now"}' \
+    localhost:3000/api/ds/query | （摘录）
+"results": { "A": { "status": 200, "frames": [ { "schema": { "meta": { "executedQueryString": "Expr: sum(up)\nStep: 15s" } ...
+
+==================================================
+十、退：全部清理并验证
+==================================================
+$ systemctl stop demo-target grafana prometheus
+$ systemctl disable demo-target grafana prometheus
+Removed "/etc/systemd/system/multi-user.target.wants/demo-target.service".
+Removed "/etc/systemd/system/multi-user.target.wants/grafana.service".
+Removed "/etc/systemd/system/multi-user.target.wants/prometheus.service".
+$ systemctl is-active prometheus demo-target grafana
+inactive
+inactive
+inactive
+$ ss -tlnp | grep -E ':(9090|3000|9091)\b' || echo PORTS_CLOSED
+PORTS_CLOSED
+$ rm -rf /etc/prometheus /var/lib/prometheus /opt/grafana \
+    /usr/local/bin/prometheus /usr/local/bin/promtool /usr/local/bin/demo-target \
+    /etc/systemd/system/{prometheus,demo-target,grafana}.service
+$ systemctl daemon-reload
+$ ls /etc/prometheus /opt/grafana
+ls: cannot access '/etc/prometheus': No such file or directory
+ls: cannot access '/opt/grafana': No such file or directory

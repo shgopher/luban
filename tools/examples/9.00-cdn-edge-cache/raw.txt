@@ -1,0 +1,159 @@
+# raw.txt —— 9.00 节全部真实回显（2026-12-12，Ubuntu 24.04.1 x86_64 / nginx 1.24.0 / Go 1.22 apt 版）
+# 环境：一台远程 Linux 服务器（欧洲机房，公网 IP），以 root 执行。IP 不入库，读者换任意一台即可。
+
+============================================================
+== 段 1：apt 安装 nginx（setup.sh 第 1 步单独执行时的回显） ==
+============================================================
+$ apt-get install -y nginx
+...（apt 输出略）
+No containers need to be restarted.
+nginx version: nginx/1.24.0 (Ubuntu)
+
+============================================================
+== 段 2：先写好配置但缓存目录不存在时，nginx -t 的真实报错 ==
+============================================================
+$ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+2026/12/12 11:25:22 [emerg] 837680#837680: mkdir() "/var/cache/nginx/cdn" failed (2: No such file or directory)
+nginx: configuration file /etc/nginx/nginx.conf test failed
+
+== 修复：mkdir -p /var/cache/nginx/cdn && chown www-data:www-data /var/cache/nginx/cdn ==
+$ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+============================================================
+== 段 3：源站 cdn-origin --help（Go 交叉编译后上传的二进制） ==
+============================================================
+$ /usr/local/bin/cdn-origin --help
+Usage of /usr/local/bin/cdn-origin:
+  -addr string
+      监听地址 (default "127.0.0.1:8080")
+  -root string
+      静态文件根目录 (default "/var/www/origin")
+  -ttl int
+      Cache-Control max-age 秒数（演示用短 TTL） (default 10)
+
+============================================================
+== 段 4：setup.sh 完整回显 ==
+============================================================
+===== 1. 装 nginx（真实回显见 raw.txt 第 1 段） =====
+===== 2. 编译并部署源站 cdn-origin =====
+nginx version: nginx/1.24.0 (Ubuntu)
+===== 3. 写边缘缓存配置（proxy_cache） =====
+===== 4. 起服务并验证 =====
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+active
+active
+源站直连: 200
+边缘入口: 200
+setup 完成，接着跑 bash run.sh
+
+============================================================
+== 段 5：run.sh 完整回显（MISS/HIT/固化/TTL/缓存键/刷新/no-store/502/STALE/命中率/退） ==
+============================================================
+===== 0. 复位：清缓存、清日志、源站内容回 v1 =====
+===== 1. 第一次请求 MISS（回源），第二次 HIT =====
+HTTP/1.1 200 OK
+X-Cache-Status: MISS
+<html><body>banner v1 - 2026-12-12</body></html>
+HTTP/1.1 200 OK
+X-Cache-Status: HIT
+<html><body>banner v1 - 2026-12-12</body></html>
+-- 此刻源站日志（应只有 1 条 /banner.html：HIT 没有回源） --
+2026/12/12 11:31:07.810451 127.0.0.1:37858 GET /banner.html
+===== 2. 源站改成 v2：TTL 没到，边缘仍返回旧值 v1（固化） =====
+HTTP/1.1 200 OK
+X-Cache-Status: HIT
+<html><body>banner v1 - 2026-12-12</body></html>
+===== 3. 等 11 秒 TTL 过期，才拿到 v2 =====
+HTTP/1.1 200 OK
+X-Cache-Status: EXPIRED
+<html><body>banner v2 - 2026-12-12</body></html>
+===== 4. 缓存键：不同 query 参数就是不同的键 =====
+X-Cache-Status: MISS
+X-Cache-Status: MISS
+X-Cache-Status: HIT
+===== 5. 失败路径一：URL 被拼随机参数，永远 MISS =====
+X-Cache-Status: MISS
+X-Cache-Status: MISS
+X-Cache-Status: MISS
+===== 6. 动态端点 /time：TTL 内两次相同（旧值固化） =====
+X-Cache-Status: MISS
+11:31:18.994
+X-Cache-Status: HIT
+11:31:18.994
+===== 7. 刷新：不等 TTL，删缓存文件后立刻拿到新内容 =====
+HTTP/1.1 200 OK
+X-Cache-Status: MISS
+<html><body>banner v3 - 2026-12-12</body></html>
+X-Cache-Status: HIT
+===== 8. 失败路径二：源站 no-store，边缘绕过缓存，每次都回源 =====
+HTTP/1.1 200 OK
+X-Cache-Status: MISS
+X-Cache-Status: MISS
+127.0.0.1 [12/Dec/2026:11:31:19 +0000] "GET /no-store/terms.html HTTP/1.1" 200 cache:MISS upstream:127.0.0.1:8080 rt:0.001
+127.0.0.1 [12/Dec/2026:11:31:19 +0000] "GET /no-store/terms.html HTTP/1.1" 200 cache:MISS upstream:127.0.0.1:8080 rt:0.001
+===== 9. 失败路径三：源站挂了，未缓存请求 502，过期副本可兜底(STALE) =====
+HTTP/1.1 502 Bad Gateway
+X-Cache-Status: MISS
+HTTP/1.1 200 OK
+X-Cache-Status: STALE
+<html><body>banner v3 - 2026-12-12</body></html>
+active
+===== 10. 命中率统计（边缘日志） =====
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /banner.html HTTP/1.1" 200 cache:EXPIRED upstream:127.0.0.1:8080 rt:0.010
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /banner.html HTTP/1.1" 200 cache:HIT upstream:- rt:0.000
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /banner.html HTTP/1.1" 200 cache:HIT upstream:- rt:0.000
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /banner.html HTTP/1.1" 200 cache:HIT upstream:- rt:0.000
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /banner.html HTTP/1.1" 200 cache:HIT upstream:- rt:0.000
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /banner.html HTTP/1.1" 200 cache:HIT upstream:- rt:0.000
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /app.js?v=1 HTTP/1.1" 200 cache:MISS upstream:127.0.0.1:8080 rt:0.001
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /app.js?v=1 HTTP/1.1" 200 cache:HIT upstream:- rt:0.000
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /app.js?v=1 HTTP/1.1" 200 cache:HIT upstream:- rt:0.000
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /app.js?v=1 HTTP/1.1" 200 cache:HIT upstream:- rt:0.000
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /app.js?t=R220744996 HTTP/1.1" 200 cache:MISS upstream:127.0.0.1:8080 rt:0.001
+127.0.0.1 [12/Dec/2026:11:31:31 +0000] "GET /app.js?t=R151205431 HTTP/1.1" 200 cache:MISS upstream:127.0.0.1:8080 rt:0.000
+总请求 12，命中(HIT/STALE) 8，命中率 67%
+===== 11. 退：清缓存、停源站、摘掉边缘配置 =====
+已退干净（nginx 保留；源站内容在 /var/www/origin，重跑 setup.sh 可再来）
+
+============================================================
+== 段 6：公网真实 CDN 的 CNAME 链（dig +short，同一台服务器） ==
+============================================================
+== img.alicdn.com ==
+img.alicdn.com.gds.alibabadns.com.
+img.usd.alibabadns.com.
+img.alicdn.com.danuoyi.alicdn.com.
+163.181.254.192
+163.181.254.191
+== static.360buyimg.com ==
+static.360buyimg.com.gslb.qianxun.com.
+static.360buyimg.com.wscdns.com.
+163.171.242.126
+163.171.242.128
+== i0.hdslb.com ==
+i0.hdslb.com.g0.bdydns.com.
+i0.hdslb.com.bd-gray.g0.bdydns.com.
+opencdnbiliglobal.jomodns.com.
+opencdnbiliglobal.gshifen.com.
+
+== npmmirror(阿里云CDN) 首次 ==
+HTTP/2 200 
+server: Tengine
+cache-control: public, max-age=31536000
+via: de10.l1, ens-cache5.de10, l2de4.l2, ens-cache27.l2de4, izuf64ykraoqv1p6rvtdqtz, ens-cache27.l2de4[773,773,200-0,M], ens-cache28.l2de4[775,0], ens-cache5.de10[0,0,200-0,H], ens-cache4.de10[5,0]
+x-cache: HIT TCP_MEM_HIT dirn:-2:-2
+eagleid: a3b5fe9817970751019431242e
+== 同一 URL 再请求 ==
+x-cache: HIT TCP_MEM_HIT dirn:-2:-2
+eagleid: a3b5fea617970751019795142e
+
+============================================================
+== 段 7：npmmirror（阿里云 CDN）首次请求 MISS TCP_MISS（2026-12-12 19:27 GMT+8 抓取） ==
+============================================================
+$ curl -sI https://registry.npmmirror.com/vue/3.4.21/files/dist/vue.global.prod.js | grep -iE "x-cache|via|eagleid"
+via: de10.l1, ens-cache5.de10, l2de4.l2, ens-cache27.l2de4, izuf64ykraoqv1p6rvtdqtz, ens-cache27.l2de4[773,773,200-0,M], ens-cache28.l2de4[775,0], ens-cache5.de10[1112,1112,200-0,M], ens-cache1.de10[1113,0]
+x-cache: MISS TCP_MISS dirn:11:452110371
+eagleid: a3b5fe9517970749203458340e

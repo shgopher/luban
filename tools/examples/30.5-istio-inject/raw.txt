@@ -1,0 +1,246 @@
+# 30.5 Istio 实测回显（2026-12-12）
+# 环境：阿里云 ECS / Ubuntu 24.04.1 / 内核 6.8.0-48-generic / x86_64 / 1 vCPU / 1968 MB
+# k3s v1.37.3+k3s1（--disable traefik）+ Istio 1.32.0（istiod requests.memory=256Mi，autoscaleEnabled=false，无 ingress gateway）
+# 采集目录：/root/istio-lab/（本文件为原始回显汇总，命令逐条可复跑）
+
+## 0. 前置：k3s 与 istioctl
+
+$ curl -sfL https://get.k3s.io -o /tmp/k3s-install.sh
+$ INSTALL_K3S_EXEC="--disable traefik --write-kubeconfig-mode 644" sh /tmp/k3s-install.sh
+[INFO]  Installing k3s to /usr/local/bin/k3s
+[INFO]  Creating /usr/local/bin/kubectl symlink to k3s
+[INFO]  systemd: Starting k3s
+install exit=0
+
+$ k3s kubectl get nodes
+NAME            STATUS   ROLES           AGE   VERSION
+decn2jol49vce   Ready    control-plane   10s   v1.37.3+k3s1
+
+$ curl -sSL -o istioctl.tar.gz https://github.com/istio/istio/releases/download/1.32.0/istioctl-1.32.0-linux-amd64.tar.gz
+$ tar -xzf istioctl.tar.gz istioctl && mv istioctl /usr/local/bin/
+$ istioctl version --remote=false
+client version: 1.32.0
+
+## 1. 装
+
+第一次直接装会失败——istioctl 默认找 ~/.kube/config，k3s 的 kubeconfig 在 /etc/rancher/k3s/k3s.yaml：
+
+$ istioctl install -f istio-operator.yaml -y
+Error: check minimum supported Kubernetes version: error getting Kubernetes version:
+Get "http://localhost:8080/version?timeout=15s": dial tcp [::1]:8080: connect: connection refused
+install exit=1
+
+指定 KUBECONFIG 后成功（istio-operator.yaml：profile=default、ingress gateway 关闭、
+pilot.autoscaleEnabled=false、pilot.resources.requests.memory=256Mi / cpu=50m）：
+
+$ export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+$ istioctl install -f istio-operator.yaml -y
+- Processing resources for Istio core.
+✔ Istio core installed ⛵️
+- Processing resources for Istiod.
+✔ Istiod installed 🧠
+- Pruning removed resources
+✔ Installation complete
+install exit=0
+
+$ kubectl get pods -n istio-system
+NAME                     READY   STATUS    RESTARTS   AGE
+istiod-6c4f8f954-fn4xd   1/1     Running   0          27s
+
+$ kubectl get deploy istiod -n istio-system -o jsonpath='{.spec.template.spec.containers[0].resources}'
+{"requests":{"cpu":"50m","memory":"256Mi"}}
+
+$ free -m | head -2
+               total        used        free      shared  buff/cache   available
+Mem:            1968        1180         109         2        862         787
+
+## 2. 起（shop 命名空间从零建）
+
+$ kubectl apply -f shop.yaml
+namespace/shop created
+configmap/server created
+deployment.apps/server created
+service/server created
+deployment.apps/client created
+
+$ kubectl get pods -n shop
+NAME                      READY   STATUS    RESTARTS   AGE
+client-7b94b8676b-mf8tk   2/2     Running   0          22s
+server-6799967d9c-sffsh   2/2     Running   0          23s
+
+native sidecar 的判据——istio-proxy 在 initContainers 且 restartPolicy=Always
+（kubectl get pod -o yaml 截取）：
+
+  initContainers:
+  - name: istio-init
+  - name: istio-proxy
+    restartPolicy: Always
+
+$ istioctl proxy-status
+NAME                             CLUSTER        ISTIOD                     VERSION     SUBSCRIBED TYPES
+client-7b94b8676b-mf8tk.shop     Kubernetes     istiod-6c4f8f954-fn4xd     1.32.0      4 (CDS,LDS,EDS,RDS)
+server-6799967d9c-sffsh.shop     Kubernetes     istiod-6c4f8f954-fn4xd     1.32.0      4 (CDS,LDS,EDS,RDS)
+
+## 3. 连（一次经 sidecar 的真实请求，header 证据）
+
+$ kubectl exec -n shop client-7b94b8676b-mf8tk -c client -- python3 -c '...urlopen http://server:8080/work...'
+status: 500
+resp-headers:
+  server: envoy
+  date: Sat, 12 Dec 2026 10:42:18 GMT
+  content-type: application/json
+  x-envoy-upstream-service-time: 9
+  connection: close
+  transfer-encoding: chunked
+body: {"hit": 1, "code": 500, "x_headers": {
+  "x-forwarded-proto": "http",
+  "x-request-id": "b0f3ebd0-ccf3-492b-be7a-2b948bbf698c",
+  "x-envoy-attempt-count": "1",
+  "x-forwarded-client-cert": "By=spiffe://cluster.local/ns/shop/sa/default;Hash=de4a86...;Subject=\"\";URI=spiffe://cluster.local/ns/shop/sa/default"}}
+
+三件事证明流量真的过了 sidecar：
+① 响应头 server: envoy（业务进程是 python，这个头是 Envoy 加的）
+② x-envoy-upstream-service-time（Envoy 才知道上游耗时）
+③ body 里上游收到 x-forwarded-client-cert，带 SPIFFE 身份 —— mTLS 真生效
+
+## 4. 验（重试：无 VS 一次 500；有 VS 三次尝试拿到 200）
+
+$ # /reset 清零计数器后，不装 VirtualService 直接打一次：
+status: 500
+body: {"hit": 1, "code": 500, ..., "x-envoy-attempt-count": "1", ...}
+
+$ kubectl logs -n shop server-5f4d8f785-j4qqq -c server --tail=5
+hit=1 -> 500
+
+（一次就结束：attempt-count=1，server 只收到 1 条 hit）
+
+$ kubectl apply -f vs-retry.yaml
+virtualservice.networking.istio.io/server created
+# xDS 下发到 Envoy 生效实测约 10 s，这里等 12 s
+$ sleep 12
+$ # /reset 清零后再打一次：
+status: 200
+body: {"hit": 3, "code": 200, ..., "x-envoy-attempt-count": "3", ...}
+
+$ kubectl logs -n shop server-5f4d8f785-j4qqq -c server --tail=3
+hit=1 -> 500
+hit=2 -> 500
+hit=3 -> 200
+
+（客户端拿到 200，attempt-count=3，server 真实收到 3 条 hit —— 重试是真发生的）
+
+vs-retry.yaml 的关键字段（全文见示例区同名文件）：
+
+    retries:
+      attempts: 2
+      retryOn: 5xx
+
+## 4.5 三条失败路径（真实报错）
+
+### ① 注入标签拼错（enable 少个 d）→ sidecar 根本没注入
+
+$ kubectl create ns typo --dry-run=client -o yaml | sed 's/name: typo/name: typo\n  labels:\n    istio-injection: enable/' | kubectl apply -f -
+namespace/typo created
+$ kubectl run typo-app -n typo --image=python:3.12-alpine --restart=Never -- sleep 600
+$ kubectl get pod -n typo
+NAME       READY   STATUS    RESTARTS   AGE
+typo-app   1/1     Running   0          24s
+
+$ kubectl get pod -n typo typo-app -o yaml | grep -c "istio-proxy"
+0
+$ istioctl proxy-status | grep -c typo-app
+0
+
+判据：READY 是 1/1 不是 2/2，Pod 里 grep 不到 istio-proxy，proxy-status 查无此 Pod。
+「1/1 很健康」恰恰是这里最坑的一点——Pod 起来了，只是流量没走网格。
+
+### ② VirtualService 目的地写错（server → server-typo）→ 503
+
+$ kubectl apply -f - <<'YAML'
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata: {name: server, namespace: shop}
+spec:
+  hosts: [server]
+  http:
+  - route:
+    - destination: {host: server-typo, port: {number: 8080}}
+YAML
+virtualservice.networking.istio.io/server created
+$ sleep 12     # 等 xDS 下发
+$ # 从 client pod 调 http://server:8080/work
+status: 503
+body:            （空）
+
+$ istioctl proxy-config cluster <client-pod>.shop | grep server
+server.shop.svc.cluster.local    8080    -    outbound    EDS
+
+判据：客户端拿到 503、body 为空（Envoy 没有任何上游可转），
+而 proxy-config cluster 里真实存在的只有 server.shop——目的地名写错时
+路由能下发、转发无人接。排查顺序：VS 的 destination.host 是否指到真实 Service。
+
+### ③ 内存超卖 → Pending（istiod 默认 2Gi 卡死的同款报错）
+
+$ kubectl run mem-hog -n shop --image=python:3.12-alpine --restart=Never \
+    --overrides='{"spec":{"containers":[{"name":"mem-hog","image":"python:3.12-alpine",
+    "command":["sleep","60"],"resources":{"requests":{"memory":"2Gi"}}}]}}' -- sleep 60
+pod/mem-hog created
+$ kubectl get pod -n shop mem-hog
+NAME      READY   STATUS    RESTARTS   AGE
+mem-hog   0/2     Pending   0          4s
+
+$ kubectl describe pod -n shop mem-hog | tail -4
+Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  5s    default-scheduler  0/1 nodes are available: 1 Insufficient memory. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+
+判据：`0/1 nodes are available: 1 Insufficient memory`。
+istiod 不压内存时就是这个报错——只是对象从 mem-hog 变成 istiod，卡在
+istio-system 的 `0/1 Pending`。看到它先查 requests，再查节点可用内存。
+
+## 5. 退（uninstall --purge + 删命名空间 + 无残留验证）
+
+$ istioctl uninstall --purge -y
+  Removed apiextensions.k8s.io/v1, Kind=CustomResourceDefinition/virtualservices.networking.istio.io..
+  Removed apiextensions.k8s.io/v1, Kind=CustomResourceDefinition/wasmplugins.extensions.istio.io..
+  Removed apiextensions.k8s.io/v1, Kind=CustomResourceDefinition/workloadentries.networking.istio.io..
+  Removed apiextensions.k8s.io/v1, Kind=CustomResourceDefinition/workloadgroups.networking.istio.io..
+✔ Uninstall complete
+
+$ kubectl delete ns shop --timeout=60s
+namespace "shop" deleted
+
+$ kubectl get pods -A
+NAMESPACE     NAME                                      READY   STATUS      RESTARTS   AGE
+kube-system   coredns-b665f9f77-7tfhm                   1/1     Running     0          8m35s
+kube-system   helm-install-gateway-api-crd-xhr8n        0/1     Completed   0          8m35s
+kube-system   local-path-provisioner-56c6584955-kz4mh   1/1     Running     0          8m35s
+kube-system   metrics-server-7ff696777f-3r9fl           1/1     Running     0          8m35s
+
+$ kubectl get crds | grep -c istio
+0
+$ kubectl get mutatingwebhookconfiguration | grep -c istio
+0
+$ kubectl get ns shop
+Error from server (NotFound): namespaces "shop" not found
+
+注意：只 istioctl uninstall 不加 --purge 会留 CRD 与 webhook，
+后续在打了 istio-injection 标签的命名空间建 Pod 会被 webhook 拦截。
+删除 workload（kubectl delete ns shop）也清不掉 webhook——必须 uninstall --purge。
+另外 uninstall 不删 istio-system 命名空间本身（空壳），收尾补一条：
+$ kubectl delete ns istio-system
+namespace "istio-system" deleted
+
+实验命名空间卡 Terminating 是常态（里面有 events 等被引用的资源），
+等 1–2 分钟自己落，不需要强删。最终集群只剩 k3s 自带 4 个系统 Pod。
+
+## 备注
+
+- xDS 下发延迟：kubectl apply vs-retry.yaml 后立刻打流量会拿到旧策略
+  （仍是一次 500），实测约 10 s 后新策略生效，验收脚本里 sleep 12。
+- 1.32 的 istio-proxy 是 native sidecar，在 .spec.initContainers（restartPolicy=Always），
+  查 spec.containers 只能看到业务容器，会误判「没注入」。判据看 READY 2/2。
+- istiod 默认 requests.memory=2Gi：1968 MB 的机器上装完永远 0/1 Pending，
+  必须压到 256Mi（istio-operator.yaml 里那三行就是干这个的）。
+- 整套镜像（pilot + proxyv2）约 1 GB，磁盘预留 3 GB 以上。

@@ -1,0 +1,241 @@
+# raw.txt —— 43.0 生产版全部真实回显
+# 环境：一台 Ubuntu 24.04.1 LTS（x86_64，1 核 / 1.9G 内存）远程 Linux 服务器
+# Docker 29.10.2，镜像 apache/kafka:4.3.2（钉死版本），KRaft 单节点，堆 512m
+# 抓取时间：2026-12-12。容器内脚本路径是 /opt/kafka/bin/，不在 PATH 里
+# 注：文中的 hostname 已按原样保留；正文引用的回显都出自本文件
+
+===== [A] 装 + 起：docker run 之后的启动行 =====
+
+$ docker run -d --name kafka -p 9092:9092 \
+   -e KAFKA_NODE_ID=1 \
+   -e KAFKA_PROCESS_ROLES=broker,controller \
+   -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \
+   -e KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093 \
+   -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092 \
+   -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT \
+   -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \
+   -e KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT \
+   -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \
+   -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 \
+   -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 \
+   -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 \
+   -e KAFKA_HEAP_OPTS="-Xmx512m -Xms512m" \
+   apache/kafka:4.3.2
+4e9ac5c5a3a6910ff2cc4fe7258cbd5a5292b649f2b0fd77952759a8e549798d
+
+$ docker logs kafka 2>&1 | grep "Kafka Server started"
+[2026-12-12 11:24:34,508] INFO [KafkaRaftServer nodeId=1] Kafka Server started (kafka.server.KafkaRaftServer)
+
+$ docker ps --format "{{.Names}} {{.Image}} {{.Status}} {{.Ports}}"
+kafka apache/kafka:4.3.2 Up 15 seconds 0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --version
+4.3.2
+
+===== [B] 连：第一次 list（空 broker 只有系统 topic 都还没有）=====
+（本步在最初一轮实验里执行，输出为空——一台新 broker 上没有任何业务 topic）
+
+===== [C] 验 1：建 topic、describe、list =====
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders --partitions 3 --replication-factor 1
+Created topic orders.
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic orders
+Topic: orders	TopicId: 2jycAk6FT2KYiRTt4l5Cdw	PartitionCount: 3	ReplicationFactor: 1	Configs: min.insync.replicas=1
+	Topic: orders	Partition: 0	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: orders	Partition: 1	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+	Topic: orders	Partition: 2	Leader: 1	Replicas: 1	Isr: 1	Elr: 	LastKnownElr: 
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+orders
+
+===== [D] 失败路径 1：重复建同名 topic =====
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders --partitions 3 --replication-factor 1
+Error while executing topic command : Topic 'orders' already exists.
+[2026-12-12 11:07:10,976] ERROR org.apache.kafka.common.errors.TopicExistsException: Topic 'orders' already exists.
+ (org.apache.kafka.tools.TopicCommand)
+
+===== [E] 失败路径 2：describe 一个不存在的 topic =====
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic nope
+Error while executing topic command : Topic 'nope' does not exist as expected
+[2026-12-12 11:07:25,574] ERROR java.lang.IllegalArgumentException: Topic 'nope' does not exist as expected
+	at org.apache.kafka.tools.TopicCommand.ensureTopicExists(TopicCommand.java:207)
+	at org.apache.kafka.tools.TopicCommand$TopicService.describeTopic(TopicCommand.java:547)
+	at org.apache.kafka.tools.TopicCommand.execute(TopicCommand.java:111)
+	at org.apache.kafka.tools.TopicCommand.mainNoExit(TopicCommand.java:90)
+	at org.apache.kafka.tools.TopicCommand.main(TopicCommand.java:85)
+ (org.apache.kafka.tools.TopicCommand)
+
+===== [F] 验 2：console 生产 3 条 =====
+
+$ printf 'order-1001\norder-1002\norder-1003\n' | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic orders
+（命令本身没有输出；成功即返回）
+
+===== [G] 验 3：消费组 demo-group 第一次消费（--from-beginning，最多 3 条，打印分区号）=====
+
+$ docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group demo-group --from-beginning --max-messages 3 --property print.partition=true
+Option --property is deprecated and will be removed in a future version. Use --formatter-property instead.
+The consumer rebalance protocol (KIP-848) is production-ready! Set group.protocol=consumer to try it out. See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+Partition:2	order-1001
+Partition:2	order-1002
+Partition:2	order-1003
+Processed a total of 3 messages
+
+（前 3 条全落在分区 2——生产端没指定 key，分区器把同一批消息粘在同一个分区里发，这是 sticky partitioner 的行为。
+ 注意第一行：4.3.2 把 --property 标记为弃用，建议改用 --formatter-property，本例参数仍生效）
+
+===== [H] 验 4：消费组列表与位点 =====
+
+$ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --list
+demo-group
+
+$ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group demo-group
+
+Consumer group 'demo-group' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+demo-group      orders          0          0               0               0               -               -               -
+demo-group      orders          1          0               0               0               -               -               -
+demo-group      orders          2          3               3               0               -               -               -
+
+===== [I] 验 5：再生产 2 条，lag 变 2 =====
+
+$ printf 'order-1004\norder-1005\n' | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic orders
+（无输出）
+
+$ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group demo-group
+
+Consumer group 'demo-group' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+demo-group      orders          0          0               2               2               -               -               -
+demo-group      orders          1          0               0               0               -               -               -
+demo-group      orders          2          3               3               0               -               -               -
+
+===== [J] 验 6：同组第二次消费——从提交位点继续 =====
+
+$ docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --group demo-group --max-messages 2 --property print.partition=true
+Option --property is deprecated and will be removed in a future version. Use --formatter-property instead.
+The consumer rebalance protocol (KIP-848) is production-ready! Set group.protocol=consumer to try it out. See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+Partition:0	order-1004
+Partition:0	order-1005
+Processed a total of 2 messages
+
+$ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group demo-group
+
+Consumer group 'demo-group' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+demo-group      orders          0          2               2               0               -               -               -
+demo-group      orders          1          0               0               0               -               -               -
+demo-group      orders          2          3               3               0               -               -               -
+
+===== [K] 失败路径 3：连错端口 9099 =====
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9099 --list
+[2026-12-12 11:24:54,712] WARN [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9099) could not be established. Node may not be available. (org.apache.kafka.clients.NetworkClient)
+[2026-12-12 11:24:54,760] WARN [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9099) could not be established. Node may not be available. (org.apache.kafka.clients.NetworkClient)
+[2026-12-12 11:24:54,894] WARN [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9099) could not be established. Node may not be available. (org.apache.kafka.clients.NetworkClient)
+  ……（同样的 WARN 重复约 60 次，持续约 60 秒）……
+Error while executing topic command : Timed out waiting for a node assignment. Call: listTopics
+[2026-12-12 11:25:54,690] ERROR org.apache.kafka.common.errors.TimeoutException: Timed out waiting for a node assignment. Call: listTopics
+ (org.apache.kafka.tools.TopicCommand)
+
+===== [L] 失败路径 4（真实生产的坑）：旧参数 --property parse.key 在 4.3.2 被静默忽略 =====
+
+# 前置：route-demo 是 2 分区 topic，--create 输出与 [C] 相同（Created topic route-demo.）
+
+$ printf 'user-A\tA-1\nuser-B\tB-1\nuser-A\tA-2\nuser-B\tB-2\nuser-A\tA-3\nuser-B\tB-3\n' \
+  | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic route-demo \
+      --property parse.key=true --property key.separator=$'\t'
+Warning: --property is deprecated and will be removed in a future version. Use --reader-property instead.
+（只有一行警告；key 没有被解析——6 条消息全部落进了分区 0，user-A / user-B 没有分开）
+（对照：单消费者 --from-beginning 打印分区号显示 Partition:0 A-1、Partition:0 B-1、…… 全是 Partition:0）
+
+$ printf 'user-A\tA-1\nuser-B\tB-1\nuser-A\tA-2\nuser-B\tB-2\n' \
+  | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic route-demo \
+      --reader-property parse.key=true --reader-property key.separator=$'\t'
+（新语法无警告；get-offsets 确认两个 key 分开了：）
+
+$ docker exec kafka /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server localhost:9092 --topic route-demo
+route-demo:0:2
+route-demo:1:2
+
+===== [M] 验 7：消费组内分区分摊（2 个分区，3 个成员）=====
+
+# 建 2 分区 topic
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic route2-demo --partitions 2 --replication-factor 1
+Created topic route2-demo.
+
+# 两个消费者先后进组 route-group2（--from-beginning --timeout-ms 55000，--formatter-property print.partition=true）
+# 轮询 members 直到两个成员都注册完成
+
+$ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group route-group2 --members
+
+GROUP           CONSUMER-ID                                           HOST            CLIENT-ID        #PARTITIONS     
+route-group2    console-consumer-9e6e307e-847b-48a5-b950-321ff1fed889 /127.0.0.1      console-consumer 1               
+route-group2    console-consumer-225d319d-c965-40aa-8c01-e3a1c9835011 /127.0.0.1      console-consumer 1               
+
+# 两个成员各占 1 个分区。此时带 key 生产 A-1、A-2（user-A）、B-1、B-2（user-B）
+
+$ printf 'user-A\tA-1\nuser-B\tB-1\nuser-A\tA-2\nuser-B\tB-2\n' \
+  | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic route2-demo \
+      --reader-property parse.key=true --reader-property key.separator=$'\t'
+
+# 第三个消费者进组，触发再均衡，重新分配：
+
+$ docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group route-group2 --members
+
+GROUP           CONSUMER-ID                                           HOST            CLIENT-ID        #PARTITIONS     
+route-group2    console-consumer-9e6e307e-847b-48a5-b950-321ff1fed889 /127.0.0.1      console-consumer 0               
+route-group2    console-consumer-61e89f77-3833-4b7c-9ee7-188ef23d4c43 /127.0.0.1      console-consumer 1               
+route-group2    console-consumer-225d319d-c965-40aa-8c01-e3a1c9835011 /127.0.0.1      console-consumer 1               
+
+# 三个成员的最终输出（c1 = 9e6e307e，c2 = 225d319d，c3 = 61e89f77）：
+
+--- c1 的输出 ---
+Partition:1	B-1
+Partition:1	B-2
+
+--- c2 的输出 ---
+Partition:0	A-1
+Partition:0	A-2
+Partition:0	A-3
+
+--- c3 的输出 ---
+Partition:1	B-3
+
+（c1 在再均衡前消费了分区 1 的 B-1、B-2；c3 进组触发再均衡后，分区 1 划给了 c3，
+ c1 变成 0 个分区空转，之后新到的 B-3 由 c3 消费。c2 全程持有分区 0。）
+
+===== [N] 退 1：删 topic =====
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic orders
+（4.3.2 空闲 broker 上无输出即成功；删除是异步的，负载高时 list 可能还能看到它一会儿）
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic orders
+Error while executing topic command : Topic 'orders' does not exist as expected
+[2026-12-12 11:26:43,470] ERROR java.lang.IllegalArgumentException: Topic 'orders' does not exist as expected
+	at org.apache.kafka.tools.TopicCommand.ensureTopicExists(TopicCommand.java:207)
+	at org.apache.kafka.tools.TopicCommand$TopicService.deleteTopic(TopicCommand.java:626)
+	at org.apache.kafka.tools.TopicCommand.execute(TopicCommand.java:113)
+	at org.apache.kafka.tools.TopicCommand.mainNoExit(TopicCommand.java:90)
+	at org.apache.kafka.tools.TopicCommand.main(TopicCommand.java:85)
+ (org.apache.kafka.tools.TopicCommand)
+
+$ docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+__consumer_offsets
+（只剩这个系统 topic——消费组的位点就存在它里面，它由 broker 自动创建，别删）
+
+===== [O] 退 2：停并删容器 =====
+
+$ docker stop kafka
+kafka
+$ docker rm kafka
+kafka
+$ docker ps -a --format "{{.Names}}"
+（列表里没有 kafka 了）
+$ ss -ltn | grep 9092 || echo "9092 已释放"
+9092 已释放

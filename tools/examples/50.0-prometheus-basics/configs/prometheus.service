@@ -1,0 +1,15 @@
+[Unit]
+Description=Prometheus 3.5.0 (luban 50.0 demo)
+After=network-online.target
+
+[Service]
+User=prometheus
+ExecStart=/usr/local/bin/prometheus \
+  --config.file=/etc/prometheus/prometheus.yml \
+  --storage.tsdb.path=/var/lib/prometheus \
+  --web.listen-address=:9090
+Restart=on-failure
+MemoryMax=384M
+
+[Install]
+WantedBy=multi-user.target

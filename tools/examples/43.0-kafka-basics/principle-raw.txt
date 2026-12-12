@@ -1,0 +1,25 @@
+# principle-raw.txt —— 43.0 原理版（franz-go 直连 broker）真实输出
+# 环境：Ubuntu 24.04.1，Go 1.22.2，github.com/twmb/franz-go v1.18.0
+# broker：apache/kafka:4.3.2 单节点，localhost:9092
+# 前置：topic demo-offset（1 个分区）里已生产 6 条消息 msg-0 … msg-5
+# 抓取时间：2026-12-12
+
+$ printf 'msg-0\nmsg-1\nmsg-2\nmsg-3\nmsg-4\nmsg-5\n' | docker exec -i kafka /opt/kafka/bin/kafka-console-producer.sh --bootstrap-server localhost:9092 --topic demo-offset
+（无输出即成功）
+
+$ go run main.go
+=== 第一轮：全新消费组 go-demo，从最早的消息开始读 ===
+第一轮：读到 3 条
+  分区0 offset=0 值=msg-0
+  分区0 offset=1 值=msg-1
+  分区0 offset=2 值=msg-2
+第一轮：已把最新读到的 offset 提交给消费组 go-demo
+=== 客户端退出。第二轮重启，看它从哪继续 ===
+第二轮：读到 3 条
+  分区0 offset=3 值=msg-3
+  分区0 offset=4 值=msg-4
+  分区0 offset=5 值=msg-5
+第二轮：已把最新读到的 offset 提交给消费组 go-demo
+
+# 对应手算：第一轮读 offset 0、1、2，提交后组的位点 = 3；
+# 第二轮客户端重新进来，从位点 3 继续，读 offset 3、4、5。两轮数字与输出一致。

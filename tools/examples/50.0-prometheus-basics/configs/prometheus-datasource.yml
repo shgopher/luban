@@ -1,0 +1,7 @@
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://localhost:9090   # Grafana 与 Prometheus 同机：直接写 localhost；若 Grafana 跑在容器里，要写容器能解析到的宿主地址
+    isDefault: true
