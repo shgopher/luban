@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="常见攻击的两类根因与六道防线：输入被当代码执行用参数化和输出编码；请求被当成本人意图用 Origin、白名单、对象级鉴权和一次性 nonce">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <text x="36" y="44" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2937">六类攻击，两个根因，六道防线</text>
+
+  <rect x="36" y="74" width="380" height="72" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="60" y="104" font-family="sans-serif" font-size="18" font-weight="bold" fill="#b45309">根因 1：把输入当代码</text>
+  <text x="60" y="130" font-family="sans-serif" font-size="14" fill="#1f2937">注入 / XSS：数据与语法没分开</text>
+
+  <rect x="484" y="74" width="380" height="72" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="508" y="104" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1d4ed8">根因 2：把请求当本人意图</text>
+  <text x="508" y="130" font-family="sans-serif" font-size="14" fill="#1f2937">CSRF / SSRF / 越权 / 重放：身份与意图没分清</text>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M226 146 V182"/>
+    <path d="M674 146 V182"/>
+  </g>
+
+  <rect x="36" y="190" width="380" height="196" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="60" y="220" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">防线：数据与代码分离</text>
+  <text x="60" y="252" font-family="monospace" font-size="14" fill="#1f2937">SQL   → db.Where("name = ?", name)</text>
+  <text x="60" y="280" font-family="monospace" font-size="14" fill="#1f2937">排序  → 白名单映射到列名</text>
+  <text x="60" y="308" font-family="monospace" font-size="14" fill="#1f2937">HTML  → html.EscapeString（按位置）</text>
+  <text x="60" y="336" font-family="monospace" font-size="14" fill="#1f2937">URL   → 先校验 scheme 再输出</text>
+  <text x="60" y="368" font-family="sans-serif" font-size="13" fill="#6b7280">标识符不能绑定参数，只能白名单。</text>
+
+  <rect x="484" y="190" width="380" height="196" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="508" y="220" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">防线：每个请求重新验意图</text>
+  <text x="508" y="252" font-family="monospace" font-size="14" fill="#1f2937">CSRF  → Origin + 双提交 token</text>
+  <text x="508" y="280" font-family="monospace" font-size="14" fill="#1f2937">SSRF  → 解析后校验 IP 与域名</text>
+  <text x="508" y="308" font-family="monospace" font-size="14" fill="#1f2937">越权  → WHERE owner_id = 当前用户</text>
+  <text x="508" y="336" font-family="monospace" font-size="14" fill="#1f2937">重放  → 时间窗 + nonce + 签名</text>
+  <text x="508" y="368" font-family="sans-serif" font-size="13" fill="#6b7280">登录态只证明「你是谁」，不证明「你可以」。</text>
+
+  <text x="36" y="414" font-family="sans-serif" font-size="13" fill="#6b7280">WAF 和限流挡的是已知特征；上面六道防线挡的是「看起来完全合法」的请求。</text>
+</svg>

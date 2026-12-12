@@ -1,0 +1,28 @@
+环境：远程 Ubuntu 24.04.1 / MySQL 8.0.46 容器 luban440-overview（只创建，未删除）
+说明：共享主机改写了 MYSQL_ROOT_PASSWORD，脚本用 docker inspect 读实际值。
+2026-12-13 实测回显，与 tools/examples/44-overview/raw-remote.txt 同机同容器。
+
+=== 建表灌数（12 行）与页大小 ===
+ROWS=12
+innodb_page_size	16384
+
+=== 主键点查 id=9：同一连接 FLUSH→SELECT→SHOW ===
+9	杭州	x
+Handler_read_key	1
+Handler_read_rnd_next	0
+
+=== 全表扫 note='x'（note 无索引）：同一连接 ===
+12
+Handler_read_rnd_next	13
+
+=== 执行计划对照 ===
+# 主键点查
+1	SIMPLE	orders440	NULL	const	PRIMARY	PRIMARY	4	const	1	100.00	NULL
+# 无索引全扫
+1	SIMPLE	orders440	NULL	ALL	NULL	NULL	NULL	NULL	12	10.00	Using where
+
+口径：Handler_read_key=1 表示按索引读了一次；Handler_read_rnd_next=13 是
+12 行数据 + 1 次「读到结尾」的计数。这就是「读一次动几页」在真机上的样子：
+主键点查只碰 1 个位置，全表扫要把 12 行从头翻到尾。12 行只有 1 页，
+所以这里读的是「行数」；真实大表里一页 16KB 装几百行，EXPLAIN 的 rows
+就是优化器估的「要碰几行」，44.9 有 10 万行的完整对照。

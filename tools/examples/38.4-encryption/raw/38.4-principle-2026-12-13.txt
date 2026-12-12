@@ -1,0 +1,13 @@
+明文 128 字节 = 8 个 16 字节块
+ECB 重复块 7/8；GCM 重复块（不含 nonce 和标签）0/8
+同一明文加密两次：ECB 密文相同=true，GCM 密文相同=false
+密文长度：ECB=128，GCM=156（GCM 另带 12 字节 nonce 与 16 字节标签）
+
+GCM 密文改 1 字节 -> 解密报错：cipher: message authentication failed
+ECB 密文改 1 字节 -> 解密成功，第 1 块变成 "3R\xfd\xf1\by\x18\x00\x9a(YDXL\x84\xbb"（其余 7 块不变）
+
+nonce 重用：两次都加密成功，Go 不报错
+C1⊕C2 = 00000000000000030000000000000000
+P1⊕P2 = 00000000000000030000000000000000，两者相同=true
+
+P-256 签名 71 字节，公钥验真签=true，改 1 字节后验签=false

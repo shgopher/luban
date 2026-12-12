@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-label="XSS 上下文对照：同一段输入放进 HTML 文本会被实体编码成普通文字，放进 href 时 javascript 协议仍然是代码">
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <text x="36" y="44" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2937">同一段输入，放在哪里决定它是不是代码</text>
+
+  <rect x="36" y="78" width="828" height="52" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="60" y="111" font-family="monospace" font-size="17" fill="#b45309">用户输入：&lt;script&gt;alert(1)&lt;/script&gt;   /   javascript:alert(1)</text>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M240 130 V170 H230"/>
+    <path d="M660 130 V170 H670"/>
+  </g>
+
+  <rect x="36" y="178" width="388" height="142" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="60" y="208" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">落点 A：HTML 文本</text>
+  <text x="60" y="240" font-family="monospace" font-size="14" fill="#1f2937">&lt;div&gt;&lt;script&gt;alert(1)&lt;/script&gt;&lt;/div&gt;</text>
+  <text x="60" y="268" font-family="sans-serif" font-size="14" fill="#1f2937">做实体编码后，浏览器只显示尖括号</text>
+  <text x="60" y="296" font-family="sans-serif" font-size="14" fill="#0f766e">结论：&amp;lt; 开头，不是标签</text>
+
+  <rect x="476" y="178" width="388" height="142" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="500" y="208" font-family="sans-serif" font-size="18" font-weight="bold" fill="#b45309">落点 B：href 属性</text>
+  <text x="500" y="240" font-family="monospace" font-size="14" fill="#1f2937">&lt;a href="javascript:alert(1)"&gt;</text>
+  <text x="500" y="268" font-family="sans-serif" font-size="14" fill="#1f2937">没有需要编码的字符，实体编码帮不上忙</text>
+  <text x="500" y="296" font-family="sans-serif" font-size="14" fill="#b45309">结论：先校验协议，只放行 http/https</text>
+
+  <text x="36" y="345" font-family="sans-serif" font-size="13" fill="#6b7280">编码防的是「提前闭合当前上下文」，不负责判断这个值本身是不是可执行协议。</text>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 330" role="img" aria-labelledby="title desc">
+  <title id="title">安全开发的五道闸</title>
+  <desc id="desc">同一类缺陷从需求设计到生产依次经过五道闸，越晚发现修复范围越大。</desc>
+  <rect width="1000" height="330" fill="#fcfbf8"/>
+  <text x="40" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="24" font-weight="700" fill="#1f2937">同一缺陷，越晚发现越贵</text>
+  <text x="40" y="78" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" fill="#4b5563">每道闸拦下一部分，漏掉的继续流到下一道</text>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g transform="translate(40,120)">
+      <rect width="160" height="110" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+      <text x="80" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">需求 / 设计</text>
+      <text x="80" y="58" text-anchor="middle" font-size="13" fill="#374151">威胁建模</text>
+      <text x="80" y="82" text-anchor="middle" font-size="13" fill="#b45309">示例 2h</text>
+    </g>
+    <line x1="205" y1="175" x2="235" y2="175" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(240,120)">
+      <rect width="160" height="110" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+      <text x="80" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">编码</text>
+      <text x="80" y="58" text-anchor="middle" font-size="13" fill="#374151">SAST / 依赖扫描</text>
+      <text x="80" y="82" text-anchor="middle" font-size="13" fill="#b45309">示例 10h</text>
+    </g>
+    <line x1="405" y1="175" x2="435" y2="175" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(440,120)">
+      <rect width="160" height="110" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+      <text x="80" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">CI</text>
+      <text x="80" y="58" text-anchor="middle" font-size="13" fill="#374151">测试 / DAST 冒烟</text>
+      <text x="80" y="82" text-anchor="middle" font-size="13" fill="#b45309">示例 20h</text>
+    </g>
+    <line x1="605" y1="175" x2="635" y2="175" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(640,120)">
+      <rect width="160" height="110" rx="12" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+      <text x="80" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#b45309">预发</text>
+      <text x="80" y="58" text-anchor="middle" font-size="13" fill="#374151">全量 DAST / 渗透</text>
+      <text x="80" y="82" text-anchor="middle" font-size="13" fill="#b45309">示例 60h</text>
+    </g>
+    <line x1="805" y1="175" x2="835" y2="175" stroke="#b45309" stroke-width="3" marker-end="url(#arrow)"/>
+    <g transform="translate(840,120)">
+      <rect width="120" height="110" rx="12" fill="#fee2e2" stroke="#991b1b" stroke-width="2"/>
+      <text x="60" y="30" text-anchor="middle" font-size="16" font-weight="700" fill="#991b1b">生产</text>
+      <text x="60" y="58" text-anchor="middle" font-size="13" fill="#374151">检测 / 应急</text>
+      <text x="60" y="82" text-anchor="middle" font-size="13" fill="#b45309">示例 200h</text>
+    </g>
+    <text x="40" y="285" font-size="14" fill="#4b5563">图上工时来自正文的可运行模型参数，只用于演示相对成本，不是行业统计。</text>
+    <text x="40" y="310" font-size="14" fill="#1d4ed8">左移 = 让缺陷在更靠左的闸前被拦住</text>
+  </g>
+</svg>

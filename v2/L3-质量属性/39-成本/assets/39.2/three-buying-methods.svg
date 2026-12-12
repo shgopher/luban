@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430" role="img" aria-labelledby="title desc">
+  <title id="title">同一条 24 小时负载曲线，三种买法的账单</title>
+  <desc id="desc">电商曲线峰值 2800 QPS、均值 1274 QPS。按峰值固定买 22400 元/月，基线固定加弹性补峰 14117 元/月，全部按小时弹性 16086 元/月。</desc>
+  <rect width="920" height="430" fill="#fcfbf8"/>
+  <text x="460" y="36" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">同一条负载，三种买法，三张账单</text>
+  <text x="460" y="60" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">电商示例：均值 1274 QPS · 峰值 2800 QPS · 峰均比 2.20</text>
+
+  <!-- 负载曲线示意 -->
+  <rect x="28" y="82" width="864" height="104" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="46" y="106" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">24 小时负载（每小时一个点）</text>
+  <polyline points="60,170 96,174 132,175 168,176 204,175 240,171 276,158 312,144 348,126 384,116 420,110 456,104 492,110 528,113 564,116 600,110 636,101 672,88 708,74 744,60 780,66 816,88 852,124 876,150"
+            fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+  <line x1="60" y1="182" x2="876" y2="182" stroke="#cbd5e1"/>
+  <text x="60" y="196" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#94a3b8">0 点</text>
+  <text x="438" y="196" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#94a3b8">12 点</text>
+  <text x="846" y="196" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#94a3b8">23 点</text>
+
+  <!-- A -->
+  <rect x="28" y="216" width="276" height="182" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="48" y="246" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">A 按峰值固定买</text>
+  <text x="48" y="278" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#1f2937">28 台 × 800 元</text>
+  <text x="48" y="314" font-family="PingFang SC, Heiti SC, sans-serif" font-size="26" font-weight="bold" fill="#b45309">22400 元/月</text>
+  <text x="48" y="350" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">平均利用率 45.5%</text>
+  <text x="48" y="374" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#92400e">买来的是「峰值也不拥挤」</text>
+
+  <!-- B -->
+  <rect x="322" y="216" width="276" height="182" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="342" y="246" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">B 基线固定 + 弹性补峰</text>
+  <text x="342" y="278" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#1f2937">遍历基线台数，取最省的</text>
+  <text x="342" y="314" font-family="PingFang SC, Heiti SC, sans-serif" font-size="26" font-weight="bold" fill="#0f766e">14117 元/月</text>
+  <text x="342" y="350" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">比 A 省 37%</text>
+  <text x="342" y="374" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#115e59">峰越尖，这个方案越值</text>
+
+  <!-- C -->
+  <rect x="616" y="216" width="276" height="182" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="636" y="246" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#1d4ed8">C 全部按小时弹性</text>
+  <text x="636" y="278" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#1f2937">每小时按用量买节点</text>
+  <text x="636" y="314" font-family="PingFang SC, Heiti SC, sans-serif" font-size="26" font-weight="bold" fill="#1d4ed8">16086 元/月</text>
+  <text x="636" y="350" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">比 A 省 28%，但比 B 贵</text>
+  <text x="636" y="374" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#1e40af">弹性时价是固定的 1.6 倍</text>
+</svg>

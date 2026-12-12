@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520" role="img" aria-labelledby="title desc">
+  <title id="title">三种成本形状与单位成本的地板</title>
+  <desc id="desc">三栏并排：固定成本总额水平、单均成本随订单量下降；阶梯成本总额按档跳升、单均成本锯齿下降并收敛；线性成本总额直线上升、单均成本水平。底部标出边际成本 0.0817 元每单是单均成本的下限。</desc>
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="920" height="520" fill="#fcfbf8"/>
+  <text x="460" y="36" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">同样是“成本”，三种形状给出三种单位成本走向</text>
+  <text x="460" y="60" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">横轴都是月订单量；实线是总成本，虚线是单均成本</text>
+
+  <!-- 固定 -->
+  <rect x="24" y="84" width="284" height="330" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="166" y="112" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">固定：12000 元/月</text>
+  <line x1="58" y1="368" x2="288" y2="368" stroke="#334155" marker-end="url(#ar)"/>
+  <line x1="58" y1="368" x2="58" y2="150" stroke="#334155" marker-end="url(#ar)"/>
+  <line x1="72" y1="206" x2="278" y2="206" stroke="#0f766e" stroke-width="3"/>
+  <path d="M72 168 C130 235 190 262 278 278" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="74" y="198" font-family="PingFang SC, sans-serif" font-size="12" fill="#0f766e">总额不变</text>
+  <text x="100" y="290" font-family="PingFang SC, sans-serif" font-size="12" fill="#0f766e">单均下降</text>
+  <text x="166" y="397" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="12" fill="#475569">基线 DB / 监控 / 工具位</text>
+
+  <!-- 阶梯 -->
+  <rect x="318" y="84" width="284" height="330" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="460" y="112" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">阶梯：每 15 万单 5500 元</text>
+  <line x1="352" y1="368" x2="582" y2="368" stroke="#334155" marker-end="url(#ar)"/>
+  <line x1="352" y1="368" x2="352" y2="150" stroke="#334155" marker-end="url(#ar)"/>
+  <path d="M366 316 L366 290 L422 290 L422 264 L478 264 L478 238 L534 238 L534 212 L570 212" fill="none" stroke="#b45309" stroke-width="3"/>
+  <path d="M366 172 L422 196 L422 224 L478 224 L478 248 L534 248 L534 266 L570 266" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="366" y="308" font-family="PingFang SC, sans-serif" font-size="12" fill="#b45309">按档跳</text>
+  <text x="424" y="294" font-family="PingFang SC, sans-serif" font-size="12" fill="#b45309">单均锯齿下降</text>
+  <text x="460" y="397" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="12" fill="#475569">应用实例 / 分片</text>
+
+  <!-- 线性 -->
+  <rect x="612" y="84" width="284" height="330" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="754" y="112" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#1d4ed8">线性：0.045 元/单</text>
+  <line x1="646" y1="368" x2="876" y2="368" stroke="#334155" marker-end="url(#ar)"/>
+  <line x1="646" y1="368" x2="646" y2="150" stroke="#334155" marker-end="url(#ar)"/>
+  <line x1="660" y1="328" x2="862" y2="196" stroke="#1d4ed8" stroke-width="3"/>
+  <line x1="660" y1="252" x2="862" y2="252" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="666" y="244" font-family="PingFang SC, sans-serif" font-size="12" fill="#1d4ed8">单均不变 = 地板</text>
+  <text x="722" y="304" font-family="PingFang SC, sans-serif" font-size="12" fill="#1d4ed8">总额同比涨</text>
+  <text x="754" y="397" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="12" fill="#475569">出口流量 / 日志 / 支付通道</text>
+
+  <!-- 地板 -->
+  <rect x="24" y="432" width="872" height="66" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="44" y="458" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#1f2937">把三桶叠起来：单均成本只会从上方靠近边际成本，不会穿过去</text>
+  <text x="44" y="482" font-family="PingFang SC, sans-serif" font-size="13" fill="#0f766e">本例边际成本 = 5500 ÷ 150000 + 0.045 = 0.0817 元/单；30 万单 0.1217 → 240 万单 0.0867</text>
+</svg>

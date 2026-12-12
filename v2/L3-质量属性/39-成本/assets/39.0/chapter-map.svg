@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560" role="img" aria-labelledby="title desc">
+  <title id="title">第 39 章 成本：先换分母，再按代价从低到高动手</title>
+  <desc id="desc">上半是判据：把月账单换成每单、每用户、每 GB·月的单位成本，和单位收入比；下半是五个降本手段，按代价从低到高排列——删需求、压线性单价、摊薄固定项、买法与分层、账单治理与架构，每一步都标出代价与对应小节。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="560" fill="#fcfbf8"/>
+  <text x="460" y="36" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">成本：先判「增长赚不赚钱」，再决定「从哪下手」</text>
+  <text x="460" y="60" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">上半是判据，下半是手段；手段越靠后代价越大、周期越长</text>
+
+  <!-- 判据区 -->
+  <rect x="24" y="86" width="872" height="172" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="44" y="114" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">判据：换分母（39.1）</text>
+  <rect x="44" y="128" width="230" height="104" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="159" y="154" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#115e59">月账单 165350 元</text>
+  <text x="159" y="178" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#475569">总额只回答「花了多少」</text>
+  <text x="159" y="200" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#475569">回答不了「为什么涨」</text>
+  <line x1="278" y1="180" x2="336" y2="180" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="340" y="128" width="230" height="104" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="455" y="154" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#115e59">每单 0.30 元</text>
+  <text x="455" y="178" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#475569">÷ 545000 单，换同一分母</text>
+  <text x="455" y="200" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#475569">再看它随量怎么变</text>
+  <line x1="574" y1="180" x2="632" y2="180" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="636" y="128" width="236" height="104" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="754" y="154" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#115e59">和单位收入比</text>
+  <text x="754" y="178" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#475569">低于它：增长 = 摊薄</text>
+  <text x="754" y="200" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#475569">高于它：增长 = 放大亏损</text>
+  <text x="460" y="246" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#b45309">若单位成本高于单位收入，先别谈扩容——增长会把亏损按单放大</text>
+
+  <!-- 手段区 -->
+  <text x="44" y="292" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">手段：按代价从低到高，做完前面再动后面</text>
+  <line x1="60" y1="320" x2="60" y2="500" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <g font-family="PingFang SC, Heiti SC, sans-serif">
+    <rect x="84" y="306" width="804" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="104" y="328" font-size="14" font-weight="bold" fill="#115e59">① 删需求</text>
+    <text x="104" y="347" font-size="12" fill="#475569">不做的那单不花钱；先砍掉没人用的功能与测试实例</text>
+    <text x="860" y="334" text-anchor="end" font-size="12" fill="#64748b">代价最低</text>
+
+    <rect x="84" y="366" width="804" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="104" y="388" font-size="14" font-weight="bold" fill="#115e59">② 压线性单价</text>
+    <text x="104" y="407" font-size="12" fill="#475569">出口走 CDN、日志降采样；每单那一份钱直接变小</text>
+    <text x="860" y="394" text-anchor="end" font-size="12" fill="#64748b">39.1</text>
+
+    <rect x="84" y="426" width="804" height="52" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="104" y="448" font-size="14" font-weight="bold" fill="#1d4ed8">③ 摊薄固定项</text>
+    <text x="104" y="467" font-size="12" fill="#475569">买多满：水位 15.2 小时分界（39.2）、承诺覆盖 80%–90%（39.4）</text>
+    <text x="860" y="454" text-anchor="end" font-size="12" fill="#64748b">39.2 / 39.4</text>
+
+    <rect x="84" y="486" width="804" height="52" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="104" y="508" font-size="14" font-weight="bold" fill="#1d4ed8">④ 分层与治理 → ⑤ 动架构</text>
+    <text x="104" y="527" font-size="12" fill="#475569">冷层拿 RTO 换、归因拿流程换（39.3 / 39.5）；TCO 与回本周期判改不改（39.6）</text>
+    <text x="860" y="514" text-anchor="end" font-size="12" fill="#64748b">代价最高</text>
+  </g>
+</svg>

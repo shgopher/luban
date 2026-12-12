@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="560" viewBox="0 0 920 560" role="img" aria-labelledby="title desc">
+  <title id="title">I/A/D 主序列：稳定该抽象，不稳定可以具体</title>
+  <desc id="desc">横轴是不稳定度 I，纵轴是抽象度 A，左上角稳定且抽象，右下角不稳定且具体；主序列 A+I=1 从左上斜到右下，偏离越远 D 越大。</desc>
+  <defs>
+    <marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="560" fill="#fcfbf8"/>
+  <text x="460" y="40" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">I / A / D：把包放在平面上读</text>
+  <text x="460" y="64" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">D = |A + I − 1|，离主序列越远越该检查；Ca=0 的叶子包不参与判读</text>
+
+  <!-- 坐标系 -->
+  <line x1="150" y1="480" x2="150" y2="100" stroke="#334155" stroke-width="2" marker-end="url(#axis)"/>
+  <line x1="150" y1="480" x2="760" y2="480" stroke="#334155" stroke-width="2" marker-end="url(#axis)"/>
+  <text x="130" y="110" text-anchor="end" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#334155">A 抽象度</text>
+  <text x="770" y="500" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#334155">I 不稳定度</text>
+
+  <!-- 刻度 -->
+  <text x="138" y="484" text-anchor="end" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">0</text>
+  <text x="138" y="300" text-anchor="end" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">0.5</text>
+  <text x="138" y="120" text-anchor="end" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">1.0</text>
+  <text x="150" y="502" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">0</text>
+  <text x="455" y="502" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">0.5</text>
+  <text x="760" y="502" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">1.0</text>
+
+  <!-- 主序列带 A+I=1：从 (0,1) 到 (1,0) -->
+  <polygon points="150,120 455,300 760,480 760,468 455,288 150,108" fill="#ccfbf1" opacity="0.7"/>
+  <line x1="150" y1="114" x2="760" y2="474" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <text x="560" y="330" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#0f766e" transform="rotate(32 560 330)">主序列 A + I = 1</text>
+
+  <!-- ① 左上：稳定且抽象 -->
+  <circle cx="228" cy="170" r="26" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+  <text x="228" y="167" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#0f766e">①</text>
+  <text x="228" y="216" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">稳定 + 抽象</text>
+  <text x="228" y="234" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#64748b">domain 接口层</text>
+
+  <!-- ② 右上：无用抽象 -->
+  <circle cx="682" cy="170" r="26" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+  <text x="682" y="167" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#b45309">②</text>
+  <text x="682" y="216" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">不稳定 + 抽象</text>
+  <text x="682" y="234" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#64748b">没有第二个实现的接口</text>
+
+  <!-- ③ 左下：稳定具体 -->
+  <circle cx="228" cy="420" r="26" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="228" y="417" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#dc2626">③</text>
+  <text x="228" y="466" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#991b1b">稳定 + 具体</text>
+  <text x="228" y="484" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#64748b">common / util 黑洞</text>
+
+  <!-- ④ 右下：适配器 -->
+  <circle cx="682" cy="420" r="26" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+  <text x="682" y="417" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">④</text>
+  <text x="682" y="466" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e40af">不稳定 + 具体</text>
+  <text x="682" y="484" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#64748b">adapter/mysql</text>
+
+  <!-- 判据框 -->
+  <rect x="150" y="524" width="610" height="26" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <text x="164" y="542" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">③ 最贵：被所有人依赖 yet 没有接口；② 是负债：D 好看但没人用；① ④ 在主序列上都健康</text>
+</svg>

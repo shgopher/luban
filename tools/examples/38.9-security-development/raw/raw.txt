@@ -1,0 +1,132 @@
+# 38.9 安全开发示例原始回显
+
+## 环境
+
+- 本机：macOS / Apple M1，Go 1.27.1。
+- gosec：`go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0`；CLI 打印 `Version: dev`，真实模块版本用 `go version -m $(command -v gosec)` 核对为 `v2.30.0`。
+- govulncheck：`go install golang.org/x/vuln/cmd/govulncheck@v1.11.0`；模块版本用 `go version -m` 核对为 `v1.11.0`。
+- 示例故意保留两个问题：SQL 字符串拼接和 `golang.org/x/text@v0.3.0` 中真被调用的漏洞函数。
+
+## 原理版
+
+命令：
+
+```bash
+cd tools/examples/38.9-security-development
+go run . cost
+go run . sast
+go run . dast
+```
+
+输出：
+
+```text
+A 左移
+  需求/设计                  found= 270.0 left= 730.0 cost=    540
+  编码                     found= 191.6 left= 538.4 cost=   1916
+  CI                     found= 172.3 left= 366.1 cost=   3446
+  预发                     found= 148.3 left= 217.8 cost=   8896
+  生产                     found= 152.5 left=  65.3 cost=  30496
+
+B 只在预发扫
+  需求/设计                  found=   0.0 left=1000.0 cost=      0
+  编码                     found=   0.0 left=1000.0 cost=      0
+  CI                     found=   0.0 left=1000.0 cost=      0
+  预发                     found= 495.0 left= 505.0 cost=  29700
+  生产                     found= 353.5 left= 151.5 cost=  70700
+
+C SAST 误报 80%
+  需求/设计                  found=  90.0 left= 910.0 cost=    180
+  编码                     found=  63.7 left= 846.3 cost=    637
+  CI                     found= 270.8 left= 575.5 cost=   5416
+  预发                     found= 233.1 left= 342.4 cost=  13984
+  生产                     found= 239.7 left= 102.7 cost=  47938
+
+汇总: A=65/45294h B=152/100400h(2.22x) C=103/68155h(1.50x)
+issue L2: possible SQL concatenation
+X-Internal="" -> 403
+X-Internal="1" -> 200
+```
+
+## 生产版：默认阻断
+
+命令：
+
+```bash
+cd tools/examples/38.9-security-development
+export PATH="$(go env GOPATH)/bin:$PATH"
+./scripts/run-gate.sh
+```
+
+关键输出：
+
+```text
+[1/2] gosec v2.30.0 (SAST)
+[/Users/shgopher/Desktop/family/luban/tools/examples/38.9-security-development/production/main.go:12] - G202 (CWE-89): SQL string concatenation (Confidence: HIGH, Severity: MEDIUM)
+    11: func queryName(db *sql.DB, name string) {
+  > 12: 	q := "SELECT id FROM users WHERE name = '" + name + "'"
+    13: 	rows, err := db.Query(q)
+
+Summary:
+  Gosec  : dev
+  Files  : 1
+  Lines  : 27
+  Nosec  : 0
+  Issues : 1
+
+[2/2] govulncheck v1.11.0 (SCA)
+Vulnerability #1: GO-2020-0015
+    Infinite loop when decoding some inputs in golang.org/x/text
+  More info: https://pkg.go.dev/vuln/GO-2020-0015
+  Module: golang.org/x/text
+    Found in: golang.org/x/text@v0.3.0
+    Fixed in: golang.org/x/text@v0.3.3
+    Example traces found:
+      #1: production/main.go:24:28: production.main calls transform.String
+      #2: production/main.go:24:28: production.main calls transform.String, which calls unicode.utf16Decoder.Transform
+
+Your code is affected by 1 vulnerability from 1 module.
+This scan also found 1 vulnerability in packages you import and 24
+vulnerabilities in modules you require, but your code doesn't appear to call
+these vulnerabilities.
+
+SECURITY_GATE=block: 只要有工具返回非 0，合并就被拦住。
+gate-exit=1
+```
+
+## 生产版：report-only 回退
+
+命令与返回码：
+
+```bash
+SECURITY_GATE=report-only ./scripts/run-gate.sh > /tmp/luban389-report-only.txt 2>&1
+printf 'RESULT=%s\n' "$?"
+```
+
+关键输出：
+
+```text
+SECURITY_GATE=report-only: 发现已打印，进程返回 0。
+RESULT=0
+```
+
+## 生产版：修复后在临时副本复跑
+
+为避免改变示例区的“故意留错”状态，这组验证在 `/tmp/luban389-fixed` 副本中完成：把 SQL 改成 `db.Query("SELECT id FROM users WHERE name = ?", name)`，并把 `golang.org/x/text` 升到 `v0.3.3`。
+
+```text
+Summary:
+  Gosec  : dev
+  Files  : 1
+  Lines  : 26
+  Nosec  : 0
+  Issues : 0
+
+GOSEC_FIXED=0 GOVULN_FIXED=0
+```
+
+## 会漂移的数
+
+- govulncheck 的漏洞库会增长；`This scan also found ...` 后面的数字会随数据库变化，正文没有引用这个数。
+- gosec 用 `go install` 构建时 CLI 显示 `Version: dev`，模块版本以 `go version -m` 为准。
+- 原理版是纯算术，参数固定时输出稳定。

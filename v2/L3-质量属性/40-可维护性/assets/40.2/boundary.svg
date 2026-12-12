@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470" role="img" aria-labelledby="title desc">
+  <title id="title">耦合量边界上的边，内聚量边界内的团</title>
+  <desc id="desc">左侧两个包之间的箭头数量是耦合；右侧一个包内部方法与字段连成的连通分量数是内聚。切法一换，两个数一起变。</desc>
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="470" fill="#fcfbf8"/>
+  <text x="460" y="40" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">同一张依赖图，两把尺子</text>
+  <text x="460" y="64" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">边界上的箭头数 = 耦合；边界内的连通团数 = 内聚</text>
+
+  <!-- 左：耦合 -->
+  <rect x="24" y="86" width="416" height="356" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="44" y="116" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">耦合：数跨边界的边</text>
+
+  <rect x="60" y="150" width="140" height="210" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="130" y="178" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#1f2937">包 order</text>
+  <rect x="82" y="200" width="96" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="130" y="220" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">OrderService</text>
+  <rect x="82" y="244" width="96" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="130" y="264" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">OrderDTO</text>
+  <rect x="82" y="288" width="96" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="130" y="308" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">Repository</text>
+
+  <rect x="272" y="150" width="140" height="210" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="342" y="178" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#1f2937">包 payment</text>
+  <rect x="294" y="200" width="96" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="342" y="220" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">PayService</text>
+  <rect x="294" y="244" width="96" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="342" y="264" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">Gateway</text>
+
+  <line x1="180" y1="215" x2="292" y2="215" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <line x1="180" y1="259" x2="292" y2="259" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <line x1="180" y1="303" x2="292" y2="225" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="236" y="196" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#115e59">3 条边 → CBO=3</text>
+  <text x="44" y="398" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">切法：把 Repository 挪进 payment，就剩 2 条</text>
+  <text x="44" y="420" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">耦合不是代码的绝对属性，是切法的属性</text>
+
+  <!-- 右：内聚 -->
+  <rect x="480" y="86" width="416" height="356" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="500" y="116" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">内聚：数边界内的团</text>
+
+  <rect x="516" y="148" width="344" height="212" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="688" y="176" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#1f2937">类 Account（5 方法 3 字段）</text>
+
+  <!-- 团一：资金 -->
+  <rect x="540" y="196" width="176" height="140" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="628" y="218" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" font-weight="bold" fill="#92400e">团 1：资金</text>
+  <text x="628" y="244" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#78350f">balance · frozen</text>
+  <text x="628" y="266" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#78350f">Deposit · Withdraw · Freeze</text>
+  <text x="628" y="292" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#78350f">变化原因：金额规则</text>
+  <text x="628" y="316" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#78350f">→ 拆成 Account</text>
+
+  <!-- 团二：活跃度 -->
+  <rect x="732" y="196" width="108" height="140" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="786" y="218" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" font-weight="bold" fill="#92400e">团 2：活跃</text>
+  <text x="786" y="244" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#78350f">lastSeen</text>
+  <text x="786" y="266" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#78350f">Touch · IsDormant</text>
+  <text x="786" y="292" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#78350f">变化原因：休眠策略</text>
+  <text x="786" y="316" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#78350f">→ 拆成 Activity</text>
+
+  <text x="500" y="398" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">2 个团 → LCOM4=2，拆分方案就写在图上</text>
+  <text x="500" y="420" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">判据不是行数，是「变化原因分开了没有」</text>
+</svg>

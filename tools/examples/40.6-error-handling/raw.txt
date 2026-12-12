@@ -1,0 +1,60 @@
+# 40.6 错误处理示例区真实回显
+# 环境：go1.27.1 darwin/arm64，本机 127.0.0.1:18080，2026-12-13
+
+$ cd tools/examples/40.6-error-handling
+$ go run ./principle
+id=""     -> 400 invalid id
+id="9527" -> 200 order-9527
+id="9999" -> 404 not found
+id="bug"  -> 500 unexpected:db connection is nil
+
+$ go build -o /tmp/luban406-server ./production
+$ (/tmp/luban406-server > /tmp/luban406-server.log 2>&1 &)
+$ sleep 1
+
+$ curl -s --noproxy '*' -i 'http://127.0.0.1:18080/order?id='
+HTTP/1.1 400 Bad Request
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: Sat, 12 Dec 2026 20:00:40 GMT
+Content-Length: 11
+
+$ curl -s --noproxy '*' -i 'http://127.0.0.1:18080/order?id=9527'
+HTTP/1.1 200 OK
+Date: Sat, 12 Dec 2026 20:00:40 GMT
+Content-Length: 11
+Content-Type: text/plain; charset=utf-8
+
+order-9527
+
+$ curl -s --noproxy '*' -i 'http://127.0.0.1:18080/order?id=9999'
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: Sat, 12 Dec 2026 20:00:40 GMT
+Content-Length: 16
+
+not found
+
+$ curl -s --noproxy '*' -i 'http://127.0.0.1:18080/order?id=bug'
+HTTP/1.1 500 Internal Server Error
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+Date: Sat, 12 Dec 2026 20:00:40 GMT
+Content-Length: 15
+
+internal error
+
+$ cat /tmp/luban406-server.log
+2026/12/13 04:00:39 listening 127.0.0.1:18080
+2026/12/13 04:00:40 ALERT panic path=/order err=db connection is nil
+
+$ curl -s --noproxy '*' -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:18080/order?id=9527'
+200
+
+# 服务进程随后停止（仅停止本次自己启动的本地进程，未删除任何远程对象）
+
+$ cd ../40.6-errbench && go run .
+BenchmarkError         1000000000       1.004 ns/op
+BenchmarkPanicRecover    5185282     237.6  ns/op
+BenchmarkPanicPlain      7913270     152.2  ns/op

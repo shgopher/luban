@@ -1,4 +1,4 @@
-# 38.2-auth：认证的四个词，四个可跑的演示
+# 38.2-auth：认证的四个词，五个可跑的演示
 
 [38.2 认证](../../../v2/L3-质量属性/38-安全/38.2-认证.md) 的配套代码。四个 `main` 包分别对应 Session、JWT、OAuth2、OIDC，全部只用标准库，`go run` 直接出结果。
 
@@ -8,6 +8,8 @@ go run ./session   # 会话固定、撤销、改角色、空闲过期
 go run ./jwt       # alg:none、篡改载荷、过期、RS256→HS256
 go run ./oauth     # redirect_uri 精确匹配、PKCE、code 重放、scope
 go run ./oidc      # id_token 六项检查、access_token 不是身份
+go run ./production           # 生产版：真 HTTPS 请求、Cookie/Authorization 头、401/503、可退开关
+go run ./production -fallback # 降级启动：验签关闭，JWT 入口 503
 ```
 
 环境：go1.27.1 darwin/arm64，Apple M1，macOS 15.6。
@@ -36,4 +38,10 @@ go run ./oidc      # id_token 六项检查、access_token 不是身份
 
 `verifyIDToken` 的检查顺序固定为 算法 → 签名 → iss → aud → exp → nonce；五个用例覆盖正常、串应用、过期、nonce 被换、alg:none。最后一段说明 `access_token` 是不透明串，身份信息要经 UserInfo 端点按令牌查。
 
-真实输出见各节 README 或直接 `go run`。
+## 五、production：真实请求头与状态码
+
+`httptest.NewTLSServer` 起本地 HTTPS，`srv.Client()` 的传输层信任它的自签证书，`cookiejar` 模拟浏览器自动携带 Cookie。注意 `srv.Client()` 每次返回同一个 `*http.Client`，要复制值后再分别设 `Jar`，否则手动重放旧 `sid` 的客户端会把正常客户端的 CookieJar 覆盖掉。
+
+六段回显依次覆盖：真实 `Set-Cookie` 头与自动携带、登出撤销与复制旧 `sid` 重放、服务端改角色即时生效、Bearer 合法/篡改/`alg:none`、关闭验签开关的 503 回退。状态码与错误文本是核对点；`sid` 和令牌每次运行都不同。
+
+所有原始回显归档在 `raw/`（六份，2026-12-13），正文只引用结论与关键几行。

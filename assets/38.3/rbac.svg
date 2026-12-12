@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="250" viewBox="0 0 680 250" role="img" aria-label="RBAC 中用户关联角色，角色关联权限，角色数随维度相乘增长">
+  <rect width="680" height="250" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="34" font-size="16" font-weight="700" fill="#0f766e">RBAC：人 → 角色 → 权限</text>
+    <rect x="24" y="66" width="110" height="52" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="79" y="97" text-anchor="middle">用户 lin</text>
+    <rect x="206" y="66" width="130" height="52" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="271" y="92" text-anchor="middle" font-weight="700">角色 finance</text>
+    <text x="271" y="110" text-anchor="middle">一组权限的名字</text>
+    <rect x="408" y="46" width="150" height="40" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="483" y="72" text-anchor="middle">order:read</text>
+    <rect x="408" y="98" width="150" height="40" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="483" y="124" text-anchor="middle">report:read</text>
+    <path d="M134 92 H204 M336 92 H406 M336 92 Q378 92 406 66" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow2)"/>
+    <text x="588" y="70" font-size="13" fill="#b45309">判定：查一次映射表</text>
+    <text x="588" y="94" font-size="13" fill="#b45309">不遍历所有角色</text>
+    <line x1="24" y1="166" x2="656" y2="166" stroke="#cbd5e1"/>
+    <text x="24" y="196" font-weight="700">按组合建角色时：角色数 = 各维度取值相乘</text>
+    <text x="24" y="224" fill="#b45309">10 资源 × 5 操作 × 3 范围 × 3 租户类型 × 4 项目角色 = 1800 个角色</text>
+  </g>
+  <defs>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+</svg>

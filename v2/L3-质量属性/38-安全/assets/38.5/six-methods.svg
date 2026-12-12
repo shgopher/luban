@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="六种脱敏手段按可逆性和保留用途排列：掩码、替换、泛化、令牌化、洗牌、差分隐私">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui, sans-serif" font-size="17" fill="#1f2937" font-weight="bold">六种脱敏：先问「要不要拿回真值」，再问「要不要保留分布」</text>
+  <g font-family="system-ui, sans-serif" font-size="12.5" fill="#374151">
+    <rect x="24" y="52" width="204" height="150" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+    <text x="38" y="76" font-size="14" fill="#0f766e" font-weight="bold">掩码 / 替换</text>
+    <text x="38" y="100">展示层：138****5678</text>
+    <text x="38" y="122">不可逆，只给人看</text>
+    <text x="38" y="152" fill="#b45309">风险：</text>
+    <text x="38" y="172">剩余位泄露、假数据分布失真</text>
+
+    <rect x="238" y="52" width="204" height="150" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+    <text x="252" y="76" font-size="14" fill="#0f766e" font-weight="bold">泛化 / 洗牌</text>
+    <text x="252" y="100">34 岁 → 30-39 岁段</text>
+    <text x="252" y="122">不可逆，保留统计/训练用途</text>
+    <text x="252" y="152" fill="#b45309">风险：</text>
+    <text x="252" y="172">泛化不足仍可识别、洗牌破坏行关联</text>
+
+    <rect x="452" y="52" width="204" height="150" rx="10" fill="#fff3e2" stroke="#b45309"/>
+    <text x="466" y="76" font-size="14" fill="#b45309" font-weight="bold">令牌化</text>
+    <text x="466" y="100">真值进保险库，外部只流转 token</text>
+    <text x="466" y="122">可逆（有权限才能换回）</text>
+    <text x="466" y="152" fill="#b91c1c">风险：</text>
+    <text x="466" y="172">映射表本身成高价值目标</text>
+
+    <rect x="24" y="218" width="632" height="150" rx="10" fill="#eef2ff" stroke="#1d4ed8"/>
+    <text x="38" y="244" font-size="14" fill="#1d4ed8" font-weight="bold">差分隐私：查询结果里加噪声，让「这一条是不是张三」无法反推</text>
+    <text x="38" y="270">统计发布 / 报表场景；参数小了仍可反推，大了数据不可用——需要按查询次数算隐私预算</text>
+    <text x="38" y="300" fill="#b45309">反面：无密钥哈希手机号 ≠ 脱敏</text>
+    <text x="38" y="322">手机号空间约 7e9，GPU 全量枚举约 0.7 秒；要挡枚举必须用带密钥的 HMAC，且密钥不出 KMS</text>
+    <text x="38" y="350" fill="#0f766e">判据：能拿回真值 → 令牌化；只要分布 → 泛化 / 差分隐私；只给人看 → 掩码</text>
+  </g>
+</svg>

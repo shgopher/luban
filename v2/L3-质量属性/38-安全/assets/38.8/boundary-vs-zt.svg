@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="边界模型与零信任的对照：前者过了 VPN 就内网全通，后者每次请求都重新判定身份、设备和上下文">
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#172033">同一台被钓鱼的办公本，两种信任模型</text>
+
+  <rect x="36" y="64" width="396" height="320" rx="12" fill="#ffffff" stroke="#e6e3da"/>
+  <text x="234" y="94" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">边界模型：网络位置算凭证</text>
+  <rect x="72" y="126" width="82" height="34" rx="6" fill="#1d4ed8"/>
+  <text x="113" y="149" text-anchor="middle" font-size="13" fill="#ffffff">办公本</text>
+  <line x1="154" y1="143" x2="204" y2="143" stroke="#0f766e" stroke-width="2"/>
+  <rect x="204" y="126" width="82" height="34" rx="6" fill="#b45309"/>
+  <text x="245" y="149" text-anchor="middle" font-size="13" fill="#ffffff">VPN 网关</text>
+  <line x1="286" y1="143" x2="336" y2="143" stroke="#0f766e" stroke-width="2"/>
+  <rect x="336" y="112" width="64" height="62" rx="6" fill="#0f766e" opacity="0.12" stroke="#0f766e"/>
+  <text x="368" y="141" text-anchor="middle" font-size="12" fill="#0f766e">内网</text>
+  <text x="368" y="158" text-anchor="middle" font-size="12" fill="#0f766e">全通</text>
+  <g fill="#b45309">
+    <circle cx="90" cy="230" r="13"/><circle cx="150" cy="230" r="13"/><circle cx="210" cy="230" r="13"/>
+    <circle cx="270" cy="230" r="13"/><circle cx="330" cy="230" r="13"/><circle cx="390" cy="230" r="13"/>
+  </g>
+  <text x="234" y="280" text-anchor="middle" font-size="14" fill="#b45309">一台终端被控 → 六台都可达</text>
+  <text x="234" y="312" text-anchor="middle" font-size="13" fill="#667085">判据只有“连没连上内网”</text>
+  <text x="234" y="338" text-anchor="middle" font-size="13" fill="#667085">证书、设备状态、请求上下文都不看</text>
+
+  <rect x="468" y="64" width="396" height="320" rx="12" fill="#ffffff" stroke="#e6e3da"/>
+  <text x="666" y="94" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">零信任：每次请求都要重新证明</text>
+  <g>
+    <rect x="500" y="126" width="76" height="32" rx="6" fill="#1d4ed8"/>
+    <text x="538" y="148" text-anchor="middle" font-size="12" fill="#ffffff">请求</text>
+    <line x1="576" y1="142" x2="608" y2="142" stroke="#0f766e" stroke-width="2"/>
+    <rect x="608" y="112" width="106" height="60" rx="6" fill="#0f766e" opacity="0.12" stroke="#0f766e"/>
+    <text x="661" y="136" text-anchor="middle" font-size="12" fill="#0f766e">身份</text>
+    <text x="661" y="154" text-anchor="middle" font-size="12" fill="#0f766e">设备</text>
+    <text x="661" y="172" text-anchor="middle" font-size="12" fill="#0f766e">上下文</text>
+    <line x1="714" y1="142" x2="742" y2="142" stroke="#0f766e" stroke-width="2"/>
+    <rect x="742" y="126" width="98" height="32" rx="6" fill="#0f766e"/>
+    <text x="791" y="148" text-anchor="middle" font-size="12" fill="#ffffff">allow / deny</text>
+  </g>
+  <text x="666" y="230" text-anchor="middle" font-size="14" fill="#b45309">同一台终端，健康状态一变就被拦</text>
+  <rect x="520" y="258" width="292" height="34" rx="6" fill="#b45309" opacity="0.10"/>
+  <text x="666" y="280" text-anchor="middle" font-size="13" fill="#b45309">默认拒绝：显式允许才放行</text>
+  <text x="666" y="318" text-anchor="middle" font-size="13" fill="#667085">代价：每次决策的延迟</text>
+  <text x="666" y="344" text-anchor="middle" font-size="13" fill="#667085">以及一个必须高可用的策略中心</text>
+  <text x="450" y="404" text-anchor="middle" font-size="13" fill="#667085">读法：左边看“进来之后能去哪”，右边看“每个请求凭什么放行”</text>
+</svg>

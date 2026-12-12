@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">Memory 堆组织表与 InnoDB 索引组织表</title>
+  <desc id="desc">左侧 Memory 表的数据按写入顺序放在数组里，hash 索引保存数组位置；右侧 InnoDB 表的数据按主键顺序放在 B+ 树叶子上。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">同样 10 行，为什么 select * 的顺序不同</text>
+
+  <rect x="24" y="56" width="304" height="216" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="84" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0f766e">Memory：堆组织表</text>
+  <text x="40" y="108" font-family="sans-serif" font-size="12" fill="#444">数据按写入顺序进数组；索引只存位置</text>
+  <g font-family="sans-serif" font-size="12" fill="#1d4ed8">
+    <rect x="40" y="130" width="48" height="34" rx="4" fill="#e0f2fe" stroke="#1d4ed8"/><text x="56" y="152">id=1</text>
+    <rect x="96" y="130" width="48" height="34" rx="4" fill="#e0f2fe" stroke="#1d4ed8"/><text x="112" y="152">id=2</text>
+    <rect x="152" y="130" width="48" height="34" rx="4" fill="#e0f2fe" stroke="#1d4ed8"/><text x="168" y="152">id=3</text>
+    <rect x="208" y="130" width="48" height="34" rx="4" fill="#fef3c7" stroke="#b45309"/><text x="224" y="152">id=0</text>
+  </g>
+  <text x="40" y="192" font-family="sans-serif" font-size="12" fill="#444">hash 索引：</text>
+  <path d="M 268 196 C 250 176 226 158 226 148" stroke="#b45309" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+  <text x="282" y="200" font-family="sans-serif" font-size="11" fill="#b45309">key 0 → slot 4</text>
+  <text x="40" y="236" font-family="sans-serif" font-size="12" fill="#444">delete id=5 后插 id=10，会复用空位</text>
+
+  <rect x="352" y="56" width="304" height="216" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="368" y="84" font-family="sans-serif" font-size="15" font-weight="bold" fill="#b45309">InnoDB：索引组织表</text>
+  <text x="368" y="108" font-family="sans-serif" font-size="12" fill="#444">数据就在主键 B+ 树叶子上，按主键有序</text>
+  <g font-family="sans-serif" font-size="12" fill="#0f766e">
+    <rect x="416" y="130" width="48" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/><text x="432" y="152">id=0</text>
+    <rect x="472" y="130" width="48" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/><text x="488" y="152">id=1</text>
+    <rect x="528" y="130" width="48" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/><text x="544" y="152">id=2</text>
+    <rect x="584" y="130" width="48" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/><text x="600" y="152">id=3</text>
+  </g>
+  <path d="M 416 184 H 632" stroke="#0f766e" stroke-width="2"/>
+  <text x="368" y="208" font-family="sans-serif" font-size="12" fill="#444">叶子节点从左到右 = 主键顺序</text>
+  <text x="368" y="236" font-family="sans-serif" font-size="12" fill="#444">没有独立的“数据数组”</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

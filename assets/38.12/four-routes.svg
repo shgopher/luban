@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" role="img" aria-label="隐私计算四条路线：联邦学习、安全多方计算、可信执行环境、差分隐私各自让谁看见明文">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">四条路线：计算时，明文到底在谁手里</text>
+  <text x="24" y="56" font-family="sans-serif" font-size="12" fill="#57534e">同一道题「两家医院一共有多少阳性」，四条路线把明文放在不同位置</text>
+
+  <g font-family="sans-serif" font-size="12">
+    <rect x="24" y="76" width="632" height="60" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="100" fill="#0f766e" font-weight="bold" font-size="14">联邦学习</text>
+    <text x="140" y="100" fill="#57534e">医院 A：样本留本地，算出模型更新</text>
+    <text x="140" y="122" fill="#57534e">医院 B：样本留本地，算出模型更新；只上传更新，上传前最好先聚合成一锅</text>
+
+    <rect x="24" y="146" width="632" height="60" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="40" y="170" fill="#b45309" font-weight="bold" font-size="14">安全多方计算</text>
+    <text x="190" y="170" fill="#57534e">A 拿到 3000 的一半 1500 和随机片</text>
+    <text x="190" y="192" fill="#57534e">B 拿到另一半；两边相加才得到 3000，谁单独看都只是乱码般的数</text>
+
+    <rect x="24" y="216" width="632" height="60" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="40" y="240" fill="#1d4ed8" font-weight="bold" font-size="14">可信执行环境</text>
+    <text x="176" y="240" fill="#57534e">两家把密文送进 CPU 里的隔离房间</text>
+    <text x="176" y="262" fill="#57534e">房间内在硬件保证下解密、相加、再加密；云运维看不到房间里的明文</text>
+
+    <rect x="24" y="286" width="632" height="60" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="310" fill="#0f766e" font-weight="bold" font-size="14">差分隐私</text>
+    <text x="140" y="310" fill="#57534e">分析方在本地算完真值 3000，再按 ε 加噪发布 3003</text>
+    <text x="140" y="332" fill="#57534e">每次回答都记账；预算花完就不再回答，否则多次平均会把噪声抹平</text>
+  </g>
+</svg>

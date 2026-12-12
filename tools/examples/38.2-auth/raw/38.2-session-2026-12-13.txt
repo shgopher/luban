@@ -1,0 +1,19 @@
+=== 1. 正常登录：客户端只拿到随机 sid ===
+Set-Cookie: sid=c8Yo4Fjrt3Xru7RXlCaJbQ; Path=/; HttpOnly; Secure; SameSite=Lax
+服务端存的：user=alice role=user（客户端完全看不到）
+
+=== 2. 会话固定：攻击者先塞一个自己知道的 sid ===
+登录前的 sid=attacker-knows-this 登录后还存在？false（false = 已作废）
+登录后新 sid=yS7hviaOXnz_lob7n0Ghuw，和旧的不同？true
+攻击者拿旧 sid 访问：sid 无效（已登出 / 被撤销）
+
+=== 3. 撤销：删服务端键，令牌立刻作废（JWT 做不到）===
+登出前：err=<nil> user=victim
+登出后：sid 无效（已登出 / 被撤销）
+
+=== 4. 改角色即时生效：只改服务端那份数据 ===
+改之前 role=user
+改之后 role=admin（下一个请求就是新值，无需等 token 过期）
+
+=== 5. 空闲过期：15 分钟没请求就作废 ===
+闲置 16 分钟后：空闲过期（15min 没操作）

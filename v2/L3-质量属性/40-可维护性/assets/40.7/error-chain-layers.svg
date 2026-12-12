@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470" role="img" aria-labelledby="title desc">
+  <title id="title">错误穿过四层：%w 保留语义，边界只渲染一次</title>
+  <desc id="desc">四个从左到右的层：store 加操作上下文，biz 决定业务原因并返回 ErrorX，handler 用 %w 保留错误链，边界用 errors.As 取出 ErrorX 并渲染状态码与响应体。下方对照 %v 的失败路径。</desc>
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="470" fill="#fcfbf8"/>
+  <text x="460" y="38" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">同一条错误穿过四层，语义不能丢</text>
+  <text x="460" y="62" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">每层只加自己知道的东西；只有边界把它变成 HTTP 响应</text>
+
+  <rect x="24" y="94" width="200" height="168" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="124" y="124" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#1d4ed8">store</text>
+  <text x="124" y="152" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e40af">数据库访问层</text>
+  <line x1="44" y1="170" x2="204" y2="170" stroke="#e2e8f0"/>
+  <text x="44" y="194" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1f2937">加：表名、SQL 动作</text>
+  <text x="44" y="218" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">用 fmt.Errorf("%w")</text>
+  <text x="44" y="246" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#b45309">不加：面向用户的文案</text>
+
+  <rect x="250" y="94" width="200" height="168" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="350" y="124" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">biz</text>
+  <text x="350" y="152" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">业务层</text>
+  <line x1="270" y1="170" x2="430" y2="170" stroke="#e2e8f0"/>
+  <text x="270" y="194" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1f2937">加：为什么拒绝</text>
+  <text x="270" y="218" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">返回预定义 *ErrorX</text>
+  <text x="270" y="246" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#b45309">不加：HTTP 状态、JSON</text>
+
+  <rect x="476" y="94" width="200" height="168" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="576" y="124" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">handler</text>
+  <text x="576" y="152" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">请求入口</text>
+  <line x1="496" y1="170" x2="656" y2="170" stroke="#e2e8f0"/>
+  <text x="496" y="194" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1f2937">加：调用上下文</text>
+  <text x="496" y="218" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">仍用 %w 往上抛</text>
+  <text x="496" y="246" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#b45309">不加：自己拼响应体</text>
+
+  <rect x="702" y="94" width="194" height="168" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="799" y="124" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">边界（唯一一次）</text>
+  <text x="799" y="152" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">响应函数</text>
+  <line x1="722" y1="170" x2="876" y2="170" stroke="#e2e8f0"/>
+  <text x="722" y="194" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1f2937">errors.As 取 ErrorX</text>
+  <text x="722" y="218" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">渲染 404 + reason</text>
+  <text x="722" y="246" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#b45309">只打一条日志（含 cause）</text>
+
+  <line x1="224" y1="178" x2="248" y2="178" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <line x1="450" y1="178" x2="474" y2="178" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <line x1="676" y1="178" x2="700" y2="178" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <rect x="24" y="288" width="872" height="54" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="44" y="310" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#0f766e">正确：fmt.Errorf("query user: %w", ErrUserNotFound)</text>
+  <text x="44" y="331" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">errors.As 沿链找到最里层的 *ErrorX → 404 + NotFound.UserNotFound（包两层也一样）</text>
+
+  <rect x="24" y="358" width="872" height="54" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="44" y="380" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#b45309">错误：fmt.Errorf("query user: %v", ErrUserNotFound)</text>
+  <text x="44" y="401" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">%v 只留下字符串，链断了；errors.As 找不到 ErrorX → 兜底 500 + InternalError</text>
+
+  <text x="460" y="446" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#1f2937">错误链是语义的传送带，不是日志的装饰</text>
+</svg>

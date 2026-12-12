@@ -1,0 +1,35 @@
+=== sample 不剔除 ===
+计入 300 次提交；跳过单文件 0 次、超大批量 0 次
+文件对 264 个，同改 >= 2 次的有 4 个
+文件对                            n  support    conf→    conf←
+order.go <-> order_dto.go     18    0.060     0.75     0.67
+price.go <-> tax.go           11    0.037     0.73     0.85
+config.go <-> main.go          7    0.023     0.78     0.58
+log.go <-> log_test.go         4    0.013     0.13     1.00
+
+=== sample 剔除>10（本样本无大提交，数字不变）===
+计入 300 次提交；跳过单文件 0 次、超大批量 0 次
+文件对 264 个，同改 >= 2 次的有 4 个
+文件对                            n  support    conf→    conf←
+order.go <-> order_dto.go     18    0.060     0.75     0.67
+price.go <-> tax.go           11    0.037     0.73     0.85
+config.go <-> main.go          7    0.023     0.78     0.58
+log.go <-> log_test.go         4    0.013     0.13     1.00
+
+=== batch 不剔除 ===
+计入 5 次提交；跳过单文件 0 次、超大批量 0 次
+文件对 66 个，同改 >= 2 次的有 66 个
+文件对                            n  support    conf→    conf←
+a.svg <-> main.go              5    1.000     1.00     1.00
+a.svg <-> b.svg                5    1.000     1.00     1.00
+a.svg <-> flags.go             5    1.000     1.00     1.00
+a.svg <-> query.go             5    1.000     1.00     1.00
+a.svg <-> refund.go            5    1.000     1.00     1.00
+a.svg <-> gateway.go           5    1.000     1.00     1.00
+a.svg <-> faq.md               5    1.000     1.00     1.00
+a.svg <-> readme.md            5    1.000     1.00     1.00
+
+=== batch 剔除>10 ===
+计入 0 次提交；跳过单文件 0 次、超大批量 5 次
+文件对 0 个，同改 >= 2 次的有 0 个
+文件对                            n  support    conf→    conf←

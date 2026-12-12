@@ -1,0 +1,54 @@
+原理版
+======
+$ go run ./cmd/laplace
+【一】单次查询：ε 越小，噪声越大（Δ=1，b=1/ε）
+ε             b          95%上界         发布结果
+0.10       10.0           30.0         3003
+1.00        1.0            3.0         3002
+10.00       0.1            0.3         3000
+
+【二】重复查询：噪声按 1/√k 收敛，预算按 k 累加
+次数k             累计ε        均值标准差
+10              1.0         4.47
+100            10.0         1.41
+1000          100.0         0.45
+
+生产版
+======
+$ docker run -d --name lab-redis-3812 -p 56379:6379 redis:7.4.1-alpine
+3de7c083a61ea2c12a5d19f492dce4cef2e9b98ab12a30a8585a464aee5f4488
+$ docker exec lab-redis-3812 redis-cli PING
+PONG
+$ docker exec lab-redis-3812 redis-cli DEL privacy:budget:hospital-a
+1
+$ REDIS_ADDR=127.0.0.1:56379 BUDGET_LIMIT=1.0 TRUTH=3000 LISTEN=127.0.0.1:58080 go run ./cmd/budget
+listening on 127.0.0.1:58080；预算上限 ε=1.0，账本键 privacy:budget:<group>
+
+$ for i in 1 ... 11; do curl --noproxy '*' -sS -w ' [HTTP %{http_code}]\n' 'http://127.0.0.1:58080/count?group=hospital-a&eps=0.1'; done
+第01次 {"answer":2998,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"0.10"} [HTTP 200]
+第02次 {"answer":2989,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"0.20"} [HTTP 200]
+第03次 {"answer":3009,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"0.30"} [HTTP 200]
+第04次 {"answer":3031,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"0.40"} [HTTP 200]
+第05次 {"answer":3009,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"0.50"} [HTTP 200]
+第06次 {"answer":2990,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"0.60"} [HTTP 200]
+第07次 {"answer":3007,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"0.70"} [HTTP 200]
+第08次 {"answer":3018,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"0.80"} [HTTP 200]
+第09次 {"answer":3001,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"0.90"} [HTTP 200]
+第10次 {"answer":3003,"eps":0.1,"group":"hospital-a","limit":"1.00","spent":"1.00"} [HTTP 200]
+第11次 {"error":"budget_exhausted","group":"hospital-a","limit":"1.00","spent":"1.00"} [HTTP 403]
+
+$ docker exec lab-redis-3812 redis-cli GET privacy:budget:hospital-a
+1
+
+失败路径
+======
+$ curl --noproxy '*' -sS -w ' [HTTP %{http_code}]\n' 'http://127.0.0.1:58080/count?group=hospital-a&eps=0'
+{"error":"eps_must_be_in_(0,1]"} [HTTP 400]
+
+$ REDIS_ADDR=127.0.0.1:1 LISTEN=127.0.0.1:58081 go run ./cmd/budget
+redis: 2026/12/13 04:59:02 pool.go:426: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/13 04:59:02 pool.go:426: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/13 04:59:03 pool.go:426: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+redis: 2026/12/13 04:59:03 pool.go:426: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+2026/12/13 04:59:03 redis 不可用，拒绝启动：dial tcp 127.0.0.1:1: connect: connection refused
+exit status 1

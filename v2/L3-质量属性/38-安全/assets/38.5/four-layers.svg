@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="脱敏要在采集、存储、展示接口、分析测试四层分别做，任意一层漏了都会泄露">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui, sans-serif" font-size="17" fill="#1f2937" font-weight="bold">同一份手机号，要过四道口子——漏一道就白做</text>
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#374151">
+    <rect x="24" y="56" width="150" height="220" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+    <text x="38" y="82" font-size="15" fill="#0f766e" font-weight="bold">① 采集</text>
+    <text x="38" y="108">最小化：不需要的字段就不采</text>
+    <text x="38" y="140" fill="#b45309">漏了：</text>
+    <text x="38" y="162">采了就得保护，合规上解释不清用途</text>
+
+    <rect x="186" y="56" width="150" height="220" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+    <text x="200" y="82" font-size="15" fill="#0f766e" font-weight="bold">② 存储</text>
+    <text x="200" y="108">L3/L4 加密、令牌化</text>
+    <text x="200" y="140" fill="#b45309">漏了：</text>
+    <text x="200" y="162">库被拖走就是全量泄露</text>
+
+    <rect x="348" y="56" width="150" height="220" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+    <text x="362" y="82" font-size="15" fill="#0f766e" font-weight="bold">③ 展示 / 接口</text>
+    <text x="362" y="108">掩码、按角色返回字段</text>
+    <text x="362" y="140" fill="#b45309">漏了：</text>
+    <text x="362" y="162">客服越权看到全量、抓包拿到明文</text>
+
+    <rect x="510" y="56" width="146" height="220" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+    <text x="524" y="82" font-size="15" fill="#0f766e" font-weight="bold">④ 分析 / 测试</text>
+    <text x="524" y="108">泛化、洗牌、差分隐私</text>
+    <text x="524" y="140" fill="#b45309">漏了：</text>
+    <text x="524" y="162">数仓与测试库成最大泄露源</text>
+
+    <path d="M174 168 L184 168" stroke="#1d4ed8" stroke-width="2"/>
+    <path d="M336 168 L346 168" stroke="#1d4ed8" stroke-width="2"/>
+    <path d="M498 168 L508 168" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="24" y="312" fill="#b91c1c">最容易漏的是日志：请求体、异常堆栈、SQL 参数里都可能带手机号与证件号</text>
+    <text x="24" y="338" fill="#6b7280">四层是「与」的关系：任意一层只做掩码，其他层仍是明文，攻击者走没做那层</text>
+  </g>
+</svg>

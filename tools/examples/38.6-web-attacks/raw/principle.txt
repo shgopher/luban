@@ -1,0 +1,29 @@
+① 注入
+  拼接：SELECT * FROM users WHERE name='' OR '1'='1'
+  参数化：SELECT * FROM users WHERE name = ?   args=["' OR '1'='1"]
+
+② XSS
+  未编码：<div><script>alert(1)</script></div>
+  已编码：<div>&lt;script&gt;alert(1)&lt;/script&gt;</div>
+  javascript: 协议可放行？false（实体编码救不了）
+
+③ CSRF
+  Origin=https://evil.com             cookie=t1 form=t1 → false Origin 不在白名单
+  Origin=https://app.example.com      cookie=t1 form=t2 → false 双提交 token 不一致
+  Origin=https://app.example.com      cookie=t1 form=t1 → true  放行
+
+④ SSRF
+  http://169.254.169.254/latest/meta-data/       → false 目标是内网/环回/链路本地地址
+  http://127.0.0.1:6379/                         → false 目标是内网/环回/链路本地地址
+  http://evil.com@10.0.0.5/admin                 → false 含 userinfo，字符串里的域名不是真目标
+  https://api.partner.com/v1/orders              → true  白名单命中
+  https://api.partner.com.evil.cn/v1             → false 域名不在白名单
+
+⑤ 越权
+  当前用户=user-42  订单归属=user-42 → true  放行
+  当前用户=user-99  订单归属=user-42 → false 订单不属于当前用户
+
+⑥ 重放
+  第一次请求     → true  放行
+  原样重放       → false nonce 已用过（重放）
+  10 分钟后重签  → false 时间戳超出 ±5 分钟窗口

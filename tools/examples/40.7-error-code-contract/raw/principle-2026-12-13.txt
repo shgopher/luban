@@ -1,0 +1,9 @@
+$ go version
+go version go1.27.1 darwin/arm64
+$ uname -m
+arm64
+$ go run ./principle
+handler 看到的错误串: GET /user/42: query user id=42: NotFound.UserNotFound
+errors.As 取回: code=404 reason=NotFound.UserNotFound
+边界渲染: HTTP 404 + {reason:"NotFound.UserNotFound", message:"User not found."}
+换成 %v 后: code=500 reason=InternalError

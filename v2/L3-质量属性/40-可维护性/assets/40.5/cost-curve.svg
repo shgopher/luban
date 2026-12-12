@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="500" viewBox="0 0 920 500" role="img" aria-labelledby="title desc">
+  <title id="title">变更成本曲线：固定成本摊薄与失败代价叠加，总成本在 B=5 处最低</title>
+  <desc id="desc">横轴是每批合并的变更数 B（对数刻度，1 到 64），纵轴是每变更成本（元）。青色虚线是固定成本摊薄 c/B，随 B 单调下降；琥珀色虚线是失败期望成本，随 B 上升；深青色实线是两者之和，呈 U 型，最低点落在 B=5、约 2802 元。</desc>
+  <rect width="920" height="500" fill="#fcfbf8"/>
+  <text x="460" y="32" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="19" font-weight="bold" fill="#1f2937">变更成本为什么先降后升</text>
+  <text x="460" y="54" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">c=2000，p=2%，C0=10 万，k=5000；横轴 B 为每批变更数（对数刻度）</text>
+
+  <!-- 网格与纵轴刻度 -->
+  <g font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#94a3b8">
+    <line x1="90" y1="90" x2="860" y2="90" stroke="#e2e8f0"/>
+    <line x1="90" y1="152" x2="860" y2="152" stroke="#e2e8f0"/>
+    <line x1="90" y1="214" x2="860" y2="214" stroke="#e2e8f0"/>
+    <line x1="90" y1="276" x2="860" y2="276" stroke="#e2e8f0"/>
+    <line x1="90" y1="338" x2="860" y2="338" stroke="#e2e8f0"/>
+    <line x1="90" y1="400" x2="860" y2="400" stroke="#cbd5e1"/>
+    <text x="82" y="94" text-anchor="end">5000</text>
+    <text x="82" y="156" text-anchor="end">4000</text>
+    <text x="82" y="218" text-anchor="end">3000</text>
+    <text x="82" y="280" text-anchor="end">2000</text>
+    <text x="82" y="342" text-anchor="end">1000</text>
+    <text x="82" y="404" text-anchor="end">0</text>
+  </g>
+  <text x="26" y="250" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#475569" transform="rotate(-90 26,250)">每变更成本（元）</text>
+
+  <!-- 横轴刻度 -->
+  <g font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b" text-anchor="middle">
+    <text x="90" y="418">1</text>
+    <text x="218" y="418">2</text>
+    <text x="347" y="418">4</text>
+    <text x="388" y="418" fill="#0f766e" font-weight="bold">5</text>
+    <text x="475" y="418">8</text>
+    <text x="603" y="418">16</text>
+    <text x="732" y="418">32</text>
+    <text x="860" y="418">64</text>
+  </g>
+  <text x="475" y="442" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#475569">每批合并的变更数 B</text>
+
+  <!-- 固定成本摊薄 c/B（青色虚线，下降） -->
+  <path d="M90.0,276.0 L218.3,338.0 L293.4,358.7 L346.7,369.0 L388.0,375.2 L421.7,379.3 L475.0,384.5 L516.3,387.6 L603.3,392.2 L678.4,394.8 L731.7,396.1 L806.7,397.4 L860.0,398.1"
+        fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 4" opacity="0.85"/>
+  <!-- 失败期望成本（琥珀色虚线，上升） -->
+  <path d="M90.0,269.8 L218.3,265.0 L293.4,260.2 L346.7,255.6 L388.0,251.1 L421.7,246.6 L475.0,238.1 L516.3,229.9 L603.3,207.4 L678.4,181.7 L731.7,160.2 L806.7,127.4 L860.0,104.8"
+        fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" opacity="0.85"/>
+  <!-- 总成本 U 型（深青色实线） -->
+  <path d="M90.0,145.8 L218.3,203.0 L293.4,218.9 L346.7,224.6 L388.0,226.3 L421.7,226.0 L475.0,222.6 L516.3,217.5 L603.3,199.6 L678.4,176.5 L731.7,156.3 L806.7,124.8 L860.0,102.8"
+        fill="none" stroke="#0f766e" stroke-width="3.5"/>
+
+  <!-- 最优点标注 -->
+  <circle cx="388" cy="226.3" r="6" fill="#1d4ed8"/>
+  <line x1="388" y1="226.3" x2="388" y2="400" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>
+  <rect x="398" y="196" width="176" height="30" rx="5" fill="#1d4ed8" opacity="0.92"/>
+  <text x="408" y="216" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#ffffff">最优 B*=5，2802 元/变更</text>
+
+  <!-- 曲线标签 -->
+  <g font-family="PingFang SC, Heiti SC, sans-serif" font-size="12">
+    <line x1="600" y1="380" x2="640" y2="380" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="646" y="384" fill="#0f766e">固定成本摊薄 c/B</text>
+    <line x1="600" y1="358" x2="640" y2="358" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="646" y="362" fill="#b45309">失败期望（随 B 上升）</text>
+    <line x1="600" y1="336" x2="640" y2="336" stroke="#0f766e" stroke-width="3.5"/>
+    <text x="646" y="340" fill="#0f766e">总成本（先降后升）</text>
+  </g>
+
+  <!-- 两端提示 -->
+  <g font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#64748b">
+    <text x="96" y="132">单变更发布：固定成本全额摊在自己头上</text>
+    <text x="700" y="92" text-anchor="end">大批量：回滚代价随 B 线性上涨</text>
+  </g>
+</svg>

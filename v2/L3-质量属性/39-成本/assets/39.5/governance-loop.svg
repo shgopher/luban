@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="FinOps 治理闭环五个环节：可见、归因、分摊、优化、复核，首尾相接；每环之间有门槛与反指标">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">治理不是一个月的运动，是五个环节的闭环</text>
+  <text x="340" y="51" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534e">每环都留证据，下一环才能接住；断了任一环，三个月后账单涨回原样</text>
+
+  <g font-family="sans-serif" font-size="12.5" fill="#1c1917">
+    <!-- 五个节点 -->
+    <rect x="24"  y="86" width="118" height="70" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="83"  y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f766e">① 可见</text>
+    <text x="83"  y="134" text-anchor="middle">账单明细 + 标签</text>
+
+    <rect x="158" y="86" width="118" height="70" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="217" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f766e">② 归因</text>
+    <text x="217" y="134" text-anchor="middle">拆三因子 + 找归属</text>
+
+    <rect x="292" y="86" width="118" height="70" rx="9" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="351" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#b45309">③ 分摊</text>
+    <text x="351" y="134" text-anchor="middle">showback → chargeback</text>
+
+    <rect x="426" y="86" width="118" height="70" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="485" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4ed8">④ 优化</text>
+    <text x="485" y="134" text-anchor="middle">backlog 按收益排序</text>
+
+    <rect x="560" y="86" width="96"  height="70" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="608" y="112" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4ed8">⑤ 复核</text>
+    <text x="608" y="134" text-anchor="middle">KPI + 反指标</text>
+
+    <!-- 箭头 -->
+    <g stroke="#57534e" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+      <line x1="143" y1="121" x2="157" y2="121"/>
+      <line x1="277" y1="121" x2="291" y2="121"/>
+      <line x1="411" y1="121" x2="425" y2="121"/>
+      <line x1="545" y1="121" x2="559" y2="121"/>
+    </g>
+    <defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#57534e"/></marker></defs>
+
+    <!-- 门槛 / 反指标标注 -->
+    <text x="83"  y="184" text-anchor="middle" font-size="11.5" fill="#57534e">无主成本 &lt; 5%</text>
+    <text x="217" y="184" text-anchor="middle" font-size="11.5" fill="#57534e">覆盖率 ≥ 90% 才谈实扣</text>
+    <text x="351" y="184" text-anchor="middle" font-size="11.5" fill="#57534e">口径公示、稳定两季</text>
+    <text x="485" y="184" text-anchor="middle" font-size="11.5" fill="#57534e">省额 ÷ 人日</text>
+    <text x="608" y="184" text-anchor="middle" font-size="11.5" fill="#57534e">配质量反指标</text>
+
+    <!-- 回流箭头 -->
+    <path d="M608 158 C608 250 83 250 83 158" stroke="#0f766e" stroke-width="1.8" fill="none" marker-end="url(#ar2)"/>
+    <defs><marker id="ar2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#0f766e"/></marker></defs>
+    <text x="340" y="238" text-anchor="middle" font-size="12" fill="#0f766e">月度评审 30 分钟：核对兑现率，基线更新后再进下一轮</text>
+
+    <!-- 底部警示 -->
+    <rect x="24" y="278" width="632" height="46" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+    <text x="340" y="307" text-anchor="middle" font-size="13" fill="#7c2d12">断点：只做到「可见」就发报表 = 停在第①环；没有第⑤环，优化成果三个月后涨回</text>
+  </g>
+</svg>

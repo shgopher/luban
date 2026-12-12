@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-label="六台主机的可达面对照：扁平内网可达五台，按网段分段可达两台，按身份白名单只可达一台">
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <text x="450" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#172033">同一张六主机图，三种信任假设下的“能发到谁”</text>
+
+  <g>
+    <rect x="30" y="60" width="264" height="238" rx="10" fill="#ffffff" stroke="#e6e3da"/>
+    <text x="162" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">扁平内网：可达 5 台</text>
+    <g stroke="#b45309" stroke-width="1.5">
+      <line x1="70" y1="150" x2="130" y2="120"/><line x1="70" y1="150" x2="130" y2="180"/>
+      <line x1="70" y1="150" x2="210" y2="120"/><line x1="70" y1="150" x2="210" y2="180"/>
+      <line x1="70" y1="150" x2="258" y2="150"/>
+    </g>
+    <g fill="#b45309"><circle cx="70" cy="150" r="12"/><circle cx="130" cy="120" r="10"/><circle cx="130" cy="180" r="10"/><circle cx="210" cy="120" r="10"/><circle cx="210" cy="180" r="10"/><circle cx="258" cy="150" r="10"/></g>
+    <text x="162" y="248" text-anchor="middle" font-size="12" fill="#667085">只要网络通就能发包</text>
+    <text x="162" y="274" text-anchor="middle" font-size="12" fill="#667085">“可达”不等于“已攻陷”</text>
+  </g>
+
+  <g>
+    <rect x="318" y="60" width="264" height="238" rx="10" fill="#ffffff" stroke="#e6e3da"/>
+    <text x="450" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">按网段分段：可达 2 台</text>
+    <g stroke="#0f766e" stroke-width="1.5">
+      <line x1="358" y1="150" x2="418" y2="120"/><line x1="358" y1="150" x2="418" y2="180"/>
+    </g>
+    <g fill="#0f766e"><circle cx="358" cy="150" r="12"/><circle cx="418" cy="120" r="10"/><circle cx="418" cy="180" r="10"/></g>
+    <g fill="#b45309" opacity="0.55"><circle cx="498" cy="120" r="10"/><circle cx="498" cy="180" r="10"/><circle cx="546" cy="150" r="10"/></g>
+    <text x="450" y="248" text-anchor="middle" font-size="12" fill="#667085">跨段要绕路，同段仍互信</text>
+    <text x="450" y="274" text-anchor="middle" font-size="12" fill="#667085">只按 IP / 网段划边界</text>
+  </g>
+
+  <g>
+    <rect x="606" y="60" width="264" height="238" rx="10" fill="#ffffff" stroke="#e6e3da"/>
+    <text x="738" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">按身份白名单：可达 1 台</text>
+    <line x1="646" y1="150" x2="706" y2="150" stroke="#1d4ed8" stroke-width="2"/>
+    <g fill="#1d4ed8"><circle cx="646" cy="150" r="12"/><circle cx="706" cy="150" r="10"/></g>
+    <g fill="#b45309" opacity="0.55"><circle cx="786" cy="120" r="10"/><circle cx="786" cy="180" r="10"/><circle cx="834" cy="150" r="10"/></g>
+    <text x="738" y="248" text-anchor="middle" font-size="12" fill="#667085">每跳都要合法身份 + 显式授权</text>
+    <text x="738" y="274" text-anchor="middle" font-size="12" fill="#667085">少一个条件就不放行</text>
+  </g>
+
+  <text x="450" y="330" text-anchor="middle" font-size="13" fill="#667085">橙色=被控起点；实心=从起点可达；淡色=不可达。数值来自示例图的边，不是企业实测。</text>
+</svg>

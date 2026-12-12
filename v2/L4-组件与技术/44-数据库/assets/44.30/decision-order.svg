@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="430" fill="#fcfbf8"/>
+  <text x="36" y="44" font-size="23" font-weight="700" fill="#172033">应急顺序：先把进水量降下来，再动数据库内部</text>
+  <text x="36" y="72" font-size="14" fill="#667085">横轴是动作代价；越往右越有损。值班时先做左边的判断与限流，右边的开关只做短时止血。</text>
+  <defs>
+    <marker id="a4430" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+  </defs>
+  <rect x="40" y="110" width="200" height="120" rx="12" fill="#0f766e" opacity="0.10" stroke="#0f766e" stroke-width="2"/>
+  <text x="140" y="142" font-size="17" font-weight="700" fill="#0f766e" text-anchor="middle">1 看证据</text>
+  <text x="140" y="171" font-size="13" fill="#475467" text-anchor="middle">连接 / 执行 / 阻塞 / 事务</text>
+  <text x="140" y="198" font-size="13" fill="#475467" text-anchor="middle">一条巡检 SQL，10 秒内</text>
+  <rect x="290" y="110" width="200" height="120" rx="12" fill="#1d4ed8" opacity="0.10" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="390" y="142" font-size="17" font-weight="700" fill="#1d4ed8" text-anchor="middle">2 减少进入量</text>
+  <text x="390" y="171" font-size="13" fill="#475467" text-anchor="middle">业务降级 / 摘白名单</text>
+  <text x="390" y="198" font-size="13" fill="#475467" text-anchor="middle">踢事务外空闲连接</text>
+  <rect x="540" y="110" width="200" height="120" rx="12" fill="#b45309" opacity="0.10" stroke="#b45309" stroke-width="2"/>
+  <text x="640" y="142" font-size="17" font-weight="700" fill="#b45309" text-anchor="middle">3 降单语句代价</text>
+  <text x="640" y="171" font-size="13" fill="#475467" text-anchor="middle">备库加索引后切换</text>
+  <text x="640" y="198" font-size="13" fill="#475467" text-anchor="middle">改写 / 物化 / force index</text>
+  <rect x="790" y="110" width="130" height="120" rx="12" fill="#b42318" opacity="0.10" stroke="#b45309" stroke-width="2"/>
+  <text x="855" y="142" font-size="17" font-weight="700" fill="#b45309" text-anchor="middle">4 加资源</text>
+  <text x="855" y="171" font-size="13" fill="#475467" text-anchor="middle">扩内存</text>
+  <text x="855" y="198" font-size="13" fill="#475467" text-anchor="middle">调大连接数</text>
+  <path d="M242 170 L288 170" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#a4430)"/>
+  <path d="M490 170 L540 170" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#a4430)"/>
+  <path d="M740 170 L790 170" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#a4430)"/>
+  <rect x="40" y="275" width="880" height="110" rx="10" fill="#ffffff" stroke="#e4e3dd"/>
+  <text x="60" y="305" font-size="15" font-weight="700" fill="#172033">为什么要这个顺序</text>
+  <text x="60" y="333" font-size="14" fill="#475467">数据库像一个已满的水池：连接是入水管，SQL 是用水方式，资源是池子大小。</text>
+  <text x="36" y="378" font-size="14" fill="#b45309">反例：连接打满就先调大 max_connections，等于把更多水灌进已经溢出的池子；报错消失，吞吐更低。</text>
+  <text x="36" y="406" font-size="13" fill="#667085">推论：每个有损动作都要写下回退命令、触发条件和撤销时间点，否则「临时」会变成常态。</text>
+</svg>

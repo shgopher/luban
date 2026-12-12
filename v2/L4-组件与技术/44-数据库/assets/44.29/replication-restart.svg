@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" width="680" height="280" role="img" aria-labelledby="title desc">
+  <title id="title">备库重启后 Memory 表清空导致复制停止</title>
+  <desc id="desc">时间线显示主从两边初始各有三行，备库重启后内存表归零并写入 TRUNCATE binlog 事件，主库的一条 ROW UPDATE 在备库报 1032。</desc>
+  <rect width="680" height="280" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">一次备库重启，怎样把复制打停</text>
+
+  <line x1="48" y1="140" x2="632" y2="140" stroke="#0f766e" stroke-width="2"/>
+  <g font-family="sans-serif" font-size="11" fill="#444">
+    <circle cx="100" cy="140" r="6" fill="#0f766e"/>
+    <text x="72" y="120">① 追平</text>
+    <text x="62" y="166">主 3 行</text>
+    <text x="62" y="184">备 3 行</text>
+
+    <circle cx="270" cy="140" r="6" fill="#b45309"/>
+    <text x="230" y="120">② 重启备库</text>
+    <text x="222" y="166">备 mem=0</text>
+    <text x="222" y="184">备 inn=3</text>
+
+    <circle cx="440" cy="140" r="6" fill="#b45309"/>
+    <text x="398" y="120">③ 写 binlog</text>
+    <text x="370" y="166">TRUNCATE</text>
+    <text x="352" y="184">implicitly emptying</text>
+
+    <circle cx="610" cy="140" r="6" fill="#dc2626"/>
+    <text x="564" y="120">④ 主库 UPDATE</text>
+    <text x="560" y="166">SQL 线程停</text>
+    <text x="582" y="184">errno 1032</text>
+  </g>
+
+  <rect x="24" y="214" width="632" height="42" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="40" y="240" font-family="sans-serif" font-size="12" fill="#444">不能把 1032 当网络抖动：备库已经没有那一行，后续每条变更都会卡住</text>
+</svg>

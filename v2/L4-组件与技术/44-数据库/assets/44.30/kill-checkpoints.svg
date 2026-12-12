@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="420" fill="#fcfbf8"/>
+  <text x="36" y="44" font-size="23" font-weight="700" fill="#172033">KILL 是置位：线程只有在检查点才看得见</text>
+  <text x="36" y="72" font-size="14" fill="#667085">同一条 KILL QUERY：能到检查点的语句很快退出；卡在网络写上的语句，等连接关闭才退出。</text>
+  <defs>
+    <marker id="arr4430" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+  </defs>
+  <line x1="60" y1="200" x2="900" y2="200" stroke="#98a2b3" stroke-width="2"/>
+  <text x="60" y="185" font-size="14" fill="#475467">KILL 发出</text>
+  <circle cx="140" cy="200" r="10" fill="#0f766e"/>
+  <text x="140" y="240" font-size="14" fill="#0f766e" text-anchor="middle">检查点 A</text>
+  <circle cx="340" cy="200" r="10" fill="#0f766e"/>
+  <text x="340" y="240" font-size="14" fill="#0f766e" text-anchor="middle">检查点 B</text>
+  <rect x="415" y="185" width="190" height="30" rx="8" fill="#b45309" opacity="0.14" stroke="#b45309" stroke-width="1.5"/>
+  <text x="510" y="205" font-size="13" fill="#b45309" text-anchor="middle">网络写阻塞（无检查点）</text>
+  <circle cx="700" cy="200" r="10" fill="#0f766e"/>
+  <text x="700" y="240" font-size="14" fill="#0f766e" text-anchor="middle">检查点 C</text>
+  <path d="M115 120 C 240 120, 250 175, 335 195" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#a4430)"/>
+  <text x="140" y="110" font-size="13" fill="#1d4ed8">能走到 B：置位后在这里退出</text>
+  <path d="M510 255 C 510 310, 690 310, 695 215" fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#a4430)"/>
+  <text x="455" y="325" font-size="13" fill="#b45309">KILL CONNECTION 让写失败返回，才到 C</text>
+  <rect x="40" y="350" width="880" height="46" rx="10" fill="#ffffff" stroke="#e4e3dd"/>
+  <text x="58" y="379" font-size="14" fill="#475467">PROCESSLIST 的 Command=Killed 只说明状态位已置；真正的结束标志是线程从列表消失、innodb_trx 行消失。</text>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="信封加密流程：数据用每记录独立的 DEK 加密，DEK 用 KEK 包裹；轮换 KEK 时只重新包裹 DEK">
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <text x="36" y="44" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2937">信封加密：换锁不换箱子</text>
+
+  <rect x="36" y="76" width="200" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="60" y="103" font-family="sans-serif" font-size="17" fill="#1f2937">业务数据</text>
+  <text x="60" y="126" font-family="sans-serif" font-size="13" fill="#6b7280">100 GB 也行</text>
+
+  <rect x="36" y="190" width="200" height="64" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="60" y="217" font-family="sans-serif" font-size="17" fill="#1f2937">DEK（数据密钥）</text>
+  <text x="60" y="240" font-family="sans-serif" font-size="13" fill="#6b7280">每条记录随机 32 字节</text>
+
+  <rect x="340" y="76" width="214" height="64" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="362" y="103" font-family="sans-serif" font-size="17" fill="#1f2937">数据密文</text>
+  <text x="362" y="126" font-family="sans-serif" font-size="13" fill="#6b7280">落库 / 备份 / 日志</text>
+
+  <rect x="340" y="190" width="214" height="64" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="362" y="217" font-family="sans-serif" font-size="17" fill="#1f2937">被包裹的 DEK</text>
+  <text x="362" y="240" font-family="sans-serif" font-size="13" fill="#6b7280">60 字节 = 12 + 32 + 16</text>
+
+  <rect x="646" y="190" width="218" height="64" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="668" y="217" font-family="sans-serif" font-size="17" fill="#1f2937">KEK（密钥加密密钥）</text>
+  <text x="668" y="240" font-family="sans-serif" font-size="13" fill="#6b7280">放 KMS，不和数据同库</text>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M236 108 H330"/>
+    <path d="M236 222 H330"/>
+  </g>
+  <g stroke="#1d4ed8" stroke-width="2" fill="none">
+    <path d="M447 190 V148"/>
+    <path d="M554 222 H638"/>
+  </g>
+  <text x="252" y="98" font-family="sans-serif" font-size="13" fill="#0f766e">DEK 加密</text>
+  <text x="252" y="212" font-family="sans-serif" font-size="13" fill="#0f766e">KEK 包裹</text>
+  <text x="466" y="172" font-family="sans-serif" font-size="13" fill="#1d4ed8">存密文</text>
+
+  <rect x="36" y="298" width="828" height="92" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="330" font-family="sans-serif" font-size="17" font-weight="bold" fill="#b45309">轮换 KEK：只读出 60 字节的包裹块，用新 KEK 重包一次</text>
+  <text x="60" y="360" font-family="sans-serif" font-size="15" fill="#1f2937">全量重加密要动 100 GB 数据；信封加密只动 100 × 60 字节。数据量越大，差距越大。</text>
+  <text x="60" y="382" font-family="sans-serif" font-size="13" fill="#6b7280">本机 100 条 × 100 KB 实测：重包 166µs，全量重加密 8.9ms（约 54 倍），时间会随机波动</text>
+</svg>

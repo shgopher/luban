@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="账单增量的四份拆解：量驱动 26350 元、新增服务 18000 元、价效应 1000 元、交叉项 0 元，合计 45350 元；下方对比上月与本月总额和单位成本">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">Δ成本 +45,350 元 = 几份能解释的钱，不是一句「业务涨了」</text>
+  <text x="340" y="54" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534e">四个成分各自归属不同；金额来自示例区可复跑的 Go 程序</text>
+
+  <g font-family="sans-serif">
+    <!-- 量驱动 -->
+    <rect x="24" y="76" width="306" height="86" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="42" y="100" font-size="15" font-weight="bold" fill="#0f766e">量驱动　+26,350 元</text>
+    <text x="42" y="122" font-size="12.5" fill="#1c1917">旧服务的用量涨了，单价没变</text>
+    <text x="42" y="144" font-size="12.5" fill="#b45309">归属：先问业务是否真涨</text>
+
+    <!-- 新增服务 -->
+    <rect x="350" y="76" width="306" height="86" rx="9" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="368" y="100" font-size="15" font-weight="bold" fill="#b45309">新增服务　+18,000 元</text>
+    <text x="368" y="122" font-size="12.5" fill="#1c1917">上月没有、本月才出现（向量检索）</text>
+    <text x="368" y="144" font-size="12.5" fill="#b45309">归属：先问谁批准的、有没有预算</text>
+
+    <!-- 价效应 -->
+    <rect x="24" y="174" width="306" height="86" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="42" y="198" font-size="15" font-weight="bold" fill="#1d4ed8">价效应　+1,000 元</text>
+    <text x="42" y="220" font-size="12.5" fill="#1c1917">用量没变，单价或规格变了（RDS）</text>
+    <text x="42" y="242" font-size="12.5" fill="#b45309">归属：先查变更与计费口径</text>
+
+    <!-- 交叉项 -->
+    <rect x="350" y="174" width="306" height="86" rx="9" fill="#ffffff" stroke="#78716c" stroke-width="2"/>
+    <text x="368" y="198" font-size="15" font-weight="bold" fill="#57534e">交叉项　0 元</text>
+    <text x="368" y="220" font-size="12.5" fill="#1c1917">量和价同时变的那部分</text>
+    <text x="368" y="242" font-size="12.5" fill="#57534e">本例单价基本没动，所以是零</text>
+
+    <!-- 合计条 -->
+    <rect x="24" y="276" width="632" height="64" rx="9" fill="#0f766e"/>
+    <text x="42" y="299" font-size="12.5" fill="#ffffff">上月 120,000 元 / 500,000 单 → 0.24 元/单</text>
+    <text x="42" y="322" font-size="12.5" fill="#ffffff">本月 165,350 元 / 545,000 单 → 0.30 元/单（单位成本 +26.4%：效率在退化）</text>
+    <text x="638" y="313" font-size="17" font-weight="bold" fill="#fde68a" text-anchor="end">合计 +45,350 元</text>
+  </g>
+</svg>

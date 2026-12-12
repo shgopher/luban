@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="一次请求的判定流程：PEP 收集身份、设备、上下文交给 PDP，PDP 查策略返回 allow 或 deny，PDP 不可用时按资源分级走 fail-closed 或 fail-open">
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#172033">一次请求怎么走完“每次都问”</text>
+
+  <rect x="36" y="76" width="120" height="52" rx="8" fill="#1d4ed8"/>
+  <text x="96" y="99" text-anchor="middle" font-size="14" fill="#ffffff">客户端请求</text>
+  <text x="96" y="117" text-anchor="middle" font-size="11" fill="#ffffff">带令牌与设备信息</text>
+
+  <line x1="156" y1="102" x2="196" y2="102" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="196,96 208,102 196,108" fill="#0f766e"/>
+
+  <rect x="208" y="64" width="164" height="76" rx="8" fill="#0f766e" opacity="0.12" stroke="#0f766e"/>
+  <text x="290" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">PEP · 策略执行点</text>
+  <text x="290" y="110" text-anchor="middle" font-size="12" fill="#172033">拦住请求，收集上下文</text>
+  <text x="290" y="130" text-anchor="middle" font-size="12" fill="#172033">按回答放行或拒绝</text>
+
+  <line x1="372" y1="102" x2="412" y2="102" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="412,96 424,102 412,108" fill="#0f766e"/>
+  <text x="398" y="92" text-anchor="middle" font-size="11" fill="#667085">HTTP</text>
+
+  <rect x="424" y="64" width="164" height="76" rx="8" fill="#1d4ed8" opacity="0.10" stroke="#1d4ed8"/>
+  <text x="506" y="88" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">PDP · 策略判定点</text>
+  <text x="506" y="110" text-anchor="middle" font-size="12" fill="#172033">本例：OPA 1.4.2</text>
+  <text x="506" y="130" text-anchor="middle" font-size="12" fill="#172033">POST /v1/data/.../allow</text>
+
+  <line x1="588" y1="102" x2="628" y2="102" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="628,96 640,102 628,108" fill="#0f766e"/>
+  <rect x="640" y="76" width="120" height="52" rx="8" fill="#ffffff" stroke="#e6e3da"/>
+  <text x="700" y="99" text-anchor="middle" font-size="13" fill="#172033">policy.rego</text>
+  <text x="700" y="117" text-anchor="middle" font-size="12" fill="#667085">四项条件全真</text>
+
+  <path d="M506 140 L506 186" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="500,186 506,198 512,186" fill="#0f766e"/>
+  <rect x="388" y="198" width="236" height="60" rx="8" fill="#fcfbf8" stroke="#0f766e"/>
+  <text x="506" y="222" text-anchor="middle" font-size="14" fill="#0f766e">返回 result = true / false</text>
+  <text x="506" y="244" text-anchor="middle" font-size="12" fill="#667085">默认拒绝：取不到结果也算 false</text>
+
+  <path d="M388 228 L300 228 L300 286" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="294,286 300,298 306,286" fill="#0f766e"/>
+  <rect x="226" y="298" width="148" height="42" rx="8" fill="#0f766e"/>
+  <text x="300" y="325" text-anchor="middle" font-size="14" fill="#ffffff">allow → 放行</text>
+
+  <path d="M624 228 L706 228 L706 286" stroke="#b45309" stroke-width="2"/>
+  <polygon points="700,286 706,298 712,286" fill="#b45309"/>
+  <rect x="632" y="298" width="148" height="42" rx="8" fill="#b45309"/>
+  <text x="706" y="325" text-anchor="middle" font-size="14" fill="#ffffff">deny → 拒绝</text>
+
+  <rect x="36" y="344" width="828" height="38" rx="8" fill="#b45309" opacity="0.08"/>
+  <text x="450" y="369" text-anchor="middle" font-size="13" fill="#b45309">PDP 不可用：工资单 fail-closed（全拒）；公开只读 fail-open（短时放行 + 告警）——按资源分级，不搞一刀切</text>
+</svg>

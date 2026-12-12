@@ -1,0 +1,91 @@
+环境：go version go1.27.1 darwin/arm64
+服务：GO111MODULE=off go run ./production（mode=block）
+
+$ curl --noproxy '*' -sS -G --data-urlencode 'text=<script>alert(1)</script>' http://127.0.0.1:18086/comment -w '
+HTTP %{http_code}
+'
+comment=&lt;script&gt;alert(1)&lt;/script&gt;
+
+HTTP 200
+
+$ curl -X POST -H 'Origin: https://evil.com' -b 'csrf=t1' -d 'csrf=t1' http://127.0.0.1:18086/transfer -w '
+HTTP %{http_code}
+'
+DENY Origin 不在白名单
+
+HTTP 403
+
+$ curl -X POST -H 'Origin: https://app.example.com' -b 'csrf=t1' -d 'csrf=t2' http://127.0.0.1:18086/transfer -w '
+HTTP %{http_code}
+'
+DENY CSRF 双提交 token 不一致
+
+HTTP 403
+
+$ curl -X POST -H 'Origin: https://app.example.com' -b 'csrf=t1' -d 'csrf=t1' http://127.0.0.1:18086/transfer -w '
+HTTP %{http_code}
+'
+OK 转账请求已受理
+
+HTTP 200
+
+$ curl -G --data-urlencode 'url=http://169.254.169.254/latest/meta-data/' http://127.0.0.1:18086/fetch -w '
+HTTP %{http_code}
+'
+DENY 目标不在出网白名单
+
+HTTP 403
+
+$ curl -G --data-urlencode 'url=http://evil.com@10.0.0.5/admin' http://127.0.0.1:18086/fetch -w '
+HTTP %{http_code}
+'
+DENY 目标不在出网白名单
+
+HTTP 403
+
+$ curl -G --data-urlencode 'url=https://api.partner.com/v1/orders' http://127.0.0.1:18086/fetch -w '
+HTTP %{http_code}
+'
+ALLOW https://api.partner.com/v1/orders（演示未真实出网）
+
+HTTP 200
+
+$ curl 'http://127.0.0.1:18086/orders/1?user=u-99' -w '
+HTTP %{http_code}
+'
+DENY 订单 A1001 不属于 u-99
+
+HTTP 403
+
+$ curl 'http://127.0.0.1:18086/orders/1?user=u-42' -w '
+HTTP %{http_code}
+'
+OK order=A1001 owner=u-42
+
+HTTP 200
+
+$ curl http://127.0.0.1:18086/pay-demo
+X-Ts: 2026-12-12T20:36:52Z
+X-Nonce: n-20:36:52
+X-Sign: f775202dd628661748b7faac50e44996aba3e20b9824585054cc0efa06864364
+body: {"amount":100}
+
+$ curl -X POST -H 'X-Ts: 2026-12-12T20:36:52Z' -H 'X-Nonce: n-20:36:52' -H 'X-Sign: f775202dd628661748b7faac50e44996aba3e20b9824585054cc0efa06864364' --data-raw '{"amount":100}' http://127.0.0.1:18086/pay -w '
+HTTP %{http_code}
+'
+OK 支付请求已受理 nonce=n-20:36:52
+
+HTTP 200
+
+# 同样三条头再发一次（nonce 已用过）
+DENY nonce 已用过（重放）
+
+HTTP 409
+
+=== 可退：ATTACK_DEMO_MODE=observe ===
+$ curl -G --data-urlencode 'url=http://127.0.0.1:6379/' http://127.0.0.1:18086/fetch -w '
+HTTP %{http_code}
+'
+WARN(observe) 目标不在出网白名单
+
+HTTP 200

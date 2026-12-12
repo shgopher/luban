@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="230" viewBox="0 0 680 230" role="img" aria-label="ReBAC 中用户通过组和文件夹的关系连到文档，撤销关系等于删边">
+  <rect width="680" height="230" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="32" font-size="16" font-weight="700" fill="#0f766e">ReBAC：能不能访问，取决于关系图上有没有路</text>
+    <circle cx="90" cy="120" r="34" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="90" y="116" text-anchor="middle">用户</text>
+    <text x="90" y="134" text-anchor="middle" font-size="12">lin</text>
+    <circle cx="250" cy="120" r="34" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="250" y="116" text-anchor="middle">组</text>
+    <text x="250" y="134" text-anchor="middle" font-size="12">team-a</text>
+    <circle cx="410" cy="120" r="34" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="410" y="116" text-anchor="middle">文件夹</text>
+    <text x="410" y="134" text-anchor="middle" font-size="12">folder-7</text>
+    <circle cx="570" cy="120" r="34" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="570" y="116" text-anchor="middle">文档</text>
+    <text x="570" y="134" text-anchor="middle" font-size="12">doc-42</text>
+    <path d="M124 120 H216 M284 120 H376 M444 120 H536" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow4)"/>
+    <text x="170" y="100" text-anchor="middle" font-size="12">成员</text>
+    <text x="330" y="100" text-anchor="middle" font-size="12">共享</text>
+    <text x="490" y="100" text-anchor="middle" font-size="12">包含</text>
+    <text x="340" y="190" text-anchor="middle">lin → team-a → folder-7 → doc-42：三跳可达，放行</text>
+    <text x="340" y="214" text-anchor="middle" fill="#b45309">取消 team-a 的成员关系后，路断了，判定变拒绝</text>
+  </g>
+  <defs>
+    <marker id="arrow4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+</svg>

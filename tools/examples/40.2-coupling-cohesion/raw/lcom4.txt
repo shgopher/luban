@@ -1,0 +1,15 @@
+Account        5 方法 3 字段  LCOM4=2
+  分量1（3 个方法）: [Deposit Freeze Withdraw]
+  分量2（2 个方法）: [IsDormant Touch]
+  → 一个类在做 2 件事，按分量拆
+
+OrderService   6 方法 4 字段  LCOM4=2
+  分量1（5 个方法）: [Close Describe Pay Refund checkLimit]
+  分量2（1 个方法）: [ExportAudit]
+  → 一个类在做 2 件事，按分量拆
+  （关掉方法调用边再算一次：LCOM4=3，差 1 就是 checkLimit 被调用边焊住的结果）
+
+RetryPolicy    3 方法 2 字段  LCOM4=1
+  分量1（3 个方法）: [Allow Delay Step]
+  → 单职责
+

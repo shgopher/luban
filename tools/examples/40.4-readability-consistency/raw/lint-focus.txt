@@ -1,0 +1,9 @@
+sample.go:10:1: cognitive complexity 19 of func `ValidateAndPrice` is high (> 15) (gocognit)
+func ValidateAndPrice(userId string, items []Item, coupon string, vip bool, region string) (int64, error) {
+^
+sample.go:13:1: `if it.Price > 0` has complex nested blocks (complexity: 8) (nestif)
+		if it.Price > 0 {
+^
+2 issues:
+* gocognit: 1
+* nestif: 1

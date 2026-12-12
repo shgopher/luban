@@ -1,0 +1,46 @@
+# 38.7 账号安全：本机实跑原始回显
+环境：go version go1.27.1 darwin/arm64 / macOS 15.6 / Redis Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=6d565d4e3893fa59
+
+## concepts
+暴力破解：6 位密码 1000 次/秒 → 12.6 天
+撞库：3 个账号各试 1 次 → 成功 1 个；按账号失败计数最大 = 1
+指数退避：失败 2/3/5/20 次 → 0s / 1s / 4s / 1h0m0s
+验证码：第一次用 → true；同一码重放 → false
+防盗号：Set-Cookie = sid=sid-demo; Path=/; Max-Age=900; HttpOnly; Secure; SameSite=Lax
+
+## ledger
+① 密码空间与爆破时间（36 字符集，期望尝试 = 空间/2）
+   6 位密码：空间 2.18e+09，  10 次/秒 → 3.5 年
+   6 位密码：空间 2.18e+09，1000 次/秒 → 12.6 天
+   8 位密码：空间 2.82e+12，  10 次/秒 → 4472.8 年
+   8 位密码：空间 2.82e+12，1000 次/秒 → 44.7 年
+  10 位密码：空间 3.66e+15，  10 次/秒 → 580 万年
+  10 位密码：空间 3.66e+15，1000 次/秒 → 6 万年
+② 锁定 1000 个账号：需要 5000 次错误尝试，100 请求/秒 → 50 秒
+② 锁定 10000 个账号：需要 50000 次错误尝试，100 请求/秒 → 8 分钟
+③ 撞库：100 万条凭据、复用成功率 1.5% → 15000 个账号被接管
+   分摊到 7 天：每小时 5952 次尝试、89 次成功；每个账号只试 1 次 → 按账号限流检出 0
+   1 万个代理 IP 分摊：每 IP 每小时 0.60 次 → 按 IP 限流也检出 0
+   分摊到 7 天：每小时 89 次新设备成功 vs 示例基线 20 次（4.5 倍）→ 全局异常可检出
+   分摊到 30 天：每小时 21 次成功 vs 示例基线 20 次（1.04 倍）→ 淹没在噪声里
+④ 4 位验证码：空间 10000，限 5 次尝试 → 猜中概率 5.0e-04
+④ 6 位验证码：空间 1000000，限 5 次尝试 → 猜中概率 5.0e-06
+   短信轰炸：10 万条 × $0.04 = $4000；按手机号 + IP + 设备三维限流才能压住
+⑤ 不可能旅行：8000 km / 10 分钟 = 48000 km/h，是客机巡航速度的 53 倍
+⑥ MFA 覆盖率 50% → 撞库成功从 15000 降到 7500
+⑥ MFA 覆盖率 90% → 撞库成功从 15000 降到 1500
+⑥ MFA 覆盖率 99% → 撞库成功从 15000 降到 150
+
+## production
+[生产版] Go 1.27.1 / Redis 7.4 / go-redis v9.7.3
+GET  /sms/send?phone=13800000000      -> 200  {"code":"130220","ttl":"300s"}
+POST /login 正确密码 + 正确 TOTP      -> 200  {"ok":"true","sid":"sid-demo"}
+POST /login 同一短信码再用一次        -> 401  {"error":"code replay"}
+POST /login 密码错第 4 次             -> 401  {"error":"bad password"}
+POST /login 密码错第 5 次             -> 401  {"error":"bad password"}
+POST /login 密码错第 6 次             -> 429  {"error":"rate limited","retry_after_seconds":8}
+GET  /health                          -> 200  {"redis":"pong"}
+GET  /health Redis 指向 127.0.0.1:1    -> 500  {"redis":"down","err":"dial tcp 127.0.0.1:1: connect: connection refused"}
+
+## production healthcheck (Redis 指向 127.0.0.1:1)
+GET /health (REDIS_ADDR=127.0.0.1:1) -> 500 {"err":"dial tcp 127.0.0.1:1: connect: connection refused","redis":"down"}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" width="680" height="460" role="img" aria-label="错误处理判定流程：先问错误会不会经常发生，常态沿返回值交给调用方，意外中断并由边界兜住；跨 goroutine 或跨进程只能传值">
+  <rect width="680" height="460" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="340" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2937">一个错误进来，先问什么？</text>
+
+    <rect x="250" y="54" width="180" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="340" y="82" text-anchor="middle" font-size="14" fill="#0f766e">这件错，该不该发生？</text>
+
+    <path d="M340 98 L340 122 M200 122 L480 122 M200 122 L200 148 M480 122 L480 148" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+    <text x="268" y="142" text-anchor="middle" font-size="12" fill="#b45309">常发生（常态）</text>
+    <text x="412" y="142" text-anchor="middle" font-size="12" fill="#1d4ed8">不该发生（意外）</text>
+
+    <rect x="90" y="150" width="220" height="52" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+    <text x="200" y="172" text-anchor="middle" font-size="13" font-weight="600" fill="#b45309">谁能决定怎么办？</text>
+    <text x="200" y="190" text-anchor="middle" font-size="11" fill="#92400e">用户改输入 / 调用方重试或降级</text>
+
+    <rect x="370" y="150" width="220" height="52" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+    <text x="480" y="172" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">当前函数能恢复吗？</text>
+    <text x="480" y="190" text-anchor="middle" font-size="11" fill="#1e40af">能就就地修，不能就中断</text>
+
+    <path d="M200 202 L200 232 M480 202 L480 232" fill="none" stroke="#6b7280" stroke-width="1.6"/>
+    <rect x="90" y="234" width="220" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="200" y="257" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">返回 error（值）</text>
+    <text x="200" y="278" text-anchor="middle" font-size="11" fill="#78350f">errors.Is / errors.As 分流 → 4xx 或重试</text>
+
+    <rect x="370" y="234" width="220" height="60" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="480" y="257" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">panic（中断）</text>
+    <text x="480" y="278" text-anchor="middle" font-size="11" fill="#1e3a8a">边界 recover → 记日志 + 报警 + 500</text>
+
+    <rect x="90" y="330" width="500" height="88" rx="8" fill="#f3f4f6" stroke="#374151" stroke-width="1.6"/>
+    <text x="340" y="354" text-anchor="middle" font-size="13" font-weight="700" fill="#111827">跨 goroutine / 跨进程时，上面两条右路都失效</text>
+    <text x="340" y="378" text-anchor="middle" font-size="12" fill="#374151">别人的栈上看不到你的 panic，也接不住你的 defer</text>
+    <text x="340" y="400" text-anchor="middle" font-size="12" fill="#374151">只能把一个「值」传过去：error、HTTP 状态码、回调参数</text>
+
+    <text x="340" y="444" text-anchor="middle" font-size="11" fill="#6b728e">判据是概率和期望，不是错误发生在第几层</text>
+  </g>
+</svg>

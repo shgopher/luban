@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="同一份负载拆成基线、波动、突发三层，分别买承诺、按需和 Spot 的示意图">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <text x="340" y="34" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="bold" fill="#0f766e">同一份负载，按「确定性」切三层再买</text>
+  <text x="340" y="58" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#57534e">示例负载：基线 100 台全月、波动 20 台占 30% 时间、突发 15 台占 5% 时间，月 730 小时</text>
+
+  <g font-family="sans-serif">
+    <rect x="36" y="80" width="608" height="96" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="36" y="80" width="8" height="96" rx="4" fill="#0f766e"/>
+    <text x="62" y="108" font-size="17" font-weight="bold" fill="#0f766e">① 基线：100 台，天天都在</text>
+    <text x="62" y="132" font-size="13" fill="#1c1917">确定性最高：承诺期内最低负载大约就是这个数</text>
+    <text x="62" y="156" font-size="14" fill="#0f766e">买法：1 年 / 3 年承诺（预留实例或节省计划）</text>
+    <text x="508" y="132" font-size="13" fill="#b45309">买多了 = 空转</text>
+
+    <rect x="36" y="188" width="608" height="96" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <rect x="36" y="188" width="8" height="96" rx="4" fill="#1d4ed8"/>
+    <text x="62" y="216" font-size="17" font-weight="bold" fill="#1d4ed8">② 波动：20 台，只用 30% 的时间</text>
+    <text x="62" y="240" font-size="13" fill="#1c1917">有规律但不满月：承诺它就要为剩下 70% 的时间付钱</text>
+    <text x="62" y="264" font-size="14" fill="#1d4ed8">买法：按需，用多少小时付多少小时</text>
+    <text x="508" y="240" font-size="13" fill="#b45309">买少了 = 按需溢价</text>
+
+    <rect x="36" y="296" width="608" height="96" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <rect x="36" y="296" width="8" height="96" rx="4" fill="#b45309"/>
+    <text x="62" y="324" font-size="17" font-weight="bold" fill="#b45309">③ 突发：15 台，只用 5% 的时间</text>
+    <text x="62" y="348" font-size="13" fill="#1c1917">不可预测、任务可重跑；云厂商可提前通知并回收</text>
+    <text x="62" y="372" font-size="14" fill="#b45309">买法：Spot（竞价容量），前提是做中断处理</text>
+    <text x="508" y="348" font-size="13" fill="#b45309">没处理 = 任务被杀</text>
+  </g>
+  <text x="340" y="410" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534e">数学最优是全覆盖；现实留 10%–20% 不承诺，买的是业务下坡时的呼吸空间</text>
+</svg>

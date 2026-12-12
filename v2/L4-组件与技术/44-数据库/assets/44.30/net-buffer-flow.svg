@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="410" viewBox="0 0 960 410" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="410" fill="#fcfbf8"/>
+  <text x="36" y="44" font-size="23" font-weight="700" fill="#172033">结果集边读边发：服务端内存停在 net_buffer，不会堆成 60MB</text>
+  <text x="36" y="72" font-size="14" fill="#667085">每一格是一批行。缓冲区满就发给网络栈；网络栈也满，服务端停在 Sending to client，不再取行。</text>
+  <defs><marker id="ar4430" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker></defs>
+  <rect x="40" y="120" width="150" height="150" rx="10" fill="#0f766e" opacity="0.10" stroke="#0f766e" stroke-width="2"/>
+  <text x="115" y="152" font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle">InnoDB</text>
+  <text x="115" y="180" font-size="13" fill="#475467" text-anchor="middle">一行一行取</text>
+  <text x="115" y="208" font-size="13" fill="#475467" text-anchor="middle">200G 表也一样</text>
+  <rect x="250" y="120" width="190" height="150" rx="10" fill="#1d4ed8" opacity="0.10" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="345" y="152" font-size="16" font-weight="700" fill="#1d4ed8" text-anchor="middle">net_buffer</text>
+  <text x="345" y="180" font-size="13" fill="#475467" text-anchor="middle">默认 16KB，每连接一份</text>
+  <text x="345" y="208" font-size="13" fill="#475467" text-anchor="middle">写满才发送，然后清空</text>
+  <rect x="500" y="120" width="190" height="150" rx="10" fill="#b45309" opacity="0.10" stroke="#b45309" stroke-width="2"/>
+  <text x="595" y="152" font-size="16" font-weight="700" fill="#b45309" text-anchor="middle">socket send buffer</text>
+  <text x="595" y="180" font-size="13" fill="#475467" text-anchor="middle">几 MB，占满即可写返回</text>
+  <text x="595" y="208" font-size="13" fill="#475467" text-anchor="middle">写满 → EAGAIN → 等可写</text>
+  <rect x="750" y="120" width="170" height="150" rx="10" fill="#667085" opacity="0.10" stroke="#667085" stroke-width="2"/>
+  <text x="835" y="152" font-size="16" font-weight="700" fill="#475467" text-anchor="middle">客户端</text>
+  <text x="835" y="180" font-size="13" fill="#475467" text-anchor="middle">--quick：读一行处理一行</text>
+  <text x="835" y="208" font-size="13" fill="#b45309" text-anchor="middle">store_result：全读进内存</text>
+  <path d="M190 195 L248 195" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ar4430)"/>
+  <path d="M440 195 L498 195" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ar4430)"/>
+  <path d="M690 195 L748 195" fill="none" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#ar4430)"/>
+  <rect x="40" y="310" width="880" height="72" rx="10" fill="#ffffff" stroke="#e4e3dd"/>
+  <text x="60" y="340" font-size="15" font-weight="700" fill="#172033">本次实测（远程 MySQL 8.0.46）：57.2MB 结果集，客户端停读</text>
+  <text x="60" y="368" font-size="14" fill="#475467">KILL QUERY 后 2 秒线程仍在 Sending to client；KILL CONNECTION 后 still_there=0。大结果集拖长语句时间，但不是把服务端内存打爆。</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="430" viewBox="0 0 940 430" role="img" aria-labelledby="title desc">
+  <title id="title">知识集中度：bus factor、HHI 与单点模块</title>
+  <desc id="desc">同一组“模块×作者贡献行数”，用三种角度看知识集中度：第一人占比、HHI 份额平方和、抽掉前 k 人后还剩几个模块有人能维护。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <rect width="940" height="430" fill="#fcfbf8"/>
+  <text x="470" y="36" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">同一份数据，三个角度量“知识有多集中”</text>
+  <text x="470" y="60" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">输入：6 个模块 × 5 名工程师的贡献行数（示例数据，可换成 commit 数）</text>
+
+  <!-- 输入数据 -->
+  <rect x="24" y="88" width="250" height="306" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+  <text x="44" y="116" font-family="PingFang SC, Heiti SC, sans-serif" font-size="15" font-weight="bold" fill="#1f2937">输入：模块 × 作者行数</text>
+  <text x="44" y="146" font-family="monospace" font-size="12" fill="#334155">订单  A 8000 B 2000 C 500</text>
+  <text x="44" y="170" font-family="monospace" font-size="12" fill="#334155">支付  A 6000 C 1000</text>
+  <text x="44" y="194" font-family="monospace" font-size="12" fill="#334155">结算  B 5000</text>
+  <text x="44" y="218" font-family="monospace" font-size="12" fill="#334155">库存  C 4000 D 1500</text>
+  <text x="44" y="242" font-family="monospace" font-size="12" fill="#334155">网关  D 3000 E 800 A 400</text>
+  <text x="44" y="266" font-family="monospace" font-size="12" fill="#334155">报表  E 2500</text>
+  <line x1="44" y1="284" x2="254" y2="284" stroke="#e2e8f0"/>
+  <text x="44" y="310" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">把每行行数 ÷ 本模块总行数</text>
+  <text x="44" y="332" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">得到每个作者的“份额”</text>
+  <text x="44" y="362" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">份额加起来 = 1，是后面</text>
+  <text x="44" y="382" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">三个数共同的底座</text>
+
+  <line x1="276" y1="240" x2="310" y2="240" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 三个角度 -->
+  <rect x="312" y="88" width="290" height="94" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="330" y="116" font-family="PingFang SC, Heiti SC, sans-serif" font-size="15" font-weight="bold" fill="#0f766e">① 第一人占比</text>
+  <text x="330" y="140" font-family="monospace" font-size="12" fill="#334155">结算 100% · 报表 100%</text>
+  <text x="330" y="164" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">占比 ≥ 80% = 单点模块（3/6）</text>
+
+  <rect x="312" y="194" width="290" height="94" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="330" y="222" font-family="PingFang SC, Heiti SC, sans-serif" font-size="15" font-weight="bold" fill="#0f766e">② HHI 份额平方和</text>
+  <text x="330" y="246" font-family="monospace" font-size="12" fill="#334155">0.76²+0.24² = 0.62</text>
+  <text x="330" y="270" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">1 = 一人独占；越接近 0 越分散</text>
+
+  <rect x="312" y="300" width="290" height="94" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="330" y="328" font-family="PingFang SC, Heiti SC, sans-serif" font-size="15" font-weight="bold" fill="#b45309">③ bus factor</text>
+  <text x="330" y="352" font-family="monospace" font-size="12" fill="#334155">抽 A：6/6 · 抽 A+B：4/6</text>
+  <text x="330" y="376" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">抽掉 2 人才开始失守 = bus factor 2</text>
+
+  <line x1="604" y1="240" x2="638" y2="240" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 结论 -->
+  <rect x="640" y="120" width="276" height="274" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="660" y="150" font-family="PingFang SC, Heiti SC, sans-serif" font-size="15" font-weight="bold" fill="#1d4ed8">拿去汇报的一句话</text>
+  <text x="660" y="184" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#1e40af">“3/6 个模块是单点，</text>
+  <text x="660" y="208" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#1e40af">承载 41.8% 的代码；</text>
+  <text x="660" y="232" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#1e40af">抽掉 2 人就有模块</text>
+  <text x="660" y="256" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#1e40af">没人能独立维护。”</text>
+  <line x1="660" y1="276" x2="896" y2="276" stroke="#bfdbfe"/>
+  <text x="660" y="304" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e3a8a">不是“有没有备份人”，</text>
+  <text x="660" y="326" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e3a8a">而是“备份人能不能</text>
+  <text x="660" y="348" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e3a8a">独立完成一次变更”。</text>
+  <text x="660" y="378" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#64748b">bus factor 必须按模块算</text>
+</svg>

@@ -1,0 +1,10 @@
+== 正常策略：model.conf + policy.csv ==
+name=lin      dept=tech     amount=8000   source=server  allow=true  err=<nil>
+name=lin      dept=tech     amount=12000  source=server  allow=false err=<nil>
+name=mallory  dept=tech     amount=100    source=client  allow=true  err=<nil>
+== 失败路径：策略未加载（内存策略为空） ==
+name=lin      dept=tech     amount=8000   source=server  allow=false err=please make sure rule exists in policy when using eval() in matcher
+== 可退路径 ==
+AUTHZ_ABAC=off：回退静态 RBAC，判定只查角色表
+name=lin      role=finance  allow=true
+name=guest    role=none     allow=false

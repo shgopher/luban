@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430" role="img" aria-labelledby="title desc">
+  <title id="title">固定与弹性的盈亏平衡：每天 15.2 小时</title>
+  <desc id="desc">横轴为每天使用小时数，纵轴为月成本。固定节点始终 800 元；弹性节点每小时 1.7534 元，两条线在使用 15.2 小时处相交；低于 15.2 小时选弹性，高于则选固定。</desc>
+  <rect width="920" height="430" fill="#fcfbf8"/>
+  <text x="460" y="36" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">每天用几小时，固定就比弹性便宜？</text>
+  <text x="460" y="60" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">800 元/月 ÷（1.7534 元/小时 × 30 天）= 15.2 小时/天</text>
+
+  <!-- 坐标轴 -->
+  <line x1="100" y1="350" x2="850" y2="350" stroke="#334155" stroke-width="1.5"/>
+  <line x1="100" y1="90" x2="100" y2="350" stroke="#334155" stroke-width="1.5"/>
+  <text x="86" y="98" text-anchor="end" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">元/月</text>
+  <text x="475" y="400" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">每天使用小时数 →</text>
+  <g font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#94a3b8">
+    <text x="100" y="370" text-anchor="middle">0</text>
+    <text x="294" y="370" text-anchor="middle">6</text>
+    <text x="488" y="370" text-anchor="middle">12</text>
+    <text x="681" y="370" text-anchor="middle">18</text>
+    <text x="850" y="370" text-anchor="middle">24</text>
+  </g>
+  <g font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#94a3b8">
+    <text x="88" y="354" text-anchor="end">0</text>
+    <text x="88" y="262" text-anchor="end">400</text>
+    <text x="88" y="174" text-anchor="end">800</text>
+    <text x="88" y="98" text-anchor="end">1350</text>
+  </g>
+  <g stroke="#e2e8f0">
+    <line x1="100" y1="258" x2="850" y2="258"/>
+    <line x1="100" y1="174" x2="850" y2="174"/>
+    <line x1="100" y1="98" x2="850" y2="98"/>
+  </g>
+
+  <!-- 固定线：800 元 -->
+  <line x1="100" y1="174" x2="850" y2="174" stroke="#0f766e" stroke-width="3"/>
+  <text x="140" y="164" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#0f766e">固定 800 元/月</text>
+
+  <!-- 弹性线：h × 30 × 1.7534，24h 约 1262 元；在 15.2h 与固定线相交 -->
+  <line x1="100" y1="350" x2="850" y2="72" stroke="#b45309" stroke-width="3"/>
+  <text x="690" y="102" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#b45309">弹性：用得越多越贵</text>
+
+  <!-- 交点 -->
+  <line x1="573" y1="90" x2="573" y2="350" stroke="#1d4ed8" stroke-dasharray="5 4"/>
+  <circle cx="573" cy="174" r="6" fill="#1d4ed8"/>
+  <rect x="486" y="124" width="174" height="40" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text x="573" y="149" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">交点 15.2 小时/天</text>
+
+  <text x="180" y="214" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#b45309">← 只用几小时：弹性更省</text>
+  <text x="830" y="212" text-anchor="end" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#0f766e">全天都要用：固定更省 →</text>
+</svg>

@@ -1,0 +1,11 @@
+19:21:25 准备 big 表（200000 行 × 300B）
+19:21:26 客户端 --quick 流式读，但下游管道 40 秒不读
+19:21:30 阻塞线程 id=67
+id	command	time	state	info
+67	Query	4	Sending to client	SELECT * FROM luban4430.big
+19:21:30 发 KILL QUERY，等 2 秒
+id	command	time	state	info
+67	Query	7	Sending to client	SELECT * FROM luban4430.big
+19:21:33 发 KILL CONNECTION
+still_there
+0

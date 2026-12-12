@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-label="证据按易失性从高到低的六层顺序">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">证据保全：按易失性取，不按方便取</text>
+  <text x="24" y="56" font-family="sans-serif" font-size="12" fill="#57534e">越靠上越容易在重启、隔离或等待中消失</text>
+
+  <g font-family="sans-serif" font-size="13">
+    <rect x="24" y="76" width="430" height="30" rx="6" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="38" y="97" fill="#b45309" font-weight="bold">1 内存</text>
+    <text x="120" y="97" fill="#57534e">进程、密钥、连接、后门代码；重启即失</text>
+
+    <rect x="24" y="112" width="430" height="30" rx="6" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="38" y="133" fill="#b45309" font-weight="bold">2 网络连接</text>
+    <text x="120" y="133" fill="#57534e">ss / lsof；C2 地址在这里</text>
+
+    <rect x="24" y="148" width="430" height="30" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="38" y="169" fill="#0f766e" font-weight="bold">3 进程与定时任务</text>
+    <text x="150" y="169" fill="#57534e">ps / crontab / timers；持久化藏身处</text>
+
+    <rect x="24" y="184" width="430" height="30" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="38" y="205" fill="#0f766e" font-weight="bold">4 磁盘只读样本</text>
+    <text x="150" y="205" fill="#57534e">dd 前 1 MiB 或云快照；量大但稳定</text>
+
+    <rect x="24" y="220" width="430" height="30" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="38" y="241" fill="#1d4ed8" font-weight="bold">5 日志</text>
+    <text x="120" y="241" fill="#57534e">先异地备份，再分析；别在原机反复 grep</text>
+
+    <rect x="24" y="256" width="430" height="30" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="38" y="277" fill="#1d4ed8" font-weight="bold">6 备份与配置</text>
+    <text x="130" y="277" fill="#57534e">版本库历史、密钥轮换记录、配置基线</text>
+  </g>
+
+  <rect x="478" y="76" width="178" height="210" rx="10" fill="#ffffff" stroke="#0f766e"/>
+  <text x="492" y="100" font-family="sans-serif" font-size="13" fill="#0f766e" font-weight="bold">两条纪律</text>
+  <text x="492" y="126" font-family="sans-serif" font-size="12" fill="#57534e">先快照，后隔离；</text>
+  <text x="492" y="146" font-family="sans-serif" font-size="12" fill="#57534e">先备份，后分析。</text>
+  <text x="492" y="178" font-family="sans-serif" font-size="12" fill="#b45309">rc=1 要分清：</text>
+  <text x="492" y="198" font-family="sans-serif" font-size="12" fill="#57534e">是命令不可用，</text>
+  <text x="492" y="218" font-family="sans-serif" font-size="12" fill="#57534e">还是没有东西可抓。</text>
+  <text x="492" y="250" font-family="sans-serif" font-size="12" fill="#1d4ed8">脚本默认只打印计划。</text>
+  <text x="492" y="270" font-family="sans-serif" font-size="12" fill="#1d4ed8">不删被取证主机文件。</text>
+</svg>

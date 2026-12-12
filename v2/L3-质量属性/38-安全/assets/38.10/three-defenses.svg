@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="锁定回答谁被装进来，证明回答产物是不是这份源码构建，可追溯回答出事能定位到哪条依赖">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui, sans-serif" font-size="17" fill="#1f2937" font-weight="bold">三道防线各回答一个问题，缺一道就有一个空档</text>
+
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#374151">
+    <rect x="24" y="60" width="200" height="190" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+    <text x="38" y="88" font-size="15" fill="#0f766e" font-weight="bold">① 锁定</text>
+    <text x="38" y="116" fill="#b45309">问：谁被装进来？</text>
+    <text x="38" y="142">提交 lock 文件</text>
+    <text x="38" y="164">CI 用 ci 而非 install</text>
+    <text x="38" y="186">安装脚本默认不跑</text>
+    <text x="38" y="218" fill="#0f766e">判据：同一 commit</text>
+    <text x="38" y="236" fill="#0f766e">两次构建的依赖树哈希一致</text>
+
+    <rect x="240" y="60" width="200" height="190" rx="10" fill="#fef3e2" stroke="#b45309"/>
+    <text x="254" y="88" font-size="15" fill="#b45309" font-weight="bold">② 证明</text>
+    <text x="254" y="116" fill="#b45309">问：产物是这份源码吗？</text>
+    <text x="254" y="142">构建时生成 SBOM</text>
+    <text x="254" y="164">给产物签名</text>
+    <text x="254" y="186">部署前先验签</text>
+    <text x="254" y="218" fill="#b45309">判据：验签通过且</text>
+    <text x="254" y="236" fill="#b45309">SBOM 对得上镜像 digest</text>
+
+    <rect x="456" y="60" width="200" height="190" rx="10" fill="#e8eefc" stroke="#1d4ed8"/>
+    <text x="470" y="88" font-size="15" fill="#1d4ed8" font-weight="bold">③ 可追溯</text>
+    <text x="470" y="116" fill="#b45309">问：出事定位到哪条？</text>
+    <text x="470" y="142">每版本一份清单入库</text>
+    <text x="470" y="164">订阅漏洞告警</text>
+    <text x="470" y="186">关键依赖备替代品</text>
+    <text x="470" y="218" fill="#1d4ed8">判据：拿到一个 CVE</text>
+    <text x="470" y="236" fill="#1d4ed8">10 分钟答出谁在用</text>
+
+    <text x="24" y="286" fill="#b91c1c" font-weight="bold">最容易被漏的是第三道：多数团队有 lock、有扫描器，却答不出「某 CVE 出来，我们哪些服务受影响」</text>
+    <text x="24" y="312" fill="#6b7280">三者是不同层的证据，不是同一检查的三个强度——签名不能代替锁定，扫描不能代替清单</text>
+  </g>
+</svg>

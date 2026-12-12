@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="460" viewBox="0 0 920 460" role="img" aria-labelledby="title desc">
+  <title id="title">成本驱动的架构决策路径</title>
+  <desc id="desc">左边是评审桌上的两种报价，中间是四步框架：量化基线、列全生命周期成本、折成三年总拥有成本并做敏感度、设可回退里程碑；右边是三种结论：改、不改、先 POC 后改。</desc>
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="460" fill="#fcfbf8"/>
+  <text x="460" y="38" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">成本驱动的架构决策：从两种报价到一个可撤回的结论</text>
+  <text x="460" y="62" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">每一步的输入 → 依据 → 输出都写下来，才不是拍脑袋</text>
+
+  <!-- 左侧：两种报价 -->
+  <rect x="20" y="88" width="228" height="330" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="38" y="118" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">评审桌上的两种报价</text>
+  <rect x="38" y="136" width="192" height="66" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="52" y="158" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#1f2937">自建：资源便宜</text>
+  <text x="52" y="180" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">8,700 元/月 + 0.5 FTE + 风险</text>
+  <rect x="38" y="212" width="192" height="66" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="52" y="234" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#1f2937">托管：单价贵 1.8 倍</text>
+  <text x="52" y="256" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">15,660 元/月 + 0.1 FTE + 风险</text>
+  <text x="38" y="314" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">只看资源价会漏掉：人力、迁移、</text>
+  <text x="38" y="334" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">故障风险、退出成本、复杂度利息</text>
+  <text x="38" y="376" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" font-weight="bold" fill="#b45309">架构决定成本结构，运维只能改价格</text>
+
+  <!-- 中间：四步框架 -->
+  <rect x="264" y="88" width="392" height="330" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="282" y="118" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">四步框架：缺一步就是拍脑袋</text>
+  <g font-family="PingFang SC, Heiti SC, sans-serif">
+    <rect x="282" y="138" width="356" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="296" y="160" font-size="13" font-weight="bold" fill="#0f766e">① 量化基线</text>
+    <text x="296" y="180" font-size="12" fill="#334155">单位成本（元/单）＋固定/阶梯/线性占比</text>
+
+    <rect x="282" y="202" width="356" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="296" y="224" font-size="13" font-weight="bold" fill="#0f766e">② 列全生命周期成本</text>
+    <text x="296" y="244" font-size="12" fill="#334155">资源＋人力＋一次性＋风险＋复杂度＋退出</text>
+
+    <rect x="282" y="266" width="356" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="296" y="288" font-size="13" font-weight="bold" fill="#0f766e">③ 折成三年 TCO ＋敏感度</text>
+    <text x="296" y="308" font-size="12" fill="#334155">折现后并列延迟、可用性、锁定</text>
+
+    <rect x="282" y="330" width="356" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="296" y="352" font-size="13" font-weight="bold" fill="#0f766e">④ 设可回退的里程碑</text>
+    <text x="296" y="372" font-size="12" fill="#334155">POC 指标＋退出条件＋复查日期＋ADR</text>
+  </g>
+  <line x1="250" y1="253" x2="262" y2="253" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <!-- 右侧：结论 -->
+  <rect x="672" y="88" width="228" height="330" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="690" y="118" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#1d4ed8">写进 ADR 的结论</text>
+  <rect x="690" y="138" width="192" height="60" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="704" y="160" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">改</text>
+  <text x="704" y="182" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e40af">回本 &lt; 12 个月，先双跑</text>
+  <rect x="690" y="210" width="192" height="60" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="704" y="232" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">不改也是决策</text>
+  <text x="704" y="254" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e40af">省的钱 &lt; 迁移＋利息＋风险</text>
+  <rect x="690" y="282" width="192" height="60" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="704" y="304" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">先 POC 再定</text>
+  <text x="704" y="326" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e40af">最脆弱的假设先做实验</text>
+  <text x="690" y="374" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e40af">撤回键：延迟 P99 +20% 或</text>
+  <text x="690" y="394" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#1e40af">单位成本两月未降 → 回滚</text>
+  <line x1="658" y1="253" x2="670" y2="253" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+
+  <text x="460" y="444" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#64748b">图中金额与门槛均来自示例参数，不是厂商报价</text>
+</svg>

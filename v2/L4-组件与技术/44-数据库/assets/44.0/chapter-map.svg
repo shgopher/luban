@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="760" viewBox="0 0 1040 760" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1040" height="760" fill="#fcfbf8"/>
+  <text x="40" y="50" font-size="27" font-weight="700" fill="#172033">第 44 章：把三个放大往 1 压，压不动才拆</text>
+  <text x="40" y="80" font-size="14" fill="#667085">上半段算代价，下半段做选择；箭头是「上一层的答案不够用时，才进下一层」</text>
+
+  <!-- 左列：算代价 -->
+  <rect x="40" y="104" width="460" height="40" rx="8" fill="#e8f3f1" stroke="#0f766e" stroke-width="1.4"/>
+  <text x="60" y="131" font-size="16" font-weight="700" fill="#0f766e">算代价：一次读写到底动多少</text>
+
+  <rect x="40" y="156" width="460" height="74" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="58" y="182" font-size="15" font-weight="700" fill="#172033">44.1–44.5　引擎与代价</text>
+  <text x="58" y="205" font-size="13" fill="#475467">B+ 树就地改页 · LSM 只追加 · WAL 先日志后页 · 缓冲池换 IO</text>
+  <text x="58" y="222" font-size="12" fill="#b45309">账：写放大 × 读放大 × 空间放大</text>
+
+  <rect x="40" y="242" width="460" height="74" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="58" y="268" font-size="15" font-weight="700" fill="#172033">44.6–44.11　单机：怎么问才对</text>
+  <text x="58" y="291" font-size="13" fill="#475467">范式 → SQL → 索引 → 执行计划 → 事务 → 锁</text>
+  <text x="58" y="308" font-size="12" fill="#b45309">账：一条查询读几页，两个人抢一行谁先</text>
+
+  <!-- 右列：做选择 -->
+  <rect x="540" y="104" width="460" height="40" rx="8" fill="#eef2ff" stroke="#1d4ed8" stroke-width="1.4"/>
+  <text x="560" y="131" font-size="16" font-weight="700" fill="#1d4ed8">做选择：一台不够时，动哪一处</text>
+
+  <rect x="540" y="156" width="460" height="74" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="558" y="182" font-size="15" font-weight="700" fill="#172033">44.12–44.14　先单机挖潜</text>
+  <text x="558" y="205" font-size="13" fill="#475467">连接池 → 主从读写分离 → 分库分表（最后手段）</text>
+  <text x="558" y="222" font-size="12" fill="#b45309">闸门：索引、归档、读写分离都无效才动</text>
+
+  <rect x="540" y="242" width="460" height="74" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="558" y="268" font-size="15" font-weight="700" fill="#172033">44.15–44.20　换形态与拆多台</text>
+  <text x="558" y="291" font-size="13" fill="#475467">NoSQL 四类 · 列存 · 时序 · 向量 · 分布式库 · 分布式事务</text>
+  <text x="558" y="308" font-size="12" fill="#b45309">账：物理布局定访问路径，拆开后一致性怎么补</text>
+
+  <rect x="540" y="328" width="460" height="74" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.3"/>
+  <text x="558" y="354" font-size="15" font-weight="700" fill="#172033">44.21–44.25　落到决策与值班</text>
+  <text x="558" y="377" font-size="13" fill="#475467">硬约束淘汰 → 打分 → 实验；故障按判据处置</text>
+  <text x="558" y="394" font-size="12" fill="#b45309">账：选错做不了，处置错了扩散</text>
+
+  <!-- 底部专题带 -->
+  <rect x="40" y="424" width="960" height="40" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.4"/>
+  <text x="60" y="451" font-size="16" font-weight="700" fill="#b45309">MySQL 内核专题：44.26–44.30 —— 一条 SQL 从进来到应急，走完全程</text>
+
+  <rect x="40" y="478" width="184" height="70" rx="9" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+  <text x="56" y="503" font-size="13.5" font-weight="700" fill="#172033">44.26 一条 SQL 的一生</text>
+  <text x="56" y="525" font-size="12" fill="#475467">Server 层、redo、</text>
+  <text x="56" y="540" font-size="12" fill="#475467">binlog、两阶段提交</text>
+
+  <rect x="236" y="478" width="184" height="70" rx="9" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+  <text x="252" y="503" font-size="13.5" font-weight="700" fill="#172033">44.27 表空间与 DDL</text>
+  <text x="252" y="525" font-size="12" fill="#475467">删除为什么不缩文件，</text>
+  <text x="252" y="540" font-size="12" fill="#475467">重建才还盘</text>
+
+  <rect x="432" y="478" width="184" height="70" rx="9" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+  <text x="448" y="503" font-size="13.5" font-weight="700" fill="#172033">44.28 慢 SQL 案例集</text>
+  <text x="448" y="525" font-size="12" fill="#475467">同一逻辑，八种慢法，</text>
+  <text x="448" y="540" font-size="12" fill="#475467">先看是哪一类</text>
+
+  <rect x="628" y="478" width="184" height="70" rx="9" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+  <text x="644" y="503" font-size="13.5" font-weight="700" fill="#172033">44.29 临时表与内存引擎</text>
+  <text x="644" y="525" font-size="12" fill="#475467">GROUP BY 的中间结果，</text>
+  <text x="644" y="540" font-size="12" fill="#475467">有序就能省掉</text>
+
+  <rect x="824" y="478" width="176" height="70" rx="9" fill="#ffffff" stroke="#b45309" stroke-width="1.2"/>
+  <text x="840" y="503" font-size="13.5" font-weight="700" fill="#172033">44.30 应急手册</text>
+  <text x="840" y="525" font-size="12" fill="#475467">先判连接、慢 SQL、</text>
+  <text x="840" y="540" font-size="12" fill="#475467">锁、内存哪一类</text>
+
+  <!-- 工具节 -->
+  <rect x="40" y="574" width="960" height="62" rx="9" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.3"/>
+  <text x="60" y="600" font-size="15" font-weight="700" fill="#0369a1">44.0 工具节（第零组）：先在一台真机上把库装起来、连上去、亲手跑一遍 SQL</text>
+  <text x="60" y="622" font-size="12.5" fill="#475467">建表 → 增删改查 → JOIN → 索引 → EXPLAIN；后面每一节出现的 SQL 都以它为前置</text>
+
+  <!-- 收尾一句 -->
+  <rect x="40" y="660" width="960" height="72" rx="9" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/>
+  <text x="60" y="688" font-size="15" font-weight="700" fill="#172033">全章一道闸门</text>
+  <text x="60" y="712" font-size="13" fill="#475467">索引与归档救不了，才谈分库分表；分片键一错，后面九成的麻烦在那一刻就定了</text>
+</svg>

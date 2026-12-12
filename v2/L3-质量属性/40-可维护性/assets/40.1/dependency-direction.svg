@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470" role="img" aria-labelledby="title desc">
+  <title id="title">可测试性：依赖方向决定测试成本</title>
+  <desc id="desc">左侧不可测结构：业务逻辑内嵌数据库、时钟和网络，测试必须连库联网；右侧可测结构：业务逻辑依赖端口，测试与生产各自提供适配器。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect width="920" height="470" fill="#fcfbf8"/>
+  <text x="460" y="38" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">依赖方向决定可测性</text>
+  <text x="460" y="62" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">同一条业务规则，箭头朝哪边，决定测试要不要起环境</text>
+
+  <!-- 左侧：不可测 -->
+  <rect x="24" y="86" width="416" height="352" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="44" y="116" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">不可测：业务规则与 IO 缠在一起</text>
+
+  <rect x="56" y="160" width="100" height="46" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="106" y="189" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#1f2937">handler</text>
+
+  <rect x="200" y="142" width="216" height="82" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="308" y="168" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#b45309">service（300 行）</text>
+  <text x="308" y="190" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">time.Now()</text>
+  <text x="308" y="208" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#92400e">db.QueryRow + http.Post</text>
+
+  <line x1="156" y1="183" x2="198" y2="183" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+  <rect x="232" y="270" width="152" height="44" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="308" y="298" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#1f2937">MySQL / 支付网关</text>
+  <line x1="308" y1="224" x2="308" y2="268" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+
+  <text x="44" y="352" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#92400e">测试要断言，就得：起库 → 灌配置 → 起假服务 → sleep 等结果</text>
+  <text x="44" y="378" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#92400e">慢、脆，而且失败时不知道断在哪一层</text>
+  <text x="44" y="412" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#b45309">箭头从业务指向技术 = 技术换不掉</text>
+
+  <!-- 右侧：可测 -->
+  <rect x="480" y="86" width="416" height="352" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="500" y="116" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">可测：业务规则只依赖端口</text>
+
+  <rect x="512" y="160" width="92" height="44" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="558" y="188" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#1f2937">handler</text>
+
+  <rect x="646" y="150" width="222" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="757" y="177" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#0f766e">use case（规则 + fee）</text>
+  <text x="757" y="199" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#115e59">输入是值，输出也是值</text>
+
+  <line x1="604" y1="182" x2="644" y2="182" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <rect x="654" y="260" width="206" height="48" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="757" y="289" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#1f2937">端口 Clock / Gateway</text>
+  <line x1="757" y1="214" x2="757" y2="258" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+
+  <rect x="500" y="336" width="180" height="54" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="590" y="357" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" font-weight="bold" fill="#1d4ed8">生产适配器</text>
+  <text x="590" y="377" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#1e3a8a">realClock / HTTPGateway</text>
+
+  <rect x="706" y="336" width="180" height="54" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-dasharray="5 3"/>
+  <text x="796" y="357" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" font-weight="bold" fill="#1d4ed8">测试替身</text>
+  <text x="796" y="377" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="11" fill="#1e3a8a">fixedClock / fakeGateway</text>
+
+  <path d="M 700 312 L 590 334" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <path d="M 814 312 L 796 334" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+  <text x="500" y="412" font-family="PingFang SC, Heiti SC, sans-serif" font-size="12" fill="#0f766e">箭头从外层指向端口 = 实现可替换；测试只是「另一个外层」</text>
+</svg>

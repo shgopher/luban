@@ -1,0 +1,9 @@
+MODE=plan：只打印采集计划，不执行命令。
+OUT=/tmp/sec-plan
+
+1 内存工具是否在位：bash -c 'command -v avml'; bash -c 'command -v winpmem'
+2 网络连接：ss -antp；lsof -i
+3 进程与定时任务：ps auxf；crontab -l；systemctl list-timers --all；bash -c 'command -v atq'
+4 磁盘只读样本：dd if=/dev/vda of=$OUT/vda-head.img bs=1M count=1
+5 日志：journalctl --disk-usage；journalctl --no-pager -n 5；journalctl --no-pager -u k3s --since '1 hour ago'
+6 配置基线：git --version；ls -l /etc/ssh

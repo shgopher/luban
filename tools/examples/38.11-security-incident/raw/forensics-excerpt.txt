@@ -1,0 +1,88 @@
+摘录自：审计报告/验证日志/2026-11-22/out/38.11-forensics-commands.log
+本机实测环境：Ubuntu 24.04.1 LTS / Linux 6.8.0-48-generic x86_64 / 1 vCPU
+说明：下面是正文引用的关键行；完整 283 行回显保留在原日志，不在此重复。
+
+=== 环境 ===
+Linux 6.8.0-48-generic x86_64
+Ubuntu 24.04.1 LTS
+uptime=up 23 hours, 32 minutes
+
+=== 顺序1 内存取证 ===
+########## CMD: which avml
+--- stdout_lines=0 ---
+--- RC=1 ---
+########## CMD: which winpmem
+--- stdout_lines=0 ---
+--- RC=1 ---
+########## CMD: ls /proc/kcore (内存可读性)
+-r-------- 1 root root 140737471594496 Nov 22 08:27 /proc/kcore
+--- RC=0 ---
+
+=== 顺序2 网络连接 ===
+########## CMD: ss -antp (总条数)
+125
+--- RC=0 ---
+########## CMD: ss -tnp
+State Recv-Q Send-Q          Local Address:Port             Peer Address:Port Process
+ESTAB 0      0                   127.0.0.1:35688               127.0.0.1:6444  users:(("k3s-server",pid=98254,fd=223))
+ESTAB 0      0                   189.24.91.75:47640          74.151.238.129:443   users:(("v2ray",pid=2003,fd=27))
+ESTAB 0      0                   189.24.91.75:22             42.228.230.230:5959  users:(("sshd",pid=126617,fd=4))
+--- RC=0 ---
+
+=== 顺序3 进程与定时任务 ===
+########## CMD: ps auxf (总行数)
+146
+--- RC=0 ---
+########## CMD: crontab -l
+--- stdout_lines=0 ---
+--- stderr (head -4) ---
+no crontab for root
+--- RC=1 ---
+########## CMD: systemctl list-timers --all
+NEXT                                 LEFT LAST                              PASSED UNIT                           ACTIVATES
+Sun 2026-11-22 09:08:05 UTC         32min Sat 2026-11-21 09:08:05 UTC      23h ago update-notifier-download.timer update-notifier-download.service
+--- RC=0 ---
+########## CMD: atq
+--- stderr (head -4) ---
+bash: line 1: atq: command not found
+--- RC=127 ---
+
+=== 顺序4 磁盘镜像（只读验证，不覆盖 /dev/vda） ===
+########## CMD: dd if=/dev/vda of=/tmp/vda-head.img bs=1M count=1
+1+0 records in
+1+0 records out
+1048576 bytes (1.0 MB, 1.0 MiB) copied, 0.00285268 s, 368 MB/s
+-rw-r--r-- 1 root root 1048576 Nov 22 08:35 /root/sec-verify/vda-head.img
+--- RC=0 ---
+
+=== 顺序5 日志（先备份再分析） ===
+########## CMD: journalctl --disk-usage
+Archived and active journals take up 78.4M in the file system.
+--- RC=0 ---
+########## CMD: journalctl (总行数)
+63725
+--- RC=0 ---
+########## CMD: journalctl -n 5
+Nov 22 08:35:43 decn2JoL49VcE systemd-logind[770]: New session 225 of user root.
+Nov 22 08:35:45 decn2JoL49VcE crontab[126797]: (root) LIST (root)
+Nov 22 08:35:49 decn2JoL49VcE sshd[126775]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=77.239.124.43  user=root
+--- RC=0 ---
+########## CMD: journalctl -u k3s --since '1 hour ago' (行数)
+1004
+--- RC=0 ---
+########## CMD: lastb (失败登录)
+www      ssh:notty    77.239.124.43    Sun Nov 22 08:35 - 08:35  (00:00)
+nagios   ssh:notty    77.239.124.43    Sun Nov 22 08:35 - 08:35  (00:00)
+--- RC=0 ---
+
+=== 顺序6 备份与配置 ===
+########## CMD: git --version
+git version 2.43.0
+--- RC=0 ---
+########## CMD: ls /etc/ssh (配置基线)
+total 660
+-rw-r--r-- 1 root root 620042 Aug  9  2024 moduli
+-rw------- 1 root root    513 Nov 21 09:03 ssh_host_ecdsa_key
+--- RC=0 ===
+
+=== END ===

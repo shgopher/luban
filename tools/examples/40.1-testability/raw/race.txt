@@ -1,0 +1,35 @@
+==================
+WARNING: DATA RACE
+Read at 0x00c000114308 by goroutine 10:
+  testability/production.(*countingGateway).Charge()
+      /Users/shgopher/Desktop/family/luban/tools/examples/40.1-testability/production/race_test.go:12 +0x90
+  testability/production.TestSharedFakeWithoutMutex.func1()
+      /Users/shgopher/Desktop/family/luban/tools/examples/40.1-testability/production/race_test.go:27 +0x8c
+
+Previous write at 0x00c000114308 by goroutine 9:
+  testability/production.(*countingGateway).Charge()
+      /Users/shgopher/Desktop/family/luban/tools/examples/40.1-testability/production/race_test.go:12 +0xa0
+  testability/production.TestSharedFakeWithoutMutex.func1()
+      /Users/shgopher/Desktop/family/luban/tools/examples/40.1-testability/production/race_test.go:27 +0x8c
+
+Goroutine 10 (running) created at:
+  testability/production.TestSharedFakeWithoutMutex()
+      /Users/shgopher/Desktop/family/luban/tools/examples/40.1-testability/production/race_test.go:24 +0x120
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2193 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2258 +0x34
+
+Goroutine 9 (finished) created at:
+  testability/production.TestSharedFakeWithoutMutex()
+      /Users/shgopher/Desktop/family/luban/tools/examples/40.1-testability/production/race_test.go:24 +0x120
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2193 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2258 +0x34
+==================
+--- FAIL: TestSharedFakeWithoutMutex (0.00s)
+    testing.go:1865: race detected during execution of test
+FAIL
+FAIL	testability/production	0.306s
+FAIL

@@ -1,4 +1,4 @@
--- 08 案例：一条 10 万行的 GROUP BY，从"临时表 + 1133ms"改成"索引 + 97ms"
+-- 08 案例：一条 10 万行的 GROUP BY，从"临时表 + 410~750ms"改成"索引 + 75~187ms"
 USE d;
 
 SELECT '--- 08.1 改造前：b 无索引，EXPLAIN ANALYZE 的 actual time' AS step;

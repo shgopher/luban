@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="你声明的十个依赖，经 lock 解析和传递依赖展开，最终信任半径放大到近五十倍">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui, sans-serif" font-size="17" fill="#1f2937" font-weight="bold">声明 10 个，真正信任 497 个——中间隔着两层你看不见的展开</text>
+
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#374151">
+    <rect x="24" y="60" width="190" height="180" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+    <text x="38" y="88" font-size="15" fill="#0f766e" font-weight="bold">① 声明层</text>
+    <text x="38" y="116">package.json 写下的 10 个</text>
+    <text x="38" y="142">你亲手选、看过 README</text>
+    <text x="38" y="168">能做到评审的就是这一层</text>
+    <text x="38" y="206" fill="#0f766e" font-size="24" font-weight="bold">10</text>
+
+    <rect x="245" y="60" width="190" height="180" rx="10" fill="#fef3e2" stroke="#b45309"/>
+    <text x="259" y="88" font-size="15" fill="#b45309" font-weight="bold">② 解析层</text>
+    <text x="259" y="116">yarn.lock 里的 1513 条</text>
+    <text x="259" y="142">每个范围被钉成具体版本</text>
+    <text x="259" y="168">含 optional、跨平台、历史残留</text>
+    <text x="259" y="206" fill="#b45309" font-size="24" font-weight="bold">1513</text>
+
+    <rect x="466" y="60" width="190" height="180" rx="10" fill="#e8eefc" stroke="#1d4ed8"/>
+    <text x="480" y="88" font-size="15" fill="#1d4ed8" font-weight="bold">③ 可达层</text>
+    <text x="480" y="116">实际会装进来的 497 个包</text>
+    <text x="480" y="142">从 10 个直接依赖 BFS 展开</text>
+    <text x="480" y="168">最深到第 9 层，41.9% 在 5 层后</text>
+    <text x="480" y="206" fill="#1d4ed8" font-size="24" font-weight="bold">497</text>
+
+    <path d="M216 150 L243 150" stroke="#1d4ed8" stroke-width="2"/>
+    <path d="M437 150 L464 150" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="24" y="278" fill="#b91c1c" font-weight="bold">这 497 个包的安装脚本、构建期代码，都在你的权限下执行——恶意代码不必在你的仓库里</text>
+    <text x="24" y="308" fill="#6b7280">解析层 1513 比可达层 497 大，是因为约六成 lock 条目最终装不到；拿 lock 直接当清单会高估风险面</text>
+  </g>
+</svg>

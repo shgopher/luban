@@ -1,0 +1,11 @@
+=== 用同一套检查跑五种 id_token ===
+[正常] 通过：sub=u-1 email=alice@example.com → 六个检查全过
+[aud 是别的应用] 拒绝：aud="admin-console"，不是本应用 → 拿 A 应用的 id_token 登 B 应用
+[已过期] 拒绝：id_token 已过期 → 验签对也没用
+[nonce 被换] 拒绝：nonce 不匹配：这枚令牌不是本次登录的 → 重放 / mix-up
+[alg:none] 拒绝：alg=none 不在白名单 → 没有签名的“身份”
+
+=== access_token 不是身份证明 ===
+access_token=AT-b3BhcXVlLXJhbmRvbS0z...：它是不透明串，不是 JWT，读不出 sub
+UserInfo 端点按 access_token 查到：sub=u-1 email=alice@example.com
+结论：身份来自 id_token（谁登录的），UserInfo 提供的是补充资料；access_token 只用于调 API

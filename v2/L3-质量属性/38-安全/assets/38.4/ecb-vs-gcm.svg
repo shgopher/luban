@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-label="ECB 与 GCM 对比：八块相同明文在 ECB 下得到八块相同密文，在 GCM 下得到八块不同密文并附认证标签">
+  <rect width="900" height="460" fill="#fcfbf8"/>
+  <text x="36" y="44" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2937">同一份 128 字节明文（8 个相同的 16 字节块），两种模式给出两种结果</text>
+
+  <text x="36" y="92" font-family="sans-serif" font-size="19" font-weight="bold" fill="#b45309">ECB：每块各加密各的</text>
+  <text x="500" y="92" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">GCM：nonce + 计数器把每块变成不同的输入</text>
+
+  <g font-family="monospace" font-size="13" fill="#1f2937">
+    <text x="36" y="126">明文块</text>
+    <g fill="#b45309">
+      <rect x="110" y="112" width="78" height="30" rx="4" fill="#fef3c7" stroke="#b45309"/>
+      <rect x="196" y="112" width="78" height="30" rx="4" fill="#fef3c7" stroke="#b45309"/>
+      <rect x="282" y="112" width="78" height="30" rx="4" fill="#fef3c7" stroke="#b45309"/>
+      <rect x="368" y="112" width="78" height="30" rx="4" fill="#fef3c7" stroke="#b45309"/>
+      <text x="36" y="158" font-family="sans-serif" font-size="14" fill="#6b7280">↓ 同一把密钥，逐块独立加密</text>
+      <rect x="110" y="174" width="78" height="30" rx="4" fill="#fee2e2" stroke="#b45309"/>
+      <rect x="196" y="174" width="78" height="30" rx="4" fill="#fee2e2" stroke="#b45309"/>
+      <rect x="282" y="174" width="78" height="30" rx="4" fill="#fee2e2" stroke="#b45309"/>
+      <rect x="368" y="174" width="78" height="30" rx="4" fill="#fee2e2" stroke="#b45309"/>
+    </g>
+    <text x="36" y="196">密文块</text>
+    <text x="36" y="236" font-family="sans-serif" font-size="15" fill="#b45309">8 块密文里 7 块重复：重复结构原样泄露</text>
+
+    <text x="500" y="126">随机 nonce（12 字节）</text>
+    <rect x="680" y="112" width="110" height="30" rx="4" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="500" y="158" font-family="sans-serif" font-size="14" fill="#6b7280">↓ nonce + 块序号 → 每块不同的密钥流，再与明文按位异或</text>
+    <g fill="#0f766e">
+      <rect x="500" y="174" width="56" height="30" rx="4" fill="#ccfbf1" stroke="#0f766e"/>
+      <rect x="566" y="174" width="56" height="30" rx="4" fill="#a7f3d0" stroke="#0f766e"/>
+      <rect x="632" y="174" width="56" height="30" rx="4" fill="#99f6e4" stroke="#0f766e"/>
+      <rect x="698" y="174" width="56" height="30" rx="4" fill="#5eead4" stroke="#0f766e"/>
+    </g>
+    <text x="500" y="236" font-family="sans-serif" font-size="15" fill="#0f766e">8 块都不同 + 末尾 16 字节认证标签</text>
+  </g>
+
+  <rect x="36" y="278" width="828" height="146" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="60" y="310" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1f2937">改 1 个字节会怎样（本节实测）</text>
+  <text x="60" y="344" font-family="sans-serif" font-size="16" fill="#b45309">ECB：只变对应那一个明文块，解密不报错，其余 7 块照旧 —— 攻击者能定向改</text>
+  <text x="60" y="376" font-family="sans-serif" font-size="16" fill="#0f766e">GCM：认证标签对不上，解密返回 cipher: message authentication failed</text>
+  <text x="60" y="408" font-family="sans-serif" font-size="15" fill="#6b7280">注意：nonce 必须每条消息唯一；重用 nonce 时 Go 不报错，安全性由调用方负责</text>
+</svg>

@@ -1,0 +1,24 @@
+client 生成 verifier=VEqN29eX0lnt...
+challenge=S256(verifier)=QO7-_f3UleaH...
+
+=== 1. redirect_uri 必须精确匹配 ===
+https://app.example.com/cb             -> <nil>
+https://app.example.com.cb.evil.com    -> redirect_uri 不匹配注册值
+https://app.example.com/cb/../evil     -> redirect_uri 不匹配注册值
+
+=== 2. 授权码被中间人截获，但没有 verifier ===
+合法 code=NMbYo2vJIjhh...
+攻击者用自己的 verifier 换令牌: PKCE 校验失败：verifier 与 challenge 不匹配
+
+=== 3. 真正发起授权的人，用 verifier 换到令牌 ===
+换到 access_token=qGmmVlviq6dE... scope="read write" err=<nil>
+
+=== 4. 同一个 code 再换一次（重放）===
+第二次兑换: code 无效、已用过或已过期
+
+=== 5. scope 决定能做什么：用户只同意 read ===
+读接口: <nil>
+写接口: 403：令牌 scope="read"，没有 write
+
+=== 6. access_token 是给这个应用的，不是“用户本人” ===
+token 里只有 user=alice scope="read write"；它没有任何签名，服务端删掉就失效

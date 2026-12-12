@@ -3,7 +3,7 @@
 # 只写自己的库表与会话，不删除远程任何对象；所有输出用 tee 留痕。
 set -u
 C=luban4430-mysql
-PW=Luban4430Lab2026
+PW="${LUBAN4430_PW:?请先 export LUBAN4430_PW=<实验库 root 密码>}"
 Q() { docker exec "$C" mysql -h127.0.0.1 -uroot -p"$PW" -e "$1" 2>/dev/null; }
 say() { printf '%s %s\n' "$(date '+%H:%M:%S')" "$*"; }
 

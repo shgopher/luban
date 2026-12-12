@@ -1,0 +1,8 @@
+公司网+健康设备+5分钟令牌               user=lin net=corp healthy=true  age= 5 → allow=true
+公司网+设备不健康+5分钟令牌              user=lin net=corp healthy=false age= 5 → allow=false
+公司网+健康设备+30分钟令牌              user=lin net=corp healthy=true  age=30 → allow=false
+公网+健康设备+5分钟令牌                user=lin net=public healthy=true  age= 5 → allow=false
+模型假设：每天 1000 个令牌被偷；暴露窗口 = 1000 × TTL
+  TTL 60 分钟 → 每天  60000 令牌·分钟
+  TTL 15 分钟 → 每天  15000 令牌·分钟
+  TTL  5 分钟 → 每天   5000 令牌·分钟

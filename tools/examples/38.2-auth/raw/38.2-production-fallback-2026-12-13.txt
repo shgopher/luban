@@ -1,0 +1,5 @@
+=== 降级启动：-fallback 关掉 JWT 验签 ===
+POST /login -> 200 login ok
+  Set-Cookie: sid=Z6A1Lli-4fQhTbmWJ57n_w; Path=/; HttpOnly; Secure; SameSite=Lax
+GET /jwt/me（JWT 已关） -> 503 JWT disabled; fallback to session
+GET /me（Session 仍可用） -> 200 200 user=alice role=user

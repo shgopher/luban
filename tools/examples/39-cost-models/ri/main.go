@@ -18,10 +18,10 @@ const (
 func main() {
 	fmt.Println("=== 一、承诺折扣的盈亏平衡：一年至少用多少小时才不亏 ===")
 	type plan struct {
-		name   string
-		price  float64
+		name    string
+		price   float64
 		upfront bool
-		note   string
+		note    string
 	}
 	for _, p := range []plan{
 		{"按需", onDemandHour, false, "基准"},
@@ -59,7 +59,7 @@ func main() {
 		note string
 	}{
 		{"A 全部按需", baseUnits*baseH*onDemandHour + waveUnits*waveH*onDemandHour + burstUnits*burstH*onDemandHour, "零承诺，成本最高"},
-		{"B 按峰值全买 1 年 RI", (baseUnits+waveUnits+burstUnits)*baseH*ri1yHour, "峰值也承诺，空转严重"},
+		{"B 按峰值全买 1 年 RI", (baseUnits + waveUnits + burstUnits) * baseH * ri1yHour, "峰值也承诺，空转严重"},
 		{"C 基线 RI + 波动按需 + 突发 Spot", baseUnits*baseH*ri1yHour + waveUnits*waveH*onDemandHour + burstUnits*burstH*spotHour, "按“确定性”分层的标准组合"},
 		{"D 基线 3 年 RI + 波动按需 + 突发 Spot", baseUnits*baseH*ri3yHour + waveUnits*waveH*onDemandHour + burstUnits*burstH*spotHour, "最省，但锁 3 年"},
 	}
@@ -95,9 +95,10 @@ func main() {
 		real := baseUnits * (1 - drop)
 		committed := baseUnits // 按原基线买了 1 年
 		waste := (committed - real) * baseH * ri1yHour
-		if waste < 0 { waste = 0 }
+		if waste < 0 {
+			waste = 0
+		}
 		fmt.Printf("基线下降 %2.0f%%：仍需为 %v 台的承诺付费，空转成本 %.0f 元/月，占承诺支出 %.0f%%\n",
 			drop*100, int(committed), waste, waste/(committed*baseH*ri1yHour)*100)
 	}
 }
-

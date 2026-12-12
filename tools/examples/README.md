@@ -15,7 +15,13 @@
 | [68.4 名单与画像](../../v2/L4-组件与技术/68-风控/68.4-名单与画像.md) | `68.4-listmatch/` | `go run .` | 黑/白/灰名单优先级 |
 | [79.4 冲突处理与共识建立](../../v2/组织/79-技术领导力/79.4-冲突处理与共识建立.md) | `79.4-consensus/` | `go run .` | 三票判共识层次 |
 | [11.13 进程间通信选型](../../v2/L0-运行时底座/11-操作系统与内核基础/11.13-进程间通信选型.md) | `11.13-ipcbench/` | `go run . -kind pipe -mode lat` | pipe / unix / tcp / shm 的两进程基准 |
+| [40.1 可测试性](../../v2/L3-质量属性/40-可维护性/40.1-可测试性.md) | `40.1-testability/` | `go test -count=1 -v ./principle`；`go test -count=1 -v ./production`；`go test -count=1 -race ./production` | 纯函数 + 注入时钟 + 真实 HTTP 失败路径与竞态检查 |
+| [40.2 耦合与内聚度量](../../v2/L3-质量属性/40-可维护性/40.2-耦合与内聚度量.md) | `40.2-coupling-cohesion/` | `go run ./principle`；`go run ./production -in raw/sample.tsv -max-files 0`；`go run ./production -in raw/batch.tsv -max-files 10` | LCOM4 并查集三分量；变更耦合四对文件的 support/置信度；批量提交毁信号 |
+| [40.3 文档与知识传递](../../v2/L3-质量属性/40-可维护性/40.3-文档与知识传递.md) | `40.3-knowledge-transfer/` | `GO111MODULE=off go run principle/main.go`；`go run production/main.go . v2/` | HHI / bus factor / 单点模块 / 时间账，生产版从真实 git 历史度量 |
+| [40.4 代码可读性与一致性](../../v2/L3-质量属性/40-可维护性/40.4-代码可读性与一致性.md) | `40.4-readability-consistency/` | `GO111MODULE=off go run principle/main.go`；`docker run ... golangci-lint:v2.4.0 golangci-lint run ./...`（bad/ 与 good/ 两目录） | AST 扫描器数四维度；golangci-lint v2 配置与 4→0 issues，含三条真实失败路径 |
+| [40.5 变更成本](../../v2/L3-质量属性/40-可维护性/40.5-变更成本.md) | `40.5-change-cost/` | `GO111MODULE=off go run ./principle`；`go run ./production` | 五笔账模型穷举最优批量 B*=5；生产版读真实 git 历史的周批量分布 + 四条失败路径 |
 | [40.6 错误处理](../../v2/L3-质量属性/40-可维护性/40.6-错误处理.md) | `40.6-errbench/` | `go run .` | error vs panic+recover 的传播成本 |
+| [40.7 错误码体系](../../v2/L3-质量属性/40-可维护性/40.7-错误码体系.md) | `40.7-error-code-contract/` | `go run ./principle`；`go test -count=1 -v ./code` | 四字段契约 + `%w` 穿四层 + net/http 边界只渲染一次，含 %v 断链对照 |
 | [58.8 架构优劣的判据](../../v2/L5-工程效能/58-架构治理/58.8-架构优劣的判据.md) | `58.8-archjudge/` | `go run .` | 核心系统伤害值（固定补丁） |
 | [68.6 误杀与漏杀的权衡](../../v2/L4-组件与技术/68-风控/68.6-误杀与漏杀的权衡.md) | `68.6-threshold/` | `go run .` | 阈值扫描与最低成本点 |
 | [77.4 认知负荷与团队规模](../../v2/组织/77-康威定律与团队拓扑/77.4-认知负荷与团队规模.md) | `77.4-team-size/` | `go run .` | 加人与拆分的边际账 |
@@ -35,10 +41,14 @@
 | [65.5 租户级灰度发布](../../v2/L4-组件与技术/65-多租户SaaS/65.5-租户级灰度发布.md) | `65.5-plan/` | `go run ./plan / ./split` | 分层分批与影响面 |
 | [72.1 多语言与本地化](../../v2/L4-组件与技术/72-国际化与多地域/72.1-多语言与本地化.md) | `72.1-i18n/` | `cd code && go run ./cmd/negotiate` | 语言协商、复数、双向文本 |
 | [71.1 地理编码与坐标系统](../../v2/L4-组件与技术/71-地理位置服务/71.1-地理编码与坐标系统.md) | `71.1-geo/` | `cd code && go run ./cmd/offset` | 坐标偏移、逆地理、墨卡托 |
-| [39.2 容量规划](../../v2/L3-质量属性/39-成本/39.2-容量规划.md) | `39-cost-models/cap/` | `go run ./cap` | 三种买法折成钱 |
+| [38.4 加密](../../v2/L3-质量属性/38-安全/38.4-加密.md) | `38.4-encryption/`（含 `principle/`、`production/`、`raw/`） | `GO111MODULE=off go run ./principle`；`cd production && sh gen-certs.sh && go build -o /tmp/luban384demo .` | ECB/GCM 重复块与篡改、信封轮换、PBKDF2、本机 TLS 三种客户端 |
+| [38.6 常见攻击](../../v2/L3-质量属性/38-安全/38.6-常见攻击.md) | `38.6-web-attacks/`（含 `principle/`、`production/`、`raw/`） | `GO111MODULE=off go run ./principle`；`GO111MODULE=off go run ./production` + curl | 注入/XSS/CSRF/SSRF/越权/重放六类判定；403/409 五条失败路径与 observe 可退 |
+| [38.8 零信任：身份、设备、策略判定](../../v2/L3-质量属性/38-安全/38.8-零信任.md) | `38.8-zero-trust/`（含 `principle/`、`production/`、`raw/`） | `cd principle && go run .`；`cd production && sh run.sh` | 四条件布尔判定 + OPA 1.4.2 策略外置；设备/令牌/来源三类拒绝与 fail-open/closed 回退 |
+| [39.1 成本模型与单位经济](../../v2/L3-质量属性/39-成本/39.1-成本模型与单位经济.md) | `39-cost-models/unit/`、`39-cost-models/unit-bill/`（含 `raw/`） | `go run ./unit`；`cd unit-bill && go run .` | 三桶成本、单位经济、账本 CSV |
+| [39.2 容量规划](../../v2/L3-质量属性/39-成本/39.2-容量规划.md) | `39-cost-models/cap/`（含 `principle/`、`breakeven/`、`underprovision/`、`raw/`） | `go run ./cap` | 三种买法、分界线、欠配单价 |
 | [39.4 弹性与预留实例](../../v2/L3-质量属性/39-成本/39.4-弹性与预留实例.md) | `39-cost-models/ri/` | `go run ./ri` | 承诺折扣盈亏平衡 |
-| [39.5 FinOps 与账单治理](../../v2/L3-质量属性/39-成本/39.5-FinOps与账单治理.md) | `39-cost-models/bill/` | `go run ./bill` | 单位成本与账单 |
-| [39.6 成本驱动的架构决策](../../v2/L3-质量属性/39-成本/39.6-成本驱动的架构决策.md) | `39-cost-models/tco/` | `go run ./tco` | 三年 TCO 折现 |
+| [39.5 FinOps 与账单治理](../../v2/L3-质量属性/39-成本/39.5-FinOps与账单治理.md) | `39.5-finops-governance/`（原理版两月分解仍在 `39-cost-models/bill/`） | `GO111MODULE=off go run principle/main.go`、`go run production/main.go -bill production/bill.csv -orders 545000` | 三因子拆解、CSV 归因、覆盖率、可退 |
+| [39.6 成本驱动的架构决策](../../v2/L3-质量属性/39-成本/39.6-成本驱动的架构决策.md) | `39.6-cost-decision/` + `39-cost-models/tco/` | `GO111MODULE=off go run principle/main.go`、`go run ../39-cost-models/tco/main.go`、`go run production/break-even.go` | 回本周期、三年 TCO 与翻盘门槛 |
 | [79.5 技术愿景与路线沟通](../../v2/组织/79-技术领导力/79.5-技术愿景与路线沟通.md) | `79.5-roadmap/` | `go run .` | 分波检查 |
 | [80.4 团队能力与技术的匹配](../../v2/组织/80-招聘与技术评估/80.4-团队能力与技术的匹配.md) | `80.4-skillgap/` | `go run .` | 能力矩阵与缺口 |
 | [70.1 内容生产与审核](../../v2/L4-组件与技术/70-内容与社交/70.1-内容生产与审核.md) | `70.1-review/` | `cd code && go run .` | 审核状态机与回调乱序 |
@@ -121,6 +131,9 @@
 
 | [36.5 单元化 / Set 化架构](../../v2/L3-质量属性/36-灾备/36.5-单元化-Set化架构.md) | [`36.5-cellfit/`](36.5-cellfit/README.md) | `go run .`；`go test ./...` | 五道门：爆炸半径 / P99 税 / 回本 |
 | [46.7 数据库的架构定位与部署拓扑选型](../../v2/L4-组件与技术/46-数据架构/46.7-数据库架构定位与部署拓扑选型.md) | [`46.7-topology/`](46.7-topology/README.md) | `go run .`；`go test ./...`；`mysql-repl/verify.sh`（Docker） | 七种拓扑的容量、成本与 RTO 账 |
+| [第 39 章 成本 · 概论](../../v2/L3-质量属性/39-成本/0-概论.md) | [`39-overview/`](39-overview/README.md) | `go run .` | 三把尺子：单均 0.1217→0.0867（地板 0.0817）、承诺盈亏平衡 65%、账单拆解 +45350 元 |
+| [第 40 章 可维护性 · 概论](../../v2/L3-质量属性/40-可维护性/0-概论.md) | [`40-overview/`](40-overview/README.md) | `go run .` | 三把尺子：假时钟免连库、改定义动 3/1 处、五笔账最优批量 B*=5（2802 元） |
+| [第 44 章 数据库 · 概论](../../v2/L4-组件与技术/44-数据库/0-概论.md) | [`44-overview/`](44-overview/README.md) | `go run .` | 12 行表三变量：读 3→1 页、写 1→2 处、扫 3→1 片；raw 存 MySQL 8.0.46 的 EXPLAIN / Handler_read_* 真机回显 |
 | [44.7 SQL 与查询优化](../../v2/L4-组件与技术/44-数据库/44.7-SQL与查询优化.md) | [`44.7-sql-semantics/`](44.7-sql-semantics/README.md) | `mysql < verify.sql`（Docker 起 mysql:8.0，见 README） | `COUNT` 的 NULL、`GROUP BY` 的 NULL 组、`HAVING` 别名、`CAST` 与字符长度 |
 | [44.10 事务与隔离级别的实现：锁、MVCC](../../v2/L4-组件与技术/44-数据库/44.10-事务与隔离级别.md) | [`44.10-mvcc-lab/`](44.10-mvcc-lab/README.md) | `go run principle/main.go`；`bash code/run.sh`（本地 Docker）或 `bash code/run-remote.sh`（远程已有容器，不删远程对象） | RR/RC 可见性、一致性快照、幻读、写偏斜与 `FOR UPDATE` 修复、1205/1231/1062 失败路径、长事务 HLL；连续 BEGIN/SAVEPOINT |
 | [44.7 SQL 与查询优化](../../v2/L4-组件与技术/44-数据库/44.7-SQL与查询优化.md) | [`44.7-join-lab/`](44.7-join-lab/README.md) | `bash code/run.sh`（Docker 起 mysql:8.0，见 README） | NLJ / hash join / Simple NLJ 的耗时差、`straight_join` 反转顺序、`ON` vs `WHERE`、MRR 与 BKA |
@@ -142,9 +155,9 @@
 | [44.26 一条 SQL 的一生](../../v2/L4-组件与技术/44-数据库/44.26-MySQL一条SQL的一生.md) | [`44.26-mysql-lifecycle/`](44.26-mysql-lifecycle/README.md) | `bash code/run.sh`（Docker 起 mysql:8.0，见 README） | 一个事务的 binlog 事件序列、四个 LSN、双 1 与 `rows_examined` |
 | [44.27 表空间与在线 DDL](../../v2/L4-组件与技术/44-数据库/44.27-InnoDB表空间与在线DDL.md) | [`44.27-mysql-space/`](44.27-mysql-space/README.md) | `bash code/run.sh`（Docker 起 mysql:8.0，见 README） | 页空洞与 `OPTIMIZE` 回收、`ALGORITHM=INSTANT/INPLACE` 边界、分区裁剪、复制一张表的四条路 |
 | [44.28 慢 SQL 案例集](../../v2/L4-组件与技术/44-数据库/44.28-MySQL慢SQL案例集.md) | [`44.28-mysql-slowsql/`](44.28-mysql-slowsql/README.md) | `go run principle/main.go`；`bash code/run.sh`；远程只写不删见 README | 隐式转换、函数包列、前缀索引区分度、`count` 四写法、`ORDER BY` 落盘、随机消息、undo 版本链回放 |
-| [44.29 临时表与 Memory 引擎](../../v2/L4-组件与技术/44-数据库/44.29-临时表与Memory引擎.md) | [`44.29-mysql-temptable/`](44.29-mysql-temptable/README.md) | `bash code/run.sh`（Docker 起 mysql:8.0，见 README） | 临时表重名与 `table_def_key`、内部临时表落盘、Memory 定长浪费与重启丢数据 |
+| [44.29 临时表与内存表：用户临时表、内部临时表、Memory 引擎](../../v2/L4-组件与技术/44-数据库/44.29-临时表与Memory引擎.md) | [`44.29-mysql-temptable/`](44.29-mysql-temptable/README.md) | `bash code/run.sh`（Docker 起 mysql:8.0，见 README） | 临时表重名与 `table_def_key`、内部临时表落盘、Memory 定长浪费与重启丢数据 |
 | [44.6 数据设计：关系模型与范式](../../v2/L4-组件与技术/44-数据库/44.6-关系模型与范式.md) | [`44.6-normalization-forms/`](44.6-normalization-forms/README.md) | `cd principle && go run main.go`；`bash production/run.sh <host>`（Docker 起 mysql:8.0.46，见 README） | Go 属性闭包判 1NF/2NF/3NF/BCNF；MySQL 复现四类异常、JOIN 仅慢约 2 倍、原文非法 DDL 报错 |
-| [44.30 应急手册](../../v2/L4-组件与技术/44-数据库/44.30-MySQL应急手册.md) | [`44.30-mysql-emergency/`](44.30-mysql-emergency/README.md) | `bash code/run.sh`（Docker 起 mysql:8.0，见 README） | 长事务 `ROLLING BACK`、`Sending to client`、并发槽位、`Com_kill`/`Threads_running` 判读 |
+| [44.30 应急手册](../../v2/L4-组件与技术/44-数据库/44.30-MySQL应急手册.md) | [`44.30-mysql-emergency/`](44.30-mysql-emergency/README.md) | `cd principle && go run main.go`；`bash code/run.sh`（本机 Docker）；远程只写不删见 README | Go 原理版置位与检查点；MySQL 8.0.46 值班时间线、Rewriter 改写与 1644、hash join 对照、Sending to client 下 KILL QUERY 无效 |
 
 | [7.3 Service 与 Ingress](../../v2/L0-运行时底座/7-容器编排/7.3-Service与Ingress.md) | `7.3-service-iptables/` | `kubectl apply -f web.yaml` 后 `iptables-save` 核对 | 3 Endpoint 对应 3 条 SEP 链 / 6 条规则 |
 | [7.18 有状态应用实战](../../v2/L0-运行时底座/7-容器编排/7.18-有状态应用实战-MySQL主从.md) | `7.18-mysql-sts/` | `kubectl apply -f mysql-sts.yaml` | MySQL 8 主从、PVC、扩容 |

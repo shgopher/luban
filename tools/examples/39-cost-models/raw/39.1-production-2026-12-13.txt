@@ -1,0 +1,13 @@
+环境：Go 1.27.1 darwin/arm64；cwd /Users/shgopher/Desktop/family/luban/tools/examples/39-cost-models/unit-bill
+命令：go -C /Users/shgopher/Desktop/family/luban/tools/examples/39-cost-models/unit-bill run .
+账本校验：infra 61000 + people 348000 + shared 42000 元；分母 orders=600000
+一、基础设施三桶：固定 12000 阶梯 22000 线性 27000 → 合计 61000 元
+   单位成本 0.1017 元/orders；边际成本 0.0817 元/单（档单价/档容量 + 线性单价）
+二、单位经济：变动成本 10.265 元，贡献毛利 109.735 元，毛利率 91.4%
+   盈亏平衡 3481 单/月；LTV 548.67 元；LTV/CAC 4.57；CAC 回本 2.19 月
+三、共享平台 42000 元按 CPU-秒分摊（合计 15600000 CPU-秒）
+   订单：46.2% → 19385 元/月
+   搜索：30.8% → 12923 元/月
+   推荐：23.1% → 9692 元/月
+四、换分母：同一笔 61000 元，按订单 0.1017 元/单，按活跃用户 0.2033 元/人·月
+（dry-run：未写文件；加 -out report.txt 才落盘）

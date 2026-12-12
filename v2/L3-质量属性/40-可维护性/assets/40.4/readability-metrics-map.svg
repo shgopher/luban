@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="可读性的四个可测维度：命名、长度、复杂度、嵌套，各自对应一种度量、一个阈值和一种改法">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="340" y="34" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="bold" fill="#0f766e">可读性 = 四个能数出来的量，不是一个形容词</text>
+  <text x="340" y="58" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#57534e">同一段代码，四个维度各测各的；任一维超阈值，就是一次要处理的告警</text>
+
+  <g font-family="sans-serif">
+    <!-- 命名 -->
+    <rect x="28" y="82" width="300" height="132" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="46" y="108" font-size="16" font-weight="bold" fill="#0f766e">① 命名</text>
+    <text x="46" y="132" font-size="13" fill="#1c1917">度量：同一概念的写法数</text>
+    <text x="46" y="154" font-size="13" fill="#1c1917">阈值：1 个概念 = 1 种写法</text>
+    <text x="46" y="176" font-size="13" fill="#b45309">超了：读一次映射一次</text>
+    <text x="46" y="200" font-size="12" fill="#57534e">改法：建术语表 + lint 拦新增</text>
+
+    <!-- 长度 -->
+    <rect x="352" y="82" width="300" height="132" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="370" y="108" font-size="16" font-weight="bold" fill="#1d4ed8">② 长度</text>
+    <text x="370" y="132" font-size="13" fill="#1c1917">度量：函数行数、参数个数</text>
+    <text x="370" y="154" font-size="13" fill="#1c1917">阈值：≤ 40 行、≤ 4 个参数</text>
+    <text x="370" y="176" font-size="13" fill="#b45309">超了：一屏看不完、要翻签名</text>
+    <text x="370" y="200" font-size="12" fill="#57534e">改法：参数对象、按职责拆函数</text>
+
+    <!-- 复杂度 -->
+    <rect x="28" y="232" width="300" height="132" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="46" y="258" font-size="16" font-weight="bold" fill="#1d4ed8">③ 复杂度</text>
+    <text x="46" y="282" font-size="13" fill="#1c1917">度量：圈复杂度（判定点 +1）</text>
+    <text x="46" y="304" font-size="13" fill="#1c1917">阈值：≤ 10</text>
+    <text x="46" y="326" font-size="13" fill="#b45309">超了：要覆盖的分支太多</text>
+    <text x="46" y="350" font-size="12" fill="#57534e">改法：提前 return、策略表</text>
+
+    <!-- 嵌套 -->
+    <rect x="352" y="232" width="300" height="132" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="370" y="258" font-size="16" font-weight="bold" fill="#0f766e">④ 嵌套</text>
+    <text x="370" y="282" font-size="13" fill="#1c1917">度量：最大控制块层数</text>
+    <text x="370" y="304" font-size="13" fill="#1c1917">阈值：≤ 3 层（工作记忆 4±1）</text>
+    <text x="370" y="326" font-size="13" fill="#b45309">超了：读者脑子里叠不下</text>
+    <text x="370" y="350" font-size="12" fill="#57534e">改法：卫语句、抽子函数</text>
+  </g>
+  <text x="340" y="388" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534e">阈值是起点不是定律：40 / 10 可团队自定，4±1 是认知上限、别硬顶</text>
+</svg>

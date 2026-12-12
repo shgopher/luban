@@ -1,175 +1,100 @@
-# 44.30-mysql-emergency：应急手册的四组实验
+# 44.30-mysql-emergency：应急手册的可复现实验
 
-[44.30 MySQL 应急手册](../../../v2/L4-组件与技术/44-数据库/44.30-MySQL应急手册.md) 的配套代码（MySQL 8.0，Docker）。
+[44.30 MySQL 应急手册](../../../v2/L4-组件与技术/44-数据库/44.30-MySQL应急手册.md) 的配套代码。分两层：
+
+- **原理版**：`principle/main.go` 用 `atomic.Bool` + channel 模拟「kill 只置位、线程只在检查点看状态」，42 行 `go run` 可跑；
+- **生产版**：远程 MySQL 8.0.46（Docker 容器）跑真实巡检、长事务回滚、`Sending to client`、Rewriter SQL 改写、临时表 join 对照。
 
 ## 跑法
 
+### 原理版（本机）
+
 ```bash
-cd tools/examples/44.30-mysql-emergency
-bash code/run.sh              # 默认端口 33199
-PORT=33199 bash code/run.sh   # 指定端口
+cd tools/examples/44.30-mysql-emergency/principle
+go run main.go
 ```
 
-前置条件：
+真实输出：`raw/principle-kill-flag.txt`。不依赖数据库。
 
-- Docker（首次会拉取 `mysql:8.0`，镜像约 600MB）；
-- 本机有 `mysql` 8.0 客户端（脚本用它在宿主机发起多 session）；
-- 至少 1.5GB 空闲内存：实验会建一张 60.5MB 的表并把结果集流式发出去。
+### 生产版（远程 Linux，MySQL 8.0.46）
 
-脚本做的事：起容器 → 建 20 万行小表 `t` 和 60.5MB 大表 `big` → 造一个 20 万行不提交的长事务 → 跑巡检 SQL → `KILL` 长事务观察回滚 → 对 `Sending to client` 的语句先 `KILL QUERY` 再 `KILL CONNECTION` → 打印状态计数器 → 清理。
-
-## 实验文件
+实验机：Ubuntu 24.04.1 / Docker / mysql:8.0.46，容器 `luban4430-mysql`（不映射端口，仅 `docker exec`）。仓库脚本在 `production/`：
 
 | 文件 | 作用 |
 |---|---|
-| `code/00-setup.sql` | 建库、`t`（20 万行）、`big`（20 万行 × 300B ≈ 60.5MB） |
-| `code/01-patrol.sql` | 值班巡检：连接 / 执行 / 阻塞 / 事务一行看完 |
-| `code/02-long-trx.sql` | 20 万行更新后不提交，用 `SLEEP(300)` 挂住事务 |
-| `code/03-stream.sql` | 60MB 结果集，配合不读下游的管道复现 `Sending to client` |
-| `code/04-vars.sql` | 本节涉及的 10 个参数实际值（`max_connections=200` 由启动参数指定） |
+| `setup.sql` | 建库 `luban4430`、qr_demo/t1/t2_range（只创建，不删除已有对象） |
+| `timeline.sh` | 5 万行长事务 → 巡检 → KILL → 回滚时间线 |
+| `production/rewrite.sql` | Rewriter 插件规则、命中警告、失败路径与停用回退 |
+| `production/temp-table.sql` | 直接 join 与临时表 join 的 EXPLAIN ANALYZE 对照 |
+| `production/sending-to-client.sh` | 57.2MB 结果集下 `KILL QUERY` 无效、`KILL CONNECTION` 退出 |
+| `code/run.sh` | 本机 Docker 原四组实验（旧版，仍可用） |
+
+远程执行前先 `export LUBAN4430_PW=<实验库 root 密码>`，再由各脚本从环境变量读取，不把凭据写进仓库。执行方式见各脚本头部；本轮按用户约定**未删除任何远程容器、镜像、数据库对象或实验产物**。脚本本身不删除远程对象。
 
 ## 真实输出
 
-环境：MySQL **8.0.46**（`mysql:8.0` 容器），`innodb_buffer_pool_size=128M`、RR 隔离、页面 16KB。
-
-### 1. 数据量与参数
+### 1. 值班时间线（raw/timeline-remote.txt）
 
 ```text
-+--------+----------+--------+
-| t_rows | big_rows | big_mb |
-+--------+----------+--------+
-| 200000 |   200000 |   60.5 |
-+--------+----------+--------+
+19:18:59 告警：业务反馈订单表更新卡住，值班开始
+19:19:01 T0+3s 大事务已出现，线程 id=43，trx_rows_modified=50000
+19:19:02 conns=3 running=2 trx=1 big_trx=1 lock_waiters=0
+19:19:03 ROLLING BACK rows_modified=20848
+19:19:03 事务从 innodb_trx 消失，回滚结束
 ```
+
+### 2. Rewriter 改写（raw/rewrite-remote.txt）
+
+插件真名是 `Rewriter`，不是 `query_rewrite`；8.0.46 的 `rewrite_rules` 表**没有 `hits` 列**。命中证据是 `SHOW WARNINGS` 的 Note 1105 与 `Rewriter_number_rewritten_queries`，不是查 hits：
 
 ```text
-+---------------------------+----------------+
-| VARIABLE_NAME             | VARIABLE_VALUE |
-+---------------------------+----------------+
-| innodb_buffer_pool_size   | 134217728      |
-| innodb_old_blocks_time    | 1000           |
-| innodb_thread_concurrency | 0              |
-| join_buffer_size          | 262144         |
-| max_connections           | 200            |
-| net_buffer_length         | 16384          |
-| read_buffer_size          | 131072         |
-| sort_buffer_size          | 262144         |
-| tmp_table_size            | 16777216       |
-| wait_timeout              | 28800          |
-+---------------------------+----------------+
+Level  Code  Message
+Note   1105  Query 'SELECT * FROM qr_demo WHERE id + 1 = 42' rewritten to
+             'SELECT * FROM qr_demo WHERE id = 42 - 1' by a query rewrite plugin
+Rewriter_number_rewritten_queries  3
 ```
 
-### 2. 长事务与锁
+失败路径：`replacement` 的 `?` 多于 `pattern` → `ERROR 1644 (45000): Loading of some rule(s) failed.`，`Rewriter_reload_error=ON`，message 是 `Replacement has more parameter markers than pattern.`；回退是把 `enabled` 设 `NO` 后重新 `CALL query_rewrite.flush_rewrite_rules()`，`Rewriter_reload_error` 回到 OFF。
+
+### 3. 临时表加速对照（raw/temp-table-remote.txt、raw/temp-profiles-remote.txt）
+
+**本次未复现「快 70 倍」**：8.0.46 用 hash join，直接 join 的 `EXPLAIN ANALYZE` 是 110ms；物化 2000 行后 join 的 `actual time=47.3ms`，但 `SHOW PROFILES` 显示物化 `INSERT` 自己要 78.6ms，加建表和 join 共约 87.9ms，比直接 join 的 44.5ms 还慢。课程里 100 万行、5.7 BNL 的 71 秒结论需要旧版执行方式，本次未复现，正文已如实标注。
 
 ```text
-+-----------------+-----------+---------------------+-------------------+---------------------+
-| trx_id          | trx_state | trx_started         | trx_rows_modified | trx_mysql_thread_id |
-+-----------------+-----------+---------------------+-------------------+---------------------+
-|            2138 | RUNNING   | 2026-11-28 05:57:42 |            200000 |                  19 |
-| 562948310228992 | RUNNING   | 2026-11-28 05:57:29 |                 0 |                  14 |
-+-----------------+-----------+---------------------+-------------------+---------------------+
+Query_ID  Duration    Query
+1         0.04449650  direct join
+2         0.00093625  CREATE TEMPORARY TABLE
+3         0.07863900  INSERT INTO temp_t2 SELECT ...
+4         0.00829350  join temp_t2
 ```
 
-第二行是流式查询的一致性读事务：`trx_rows_modified=0`、`trx_mysql_thread_id=14`，对应 `SHOW PROCESSLIST` 里的客户端连接。**`innodb_trx` 里的事务不等于「大事务」**。
+### 4. Sending to client（raw/sending-remote.txt）
 
 ```text
-+------------+---------+
-| data_locks | waiting |
-+------------+---------+
-|     200377 |       0 |
-+------------+---------+
+67  Query  4  Sending to client  SELECT * FROM luban4430.big
+-- KILL QUERY 后 2 秒
+67  Query  7  Sending to client
+-- KILL CONNECTION
+still_there 0
 ```
 
-20 万行更新对应 **200,377** 条锁记录：1 行表级 `IX` + 20 万行 `X` 记录锁 + 间隙/supremum 锁。
+## 文件与跑法
 
-### 3. 巡检 SQL（长事务 + `Sending to client` 同时存在）
+| 文件 | 作用 |
+|---|---|
+| `principle/main.go` | Go 原理版：`atomic.Bool` 置位 + 容量为 2 的 channel 模拟 `net_buffer` |
+| `code/run.sh` | 本机 Docker 复现长事务回滚、`Sending to client`、巡检 SQL、计数器 |
+| `production/setup.sql` | 远程库 luban4430 建表：qr_demo/t1/t2_range/big |
+| `production/rewrite.sql` | Rewriter 规则、Note 1105 命中证据、ERROR 1644 失败路径与回退 |
+| `production/temp-table.sql` | hash join / 临时表 join 对照与 ERROR 1050 失败路径 |
+| `production/timeline.sh` | 5 万行长事务的时间线、巡检、kill、回滚 |
+| `production/sending-to-client.sh` | 57.2MB 结果集下 KILL QUERY 无效、KILL CONNECTION 有效 |
 
-```text
-+-------------------+-----------------+-----------------+-------------------+----------+---------+--------------+
-| threads_connected | max_connections | threads_running | sending_to_client | open_trx | big_trx | lock_waiters |
-+-------------------+-----------------+-----------------+-------------------+----------+---------+--------------+
-|                 4 |             200 |               3 |                 1 |        2 |       1 |            0 |
-+-------------------+-----------------+-----------------+-------------------+----------+---------+--------------+
-```
-
-`open_trx=2` 但 `big_trx=1`：另一个是只读的一致性读事务。
-
-### 4. `KILL` 长事务后的回滚
-
-```text
-KILL 之前：
-+---------------+-------+
-| Variable_name | Value |
-+---------------+-------+
-| Com_kill      | 0     |
-+---------------+-------+
-
-t+0  s ROLLING BACK rows_modified=176963 op=rollback
-t+1  s ROLLING BACK rows_modified=69686  op=rollback
-t+1  s ROLLING BACK rows_modified=13205  op=rollback
-t+2  s trx gone
-```
-
-`trx_rows_modified` 单调下降，是「回滚进行到哪」最直接的指标。20 万行回滚约 2 秒；行数越大越久，且期间锁不释放。
-
-### 5. `Sending to client`：`KILL QUERY` 无效，`KILL CONNECTION` 才退出
-
-```text
-+----+---------+------+-------------------+-------------------------+
-| id | command | time | state             | info                    |
-+----+---------+------+-------------------+-------------------------+
-| 65 | Query   |   10 | Sending to client | SELECT * FROM luban.big |
-+----+---------+------+-------------------+-------------------------+
-
--- KILL QUERY 65 之后 2 秒，仍是这一行
-+----+---------+------+-------------------+-------------------------+
-| id | command | time | state             | info                    |
-+----+---------+------+-------------------+-------------------------+
-| 65 | Query   |   10 | Sending to client | SELECT * FROM luban.big |
-+----+---------+------+-------------------+-------------------------+
-
--- KILL CONNECTION 65 之后
-+-------------+
-| still_there |
-+-------------+
-|           0 |
-+-------------+
-```
-
-服务端阻塞在网络写，写调用返回之前不会走到检查 `killed` 的埋点。同一时刻的内存：
-
-```text
-           before      blocked     delta
-VmRSS      529212 kB   529860 kB   +648 kB
-cgroup     740827136 B 750477312 B +9.2 MiB（页缓存）
-```
-
-60.5MB 的结果集经过服务端，常驻内存只多了不到 1MB——`net_buffer` 是「边读边发」的。
-
-### 6. 状态计数器
-
-```text
-+-------------------+-------+
-| Variable_name     | Value |
-+-------------------+-------+
-| Aborted_clients   | 2     |
-| Com_kill          | 3     |
-| Com_select        | 105   |
-| Connections       | 44    |
-| Queries           | 161   |
-| Questions         | 160   |
-| Threads_connected | 1     |
-| Threads_running   | 2     |
-+-------------------+-------+
-```
-
-`Com_kill=3`：长事务 1 次 + 大查询 2 次。`Questions` 与 `Queries` 都含监控连接自身的语句——`mysql` 客户端每次连接都会先执行 `select @@version_comment limit 1`，判读 QPS 时先扣掉这部分。
+远程复现脚本只创建自己的库和会话，**不删除远程任何对象**；重新灌数用 `INSERT IGNORE`，重新载入规则用 `enabled='NO'` 而非 `DELETE`。`code/run.sh` 是本机 Docker 实验，会清理它自己创建的临时容器。
 
 ## 浮动与假设
 
-- `trx_id`、线程 id、`trx_started`、耗时每次不同；20 万行回滚本机 2 秒左右，机器慢会到 5 秒以上。
-- `data_locks=200377` 由「20 万行 + 表锁 + supremum」决定，换行数会变。
-- `big_mb=60.5` 按 `SUM(LENGTH(pad)+17)` 估算，稳定；不同排序规则/页填充会差几 MB。
-- `VmRSS` 的绝对值取决于 Buffer Pool 是否已被预热；看**差值**，不看绝对值。60MB 表在 128M Buffer Pool 里会被缓存，第二次跑增量更小。
-- 60MB 流式阶段对宿主内存敏感：同时跑多个 MySQL 容器时，Docker VM 可能 OOM 并移除容器（现象是 `ERROR 2013` 后连接被拒）。单实例、≥1.5GB 空闲内存可稳定复现。
-- 并发槽位实验（`innodb_thread_concurrency=1` 让两条 10 表 join 从 2.583s 变成 3.816s）不在此脚本内，命令与输出见正文。
+- 线程 id、trx_id、耗时随机器漂移；看 `trx_rows_modified` 下降趋势、`still_there=0` 和状态变化。
+- 远程机 1 vCPU / 2GB，临时表对照受 hash join 版本影响，不能把 44.5ms 当线上阈值。
+- 本机 2026-11-28 的 RSS / cgroup 差值来自另一次 60.5MB 实验；正文已标注来源，不冒称远程实测。
+- query_rewrite 的规则用固定 id（9001/9002）可重跑；8.0.46 没有 hits 列，别拿旧版本教程的 SQL 直接查。

@@ -1,0 +1,26 @@
+=== 1) 客服账号查正确视图：只看到掩码列 ===
+id	customer_name	phone_masked	amount
+1001	张伟	138****8000	299.00
+1002	李娜	139****9000	1280.00
+1003	王芳	137****7000	59.00
+
+=== 2) 客服账号绕开视图直查基表：被拒绝 ===
+ERROR 1142 (42000) at line 1: SELECT command denied to user 'cs_read'@'localhost' for table 'orders'
+
+=== 3) 反例视图：掩码位数对但漏掉证件号列 ===
+id	customer_name	phone_masked	id_card
+1001	张伟	138****8000	110101199001011234
+1002	李娜	139****9000	310101199203054567
+1003	王芳	137****7000	440301198812128888
+
+=== 4) 权限核对：客服能看到哪些对象 ===
+Tables_in_maskdemo
+v_orders_bad
+v_orders_masked
+
+=== 5) 财务账号按授权查基表：拿到完整字段 ===
+id	customer_name	phone
+1001	张伟	13800138000
+
+=== 6) 可退：收回反例视图授权后，客服查询立即失败 ===
+ERROR 1142 (42000) at line 1: SELECT command denied to user 'cs_read'@'localhost' for table 'v_orders_bad'

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="400" viewBox="0 0 920 400" role="img" aria-labelledby="title desc">
+  <title id="title">欠配的账：省 1600 元，换来多少损失才不亏</title>
+  <desc id="desc">按峰值配 28 台 22400 元；配到峰值 90% 是 26 台 20800 元，每月省 1600 元，代价是每天 200 QPS 小时超载。盈亏平衡损失为每 QPS 小时 0.267 元，约每请求 0.000074 元。</desc>
+  <rect width="920" height="400" fill="#fcfbf8"/>
+  <text x="460" y="36" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="20" font-weight="bold" fill="#1f2937">水位不是 KPI 压出来的，是欠配单价算出来的</text>
+  <text x="460" y="60" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">同一条电商曲线：峰值 2800 QPS，单节点安全容量 100 QPS</text>
+
+  <rect x="36" y="92" width="386" height="256" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="124" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">按峰值配：28 台</text>
+  <text x="60" y="162" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#1f2937">22400 元/月 · 峰值时段也留 70% 水位</text>
+  <rect x="60" y="190" width="318" height="26" rx="6" fill="#d1fae5"/>
+  <rect x="60" y="190" width="270" height="26" rx="6" fill="#0f766e"/>
+  <text x="60" y="240" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#115e59">容量 2800 QPS 覆盖全部 24 小时</text>
+  <text x="60" y="280" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">利用率低看似浪费，买的是「接得住」</text>
+  <text x="60" y="316" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#115e59">排队放大 3.3 倍（ρ = 70%）</text>
+
+  <rect x="498" y="92" width="386" height="256" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="522" y="124" font-family="PingFang SC, Heiti SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">只配到峰值 90%：26 台</text>
+  <text x="522" y="162" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" fill="#1f2937">20800 元/月 · 每月省 1600 元</text>
+  <rect x="522" y="190" width="318" height="26" rx="6" fill="#fef3c7"/>
+  <rect x="522" y="190" width="244" height="26" rx="6" fill="#b45309"/>
+  <text x="522" y="240" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#92400e">每天 200 QPS·h 超载（≈ 72 万请求）</text>
+  <text x="522" y="280" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#64748b">1 QPS·h = 3600 个请求</text>
+  <text x="522" y="316" font-family="PingFang SC, Heiti SC, sans-serif" font-size="13" fill="#b45309">盈亏平衡：0.267 元/QPS·h ≈ 0.000074 元/请求</text>
+
+  <text x="460" y="378" text-anchor="middle" font-family="PingFang SC, Heiti SC, sans-serif" font-size="14" font-weight="bold" fill="#1d4ed8">被削掉的请求损失高于 0.000074 元/次，这 1600 元就不该省</text>
+</svg>

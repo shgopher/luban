@@ -1,0 +1,26 @@
+=== 1. 真实 Set-Cookie 与自动携带 ===
+POST /login -> 200 login ok
+  Set-Cookie: sid=q6LAix6VORHtC_R91xhkEg; Path=/; HttpOnly; Secure; SameSite=Lax
+GET /me（客户端没写代码带 Cookie） -> 200 200 user=alice role=user
+
+=== 2. 撤销：删服务端会话，被复制走的旧 sid 立刻 401 ===
+POST /logout -> 200 logout ok
+GET /me（登出后，浏览器 Cookie 已清） -> 401 session cookie missing
+GET /me（重放复制走的旧 sid） -> 401 session invalid (revoked)
+
+=== 3. 改角色：只改服务端那份状态 ===
+POST /login（重新登录） -> 200 login ok
+  Set-Cookie: sid=e8465Y5plwb7OrdZNG-pgw; Path=/; HttpOnly; Secure; SameSite=Lax
+GET /me（改之前） -> 200 200 user=alice role=user
+POST /promote -> 200 promote ok
+GET /me（改之后） -> 200 200 user=alice role=admin
+
+=== 4. Bearer：合法、篡改、alg:none ===
+GET /token -> 200 eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3OTc...
+GET /jwt/me（合法令牌） -> 200 200 sub=alice role=user
+GET /jwt/me（改 role 不签名） -> 401 签名不匹配
+GET /jwt/me（alg:none） -> 401 alg="none" 不在白名单
+
+=== 5. 可退：关闭验签开关，JWT 入口返回 503，Session 不受影响 ===
+GET /jwt/me（关闭验签后） -> 503 JWT disabled; fallback to session
+GET /me（关闭验签后） -> 200 200 user=alice role=admin
