@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260" role="img" aria-label="控制面与 sidecar 故障时业务流量被切断的路径图">
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="bold" fill="#0f766e">代理接管了流量，就成了业务的前置依赖</text>
+
+    <rect x="40" y="64" width="170" height="60" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="125" y="90" text-anchor="middle" font-weight="bold">控制面（istiod）</text>
+    <text x="125" y="110" text-anchor="middle" font-size="11">下发规则 / 签证书</text>
+
+    <g stroke="#1d4ed8" stroke-width="2" fill="none" stroke-dasharray="5 4">
+      <path d="M210 94 L340 94"/>
+      <path d="M210 108 L340 168"/>
+    </g>
+    <text x="274" y="86" text-anchor="middle" font-size="11" fill="#1d4ed8">xDS 推配置</text>
+
+    <rect x="344" y="60" width="160" height="56" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+    <text x="424" y="84" text-anchor="middle" font-weight="bold">A 的 sidecar</text>
+    <text x="424" y="103" text-anchor="middle" font-size="11">流量必经之路</text>
+
+    <rect x="344" y="146" width="160" height="56" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+    <text x="424" y="170" text-anchor="middle" font-weight="bold">B 的 sidecar</text>
+    <text x="424" y="189" text-anchor="middle" font-size="11">流量必经之路</text>
+
+    <rect x="540" y="104" width="108" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="594" y="132" text-anchor="middle" font-weight="bold">业务流量</text>
+
+    <g stroke="#1d4ed8" stroke-width="2" fill="none">
+      <path d="M504 88 L536 120"/>
+      <path d="M504 174 L536 144"/>
+    </g>
+
+    <rect x="24" y="218" width="632" height="32" rx="6" fill="#fff7ed" stroke="#b45309" stroke-width="1"/>
+    <text x="38" y="239" font-size="12">sidecar 挂 = 该 Pod 流量断；控制面挂 = 新规则推不下去。K8s 管理进程挂则不影响已运行业务。</text>
+  </g>
+</svg>

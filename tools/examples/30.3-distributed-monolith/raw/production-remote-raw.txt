@@ -1,0 +1,25 @@
+=== dry-run ===
+mode=dry-run：计划 deploy order -> deploy pricing；实际投递 0 次，MySQL 未连接，状态未写入
+rc=0
+=== release-ok ===
+=== 联合发布：order 与 pricing 必须一起发 ===
+deploy order    -> HTTP 200 order deployed
+deploy pricing  -> HTTP 200 pricing deployed
+联合发布成功：order=deployed pricing=deployed
+rc=0
+=== release-fail ===
+=== 联合发布：order 与 pricing 必须一起发 ===
+deploy order    -> HTTP 200 order deployed
+deploy pricing  -> HTTP 500 pricing deploy failed (injected 500)
+联合发布失败：1/2 成功；回滚已成功的服务 [order]
+rollback order    -> HTTP 200 order rolled back
+rc=3
+=== shared-write ===
+=== 共享表：两个服务都写 products 的第 1 行 ===
+order   写 price=180: HTTP 200 order wrote price=180 by=order; row now price=180 writer=order
+pricing 写 price=90:  HTTP 200 pricing wrote price=90 by=pricing; row now price=90 writer=pricing
+最终行: price=90 writer=pricing（先写的 180 被覆盖，谁都对不上自己的写入）
+rc=0
+=== bad-dsn ===
+ping mysql: dial tcp 127.0.0.1:33304: connect: connection refused
+rc=2

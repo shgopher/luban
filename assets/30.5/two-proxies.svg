@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="680" height="250" role="img" aria-label="一次 A 到 B 的调用在 Service Mesh 中经过两次 sidecar 代理的路径图">
+  <rect width="680" height="250" fill="#fcfbf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="34" font-size="18" font-weight="bold" fill="#0f766e">一次调用经过两次代理（每跳两次本地转发）</text>
+
+    <rect x="24" y="72" width="132" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="90" y="100" text-anchor="middle" font-weight="bold">A 业务容器</text>
+    <text x="90" y="120" text-anchor="middle" font-size="12" fill="#6b7280">只写业务逻辑</text>
+
+    <rect x="188" y="72" width="132" height="64" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+    <text x="254" y="100" text-anchor="middle" font-weight="bold">A 出站 sidecar</text>
+    <text x="254" y="120" text-anchor="middle" font-size="12" fill="#6b7280">超时 / 重试 / 染色</text>
+
+    <rect x="394" y="72" width="132" height="64" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+    <text x="460" y="100" text-anchor="middle" font-weight="bold">B 入站 sidecar</text>
+    <text x="460" y="120" text-anchor="middle" font-size="12" fill="#6b7280">mTLS 解密 / 策略检查</text>
+
+    <rect x="558" y="72" width="98" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="607" y="100" text-anchor="middle" font-weight="bold">B 业务容器</text>
+    <text x="607" y="120" text-anchor="middle" font-size="12" fill="#6b7280">只写业务逻辑</text>
+
+    <g stroke="#1d4ed8" stroke-width="2" fill="none">
+      <path d="M156 104 L182 104" marker-end="url(#arrow-blue)"/>
+      <path d="M320 104 L388 104" marker-end="url(#arrow-blue)"/>
+      <path d="M526 104 L552 104" marker-end="url(#arrow-blue)"/>
+    </g>
+    <text x="340" y="94" text-anchor="middle" font-size="12" fill="#1d4ed8">网络</text>
+
+    <text x="170" y="160" text-anchor="middle" font-size="13" fill="#b45309">① 本地回环</text>
+    <text x="540" y="160" text-anchor="middle" font-size="13" fill="#b45309">② 本地回环</text>
+
+    <rect x="24" y="190" width="632" height="42" rx="6" fill="#fff7ed" stroke="#b45309" stroke-width="1"/>
+    <text x="40" y="216" font-size="13">容量规划按「每跳多两次进程间转发 + 策略开销」算，不按「多一个代理」算。</text>
+  </g>
+  <defs>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

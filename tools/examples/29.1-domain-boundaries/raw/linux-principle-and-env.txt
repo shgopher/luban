@@ -1,0 +1,27 @@
+=== remote environment ===
+decn2JoL49VcE
+x86_64
+go version go1.24.5 linux/amd64
+=== principle ===
+=== 1 被几个上下文使用 ===
+被 4 个用:  1 个 (  5%) [id]
+被 3 个用:  3 个 ( 15%) [image_urls sale_price title]
+被 2 个用:  8 个 ( 40%) [attrs_json brand_id category_id description list_price promo_price sub_title weight_g]
+被 1 个用:  8 个 ( 40%) [audit_status cost locked on_hand status supplier_id tax_code warehouse_id]
+
+=== 2 每个上下文用到多少 ===
+catalog    12/20 ( 60%)， 8 个与它无关
+inventory   6/20 ( 30%)，14 个与它无关
+marketing  12/20 ( 60%)， 8 个与它无关
+trade       7/20 ( 35%)，13 个与它无关
+平均 9.25/20
+
+=== 3 两两重叠 Jaccard ===
+catalog    ∩ inventory  0.06
+catalog    ∩ marketing  0.71
+catalog    ∩ trade      0.27
+inventory  ∩ marketing  0.06
+inventory  ∩ trade      0.18
+marketing  ∩ trade      0.36
+=== ports ===
+38091-38093 free

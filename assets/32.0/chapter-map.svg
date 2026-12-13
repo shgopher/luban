@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-label="第32章数据模式骨架图：一份数据要同时服务写入和查询两种访问，拆成写模型与读模型，中间用事件或CDC同步，代价是陈旧窗口；下方标出快约15532倍、落后10000行、重建交叉点68.3%三个数字，对应账一到账三，并标注32.1到32.6六节">
+  <rect width="900" height="500" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">一份数据，两种访问：拆开，再连起来</text>
+
+  <rect x="300" y="56" width="300" height="40" rx="8" fill="#0f766e"/>
+  <text x="450" y="82" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" fill="#ffffff">同一批业务数据：写要规则，读要形状</text>
+
+  <path d="M450 96 L450 118 M250 118 L650 118 M250 118 L250 146 M650 118 L650 146" fill="none" stroke="#0f766e" stroke-width="2"/>
+
+  <!-- 写侧 -->
+  <rect x="90" y="146" width="320" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="250" y="174" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="16" font-weight="700" fill="#0f766e">写模型：规则与一致</text>
+  <text x="250" y="200" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">范式化 · 事务 · 聚合边界</text>
+  <text x="250" y="226" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">32.3 读写模型分离</text>
+  <text x="250" y="250" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">32.4 事件溯源（只存发生过什么）</text>
+  <text x="250" y="278" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#1d4ed8">查一次 136.56 ms（账一）</text>
+
+  <!-- 读侧 -->
+  <rect x="490" y="146" width="320" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="650" y="174" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">读模型：形状与速度</text>
+  <text x="650" y="200" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">宽表 · 预聚合 · 投影</text>
+  <text x="650" y="226" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">32.2 物化视图 · 32.5 投影与重建</text>
+  <text x="650" y="250" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">32.1 CQRS（两套模型 + 同步链路）</text>
+  <text x="650" y="278" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#1d4ed8">查一次 0.008792 ms，快约 15532 倍</text>
+
+  <!-- 同步链路 + 陈旧窗口 -->
+  <path d="M410 221 L490 221" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect x="382" y="300" width="136" height="30" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="450" y="320" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="600" fill="#92400e">事件 / CDC 同步</text>
+  <text x="450" y="352" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#b45309">代价：陈旧窗口，读侧落后约 10000 行（账二）</text>
+
+  <!-- 重建回路 -->
+  <path d="M650 296 L650 376 L250 376 L250 296" fill="none" stroke="#6b7280" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow2)"/>
+  <defs>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <text x="450" y="392" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6b7280">投影写错 / 口径改了：从事件重算（重建交叉点 d* = 68.3% 历史，账三）</text>
+
+  <!-- 横切 -->
+  <rect x="90" y="410" width="720" height="32" rx="8" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="450" y="431" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#374151">横切（32.6 共享数据库反模式）：多服务读写同一张表 = 表结构成了没人签字却人人遵守的契约</text>
+
+  <!-- 收尾 -->
+  <rect x="250" y="456" width="400" height="34" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="450" y="478" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#92400e">三笔账一起算：快多少、旧多久、何时重算</text>
+</svg>

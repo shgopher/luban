@@ -1,0 +1,9 @@
+[1] 下单产生事件：OrderPlaced v1 @2026-10-29T20:43:57+08:00
+[2] Commit：订单状态=placed，outbox 落库 1 条
+[3] 投递 evt-001 失败：connection refused
+[4] 首次投递：成功 0 / 待重投 1，订单状态仍是 placed
+[5] 重投 evt-001 成功
+[6] 重试后：成功 1 / 待重投 0
+  处理 OrderPlaced v1 payload=sku=sku-9,qty=2 trace=4bf92f
+  跳过重复 evt-001（幂等）
+[7] 同一事件到达两次：实际处理 1 次

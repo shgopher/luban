@@ -1,0 +1,83 @@
+===== 本机 macOS / Apple M1 / go1.27.1 darwin/arm64 =====
+$ cd tools/examples/29.2-context-map && go run .
+=== 手算对齐：1,234.50 → 1234*100+50 = 123450 分 ===
+=== 上游 v1（字符串金额）===
+A-1 -> 123450 分 CNY
+   Charge(99.99) 后余额 113451 分
+A-3 -> ACL 拒绝: acl v1: "1.234": 精度超过 2 位小数
+
+=== 上游 v2（int 分，字段改名）===
+A-1 -> 123450 分 CNY
+A-9 -> ACL 拒绝: acl v2: 不支持的币种 "USD"
+
+结论：Account / Money / Charge 在两次上游升级中改动 0 行
+
+$ cd prod && go run . -schema v2
+=== OHS+PL 上游已启动：http://127.0.0.1:18081，契约版本 v2 ===
+A-1 -> HTTP 200, X-PL-Version=v2, body={"id":"A-1","balance_cents":123450,"currency":"CNY"}
+   ACL 输出: id=A-1, 123450 分 CNY
+A-3 -> HTTP 200, X-PL-Version=v2, body={"id":"A-3","balance":"1.234","currency":"CNY"}
+   ACL 拒绝: acl(v2): 缺 balance_cents
+A-9 -> HTTP 200, X-PL-Version=v2, body={"id":"A-9","balance_cents":100,"currency":"USD"}
+   ACL 拒绝: acl: 不支持的币种 "USD"
+A-7 -> HTTP 200, X-PL-Version=v2, body={"id":"A-7","balance_cents":-50,"currency":"CNY"}
+   ACL 拒绝: acl(v2): 余额为负
+A-404 -> HTTP 404, X-PL-Version=v2, body={"error":"unknown id"}
+Charge(99.99) -> 余额 113451 分, err=<nil>
+上游已关闭：go run . -schema v1 可切回旧契约（领域代码不变）
+
+$ cd prod && go run . -schema v1 -dry-run
+=== OHS+PL 上游已启动：http://127.0.0.1:18081，契约版本 v1 ===
+A-1 -> HTTP 200, X-PL-Version=v1, body={"id":"A-1","balance":"1,234.50","currency":"CNY"}
+   ACL 输出: id=A-1, 123450 分 CNY
+A-3 -> HTTP 200, X-PL-Version=v1, body={"id":"A-3","balance":"1.234","currency":"CNY"}
+   ACL 拒绝: acl(v1): "1.234": 精度超过 2 位小数
+A-9 -> HTTP 200, X-PL-Version=v1, body={"id":"A-9","balance":"1.00","currency":"USD"}
+   ACL 拒绝: acl: 不支持的币种 "USD"
+A-7 -> HTTP 200, X-PL-Version=v1, body={"id":"A-7","balance":"-0.50","currency":"CNY"}
+   ACL 输出: id=A-7, -50 分 CNY
+A-404 -> HTTP 404, X-PL-Version=v1, body={"error":"unknown id"}
+dry-run：只翻译，不进入 Charge；可回滚空间 = 领域余额未变
+上游已关闭：go run . -schema v1 可切回旧契约（领域代码不变）
+
+===== 远程 Ubuntu 24.04.1 LTS / go1.24.5 linux/amd64 =====
+$ cd /tmp/29.2-context-map && go run .
+=== 手算对齐：1,234.50 → 1234*100+50 = 123450 分 ===
+=== 上游 v1（字符串金额）===
+A-1 -> 123450 分 CNY
+   Charge(99.99) 后余额 113451 分
+A-3 -> ACL 拒绝: acl v1: "1.234": 精度超过 2 位小数
+
+=== 上游 v2（int 分，字段改名）===
+A-1 -> 123450 分 CNY
+A-9 -> ACL 拒绝: acl v2: 不支持的币种 "USD"
+
+结论：Account / Money / Charge 在两次上游升级中改动 0 行
+
+$ cd /tmp/29.2-context-map/prod && go run . -addr 127.0.0.1:28081 -schema v2
+=== OHS+PL 上游已启动：http://127.0.0.1:28081，契约版本 v2 ===
+A-1 -> HTTP 200, X-PL-Version=v2, body={"id":"A-1","balance_cents":123450,"currency":"CNY"}
+   ACL 输出: id=A-1, 123450 分 CNY
+A-3 -> HTTP 200, X-PL-Version=v2, body={"id":"A-3","balance":"1.234","currency":"CNY"}
+   ACL 拒绝: acl(v2): 缺 balance_cents
+A-9 -> HTTP 200, X-PL-Version=v2, body={"id":"A-9","balance_cents":100,"currency":"USD"}
+   ACL 拒绝: acl: 不支持的币种 "USD"
+A-7 -> HTTP 200, X-PL-Version=v2, body={"id":"A-7","balance_cents":-50,"currency":"CNY"}
+   ACL 拒绝: acl(v2): 余额为负
+A-404 -> HTTP 404, X-PL-Version=v2, body={"error":"unknown id"}
+Charge(99.99) -> 余额 113451 分, err=<nil>
+上游已关闭：go run . -schema v1 可切回旧契约（领域代码不变）
+
+$ cd /tmp/29.2-context-map/prod && go run . -addr 127.0.0.1:28081 -schema v1 -dry-run
+=== OHS+PL 上游已启动：http://127.0.0.1:28081，契约版本 v1 ===
+A-1 -> HTTP 200, X-PL-Version=v1, body={"id":"A-1","balance":"1,234.50","currency":"CNY"}
+   ACL 输出: id=A-1, 123450 分 CNY
+A-3 -> HTTP 200, X-PL-Version=v1, body={"id":"A-3","balance":"1.234","currency":"CNY"}
+   ACL 拒绝: acl(v1): "1.234": 精度超过 2 位小数
+A-9 -> HTTP 200, X-PL-Version=v1, body={"id":"A-9","balance":"1.00","currency":"USD"}
+   ACL 拒绝: acl: 不支持的币种 "USD"
+A-7 -> HTTP 200, X-PL-Version=v1, body={"id":"A-7","balance":"-0.50","currency":"CNY"}
+   ACL 输出: id=A-7, -50 分 CNY
+A-404 -> HTTP 404, X-PL-Version=v1, body={"error":"unknown id"}
+dry-run：只翻译，不进入 Charge；可回滚空间 = 领域余额未变
+上游已关闭：go run . -schema v1 可切回旧契约（领域代码不变）

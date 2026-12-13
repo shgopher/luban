@@ -1,0 +1,8 @@
+$ git -C /tmp/luban-297-notrepo-20261213 log --pretty=format:__COMMIT__ --name-only
+fatal: not a git repository (or any of the parent directories): .git
+
+$ git -C /tmp/luban-297-short-20261213-... log --pretty=format:__COMMIT__ --name-only | go -C tools/examples/29.7-service-boundary run ./production
+数据不足：只有 2 次可用提交，少于 -min-commits=3；不下边界结论
+exit status 3
+
+环境：go1.27.1 darwin/arm64，git 2.56.0。第二条路径中 go run 把程序退出码 3 显示为 “exit status 3”。

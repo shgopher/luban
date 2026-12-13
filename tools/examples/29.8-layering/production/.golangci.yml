@@ -1,0 +1,14 @@
+run:
+  timeout: 1m
+linters:
+  disable-all: true
+  enable:
+    - depguard
+linters-settings:
+  depguard:
+    list-type: blacklist
+    include-go-root: false
+    packages:
+      - example.com/layered/infra
+    packages-with-error-message:
+      - example.com/layered/infra: "domain 不能依赖 infra：接口留在 domain，实现放 infra"

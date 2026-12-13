@@ -1,0 +1,5 @@
+# 正常路由：请求头 X-Api-Version=2 走新版，其余走旧版
+map $http_x_api_version $backend {
+    default v1;
+    "2"     v2;
+}

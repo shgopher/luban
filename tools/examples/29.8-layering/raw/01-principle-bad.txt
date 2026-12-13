@@ -1,0 +1,8 @@
+ILLEGAL /domain/order/entity.go → shop/order/infrastructure/persistence
+         domain 不能依赖 infrastructure（严格分层）
+CROSS-AGG /domain/order/service.go → shop/order/domain/inventory
+          聚合 order 直接依赖聚合 inventory：跨聚合必须走应用层
+
+结论：发现 2 处违规
+exit status 1
+exit=1

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="t d">
+  <title id="t">“客户”在四个上下文里是四个类型</title>
+  <desc id="d">同一个中文词“客户”，在会员上下文是 Member，在交易上下文是 Buyer，在财务上下文是 Payer，在风控上下文是 Subject；四者各自有不同不变量，不能合并成一个 Customer。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="13" fill="#b45309">同一个词，四个定义都成立——边界不同</text>
+  <rect x="252" y="146" width="176" height="54" rx="12" fill="#1d4ed8"/>
+  <text x="340" y="168" font-family="sans-serif" font-size="15" fill="#ffffff" text-anchor="middle">客户</text>
+  <text x="340" y="187" font-family="monospace" font-size="12" fill="#ffffff" text-anchor="middle">customer</text>
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M262 160 L168 74"/><path d="M418 160 L512 74"/>
+    <path d="M262 188 L168 286"/><path d="M418 188 L512 286"/>
+  </g>
+  <g font-family="sans-serif" font-size="12" fill="#0f766e">
+    <rect x="24" y="48" width="192" height="66" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="36" y="68">会员 member</text>
+    <text x="36" y="86" font-family="monospace" font-size="11">Member{Phone,...}</text>
+    <text x="36" y="104">不变量：手机号唯一</text>
+
+    <rect x="464" y="48" width="192" height="66" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="476" y="68">交易 trade</text>
+    <text x="476" y="86" font-family="monospace" font-size="11">Buyer{AddressID,...}</text>
+    <text x="476" y="104">不变量：可游客、有收货地</text>
+
+    <rect x="24" y="262" width="192" height="66" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="36" y="282">财务 billing</text>
+    <text x="36" y="300" font-family="monospace" font-size="11">Payer{AccountNo,...}</text>
+    <text x="36" y="318">不变量：有账户与账期</text>
+
+    <rect x="464" y="262" width="192" height="66" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="476" y="282">风控 risk</text>
+    <text x="476" y="300" font-family="monospace" font-size="11">Subject{Score,...}</text>
+    <text x="476" y="318">不变量：有评分与名单态</text>
+  </g>
+  <text x="340" y="340" font-family="sans-serif" font-size="12" fill="#b45309" text-anchor="middle">跨上下文要翻译；同一个上下文里有两个定义才是混乱</text>
+</svg>

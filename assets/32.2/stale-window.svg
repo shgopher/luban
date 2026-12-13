@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260" role="img" aria-label="陈旧窗口时间线：订单写入后视图未刷新，读者看到旧值；刷新后两侧对账一致">
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <text x="340" y="34" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">陈旧窗口：用户可以看见旧数据的时间</text>
+
+  <line x1="70" y1="132" x2="620" y2="132" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <circle cx="150" cy="132" r="7" fill="#1d4ed8"/>
+  <circle cx="360" cy="132" r="7" fill="#b45309"/>
+  <circle cx="530" cy="132" r="7" fill="#0f766e"/>
+
+  <text x="150" y="108" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1d4ed8">写入 1000 单</text>
+  <text x="150" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#334155">orders +1000</text>
+
+  <text x="360" y="108" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">用户查大屏</text>
+  <text x="360" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#334155">MV 仍是 6454571.00</text>
+
+  <text x="530" y="108" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">刷新完成</text>
+  <text x="530" y="160" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#334155">MV = 6554571.00</text>
+
+  <rect x="150" y="190" width="380" height="40" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1"/>
+  <text x="340" y="216" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#b45309">实测：陈旧 1000 行 / 2.026 秒（页面应写「数据截至 HH:MM」）</text>
+
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

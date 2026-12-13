@@ -1,0 +1,66 @@
+$ docker exec luban315-pg psql -U postgres -f /tmp/reliable.sql
+CREATE TABLE
+INSERT 0 1
+CREATE TABLE
+CREATE TABLE
+消耗记录表 consumed 已建，event_id 是主键（唯一约束由它提供）
+
+=== 实验 1a：无幂等，同一事件投递两次 → 重复入账 ===
+UPDATE 1
+UPDATE 1
+ 最终余额（应为 0，实际）
+--------------------------
+                        2
+(1 row)
+
+=== 实验 1b：去重表 + 业务写入同事务 → 恰好一次 ===
+UPDATE 1
+TRUNCATE TABLE
+BEGIN
+INSERT 0 1
+UPDATE 1
+COMMIT
+BEGIN
+INSERT 0 0
+COMMIT
+ 最终余额（应恰好 1）
+----------------------
+                    1
+(1 row)
+
+ 去重表行数（应为 1）
+----------------------
+                    1
+(1 row)
+
+=== 实验 2：去重标记与业务不在同一事务 → 记了没做（消息永久丢失）===
+UPDATE 1
+TRUNCATE TABLE
+BEGIN
+INSERT 0 1
+COMMIT
+ 去重表里有 evt-2 吗（1=记了）
+-------------------------------
+                             1
+(1 row)
+
+ 业务余额（0=没做）
+--------------------
+                  0
+(1 row)
+
+重投时 evt-2 命中去重表被跳过，这条事件永远不会被处理 —— 这就是必须同事务的原因
+
+=== 实验 3：去重表没有唯一约束 → ON CONFLICT 直接报错 ===
+CREATE TABLE
+psql:/tmp/reliable.sql:49: ERROR:  there is no unique or exclusion constraint matching the ON CONFLICT specification
+（上面这条应当报错：没有唯一/排他约束匹配 ON CONFLICT 规范）
+
+=== 实验 4：毒消息转死信 + 位点继续 + 重放 ===
+INSERT 0 1
+ event_id | attempts |                 last_error
+----------+----------+---------------------------------------------
+ evt-bad  |        3 | invalid input syntax for type bigint: "abc"
+(1 row)
+
+毒消息带 3 次尝试记录进了死信表，后续消息不再被它卡住；修好数据后按 event_id 重放即可

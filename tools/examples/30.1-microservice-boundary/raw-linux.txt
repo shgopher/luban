@@ -1,0 +1,17 @@
+== bench (remote linux) ==
+进程内调用       1.46 ns/次（累加和 200010000，防止循环被编译器优化掉）
+HTTP 调用    p50=46.929µs  p99=186.451µs
+p50 倍数     32237×
+p99 倍数     128079×
+（本机 loopback，不含跨机网络与序列化；跨机还要再加一个网络往返）
+== inproc (rollback mode) ==
+进程内调用 addOne(41)=42；不经过网络，没有拒连/超时这两条失败路径
+== refused (no server on 38082) ==
+调用失败：Get "http://127.0.0.1:38082/pay": dial tcp 127.0.0.1:38082: connect: connection refused（用时 203.984µs）
+== server start ==
+支付服务已启动：http://127.0.0.1:38081/pay
+== success ==
+调用成功：status=200 body="paid\n" 用时 1.923048ms
+== timeout (delay=800ms, timeout=200ms) ==
+调用失败：Get "http://127.0.0.1:38081/pay?delay=800": context deadline exceeded（用时 200.686152ms）
+== server stopped (own pid only) ==

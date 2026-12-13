@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" width="880" height="520" role="img" aria-labelledby="t d">
+  <title id="t">编排与协同：流程知识放在哪里</title>
+  <desc id="d">左图：编排由一个协调者保存状态机，向四个服务发命令并收回复。右图：协同没有中心，事件广播后由各订阅者自行决定下一步。</desc>
+  <rect width="880" height="520" fill="#fcfbf8"/>
+  <g font-family="-apple-system, PingFang SC, sans-serif" font-size="16" fill="#1f2937">
+    <text x="220" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f766e">编排：流程知识在一个协调者手里</text>
+    <text x="660" y="36" text-anchor="middle" font-size="20" font-weight="bold" fill="#b45309">协同：流程知识散在各订阅者手里</text>
+    <line x1="440" y1="52" x2="440" y2="500" stroke="#d6d3d1" stroke-dasharray="6 6"/>
+
+    <!-- 左：编排 -->
+    <rect x="70" y="70" width="300" height="70" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="220" y="98" text-anchor="middle" font-weight="bold">协调者（状态机）</text>
+    <text x="220" y="122" text-anchor="middle" font-size="13">next=2 · 知道下一步、知道谁补偿</text>
+    <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#teal)">
+      <path d="M220 140 L220 190"/><path d="M100 190 L340 190"/><path d="M100 190 L100 230"/><path d="M180 190 L180 230"/><path d="M260 190 L260 230"/><path d="M340 190 L340 230"/>
+    </g>
+    <g font-size="13" fill="#0f766e" text-anchor="middle">
+      <text x="100" y="218">命令</text><text x="180" y="218">命令</text><text x="260" y="218">命令</text><text x="340" y="218">命令</text>
+    </g>
+    <g fill="#ffffff" stroke="#0f766e" stroke-width="1.5">
+      <rect x="60" y="232" width="80" height="48" rx="8"/><rect x="140" y="232" width="80" height="48" rx="8"/>
+      <rect x="220" y="232" width="80" height="48" rx="8"/><rect x="300" y="232" width="80" height="48" rx="8"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="100" y="260">库存</text><text x="180" y="260">支付</text><text x="260" y="260">发货</text><text x="340" y="260">通知</text>
+    </g>
+    <g stroke="#94a3b8" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#gray)">
+      <path d="M100 282 L100 320 L220 320 L220 142"/><path d="M180 282 L180 306 L220 306"/>
+      <path d="M260 282 L260 294 L220 294"/><path d="M340 282 L340 312 L220 312"/>
+    </g>
+    <text x="220" y="345" text-anchor="middle" font-size="13" fill="#64748b">每条命令都有回复，收件人写在状态机里</text>
+    <rect x="70" y="370" width="300" height="100" rx="10" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="88" y="396" font-size="14" font-weight="bold" fill="#0f766e">加一步：改状态机 + 一个 activity</text>
+    <text x="88" y="421" font-size="13">可见性强：流程停在哪一状态一眼可见</text>
+    <text x="88" y="444" font-size="13">代价：协调者成单点，要高可用</text>
+
+    <!-- 右：协同 -->
+    <rect x="480" y="70" width="330" height="70" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="645" y="98" text-anchor="middle" font-weight="bold">事件总线（谁都能听）</text>
+    <text x="645" y="122" text-anchor="middle" font-size="13">发布方不认识订阅方</text>
+    <g stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#amber)">
+      <path d="M645 140 L645 172"/><path d="M540 172 L750 172"/>
+      <path d="M540 172 L540 214"/><path d="M610 172 L610 214"/><path d="M680 172 L680 214"/><path d="M750 172 L750 214"/>
+    </g>
+    <g fill="#ffffff" stroke="#b45309" stroke-width="1.5">
+      <rect x="495" y="216" width="90" height="48" rx="8"/><rect x="565" y="216" width="90" height="48" rx="8"/>
+      <rect x="635" y="216" width="90" height="48" rx="8"/><rect x="705" y="216" width="90" height="48" rx="8"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="540" y="244">库存</text><text x="610" y="244">支付</text><text x="680" y="244">发货</text><text x="750" y="244">通知</text>
+    </g>
+    <g stroke="#b45309" stroke-width="1.5" fill="none" marker-end="url(#amber)">
+      <path d="M540 264 L540 294 L645 294 L645 142"/>
+      <path d="M610 264 L610 282 L645 282"/><path d="M680 264 L680 288 L645 288"/><path d="M750 264 L750 276 L645 276"/>
+    </g>
+    <text x="645" y="320" text-anchor="middle" font-size="13" fill="#92400e">下一步写在哪，取决于谁订阅了谁的事件</text>
+    <rect x="480" y="370" width="330" height="100" rx="10" fill="#fffbeb" stroke="#b45309"/>
+    <text x="498" y="396" font-size="14" font-weight="bold" fill="#b45309">加一步：新增订阅者 + 问谁负责补偿</text>
+    <text x="498" y="421" font-size="13">可见性弱：流程要靠事件链拼出来</text>
+    <text x="498" y="444" font-size="13">代价：漏一个订阅者，就漏一条补偿</text>
+  </g>
+  <defs>
+    <marker id="teal" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#0f766e"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b45309"/></marker>
+    <marker id="gray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#94a3b8"/></marker>
+  </defs>
+</svg>

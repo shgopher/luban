@@ -1,0 +1,40 @@
+﻿# 上下文	类型	聚合	便利贴文本（Tab 分隔；# 开头为注释）
+trade	cmd	Order	提交订单
+trade	evt	Order	订单已提交
+trade	cmd	Order	支付订单
+trade	evt	Order	支付已到账
+trade	policy		支付已到账则通知履约
+trade	cmd	Order	取消订单
+trade	evt	Order	订单已取消
+trade	cmd	Order	确认收货
+trade	evt	Order	订单已完成
+trade	cmd	Refund	申请退款
+trade	evt	Refund	退款已受理
+trade	read		我的订单列表
+trade	hot		订单状态到底有几种？
+inventory	cmd	Stock	预占库存
+inventory	evt	Stock	库存已预占
+inventory	cmd	Stock	释放库存
+inventory	evt	Stock	库存已释放
+inventory	cmd	Stock	扣减库存
+inventory	evt	Stock	库存已扣减
+inventory	evt		库存已同步
+fulfillment	cmd	Shipment	创建发货单
+fulfillment	evt	Shipment	发货单已创建
+fulfillment	evt	Shipment	包裹已出库
+fulfillment	evt	Shipment	包裹已揽收
+fulfillment	evt	Shipment	包裹已到达分拣中心
+fulfillment	evt	Shipment	包裹已发出派送
+fulfillment	evt	Shipment	包裹已签收
+fulfillment	evt	Shipment	签收异常已登记
+fulfillment	evt	Shipment	退货已入库
+fulfillment	evt	Shipment	换货已重发
+fulfillment	read		待发货列表
+marketing	cmd	Campaign	创建活动
+marketing	evt	Campaign	活动已上线
+marketing	cmd	Coupon	发放优惠券
+marketing	evt	Coupon	优惠券已发放
+marketing	cmd	Campaign	结束活动
+marketing	evt	Campaign	活动已结束
+marketing	hot		活动价和会员价哪个优先？
+marketing	hot		券能不能叠加？

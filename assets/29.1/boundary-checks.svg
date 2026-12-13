@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" width="680" height="310" role="img" aria-label="语言、变更、团队三条判据如何决定边界画在包还是服务">
+  <rect width="680" height="310" fill="#fcfbf8"/>
+  <text x="20" y="26" font-family="sans-serif" font-size="16" font-weight="bold" fill="#1d4ed8">三条判据，三个问题</text>
+  <text x="20" y="46" font-family="sans-serif" font-size="11" fill="#1d4ed8">任何一条说「该拆」，就先拆；三条冲突时先按团队落地</text>
+
+  <rect x="20" y="62" width="196" height="108" rx="8" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="32" y="84" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">语言判据</text>
+  <text x="32" y="104" font-family="sans-serif" font-size="11" fill="#1d4ed8">同一个词，两个地方定义一样吗？</text>
+  <text x="32" y="124" font-family="sans-serif" font-size="10" fill="#1d4ed8">订单 = 购买承诺 / 待发货任务</text>
+  <text x="32" y="142" font-family="sans-serif" font-size="10" fill="#1d4ed8">/ 应收凭据 → 定义不同就分开</text>
+  <text x="32" y="160" font-family="sans-serif" font-size="10" fill="#b45309">边界画在：定义不同的两处中间</text>
+
+  <rect x="242" y="62" width="196" height="108" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="254" y="84" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">变更判据</text>
+  <text x="254" y="104" font-family="sans-serif" font-size="11" fill="#0f766e">两组规则会因不同原因被改吗？</text>
+  <text x="254" y="124" font-family="sans-serif" font-size="10" fill="#0f766e">价格随促销改、库存随入库改</text>
+  <text x="254" y="142" font-family="sans-serif" font-size="10" fill="#0f766e">→ 会，就别放进同一个模型</text>
+  <text x="254" y="160" font-family="sans-serif" font-size="10" fill="#b45309">边界画在：变更原因不同的地方</text>
+
+  <rect x="464" y="62" width="196" height="108" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="476" y="84" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">团队判据</text>
+  <text x="476" y="104" font-family="sans-serif" font-size="11" fill="#b45309">两个团队都有这个模型的修改权吗？</text>
+  <text x="476" y="124" font-family="sans-serif" font-size="10" fill="#b45309">有 → 要么合团队，要么切开</text>
+  <text x="476" y="142" font-family="sans-serif" font-size="10" fill="#b45309">评审权冲突会拖住发布与值班</text>
+  <text x="476" y="160" font-family="sans-serif" font-size="10" fill="#b45309">边界画在：修改权归属的分界</text>
+
+  <path d="M118 170 V196 H340 V212 M340 170 V212 M562 170 V196 H340 V212" stroke="#b45309" stroke-width="2" fill="none"/>
+  <path d="M340 212 V228" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber-291b)"/>
+  <defs>
+    <marker id="arrow-amber-291b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect x="128" y="232" width="424" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="142" y="252" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f766e">先按团队落地：同一个服务里用包边界切开模型</text>
+  <text x="142" y="272" font-family="sans-serif" font-size="11" fill="#0f766e">团队真的分开时，再把包边界升成服务边界 —— 顺序可逆，成本最低</text>
+  <text x="20" y="302" font-family="sans-serif" font-size="11" fill="#b45309">⚠ 反过来先拆服务：模型还没切干净，网络却先加上了，于是得到分布式单体。</text>
+</svg>

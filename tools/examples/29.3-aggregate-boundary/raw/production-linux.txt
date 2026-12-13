@@ -1,0 +1,28 @@
+=== MODE=lost ===
+两个命令都读到 total=129 version=1
+cmd1 UPDATE total=159 -> RowsAffected=1（没有版本条件，静默成功）
+cmd2 UPDATE total=129（旧快照）, status=cancelled -> RowsAffected=1
+结果：id=ord-1001 total=129 version=1 status=cancelled
+=== MODE=guard ===
+两个命令都读到 total=129 version=1
+cmd1 WHERE version=1 -> RowsAffected=1
+cmd2 WHERE version=1 -> RowsAffected=0（0 = 冲突，被挡住）
+重试：重新读到 total=159 version=2，取消但保留新总价
+重试 WHERE version=2 -> RowsAffected=1
+结果：id=ord-1001 total=159 version=3 status=cancelled
+=== MODE=lock ===
+tx1 拿到 ord-1001 的行锁，total=129
+tx2 等锁 2.00s -> Error 1205 (HY000): Lock wait timeout exceeded; try restarting transaction
+tx1 持锁 2.11s 后提交；tx2 true
+单聚合写上限 = 1 / 2.11s = 0.48 写/秒；开 100 个连接仍是 0.48
+=== MODE=boundary ===
+同一事务：明细求和=159，订单总价同步更新为 159，COMMIT 成功
+跨聚合：订单状态已提交为 paying；库存扣 11 件 RowsAffected=0，库存仍为 10
+补偿前：id=ord-1001 total=159 version=3 status=paying
+补偿后：id=ord-1001 total=159 version=4 status=pending
+=== MODE=restore ===
+已复位：id=ord-1001 total=129 version=1 status=pending
+=== MODE=dry-run ===
+dry-run：不连接数据库，不写入任何行。
+  UPDATE orders SET total=159, version=version+1 WHERE id='ord-1001' AND version=1;
+  UPDATE stock SET qty=qty-11 WHERE sku='SKU-1' AND qty>=11;

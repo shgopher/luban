@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 730" width="1240" height="730" role="img" aria-labelledby="title desc">
+  <title id="title">第 30 章微服务骨架图</title>
+  <desc id="desc">左边是三次决策：从全量发布问题到网络边界切开、粒度取舍、切错成为分布式单体；右边是拆完必补的四件事：治理、版本、查询、路由；底部是治理平台与落地清单。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="730" fill="#fcfbf8"/>
+  <text x="40" y="48" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#0f766e">第 30 章 · 用网络边界换独立部署，代价是全链路都要自己管</text>
+
+  <rect x="40" y="80" width="470" height="76" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="275" y="112" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#b45309">问题：改一处要全量发布</text>
+  <text x="275" y="140" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">五个服务一起发版，一起回滚</text>
+  <path d="M 275 156 L 275 186" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="190" width="470" height="86" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="275" y="221" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#0f766e">用网络边界切开（30.1）</text>
+  <text x="275" y="247" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">独立部署 + 独占数据</text>
+  <text x="275" y="269" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">调用从纳秒变成微秒，跨进程失败要自己处理</text>
+  <path d="M 275 276 L 275 306" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="310" width="470" height="76" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="275" y="342" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#0f766e">切多细？看变更面与调用链（30.2）</text>
+  <text x="275" y="369" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">拆细只优化一头，另一头通常变差</text>
+  <path d="M 275 386 L 275 416" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="420" width="470" height="76" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="275" y="452" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#b45309">切错的样子：分布式单体（30.3）</text>
+  <text x="275" y="479" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">部署分开，改一次仍要几个服务同发</text>
+  <path d="M 510 233 C 538 233, 544 112, 566 112" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 275 496 L 275 576" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="570" y="80" width="630" height="64" rx="12" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="885" y="120" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" fill="#1d4ed8">拆开之后，多出四件必须自己建的事</text>
+
+  <rect x="570" y="170" width="630" height="78" rx="12" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="885" y="201" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#1d4ed8">谁还在？发现 / 限流 / 熔断（30.4）</text>
+  <text x="885" y="228" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">搬进同 Pod 的代理 Sidecar（30.5）</text>
+
+  <rect x="570" y="266" width="630" height="78" rx="12" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="885" y="297" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#1d4ed8">版本对不上？共存窗口内任意组合可用（30.6）</text>
+  <text x="885" y="324" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">组合数随版本数相乘，只能抽样验证</text>
+
+  <rect x="570" y="362" width="630" height="78" rx="12" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="885" y="393" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#1d4ed8">查询跨了库？读模型或接受近似（30.7）</text>
+  <text x="885" y="420" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">没有全局索引，跨服务分页做不到精确</text>
+
+  <rect x="570" y="458" width="630" height="78" rx="12" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="885" y="489" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#1d4ed8">请求去哪？路由先筛候选（30.8）</text>
+  <text x="885" y="516" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">负载均衡再从候选里挑一个</text>
+  <path d="M 885 536 L 885 576" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="580" width="1160" height="84" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <line x1="620" y1="596" x2="620" y2="648" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="330" y="617" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#0f766e">谁来管这一切：治理平台（30.9）</text>
+  <text x="330" y="645" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">策略放平台还是放代码，是两条路</text>
+  <text x="910" y="617" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#0f766e">上线前逐项对账：落地清单（30.10）</text>
+  <text x="910" y="645" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">七项基础设施缺一项就退化</text>
+
+  <text x="40" y="703" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" fill="#b45309">带走一句话：拆开是拿「调用变贵、链路变长」换「一次变更只发一个服务」；收益只在后者真正兑现时出现。</text>
+</svg>

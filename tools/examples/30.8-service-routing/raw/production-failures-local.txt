@@ -1,0 +1,10 @@
+# 本机失败路径①与可退（127.0.0.1:1 无 Redis，macOS arm64 / Go 1.27.1）
+$ go run . -addr 127.0.0.1:1
+连不上配置中心：dial tcp 127.0.0.1:1: connect: connection refused
+
+$ go run . -addr 127.0.0.1:1 -local-fallback
+配置中心不可用（dial tcp 127.0.0.1:1: connect: connection refused），走本地兜底规则
+-- 本地兜底 --
+规则：host = 172.22.3.* => host = 172.22.3.* | method = get*,find*,is* => role = read
+  bj-web   -> [172.22.3.91, 172.22.3.92, 172.22.3.94]
+  out-api  -> [172.22.3.91, 172.22.3.92, 172.22.3.94, 172.22.3.97, 10.20.153.10]

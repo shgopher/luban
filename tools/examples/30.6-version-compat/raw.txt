@@ -1,0 +1,66 @@
+# 30.6 服务版本与兼容 · 原始回显
+# 采集日期：2026-12-13
+
+## 原理版（本机 macOS / Apple M1 / Go 1.27.1）
+命令：cd principle && go run main.go
+
+组合总数 32；已测 6（组合覆盖率 18.8%）；流量覆盖率 73.0%
+手算：全旧 0.9^5=0.59049 单新 0.1*0.9^4=0.06561 双新 0.01*0.9^3=0.00729
+补测优先级 1：mask=2 权重=0.0656
+补测优先级 2：mask=4 权重=0.0656
+补测优先级 3：mask=8 权重=0.0656
+
+## 原理版（远程 Linux / x86_64 / Go 1.24.5）
+命令：cd /root/luban306-306 && go run main.go
+
+组合总数 32；已测 6（组合覆盖率 18.8%）；流量覆盖率 73.0%
+手算：全旧 0.9^5=0.59049 单新 0.1*0.9^4=0.06561 双新 0.01*0.9^3=0.00729
+补测优先级 1：mask=2 权重=0.0656
+补测优先级 2：mask=4 权重=0.0656
+补测优先级 3：mask=8 权重=0.0656
+
+## 生产版（远程 Linux：Ubuntu 24.04.1 / x86_64 / Docker 29.10.2 / nginx 1.27.5-alpine / Go 1.24.5）
+命令：cd /root/luban306-306 && bash verify.sh
+
+### 正常：无版本头走 v1 ###
+{"id":42,"amount_yuan":100}
+### 正常：X-Api-Version=2 走 v2 ###
+{"id":42,"amount_yuan":100,"amount_cents":10000,"currency":"CNY","schema_version":2}
+### 新客户端 tolerant 读 v2 ###
+HTTP 200 | body={"id":42,"amount_yuan":100,"amount_cents":10000,"currency":"CNY","schema_version":2}
+decode[tolerant] OK: id=42 payable_cents=10000 currency="CNY" schema=2
+### 新客户端 tolerant 读 v1（缺字段用默认值） ###
+HTTP 200 | body={"id":42,"amount_yuan":100}
+decode[tolerant] OK: id=42 payable_cents=10000 currency="" schema=0
+### 失败①：旧客户端用 DisallowUnknownFields 读 v2 的新字段 ###
+HTTP 200 | body={"id":42,"amount_yuan":100,"amount_cents":10000,"currency":"CNY","schema_version":2}
+decode[oldstrict] FAILED: json: unknown field "amount_cents"
+### 失败②：nodefault 读 v1，静默算错钱 ###
+HTTP 200 | body={"id":42,"amount_yuan":100}
+decode[nodefault] OK: id=42 payable_cents=0 currency="" schema=0
+### 失败③：v2 服务停止，网关返回 502 ###
+HTTP 502
+### 恢复：重新启动 v2 ###
+{"id":42,"amount_yuan":100,"amount_cents":10000,"currency":"CNY","schema_version":2}
+### 故障注入：网关 map 写错请求头名 ###
+2026/12/13 06:32:58 [notice] 84#84: signal process started
+{"id":42,"amount_yuan":100}
+### 可退：全部回 v1 ###
+2026/12/13 06:32:59 [notice] 91#91: signal process started
+{"id":42,"amount_yuan":100}
+### 恢复：回到正常 map ###
+2026/12/13 06:33:00 [notice] 98#98: signal process started
+{"id":42,"amount_yuan":100,"amount_cents":10000,"currency":"CNY","schema_version":2}
+### 环境 ###
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+x86_64
+go version go1.24.5 linux/amd64
+Docker version 29.10.2, build 57d3ebd
+nginx version: nginx/1.27.5
+
+## 说明
+- 所有数字是真实回显，不是预期输出；原理版两端输出逐字一致。
+- 容器与文件只在远程专用目录 /root/luban306-306/ 中创建，未删除任何既有内容。
+- 重跑 verify.sh 会启动同名已有容器（不重建、不删除），并把路由配置先恢复为正常版。

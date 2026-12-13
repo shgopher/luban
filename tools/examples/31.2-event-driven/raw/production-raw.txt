@@ -1,0 +1,36 @@
+XGROUP CREATE luban312:v6:orders coupon 0 MKSTREAM：新消费组从历史事件起点开始，生产者不改
+XADD 1-0：e-1001 OrderPaid order=o-1 amount=88 trace=t-1001
+XADD 2-0：e-1002 OrderPaid order=o-2 amount=25 trace=t-1002
+XADD 3-0：e-1001 OrderPaid order=o-1 amount=88 trace=t-1001
+XADD 4-0：e-1003 OrderPaid order=o-9 amount=bad trace=t-1003
+新事件 e-1001 trace=t-1001：Lua 原子执行 SADD+HINCRBY；副作用 coupon=+1
+XACK 1-0 → 1
+新事件 e-1002 trace=t-1002：Lua 原子执行 SADD+HINCRBY；副作用 coupon=+1
+模拟进程在 XACK 前退出：2-0 留在 PEL
+重投 e-1001：SADD=0，Lua 不增加副作用；跳过重复扣减
+XACK 3-0 → 1
+毒事件 e-1003 amount="bad" → XADD luban312:v6:dlq:coupon 1797142596808-0；XACK 4-0
+XPENDING：pending=1 消费者=1
+  c-1 pending=1
+去重集合 coupon=2 audit=0；副作用 coupon=2 audit=；死信 coupon=1 audit=0
+XREADGROUP missing-group → NOGROUP No such key 'luban312:v6:orders' or consumer group 'missing-group' in XREADGROUP with GROUP option
+XREADGROUP missing-group → dial tcp 127.0.0.1:1: connect: connection refused
+dry：2-0 e-1002 将归档到 luban312:v6:effects；不写状态、不 ACK
+重投 e-1002：SADD=0，Lua 不增加副作用；跳过重复扣减
+XACK 2-0 → 1
+XGROUP CREATE luban312:v6:orders audit 0 MKSTREAM：新消费组从历史事件起点开始，生产者不改
+新事件 e-1001 trace=t-1001：Lua 原子执行 SADD+HINCRBY；副作用 audit=+1
+XACK 1-0 → 1
+新事件 e-1002 trace=t-1002：Lua 原子执行 SADD+HINCRBY；副作用 audit=+1
+XACK 2-0 → 1
+重投 e-1001：SADD=0，Lua 不增加副作用；跳过重复扣减
+XACK 3-0 → 1
+毒事件 e-1003 amount="bad" → XADD luban312:v6:dlq:audit 1797142596922-0；XACK 4-0
+XPENDING：pending=0 消费者=0
+去重集合 coupon=2 audit=2；副作用 coupon=2 audit=2；死信 coupon=1 audit=1
+XGROUP SETID luban312:v6:orders coupon 0：位点退回起点；幂等集合保持不变
+dry：1-0 e-1001 将归档到 luban312:v6:effects；不写状态、不 ACK
+dry：2-0 e-1002 将归档到 luban312:v6:effects；不写状态、不 ACK
+dry：3-0 e-1001 将归档到 luban312:v6:effects；不写状态、不 ACK
+dry：4-0 e-1003 将归档到 luban312:v6:effects；不写状态、不 ACK
+去重集合 coupon=2 audit=2；副作用 coupon=2 audit=2；死信 coupon=1 audit=1

@@ -1,0 +1,61 @@
+=== 原理版 · 本机 go1.27.1 darwin/arm64 ===
+$ go run main.go
+成功：alice 把 user-svc.limit 从 1000 改为 500
+拒绝：alice 不负责 order-svc（负责人才能改）
+成功：bob 把 order-svc.limit 从 800 改为 2000
+成功：carol 把 order-svc.limit 从 2000 改为 3000
+
+审计流水（谁 / 服务 / 字段 / 旧值 → 新值）：
+  alice user-svc   limit 1000 →  500
+  bob   order-svc  limit  800 → 2000
+  carol order-svc  limit 2000 → 3000
+
+回滚最后一条：order-svc.limit 恢复为 2000
+服务 SDK 直接读配置中心副本：order-svc.limit = 2000（不经过平台）
+
+=== 原理版 · 远程 linux/amd64 go1.24.5（同一份 main.go）===
+$ go version && go run main.go
+go version go1.24.5 linux/amd64
+成功：alice 把 user-svc.limit 从 1000 改为 500
+拒绝：alice 不负责 order-svc（负责人才能改）
+成功：bob 把 order-svc.limit 从 800 改为 2000
+成功：carol 把 order-svc.limit 从 2000 改为 3000
+
+审计流水（谁 / 服务 / 字段 / 旧值 → 新值）：
+  alice user-svc   limit 1000 →  500
+  bob   order-svc  limit  800 → 2000
+  carol order-svc  limit 2000 → 3000
+
+回滚最后一条：order-svc.limit 恢复为 2000
+服务 SDK 直接读配置中心副本：order-svc.limit = 2000（不经过平台）
+
+=== 生产版 · 本机 go1.27.1 + hashicorp/consul:1.20.5（docker 29.9.2）===
+$ export CONSUL_ADDR=http://127.0.0.1:18500
+$ go run main.go write alice user-svc 500
+成功：#1 alice 把 user-svc.limit 从 1000 改为 500（Consul 索引 20）
+$ go run main.go write alice order-svc 3000
+403 拒绝：alice 不负责 order-svc（负责人才能改）
+$ go run main.go read user-svc
+user-svc.limit = 500（Consul 索引 20，服务 SDK 走的就是这条路）
+$ go run main.go write bob order-svc 2000
+成功：#2 bob 把 order-svc.limit 从 800 改为 2000（Consul 索引 21）
+$ go run main.go write guest order-svc 100
+403 拒绝：用户 guest 不存在
+$ go run main.go log
+#1 alice user-svc   limit 1000 →  500  索引 20
+#2 bob   order-svc  limit  800 → 2000  索引 21
+$ curl --noproxy '*' -fsS -X PUT -d 2500 "$CONSUL_ADDR/v1/kv/gov/order-svc/limit"
+true
+$ go run main.go rollback 2
+回滚失败：CAS 冲突：索引 21 已被别人改过（当前值可先 govctl read order-svc）
+$ go run main.go rollback 2 --force
+回滚成功：order-svc.limit 恢复为 800（旧值来自审计 #2）
+$ go run main.go down order-svc
+治理平台进程已退出；直接问 Consul：order-svc.limit = 800，业务照跑
+$ CONSUL_ADDR=http://127.0.0.1:19999 go run main.go write bob order-svc 300
+写前读失败： Get "http://127.0.0.1:19999/v1/kv/gov/order-svc/limit": dial tcp 127.0.0.1:19999: connect: connection refused
+$ CONSUL_ADDR=http://127.0.0.1:19999 go run main.go read order-svc
+读失败： Get "http://127.0.0.1:19999/v1/kv/gov/order-svc/limit": dial tcp 127.0.0.1:19999: connect: connection refused
+
+说明：Consul 的 ModifyIndex 单调递增，重跑时会变；上面粘贴的是这一次运行的真实回显，
+变化的是索引数字，不变的是「越权 403 / 审计旧值 / CAS 冲突 / 平台不在仍可读」这四类现象。

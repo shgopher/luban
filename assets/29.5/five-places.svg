@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-labelledby="t d">
+  <title id="t">通用语言在一个限界上下文里同时落到五处</title>
+  <desc id="d">中间是交易上下文的规范术语“提交订单 submitOrder”，五个箭头指向代码、数据库、API、测试、文档与图五个落点，虚线框标出它的边界仅限交易上下文。</desc>
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <rect x="24" y="28" width="632" height="364" rx="18" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="40" y="52" font-family="sans-serif" font-size="13" fill="#b45309">限界上下文：交易（trade）——词典只在这里生效</text>
+
+  <rect x="252" y="172" width="176" height="58" rx="12" fill="#1d4ed8"/>
+  <text x="340" y="197" font-family="sans-serif" font-size="15" fill="#ffffff" text-anchor="middle">提交订单</text>
+  <text x="340" y="216" font-family="monospace" font-size="12" fill="#ffffff" text-anchor="middle">submitOrder</text>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M262 190 L170 90"/><path d="M418 190 L510 90"/>
+    <path d="M250 201 L110 201"/><path d="M430 201 L570 201"/>
+    <path d="M262 214 L170 326"/><path d="M418 214 L510 326"/>
+  </g>
+
+  <g font-family="sans-serif" font-size="13" fill="#0f766e">
+    <rect x="36" y="62" width="182" height="58" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="48" y="84">① 代码</text><text x="48" y="104" font-family="monospace" font-size="11">Order.Submit()</text>
+
+    <rect x="462" y="62" width="182" height="58" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="474" y="84">② API</text><text x="474" y="104" font-family="monospace" font-size="11">POST /orders/{id}/submit</text>
+
+    <rect x="22" y="177" width="188" height="52" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="34" y="199">③ 数据库</text><text x="34" y="217" font-family="monospace" font-size="11">orders.status = submitted</text>
+
+    <rect x="470" y="177" width="188" height="52" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="482" y="199">④ 测试</text><text x="482" y="217" font-family="monospace" font-size="11">TestSubmitOrder_Rejected</text>
+
+    <rect x="172" y="306" width="336" height="58" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="340" y="329" text-anchor="middle">⑤ 文档与图</text>
+    <text x="340" y="348" text-anchor="middle" font-family="monospace" font-size="11">事件风暴便利贴 · 上下文图 · 术语表</text>
+  </g>
+  <text x="340" y="380" font-family="sans-serif" font-size="12" fill="#b45309" text-anchor="middle">少落地一处，就多一套需要人工翻译的名字</text>
+</svg>

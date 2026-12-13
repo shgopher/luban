@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-label="东西向治理四层：调用方SDK、Sidecar、服务端、集中配置，各自负责不同策略">
+  <rect width="900" height="460" fill="#fcfbf8"/>
+  <text x="450" y="34" font-family="sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">治理策略装在哪一层</text>
+  <text x="450" y="56" font-family="sans-serif" font-size="13" fill="#6b7280" text-anchor="middle">实线 = 策略执行点；虚线 = 配置下发</text>
+
+  <!-- 调用方 -->
+  <rect x="40" y="90" width="180" height="300" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="130" y="118" font-family="sans-serif" font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle">调用方服务</text>
+  <rect x="58" y="140" width="144" height="46" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="130" y="162" font-family="sans-serif" font-size="13" fill="#134e4a" text-anchor="middle">SDK / Sidecar</text>
+  <text x="130" y="178" font-family="sans-serif" font-size="11" fill="#134e4a" text-anchor="middle">服务发现·超时·重试·熔断</text>
+  <rect x="58" y="206" width="144" height="40" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="130" y="231" font-family="sans-serif" font-size="12" fill="#334155" text-anchor="middle">业务代码</text>
+
+  <!-- 网络 -->
+  <line x1="220" y1="200" x2="330" y2="200" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="330,200 320,195 320,205" fill="#0f766e"/>
+  <text x="275" y="190" font-family="sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">东西向流量</text>
+
+  <!-- 服务端 -->
+  <rect x="340" y="90" width="180" height="300" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="430" y="118" font-family="sans-serif" font-size="16" font-weight="700" fill="#1d4ed8" text-anchor="middle">被调用方服务</text>
+  <rect x="358" y="206" width="144" height="40" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="430" y="231" font-family="sans-serif" font-size="12" fill="#1e3a8a" text-anchor="middle">服务端限流 / 并发</text>
+  <rect x="358" y="262" width="144" height="40" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="430" y="287" font-family="sans-serif" font-size="12" fill="#1e3a8a" text-anchor="middle">业务授权 / 降级兜底</text>
+
+  <!-- 网关 -->
+  <rect x="560" y="90" width="150" height="300" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="635" y="118" font-family="sans-serif" font-size="15" font-weight="700" fill="#475569" text-anchor="middle">入口网关</text>
+  <rect x="576" y="206" width="118" height="40" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="635" y="231" font-family="sans-serif" font-size="11" fill="#475569" text-anchor="middle">认证·入口限流</text>
+  <rect x="576" y="262" width="118" height="40" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="635" y="287" font-family="sans-serif" font-size="11" fill="#475569" text-anchor="middle">灰度染色</text>
+  <text x="635" y="345" font-family="sans-serif" font-size="11" fill="#b45309" text-anchor="middle">东西向不经过它</text>
+
+  <!-- 集中配置 -->
+  <rect x="748" y="150" width="130" height="180" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="813" y="178" font-family="sans-serif" font-size="15" font-weight="700" fill="#b45309" text-anchor="middle">集中配置</text>
+  <text x="813" y="200" font-family="sans-serif" font-size="11" fill="#92400e" text-anchor="middle">基线 / 分级</text>
+  <text x="813" y="218" font-family="sans-serif" font-size="11" fill="#92400e" text-anchor="middle">白名单 / 审计</text>
+  <path d="M748 178 L813 178 L813 74 L130 74 L130 138" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4"/>
+  <polygon points="130,138 125,128 135,128" fill="#b45309"/>
+  <path d="M770 74 L430 74 L430 204" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4"/>
+  <polygon points="430,204 425,194 435,194" fill="#b45309"/>
+  <text x="270" y="68" font-family="sans-serif" font-size="11" fill="#b45309" text-anchor="middle">下发策略参数：调用方</text>
+  <text x="600" y="68" font-family="sans-serif" font-size="11" fill="#b45309" text-anchor="middle">下发策略参数：服务端</text>
+
+  <text x="450" y="430" font-family="sans-serif" font-size="13" fill="#374151" text-anchor="middle">超时与重试只能由调用方决定；限流必须在被保护的那一侧；参数从集中配置下发，不散落在服务里。</text>
+</svg>

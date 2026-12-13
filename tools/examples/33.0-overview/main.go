@@ -30,9 +30,9 @@ func waste() {
 // 账二：失败域——副本要跨可用区放，算冗余系数。
 func redundancy() {
 	qps, perPod, azs := 900.0, 120.0, 3
-	need := int(math.Ceil(qps / perPod))                         // 扛峰值最低要几个可用副本
-	total := int(math.Ceil(float64(need) * azs / float64(azs-1))) // 单 AZ 挂掉后还要够用
-	total = ((total + azs - 1) / azs) * azs                      // 均分到各 AZ
+	need := int(math.Ceil(qps / perPod))      // 扛峰值最低要几个可用副本
+	total := (need*azs + azs - 2) / (azs - 1) // 单 AZ 挂掉后还要够用，向上取整
+	total = ((total + azs - 1) / azs) * azs   // 均分到各 AZ
 	left := (total - total/azs) * int(perPod)
 	fmt.Printf("账二 失败域：最低 %d 副本，均放 %d 个可用区取 %d 副本，单区挂掉剩 %.0f QPS，冗余系数 %.2f\n",
 		need, azs, total, float64(left), float64(total)/float64(need))
@@ -40,9 +40,10 @@ func redundancy() {
 
 // 账三：距离——把计算搬到边缘，只有数据也在近处才真的快。
 func distance() {
-	edge, center := 22.0, 242.0 // 边缘节点、中心节点的有效延迟（毫秒）
-	fmt.Printf("账三 距离：数据也在边缘 %.0f ms；仍要回中心的写请求 %.0f ms，省下 %.0f ms 只在前者兑现\n",
-		edge, center, center-edge)
+	// 同一功能（如商品列表）在两处计算的端到端延迟，取自 33.5 的口径
+	region, center := 62.0, 242.0 // 区域节点、中心节点的有效延迟（毫秒）
+	fmt.Printf("账三 距离：数据跟着放近处 %.0f ms；仍回中心取数 %.0f ms，省下 %.0f ms 只在前者兑现\n",
+		region, center, center-region)
 }
 
 func main() {

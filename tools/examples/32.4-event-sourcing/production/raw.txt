@@ -1,0 +1,30 @@
+$ go run . -cmd init
+SQLite 引擎版本=3.46.0，Go 驱动=modernc.org/sqlite v1.34.5
+$ go run . -cmd append -type deposited -delta 100
+已追加 seq=1 type=deposited delta=100
+$ go run . -cmd append -type withdrew -delta -30
+已追加 seq=2 type=withdrew delta=-30
+$ go run . -cmd append -type deposited -delta 30
+已追加 seq=3 type=deposited delta=30
+$ go run . -cmd rebuild
+无快照，从头回放 3 条，余额=100，耗时=83µs
+$ go run . -cmd snapshot
+已写快照 seq=3，state={"balance":100}
+$ go run . -cmd append -type deposited -delta 5
+已追加 seq=4 type=deposited delta=5
+$ go run . -cmd rebuild
+从快照 seq=3 回放尾部 1 条，余额=105，耗时=39µs
+$ go run . -cmd dup -seq 2 -delta 999  (失败路径 1)
+ERROR dup: constraint failed: UNIQUE constraint failed: events.stream_id, events.seq (1555)
+exit status 1
+rc=1
+$ go run . -cmd bad-snapshot -seq 5
+已写入旧格式快照 seq=5（余额 999），下一次 rebuild 会被拒绝
+$ go run . -cmd rebuild  (失败路径 2)
+ERROR rebuild: 快照版本不匹配：快照由 old-driver-v0 写入，当前驱动 modernc.org/sqlite v1.34.5；拒绝加载，避免按旧格式算错
+exit status 1
+rc=1
+$ go run . -cmd rollback -seq 2
+已退到 seq=2：余额 105 → 70（同时删除 seq>2 的快照）
+$ go run . -cmd rebuild
+无快照，从头回放 2 条，余额=70，耗时=64µs

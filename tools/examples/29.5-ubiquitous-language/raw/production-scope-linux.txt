@@ -1,0 +1,17 @@
+=== 术语巡检（生产版）：扫真实 Go 文件 ===
+配置：production/terms.json · 规则作用域：按文件路径选上下文 · 未覆盖文件：0
+文件:行                             标识符                规范术语         出现   含义
+internal/trade/order.go:4        PlaceOrder         submitOrder  1    提交订单
+internal/trade/order.go:4        userID             customer     2    客户（下单主体）
+internal/trade/order.go:4        goodsID            product      2    商品（可售单元）
+internal/trade/order.go:5        member             customer     3    客户（下单主体）
+internal/trade/order.go:5        FindUser           customer     1    客户（下单主体）
+internal/trade/order.go:6        acct               customer     2    客户（下单主体）
+internal/trade/order.go:6        AccountID          customer     1    客户（下单主体）
+internal/trade/order.go:7        item               product      3    商品（可售单元）
+internal/trade/order.go:9        ErrGoodsNotFound   product      1    商品（可售单元）
+internal/trade/order.go:11       CreateOrder        submitOrder  1    提交订单
+
+违规名字 10 个，共出现 17 次，涉及 3 个概念
+结论：拦截本次提交（退出码 1）；确需放行先用 -dry-run 观察或修配置
+exit=1

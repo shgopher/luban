@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="目录与库存两个进程通过DTO和防腐层通信，internal包挡住跨模块直接引用领域模型">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="20" y="26" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f766e">边界长在代码里：两个进程 + 一个翻译点</text>
+
+  <rect x="20" y="44" width="248" height="176" rx="10" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="32" y="66" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1d4ed8">进程 catalog（:38091）</text>
+  <rect x="36" y="80" width="216" height="68" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="48" y="98" font-family="sans-serif" font-size="12" fill="#1d4ed8">catalog.Product</text>
+  <text x="48" y="116" font-family="monospace" font-size="10" fill="#1d4ed8">id / title / image_urls</text>
+  <text x="48" y="132" font-family="monospace" font-size="10" fill="#1d4ed8">sale_price / status</text>
+  <text x="36" y="172" font-family="sans-serif" font-size="11" fill="#1d4ed8">internal/catalog：只许本模块 import</text>
+  <text x="36" y="194" font-family="sans-serif" font-size="10" fill="#b45309">外部模块直连 → use of internal package not allowed</text>
+
+  <rect x="412" y="44" width="248" height="176" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="424" y="66" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f766e">进程 inventory（:38092）</text>
+  <rect x="428" y="80" width="216" height="68" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <text x="440" y="98" font-family="sans-serif" font-size="12" fill="#0f766e">inventoryProduct</text>
+  <text x="440" y="116" font-family="monospace" font-size="10" fill="#0f766e">id / on_hand / locked</text>
+  <text x="440" y="132" font-family="monospace" font-size="10" fill="#0f766e">可售 = 现货 − 锁定 = 8</text>
+  <text x="428" y="172" font-family="sans-serif" font-size="11" fill="#0f766e">translate()：全系统唯一的翻译点</text>
+  <text x="428" y="194" font-family="sans-serif" font-size="10" fill="#b45309">目录改字段名 → 这里明确报错，不静默算成 0</text>
+
+  <path d="M268 112 H410" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber-291c)"/>
+  <rect x="284" y="86" width="110" height="20" rx="4" fill="#fef3c7" stroke="#b45309"/>
+  <text x="290" y="100" font-family="sans-serif" font-size="10" fill="#b45309">HTTP JSON（DTO）</text>
+  <text x="284" y="138" font-family="sans-serif" font-size="10" fill="#b45309">ID 引用，不共享结构体</text>
+  <defs>
+    <marker id="arrow-amber-291c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="240" width="640" height="62" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="32" y="260" font-family="sans-serif" font-size="11" fill="#b45309">真实失败路径：</text>
+  <text x="32" y="278" font-family="sans-serif" font-size="11" fill="#1d4ed8">① catalog 停掉 → HTTP 502 connection refused   ② sale_price 改名 → HTTP 502 missing sale_price</text>
+  <text x="32" y="295" font-family="sans-serif" font-size="11" fill="#0f766e">可退：改回字段名回到 200；开 -fallback 用本地快照回到 200；成交快照不随目录改价变化。</text>
+</svg>

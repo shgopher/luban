@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-label="滚动发布与金丝雀发布的新旧版本共存窗口对比">
+  <rect width="900" height="460" fill="#fcfbf8"/>
+  <text x="36" y="46" font-family="sans-serif" font-size="23" font-weight="700" fill="#0f766e">共存窗口：新旧版本同时在服务请求的时间</text>
+  <text x="36" y="72" font-family="sans-serif" font-size="14" fill="#555">窗口越长，任意新旧组合撞上的概率越大，兼容要求越严</text>
+
+  <g font-family="sans-serif" font-size="14" fill="#333">
+    <text x="36" y="124" font-weight="700">滚动发布（示例：5 批 × 2 分钟）</text>
+    <rect x="36" y="140" width="520" height="34" rx="5" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="48" y="162" fill="#0f766e">v1 逐批被替换</text>
+    <rect x="300" y="140" width="256" height="34" rx="5" fill="#dbeafe" stroke="#1d4ed8" opacity="0.85"/>
+    <text x="316" y="162" fill="#1d4ed8">v1 + v2 共存 ≈ 10 分钟</text>
+    <text x="620" y="162" fill="#333">→ 只需几分钟内互调正确</text>
+
+    <text x="36" y="224" font-weight="700">金丝雀（示例：5% 流量 · 24 小时）</text>
+    <rect x="36" y="240" width="720" height="34" rx="5" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="48" y="262" fill="#0f766e">v1 承载 95%</text>
+    <rect x="180" y="240" width="576" height="34" rx="5" fill="#fff1d6" stroke="#b45309" opacity="0.85"/>
+    <text x="200" y="262" fill="#b45309">v2 承载 5%，共存 24 小时</text>
+    <text x="770" y="262" fill="#333">→ 必须双向兼容</text>
+  </g>
+
+  <line x1="36" y1="310" x2="864" y2="310" stroke="#bbb"/>
+  <g font-family="sans-serif" font-size="13" fill="#555">
+    <text x="36" y="336">同一时刻的请求可能走：</text>
+    <text x="36" y="362">① 新 order → 旧 payment（新调用旧）</text>
+    <text x="36" y="386">② 旧 order → 新 payment（旧调用新）</text>
+    <text x="36" y="410">③ 新代码读旧数据 / 旧代码读新写入的数据</text>
+    <text x="36" y="440" fill="#b45309" font-weight="700">所以窗口内不能只测「全旧」和「全新」两个极端</text>
+  </g>
+</svg>

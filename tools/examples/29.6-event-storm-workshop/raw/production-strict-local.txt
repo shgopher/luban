@@ -1,0 +1,11 @@
+$ ./bin/health -wall production/wall.tsv
+=== 事件风暴便利贴体检（生产版）===
+上下文          事件   命令   策略   读模型    热点   命令/事件     判定
+trade        5    5    1    1      1    1.00      OK
+inventory    4    3    0    0      0    0.75      ⚠ 1 个事件无聚合归属
+fulfillment  9    1    0    1      0    0.11      ⚠ 命令/事件比 0.11 过低
+marketing    3    3    0    0      2    1.00      ⚠ 热点密度 25%
+
+共 39 张便利贴，4 个上下文，3 条告警
+strict：有告警，退出码 1
+exit=1

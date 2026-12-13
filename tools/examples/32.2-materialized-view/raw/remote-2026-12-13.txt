@@ -1,0 +1,158 @@
+===== 0. 版本与容器 =====
+luban322-pg postgres:16.4 Up About a minute
+                                                       version                                                       
+---------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.4 (Debian 16.4-1.pgdg120+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+(1 row)
+
+===== 1. 造数据：20 万订单 =====
+ all_rows | paid_rows 
+----------+-----------
+   200000 |    180000
+(1 row)
+
+===== 2. 基线：直接聚合原始订单 =====
+     dt     |   amount   |  cnt  
+------------+------------+-------
+ 2026-12-01 | 6454146.00 | 25714
+ 2026-12-02 | 6454359.00 | 25715
+ 2026-12-03 | 6454571.00 | 25715
+ 2026-12-04 | 6454282.00 | 25714
+ 2026-12-05 | 6454003.00 | 25714
+ 2026-12-06 | 6454214.00 | 25714
+ 2026-12-07 | 6454425.00 | 25714
+(7 rows)
+
+Time: 160.366 ms
+                         QUERY PLAN                          
+-------------------------------------------------------------
+ GroupAggregate (actual rows=7 loops=1)
+   Group Key: ((created_at)::date)
+   Buffers: shared hit=1471, temp read=420 written=422
+   ->  Sort (actual rows=180000 loops=1)
+         Sort Key: ((created_at)::date)
+         Sort Method: external merge  Disk: 3360kB
+         Buffers: shared hit=1471, temp read=420 written=422
+         ->  Seq Scan on orders (actual rows=180000 loops=1)
+               Filter: (status = 'paid'::text)
+               Rows Removed by Filter: 20000
+               Buffers: shared hit=1471
+ Planning Time: 0.089 ms
+ Execution Time: 143.340 ms
+(13 rows)
+
+Time: 143.744 ms
+===== 3. 建物化视图 + 唯一索引 + 首次刷新 =====
+Time: 108.910 ms
+Time: 4.016 ms
+Time: 103.125 ms
+===== 4. 查询物化视图 =====
+     dt     |   amount   |  cnt  
+------------+------------+-------
+ 2026-12-03 | 6454571.00 | 25715
+(1 row)
+
+Time: 0.708 ms
+                     QUERY PLAN                     
+----------------------------------------------------
+ Seq Scan on daily_sales_mv (actual rows=1 loops=1)
+   Filter: (dt = '2026-12-03'::date)
+   Rows Removed by Filter: 6
+   Buffers: shared hit=1
+ Planning Time: 0.045 ms
+ Execution Time: 0.011 ms
+(6 rows)
+
+Time: 0.353 ms
+===== 5. 陈旧窗口：写侧新增 1000 单，视图未刷新 =====
+ pg_sleep 
+----------
+ 
+(1 row)
+
+ stale_rows | stale_seconds | mv_amount  | raw_amount 
+------------+---------------+------------+------------
+       1000 |         2.026 | 6454571.00 | 6554571.00
+(1 row)
+
+===== 6. 刷新并更新位点（同一会话） =====
+Time: 106.452 ms
+Time: 0.985 ms
+ stale_rows | mv_amount  | raw_amount 
+------------+------------+------------
+          0 | 6554571.00 | 6554571.00
+(1 row)
+
+Time: 47.480 ms
+===== 7. 失败路径 A：CONCURRENTLY 缺唯一索引 =====
+ERROR:  cannot refresh materialized view "public.daily_sales_noidx_mv" concurrently
+HINT:  Create a unique index with no WHERE clause on one or more columns of the materialized view.
+psql exit code (first run, psql 默认不因 SQL 错误退出): 0
+--- 补测：同一语句加 -v ON_ERROR_STOP=1 后重跑 ---
+ERROR:  cannot refresh materialized view "public.daily_sales_noidx_mv" concurrently
+HINT:  Create a unique index with no WHERE clause on one or more columns of the materialized view.
+psql exit code: 3
+===== 8. 失败路径 B：全量刷新挡住读者 =====
+--- 被阻塞的刷新在 pg_stat_activity 中的状态 ---
+ pid | state  | wait_event_type | wait_event |                     q                     
+-----+--------+-----------------+------------+-------------------------------------------
+ 155 | active | Lock            | relation   | REFRESH MATERIALIZED VIEW daily_sales_mv;
+(1 row)
+
+ERROR:  canceling statement due to statement timeout
+===== 8b. 对照：读者持锁时，CONCURRENTLY 刷新照常完成 =====
+Time: 104.723 ms
+ count
+-------
+     7
+(1 row)
+
+Time: 0.437 ms
+ lock_waiters
+--------------
+            0
+(1 row)
+===== 9. 增量刷新：位点 + 幂等覆盖（同一事务） =====
+Time: 0.045 ms
+Time: 273.622 ms
+Time: 0.948 ms
+Time: 0.551 ms
+ total_amount | total_cnt 
+--------------+-----------
+  45280000.00 |    181000
+(1 row)
+
+Time: 0.226 ms
+===== 10. 重跑同一批：把位点拨回 0，再刷一次，数字不变 =====
+ total_amount | total_cnt 
+--------------+-----------
+  45280000.00 |    181000
+(1 row)
+
+===== 10b. 索引表达式踩坑：created_at::date 不是 IMMUTABLE =====
+ERROR:  functions in index expression must be marked IMMUTABLE
+--- 改为生成列 + 普通索引后，只有 1 天变化时的增量刷新 ---
+Time: 0.023 ms
+Time: 78.756 ms
+Time: 0.280 ms
+Time: 0.512 ms
+     dt     |   amount   |  cnt
+-------------+------------+-------
+ 2026-12-03 | 6564571.00 | 26815
+(1 row)
+
+ total_amount | total_cnt
+--------------+-----------
+  45290000.00 |    181100
+(1 row)
+===== 11. 台账：本次创建的对象（供回滚参考） =====
+     object_name      | kind 
+----------------------+------
+ daily_sales_mv       | m
+ daily_sales_noidx_mv | m
+ daily_sales_inc      | r
+ inc_state            | r
+ orders               | r
+ refresh_state        | r
+(6 rows)
+

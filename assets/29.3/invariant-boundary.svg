@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" role="img" aria-labelledby="t d">
+  <title id="t">订单聚合边界：不变量在圈内，库存与支付在圈外</title>
+  <desc id="d">总价等于明细求和这条不变量落在订单聚合内；库存和支付通过 ID 引用，各自独立。</desc>
+  <rect width="880" height="430" fill="#fcfbf8"/>
+  <text x="30" y="40" font-family="sans-serif" font-size="20" fill="#1f2937" font-weight="bold">聚合边界圈住的是「必须同时成立」的规则，不是页面上的字段</text>
+
+  <rect x="40" y="70" width="430" height="315" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="3" stroke-dasharray="9 5"/>
+  <text x="60" y="102" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">订单聚合（一个事务）</text>
+  <rect x="65" y="125" width="180" height="62" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="80" y="152" font-family="sans-serif" font-size="16" fill="#134e4a">orders 一行</text>
+  <text x="80" y="174" font-family="sans-serif" font-size="14" fill="#134e4a">id / total / version</text>
+  <rect x="270" y="125" width="175" height="62" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="284" y="152" font-family="sans-serif" font-size="16" fill="#134e4a">order_lines 两行</text>
+  <text x="284" y="174" font-family="sans-serif" font-size="14" fill="#134e4a">2×30 + 1×69</text>
+  <rect x="65" y="215" width="380" height="62" rx="8" fill="#fff7e8" stroke="#b45309" stroke-width="2"/>
+  <text x="82" y="242" font-family="sans-serif" font-size="16" fill="#92400e" font-weight="bold">不变量：Σ(单价 × 数量) = 总价</text>
+  <text x="82" y="264" font-family="sans-serif" font-size="14" fill="#92400e">129 = 60 + 69；改明细必须在同一事务重算总价</text>
+  <text x="65" y="322" font-family="sans-serif" font-size="15" fill="#374151">聚合根是唯一出口：外部只拿 ord-1001 这个 ID</text>
+  <text x="65" y="350" font-family="sans-serif" font-size="15" fill="#374151">并发也在这里收口：一行 version，同一时刻一个写成功</text>
+
+  <rect x="510" y="70" width="330" height="130" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="530" y="100" font-family="sans-serif" font-size="17" fill="#1d4ed8" font-weight="bold">库存聚合（独立）</text>
+  <text x="530" y="128" font-family="sans-serif" font-size="15" fill="#1f2937">stock: SKU-1 / qty=10</text>
+  <text x="530" y="156" font-family="sans-serif" font-size="15" fill="#1f2937">不变量：可售 ≥ 0</text>
+  <text x="530" y="182" font-family="sans-serif" font-size="14" fill="#4b5563">多个订单抢同一 SKU，热点在这</text>
+
+  <rect x="510" y="220" width="330" height="130" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="530" y="250" font-family="sans-serif" font-size="17" fill="#1d4ed8" font-weight="bold">支付聚合（独立）</text>
+  <text x="530" y="278" font-family="sans-serif" font-size="15" fill="#1f2937">pay_id / 状态 / 流水</text>
+  <text x="530" y="306" font-family="sans-serif" font-size="15" fill="#1f2937">有自己的回调与生命周期</text>
+  <text x="530" y="332" font-family="sans-serif" font-size="14" fill="#4b5563">跨聚合靠领域事件，不靠大事务</text>
+
+  <path d="M470 156 L510 156" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M470 285 L510 285" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="470" y="148" font-family="sans-serif" font-size="13" fill="#1d4ed8">sku_id</text>
+  <text x="470" y="277" font-family="sans-serif" font-size="13" fill="#1d4ed8">pay_id</text>
+</svg>

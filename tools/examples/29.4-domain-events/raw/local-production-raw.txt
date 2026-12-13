@@ -1,0 +1,37 @@
+$ ./lab294 -mode state
+[state] orders=0 outbox_sent=0 outbox_pending=0 processed=0
+
+$ ./lab294 -mode place
+[state] orders=1 outbox_sent=0 outbox_pending=1 processed=0
+
+$ ./lab294 -mode fail-redis
+[error] fail-redis: dial tcp 127.0.0.1:1: connect: connection refused
+rc=2
+
+$ ./lab294 -mode relay
+[relay] published evt-001 stream_id=1797144893635-0 sent=1
+[state] orders=1 outbox_sent=1 outbox_pending=0 processed=0
+
+$ ./lab294 -mode consume-noack
+[consume] 处理 evt-001 type=OrderPlaced payload=sku=sku-9,qty=2 new=1
+[consume] stream_id=1797144893635-0 ack 未执行（注入故障：消费者在 ack 前崩溃）
+
+$ ./lab294 -mode redeliver
+[consume] 跳过重复 evt-001 new=0（幂等）
+[consume] stream_id=1797144893635-0 ack=1
+
+$ ./lab294 -mode state
+[state] orders=1 outbox_sent=1 outbox_pending=0 processed=1
+
+$ ./lab294 -mode fail-mysql
+[error] mysql: dial tcp 127.0.0.1:33395: connect: connection refused
+rc=2
+
+$ ./lab294 -mode rollback-tx
+[rollback-tx] before=1 after=1 rollback=ok（没有删除任何行）
+
+$ ./lab294 -mode dry-run
+[dry-run] BEGIN;
+[dry-run] INSERT INTO orders294 VALUES ('ord-1001','placed',1,'2026-10-29T20:43:57+08:00','4bf92f');
+[dry-run] INSERT INTO outbox294 (event_id,type,aggregate_id,aggregate_version,occurred_at,payload,trace_id) VALUES ('evt-001','OrderPlaced','ord-1001',1,'2026-10-29T20:43:57+08:00','sku=sku-9,qty=2','4bf92f');
+[dry-run] COMMIT;  -- 未连接数据库，未写任何行

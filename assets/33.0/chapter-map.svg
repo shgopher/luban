@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-label="第33章部署形态骨架图：同一份代码写完要回答放多大、放哪里、谁收口三个问题，分别对应成本账、可用账、延迟账，汇总为33.1到33.7七节">
+  <rect width="900" height="460" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">代码写完之后，还是三个问题</text>
+
+  <rect x="330" y="58" width="240" height="40" rx="8" fill="#0f766e"/>
+  <text x="450" y="84" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" fill="#ffffff">同一份代码，摆成什么形态</text>
+
+  <path d="M450 98 L450 122" stroke="#0f766e" stroke-width="2"/>
+  <path d="M160 122 L740 122" stroke="#0f766e" stroke-width="2"/>
+  <path d="M160 122 L160 148 M450 122 L450 148 M740 122 L740 148" stroke="#0f766e" stroke-width="2"/>
+
+  <!-- 问题一：放多大 -->
+  <rect x="40" y="148" width="240" height="248" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="160" y="176" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="16" font-weight="700" fill="#0f766e">① 放多大格子</text>
+  <text x="160" y="200" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" fill="#4b5563">副本数与规格绑不绑死</text>
+  <text x="160" y="230" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="600" fill="#b45309">算成本账</text>
+  <text x="160" y="258" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">33.1 单体部署</text>
+  <text x="160" y="282" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">33.2 微服务部署</text>
+  <text x="160" y="318" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#1d4ed8">多买 3.5 倍（账一）</text>
+  <text x="160" y="348" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6b7280">副本取最大 × 规格取总和</text>
+
+  <!-- 问题二：放哪里 -->
+  <rect x="330" y="148" width="240" height="248" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="450" y="176" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">② 放多近 / 谁代跑</text>
+  <text x="450" y="200" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" fill="#4b5563">计算和数据分开没有</text>
+  <text x="450" y="230" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="600" fill="#b45309">算可用账 + 延迟账</text>
+  <text x="450" y="258" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">33.3 Serverless / FaaS</text>
+  <text x="450" y="282" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">33.4 多运行时　33.5 边缘</text>
+  <text x="450" y="318" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#1d4ed8">冷启动 / 冗余系数 1.50</text>
+  <text x="450" y="348" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6b7280">回源就白搬（账二账三）</text>
+
+  <!-- 问题三：谁收口 -->
+  <rect x="620" y="148" width="240" height="248" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="740" y="176" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="16" font-weight="700" fill="#b45309">③ 谁对客户端收口</text>
+  <text x="740" y="200" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" fill="#4b5563">适配逻辑放端上还是服务端</text>
+  <text x="740" y="230" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="600" fill="#b45309">算集成点账</text>
+  <text x="740" y="258" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">33.6 BFF 与 API 组合</text>
+  <text x="740" y="282" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">33.7 FaaS 单实例并发度</text>
+  <text x="740" y="318" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#1d4ed8">24 → 4 个适配点</text>
+  <text x="740" y="348" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#6b7280">网关认证限流 ≠ 按端裁剪</text>
+
+  <path d="M160 396 L450 416 L740 396" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <rect x="300" y="416" width="300" height="36" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="450" y="440" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#92400e">三笔账一起算，形态才定</text>
+</svg>

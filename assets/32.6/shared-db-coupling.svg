@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="共享数据库耦合图：订单服务、用户服务、营销服务和报表都连到同一个数据库里的 orders、users、coupons 三张表，任一张表改列都会同时影响多个服务">
+  <defs>
+    <marker id="arrow326" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="24" y="34" font-size="18" font-weight="700" fill="#1f2937">共享数据库：三个团队，一个库，五条耦合边</text>
+
+  <rect x="24" y="66" width="150" height="54" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="38" y="90" font-size="13" font-weight="700" fill="#0f766e">订单服务</text>
+  <text x="38" y="108" font-size="11" fill="#4b5563">写 orders</text>
+
+  <rect x="24" y="134" width="150" height="54" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="38" y="158" font-size="13" font-weight="700" fill="#1d4ed8">用户服务</text>
+  <text x="38" y="176" font-size="11" fill="#4b5563">写 users</text>
+
+  <rect x="24" y="202" width="150" height="54" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="38" y="226" font-size="13" font-weight="700" fill="#b45309">营销服务 / 报表</text>
+  <text x="38" y="244" font-size="11" fill="#4b5563">写 coupons、跑 JOIN</text>
+
+  <rect x="266" y="60" width="390" height="210" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+  <text x="282" y="86" font-size="14" font-weight="700" fill="#1f2937">同一个数据库（同一个实例、同一份 schema）</text>
+
+  <rect x="286" y="102" width="166" height="52" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="298" y="122" font-size="13" fill="#0f766e">orders</text>
+  <text x="298" y="140" font-size="11" fill="#4b5563">读方：订单、报表</text>
+
+  <rect x="466" y="102" width="166" height="52" rx="6" fill="#eaf0ff" stroke="#1d4ed8"/>
+  <text x="478" y="122" font-size="13" fill="#1d4ed8">users</text>
+  <text x="478" y="140" font-size="11" fill="#4b5563">读方：订单、用户</text>
+
+  <rect x="286" y="170" width="166" height="52" rx="6" fill="#fff1d6" stroke="#b45309"/>
+  <text x="298" y="190" font-size="13" fill="#b45309">coupons</text>
+  <text x="298" y="208" font-size="11" fill="#4b5563">读方：营销、报表</text>
+
+  <rect x="466" y="170" width="166" height="52" rx="6" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="478" y="190" font-size="12" fill="#4b5563">改一列 / 加约束</text>
+  <text x="478" y="208" font-size="11" fill="#b45309">所有读方一起回归</text>
+
+  <line x1="174" y1="92" x2="284" y2="126" stroke="#b45309" stroke-width="2" marker-end="url(#arrow326)"/>
+  <line x1="174" y1="160" x2="464" y2="126" stroke="#b45309" stroke-width="2" marker-end="url(#arrow326)"/>
+  <line x1="174" y1="228" x2="284" y2="194" stroke="#b45309" stroke-width="2" marker-end="url(#arrow326)"/>
+  <text x="196" y="120" font-size="11" fill="#b45309">orders JOIN users</text>
+  <text x="196" y="222" font-size="11" fill="#b45309">报表跨表读</text>
+
+  <text x="24" y="296" font-size="13" fill="#1f2937">一表一写 owner 之外的人只要能读，就形成隐式契约：改列要协调，慢查询会打在同一实例，发布窗口被绑在一起。</text>
+</svg>

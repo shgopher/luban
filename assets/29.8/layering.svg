@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="920" height="560" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <rect width="920" height="560" fill="#fcfbf8"/>
+  <text x="32" y="42" font-size="22" font-weight="700" fill="#1f2937">从 GORM 到代码模型：四层、聚合包与四个转换点</text>
+  <text x="32" y="66" font-size="13" fill="#4b5563">实线箭头 = 允许的依赖；虚线箭头 = 禁止的依赖；下方链条 = 同一条数据换四种形状</text>
+
+  <g stroke="#0f766e" stroke-width="2" fill="#ffffff">
+    <rect x="40" y="96" width="300" height="72" rx="10"/>
+    <rect x="40" y="192" width="300" height="72" rx="10"/>
+    <rect x="40" y="288" width="300" height="340" rx="10" fill="#f0fdfa"/>
+    <rect x="40" y="384" width="300" height="72" rx="10"/>
+  </g>
+
+  <g font-size="15" fill="#1f2937">
+    <text x="56" y="122" font-weight="700">interfaces / 接口层</text>
+    <text x="56" y="146" font-size="12" fill="#4b5563">facade + assembler + dto</text>
+    <text x="56" y="218" font-weight="700">application / 应用层</text>
+    <text x="56" y="242" font-size="12" fill="#4b5563">编排、事务边界、幂等；薄薄一层</text>
+    <text x="56" y="314" font-weight="700">domain / 领域层</text>
+    <text x="56" y="338" font-size="12" fill="#4b5563">一个聚合 = 一个包，可整包搬走</text>
+    <text x="56" y="410" font-weight="700">infrastructure / 基础设施层</text>
+    <text x="56" y="434" font-size="12" fill="#4b5563">GORM 实现、配置、驱动</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M190 168 L190 192" marker-end="url(#arrow-teal)"/>
+    <path d="M190 264 L190 288" marker-end="url(#arrow-teal)"/>
+    <path d="M340 420 L380 420 L380 330 L340 330" marker-end="url(#arrow-teal)"/>
+  </g>
+  <g stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" fill="none">
+    <path d="M340 128 Q420 128 420 300 Q420 420 340 420" marker-end="url(#arrow-amber)"/>
+    <path d="M120 288 Q80 220 60 96" marker-end="url(#arrow-amber)"/>
+  </g>
+  <text x="392" y="272" font-size="12" fill="#b45309">禁止：跳过应用层</text>
+  <text x="12" y="230" font-size="12" fill="#b45309" transform="rotate(-90 12 230)">禁止：反向依赖</text>
+
+  <g stroke="#0f766e" stroke-width="2" fill="#ffffff">
+    <rect x="440" y="288" width="210" height="140" rx="10"/>
+    <rect x="670" y="288" width="210" height="140" rx="10"/>
+  </g>
+  <text x="456" y="314" font-size="15" font-weight="700" fill="#1f2937">domain/order</text>
+  <text x="456" y="338" font-size="12" fill="#4b5563">Order（聚合根）</text>
+  <text x="456" y="358" font-size="12" fill="#4b5563">Address（实体/值对象）</text>
+  <text x="456" y="378" font-size="12" fill="#4b5563">OrderRepository 接口</text>
+  <text x="456" y="398" font-size="12" fill="#4b5563">OrderCreated 事件</text>
+  <text x="686" y="314" font-size="15" font-weight="700" fill="#1f2937">domain/inventory</text>
+  <text x="686" y="338" font-size="12" fill="#4b5563">Stock（另一个聚合）</text>
+  <text x="686" y="358" font-size="12" fill="#4b5563">包内自洽</text>
+  <path d="M650 358 L670 358" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-amber)"/>
+  <text x="560" y="450" font-size="12" fill="#4b5563">两个聚合之间划红线；要协作？去 application 编排</text>
+
+  <g>
+    <rect x="40" y="492" width="840" height="48" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="56" y="522" font-size="14" fill="#1f2937">前端 JSON</text>
+    <text x="152" y="522" font-size="14" fill="#1d4ed8">→ DTO（接口层）</text>
+    <text x="320" y="522" font-size="14" fill="#1d4ed8">→ DO（领域层，带行为）</text>
+    <text x="540" y="522" font-size="14" fill="#1d4ed8">→ PO（基础层，与表对应）</text>
+    <text x="744" y="522" font-size="13" fill="#4b5563">每换一层换一种形状</text>
+  </g>
+
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

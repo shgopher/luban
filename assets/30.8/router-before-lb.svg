@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="一次调用先经过路由过滤候选集合，再经过负载均衡从剩余节点里选一个">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <text x="450" y="34" font-family="sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">路由在前，负载均衡在后</text>
+  <text x="450" y="56" font-family="sans-serif" font-size="13" fill="#6b7280" text-anchor="middle">路由决定“候选是谁”，LB 决定“选哪一个”——顺序反了会放大重试</text>
+
+  <!-- 消费者 -->
+  <rect x="30" y="170" width="120" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="90" y="200" font-family="sans-serif" font-size="15" font-weight="700" fill="#1d4ed8" text-anchor="middle">消费者</text>
+  <text x="90" y="222" font-family="sans-serif" font-size="11" fill="#1e3a8a" text-anchor="middle">发起一次调用</text>
+
+  <line x1="150" y1="208" x2="212" y2="208" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="212,208 202,203 202,213" fill="#0f766e"/>
+
+  <!-- 全部提供者（候选池） -->
+  <rect x="214" y="120" width="150" height="176" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="289" y="146" font-family="sans-serif" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">全部提供者</text>
+  <g font-family="monospace" font-size="11" fill="#334155">
+    <text x="289" y="172" text-anchor="middle">.91  .92  .94</text>
+    <text x="289" y="192" text-anchor="middle">.97  10.20.153.10</text>
+  </g>
+  <text x="289" y="228" font-family="sans-serif" font-size="11" fill="#64748b" text-anchor="middle">注册中心返回的</text>
+  <text x="289" y="246" font-family="sans-serif" font-size="11" fill="#64748b" text-anchor="middle">完整候选集合</text>
+
+  <line x1="364" y1="208" x2="426" y2="208" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="426,208 416,203 416,213" fill="#0f766e"/>
+
+  <!-- 路由 -->
+  <rect x="428" y="150" width="130" height="116" rx="10" fill="#e7f5f2" stroke="#0f766e" stroke-width="2"/>
+  <text x="493" y="180" font-family="sans-serif" font-size="15" font-weight="700" fill="#0f766e" text-anchor="middle">① 路由 Router</text>
+  <text x="493" y="204" font-family="sans-serif" font-size="11" fill="#134e4a" text-anchor="middle">按规则过滤</text>
+  <text x="493" y="222" font-family="sans-serif" font-size="11" fill="#134e4a" text-anchor="middle">候选集合</text>
+  <text x="493" y="248" font-family="sans-serif" font-size="11" fill="#b45309" text-anchor="middle">候选是谁</text>
+
+  <line x1="558" y1="208" x2="620" y2="208" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="620,208 610,203 610,213" fill="#0f766e"/>
+
+  <!-- 剩余候选 -->
+  <rect x="622" y="160" width="110" height="96" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="677" y="188" font-family="sans-serif" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">剩余候选</text>
+  <g font-family="monospace" font-size="11" fill="#334155">
+    <text x="677" y="212" text-anchor="middle">.91 .92 .94</text>
+  </g>
+  <text x="677" y="238" font-family="sans-serif" font-size="10" fill="#64748b" text-anchor="middle">.97 被排除</text>
+
+  <line x1="732" y1="208" x2="784" y2="208" stroke="#1d4ed8" stroke-width="2"/>
+  <polygon points="784,208 774,203 774,213" fill="#1d4ed8"/>
+
+  <!-- LB -->
+  <rect x="786" y="160" width="86" height="96" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="829" y="190" font-family="sans-serif" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">② LB</text>
+  <text x="829" y="214" font-family="sans-serif" font-size="11" fill="#1e3a8a" text-anchor="middle">轮询/加权</text>
+  <text x="829" y="238" font-family="sans-serif" font-size="10" fill="#b45309" text-anchor="middle">选哪一个</text>
+
+  <!-- 反例说明 -->
+  <rect x="40" y="300" width="820" height="96" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="60" y="326" font-family="sans-serif" font-size="13" font-weight="700" fill="#b45309">反过来（先 LB 选一个，再被路由过滤掉）会怎样：</text>
+  <text x="60" y="350" font-family="sans-serif" font-size="12" fill="#92400e">选中 .97 → 路由发现 .97 被排除 → 重试 → 又选中 .97 → 再被排除……重试次数与延迟一起爆。</text>
+  <text x="60" y="376" font-family="sans-serif" font-size="12" fill="#92400e">所以框架把 Router 链放在 LoadBalance 之前：先缩小集合，再在其中挑选，一次命中。</text>
+</svg>

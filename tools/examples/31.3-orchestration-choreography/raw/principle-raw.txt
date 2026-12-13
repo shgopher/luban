@@ -1,0 +1,18 @@
+=== 一、消息量：按投递次数计 ===
+步数  编排(1+2N)  协同(N(N+1)/2)
+4     9           10
+5     11           15
+6     13           21
+7     15           28
+
+=== 二、5 步协同的订阅关系（谁订阅谁的上游事件）===
+  order_placed       <- 下游 4 步 + 审计 1 = 5 个订阅者
+  stock_reserved     <- 下游 3 步 + 审计 1 = 4 个订阅者
+  payment_succeeded  <- 下游 2 步 + 审计 1 = 3 个订阅者
+  ship_prepared      <- 下游 1 步 + 审计 1 = 2 个订阅者
+  notify_sent        <- 下游 0 步 + 审计 1 = 1 个订阅者
+  合计投递 15 条；编排同场景 11 条
+
+=== 三、4 步 Saga 失败后的补偿（notify 失败）===
+编排：执行 3/3 条 -> [cancel_ship refund release_stock]
+协同：执行 2/3 条 -> [refund release_stock]；漏掉 -> [cancel_ship]（notify.failed 没有订阅者）

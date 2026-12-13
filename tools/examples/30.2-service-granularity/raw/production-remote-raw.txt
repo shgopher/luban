@@ -1,0 +1,82 @@
+go version go1.24.5 linux/amd64
+=== principle ===
+=== 粒度对可用性与延迟的影响（p=0.999，单跳 1ms）===
+方案                       n    s    可用性        月停机(min)     延迟估计(ms)
+A 单体（1 个进程）              1    0    0.9990     43.2         0.0     
+B 3 服务串行                 3    3    0.9970     129.5        3.0     
+C 8 服务串行                 8    8    0.9920     344.4        8.0     
+D 8 服务但并行扇出              8    3    0.9920     344.4        3.0     
+E 5 服务、2 跳（聚合层）          5    2    0.9950     215.6        2.0     
+
+=== 关键结论的量化 ===
+C（串行 8 跳）月停机 344.4 分钟
+D（并行后仍 8 个服务）月停机 344.4 分钟 —— 与 C 完全相同
+D 省下的只是延迟：8ms -> 3ms
+
+=== 纯计算 50ms，拆分后每多一跳加 1ms ===
+子系统   1 个：跨网络   0 次，端到端  50 ms
+子系统   2 个：跨网络   1 次，端到端  51 ms
+子系统   4 个：跨网络   3 次，端到端  53 ms
+子系统 100 个：跨网络  99 次，端到端 149 ms
+
+=== 横向扩展的经验折算（系数是假设，不是实测）===
+10 台理论 10 倍，按 0.8 折算 8.0 倍；业务复杂再按 0.625 折算 5.0 倍
+2 台理论 10000 次/秒，按 0.8 折算 8000 次/秒
+
+=== 反向题：8 个服务要做到 99.95%，每个服务至少多少 ===
+p = 0.9995^(1/8) = 0.99994（约 99.994%）
+=== production ===
+mode=serial total=8 n=8 s=8 calls=8 status=OK elapsed_ms=166 hard_failed=0
+  svc1 code=200
+  svc2 code=200
+  svc3 code=200
+  svc4 code=200
+  svc5 code=200
+  svc6 code=200
+  svc7 code=200
+  svc8 code=200
+mode=fanout total=8 n=8 s=3 calls=8 status=OK elapsed_ms=63 hard_failed=0
+  svc1 code=200
+  svc2 code=200
+  svc3 code=200
+  svc4 code=200
+  svc5 code=200
+  svc6 code=200
+  svc7 code=200
+  svc8 code=200
+mode=merge total=5 n=5 s=2 calls=5 status=OK elapsed_ms=42 hard_failed=0
+  svc1 code=200
+  svc2 code=200
+  svc3 code=200
+  svc4 code=200
+  svc5 code=200
+=== fail500 ===
+mode=fanout total=8 n=8 s=3 calls=8 status=FAIL elapsed_ms=62 hard_failed=1
+  svc1 code=200
+  svc2 code=200
+  svc3 code=200
+  svc4 code=500 FAILED
+  svc5 code=200
+  svc6 code=200
+  svc7 code=200
+  svc8 code=200
+=== degrade ===
+mode=fanout total=8 n=7 s=3 calls=8 status=OK elapsed_ms=64 hard_failed=0
+  svc1 code=200
+  svc2 code=200
+  svc3 code=200
+  svc4 code=500 FAILED optional
+  svc5 code=200
+  svc6 code=200
+  svc7 code=200
+  svc8 code=200
+=== timeout ===
+mode=fanout total=8 n=8 s=3 calls=8 status=FAIL elapsed_ms=143 hard_failed=1
+  svc1 code=200
+  svc2 code=200
+  svc3 code=200
+  svc4 code=200
+  svc5 code=0 FAILED (timeout)
+  svc6 code=200
+  svc7 code=200
+  svc8 code=200

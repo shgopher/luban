@@ -1,0 +1,28 @@
+### seed ###
+seed: wrote gov:30.4:baseline and 8 service configs
+### check ###
+=== 治理配置漂移（集中基线来自 Redis 127.0.0.1:56384，prefix=gov:30.4:）===
+baseline: timeout=1000ms retries=2 breaker=50% maxConcurrent=200
+服务         参数           实际         基线         级别   影响
+inventory  timeout      30000ms    1000ms     高    慢依赖占住调用方连接 30 秒
+notify     maxConcurrent 不限制        200        高    没有背压，慢依赖会吃光线程与连接
+payment    retries      5          2          高    重试是乘法，会与下游叠加放大
+pricing    breaker      0%         50%        高    熔断阈值必须是 1..100 的百分比，否则熔断形同虚设
+report     retries      0          2          低    偶发抖动直接暴露给用户（可接受，需确认）
+user       timeout      300ms      1000ms     中    低于下游 P99，正常抖动会被判失败并触发重试
+user       retries      0          2          低    偶发抖动直接暴露给用户（可接受，需确认）
+
+共 7 处偏离基线，其中 4 处为高优先级
+### check2 ###
+=== 治理配置漂移（集中基线来自 Redis 127.0.0.1:56384，prefix=gov:30.4:）===
+baseline: timeout=1000ms retries=2 breaker=50% maxConcurrent=200
+服务         参数           实际         基线         级别   影响
+inventory  timeout      30000ms    1000ms     高    慢依赖占住调用方连接 30 秒
+notify     maxConcurrent 不限制        200        高    没有背压，慢依赖会吃光线程与连接
+payment    retries      5          2          高    重试是乘法，会与下游叠加放大
+pricing    breaker      0%         50%        高    熔断阈值必须是 1..100 的百分比，否则熔断形同虚设
+report     retries      0          2          低    偶发抖动直接暴露给用户（可接受，需确认）
+user       timeout      300ms      1000ms     中    低于下游 P99，正常抖动会被判失败并触发重试
+user       retries      0          2          低    偶发抖动直接暴露给用户（可接受，需确认）
+
+共 7 处偏离基线，其中 4 处为高优先级

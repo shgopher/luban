@@ -1,0 +1,41 @@
+# macOS arm64 / Go 1.27.1 / modernc.org/sqlite v1.64.0（内存库）
+$ cd tools/examples/32.3-n-plus-one/production && go run .
+库：SQLite（内存库，modernc.org/sqlite），5000 单 / 500 买家
+参数：--rtt=0s  --deadline=0s  --page=0
+N+1：约 5001 条 SQL（列表 1 + 每单 1），耗时 8.35275ms
+批量 JOIN：1 条 SQL，取回 5000 行，耗时 1.767334ms
+
+$ go run . -rtt 200us -deadline 500ms
+库：SQLite（内存库，modernc.org/sqlite），5000 单 / 500 买家
+参数：--rtt=200µs  --deadline=500ms  --page=0
+N+1：约 5001 条 SQL（列表 1 + 每单 1），耗时 1.337835375s
+  N+1：DEADLINE_EXCEEDED（1.337835375s > 预算 500ms）
+批量 JOIN：1 条 SQL，取回 5000 行，耗时 2.107958ms
+  批量 JOIN：OK（2.107958ms ≤ 预算 500ms）
+
+$ go run . -page 20 -rtt 200us
+库：SQLite（内存库，modernc.org/sqlite），5000 单 / 500 买家
+参数：--rtt=200µs  --deadline=0s  --page=20
+分页 20 行 N+1：约 81 条 SQL（列表 1 + 每行 4），耗时 24.557834ms
+批量 JOIN：1 条 SQL，取回 5000 行，耗时 2.638166ms
+
+# 远程 Linux x86_64 / Go 1.27.1（1 vCPU，同源码）
+$ go run .
+库：SQLite（内存库，modernc.org/sqlite），5000 单 / 500 买家
+参数：--rtt=0s  --deadline=0s  --page=0
+N+1：约 5001 条 SQL（列表 1 + 每单 1），耗时 22.361599ms
+批量 JOIN：1 条 SQL，取回 5000 行，耗时 3.683017ms
+
+$ go run . -rtt 200us -deadline 500ms
+库：SQLite（内存库，modernc.org/sqlite），5000 单 / 500 买家
+参数：--rtt=200µs  --deadline=500ms  --page=0
+N+1：约 5001 条 SQL（列表 1 + 每单 1），耗时 5.602052349s
+  N+1：DEADLINE_EXCEEDED（5.602052349s > 预算 500ms）
+批量 JOIN：1 条 SQL，取回 5000 行，耗时 9.414116ms
+  批量 JOIN：OK（9.414116ms ≤ 预算 500ms）
+
+$ go run . -page 20 -rtt 200us
+库：SQLite（内存库，modernc.org/sqlite），5000 单 / 500 买家
+参数：--rtt=200µs  --deadline=0s  --page=20
+分页 20 行 N+1：约 81 条 SQL（列表 1 + 每行 4），耗时 88.898724ms
+批量 JOIN：1 条 SQL，取回 5000 行，耗时 7.538729ms

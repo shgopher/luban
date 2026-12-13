@@ -1,0 +1,127 @@
+### 环境
+redis_version=7.4.1
+prefix=demo1797141530
+### 1 命令：单消费者组，点对点
+OK
+XADD command id=1797141531422-0
+demo1797141530:commands
+1797141531422-0
+id
+c-1
+type
+PlaceOrder
+trace_id
+t-1
+schema_version
+1
+idempotency_key
+req-42
+payload
+{"order_id":"o-1","amount":99}
+1
+1797141531785-0
+--- 发起方读结果 ---
+demo1797141530:replies
+1797141531785-0
+command_id
+c-1
+status
+accepted
+receipt
+pay-c-1
+### 2 幂等：同一个键重复提交
+SETNX first=1
+SETNX retry=0
+### 3 事件：两个消费者组，各自收到同一条
+OK
+OK
+XADD event id=1797141532505-0
+--- inventory-svc ---
+demo1797141530:events
+1797141532505-0
+id
+e-1
+type
+OrderPlaced
+trace_id
+t-1
+causation_id
+1797141531422-0
+schema_version
+1
+payload
+{"order_id":"o-1","amount":99}
+--- points-svc ---
+demo1797141530:events
+1797141532505-0
+id
+e-1
+type
+OrderPlaced
+trace_id
+t-1
+causation_id
+1797141531422-0
+schema_version
+1
+payload
+{"order_id":"o-1","amount":99}
+### 4 失败路径：坏事件留在 pending，再进死信
+XADD bad event id=1797141532880-0
+demo1797141530:events
+1797141532880-0
+id
+e-2
+type
+BadPayload
+trace_id
+t-2
+causation_id
+1797141531422-0
+schema_version
+1
+payload
+not-json
+--- XPENDING before ---
+2
+1797141532505-0
+1797141532880-0
+worker-1
+2
+1797141533268-0
+1
+--- XPENDING after ---
+1
+1797141532505-0
+1797141532505-0
+worker-1
+1
+### 5 可退：新建回放组从 0-0 重读，不动原组
+OK
+demo1797141530:events
+1797141532505-0
+id
+e-1
+type
+OrderPlaced
+trace_id
+t-1
+causation_id
+1797141531422-0
+schema_version
+1
+payload
+{"order_id":"o-1","amount":99}
+1797141532880-0
+id
+e-2
+type
+BadPayload
+trace_id
+t-2
+causation_id
+1797141531422-0
+schema_version
+1
+payload
+not-json

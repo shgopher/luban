@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" role="img" aria-labelledby="t d">
+  <title id="t">4 步 Saga 失败后的补偿链</title>
+  <desc id="d">上方是 reserve、pay、ship、notify 四步顺序前进；notify 失败后，编排逆序执行 cancel_ship、refund、release_stock 三条补偿；协同因 notify.failed 没有订阅者，只执行 refund 与 release_stock，漏掉 cancel_ship。</desc>
+  <rect width="880" height="430" fill="#fcfbf8"/>
+  <g font-family="-apple-system, PingFang SC, sans-serif" font-size="15" fill="#1f2937">
+    <text x="440" y="34" text-anchor="middle" font-size="20" font-weight="bold">4 步 Saga：失败之后，谁来收尾</text>
+
+    <text x="30" y="82" font-weight="bold" fill="#1d4ed8">正向四步</text>
+    <g fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5">
+      <rect x="150" y="60" width="140" height="46" rx="8"/><rect x="330" y="60" width="140" height="46" rx="8"/>
+      <rect x="510" y="60" width="140" height="46" rx="8"/><rect x="690" y="60" width="140" height="46" rx="8"/>
+    </g>
+    <g text-anchor="middle" font-size="14"><text x="220" y="89">reserve 预留库存</text><text x="400" y="89">pay 支付</text><text x="580" y="89">ship 发货</text><text x="760" y="89">notify 通知</text></g>
+    <g stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#blue)">
+      <path d="M290 83 L326 83"/><path d="M470 83 L506 83"/><path d="M650 83 L686 83"/>
+    </g>
+
+    <rect x="690" y="120" width="140" height="34" rx="6" fill="#fef2f2" stroke="#b91c1c"/>
+    <text x="760" y="143" text-anchor="middle" font-size="13" fill="#b91c1c">notify 失败</text>
+
+    <text x="30" y="196" font-weight="bold" fill="#0f766e">编排：状态机逆序补偿 3/3</text>
+    <g fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5">
+      <rect x="510" y="172" width="140" height="46" rx="8"/><rect x="330" y="172" width="140" height="46" rx="8"/><rect x="150" y="172" width="140" height="46" rx="8"/>
+    </g>
+    <g text-anchor="middle" font-size="14"><text x="580" y="201">cancel_ship</text><text x="400" y="201">refund</text><text x="220" y="201">release_stock</text></g>
+    <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#teal)">
+      <path d="M760 154 L580 168"/><path d="M510 195 L474 195"/><path d="M330 195 L294 195"/>
+    </g>
+
+    <text x="30" y="280" font-weight="bold" fill="#b45309">协同：事件链只串起 2/3</text>
+    <g fill="#fffbeb" stroke="#b45309" stroke-width="1.5">
+      <rect x="330" y="256" width="140" height="46" rx="8"/><rect x="150" y="256" width="140" height="46" rx="8"/>
+    </g>
+    <g text-anchor="middle" font-size="14"><text x="400" y="285">refund</text><text x="220" y="285">release_stock</text></g>
+    <g stroke="#b45309" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#amber)">
+      <path d="M760 154 L400 252"/><path d="M330 279 L294 279"/>
+    </g>
+    <rect x="510" y="256" width="230" height="46" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-dasharray="5 4"/>
+    <text x="625" y="276" text-anchor="middle" font-size="13" fill="#b91c1c">cancel_ship：无人订阅 notify.failed</text>
+    <text x="625" y="293" text-anchor="middle" font-size="12" fill="#b91c1c">→ 静默漏补偿，对账才发现</text>
+
+    <rect x="30" y="332" width="820" height="70" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+    <text x="50" y="358" font-size="14" font-weight="bold">读图要点</text>
+    <text x="50" y="382" font-size="13">编排的补偿顺序写在状态机里，停在哪一步、下一步补什么都能看到；协同要靠“谁订阅了失败事件”来触发。</text>
+  </g>
+  <defs>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1d4ed8"/></marker>
+    <marker id="teal" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#0f766e"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

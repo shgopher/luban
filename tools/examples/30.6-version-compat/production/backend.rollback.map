@@ -1,0 +1,5 @@
+# 可退路由：无论请求头是什么，全部回旧版 v1
+map $http_x_api_version $backend {
+    default v1;
+    "2"     v1;
+}

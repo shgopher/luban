@@ -1,0 +1,21 @@
+$ cd tools/examples/29.7-service-boundary && go run main.go
+=== 各上下文被改动的提交数（共 20 次提交）===
+catalog         2 次
+fulfillment     6 次
+inventory       5 次
+notification    3 次
+pricing         9 次
+trade          11 次
+
+=== 两两共变率 = 同时改的次数 / min(各自次数) ===
+pricing      × trade        共同改  6 次，共变率 0.67  ← 边界可疑：合并，或加防腐层
+inventory    × trade        共同改  3 次，共变率 0.60  ← 边界可疑：合并，或加防腐层
+catalog      × pricing      共同改  1 次，共变率 0.50
+fulfillment  × trade        共同改  3 次，共变率 0.50
+fulfillment  × notification 共同改  1 次，共变率 0.33
+notification × trade        共同改  1 次，共变率 0.33
+fulfillment  × inventory    共同改  1 次，共变率 0.20
+inventory    × pricing      共同改  1 次，共变率 0.20
+fulfillment  × pricing      共同改  1 次，共变率 0.17
+
+环境：go1.27.1 darwin/arm64（macOS，Apple M1）

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-label="五个服务灰度时的版本矩阵与流量权重">
+  <rect width="900" height="460" fill="#fcfbf8"/>
+  <text x="36" y="46" font-family="sans-serif" font-size="23" font-weight="700" fill="#0f766e">5 个服务同时灰度：32 种组合，流量高度集中</text>
+  <text x="36" y="72" font-family="sans-serif" font-size="14" fill="#555">每个服务旧版 90% / 新版 10%，组合数 = 2⁵ = 32</text>
+
+  <g font-family="sans-serif" font-size="13" fill="#333">
+    <rect x="36" y="92" width="150" height="34" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="48" y="114">order</text>
+    <rect x="200" y="92" width="150" height="34" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="212" y="114">payment</text>
+    <rect x="364" y="92" width="150" height="34" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="376" y="114">inventory</text>
+    <rect x="528" y="92" width="150" height="34" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="540" y="114">pricing</text>
+    <rect x="692" y="92" width="150" height="34" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="704" y="114">notify</text>
+  </g>
+  <text x="36" y="150" font-family="sans-serif" font-size="13" fill="#b45309">每个盒子都可能落在新版或旧版：1 位二进制 × 5 = 32 种状态</text>
+
+  <g font-family="sans-serif" font-size="14">
+    <text x="36" y="196" fill="#333">全旧（0.9⁵）</text>
+    <rect x="200" y="183" width="448" height="20" rx="3" fill="#0f766e"/>
+    <text x="658" y="198" fill="#0f766e" font-weight="700">59.05%</text>
+
+    <text x="36" y="232" fill="#333">单服务新（0.1×0.9⁴）</text>
+    <rect x="200" y="219" width="50" height="20" rx="3" fill="#1d4ed8"/>
+    <text x="262" y="234" fill="#1d4ed8" font-weight="700">每种 6.56% × 5 种</text>
+
+    <text x="36" y="268" fill="#333">双服务新（0.1²×0.9³）</text>
+    <rect x="200" y="255" width="6" height="20" rx="2" fill="#b45309"/>
+    <text x="218" y="270" fill="#b45309" font-weight="700">每种 0.73% × 10 种</text>
+
+    <text x="36" y="304" fill="#333">全新（0.1⁵）</text>
+    <rect x="200" y="291" width="2" height="20" rx="1" fill="#666"/>
+    <text x="218" y="306" fill="#666">0.001% · 几乎撞不到</text>
+  </g>
+
+  <rect x="36" y="336" width="806" height="88" rx="8" fill="#fff8e6" stroke="#b45309"/>
+  <text x="54" y="364" font-family="sans-serif" font-size="15" font-weight="700" fill="#b45309">读数：组合覆盖率 ≠ 流量覆盖率</text>
+  <text x="54" y="390" font-family="sans-serif" font-size="14" fill="#444">只测 6/32 个组合 = 18.8%，却覆盖了 73.0% 的真实流量。</text>
+  <text x="54" y="412" font-family="sans-serif" font-size="14" fill="#444">优先级：全旧 + 全新 + 5 个单新，再补关键配对，而不是随机抽 6 个。</text>
+</svg>

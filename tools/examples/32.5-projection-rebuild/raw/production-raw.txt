@@ -1,0 +1,41 @@
+== 0. 复位基线 ==
+offset set to 0
+projected order_view: from_seq=0 events=4 last_seq=4
+verify OK: projection matches replayed events
+== 1. 重复投递：重放 seq 1..4 ==
+projected order_view: from_seq=0 events=4 last_seq=4
+verify OK: projection matches replayed events
+== 2. 漂移：对账抓到读侧多 50 ==
+injected drift: order_view.o1.total += 50
+MISMATCH o1: view(status=paid,total=150) want(status=paid,total=100)
+verify FAILED: 1 mismatch(es)
+== 3. 位点写错：增量重放修不到 ==
+offset set to 99
+projected order_view: from_seq=99 events=0 last_seq=0
+MISMATCH o1: view(status=paid,total=150) want(status=paid,total=100)
+verify FAILED: 1 mismatch(es)
+== 4. 修正位点后增量重放 ==
+offset set to 0
+projected order_view: from_seq=0 events=4 last_seq=4
+verify OK: projection matches replayed events
+== 5. 影子表重建 + 原子切换 ==
+shadow rebuilt: events=4 until_seq=4 (old view still readable)
+order_view_new:
+  o1 status=paid total=100 version=1 last_seq=3
+  o2 status=paid total=200 version=1 last_seq=4
+promoted: order_view_new -> order_view; old kept as order_view_old
+verify OK: projection matches replayed events
+== 6. 回滚演练 ==
+injected drift: order_view.o1.total += 50
+shadow rebuilt: events=4 until_seq=4 (old view still readable)
+order_view_new:
+  o1 status=paid total=100 version=1 last_seq=3
+  o2 status=paid total=200 version=1 last_seq=4
+promoted: order_view_new -> order_view; old kept as order_view_old
+rolled back: order_view_old -> order_view
+MISMATCH o1: view(status=paid,total=150) want(status=paid,total=100)
+verify FAILED: 1 mismatch(es)
+== 7. 再次切换回正确投影 ==
+promoted: order_view_new -> order_view; old kept as order_view_old
+verify OK: projection matches replayed events
+PROD_ALL_OK

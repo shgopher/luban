@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">事件 Schema 兼容性的两个方向</title>
+  <desc id="desc">左边的旧事件流向右边的新消费者是向后兼容；右边的新事件流向左边的新旧消费者中的旧消费者是向前兼容。</desc>
+  <defs>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,4 L0,8 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="-apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700" fill="#1f2937">两个方向只看「谁读谁」，别记名字</text>
+
+  <rect x="36" y="70" width="180" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="126" y="98" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f2937">旧事件</text>
+  <text x="126" y="120" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4b5563">三个月前写进磁盘</text>
+  <text x="126" y="136" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6b7280">status=paid</text>
+
+  <rect x="464" y="70" width="180" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="554" y="98" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f2937">新事件</text>
+  <text x="554" y="120" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4b5563">今天刚写出来</text>
+  <text x="554" y="136" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6b7280">coupon=x</text>
+
+  <rect x="250" y="54" width="180" height="70" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="82" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0f766e">新消费者</text>
+  <text x="340" y="104" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#4b5563">今天部署的代码</text>
+
+  <rect x="250" y="216" width="180" height="70" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="340" y="244" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#b45309">旧消费者</text>
+  <text x="340" y="266" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#4b5563">还没升级的在线实例</text>
+
+  <path d="M126 108 L126 88 Q126 74 146 74 L245 88" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="196" y="70" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">BACKWARD</text>
+  <text x="196" y="154" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#4b5563">新读旧：老数据不能变</text>
+
+  <path d="M554 146 L554 250 Q554 266 534 266 L435 252" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <text x="500" y="240" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">FORWARD</text>
+  <text x="510" y="292" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#4b5563">旧读新：新字段别把老代码打挂</text>
+
+  <text x="340" y="320" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1f2937">两向都要过 = FULL；任何一向失败 = 这次改动要拆成新事件类型或分阶段上线</text>
+</svg>

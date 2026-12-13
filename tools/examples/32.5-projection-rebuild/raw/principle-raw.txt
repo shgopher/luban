@@ -1,0 +1,10 @@
+初始投影（消费到 seq=2）：
+  o1 status=placed total=100
+  o2 status=placed total=200
+首次重建（从头重放 4 条）：
+  o1 status=paid total=100
+  o2 status=paid total=200
+再重建一次结果相同： true
+反例（余额 += 金额，同一批事件重放两次）：
+  o1 status=paid total=400
+  o2 status=paid total=800

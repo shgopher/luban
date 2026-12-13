@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-labelledby="t d">
+  <title id="t">至少一次投递下的幂等消费时间线</title>
+  <desc id="d">事件 2-0 读取后在 ACK 前崩溃，留在待处理列表；重放时去重集合挡住重复副作用。</desc>
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <g font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">
+    <line x1="70" y1="200" x2="830" y2="200" stroke="#0f766e" stroke-width="2"/>
+    <g fill="#0f766e">
+      <circle cx="120" cy="200" r="7"/><circle cx="280" cy="200" r="7"/><circle cx="440" cy="200" r="7"/><circle cx="600" cy="200" r="7"/><circle cx="770" cy="200" r="7"/>
+    </g>
+    <g text-anchor="middle" font-weight="700">
+      <text x="120" y="180" fill="#0f766e">XADD</text>
+      <text x="280" y="180" fill="#0f766e">XREADGROUP</text>
+      <text x="440" y="180" fill="#b45309">崩溃</text>
+      <text x="600" y="180" fill="#1d4ed8">XPENDING</text>
+      <text x="770" y="180" fill="#1d4ed8">重放 + XACK</text>
+    </g>
+    <g text-anchor="middle" font-size="12">
+      <text x="120" y="232">写入 2-0</text>
+      <text x="280" y="232">读到 e-1002</text>
+      <text x="440" y="232">未 ACK</text>
+      <text x="600" y="232">pending=1</text>
+      <text x="770" y="232">副作用不重复</text>
+    </g>
+    <rect x="60" y="270" width="330" height="100" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+    <text x="80" y="298" font-weight="700" fill="#b45309">第一次：写入的副作用已生效</text>
+    <text x="80" y="324">SADD e-1002 = 1 → HINCRBY coupon +1</text>
+    <text x="80" y="350">进程退出，XACK 没发出去。</text>
+    <rect x="470" y="270" width="370" height="100" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="490" y="298" font-weight="700" fill="#1d4ed8">第二次：Redis 重投同一条</text>
+    <text x="490" y="324">SADD e-1002 = 0 → 不执行 HINCRBY</text>
+    <text x="490" y="350">XACK 2-0 = 1，pending 归零。</text>
+    <text x="450" y="410" text-anchor="middle" font-size="12" fill="#4b5563">去重标记和副作用必须在同一次原子操作里提交。</text>
+  </g>
+</svg>

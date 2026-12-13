@@ -1,0 +1,21 @@
+--- -addr 127.0.0.1:56385 -mode cursor -after 10
+after=10：11,12,13,14,15,16,17,18,19,20（ZREVRANGEBYSCORE 只取 10 条，成本不随页数增长）
+ret_0
+--- -addr 127.0.0.1:56385 -mode stale -prefix xq:30.7:lag3:
+投影落后：服务已有 1 条，feed 只有 0 条，ZSCORE(r0201)=<nil>
+ret_0
+--- -addr 127.0.0.1:56385 -mode dry -prefix xq:30.7:lag3:
+DRY-RUN：feed 现有 0 条，服务侧 1 条，待补 1 条 201；未执行任何 ZADD（可退）
+ret_0
+--- -addr 127.0.0.1:56385 -mode repair -prefix xq:30.7:lag3:
+补投影后：feed ZCARD=1，ZREVRANGE 0 0 = 201
+ret_0
+--- -addr 127.0.0.1:56385 -mode dry -prefix xq:30.7:lag3:
+DRY-RUN：feed 现有 1 条，服务侧 1 条，待补 0 条 ；未执行任何 ZADD（可退）
+ret_0
+--- -addr 127.0.0.1:56385 -mode badcursor -after oops
+游标解析失败：strconv.Atoi: parsing "oops": invalid syntax
+ret_2
+--- -addr 127.0.0.1:1 -mode query
+连接 Redis 失败：dial tcp 127.0.0.1:1: connect: connection refused
+ret_1

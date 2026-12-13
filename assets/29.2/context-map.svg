@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="上下文映射图示例：支付上下文作为上游，账单上下文作为下游，箭头上标注 ACL 关系、X-PL-Version v2 契约与两个团队名">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="20" y="28" font-family="sans-serif" font-size="16" font-weight="bold" fill="#1d4ed8">上下文映射图：画关系，不画调用</text>
+
+  <rect x="24" y="64" width="190" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="38" y="88" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">支付上下文（上游 U）</text>
+  <rect x="40" y="104" width="158" height="34" rx="6" fill="#e8f0fe" stroke="#1d4ed8"/>
+  <text x="52" y="126" font-family="sans-serif" font-size="12" fill="#1d4ed8">契约：X-PL-Version: v2</text>
+  <text x="40" y="160" font-family="sans-serif" font-size="12" fill="#1d4ed8">团队：支付平台组</text>
+  <text x="40" y="182" font-family="sans-serif" font-size="12" fill="#1d4ed8">模型：Amount / PayStatus</text>
+
+  <path d="M220 140 H400" stroke="#b45309" stroke-width="3" marker-end="url(#arrow-amber)"/>
+  <text x="255" y="125" font-family="sans-serif" font-size="13" fill="#b45309">关系：ACL（防腐层）</text>
+  <text x="255" y="168" font-family="sans-serif" font-size="12" fill="#b45309">上游改字段 → 只改翻译层</text>
+
+  <rect x="408" y="64" width="248" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="422" y="88" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">账单上下文（下游 D）</text>
+  <rect x="424" y="104" width="216" height="34" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="436" y="126" font-family="sans-serif" font-size="12" fill="#0f766e">领域模型：Money / Charge</text>
+  <text x="424" y="160" font-family="sans-serif" font-size="12" fill="#0f766e">团队：账单组</text>
+  <text x="424" y="182" font-family="sans-serif" font-size="12" fill="#0f766e">只认 int64 分 + CNY</text>
+
+  <rect x="24" y="240" width="632" height="40" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="38" y="266" font-family="sans-serif" font-size="12" fill="#b45309">图上三样缺一不可：方向（U→D）、关系类型（七种之一）、团队名（谁让步要有人负责）</text>
+
+  <defs>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

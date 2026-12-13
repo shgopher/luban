@@ -1,0 +1,43 @@
+$ go run ./principle
+团队 9 人 / 3 个服务 → 每服务 3 人
+关键路径 n=5 s=4 → 不通过
+拆分理由 → 不通过（只允许 变更 / 隔离 / 伸缩）
+基础设施 → 不通过（缺：追踪 鉴权）
+数据边界 → 不通过（report 共享了别人的表）
+SLO 与值班 → 不通过（report 未设）
+结论：打回，先补缺项再拆
+
+$ ./check -addr 189.24.91.75:56384 -dry-run
+dry-run：只读门禁，不写任何键
+=== 30.10 落地门禁（Redis 189.24.91.75:56384 / prefix=luban3010:）===
+fleet=order,payment,report people=9 n=3 s=3
+团队人数           通过   9 人 / 3 服务 = 3 人每服务
+关键路径           通过   n=3 s=3
+拆分理由           通过   三种合法理由齐全
+七项基础设施         通过   七项齐全
+数据边界           通过   各服务自有数据
+SLO 与值班        通过   都有 SLO 与值班
+结论：通过，可以拆第一个服务
+rc=0
+
+$ ./check -addr 189.24.91.75:56384 -prefix=luban3010:bad: -dry-run
+dry-run：只读门禁，不写任何键
+=== 30.10 落地门禁（Redis 189.24.91.75:56384 / prefix=luban3010:bad:）===
+fleet=order,payment,report people=9 n=5 s=4
+团队人数           通过   9 人 / 3 服务 = 3 人每服务
+关键路径           不通过  n=5 s=4
+拆分理由           不通过  缺：order(业务逻辑) 
+七项基础设施         不通过  缺：trace auth 
+数据边界           不通过  共享表：report 
+SLO 与值班        不通过  缺：report 
+结论：打回，5 项未过；修好后重跑，别拆下一个服务
+rc=2
+
+$ ./check -addr 127.0.0.1:1 -dry-run
+FATAL: 连不上 Redis 127.0.0.1:1：dial tcp 127.0.0.1:1: connect: connection refused
+rc=1
+
+$ ./check -addr 189.24.91.75:56384 -prefix=luban3010:nope: -dry-run
+dry-run：只读门禁，不写任何键
+FATAL: luban3010:nope:fleet 不存在——先用 -seed 写基线
+rc=2

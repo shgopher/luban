@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-label="可靠投递闭环：至少一次投递加幂等消费加死信与重放，三件套缺一不可">
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <defs>
+    <marker id="ar-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="ar-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="ar-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="450" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#1f2937">可靠投递不是一个开关，是三件套</text>
+
+  <rect x="24" y="52" width="852" height="118" rx="12" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="44" y="78" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f766e">第一件：至少一次投递（at-least-once）—— 宁可重，不丢</text>
+  <rect x="60" y="96" width="170" height="54" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="145" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">生产者</text>
+  <text x="145" y="136" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#0f766e">事件带唯一 id</text>
+  <rect x="355" y="96" width="190" height="54" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="450" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">消息队列（Broker）</text>
+  <text x="450" y="136" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#0f766e">没收到确认就重投</text>
+  <rect x="670" y="96" width="180" height="54" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="760" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">消费者</text>
+  <text x="760" y="136" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#0f766e">处理完再确认</text>
+  <line x1="232" y1="123" x2="349" y2="123" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-teal)"/>
+  <line x1="547" y1="123" x2="664" y2="123" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-teal)"/>
+  <text x="450" y="164" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">ack 丢失 → 同一事件被投两次，重复是必然产物</text>
+
+  <rect x="24" y="182" width="416" height="196" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="44" y="208" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">第二件：幂等消费 —— 把「重了」挡成「没重」</text>
+  <rect x="56" y="226" width="150" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="131" y="248" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">事件到达</text>
+  <text x="131" y="266" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#1d4ed8">取幂等键 event_id</text>
+  <rect x="286" y="226" width="130" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="351" y="248" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">去重表</text>
+  <text x="351" y="266" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#1d4ed8">唯一键 + 同事务</text>
+  <line x1="208" y1="251" x2="280" y2="251" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar-blue)"/>
+  <text x="56" y="306" font-family="system-ui, sans-serif" font-size="13" fill="#1f2937">新键 → 登记 + 写业务，一起提交</text>
+  <text x="56" y="330" font-family="system-ui, sans-serif" font-size="13" fill="#1f2937">旧键 → 跳过，业务只生效一次</text>
+  <text x="56" y="358" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">实测：处理 20963 次，生效恰好 20000 次</text>
+
+  <rect x="460" y="182" width="416" height="196" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="480" y="208" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#b45309">第三件：死信 + 重放 —— 坏消息不卡住队列</text>
+  <rect x="492" y="226" width="150" height="50" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="567" y="248" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">毒消息</text>
+  <text x="567" y="266" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#b45309">重试满 3 次仍失败</text>
+  <rect x="722" y="226" width="130" height="50" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="787" y="248" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">死信队列</text>
+  <text x="787" y="266" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#b45309">带失败原因入库</text>
+  <line x1="644" y1="251" x2="716" y2="251" stroke="#b45309" stroke-width="2" marker-end="url(#ar-amber)"/>
+  <text x="492" y="306" font-family="system-ui, sans-serif" font-size="13" fill="#1f2937">队列继续往后走，好消息不被卡住</text>
+  <text x="492" y="330" font-family="system-ui, sans-serif" font-size="13" fill="#1f2937">修好数据 → 按 event_id 重放</text>
+  <text x="492" y="358" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">实测：attempts=3 落死信，位点前进</text>
+
+  <rect x="24" y="394" width="852" height="58" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="450" y="420" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1f2937">三件缺一：先 ack 会丢，不幂等会重，无死信会被一条坏消息卡死</text>
+  <text x="450" y="440" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">「恰好一次」不是消息队列给的，是至少一次 + 幂等在业务侧换出来的效果</text>
+</svg>

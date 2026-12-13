@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="一个共享Product表的20个字段，在四个上下文里被用到的数量不同，只有id被四方共用">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="20" y="26" font-family="sans-serif" font-size="16" font-weight="bold" fill="#b45309">同一个「商品」，四个模型</text>
+  <text x="20" y="46" font-family="sans-serif" font-size="11" fill="#b45309">盒子里是各有各的字段与不变量，不是同一个结构体的四个视图</text>
+
+  <rect x="228" y="58" width="224" height="44" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="244" y="78" font-family="sans-serif" font-size="13" fill="#b45309">共享 products 表：20 个字段</text>
+  <text x="244" y="94" font-family="sans-serif" font-size="11" fill="#b45309">其中只有 id 被四个上下文都用</text>
+
+  <path d="M270 102 L130 140 M340 102 L290 140 M410 102 L440 140 M470 102 L580 140" stroke="#b45309" stroke-width="2"/>
+  <text x="170" y="124" font-family="sans-serif" font-size="10" fill="#b45309">12/20</text>
+  <text x="318" y="124" font-family="sans-serif" font-size="10" fill="#b45309">6/20</text>
+  <text x="424" y="124" font-family="sans-serif" font-size="10" fill="#b45309">12/20</text>
+  <text x="526" y="124" font-family="sans-serif" font-size="10" fill="#b45309">7/20</text>
+
+  <rect x="20" y="140" width="150" height="118" rx="8" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="32" y="160" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">catalog 目录</text>
+  <text x="32" y="180" font-family="sans-serif" font-size="11" fill="#1d4ed8">可展示的售卖单元</text>
+  <text x="32" y="199" font-family="sans-serif" font-size="10" fill="#1d4ed8">id / title / image_urls</text>
+  <text x="32" y="215" font-family="sans-serif" font-size="10" fill="#1d4ed8">list_price / status / …</text>
+  <text x="32" y="238" font-family="sans-serif" font-size="10" fill="#b45309">不变量：上架必须有主图</text>
+
+  <rect x="180" y="140" width="150" height="118" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="192" y="160" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">inventory 库存</text>
+  <text x="192" y="180" font-family="sans-serif" font-size="11" fill="#0f766e">可承诺的实物数量</text>
+  <text x="192" y="199" font-family="sans-serif" font-size="10" fill="#0f766e">id / on_hand / locked</text>
+  <text x="192" y="215" font-family="sans-serif" font-size="10" fill="#0f766e">warehouse_id / weight_g</text>
+  <text x="192" y="238" font-family="sans-serif" font-size="10" fill="#b45309">不变量：可售 = 现货 − 锁定 ≥ 0</text>
+
+  <rect x="340" y="140" width="150" height="118" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="352" y="160" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">marketing 营销</text>
+  <text x="352" y="180" font-family="sans-serif" font-size="11" fill="#b45309">可打折的标的</text>
+  <text x="352" y="199" font-family="sans-serif" font-size="10" fill="#b45309">promo_price / cost</text>
+  <text x="352" y="215" font-family="sans-serif" font-size="10" fill="#b45309">sale_price / attrs_json</text>
+  <text x="352" y="238" font-family="sans-serif" font-size="10" fill="#b45309">不变量：活动价 ≤ 原价</text>
+
+  <rect x="500" y="140" width="160" height="118" rx="8" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="512" y="160" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">trade 交易</text>
+  <text x="512" y="180" font-family="sans-serif" font-size="11" fill="#1d4ed8">下单那一刻的快照</text>
+  <text x="512" y="199" font-family="sans-serif" font-size="10" fill="#1d4ed8">price / qty / tax_code</text>
+  <text x="512" y="215" font-family="sans-serif" font-size="10" fill="#1d4ed8">weight_g / image_urls</text>
+  <text x="512" y="238" font-family="sans-serif" font-size="10" fill="#b45309">不变量：下单后价格不随目录变</text>
+
+  <rect x="20" y="276" width="640" height="46" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="32" y="296" font-family="sans-serif" font-size="12" fill="#b45309">catalog ∩ marketing 的字段重叠度 Jaccard = 0.71；inventory 与谁都低于 0.2。</text>
+  <text x="32" y="312" font-family="sans-serif" font-size="11" fill="#0f766e">重叠高 ≠ 该合并：可能是「营销只是目录的读模型」；重叠低说明库存是真独立的上下文。</text>
+</svg>

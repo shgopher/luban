@@ -1,0 +1,12 @@
+=== 客户端只访问 sidecar；业务进程里没有一行治理代码 ===
+  [sidecar] 第 1 次尝试 -> 200
+GET /fast  -> 200 "fast-ok"  总耗时 1ms
+
+  [sidecar] 第 1 次尝试 -> Get "http://127.0.0.1:64770/flaky": context deadline exceeded
+  [sidecar] 第 2 次尝试 -> 200
+GET /flaky -> 200 "flaky-ok"  总耗时 52ms
+
+  [sidecar] 第 1 次尝试 -> Get "http://127.0.0.1:64770/slow": context deadline exceeded
+  [sidecar] 第 2 次尝试 -> Get "http://127.0.0.1:64770/slow": context deadline exceeded
+GET /slow  -> 503 "upstream unavailable (2 attempts timed out)"  总耗时 102ms
+

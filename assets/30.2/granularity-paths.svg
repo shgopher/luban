@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 430" width="1040" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">三种服务粒度的关键路径形状</title>
+  <desc id="desc">同样一次下单：八服务串行是八跳，八服务并行扇出只剩三跳但八个服务都必须成功，五服务加聚合层是两跳且只需五个服务成功。</desc>
+  <rect width="1040" height="430" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="32" y="38" font-family="sans-serif" font-size="20" font-weight="bold" fill="#1f2937">一次下单的三种关键路径（p=0.999，单跳 1ms）</text>
+
+  <g font-family="sans-serif">
+    <text x="32" y="86" font-size="15" font-weight="bold" fill="#b45309">C 八服务串行</text>
+    <text x="32" y="108" font-size="13" fill="#4b5563">n=8 · s=8</text>
+    <g fill="#ffffff" stroke="#0f766e" stroke-width="1.6">
+      <rect x="180" y="88" width="70" height="38" rx="6"/>
+      <rect x="282" y="88" width="70" height="38" rx="6"/>
+      <rect x="384" y="88" width="70" height="38" rx="6"/>
+      <rect x="486" y="88" width="70" height="38" rx="6"/>
+      <rect x="588" y="88" width="70" height="38" rx="6"/>
+      <rect x="690" y="88" width="70" height="38" rx="6"/>
+      <rect x="792" y="88" width="70" height="38" rx="6"/>
+      <rect x="894" y="88" width="70" height="38" rx="6"/>
+    </g>
+    <g font-size="13" fill="#0f766e" text-anchor="middle">
+      <text x="215" y="112">svc1</text><text x="317" y="112">svc2</text><text x="419" y="112">svc3</text><text x="521" y="112">svc4</text>
+      <text x="623" y="112">svc5</text><text x="725" y="112">svc6</text><text x="827" y="112">svc7</text><text x="929" y="112">svc8</text>
+    </g>
+    <g stroke="#0f766e" stroke-width="1.6" marker-end="url(#arrow)">
+      <line x1="252" y1="107" x2="278" y2="107"/><line x1="354" y1="107" x2="380" y2="107"/>
+      <line x1="456" y1="107" x2="482" y2="107"/><line x1="558" y1="107" x2="584" y2="107"/>
+      <line x1="660" y1="107" x2="686" y2="107"/><line x1="762" y1="107" x2="788" y2="107"/>
+      <line x1="864" y1="107" x2="890" y2="107"/>
+    </g>
+  </g>
+
+  <g font-family="sans-serif">
+    <text x="32" y="180" font-size="15" font-weight="bold" fill="#1d4ed8">D 八服务并行扇出</text>
+    <text x="32" y="202" font-size="13" fill="#4b5563">n=8 · s=3</text>
+    <g fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6">
+      <rect x="180" y="182" width="70" height="38" rx="6"/>
+      <rect x="330" y="140" width="70" height="38" rx="6"/>
+      <rect x="420" y="140" width="70" height="38" rx="6"/>
+      <rect x="510" y="140" width="70" height="38" rx="6"/>
+      <rect x="600" y="140" width="70" height="38" rx="6"/>
+      <rect x="690" y="140" width="70" height="38" rx="6"/>
+      <rect x="780" y="140" width="70" height="38" rx="6"/>
+      <rect x="920" y="182" width="70" height="38" rx="6"/>
+    </g>
+    <g font-size="13" fill="#1d4ed8" text-anchor="middle">
+      <text x="215" y="206">svc1</text><text x="365" y="164">svc2</text><text x="455" y="164">svc3</text>
+      <text x="545" y="164">svc4</text><text x="635" y="164">svc5</text><text x="725" y="164">svc6</text><text x="815" y="164">svc7</text>
+      <text x="955" y="206">svc8</text>
+    </g>
+    <g stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#arrow)">
+      <line x1="252" y1="195" x2="326" y2="173"/>
+      <line x1="252" y1="197" x2="416" y2="168"/>
+      <line x1="252" y1="199" x2="506" y2="164"/>
+      <line x1="252" y1="201" x2="596" y2="162"/>
+      <line x1="252" y1="203" x2="686" y2="160"/>
+      <line x1="252" y1="205" x2="776" y2="159"/>
+      <line x1="402" y1="176" x2="916" y2="197"/>
+      <line x1="492" y1="174" x2="916" y2="198"/>
+      <line x1="582" y1="172" x2="916" y2="199"/>
+      <line x1="672" y1="170" x2="916" y2="200"/>
+      <line x1="762" y1="168" x2="916" y2="201"/>
+      <line x1="852" y1="166" x2="916" y2="202"/>
+    </g>
+    <text x="600" y="230" font-size="12" fill="#4b5563">六个服务在同一跳里并行，但仍旧「一个都不能少」</text>
+  </g>
+
+  <g font-family="sans-serif">
+    <text x="32" y="286" font-size="15" font-weight="bold" fill="#0f766e">E 五服务 + 聚合层</text>
+    <text x="32" y="308" font-size="13" fill="#4b5563">n=5 · s=2</text>
+    <g fill="#ffffff" stroke="#0f766e" stroke-width="1.6">
+      <rect x="180" y="288" width="70" height="38" rx="6"/>
+      <rect x="360" y="288" width="70" height="38" rx="6"/>
+      <rect x="450" y="288" width="70" height="38" rx="6"/>
+      <rect x="540" y="288" width="70" height="38" rx="6"/>
+      <rect x="730" y="288" width="70" height="38" rx="6"/>
+    </g>
+    <g font-size="13" fill="#0f766e" text-anchor="middle">
+      <text x="215" y="312">svc1</text><text x="395" y="312">svc2</text><text x="485" y="312">svc3</text>
+      <text x="575" y="312">svc4</text><text x="765" y="312">svc5</text>
+    </g>
+    <g stroke="#0f766e" stroke-width="1.4" marker-end="url(#arrow)">
+      <line x1="252" y1="307" x2="356" y2="307"/>
+      <line x1="252" y1="309" x2="446" y2="308"/>
+      <line x1="252" y1="311" x2="536" y2="309"/>
+      <line x1="432" y1="307" x2="726" y2="307"/>
+      <line x1="522" y1="308" x2="726" y2="308"/>
+      <line x1="612" y1="309" x2="726" y2="309"/>
+    </g>
+    <text x="600" y="350" font-size="12" fill="#4b5563">扇形是「聚合层」，它把三次调用合成一次对外请求</text>
+  </g>
+
+  <line x1="32" y1="370" x2="1008" y2="370" stroke="#d6d3d1" stroke-width="1"/>
+  <g font-family="sans-serif" font-size="13" fill="#374151">
+    <text x="32" y="396">月停机：C = D = 344.4 分钟（n 都是 8）；E = 215.6 分钟（n 降到 5）</text>
+    <text x="32" y="418">延迟：C = 8ms；D = 3ms；E = 2ms —— 并行只买延迟，减少服务才买可用性</text>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+=== remote production 2026-12-13 14:54 GMT+8 Go go1.24.5 ===
+--- start ---
+catalog listening :38091
+inventory listening :38092 fallback=false
+--- success ---
+HTTP 200  id=p1 available=8 source=catalog_dto
+--- contract drift ---
+sale_price renamed=true
+HTTP 502  translate: missing sale_price (catalog field renamed)
+rc=2
+--- restore ---
+sale_price renamed=false
+HTTP 200  id=p1 available=8 source=catalog_dto
+--- snapshot ---
+trade snapshot: id=p1 price_cents=29900 qty=2
+admin: catalog price=39900
+current catalog: price_cents=39900
+trade snapshot still: price_cents=29900  (unchanged)
+--- catalog down ---
+HTTP 502  catalog unavailable: Get "http://127.0.0.1:38091/product?id=p1": dial tcp 127.0.0.1:38091: connect: connection refused
+rc=2
+--- fallback ---
+inventory listening :38093 fallback=true
+HTTP 200  id=p1 available=8 source=local_snapshot reason=catalog unavailable: Get "http://127.0.0.1:1/product?id=p1": dial tcp 127.0.0.1:1: connect: connection refused
+--- boundary violation ---
+package example.com/other
+	main.go:4:8: use of internal package example.com/luban291/production/internal/catalog not allowed

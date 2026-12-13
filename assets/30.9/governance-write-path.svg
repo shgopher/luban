@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-label="治理平台写路径：人提交写请求，平台鉴权读旧值写配置中心并落审计，服务 SDK 直接读配置中心">
+  <rect width="900" height="460" fill="#fcfbf8"/>
+  <text x="450" y="36" font-family="sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">一次写操作的数据路径（order-svc.limit：800 → 2000）</text>
+  <text x="450" y="58" font-family="sans-serif" font-size="13" fill="#6b7280" text-anchor="middle">实线 = 写通道；虚线 = 服务运行时读配置，不经过平台</text>
+
+  <!-- 人 -->
+  <rect x="30" y="110" width="130" height="250" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="95" y="140" font-family="sans-serif" font-size="16" font-weight="700" fill="#1d4ed8" text-anchor="middle">人</text>
+  <rect x="46" y="170" width="98" height="60" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="95" y="194" font-family="sans-serif" font-size="12" fill="#1e3a8a" text-anchor="middle">值班同学</text>
+  <text x="95" y="214" font-family="sans-serif" font-size="11" fill="#1e3a8a" text-anchor="middle">填 2000</text>
+  <text x="95" y="300" font-family="sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">带身份的</text>
+  <text x="95" y="318" font-family="sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">写请求</text>
+
+  <!-- 平台 -->
+  <rect x="218" y="90" width="266" height="290" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="351" y="120" font-family="sans-serif" font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle">治理平台（管理面 / 写通道）</text>
+  <rect x="236" y="142" width="230" height="44" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="351" y="162" font-family="sans-serif" font-size="12" fill="#134e4a" text-anchor="middle">① 鉴权：是不是 order-svc 负责人？</text>
+  <text x="351" y="178" font-family="sans-serif" font-size="11" fill="#134e4a" text-anchor="middle">不是 → 403，后面三步都不做</text>
+  <rect x="236" y="196" width="230" height="44" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="351" y="216" font-family="sans-serif" font-size="12" fill="#134e4a" text-anchor="middle">② 读旧值：800</text>
+  <text x="351" y="232" font-family="sans-serif" font-size="11" fill="#134e4a" text-anchor="middle">审计和回滚都要用它</text>
+  <rect x="236" y="250" width="230" height="44" rx="8" fill="#fffbeb" stroke="#b45309"/>
+  <text x="351" y="270" font-family="sans-serif" font-size="12" fill="#92400e" text-anchor="middle">③ 写新值 2000 到配置中心</text>
+  <text x="351" y="286" font-family="sans-serif" font-size="11" fill="#92400e" text-anchor="middle">CAS 校验，防覆盖别人改动</text>
+  <rect x="236" y="304" width="230" height="44" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="351" y="324" font-family="sans-serif" font-size="12" fill="#334155" text-anchor="middle">④ 落审计：谁 / 服务 / 800→2000</text>
+  <text x="351" y="340" font-family="sans-serif" font-size="11" fill="#334155" text-anchor="middle">旧值就是回滚按钮</text>
+
+  <!-- 写箭头 -->
+  <line x1="160" y1="235" x2="212" y2="235" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="212,235 202,230 202,240" fill="#0f766e"/>
+  <text x="186" y="225" font-family="sans-serif" font-size="10" fill="#0f766e" text-anchor="middle">提交</text>
+  <line x1="484" y1="272" x2="522" y2="272" stroke="#b45309" stroke-width="2"/>
+  <polygon points="522,272 512,267 512,277" fill="#b45309"/>
+  <text x="503" y="262" font-family="sans-serif" font-size="10" fill="#b45309" text-anchor="middle">写入</text>
+
+  <!-- 配置中心 -->
+  <rect x="528" y="130" width="170" height="230" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="613" y="160" font-family="sans-serif" font-size="16" font-weight="700" fill="#b45309" text-anchor="middle">配置中心</text>
+  <text x="613" y="182" font-family="sans-serif" font-size="11" fill="#92400e" text-anchor="middle">Consul 1.20.5 / KV</text>
+  <rect x="546" y="204" width="134" height="50" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="613" y="224" font-family="sans-serif" font-size="12" fill="#92400e" text-anchor="middle">order-svc.limit</text>
+  <text x="613" y="242" font-family="sans-serif" font-size="15" font-weight="700" fill="#92400e" text-anchor="middle">= 2000</text>
+  <text x="613" y="292" font-family="sans-serif" font-size="11" fill="#92400e" text-anchor="middle">规则本体存在这里</text>
+  <text x="613" y="312" font-family="sans-serif" font-size="11" fill="#92400e" text-anchor="middle">不在平台 DB</text>
+
+  <!-- 服务 -->
+  <rect x="752" y="130" width="118" height="230" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="811" y="160" font-family="sans-serif" font-size="15" font-weight="700" fill="#1d4ed8" text-anchor="middle">服务 SDK</text>
+  <text x="811" y="190" font-family="sans-serif" font-size="11" fill="#1e3a8a" text-anchor="middle">order-svc</text>
+  <rect x="766" y="212" width="90" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="811" y="240" font-family="sans-serif" font-size="12" fill="#1e3a8a" text-anchor="middle">读 2000</text>
+  <text x="811" y="292" font-family="sans-serif" font-size="11" fill="#1e3a8a" text-anchor="middle">下一批请求</text>
+  <text x="811" y="310" font-family="sans-serif" font-size="11" fill="#1e3a8a" text-anchor="middle">按新阈值放行</text>
+
+  <!-- 运行时读：虚线 -->
+  <path d="M698 235 L748 235" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 4"/>
+  <polygon points="748,235 738,230 738,240" fill="#1d4ed8"/>
+  <text x="723" y="225" font-family="sans-serif" font-size="10" fill="#1d4ed8" text-anchor="middle">读</text>
+
+  <!-- 底部说明 -->
+  <path d="M613 360 L613 396 L811 396 L811 368" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 4"/>
+  <polygon points="811,368 806,378 816,378" fill="#1d4ed8"/>
+  <text x="712" y="390" font-family="sans-serif" font-size="11" fill="#1d4ed8" text-anchor="middle">平台进程退出后，这条读路径仍在</text>
+  <text x="450" y="434" font-family="sans-serif" font-size="13" fill="#374151" text-anchor="middle">平台只是写通道：规则落在配置中心，服务读配置中心；平台挂了，业务照跑。</text>
+</svg>

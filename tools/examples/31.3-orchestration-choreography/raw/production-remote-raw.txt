@@ -1,0 +1,63 @@
+== 环境 ==
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+go version go1.24.5 linux/amd64
+redis_version:7.4.1
+os:Linux 6.8.0-48-generic x86_64
+
+== 协同 ==
+--- 协同（saga=r-c1，Redis 127.0.0.1:56379）---
+  发布 order_placed       -> 投递 5 条（下游 4 + 审计 1）
+  发布 stock_reserved     -> 投递 4 条（下游 3 + 审计 1）
+  发布 payment_succeeded  -> 投递 3 条（下游 2 + 审计 1）
+  发布 ship_prepared      -> 投递 2 条（下游 1 + 审计 1）
+  发布 notify_sent        -> 投递 1 条（下游 0 + 审计 1）
+  正常流程合计投递 15 条；编排同场景 11 条
+  --- 失败阶段：notify 失败，找谁补偿？---
+  发布 notify.failed -> 投递 1 条（只有审计订阅者，没有人订阅「取消发货」）
+  看门狗发布 payment.timeout -> 投递 2 条 -> 执行 refund
+  退款服务发布 refund.triggered -> 投递 2 条 -> 执行 release_stock
+  补偿执行 2/3 条 [refund release_stock]；漏掉 [cancel_ship]
+  审计看到 notify.failed
+  审计看到 payment.timeout
+  审计看到 refund.triggered
+
+== 编排 ==
+--- 编排（saga=r-o1，Redis 127.0.0.1:56379）---
+  从 Redis 读到状态 next=6，从第 6 步续跑（协调者曾崩溃）
+  本轮续跑投递 0 条（含 trigger 的 1 条在上次崩溃前已计）
+  补偿命令 cancel_ship    -> 投递 1 + 回复投递 1
+  补偿命令 refund         -> 投递 1 + 回复投递 1
+  补偿命令 release_stock  -> 投递 1 + 回复投递 1
+  补偿执行 3/3 条 [cancel_ship refund release_stock]，补偿阶段投递 6 条（另计，不在 11 条内）
+
+== 崩溃 ==
+--- 编排（saga=r-o2，Redis 127.0.0.1:56379）---
+  从 Redis 读到状态 next=6，从第 6 步续跑（协调者曾崩溃）
+  本轮续跑投递 0 条（含 trigger 的 1 条在上次崩溃前已计）
+  补偿命令 cancel_ship    -> 投递 1 + 回复投递 1
+  补偿命令 refund         -> 投递 1 + 回复投递 1
+  补偿命令 release_stock  -> 投递 1 + 回复投递 1
+  补偿执行 3/3 条 [cancel_ship refund release_stock]，补偿阶段投递 6 条（另计，不在 11 条内）
+
+== 续跑 ==
+--- 编排（saga=r-o2，Redis 127.0.0.1:56379）---
+  从 Redis 读到状态 next=6，从第 6 步续跑（协调者曾崩溃）
+  本轮续跑投递 0 条（含 trigger 的 1 条在上次崩溃前已计）
+  补偿命令 cancel_ship    -> 投递 1 + 回复投递 1
+  补偿命令 refund         -> 投递 1 + 回复投递 1
+  补偿命令 release_stock  -> 投递 1 + 回复投递 1
+  补偿执行 3/3 条 [cancel_ship refund release_stock]，补偿阶段投递 6 条（另计，不在 11 条内）
+
+== dry-run ==
+--- 编排（saga=r-o3，Redis 127.0.0.1:56379）---
+  dry-run：只打印计划，不发消息、不写状态（可退）
+  计划命令 -> order_placed
+  计划命令 -> stock_reserved
+  计划命令 -> payment_succeeded
+  计划命令 -> ship_prepared
+  计划命令 -> notify_sent
+  投递 0 条，状态键未写入
+
+== 连接失败 ==
+redis: 2026/12/13 06:04:24 pool.go:914: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:56380: connect: connection refused
+连接 Redis 失败：dial tcp 127.0.0.1:56380: connect: connection refused（缺什么条件：该地址上没有 Redis 7.4.1）

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="t d">
+  <title id="t">事件风暴墙：时间从左到右，垂直一列是聚合候选</title>
+  <desc id="d">一张示例墙：蓝色命令贴“提交订单”“支付订单”在左，橙色事件贴“订单已提交”“支付已到账”在右；同一时刻的事件垂直对齐成一个聚合候选；红色贴“订单状态到底有几种”标出认知冲突；虚线框圈出交易上下文边界。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="13" fill="#b45309">时间从左到右 → 已经发生的事写过去式；垂直对齐的一列 = 一个聚合候选</text>
+
+  <rect x="24" y="48" width="632" height="228" rx="16" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="40" y="70" font-family="sans-serif" font-size="12" fill="#b45309">交易上下文（边界候选）：同一批词、同一批人、同一批数据</text>
+
+  <line x1="48" y1="112" x2="628" y2="112" stroke="#0f766e" stroke-width="1" stroke-dasharray="4 5"/>
+  <circle cx="48" cy="112" r="3" fill="#0f766e"/>
+  <circle cx="628" cy="112" r="3" fill="#0f766e"/>
+  <text x="48" y="100" font-family="sans-serif" font-size="11" fill="#0f766e">T1</text>
+  <text x="608" y="100" font-family="sans-serif" font-size="11" fill="#0f766e">T2</text>
+
+  <g font-family="sans-serif" font-size="12">
+    <rect x="52" y="124" width="128" height="44" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="66" y="142" fill="#1d4ed8">命令（蓝）</text>
+    <text x="66" y="160" fill="#1d4ed8">提交订单 → 支付订单</text>
+
+    <rect x="200" y="124" width="150" height="44" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="214" y="142" fill="#b45309">领域事件（橙）</text>
+    <text x="214" y="160" fill="#b45309">订单已提交</text>
+
+    <rect x="200" y="180" width="150" height="44" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="214" y="198" fill="#b45309">支付已到账</text>
+    <text x="214" y="216" fill="#b45309">与上一张垂直对齐</text>
+
+    <path d="M275 168 L275 180" stroke="#0f766e" stroke-width="2" stroke-dasharray="3 3"/>
+
+    <rect x="386" y="124" width="150" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="400" y="142" fill="#0f766e">读模型（绿）</text>
+    <text x="400" y="160" fill="#0f766e">我的订单列表</text>
+
+    <rect x="386" y="180" width="150" height="44" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="400" y="198" fill="#b45309">热点（红）</text>
+    <text x="400" y="216" fill="#b45309">订单状态到底有几种？</text>
+
+    <rect x="200" y="236" width="150" height="28" rx="8" fill="#0f766e"/>
+    <text x="275" y="255" fill="#ffffff" text-anchor="middle">聚合候选：Order</text>
+  </g>
+
+  <g font-family="sans-serif" font-size="11" fill="#1d4ed8">
+    <rect x="52" y="300" width="16" height="16" rx="3" fill="#1d4ed8"/><text x="76" y="313">命令：谁触发</text>
+    <rect x="188" y="300" width="16" height="16" rx="3" fill="#b45309"/><text x="212" y="313">领域事件：已发生的事实</text>
+    <rect x="386" y="300" width="16" height="16" rx="3" fill="#0f766e"/><text x="410" y="313">读模型 / 聚合候选</text>
+    <rect x="560" y="300" width="16" height="16" rx="3" fill="#ffffff" stroke="#b45309" stroke-width="2"/><text x="584" y="313">红贴：冲突</text>
+  </g>
+  <text x="340" y="348" font-family="sans-serif" font-size="12" fill="#b45309" text-anchor="middle">墙不是流程图：它留下的是“谁在什么时候让什么发生了变化”的证据</text>
+  <text x="340" y="374" font-family="sans-serif" font-size="11" fill="#0f766e" text-anchor="middle">删掉这张图，正文仍能从 T1→T2 的时间线读懂；图只替你省掉脑内摆贴纸</text>
+</svg>

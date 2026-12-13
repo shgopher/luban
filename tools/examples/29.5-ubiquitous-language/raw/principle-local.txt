@@ -1,0 +1,15 @@
+=== 术语巡检：同一个概念被叫成了几个名字 ===
+行    标识符            规范术语         出现   含义
+1    PlaceOrder     submitOrder  1    提交订单
+1    userID         customer     2    客户（下单主体）
+1    goodsID        product      2    商品（可售单元）
+2    member         customer     3    客户（下单主体）
+2    FindUser       customer     1    客户（下单主体）
+3    acct           customer     2    客户（下单主体）
+3    AccountID      customer     1    客户（下单主体）
+4    item           product      3    商品（可售单元）
+6    ErrGoodsNotFound product      1    商品（可售单元）
+8    CreateOrder    submitOrder  1    提交订单
+
+违规名字 10 个，共出现 17 次，涉及 3 个概念
+→ 每多一个名字，改名时就要多改一处；漏改一处就是线上 bug

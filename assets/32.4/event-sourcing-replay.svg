@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-label="事件溯源回放结构图：左侧事件流只追加四条事件，第三条处画快照，快照加第四条尾部事件经回放得到右侧余额105；底部业务查询只读投影表，不回放事件流">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1f2937">事件溯源：当前状态 = 快照 + 尾部事件回放</text>
+
+  <!-- 事件流 -->
+  <rect x="24" y="54" width="230" height="240" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="36" y="80" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">事件流（只追加，不可改）</text>
+  <g font-family="monospace" font-size="13" fill="#1f2937">
+    <rect x="38" y="92" width="202" height="34" rx="4" fill="#f1f5f4"/>
+    <text x="48" y="114">seq=1  deposited   +100</text>
+    <rect x="38" y="132" width="202" height="34" rx="4" fill="#f1f5f4"/>
+    <text x="48" y="154">seq=2  withdrew     -30</text>
+    <rect x="38" y="172" width="202" height="34" rx="4" fill="#fef3c7" stroke="#b45309"/>
+    <text x="48" y="194">seq=3  deposited   +30</text>
+    <rect x="38" y="212" width="202" height="34" rx="4" fill="#fef3c7" stroke="#b45309"/>
+    <text x="48" y="234">seq=4  deposited    +5</text>
+  </g>
+  <text x="38" y="270" font-family="sans-serif" font-size="12" fill="#b45309">琥珀色 = 快照位置与需要回放的尾部</text>
+
+  <!-- 快照 -->
+  <rect x="288" y="150" width="170" height="76" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="300" y="174" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">快照 seq=3</text>
+  <text x="300" y="196" font-family="monospace" font-size="12" fill="#1f2937">{"balance":100}</text>
+  <text x="300" y="214" font-family="sans-serif" font-size="11" fill="#4b5563">旧格式拒绝加载</text>
+
+  <!-- 箭头：快照与尾部到回放 -->
+  <path d="M458 188 L478 188" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <path d="M240 229 L472 229 L472 202" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrow-amber)"/>
+  <text x="392" y="180" font-family="sans-serif" font-size="12" fill="#0f766e">起点</text>
+  <text x="332" y="262" font-family="sans-serif" font-size="12" fill="#b45309">只回放 seq&gt;3 的 1 条</text>
+
+  <!-- 回放与结果 -->
+  <rect x="480" y="140" width="174" height="96" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="494" y="166" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">回放（只做加法）</text>
+  <text x="494" y="188" font-family="monospace" font-size="12" fill="#1f2937">100 + 5 = 105</text>
+  <text x="494" y="212" font-family="sans-serif" font-size="12" fill="#1f2937">当前状态 = 105</text>
+  <text x="494" y="230" font-family="sans-serif" font-size="11" fill="#4b5563">不发邮件、不扣款</text>
+
+  <!-- 查询路径 -->
+  <path d="M24 322 L640 322" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="24" y="312" font-family="sans-serif" font-size="12" fill="#1d4ed8">业务查询</text>
+  <rect x="120" y="334" width="440" height="32" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text x="136" y="355" font-family="sans-serif" font-size="13" fill="#1d4ed8">只读投影表（读模型）→ 页面；绝不为了查询回放整条事件流</text>
+
+  <defs>
+    <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="t d">
+  <title id="t">事件驱动拓扑</title>
+  <desc id="d">订单服务把事件追加到事件流，优惠券与审计两个消费组各自读取并留下追踪与死信。</desc>
+  <rect width="900" height="520" fill="#fcfbf8"/>
+  <g font-family="system-ui, sans-serif" font-size="15" fill="#1f2937">
+    <rect x="40" y="190" width="170" height="100" rx="12" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="125" y="225" text-anchor="middle" font-weight="700" fill="#0f766e">下单服务</text>
+    <text x="125" y="252" text-anchor="middle">写订单 + 追加事件</text>
+    <text x="125" y="275" text-anchor="middle" font-size="12">它不知道谁会订阅</text>
+    <path d="M210 240 L310 240" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <text x="260" y="228" text-anchor="middle" font-size="12" fill="#0f766e">XADD</text>
+    <rect x="310" y="175" width="190" height="130" rx="12" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+    <text x="405" y="210" text-anchor="middle" font-weight="700" fill="#0f766e">事件流</text>
+    <text x="405" y="236" text-anchor="middle">1-0 e-1001</text>
+    <text x="405" y="258" text-anchor="middle">2-0 e-1002</text>
+    <text x="405" y="280" text-anchor="middle">3-0 重投 / 4-0 毒事件</text>
+    <path d="M500 205 L600 150" stroke="#b45309" stroke-width="2" marker-end="url(#b)"/>
+    <path d="M500 270 L600 335" stroke="#1d4ed8" stroke-width="2" marker-end="url(#c)"/>
+    <rect x="600" y="100" width="230" height="95" rx="12" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="715" y="132" text-anchor="middle" font-weight="700" fill="#b45309">消费组 coupon</text>
+    <text x="715" y="158" text-anchor="middle">去重 → 副作用 → XACK</text>
+    <text x="715" y="180" text-anchor="middle" font-size="12">毒事件进死信</text>
+    <rect x="600" y="290" width="230" height="95" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="715" y="322" text-anchor="middle" font-weight="700" fill="#1d4ed8">消费组 audit</text>
+    <text x="715" y="348" text-anchor="middle">独立位点 → 写审计日志</text>
+    <text x="715" y="370" text-anchor="middle" font-size="12">trace_id 贯穿两条链路</text>
+    <rect x="335" y="390" width="140" height="60" rx="10" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="405" y="416" text-anchor="middle" fill="#b45309" font-weight="700">死信流</text>
+    <text x="405" y="438" text-anchor="middle" font-size="12">保留坏事件现场</text>
+    <path d="M660 195 C620 260 520 420 480 420" stroke="#b45309" stroke-dasharray="5 4" stroke-width="1.5" marker-end="url(#b)"/>
+    <text x="455" y="484" text-anchor="middle" font-size="12" fill="#4b5563">新增 audit 消费组时，订单服务与事件内容都不改。</text>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker>
+    <marker id="c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

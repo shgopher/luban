@@ -1,0 +1,5 @@
+# 故障注入：写错请求头名（X-Version），网关再也看不到 X-Api-Version，全部走 v1
+map $http_x_version $backend {
+    default v1;
+    "2"     v2;
+}

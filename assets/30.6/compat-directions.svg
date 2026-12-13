@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" width="900" height="460" role="img" aria-label="向后兼容与向前兼容的两个方向">
+  <rect width="900" height="460" fill="#fcfbf8"/>
+  <text x="36" y="46" font-family="sans-serif" font-size="23" font-weight="700" fill="#0f766e">兼容是两个方向，不是一句「接口没变」</text>
+
+  <g font-family="sans-serif">
+    <rect x="36" y="80" width="360" height="150" rx="8" fill="#fff8e6" stroke="#b45309"/>
+    <text x="54" y="108" font-size="16" font-weight="700" fill="#b45309">提供方：向后兼容</text>
+    <text x="54" y="134" font-size="14" fill="#333">v2 只加字段，保留 amount_yuan</text>
+    <text x="54" y="158" font-size="13" fill="#555">v1 响应：{"id":42,"amount_yuan":100}</text>
+    <text x="54" y="182" font-size="13" fill="#555">v2 响应：上面 + amount_cents + currency</text>
+    <text x="54" y="210" font-size="13" fill="#b45309">旧客户端必须还能读懂 v2 的响应</text>
+
+    <rect x="504" y="80" width="360" height="150" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="522" y="108" font-size="16" font-weight="700" fill="#0f766e">消费方：向前兼容</text>
+    <text x="522" y="134" font-size="14" fill="#333">忽略未知字段，缺字段给默认值</text>
+    <text x="522" y="158" font-size="13" fill="#555">读 v2：多出的 amount_cents 直接忽略</text>
+    <text x="522" y="182" font-size="13" fill="#555">读 v1：amount_cents 缺省 → 100×100</text>
+    <text x="522" y="210" font-size="13" fill="#0f766e">新客户端必须还能读懂 v1 的响应</text>
+
+    <path d="M400 145 L496 145" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrowAmber)"/>
+    <path d="M496 175 L400 175" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrowTeal)"/>
+    <defs>
+      <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+      <marker id="arrowTeal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    </defs>
+
+    <rect x="36" y="264" width="828" height="158" rx="8" fill="#ffffff" stroke="#bbb"/>
+    <text x="54" y="292" font-size="15" font-weight="700" fill="#1d4ed8">真实回显里两个方向的失败长什么样</text>
+    <text x="54" y="322" font-size="13" fill="#333">旧客户端 + DisallowUnknownFields 读 v2 → json: unknown field "amount_cents"</text>
+    <text x="54" y="350" font-size="13" fill="#333">新客户端不设默认值读 v1 → payable_cents=0（钱算错，还不报错）</text>
+    <text x="54" y="384" font-size="13" fill="#b45309">结论：提供方「只加不改」只完成了一半，另一半在消费方的解析策略里</text>
+    <text x="54" y="408" font-size="13" fill="#555">再叠加弃用时间表：字段加了不能永远留着，确认无人依赖后按表下线</text>
+  </g>
+</svg>

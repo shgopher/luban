@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 540" width="980" height="540" role="img" aria-labelledby="title desc">
+  <title id="title">从模型到服务边界的三层映射</title>
+  <desc id="desc">上层是子域，中层是限界上下文，下层是服务与数据所有权；聚合位于服务内部，表示事务边界，不是部署单元。</desc>
+  <rect width="980" height="540" fill="#fcfbf8"/>
+
+  <style>
+    .label { font: 600 18px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #1f2937; }
+    .small { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #4b5563; }
+    .tiny { font: 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; fill: #6b7280; }
+    .box { rx: 12; ry: 12; stroke-width: 2; }
+    .arrow { fill: none; stroke-width: 2; marker-end: url(#arrow); }
+  </style>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+
+  <!-- 泳道标题 -->
+  <text x="48" y="46" class="label" fill="#0f766e">问题空间：业务怎么分</text>
+  <text x="48" y="206" class="label" fill="#1d4ed8">解空间：模型怎么自洽</text>
+  <text x="48" y="386" class="label" fill="#b45309">部署空间：怎么上线</text>
+
+  <!-- 第一层：子域 -->
+  <rect x="48" y="66" width="884" height="112" fill="#ffffff" stroke="#e5e7eb" rx="16"/>
+  <g>
+    <rect class="box" x="78" y="92" width="150" height="58" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="153" y="118" text-anchor="middle" class="small" fill="#0f766e">子域</text>
+    <text x="153" y="139" text-anchor="middle" class="tiny">谁负责这块业务</text>
+  </g>
+  <g class="small" fill="#374151">
+    <text x="270" y="108">交易域</text>
+    <text x="270" y="132">定价域</text>
+    <text x="270" y="156">库存域</text>
+  </g>
+  <text x="490" y="114" class="small">子域是“发现”出来的业务分工，</text>
+  <text x="490" y="138" class="small">不直接等于服务，也不直接等于数据库。</text>
+
+  <!-- 第一层到第二层 -->
+  <path d="M153 178 L153 222" class="arrow" stroke="#6b7280"/>
+  <text x="166" y="202" class="tiny">建模后落到</text>
+
+  <!-- 第二层：限界上下文 -->
+  <rect x="48" y="226" width="884" height="112" fill="#ffffff" stroke="#e5e7eb" rx="16"/>
+  <g>
+    <rect class="box" x="78" y="250" width="180" height="62" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="168" y="276" text-anchor="middle" class="small" fill="#1d4ed8">限界上下文</text>
+    <text x="168" y="297" text-anchor="middle" class="tiny">术语与规则自洽的边界</text>
+  </g>
+  <g>
+    <rect class="box" x="300" y="252" width="130" height="30" fill="#ffffff" stroke="#1d4ed8" stroke-dasharray="5 4"/>
+    <text x="365" y="272" text-anchor="middle" class="tiny">trade</text>
+    <rect class="box" x="450" y="252" width="130" height="30" fill="#ffffff" stroke="#1d4ed8" stroke-dasharray="5 4"/>
+    <text x="515" y="272" text-anchor="middle" class="tiny">pricing</text>
+    <rect class="box" x="600" y="252" width="130" height="30" fill="#ffffff" stroke="#1d4ed8" stroke-dasharray="5 4"/>
+    <text x="665" y="272" text-anchor="middle" class="tiny">inventory</text>
+  </g>
+  <text x="300" y="311" class="tiny">同一个“商品”在三个上下文里不是同一个模型</text>
+  <text x="760" y="276" class="small">上下文决定</text>
+  <text x="760" y="298" class="small">切成几块</text>
+
+  <!-- 第二层到第三层 -->
+  <path d="M168 338 L168 402" class="arrow" stroke="#6b7280"/>
+  <text x="182" y="372" class="tiny">默认一对一</text>
+
+  <!-- 第三层：服务与聚合 -->
+  <rect x="48" y="406" width="884" height="110" fill="#ffffff" stroke="#e5e7eb" rx="16"/>
+  <g>
+    <rect class="box" x="78" y="428" width="230" height="66" fill="#fffbeb" stroke="#b45309"/>
+    <text x="193" y="454" text-anchor="middle" class="small" fill="#b45309">服务 trade</text>
+    <text x="193" y="476" text-anchor="middle" class="tiny">独立部署 · 独立数据库</text>
+  </g>
+  <g>
+    <rect class="box" x="350" y="428" width="230" height="66" fill="#fffbeb" stroke="#b45309"/>
+    <text x="465" y="454" text-anchor="middle" class="small" fill="#b45309">服务 pricing</text>
+    <text x="465" y="476" text-anchor="middle" class="tiny">独立部署 · 独立数据库</text>
+  </g>
+  <g>
+    <rect class="box" x="622" y="428" width="264" height="66" fill="#ffffff" stroke="#b45309" stroke-dasharray="6 4"/>
+    <text x="754" y="450" text-anchor="middle" class="tiny">服务内部：多个聚合</text>
+    <text x="754" y="474" text-anchor="middle" class="tiny">聚合 = 事务边界，不是部署单元</text>
+  </g>
+
+  <!-- 底部结论 -->
+  <rect x="48" y="526" width="884" height="0" fill="none"/>
+  <text x="48" y="536" class="tiny">默认：1 上下文 = 1 服务 = 1 份数据；例外可合并/拆分，但“一个聚合一个服务”几乎总是错的。</text>
+</svg>

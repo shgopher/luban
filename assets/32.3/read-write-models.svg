@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="读写模型分离结构图：同一个订单事实，写侧用范式化的 orders 表守规则，读侧用宽表 order_view 按页面形状摆好，中间靠同步链路投影">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="32" font-size="18" font-weight="700" fill="#1f2937">同一个订单，两套模型：写侧守规则，读侧管形状</text>
+
+  <rect x="24" y="58" width="196" height="182" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="38" y="84" font-size="15" font-weight="700" fill="#0f766e">写侧模型</text>
+  <text x="38" y="106" font-size="12" fill="#4b5563">为「改」设计</text>
+  <rect x="38" y="120" width="168" height="46" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="48" y="139" font-size="13" fill="#1f2937">orders（范式化）</text>
+  <text x="48" y="157" font-size="11" fill="#4b5563">一行一单 / 约束完整</text>
+  <text x="38" y="186" font-size="11" fill="#4b5563">关心：状态能不能这么改</text>
+  <text x="38" y="208" font-size="11" fill="#4b5563">方法：Pay() 带校验</text>
+  <text x="38" y="230" font-size="11" fill="#b45309">强一致在这里守住</text>
+
+  <rect x="250" y="104" width="180" height="90" rx="10" fill="#fff8ec" stroke="#b45309" stroke-width="2"/>
+  <text x="264" y="130" font-size="14" font-weight="700" fill="#b45309">同步链路</text>
+  <text x="264" y="152" font-size="12" fill="#4b5563">事件 / CDC → 投影</text>
+  <text x="264" y="174" font-size="11" fill="#b45309">代价：一个延迟窗口</text>
+  <line x1="220" y1="149" x2="246" y2="149" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="432" y1="149" x2="458" y2="149" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="460" y="58" width="196" height="182" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="474" y="84" font-size="15" font-weight="700" fill="#1d4ed8">读侧模型</text>
+  <text x="474" y="106" font-size="12" fill="#4b5563">为「查」设计</text>
+  <rect x="474" y="120" width="168" height="46" rx="6" fill="#eaf0ff" stroke="#1d4ed8"/>
+  <text x="484" y="139" font-size="13" fill="#1f2937">order_view（宽表）</text>
+  <text x="484" y="157" font-size="11" fill="#4b5563">一行带齐页面字段</text>
+  <text x="474" y="186" font-size="11" fill="#4b5563">关心：页面要显示什么</text>
+  <text x="474" y="208" font-size="11" fill="#4b5563">做法：一条 SQL 打平</text>
+  <text x="474" y="230" font-size="11" fill="#b45309">读侧最终一致，可重建</text>
+
+  <text x="24" y="270" font-size="13" fill="#1f2937">写侧不因查询变复杂，读侧不因规则变慢；代价是两套模型 + 一条同步链路。</text>
+  <text x="24" y="290" font-size="12" fill="#b45309">强一致的读（余额、库存）仍走写库，不查读侧。</text>
+</svg>

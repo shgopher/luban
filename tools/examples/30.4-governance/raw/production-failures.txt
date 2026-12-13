@@ -1,0 +1,28 @@
+### path1-down ###
+FATAL: 连不上 Redis 127.0.0.1:1：dial tcp 127.0.0.1:1: connect: connection refused
+  ——治理组件不能是调用链上的同步依赖：要么加本地缓存，要么在启动期失败而不是每次调用都失败。
+rc=1
+### path2-missing ###
+=== 治理配置漂移（集中基线来自 Redis 127.0.0.1:56384，prefix=gov:30.4:）===
+baseline: timeout=1000ms retries=2 breaker=50% maxConcurrent=200
+服务         参数           实际         基线         级别   影响
+inventory  配置缺失：用基线兜底，但这是配置漂移的入口，告警
+notify     maxConcurrent 不限制        200        高    没有背压，慢依赖会吃光线程与连接
+payment    retries      5          2          高    重试是乘法，会与下游叠加放大
+pricing    breaker      0%         50%        高    熔断阈值必须是 1..100 的百分比，否则熔断形同虚设
+report     retries      0          2          低    偶发抖动直接暴露给用户（可接受，需确认）
+user       timeout      300ms      1000ms     中    低于下游 P99，正常抖动会被判失败并触发重试
+user       retries      0          2          低    偶发抖动直接暴露给用户（可接受，需确认）
+
+共 7 处偏离基线，其中 3 处为高优先级
+rc=0
+### path3-bad ###
+pricing    breaker      200%       50%        高    熔断阈值必须是 1..100 的百分比，否则熔断形同虚设
+共 7 处偏离基线，其中 4 处为高优先级
+### fallback ###
+redis 127.0.0.1:1 不可用（dial tcp 127.0.0.1:1: connect: connection refused）；使用本地兜底基线 timeout=1000ms retries=2 breaker=50%
+兜底模式：只保证请求不被无限等待拖死，漂移检测暂不执行（等 Redis 恢复）
+rc=0
+### baseline-missing ###
+FATAL: 基线 gov:nope:baseline 不存在——必须先 -seed，或让配置中心在部署时写入。
+rc=2

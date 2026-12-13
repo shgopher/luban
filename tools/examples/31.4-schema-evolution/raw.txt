@@ -1,0 +1,34 @@
+Warning: Permanently added '189.24.91.75' (ED25519) to the list of known hosts.
+### environment
+Linux 6.8.0-48-generic
+go version go1.24.5 linux/amd64
+jq-1.7.1
+1.50.1
+### principle
+宽松读取：未知字段忽略，未知枚举走 default
+加可选字段            B=OK  (全部字段可理解) F=OK  (全部字段可理解)
+加必填字段            B=失败  (缺必填字段 coupon) F=OK  (全部字段可理解)
+删可选字段            B=OK  (全部字段可理解) F=OK  (全部字段可理解)
+删必填字段            B=OK  (全部字段可理解) F=失败  (缺必填字段 promo)
+重命名字段            B=失败  (缺必填字段 total) F=失败  (缺必填字段 amount)
+int 改 string     B=失败  (amount 不是字符串) F=失败  (amount 不是整数)
+int 加宽 long      B=OK  (全部字段可理解) F=OK  (全部字段可理解)
+加宽但值超范围          B=OK  (全部字段可理解) F=失败  (amount 超出 int32 范围)
+加枚举值             B=OK  (全部字段可理解) F=降级  (status 未知枚举 partial_refund 走 default)
+删枚举值             B=降级  (status 未知枚举 partial_refund 走 default) F=OK  (全部字段可理解)
+严格解析·加必填字段：B=失败 F=失败
+### consumer
+降级：未知状态 "partial_refund"，记录告警并跳过
+未知字段 coupon 被忽略，order_id=o-1
+严格解析错误：json: unknown field "coupon"
+### history scan
+发现已删除但仍可能出现在历史事件里的枚举值：
+partial_refund
+结论：不能直接删；先让这些事件消费完，或保留 default 分支并告警。
+scan_exit_1
+### buf breaking - breaking change
+order.proto:5:1:Previously present field "3" with name "status" on message "OrderPlaced" was deleted.
+order.proto:7:3:Field "2" with name "amount" on message "OrderPlaced" changed type from "int32" to "string".
+breaking_buf_exit_100
+### buf breaking - additive optional field
+safe_buf_exit_0

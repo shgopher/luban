@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="物化视图的数据流：订单表经刷新写入预计算结果，查询直接读预计算结果">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="340" y="34" text-anchor="middle" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">物化视图：把查询结果提前算好存下来</text>
+
+  <rect x="34" y="86" width="160" height="120" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="114" y="112" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1d4ed8">orders（写侧）</text>
+  <text x="114" y="138" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">200000 行订单</text>
+  <text x="114" y="160" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">180000 行已支付</text>
+  <text x="114" y="184" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">每次改数据都落这里</text>
+
+  <rect x="260" y="86" width="160" height="120" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="112" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0f766e">daily_sales_mv</text>
+  <text x="340" y="138" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">7 行按天合计</text>
+  <text x="340" y="160" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">amount / cnt</text>
+  <text x="340" y="184" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">唯一索引：dt</text>
+
+  <rect x="486" y="86" width="160" height="120" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="566" y="112" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#b45309">大屏查询</text>
+  <text x="566" y="138" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">WHERE dt = 12-03</text>
+  <text x="566" y="160" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">点查 1 行</text>
+  <text x="566" y="184" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">Execution 0.011 ms</text>
+
+  <line x1="196" y1="146" x2="256" y2="146" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="226" y="132" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">刷新</text>
+  <line x1="422" y1="146" x2="482" y2="146" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <text x="452" y="132" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">直接读</text>
+
+  <rect x="34" y="232" width="612" height="44" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1"/>
+  <text x="340" y="260" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#b45309">视图是一份冗余数据：写入先到 orders，刷新后才到 MV；中间的差就是陈旧窗口</text>
+
+  <defs>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0f766e"/></marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#b45309"/></marker>
+  </defs>
+</svg>

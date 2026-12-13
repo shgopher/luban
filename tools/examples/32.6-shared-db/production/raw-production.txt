@@ -1,0 +1,7 @@
+shared: id=1001 buyer_name=林小满
+snapshot: id=1001 buyer_name=林小满
+limited: 失败：ERROR: permission denied for schema s326_identity (SQLSTATE 42501)
+降级：切 MODE=snapshot，只读订单库里的 buyer_name 快照
+separate: 失败：ERROR: cross-database references are not implemented: "lab326_users.s326_identity.users" (SQLSTATE 0A000)
+===VET===
+VET_OK

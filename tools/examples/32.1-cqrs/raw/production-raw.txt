@@ -1,0 +1,29 @@
+schema ready: cqrs_write.{orders,outbox} + cqrs_read.{order_view,projector_offset}
+$ go run . place o1 100
+write id=o1 status=placed outbox_seq=1
+$ go run . pay o1
+write id=o1 status=paid outbox_seq=2
+$ go run . query o1
+read_model id=o1 status=NOT_PROJECTED view_seq=0 lag=2
+$ go run . query o1 --consistent
+read_model id=o1 status=NOT_PROJECTED view_seq=0 lag=2
+write_model id=o1 status=paid <- 回退直读写表
+$ go run . project
+projected events=2 offset=2
+$ go run . query o1
+read_model id=o1 status=paid view_seq=2 lag=0
+$ go run . replay 1
+replayed from=1 events=2（位点未动；覆盖式 upsert 不产生重复行）
+$ go run . query o1
+read_model id=o1 status=paid view_seq=2 lag=0
+$ go run . place o2 200
+write id=o2 status=placed outbox_seq=3
+$ go run . query o2
+read_model id=o2 status=NOT_PROJECTED view_seq=0 lag=3
+$ go run . query o2 --consistent
+read_model id=o2 status=NOT_PROJECTED view_seq=0 lag=3
+write_model id=o2 status=placed <- 回退直读写表
+$ go run . project
+projected events=1 offset=3
+$ go run . query o2
+read_model id=o2 status=placed view_seq=3 lag=0

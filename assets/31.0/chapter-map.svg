@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" role="img" aria-label="第31章事件驱动骨架图：一个下单事件从生产者广播出去，生产者不认识消费者，四个下游各自订阅；中间分出编排与协同两条下一步路线，下方是事件字段兼容演进，最下面一条是至少一次投递加幂等把重复折叠成恰好一次，三个数字命令4条对事件1条、5步编排11条对协同15条、20000条事件丢443或重复963加幂等归零对应账一到账三">
+  <rect width="900" height="600" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">事情已经发生：广播出去，谁听我不认识</text>
+
+  <!-- 生产者 / 事件 -->
+  <rect x="60" y="62" width="200" height="58" rx="9" fill="#0f766e"/>
+  <text x="160" y="86" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#ffffff">生产者：订单服务</text>
+  <text x="160" y="106" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#ffffff">发布一个 OrderPlaced</text>
+
+  <rect x="330" y="70" width="230" height="44" rx="22" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="445" y="98" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f766e">事件流：只追加，不改写</text>
+
+  <path d="M260 91 L330 91" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- 四个消费者 -->
+  <path d="M560 92 L620 92 M620 60 L620 150 M620 60 L660 60 M620 105 L660 105 M620 150 L660 150" fill="none" stroke="#b45309" stroke-width="2"/>
+  <rect x="660" y="46" width="180" height="30" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="750" y="66" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#92400e">31.1 库存：扣减</text>
+  <rect x="660" y="90" width="180" height="30" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="750" y="110" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#92400e">31.1 积分：发放</text>
+  <rect x="660" y="134" width="180" height="30" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="750" y="154" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#92400e">31.2 新增审计：生产者不改</text>
+  <text x="600" y="182" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#b45309">账一：命令发 4 条 + 4 回执；事件发布 1 条、投递 4 份</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <!-- 分叉：谁定下一步（从事件流左端下探，避开账一文字） -->
+  <path d="M380 114 L380 200 M270 200 L640 200 M270 200 L270 228 M640 200 L640 228" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="120" y="228" width="300" height="90" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="270" y="254" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">31.3 编排：协调者下令</text>
+  <text x="270" y="278" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">下一步谁来做，一个角色拍板</text>
+  <text x="270" y="302" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#1d4ed8">投递 1+2N 条：5 步 = 11 条</text>
+
+  <rect x="490" y="228" width="300" height="90" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="640" y="254" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">31.3 协同：各听各的</text>
+  <text x="640" y="278" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">谁订阅谁的事件，没人总指挥</text>
+  <text x="640" y="302" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#1d4ed8">投递 N(N+1)/2 条：5 步 = 15 条（账二）</text>
+
+  <!-- Schema 兼容 -->
+  <rect x="270" y="348" width="360" height="52" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.8"/>
+  <text x="450" y="370" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#92400e">31.4 事件字段：只加不删，否则换新类型</text>
+  <text x="450" y="389" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#92400e">消费者可能几周后才重放，旧读者必须还读得懂</text>
+
+  <!-- 可靠投递底座 -->
+  <path d="M450 400 L450 430" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow2)"/>
+  <rect x="90" y="430" width="720" height="96" rx="11" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+  <text x="450" y="455" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#374151">31.5 可靠投递底座：队列只给「至少一次」，幂等把它折成「恰好一次」</text>
+  <text x="450" y="478" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#4b5563">2 万条事件：at-most 生效 19557（丢 443）｜ at-least 无幂等处理 20963（多 963 次重投）</text>
+  <text x="450" y="500" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12.5" fill="#0f766e">at-least + 幂等 → 生效回到 20000，重复与丢失均为 0（账三）</text>
+  <text x="450" y="518" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#b45309">毒消息进死信队列，不卡住整个分区</text>
+
+  <!-- 收尾 -->
+  <rect x="250" y="546" width="400" height="30" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="450" y="567" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13.5" font-weight="700" fill="#92400e">三笔账一起算：加下游改谁、订阅多密、重复怎么消</text>
+</svg>

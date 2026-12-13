@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="第 2 页偏移错位：服务 A 与 B 各自跳过前 10 条，把全局第 11 到 17 名漏掉，归并后只剩 18、20、21 等">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <text x="450" y="32" font-family="sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">为什么「各取第 2 页」会从 18 开始</text>
+  <text x="450" y="54" font-family="sans-serif" font-size="12" fill="#6b7280" text-anchor="middle">每格是一个 rank（越小越新）；深青 = 服务 A，深蓝 = 服务 B，琥珀 = 被错误跳过但本应出现在第 2 页</text>
+
+  <text x="30" y="92" font-family="sans-serif" font-size="14" font-weight="700" fill="#0f766e">服务 A（120 条）</text>
+  <text x="30" y="124" font-family="sans-serif" font-size="12" fill="#b45309">第 1–5 条</text>
+  <text x="30" y="162" font-family="sans-serif" font-size="12" fill="#b45309">第 6–10 条</text>
+  <text x="30" y="200" font-family="sans-serif" font-size="11" fill="#6b7280">第 11–15 条</text>
+
+  <text x="470" y="92" font-family="sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">服务 B（80 条）</text>
+  <text x="470" y="124" font-family="sans-serif" font-size="12" fill="#64748b">第 1–5 条</text>
+  <text x="470" y="162" font-family="sans-serif" font-size="12" fill="#64748b">第 6–10 条</text>
+  <text x="470" y="200" font-family="sans-serif" font-size="11" fill="#6b7280">第 11–15 条</text>
+
+  <!-- A 前 10：1 3 4 6 7 9 10 12 13 15；其中 11-20 范围内的 12 13 15 用琥珀 -->
+  <g font-family="sans-serif" font-size="12" text-anchor="middle">
+    <rect x="132" y="106" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="158" y="125" fill="#134e4a">1</text>
+    <rect x="190" y="106" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="216" y="125" fill="#134e4a">3</text>
+    <rect x="248" y="106" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="274" y="125" fill="#134e4a">4</text>
+    <rect x="306" y="106" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="332" y="125" fill="#134e4a">6</text>
+    <rect x="364" y="106" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="390" y="125" fill="#134e4a">7</text>
+    <rect x="132" y="144" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="158" y="163" fill="#134e4a">9</text>
+    <rect x="190" y="144" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="216" y="163" fill="#134e4a">10</text>
+    <rect x="248" y="144" width="52" height="28" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><text x="274" y="163" fill="#92400e">12</text>
+    <rect x="306" y="144" width="52" height="28" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><text x="332" y="163" fill="#92400e">13</text>
+    <rect x="364" y="144" width="52" height="28" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><text x="390" y="163" fill="#92400e">15</text>
+
+    <rect x="132" y="182" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="158" y="201" fill="#134e4a">18</text>
+    <rect x="190" y="182" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="216" y="201" fill="#134e4a">20</text>
+    <rect x="248" y="182" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="274" y="201" fill="#134e4a">21</text>
+    <rect x="306" y="182" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="332" y="201" fill="#134e4a">23</text>
+    <rect x="364" y="182" width="52" height="28" rx="6" fill="#e7f5f2" stroke="#0f766e"/><text x="390" y="201" fill="#134e4a">24</text>
+  </g>
+
+  <!-- B 前 10：2 5 8 11 14 16 17 19 22 25；11 14 16 17 19 是全局第 2 页，被跳过 -->
+  <g font-family="sans-serif" font-size="12" text-anchor="middle">
+    <rect x="572" y="106" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="598" y="125" fill="#1e3a8a">2</text>
+    <rect x="630" y="106" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="656" y="125" fill="#1e3a8a">5</text>
+    <rect x="688" y="106" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="714" y="125" fill="#1e3a8a">8</text>
+    <rect x="746" y="106" width="52" height="28" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><text x="772" y="125" fill="#92400e">11</text>
+    <rect x="804" y="106" width="52" height="28" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><text x="830" y="125" fill="#92400e">14</text>
+    <rect x="572" y="144" width="52" height="28" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><text x="598" y="163" fill="#92400e">16</text>
+    <rect x="630" y="144" width="52" height="28" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><text x="656" y="163" fill="#92400e">17</text>
+    <rect x="688" y="144" width="52" height="28" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="2"/><text x="714" y="163" fill="#92400e">19</text>
+    <rect x="746" y="144" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="772" y="163" fill="#1e3a8a">22</text>
+    <rect x="804" y="144" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="830" y="163" fill="#1e3a8a">25</text>
+
+    <rect x="572" y="182" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="598" y="201" fill="#1e3a8a">28</text>
+    <rect x="630" y="182" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="656" y="201" fill="#1e3a8a">31</text>
+    <rect x="688" y="182" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="714" y="201" fill="#1e3a8a">34</text>
+    <rect x="746" y="182" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="772" y="201" fill="#1e3a8a">36</text>
+    <rect x="804" y="182" width="52" height="28" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="830" y="201" fill="#1e3a8a">37</text>
+  </g>
+
+  <text x="450" y="248" font-family="sans-serif" font-size="13" fill="#b45309" text-anchor="middle">「各取第 2 页」= 两边都跳过自己的前 10 条：琥珀色的 11、12、13、14、15、16、17、19 全部丢失</text>
+
+  <rect x="60" y="274" width="780" height="58" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="84" y="300" font-family="sans-serif" font-size="13" font-weight="700" fill="#92400e">naive 归并结果</text>
+  <text x="84" y="320" font-family="sans-serif" font-size="15" fill="#92400e">18, 20, 21, 23, 24, 26, 27, 28, 29, 30　（只有 18、20 命中全局第 2 页）</text>
+
+  <rect x="60" y="346" width="780" height="58" rx="10" fill="#e7f5f2" stroke="#0f766e" stroke-width="2"/>
+  <text x="84" y="372" font-family="sans-serif" font-size="13" font-weight="700" fill="#134e4a">正确结果</text>
+  <text x="84" y="392" font-family="sans-serif" font-size="15" fill="#134e4a">11, 12, 13, 14, 15, 16, 17, 18, 19, 20　（每服务取前 20 条再归并）</text>
+</svg>
