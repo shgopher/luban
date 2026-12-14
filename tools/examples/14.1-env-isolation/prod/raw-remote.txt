@@ -1,0 +1,38 @@
+== 版本（浮动项） ==
+server=29.10.2
+images: nginx:1.27-alpine / busybox:1.36
+
+== 起两个隔离网 + 两个容器 ==
+  create luban141-prod-net: ok
+  create luban141-stg-net: ok
+Unable to find image 'nginx:1.27-alpine' locally
+1.27-alpine: Pulling from library/nginx
+Digest: sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+Status: Downloaded newer image for nginx:1.27-alpine
+  run prod-web on prod-net: ok
+Unable to find image 'busybox:1.36' locally
+1.36: Pulling from library/busybox
+034d6572bf28: Pulling fs layer
+034d6572bf28: Download complete
+5108bc06b83a: Download complete
+034d6572bf28: Pull complete
+Digest: sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+Status: Downloaded newer image for busybox:1.36
+  run stg-probe on stg-net: ok
+
+== 路径 A：同网可达（把 stg-probe 临时加进 prod-net） ==
+  connect stg-probe -> prod-net: ok
+  GET http://prod-web/ : 200 + Welcome to nginx
+  disconnect stg-probe <- prod-net: ok
+
+== 路径 B：跨网不可达（隔离生效） ==
+  GET http://prod-web/ from stg-net : BLOCKED (name unresolved / no route)
+
+== 路径 C：IP 层也不通（ping 探测） ==
+  ping prod-IP from stg-net : BLOCKED (100% packet loss)
+
+== 清理 ==
+  removed containers + networks: ok (no residue)
+
+== 判定 ==
+  同网可达 / 跨网不通 / IP 不通 三条同时成立 → 网络隔离生效，爆炸半径收敛到 1

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="四种并发失败模式与对应观测：死锁互等通道、无界邮箱积压、goroutine泄漏、有界槽位拒绝">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">四种失败、四种现场、四个观测量</text>
+  <text x="340" y="52" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">生产版用 curl 逐条复现；右侧是真回显里的关键数字</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <!-- 死锁 -->
+    <rect x="28" y="74" width="624" height="74" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="28" y="74" width="6" height="74" rx="3" fill="#b45309"/>
+    <text x="50" y="98" font-size="14" font-weight="700" fill="#1f2937">死锁 · 互等 channel</text>
+    <text x="50" y="120" font-size="11.5" fill="#374151">A 等 B 发、B 等 A 发，没有 select 兜底 → 两边永久挂住</text>
+    <text x="50" y="139" font-size="11" fill="#6b7280">可退：300ms context 超时，请求方撤退，不永久占用</text>
+    <rect x="470" y="90" width="166" height="42" rx="6" fill="#fef2f2"/>
+    <text x="553" y="108" text-anchor="middle" font-size="10.5" fill="#7c2d12">canceled by context</text>
+    <text x="553" y="124" text-anchor="middle" font-size="10" fill="#b45309">(deadline exceeded)</text>
+
+    <!-- 邮箱 -->
+    <rect x="28" y="158" width="624" height="74" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="28" y="158" width="6" height="74" rx="3" fill="#b45309"/>
+    <text x="50" y="182" font-size="14" font-weight="700" fill="#1f2937">邮箱爆炸 · 无界 mailbox</text>
+    <text x="50" y="204" font-size="11.5" fill="#374151">生产 60 条、消费 3 条 → 积压全堆在内存里，延迟无上界</text>
+    <text x="50" y="223" font-size="11" fill="#6b7280">观测：mailbox 长度，这里是 queued=57</text>
+    <rect x="470" y="174" width="166" height="42" rx="6" fill="#fef2f2"/>
+    <text x="553" y="192" text-anchor="middle" font-size="10.5" fill="#7c2d12">produced=60</text>
+    <text x="553" y="208" text-anchor="middle" font-size="10" fill="#b45309">consumed=3 queued=57</text>
+
+    <!-- 泄漏 -->
+    <rect x="28" y="242" width="624" height="74" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="28" y="242" width="6" height="74" rx="3" fill="#b45309"/>
+    <text x="50" y="266" font-size="14" font-weight="700" fill="#1f2937">泄漏 · 每请求一个 goroutine</text>
+    <text x="50" y="288" font-size="11.5" fill="#374151">把「一请求一 goroutine」当背压 → 高峰时 goroutine 线性涨且不回收</text>
+    <text x="50" y="307" font-size="11" fill="#6b7280">观测：goroutine 差值，这里 spawned=200 → delta=200</text>
+    <rect x="470" y="258" width="166" height="42" rx="6" fill="#fef2f2"/>
+    <text x="553" y="276" text-anchor="middle" font-size="10.5" fill="#7c2d12">spawned=200</text>
+    <text x="553" y="292" text-anchor="middle" font-size="10" fill="#b45309">delta=200 never exit</text>
+
+    <!-- 有界 -->
+    <rect x="28" y="326" width="624" height="74" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="28" y="326" width="6" height="74" rx="3" fill="#0f766e"/>
+    <text x="50" y="350" font-size="14" font-weight="700" fill="#0f766e">有界槽位 · 推荐做法</text>
+    <text x="50" y="372" font-size="11.5" fill="#374151">信号量=1：占住槽位后新请求 200ms 拿不到 → 明确 503 拒绝</text>
+    <text x="50" y="391" font-size="11" fill="#6b7280">可退：release 释放槽位，下一请求立刻 served</text>
+    <rect x="470" y="342" width="166" height="42" rx="6" fill="#ecfdf5"/>
+    <text x="553" y="360" text-anchor="middle" font-size="10.5" fill="#065f46">rejected http=503</text>
+    <text x="553" y="376" text-anchor="middle" font-size="10" fill="#0f766e">release → served 200</text>
+  </g>
+</svg>

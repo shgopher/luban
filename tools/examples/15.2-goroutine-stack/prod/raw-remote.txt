@@ -1,0 +1,15 @@
+== 观测：5 个 worker 阻塞在 channel 上 ==
+before=5
+state=[chan receive]
+after=0
+serve ready workers=5
+== 失败路径 1：goroutine 内 panic 无人 recover ==
+exit=2
+panic: boom
+== 失败路径 2：递归超过运行时栈上限 ==
+exit=2
+fatal error: stack overflow
+== 可退：recover 收住 panic，进程继续 ==
+exit=0
+recovered=boom
+process alive=1

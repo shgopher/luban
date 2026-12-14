@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="生产版实测拓扑：本机向远程测量五次 TCP 往返时延，最小 146 毫秒平均 177 毫秒，跨机读时钟的不确定窗口约 2 秒，远端两条失败路径 connection refused 与 i/o timeout">
+  <rect width="920" height="400" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#0f766e;font-size:19px;font-weight:700}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#1f2937;font-size:14px}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#4b5563;font-size:13px}
+    .num{font-family:ui-monospace,Menlo,monospace;fill:#1f2937;font-size:13px}
+    .box{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5}
+    .edge{stroke:#0f766e;stroke-width:2.5;fill:none;stroke-dasharray:7 4}
+    .host{fill:#0f766e;stroke:#0f766e}
+    .lhost{fill:#1d4ed8;stroke:#1d4ed8}
+    .lab{fill:#ffffff;font-size:13px;font-family:sans-serif;text-anchor:middle}
+  </style>
+
+  <text x="30" y="36" class="h">生产版：本机 → 远程，把「瞬时全局可见」量成毫秒数</text>
+
+  <!-- 本机 -->
+  <rect x="40" y="90" width="250" height="230" rx="10" class="box"/>
+  <circle cx="100" cy="140" r="26" class="lhost"/>
+  <text x="100" y="146" class="lab">本机</text>
+  <text x="140" y="138" class="t">go1.27.1 / darwin</text>
+  <text x="58" y="195" class="s">5 次 TCP 往返（ms）：</text>
+  <text x="58" y="220" class="num">150.4  146.4  166.9  246.9  172.2</text>
+  <text x="58" y="248" class="t">最小 146.391</text>
+  <text x="58" y="270" class="t">平均 176.563  最大 246.899</text>
+  <text x="58" y="300" class="t" fill="#b45309">单向 ≥ RTT/2 = 73.195ms</text>
+
+  <!-- 双向箭头 -->
+  <line x1="295" y1="180" x2="620" y2="180" class="edge"/>
+  <polygon points="620,180 608,174 608,186" fill="#0f766e"/>
+  <polygon points="295,180 307,174 307,186" fill="#0f766e"/>
+  <text x="458" y="168" class="s" text-anchor="middle">ssh / TCP 22 往返</text>
+  <text x="458" y="205" class="s" text-anchor="middle">严格一致要求这个时间 = 0</text>
+
+  <!-- 远程 -->
+  <rect x="625" y="90" width="255" height="230" rx="10" class="box"/>
+  <circle cx="685" cy="140" r="26" class="host"/>
+  <text x="685" y="146" class="lab">远程</text>
+  <text x="725" y="138" class="t">go1.24.5 / linux</text>
+  <text x="643" y="195" class="s">189.24.91.75</text>
+  <text x="643" y="220" class="t">wall clock 读数落在</text>
+  <text x="643" y="242" class="t">本机夹逼区间内某点，</text>
+  <text x="643" y="264" class="t" fill="#b45309">窗口宽 2022.703ms。</text>
+  <text x="643" y="294" class="s">窗口 = 这次比较的不确定度：</text>
+  <text x="643" y="312" class="s">更近的写在窗口内就分不出。</text>
+
+  <!-- 失败路径 -->
+  <rect x="40" y="340" width="840" height="45" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+  <text x="56" y="368" class="num" fill="#b45309">失败路径：127.0.0.1:1 → connection refused (0.6ms)　｜　192.0.2.1:22 → i/o timeout (601.3ms)</text>
+</svg>

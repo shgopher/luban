@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-labelledby="title desc">
+  <title id="title">反熵传播把对端版本送过来</title>
+  <desc id="desc">副本 A 与 B 通过 push 推送本地新版本、pull 拉取对端新版本；_push/pull_ 一个周期三次通信，可先比 Merkle 树只传差异；读修复只修被读到的键。</desc>
+  <rect width="760" height="300" fill="#fcfbf8"/>
+  <text x="24" y="36" font-family="sans-serif" font-size="19" fill="#0f766e" font-weight="bold">反熵：谁把对端的版本送过来</text>
+  <rect x="50" y="80" width="160" height="80" rx="10" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+  <text x="76" y="112" font-family="sans-serif" font-size="16" fill="#0f766e">副本 A</text>
+  <text x="76" y="138" font-family="sans-serif" font-size="13" fill="#334155">gc = 3 / 0</text>
+  <rect x="550" y="80" width="160" height="80" rx="10" fill="#fff4e6" stroke="#b45309" stroke-width="2"/>
+  <text x="576" y="112" font-family="sans-serif" font-size="16" fill="#b45309">副本 B</text>
+  <text x="576" y="138" font-family="sans-serif" font-size="13" fill="#334155">gc = 0 / 2</text>
+  <line x1="215" y1="102" x2="540" y2="102" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="300" y="92" font-family="sans-serif" font-size="13" fill="#1d4ed8">① push：A 送本地新值</text>
+  <line x1="540" y1="142" x2="215" y2="142" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow2)"/>
+  <text x="300" y="164" font-family="sans-serif" font-size="13" fill="#0f766e">② pull：B 回自己更新的值</text>
+  <line x1="215" y1="190" x2="540" y2="190" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow3)"/>
+  <text x="300" y="211" font-family="sans-serif" font-size="13" fill="#b45309">③ push/pull 补齐另一半</text>
+  <rect x="50" y="238" width="660" height="42" rx="7" fill="#ffffff" stroke="#64748b"/>
+  <text x="66" y="265" font-family="sans-serif" font-size="13" fill="#334155">省流量：先比 Merkle 树只传差异；只修读到的数据叫读修复；目标不可用时先代存叫 hinted handoff</text>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="arrow2" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#0f766e"/></marker>
+    <marker id="arrow3" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+</svg>

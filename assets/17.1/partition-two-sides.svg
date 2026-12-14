@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">分区两侧的读写矛盾</title>
+  <desc id="desc">副本 A 与 B 原本同步为 x=0，网络断开后客户端在 A 写入 x=1，另一个客户端在 B 读取；B 收不到写消息，只能在旧值与拒答之间二选一。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="17" fill="#1f2937" font-weight="bold">分区前后：同一份 x，两个答案</text>
+
+  <rect x="30" y="70" width="250" height="160" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="48" y="98" font-family="sans-serif" font-size="15" fill="#0f766e" font-weight="bold">副本 A</text>
+  <text x="48" y="126" font-family="monospace" font-size="14" fill="#1f2937">x = 0  →  写 x = 1</text>
+  <text x="48" y="150" font-family="sans-serif" font-size="13" fill="#4b5563">写请求返回成功</text>
+  <rect x="48" y="170" width="210" height="38" rx="6" fill="#e6f4f1"/>
+  <text x="60" y="194" font-family="monospace" font-size="13" fill="#0f766e">A.x = 1（最新）</text>
+
+  <rect x="400" y="70" width="250" height="160" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="418" y="98" font-family="sans-serif" font-size="15" fill="#1d4ed8" font-weight="bold">副本 B</text>
+  <text x="418" y="126" font-family="monospace" font-size="14" fill="#1f2937">x = 0</text>
+  <text x="418" y="150" font-family="sans-serif" font-size="13" fill="#4b5563">收不到 A 的写消息</text>
+  <rect x="418" y="170" width="210" height="38" rx="6" fill="#e8eefb"/>
+  <text x="430" y="194" font-family="monospace" font-size="13" fill="#1d4ed8">B.x = 0（旧值）</text>
+
+  <line x1="285" y1="150" x2="395" y2="150" stroke="#9ca3af" stroke-width="3" stroke-dasharray="7 6"/>
+  <line x1="318" y1="132" x2="362" y2="168" stroke="#b45309" stroke-width="4"/>
+  <line x1="362" y1="132" x2="318" y2="168" stroke="#b45309" stroke-width="4"/>
+  <text x="292" y="122" font-family="sans-serif" font-size="13" fill="#b45309">网络断开（消息丢失）</text>
+
+  <rect x="30" y="258" width="620" height="56" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+  <text x="48" y="281" font-family="sans-serif" font-size="14" fill="#7c2d12">B 此时必须二选一：</text>
+  <text x="48" y="302" font-family="sans-serif" font-size="14" fill="#7c2d12">照答 0 → 每个请求都有回答，但读到旧值（放弃 C）　｜　拒答 → 不读旧值，但这个请求没有结果（放弃 A）</text>
+</svg>

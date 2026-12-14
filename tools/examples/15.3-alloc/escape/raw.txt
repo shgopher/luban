@@ -1,0 +1,26 @@
+$ go build -gcflags='-m=2' -o /dev/null main.go 2>&1 | grep -E 'escapes|leaking param|main\.go:'
+./main.go:8:6: cannot inline stack: marked go:noinline
+./main.go:11:6: cannot inline heap: marked go:noinline
+./main.go:16:6: cannot inline DB.Find: marked go:noinline
+./main.go:19:6: cannot inline orm: marked go:noinline
+./main.go:21:6: cannot inline main: function too complex: cost 204 exceeds budget 80
+./main.go:8:12: p does not escape
+./main.go:11:29: &Point{...} escapes to heap in heap:
+./main.go:11:29:   flow: ~r0 ← &{storage for &Point{...}}:
+./main.go:11:29:     from &Point{...} (spill) at ./main.go:11:29
+./main.go:11:29:     from return &Point{...} (return) at ./main.go:11:22
+./main.go:11:29: &Point{...} escapes to heap
+./main.go:16:16: parameter dest leaks to {heap} for DB.Find with derefs=0:
+./main.go:16:16:   flow: {heap} ← dest:
+./main.go:16:16:     from sink = dest (assign) at ./main.go:16:33
+./main.go:16:16: leaking param: dest
+./main.go:19:17: parameter user leaks to {heap} for orm with derefs=0:
+./main.go:19:17:   flow: {heap} ← user:
+./main.go:19:17:     from user (interface-converted) at ./main.go:19:40
+./main.go:19:17:     from DB.Find(db, user) (call parameter) at ./main.go:19:39
+./main.go:19:17: leaking param: user
+./main.go:25:2: b escapes to heap in main:
+./main.go:25:2:   flow: {heap} ← &b:
+./main.go:25:2:     from &b (address-of) at ./main.go:26:12
+./main.go:25:2:     from orm(DB{}, &b) (call parameter) at ./main.go:26:5
+./main.go:25:2: moved to heap: b

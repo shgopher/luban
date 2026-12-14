@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="t d">
+  <title id="t">调度循环的选择顺序</title>
+  <desc id="d">先取 runnext，再取本地队列，每 61 次 tick 检查全局队列，然后看网络轮询器，最后偷别的 P 一半的 G，都没有就休眠。</desc>
+  <rect width="760" height="400" fill="#fcfbf8"/>
+  <defs>
+    <marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="24" y="34" font-size="19" font-weight="700" fill="#0f766e">找下一个 G：一次只走一步</text>
+    <text x="24" y="58" font-size="13" fill="#6b7280">图中箭头是优先级顺序；数字对应正文手算表的第几次调度</text>
+
+    <g stroke="#0f766e" stroke-width="2" fill="#ffffff">
+      <rect x="40" y="96" width="180" height="72" rx="12"/>
+      <rect x="290" y="96" width="180" height="72" rx="12"/>
+      <rect x="540" y="96" width="180" height="72" rx="12"/>
+      <rect x="540" y="240" width="180" height="72" rx="12"/>
+      <rect x="290" y="240" width="180" height="72" rx="12"/>
+      <rect x="40" y="240" width="180" height="72" rx="12"/>
+    </g>
+    <g font-size="15" font-weight="700" fill="#0f766e">
+      <text x="56" y="125">① runnext</text>
+      <text x="306" y="125">② 本地 runq</text>
+      <text x="556" y="125">③ 全局队列</text>
+      <text x="556" y="269">④ netpoll</text>
+      <text x="306" y="269">⑤ 偷别的 P</text>
+      <text x="56" y="269">⑥ 休眠</text>
+    </g>
+    <g font-size="12" fill="#6b7280">
+      <text x="56" y="150">刚 go 出来的 G</text>
+      <text x="306" y="150">最多 256 个槽</text>
+      <text x="556" y="150" fill="#b45309">每 61 次 tick 必查</text>
+      <text x="556" y="294">取网络就绪的 G</text>
+      <text x="306" y="294">教学版偷一半</text>
+      <text x="56" y="294">有 G 进来再唤醒</text>
+    </g>
+
+    <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#b)">
+      <path d="M220 132 L288 132"/>
+      <path d="M470 132 L538 132"/>
+      <path d="M630 168 L630 238"/>
+      <path d="M540 276 L472 276"/>
+      <path d="M290 276 L222 276"/>
+    </g>
+    <rect x="228" y="344" width="304" height="38" rx="9" fill="#fff7ed" stroke="#b45309"/>
+    <text x="242" y="369" font-size="13" fill="#92400e">教学版不偷 runnext；真实 runqsteal 有专门边界处理</text>
+  </g>
+</svg>

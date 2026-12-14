@@ -1,0 +1,6 @@
+A 因果会话写后读: {"_id":"P","title":"帖子P","v":1} operationTime=1797232947/2
+B 写跟随读: {"_id":"C","type":"comment","replyTo":"P","title":"评论C","v":1} operationTime=1797232947/3
+C 令牌推进: 1797232947/2 -> 1797232947/3
+D2 重复_id err=MongoServerError: E11000 duplicate key error collection: luban164.posts index: _id_ dup key: { _id: "P" }
+D1 结束会话再用 err=MongoExpiredSessionError: Use of expired sessions is not permitted
+ROLLBACK 删除测试数据 2 条

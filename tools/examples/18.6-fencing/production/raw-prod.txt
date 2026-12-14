@@ -1,0 +1,14 @@
+MySQL 8.0.46  /  存储层 epoch 写在 epoch_state 表，不靠客户端自觉
+实现                         旧主写 被接受 被拒 重复写 重复的 key      重复入账
+无 fencing（到达即接受）   13     13     0      3 k_11,k_12,k_13     300 元
+有 fencing（先 +epoch 再提升）   13     10     3      0 —                  0 元
+有 fencing（顺序写反：先提升）   13     11     2      1 k_11               100 元
+
+失败路径三：epoch 被误改回 1（回滚写错），旧主重新可写
+  epoch=2 时旧主写 k_14，ROW_COUNT=0（拒）
+  epoch 回退到 1 后旧主写 k_14，ROW_COUNT=1（收）
+  k_14 的余额变成 200（两笔各 100 元，重复入账）
+
+校验：重叠窗口 = 13 - 11 + 1 = 3 秒；无 fencing 的重复写应等于 3
+可退（已执行）：UPDATE epoch_state SET epoch=1; TRUNCATE TABLE kv; INSERT 20 个 key 归零
+  回退后：kv 行数=20，epoch=1（本演示表已复原，未动其他库）

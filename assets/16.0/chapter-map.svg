@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">第16章一致性模型谱系：从严格一致到最终一致的四级削弱</title>
+  <desc id="desc">左侧五个模型从上到下依次是严格、线性、顺序、因果、最终；每一步标出被削弱的约束；右侧是会话轴与谱系选型。</desc>
+  <rect width="960" height="640" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;fill:#1f2937}
+    .s{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;fill:#4b5563}
+    .h{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:21px;font-weight:700;fill:#0f766e}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .lbl{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;font-weight:700;fill:#0f766e}
+    .warn{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;fill:#b45309}
+    .blue{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;fill:#1d4ed8}
+  </style>
+  <text class="h" x="40" y="42">一致性模型：每降一级，少付一次协调，多容一种旧值</text>
+
+  <rect class="box" x="40" y="70" width="470" height="78"/>
+  <text class="lbl" x="60" y="100">16.1 严格一致</text>
+  <text class="s" x="60" y="128">全局时钟 + 写瞬间全局可见 · 参照下界，做不到</text>
+
+  <path d="M275 148 L275 178" stroke="#b45309" stroke-width="2" marker-end="url(#arr)"/>
+  <text class="warn" x="292" y="170">削弱① 去掉物理时间 → 调用与返回区间</text>
+
+  <rect class="box" x="40" y="184" width="470" height="78"/>
+  <text class="lbl" x="60" y="214">16.2 线性一致</text>
+  <text class="s" x="60" y="242">逻辑全序 + 实时先后 · 像只有一份数据，付 RTT + 共识</text>
+
+  <path d="M275 262 L275 292" stroke="#b45309" stroke-width="2" marker-end="url(#arr)"/>
+  <text class="warn" x="292" y="284">削弱② 去掉实时序 → 只留全序</text>
+
+  <rect class="box" x="40" y="298" width="470" height="78"/>
+  <text class="lbl" x="60" y="328">16.3 顺序一致</text>
+  <text class="s" x="60" y="356">全序符合程序顺序 · 允许落后于真实时间，可读到旧值</text>
+
+  <path d="M275 376 L275 406" stroke="#b45309" stroke-width="2" marker-end="url(#arr)"/>
+  <text class="warn" x="292" y="398">削弱③ 全序 → 只约束因果</text>
+
+  <rect class="box" x="40" y="412" width="470" height="78"/>
+  <text class="lbl" x="60" y="442">16.4 因果一致</text>
+  <text class="s" x="60" y="470">因果先后不许颠倒 · 并发操作各看各的，分区时还能写</text>
+
+  <path d="M275 490 L275 520" stroke="#b45309" stroke-width="2" marker-end="url(#arr)"/>
+  <text class="warn" x="292" y="512">削弱④ 连因果也不要 → 只留收敛</text>
+
+  <rect class="box" x="40" y="526" width="470" height="78"/>
+  <text class="lbl" x="60" y="556">16.5 最终一致</text>
+  <text class="s" x="60" y="584">停写后副本趋于相同 · 无时间上界，必须配冲突解决规则</text>
+
+  <rect x="560" y="184" width="360" height="292" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text class="blue" x="580" y="216" style="font-weight:700;font-size:17px">横向轴：16.6 会话保证</text>
+  <text class="t" x="580" y="250">不改动全局模型，只管一个用户：</text>
+  <text class="t" x="580" y="282">· 读己之写：自己写的自己看得见</text>
+  <text class="t" x="580" y="312">· 单调读：看不到倒退</text>
+  <text class="t" x="580" y="342">· 单调写：自己的写按顺序到</text>
+  <text class="t" x="580" y="372">· 写跟随读：读到什么就基于什么写</text>
+  <text class="s" x="580" y="410">令牌 / 粘性路由把承诺落到具体用户</text>
+  <text class="s" x="580" y="440">别人仍可能读到旧值，别越界承诺</text>
+
+  <rect x="560" y="526" width="360" height="78" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text class="warn" x="580" y="556" style="font-weight:700;font-size:17px">16.7 谱系图：按不变量反选</text>
+  <text class="s" x="580" y="584">问「这笔写错会不会赔钱」，别问「哪档最强」</text>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

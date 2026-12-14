@@ -1,0 +1,88 @@
+######## 1. 建一主两从（只新建，不删除任何容器） ########
+reuse luban182-src
+reuse luban182-rep1
+reuse luban182-rep2
+all three accept connections
+######## 2. 安装半同步插件（8.0.46 新名字 source/replica） ########
+installed
+######## 3. 建复制账号并接上 GTID 复制 ########
+--- replica status (brief) ---
+######## 4. 开半同步：主库 AFTER_SYNC，等 1 个，超时 1s ########
+--- source status ---
+rpl_semi_sync_source_enabled	ON
+rpl_semi_sync_source_timeout	1000
+rpl_semi_sync_source_trace_level	32
+rpl_semi_sync_source_wait_for_replica_count	1
+rpl_semi_sync_source_wait_no_replica	ON
+rpl_semi_sync_source_wait_point	AFTER_SYNC
+Rpl_semi_sync_source_status	ON
+Rpl_semi_sync_source_clients	2
+--- replica status ---
+Rpl_semi_sync_replica_status	ON
+Rpl_semi_sync_replica_status	ON
+######## 5. 建测试表，三节点对账 ########
+luban182-src: 1=NEW
+luban182-rep1: 1=NEW
+luban182-rep2: 1=NEW
+######## S1 异步复制：从库 IO 线程停掉，写仍立即返回 ########
+source_enabled=rpl_semi_sync_source_enabled	OFF
+write_elapsed=154ms
+src  -> 1=NEW,2=ASYNC
+rep1 -> 1=NEW
+rep2 -> 1=NEW
+- IO 线程恢复 1 秒后 -
+rep1 -> 1=NEW,2=ASYNC
+rep2 -> 1=NEW,2=ASYNC
+######## S2 半同步正常：ACK 计数 +1，写仍是毫秒级 ########
+before: Rpl_semi_sync_source_yes_tx	3 | Rpl_semi_sync_source_no_times	1 | Rpl_semi_sync_source_status	ON
+write_elapsed=184ms
+after : Rpl_semi_sync_source_yes_tx	4 | Rpl_semi_sync_source_no_times	1 | Rpl_semi_sync_source_status	ON
+rep1 -> 1=NEW,2=ASYNC,3=SEMI
+rep2 -> 1=NEW,2=ASYNC,3=SEMI
+######## S3 收到 ≠ 回放：从库 SQL 线程停着，仍能 ACK ########
+rep1 SQL 线程=
+write_elapsed=159ms
+src  -> 1=NEW,2=ASYNC,3=SEMI,4=RECV
+rep1(SQL 停) -> 1=NEW,2=ASYNC,3=SEMI
+rep2(SQL 跑) -> 1=NEW,2=ASYNC,3=SEMI,4=RECV
+rep1(SQL 恢复) -> 1=NEW,2=ASYNC,3=SEMI,4=RECV
+######## S4 超时退化：从库全停，1 秒后照样返回成功 ########
+before: Rpl_semi_sync_source_no_times	1 | Rpl_semi_sync_source_status	ON
+write_elapsed=1169ms
+after : Rpl_semi_sync_source_no_times	2 | Rpl_semi_sync_source_status	OFF
+src  -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED
+rep1 -> 1=NEW,2=ASYNC,3=SEMI,4=RECV
+recovered: Rpl_semi_sync_source_status	ON | clients=Rpl_semi_sync_source_clients	2
+rep1 -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED
+######## S5 等齐全部副本：wait_for_replica_count=2 ########
+wait_for_replica_count=rpl_semi_sync_source_wait_for_replica_count	2
+write_elapsed=162ms
+rep1 -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED,6=WAIT2
+rep2 -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED,6=WAIT2
+before: Rpl_semi_sync_source_no_times	2
+write_elapsed=1162ms
+after : Rpl_semi_sync_source_no_times	3 | Rpl_semi_sync_source_status	OFF
+rep1 -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED,6=WAIT2,7=WAIT2_TIMEOUT
+######## S6 收尾：把旋钮调回可退状态 ########
+enabled=rpl_semi_sync_source_enabled	OFF timeout=rpl_semi_sync_source_timeout	10000 wait_point=rpl_semi_sync_source_wait_point	AFTER_SYNC count=rpl_semi_sync_source_wait_for_replica_count	1
+final src  -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED,6=WAIT2,7=WAIT2_TIMEOUT
+final rep1 -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED,6=WAIT2,7=WAIT2_TIMEOUT
+final rep2 -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED,6=WAIT2,7=WAIT2_TIMEOUT
+######## P1 服务端计时：异步（插件关，从库全停） ########
+P_ASYNC insert_ms=3.35
+######## P2 服务端计时：半同步（等 1 个 ACK，从库在） ########
+P_SEMI insert_ms=10.07
+######## P3 服务端计时：半同步超时退化（从库全停，超时 1s） ########
+P_TIMEOUT insert_ms=1004.86
+######## P4 AFTER_COMMIT vs AFTER_SYNC：别的会话什么时候看得见 ########
+AFTER_COMMIT 等待 ACK 时，另一会话读 id=11: 'AFTER_COMMIT
+'
+主库自己这时看到: '0
+'
+AFTER_SYNC 等待 ACK 时，另一会话读 id=12: ''
+写返回后，另一会话读 id=12: 'AFTER_SYNC
+'
+######## P5 收尾 ########
+final src  -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED,6=WAIT2,7=WAIT2_TIMEOUT,8=P_ASYNC,9=P_SEMI,10=P_TIMEOUT,11=AFTER_COMMIT,12=AFTER_SYNC
+final rep1 -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED,6=WAIT2,7=WAIT2_TIMEOUT,8=P_ASYNC,9=P_SEMI,10=P_TIMEOUT,11=AFTER_COMMIT,12=AFTER_SYNC
+final rep2 -> 1=NEW,2=ASYNC,3=SEMI,4=RECV,5=DEGRADED,6=WAIT2,7=WAIT2_TIMEOUT,8=P_ASYNC,9=P_SEMI,10=P_TIMEOUT,11=AFTER_COMMIT,12=AFTER_SYNC

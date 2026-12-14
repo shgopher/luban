@@ -1,0 +1,85 @@
+
+===== 0 版本与当前日志格式 =====
+$ SET GLOBAL binlog_format=STATEMENT; SET GLOBAL binlog_row_image=FULL; SELECT @@version; SHOW VARIABLES WHERE Variable_name IN ("log_bin","binlog_format","binlog_row_image");
++-----------+
+| @@version |
++-----------+
+| 8.0.46    |
++-----------+
++------------------+-----------+
+| Variable_name    | Value     |
++------------------+-----------+
+| binlog_format    | STATEMENT |
+| binlog_row_image | FULL      |
+| log_bin          | ON        |
++------------------+-----------+
+
+===== 1 STATEMENT：binlog 里只有一条 SQL 文本 =====
+$ UPDATE shop.orders SET status='closed', score=RAND(), changed_at=NOW(6) WHERE id=42;
+$ docker cp luban183-mysql:/var/lib/mysql/mysql-bin.000011 /tmp/183-mysql-bin.000011 ; mysqlbinlog -vv /tmp/183-mysql-bin.000011 | grep -A2 -B2 'UPDATE shop'
+#261214 13:16:18 server id 183  end_log_pos 551 CRC32 0x2338d617 	Query	thread_id=58	exec_time=0	error_code=0
+SET TIMESTAMP=1797225378.509892/*!*/;
+UPDATE shop.orders SET status='closed', score=RAND(), changed_at=NOW(6) WHERE id=42
+/*!*/;
+# at 551
+
+===== 2 同一句在 3 秒后重放：NOW(6) 与 RAND() 都重新求值 =====
+0
+$ SELECT * FROM shop.orders; SELECT * FROM shop.orders_replica;  -- changed_at 相差约 3 秒
++----+--------+-------+----------------------------+
+| id | status | score | changed_at                 |
++----+--------+-------+----------------------------+
+| 42 | closed |     1 | 2026-12-14 05:16:18.509892 |
++----+--------+-------+----------------------------+
++----+--------+-------+----------------------------+
+| id | status | score | changed_at                 |
++----+--------+-------+----------------------------+
+| 42 | closed |     0 | 2026-12-14 05:16:22.275027 |
++----+--------+-------+----------------------------+
+
+===== 3 ROW：binlog 里是前后镜像，RAND() 不再求值 =====
+$ SET GLOBAL binlog_format=ROW; FLUSH BINARY LOGS;
+$ UPDATE shop.orders SET status='paid', score=77 WHERE id=42;
+$ docker cp luban183-mysql:/var/lib/mysql/mysql-bin.000012 /tmp/183-mysql-bin.000012 ; mysqlbinlog -vv /tmp/183-mysql-bin.000012 | grep -E '###|UPDATE_ROWS|Table_map'
+#261214 13:16:23 server id 183  end_log_pos 379 CRC32 0x12d1480c 	Table_map: `shop`.`orders` mapped to number 96
+#261214 13:16:23 server id 183  end_log_pos 461 CRC32 0x00842db9 	Update_rows: table id 96 flags: STMT_END_F
+### UPDATE `shop`.`orders`
+### WHERE
+###   @1=42 /* INT meta=0 nullable=0 is_null=0 */
+###   @2='closed' /* VARSTRING(64) meta=64 nullable=1 is_null=0 */
+###   @3=1 /* INT meta=0 nullable=1 is_null=0 */
+###   @4='2026-12-14 05:16:18.509892' /* DATETIME(6) meta=6 nullable=1 is_null=0 */
+### SET
+###   @1=42 /* INT meta=0 nullable=0 is_null=0 */
+###   @2='paid' /* VARSTRING(64) meta=64 nullable=1 is_null=0 */
+###   @3=77 /* INT meta=0 nullable=1 is_null=0 */
+###   @4='2026-12-14 05:16:18.509892' /* DATETIME(6) meta=6 nullable=1 is_null=0 */
+
+===== 4 MINIMAL：只记主键与改动的列，before 镜像不完整 =====
+$ SET GLOBAL binlog_row_image=MINIMAL; FLUSH BINARY LOGS;
+$ UPDATE shop.orders SET status='shipped' WHERE id=42;
+$ docker cp luban183-mysql:/var/lib/mysql/mysql-bin.000013 /tmp/183-mysql-bin.000013 ; mysqlbinlog -vv /tmp/183-mysql-bin.000013 | grep -E '###|UPDATE_ROWS|Table_map'
+#261214 13:16:23 server id 183  end_log_pos 379 CRC32 0x12d1480c 	Table_map: `shop`.`orders` mapped to number 96
+#261214 13:16:23 server id 183  end_log_pos 429 CRC32 0x70335965 	Update_rows: table id 96 flags: STMT_END_F
+### UPDATE `shop`.`orders`
+### WHERE
+###   @1=42 /* INT meta=0 nullable=0 is_null=0 */
+### SET
+###   @2='shipped' /* VARSTRING(64) meta=64 nullable=1 is_null=0 */
+
+===== 5 没有主键的行定位：执行计划走全表 =====
+$ EXPLAIN UPDATE shop.orders_nopk SET status='x' WHERE score=42;
++----+-------------+-------------+------------+------+---------------+------+---------+------+------+----------+-------------+
+| id | select_type | table       | partitions | type | possible_keys | key  | key_len | ref  | rows | filtered | Extra       |
++----+-------------+-------------+------------+------+---------------+------+---------+------+------+----------+-------------+
+|  1 | UPDATE      | orders_nopk | NULL       | ALL  | NULL          | NULL | NULL    | NULL |    4 |   100.00 | Using where |
++----+-------------+-------------+------------+------+---------------+------+---------+------+------+----------+-------------+
+
+===== 6 可退：参数恢复原值 =====
+$ SET GLOBAL binlog_row_image=FULL; SET GLOBAL binlog_format=STATEMENT;
++------------------+-----------+
+| Variable_name    | Value     |
++------------------+-----------+
+| binlog_format    | STATEMENT |
+| binlog_row_image | FULL      |
++------------------+-----------+

@@ -1,0 +1,87 @@
+本机 Docker 29.9.2 / mysql:8.0.46，2026-12-14。实验口令 RP 只是容器口令，不是任何真实账号。
+
+## 单主一从：lab181-master / lab181-slave
+
+$ docker exec lab181-master mysql -uroot -p$RP -e "SHOW MASTER STATUS"
+File	Position	Binlog_Do_DB	Binlog_Ignore_DB	Executed_Gtid_Set
+mysql-bin.000003	1826
+
+$ docker exec lab181-master mysql -uroot -p$RP -e "UPDATE lab181.price SET v='v2-from-primary' WHERE id=1;"
+$ docker exec lab181-slave mysql -uroot -p$RP -e "CHANGE REPLICATION SOURCE TO SOURCE_HOST='lab181-master', SOURCE_USER='repl', SOURCE_PASSWORD='repl181', SOURCE_LOG_FILE='mysql-bin.000003', SOURCE_LOG_POS=1826, GET_SOURCE_PUBLIC_KEY=1; START REPLICA; SET GLOBAL read_only=ON; SELECT SLEEP(2); SELECT 'replica' AS who, v FROM lab181.price WHERE id=1;"
+who	v
+replica	v2-from-primary
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+               Last_SQL_Error:
+
+失败路径 1：从库复制线程停掉，主库继续写 v3
+
+$ docker exec lab181-slave mysql -uroot -p$RP -e "STOP REPLICA;"
+$ docker exec lab181-master mysql -uroot -p$RP -e "UPDATE lab181.price SET v='v3-from-primary' WHERE id=1; SELECT 'master' AS who, v FROM lab181.price WHERE id=1;"
+who	v
+master	v3-from-primary
+
+$ docker exec lab181-slave mysql -uroot -p$RP -e "SELECT 'replica' AS who, v FROM lab181.price WHERE id=1; SHOW REPLICA STATUS\G"
+who	v
+replica	v2-from-primary
+          Replica_SQL_Running: No
+
+$ docker exec lab181-slave mysql -uroot -p$RP -e "START REPLICA; SELECT SLEEP(2); SELECT 'replica' AS who, v FROM lab181.price WHERE id=1;"
+who	v
+replica	v3-from-primary
+
+失败路径 2：应用账号直写从库
+
+$ docker exec lab181-slave mysql -uapp -papp181 -e "UPDATE lab181.price SET v='hacker' WHERE id=1;"
+ERROR 1290 (HY000) at line 1: The MySQL server is running with the --read-only option so it cannot execute this statement
+
+## 双主：lab181-dc1 / lab181-dc2
+
+$ docker exec lab181-dc1 mysql -uroot -p$RP -N -e "SHOW MASTER STATUS"
+mysql-bin.000003	1009
+$ docker exec lab181-dc2 mysql -uroot -p$RP -N -e "SHOW MASTER STATUS"
+mysql-bin.000003	1008
+
+互配复制后，两边各写一行（自增步长 2，偏移 1/2）：
+
+$ docker exec lab181-dc1 mysql -uroot -p$RP -e "INSERT INTO lab181.price(v) VALUES('beijing-auto');"
+$ docker exec lab181-dc2 mysql -uroot -p$RP -e "INSERT INTO lab181.price(v) VALUES('shanghai-auto');"
+$ docker exec lab181-dc1 mysql -uroot -p$RP -e "SELECT id, v FROM lab181.price ORDER BY id;"
+id	v
+1	beijing-auto
+2	shanghai-auto
+（dc2 同样两行，逐字一致）
+
+失败路径 3：同一主键 id=7 两地同时写
+
+$ docker exec lab181-dc1 mysql -uroot -p$RP -e "INSERT INTO lab181.price(id,v) VALUES(7,'beijing-write');"
+$ docker exec lab181-dc2 mysql -uroot -p$RP -e "INSERT INTO lab181.price(id,v) VALUES(7,'shanghai-write');"
+$ docker exec lab181-dc1 mysql -uroot -p$RP -e "SELECT LAST_ERROR_NUMBER, LAST_ERROR_MESSAGE FROM performance_schema.replication_applier_status_by_worker WHERE LAST_ERROR_NUMBER<>0\G"
+*************************** 1. row ***************************
+ LAST_ERROR_NUMBER: 1062
+LAST_ERROR_MESSAGE: Worker 1 failed executing transaction 'ANONYMOUS' at source log mysql-bin.000003, end_log_pos 2134; Could not execute Write_rows event on table lab181.price; Duplicate entry '7' for key 'price.PRIMARY', Error_code: 1062; handler error HA_ERR_FOUND_DUPP_KEY; the event's source log mysql-bin.000003, end_log_pos 2134
+（dc2 镜像报同码 1062，end_log_pos 2127）
+
+恢复：跳过冲突事务，再按业务规则「以 dc1 为准」在 dc2 手工合并
+
+$ docker exec lab181-dc1 mysql -uroot -p$RP -e "STOP REPLICA; CHANGE REPLICATION SOURCE TO SOURCE_LOG_POS=2134; START REPLICA;"
+$ docker exec lab181-dc2 mysql -uroot -p$RP -e "STOP REPLICA; CHANGE REPLICATION SOURCE TO SOURCE_LOG_POS=2127; START REPLICA;"
+$ docker exec lab181-dc2 mysql -uroot -p$RP -e "UPDATE lab181.price SET v='beijing-write' WHERE id=7;"
+$ docker exec lab181-dc1 mysql -uroot -p$RP -e "SELECT id, v FROM lab181.price ORDER BY id; SHOW REPLICA STATUS\G"
+id	v
+1	beijing-auto
+2	shanghai-auto
+7	beijing-write
+          Replica_SQL_Running: Yes
+               Last_SQL_Error:
+（dc2 同样三行，SQL 线程 Yes）
+
+可退：把 dc2 退回只读单机
+
+$ docker exec lab181-dc2 mysql -uroot -p$RP -e "STOP REPLICA; RESET REPLICA ALL; SET GLOBAL super_read_only=ON; SHOW REPLICA STATUS\G"
+（空回显，复制通道已清空）
+$ docker exec lab181-dc2 mysql -uroot -p$RP -e "SELECT @@super_read_only AS super_read_only;"
+super_read_only
+1
+
+注：宿主同时跑多个实验容器时，容器可能被回收为 Exited (137)；`docker start <容器名>` 后数据与复制位点保留，可按上面的命令继续。未删除远程服务器任何内容；本端实验容器保留供复核。

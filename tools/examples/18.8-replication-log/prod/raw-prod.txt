@@ -1,0 +1,180 @@
+
+===== 0 版本与角色 =====
+$ SELECT @@version, @@server_id, @@gtid_mode, @@log_bin;
++-----------+-------------+-------------+-----------+
+| @@version | @@server_id | @@gtid_mode | @@log_bin |
++-----------+-------------+-------------+-----------+
+| 8.0.46    |           1 | ON          |         1 |
++-----------+-------------+-------------+-----------+
++-----------+-------------+-------------+-----------+
+| @@version | @@server_id | @@gtid_mode | @@log_bin |
++-----------+-------------+-------------+-----------+
+| 8.0.46    |           2 | ON          |         1 |
++-----------+-------------+-------------+-----------+
+
+===== 1 安装半同步插件并打开确认开关 =====
+$ INSTALL PLUGIN rpl_semi_sync_source SONAME 'semisync_source.so'; INSTALL PLUGIN rpl_semi_sync_replica SONAME 'semisync_replica.so';
+$ SET GLOBAL rpl_semi_sync_source_enabled=ON; SET GLOBAL rpl_semi_sync_source_timeout=1000; SET GLOBAL rpl_semi_sync_replica_enabled=ON;
++---------------------------------------------+------------+
+| Variable_name                               | Value      |
++---------------------------------------------+------------+
+| rpl_semi_sync_source_enabled                | ON         |
+| rpl_semi_sync_source_timeout                | 1000       |
+| rpl_semi_sync_source_trace_level            | 32         |
+| rpl_semi_sync_source_wait_for_replica_count | 1          |
+| rpl_semi_sync_source_wait_no_replica        | ON         |
+| rpl_semi_sync_source_wait_point             | AFTER_SYNC |
++---------------------------------------------+------------+
++-----------------------------------+-------+
+| Variable_name                     | Value |
++-----------------------------------+-------+
+| rpl_semi_sync_replica_enabled     | ON    |
+| rpl_semi_sync_replica_trace_level | 32    |
++-----------------------------------+-------+
+
+===== 2 GTID 复制连起来 =====
+$ CREATE USER 'repl'@'%' IDENTIFIED BY 'repl188'; GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';
+$ CHANGE REPLICATION SOURCE TO SOURCE_HOST='luban188-mysql-master', SOURCE_USER='repl', SOURCE_PASSWORD='repl188', SOURCE_AUTO_POSITION=1, GET_SOURCE_PUBLIC_KEY=1; START REPLICA;
+
+===== 3 正常同步：写 42，两端都看到 =====
+$ INSERT INTO shop.orders VALUES (42,'NEW'); UPDATE shop.orders SET status='PAID' WHERE id=42;
++----+--------+
+| id | status |
++----+--------+
+| 42 | PAID   |
++----+--------+
++----+--------+
+| id | status |
++----+--------+
+| 42 | PAID   |
++----+--------+
+$ SHOW MASTER STATUS; SELECT @@GLOBAL.gtid_executed;
++------------------+----------+--------------+------------------+-------------------------------------------+
+| File             | Position | Binlog_Do_DB | Binlog_Ignore_DB | Executed_Gtid_Set                         |
++------------------+----------+--------------+------------------+-------------------------------------------+
+| mysql-bin.000003 |     6538 |              |                  | 5213e25a-f77b-11f1-972e-fa651127236d:1-30 |
++------------------+----------+--------------+------------------+-------------------------------------------+
++-------------------------------------------+
+| @@GLOBAL.gtid_executed                    |
++-------------------------------------------+
+| 5213e25a-f77b-11f1-972e-fa651127236d:1-30 |
++-------------------------------------------+
+$ SHOW REPLICA STATUS\G
+                  Source_Host: luban188-mysql-master
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: 1
+               Last_SQL_Error: 
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+     Last_SQL_Error_Timestamp: 
+           Retrieved_Gtid_Set: 5213e25a-f77b-11f1-972e-fa651127236d:24-30
+            Executed_Gtid_Set: 5213e25a-f77b-11f1-972e-fa651127236d:1-30,
+
+===== 4 位点滞后：停 SQL 线程，写 43，主库有从库没有 =====
+$ STOP REPLICA SQL_THREAD; INSERT INTO shop.orders VALUES (43,'NEW');
++----+--------+
+| id | status |
++----+--------+
+| 42 | PAID   |
+| 43 | NEW    |
++----+--------+
++----+--------+
+| id | status |
++----+--------+
+| 42 | PAID   |
++----+--------+
+$ SHOW REPLICA STATUS\G （看 Retrieved_Gtid_Set 比 Executed_Gtid_Set 多一个事务）
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: No
+        Seconds_Behind_Source: NULL
+    Replica_SQL_Running_State: 
+           Retrieved_Gtid_Set: 5213e25a-f77b-11f1-972e-fa651127236d:24-31
+            Executed_Gtid_Set: 5213e25a-f77b-11f1-972e-fa651127236d:1-30,
+$ START REPLICA SQL_THREAD; SELECT * FROM shop.orders;
++----+--------+
+| id | status |
++----+--------+
+| 42 | PAID   |
+| 43 | NEW    |
++----+--------+
+
+===== 5 确认点：停 IO 线程，写 44，半同步 1 秒超时后退化为异步 =====
+$ STOP REPLICA IO_THREAD; SHOW GLOBAL STATUS LIKE 'Rpl_semi_sync_source_status';
++-----------------------------+-------+
+| Variable_name               | Value |
++-----------------------------+-------+
+| Rpl_semi_sync_source_status | ON    |
++-----------------------------+-------+
+$ INSERT INTO shop.orders VALUES (44,'NEW');  -- 主库等 1 秒后照样提交
++----+--------+
+| id | status |
++----+--------+
+| 42 | PAID   |
+| 43 | NEW    |
+| 44 | NEW    |
++----+--------+
+$ SHOW GLOBAL STATUS LIKE 'Rpl_semi_sync_source_no_tx'; SHOW GLOBAL STATUS LIKE 'Rpl_semi_sync_source_yes_tx'; SHOW GLOBAL STATUS LIKE 'Rpl_semi_sync_source_status';
++-----------------------------+-------+
+| Variable_name               | Value |
++-----------------------------+-------+
+| Rpl_semi_sync_source_no_tx  | 18    |
+| Rpl_semi_sync_source_status | OFF   |
+| Rpl_semi_sync_source_yes_tx | 9     |
++-----------------------------+-------+
+$ 模拟切主：读从库（44 不在）
++----+--------+
+| id | status |
++----+--------+
+| 42 | PAID   |
+| 43 | NEW    |
++----+--------+
+
+===== 6 恢复：IO 线程回来，日志补重放，44 追上 =====
+$ START REPLICA IO_THREAD; SELECT * FROM shop.orders;
++----+--------+
+| id | status |
++----+--------+
+| 42 | PAID   |
+| 43 | NEW    |
+| 44 | NEW    |
++----+--------+
++-----------------------------+-------+
+| Variable_name               | Value |
++-----------------------------+-------+
+| Rpl_semi_sync_source_no_tx  | 18    |
+| Rpl_semi_sync_source_status | ON    |
+| Rpl_semi_sync_source_yes_tx | 9     |
++-----------------------------+-------+
+$ SHOW BINLOG EVENTS IN 'mysql-bin.000003' LIMIT 12;  -- 事务日志是真相，位点指向它
++------------------+-----------+-----------+
+| Log_name         | File_size | Encrypted |
++------------------+-----------+-----------+
+| mysql-bin.000001 |       180 | No        |
+| mysql-bin.000002 |   2997942 | No        |
+| mysql-bin.000003 |      7108 | No        |
++------------------+-----------+-----------+
++------------------+----------+--------------+------------------+-------------------------------------------+
+| File             | Position | Binlog_Do_DB | Binlog_Ignore_DB | Executed_Gtid_Set                         |
++------------------+----------+--------------+------------------+-------------------------------------------+
+| mysql-bin.000003 |     7108 |              |                  | 5213e25a-f77b-11f1-972e-fa651127236d:1-32 |
++------------------+----------+--------------+------------------+-------------------------------------------+
++------------------+------+------------+-----------+-------------+--------------------------------------------------------------------+
+| Log_name         | Pos  | Event_type | Server_id | End_log_pos | Info                                                               |
++------------------+------+------------+-----------+-------------+--------------------------------------------------------------------+
+| mysql-bin.000003 | 6823 | Gtid       |         1 |        6902 | SET @@SESSION.GTID_NEXT= '5213e25a-f77b-11f1-972e-fa651127236d:32' |
+| mysql-bin.000003 | 6902 | Query      |         1 |        6973 | BEGIN                                                              |
+| mysql-bin.000003 | 6973 | Table_map  |         1 |        7033 | table_id: 94 (shop.orders)                                         |
+| mysql-bin.000003 | 7033 | Write_rows |         1 |        7077 | table_id: 94 flags: STMT_END_F                                     |
+| mysql-bin.000003 | 7077 | Xid        |         1 |        7108 | COMMIT /* xid=221 */                                               |
++------------------+------+------------+-----------+-------------+--------------------------------------------------------------------+
+
+===== 7 可退：关掉半同步 / 停复制 / 重指向 =====
+$ SET GLOBAL rpl_semi_sync_source_enabled=OFF; STOP REPLICA;
++------------------------------+-------+
+| Variable_name                | Value |
++------------------------------+-------+
+| rpl_semi_sync_source_enabled | OFF   |
++------------------------------+-------+
+           Replica_IO_Running: No
+          Replica_SQL_Running: No
+    Replica_SQL_Running_State: 

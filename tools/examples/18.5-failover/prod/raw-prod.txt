@@ -1,0 +1,56 @@
+
+===== 0) 版本与环境 =====
+Docker 29.9.2
+Redis server v=7.4.1 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=d0c5ce7690209e55
+
+===== 1) 建网络与一主一从（只新建，不删除已有资源） =====
+PONG
+PONG
+主 / 从容器地址：172.37.18.2 / 172.37.18.3（复制链路 up）
+复制状态：role:slave master_host:luban185e-master master_link_status:up slave_read_repl_offset:0 master_repl_offset:0 
+写+读：OK / v0
+
+===== 2) 启动三个 Sentinel：down-after-milliseconds=1000，quorum=2 =====
+重置 luban185e-sentinel-1 → 1
+重置 luban185e-sentinel-2 → 1
+重置 luban185e-sentinel-3 → 1
+172.37.18.2
+哨兵已发现备库：name 172.37.18.3:6379 
+
+===== 3) 失败路径 A：客户端路由指错，写到备库会被拒绝 =====
+直接写备库 → READONLY You can't write against a read only replica.
+
+经哨兵发现主地址 → 172.37.18.2
+写+读：v1 / v1
+
+===== 4) 检测：主库停机，约 1s 后被标记主观/客观下线 =====
+停机前 GET：v1
+旧主连接拒绝 → Could not connect to Redis at 172.37.18.2:6379: No route to host
+
+===== 5) 决策 + 提升：哨兵选出新主，客户端换地址读到同一份数据 =====
+SENTINEL get-master-addr-by-name m185 → 172.37.18.3:6379
+新主复制状态：role:master 
+新主 GET：v1
+旧连接 GET → Could not connect to Redis at 172.37.18.2:6379: No route to host
+
+===== 6) fence：旧主重启后已被降级为从库，写不进去 =====
+旧主复制状态：role=slave master_host:172.37.18.3 
+旧主 SET → READONLY You can't write against a read only replica.
+
+
+===== 7) 改路由：客户端按哨兵返回的地址重连 =====
+路由指向：172.37.18.3 6379 
+业务读写：OK / PAID
+
+===== 8) 可退：手动切回原主，恢复写入 =====
+OK
+回切后主地址：172.37.18.2
+原主角色：master
+回切后可写：OK / 1
+
+===== 9) 收尾状态（容器保留，未删除） =====
+luban185e-sentinel-3 Up About a minute
+luban185e-sentinel-2 Up About a minute
+luban185e-sentinel-1 Up About a minute
+luban185e-replica Up About a minute
+luban185e-master Up 13 seconds

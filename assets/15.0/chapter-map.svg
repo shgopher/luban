@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 720" width="760" height="720" role="img" aria-label="第15章语言运行时骨架图：从写下 go f 出发，经过调度、栈、分配与逃逸、GC 五个运行时动作，出问题时用采样取证，并发代码用原语与竞态检测收口">
+  <rect width="760" height="720" fill="#fcfbf8"/>
+  <text x="380" y="34" font-family="Georgia, serif" font-size="21" fill="#0f766e" text-anchor="middle" font-weight="bold">第 15 章 · Go 运行时在你背后做了什么</text>
+  <text x="380" y="56" font-family="Georgia, serif" font-size="13" fill="#57534e" text-anchor="middle">上半段是运行时替你做的事 · 下半段是出事后的取证与收口</text>
+
+  <!-- 入口 -->
+  <rect x="270" y="74" width="220" height="44" rx="10" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>
+  <text x="380" y="93" font-family="Georgia, serif" font-size="14" fill="#ffffff" text-anchor="middle">你写下 go f()</text>
+  <text x="380" y="110" font-family="Georgia, serif" font-size="11" fill="#dbeafe" text-anchor="middle">一次函数调用，不是一次线程创建</text>
+  <line x1="380" y1="118" x2="380" y2="140" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 主干五站 -->
+  <g font-family="Georgia, serif">
+    <rect x="70" y="142" width="620" height="52" rx="9" fill="#e8f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="88" y="163" font-size="14" fill="#0f766e" font-weight="bold">① 调度 · G / P / M</text>
+    <text x="88" y="182" font-size="12" fill="#44403c">G 排队、P 持工位与缓存、M 执行；P 数对齐 cgroup 配额（15.1）</text>
+
+    <line x1="380" y1="194" x2="380" y2="210" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="70" y="212" width="620" height="52" rx="9" fill="#e8f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="88" y="233" font-size="14" fill="#0f766e" font-weight="bold">② 栈 · 2KB 起步，翻倍复制</text>
+    <text x="88" y="252" font-size="12" fill="#44403c">不够就申请双倍、复制已用字节、改写栈内指针（15.2）</text>
+
+    <line x1="380" y1="264" x2="380" y2="280" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="70" y="282" width="620" height="52" rx="9" fill="#e8f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="88" y="303" font-size="14" fill="#0f766e" font-weight="bold">③ 分配与逃逸 · 栈还是堆</text>
+    <text x="88" y="322" font-size="12" fill="#44403c">编译器在启动前定；逃逸的那一笔成为 GC 的原料（15.3）</text>
+
+    <line x1="380" y1="334" x2="380" y2="350" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="70" y="352" width="620" height="52" rx="9" fill="#e8f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="88" y="373" font-size="14" fill="#0f766e" font-weight="bold">④ GC · 目标堆与 STW</text>
+    <text x="88" y="392" font-size="12" fill="#44403c">存活堆决定目标堆；GOGC 调频率，GOMEMLIMIT 调上限（15.4）</text>
+  </g>
+
+  <!-- 因果旁注 -->
+  <line x1="690" y1="308" x2="722" y2="308" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="726" y="303" font-family="Georgia, serif" font-size="10" fill="#b45309" transform="rotate(90 726 303)">分配越多 GC 越忙</text>
+
+  <line x1="380" y1="404" x2="380" y2="426" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="392" y="420" font-family="Georgia, serif" font-size="11" fill="#b45309">慢 / 内存高 / 卡住 → 取证</text>
+
+  <!-- 取证层 -->
+  <g font-family="Georgia, serif">
+    <rect x="70" y="430" width="620" height="52" rx="9" fill="#fdf3e3" stroke="#b45309" stroke-width="1.5"/>
+    <text x="88" y="451" font-size="14" fill="#b45309" font-weight="bold">⑤ 采样取证 · pprof 五选一</text>
+    <text x="88" y="470" font-size="12" fill="#44403c">CPU / 堆 / goroutine / 阻塞 / 互斥；先问看时间、内存还是等待（15.5 · 15.9）</text>
+
+    <line x1="380" y1="482" x2="380" y2="498" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="70" y="500" width="620" height="52" rx="9" fill="#eef2ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="88" y="521" font-size="14" fill="#1d4ed8" font-weight="bold">收口 · 原语 / 竞态 / 并发模型</text>
+    <text x="88" y="540" font-size="12" fill="#44403c">谁持有、谁释放、谁关闭、谁取消；race 只覆盖跑到的交错（15.6 · 15.7 · 15.8）</text>
+
+    <line x1="380" y1="552" x2="380" y2="568" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="70" y="570" width="620" height="52" rx="9" fill="#eef2ff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="88" y="591" font-size="14" fill="#1d4ed8" font-weight="bold">生命线 · 定时器 / netpoll / sysmon</text>
+    <text x="88" y="610" font-size="12" fill="#44403c">巡检而非硬实时；最后落到语义陷阱与现代写法（15.11 · 15.12 · 15.10）</text>
+  </g>
+
+  <rect x="70" y="640" width="620" height="48" rx="9" fill="#ffffff" stroke="#d6d3d1" stroke-width="1"/>
+  <text x="88" y="661" font-family="Georgia, serif" font-size="12" fill="#57534e">因果链：③ 分配决定 ④ GC 的原料；①②③④ 是运行时替你做，⑤ 之后是你自己取证与收口。</text>
+  <text x="88" y="679" font-family="Georgia, serif" font-size="12" fill="#57534e">读法：第一次接触沿 ① → ② → ③ 建立直觉；排障从 ⑤ 倒着往回查。</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L6,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

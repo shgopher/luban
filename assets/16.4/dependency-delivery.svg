@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350" role="img" aria-labelledby="t d">
+  <title id="t">向量时钟依赖投递：b1 先到被缓冲，等 a1 到达后按序投递</title>
+  <desc id="d">三个写：a1 时钟[1,0,0]，b1 时钟[1,1,0]依赖 a1，c1 时钟[0,0,1]与 a1 并发。副本 R2 收到顺序是 c1、b1、a1。无依赖检查时按到达顺序投递得到 c1,b1,a1，b1 跑到依赖的 a1 前面；带依赖检查时 b1 先缓冲，a1 到达后投递，得到 c1,a1,b1，因果顺序保住。</desc>
+  <rect width="680" height="350" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="13" fill="#b45309">同一组到达顺序 c1 → b1 → a1，两种投递策略的结果</text>
+
+  <g font-family="monospace" font-size="12">
+    <rect x="24" y="48" width="632" height="56" rx="10" fill="#ffffff" stroke="#0f766e"/>
+    <text x="36" y="70" fill="#0f766e">a1 vc=[1,0,0]（R0 写）</text>
+    <text x="250" y="70" fill="#b45309">b1 vc=[1,1,0] 依赖 a1</text>
+    <text x="500" y="70" fill="#1d4ed8">c1 vc=[0,0,1] 并发</text>
+    <text x="36" y="92" fill="#0f766e">到达 R2 的顺序：c1 → b1 → a1（b1 比它依赖的 a1 先到）</text>
+  </g>
+
+  <g font-family="sans-serif" font-size="13">
+    <rect x="24" y="124" width="632" height="76" rx="10" fill="#fef3c7"/>
+    <text x="36" y="146" fill="#b45309">无依赖检查（朴素投递）</text>
+    <text x="36" y="172" font-family="monospace" font-size="14" fill="#b45309">投递：[c1, b1, a1]</text>
+    <text x="360" y="172" font-size="12" fill="#b45309">b1 在 a1 之前 → 因果气泡</text>
+    <text x="36" y="192" font-size="11" fill="#b45309">对 b1 来说 local[0]=0 但 vc[0]=1，依赖没满足就直接投递了</text>
+  </g>
+
+  <g font-family="sans-serif" font-size="13">
+    <rect x="24" y="216" width="632" height="88" rx="10" fill="#ecfdf5"/>
+    <text x="36" y="238" fill="#0f766e">带依赖检查（因果投递）</text>
+    <text x="36" y="264" font-family="monospace" font-size="14" fill="#0f766e">第1轮：投递 c1；b1 缓冲（等 a1）</text>
+    <text x="36" y="286" font-family="monospace" font-size="14" fill="#0f766e">第2轮：a1 到→投递；b1 依赖满足→投递</text>
+    <text x="360" y="286" font-size="12" fill="#0f766e">最终：[c1, a1, b1] 因果保住</text>
+  </g>
+  <text x="340" y="330" font-family="sans-serif" font-size="12" fill="#0f766e" text-anchor="middle">并发的 c1 与 a1 顺序任意；有因果的 a1 → b1 在所有副本上都不能颠倒</text>
+</svg>

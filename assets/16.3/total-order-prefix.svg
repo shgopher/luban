@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="三次写按同一顺序应用到三个副本，各副本停在不同前缀">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="24" y="34" font-family="sans-serif" font-size="18" fill="#1f2937" font-weight="bold">一条全序，三个不同长度的前缀</text>
+  <text x="24" y="58" font-family="sans-serif" font-size="13" fill="#4b5563">写操作按相同顺序应用到每个副本；本地读看到的是某个前缀，不是随意拼出来的状态。</text>
+
+  <g font-family="sans-serif" font-size="13">
+    <rect x="40" y="90" width="120" height="42" rx="7" fill="#0f766e"/>
+    <text x="100" y="117" text-anchor="middle" fill="#ffffff">写 1：v1</text>
+    <rect x="200" y="90" width="120" height="42" rx="7" fill="#0f766e"/>
+    <text x="260" y="117" text-anchor="middle" fill="#ffffff">写 2：v2</text>
+    <rect x="360" y="90" width="120" height="42" rx="7" fill="#0f766e"/>
+    <text x="420" y="117" text-anchor="middle" fill="#ffffff">写 3：v3</text>
+    <line x1="160" y1="111" x2="198" y2="111" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="320" y1="111" x2="358" y2="111" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="480" y1="111" x2="520" y2="111" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="525" y="116" fill="#4b5563">全局顺序 S</text>
+
+    <rect x="40" y="165" width="180" height="34" rx="6" fill="#e0f2f1" stroke="#0f766e"/>
+    <text x="52" y="187" fill="#0f766e">副本 A：v1 → v2 → v3</text>
+    <rect x="40" y="207" width="140" height="34" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="52" y="229" fill="#b45309">副本 B：v1 → v2</text>
+    <rect x="40" y="249" width="100" height="34" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="52" y="271" fill="#1d4ed8">副本 C：v1</text>
+
+    <line x1="240" y1="182" x2="300" y2="182" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="310" y="187" fill="#b45309">本地读看到 v2</text>
+    <line x1="200" y1="224" x2="300" y2="224" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="310" y="229" fill="#1d4ed8">本地读看到 v1</text>
+    <text x="310" y="271" fill="#4b5563">短前缀被长前缀包含，所以读值总能放进 S。</text>
+  </g>
+</svg>

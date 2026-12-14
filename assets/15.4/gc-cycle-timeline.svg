@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" role="img" aria-labelledby="title desc">
+  <title id="title">一个 GC 周期的四段时间</title>
+  <desc id="desc">mark setup 的极短 STW 打开发现屏障，随后并发标记与用户代码一起跑，mark termination 的极短 STW 收尾关闭屏障，最后并发清扫回收未标记对象；暂停发生在两端，不是中间那段。</desc>
+  <rect width="780" height="300" fill="#fcfbf8"/>
+  <text x="24" y="36" font-family="sans-serif" font-size="19" fill="#0f766e" font-weight="bold">两次极短 STW 夹着一段并发标记，清扫也在后台</text>
+
+  <rect x="40" y="70" width="90" height="58" rx="6" fill="#fff4e6" stroke="#b45309" stroke-width="2"/>
+  <text x="50" y="96" font-family="sans-serif" font-size="13" fill="#b45309">mark setup</text>
+  <text x="56" y="116" font-family="sans-serif" font-size="12" fill="#334155">STW · 开屏障</text>
+
+  <rect x="142" y="70" width="330" height="58" rx="6" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+  <text x="230" y="96" font-family="sans-serif" font-size="14" fill="#0f766e">并发标记</text>
+  <text x="178" y="116" font-family="sans-serif" font-size="12" fill="#334155">用户 goroutine 继续跑，写屏障记录改指针</text>
+
+  <rect x="484" y="70" width="120" height="58" rx="6" fill="#fff4e6" stroke="#b45309" stroke-width="2"/>
+  <text x="492" y="96" font-family="sans-serif" font-size="13" fill="#b45309">mark termination</text>
+  <text x="510" y="116" font-family="sans-serif" font-size="12" fill="#334155">STW · 关屏障</text>
+
+  <rect x="616" y="70" width="124" height="58" rx="6" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="632" y="96" font-family="sans-serif" font-size="13" fill="#1d4ed8">并发清扫</text>
+  <text x="630" y="116" font-family="sans-serif" font-size="12" fill="#334155">回收白色 span</text>
+
+  <line x1="40" y1="160" x2="740" y2="160" stroke="#64748b" stroke-width="2"/>
+  <text x="40" y="184" font-family="sans-serif" font-size="13" fill="#b45309">暂停</text>
+  <text x="250" y="184" font-family="sans-serif" font-size="13" fill="#0f766e">不暂停，但占 CPU</text>
+  <text x="520" y="184" font-family="sans-serif" font-size="13" fill="#b45309">暂停</text>
+  <text x="650" y="184" font-family="sans-serif" font-size="13" fill="#1d4ed8">不暂停</text>
+
+  <rect x="40" y="210" width="700" height="66" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="56" y="236" font-family="sans-serif" font-size="14" fill="#334155">gctrace 的 0.021+2.1+0.003 ms clock 对应前三段：</text>
+  <text x="56" y="260" font-family="sans-serif" font-size="14" fill="#b45309">0.021 ms 与 0.003 ms 是 STW；中间 2.1 ms 是并发标记，不是暂停</text>
+</svg>

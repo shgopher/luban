@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-labelledby="t d">
+  <title id="t">故障切换五步时间线</title>
+  <desc id="d">从检测、决策、提升、fence 到改路由；旧主在 fence 之前一直可写，fence 之后写入被挡住，客户端在最后一步才改指向新主。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="16" fill="#1f2937" font-weight="bold">一次安全切换的五步：旧主什么时候停止写，客户端什么时候换地址</text>
+  <g font-family="sans-serif" font-size="11" fill="#374151">
+    <rect x="24" y="58" width="116" height="58" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="34" y="78">1 检测</text><text x="34" y="96">心跳超时 → 疑似</text>
+    <rect x="152" y="58" width="116" height="58" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="162" y="78">2 决策</text><text x="162" y="96">多数派选新主</text>
+    <rect x="280" y="58" width="116" height="58" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="290" y="78">3 提升</text><text x="290" y="96">确认追平再可写</text>
+    <rect x="408" y="58" width="116" height="58" rx="8" fill="#ffffff" stroke="#b45309"/>
+    <text x="418" y="78">4 fence</text><text x="418" y="96">撤销旧主写权限</text>
+    <rect x="536" y="58" width="120" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="546" y="78">5 改路由</text><text x="546" y="96">客户端指向新主</text>
+  </g>
+  <g stroke="#6b7280" stroke-width="1.5" fill="none">
+    <path d="M140 87 L152 87"/><path d="M268 87 L280 87"/><path d="M396 87 L408 87"/><path d="M524 87 L536 87"/>
+  </g>
+  <text x="24" y="154" font-family="sans-serif" font-size="12" fill="#b45309" font-weight="bold">旧主（仍活着，只是网络不通）</text>
+  <rect x="24" y="164" width="384" height="30" rx="6" fill="#fef3c7" stroke="#b45309"/>
+  <text x="36" y="184" font-family="sans-serif" font-size="12" fill="#7c2d12">仍接受写入：这一段的写可能在 fence 后丢失</text>
+  <rect x="408" y="164" width="248" height="30" rx="6" fill="#f3f4f6" stroke="#b45309" stroke-dasharray="4 3"/>
+  <text x="420" y="184" font-family="sans-serif" font-size="12" fill="#374151">已 fence：写入被拒绝</text>
+  <text x="24" y="230" font-family="sans-serif" font-size="12" fill="#1d4ed8" font-weight="bold">客户端路由</text>
+  <rect x="24" y="240" width="500" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="36" y="260" font-family="sans-serif" font-size="12" fill="#1e3a8a">连接串/VIP 仍指向旧主：请求超时或写进即将被 fence 的节点</text>
+  <rect x="524" y="240" width="132" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="534" y="260" font-family="sans-serif" font-size="12" fill="#115e59">指向新主：恢复</text>
+  <line x1="466" y1="58" x2="466" y2="198" stroke="#b45309" stroke-dasharray="5 4"/>
+  <line x1="596" y1="58" x2="596" y2="274" stroke="#1d4ed8" stroke-dasharray="5 4"/>
+</svg>

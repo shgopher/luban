@@ -1,0 +1,10 @@
+go version go1.24.5 linux/amd64
+输入：P0 runnext=1 runq=[2 3 4]；P1 runnext=5 runq=[6 7]；全局=[99]；tick=56
+第1次：G1 ← runnext
+第2次：G2 ← 本地队列
+第3次：G3 ← 本地队列
+第4次：G4 ← 本地队列
+第5次：G99 ← 全局队列(第61次)
+第6次：G6 ← 偷取
+第7次：休眠
+vet ok

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <text x="40" y="46" font-size="23" font-weight="700" fill="#1f2937">五维隔离：三套环境要在五个维度上分开</text>
+  <text x="40" y="74" font-size="14" fill="#6b7280">每一维都是一道闸门；少一维，就多一条事故从低风险环境打到生产的路</text>
+
+  <!-- 表头 -->
+  <g font-size="15" font-weight="700" fill="#ffffff">
+    <rect x="40" y="96" width="150" height="44" rx="6" fill="#1f2937"/>
+    <text x="60" y="124">维度</text>
+    <rect x="196" y="96" width="210" height="44" rx="6" fill="#0f766e"/>
+    <text x="216" y="124">dev</text>
+    <rect x="412" y="96" width="210" height="44" rx="6" fill="#b45309"/>
+    <text x="432" y="124">staging</text>
+    <rect x="628" y="96" width="232" height="44" rx="6" fill="#1d4ed8"/>
+    <text x="648" y="124">prod</text>
+  </g>
+
+  <!-- 行 -->
+  <g font-size="14" fill="#1f2937">
+    <!-- 网络 -->
+    <rect x="40" y="144" width="150" height="46" fill="#f3f1ea"/><text x="56" y="172" font-weight="700">网络</text>
+    <rect x="196" y="144" width="210" height="46" fill="#f7f6f1"/><text x="212" y="172">可上公网 / 共享 VPC</text>
+    <rect x="412" y="144" width="210" height="46" fill="#f7f6f1"/><text x="428" y="172">独立 VPC / 只读副本</text>
+    <rect x="628" y="144" width="232" height="46" fill="#f7f6f1"/><text x="644" y="172">独立 VPC / 默认拒绝入站</text>
+    <!-- 数据 -->
+    <rect x="40" y="194" width="150" height="46" fill="#f3f1ea"/><text x="56" y="222" font-weight="700">数据</text>
+    <rect x="196" y="194" width="210" height="46" fill="#f7f6f1"/><text x="212" y="222">假数据 / 脱敏</text>
+    <rect x="412" y="194" width="210" height="46" fill="#f7f6f1"/><text x="428" y="222">生产同构的脱敏数据</text>
+    <rect x="628" y="194" width="232" height="46" fill="#f7f6f1"/><text x="644" y="222">真实数据（加密 + 审计）</text>
+    <!-- 密钥 -->
+    <rect x="40" y="244" width="150" height="46" fill="#f3f1ea"/><text x="56" y="272" font-weight="700">密钥</text>
+    <rect x="196" y="244" width="210" height="46" fill="#f7f6f1"/><text x="212" y="272">测试凭证</text>
+    <rect x="412" y="244" width="210" height="46" fill="#f7f6f1"/><text x="428" y="272">测试凭证（与生产不同）</text>
+    <rect x="628" y="244" width="232" height="46" fill="#f7f6f1"/><text x="644" y="272">生产密钥（KMS / Vault）</text>
+    <!-- 权限 -->
+    <rect x="40" y="294" width="150" height="46" fill="#f3f1ea"/><text x="56" y="322" font-weight="700">权限</text>
+    <rect x="196" y="294" width="210" height="46" fill="#f7f6f1"/><text x="212" y="322">开发者可写</text>
+    <rect x="412" y="294" width="210" height="46" fill="#f7f6f1"/><text x="428" y="322">发布流水线可写</text>
+    <rect x="628" y="294" width="232" height="46" fill="#f7f6f1"/><text x="644" y="322">仅流水线 + 值班可写</text>
+    <!-- 配额 -->
+    <rect x="40" y="344" width="150" height="46" fill="#f3f1ea"/><text x="56" y="372" font-weight="700">配额</text>
+    <rect x="196" y="344" width="210" height="46" fill="#f7f6f1"/><text x="212" y="372">小</text>
+    <rect x="412" y="344" width="210" height="46" fill="#f7f6f1"/><text x="428" y="372">中（接近生产）</text>
+    <rect x="628" y="344" width="232" height="46" fill="#f7f6f1"/><text x="644" y="372">按容量规划</text>
+  </g>
+
+  <rect x="40" y="410" width="820" height="42" rx="6" fill="#eef7f5" stroke="#0f766e" stroke-width="1"/>
+  <text x="56" y="437" font-size="14" fill="#0f766e" font-weight="600">关键：staging 要像生产（同构、同依赖版本），但绝不能连生产库写——只可读脱敏副本。</text>
+</svg>

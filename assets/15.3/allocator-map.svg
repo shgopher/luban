@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 540" role="img" aria-labelledby="t d">
+  <title id="t">Go 小对象分配的四级路径</title>
+  <desc id="d">从栈上的局部变量到 tiny、mcache、mcentral、mheap，最后到操作系统的内存页；箭头表示拿不到内存时逐级补货。</desc>
+  <rect width="860" height="540" fill="#fcfbf8"/>
+  <style>
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .hot{fill:#e6f5f2;stroke:#0f766e;stroke-width:2;rx:10}
+    .warn{fill:#fdf1e3;stroke:#b45309;stroke-width:2;rx:10}
+    .os{fill:#eaf0ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+    .t{font:600 17px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1f2937}
+    .s{font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#4b5563}
+    .m{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#6b7280}
+    .ln{stroke:#0f766e;stroke-width:2;fill:none;marker-end:url(#a)}
+    .dash{stroke:#b45309;stroke-width:2;fill:none;stroke-dasharray:5 4;marker-end:url(#b)}
+  </style>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#b45309"/></marker>
+  </defs>
+
+  <text class="t" x="40" y="42">一次 new(Point) 可能走过的路</text>
+  <text class="s" x="40" y="68">实线是命中路径；虚线是「本级没有空位」时向上补货。</text>
+
+  <rect class="hot" x="40" y="105" width="170" height="94"/>
+  <text class="t" x="56" y="134">栈 stack</text>
+  <text class="s" x="56" y="158">未逃逸的局部变量</text>
+  <text class="m" x="56" y="180">函数返回即回收，零分配</text>
+
+  <rect class="warn" x="255" y="105" width="180" height="94"/>
+  <text class="t" x="271" y="134">tiny allocator</text>
+  <text class="s" x="271" y="158">小于 16B 且无指针</text>
+  <text class="m" x="271" y="180">多个对象塞进一个 16B 块</text>
+
+  <rect class="hot" x="480" y="105" width="170" height="94"/>
+  <text class="t" x="496" y="134">mcache</text>
+  <text class="s" x="496" y="158">每个 P 一份</text>
+  <text class="m" x="496" y="180">小对象热路径，无锁</text>
+
+  <rect class="box" x="695" y="105" width="125" height="94"/>
+  <text class="t" x="711" y="134">mcentral</text>
+  <text class="s" x="711" y="158">全局 136 个</text>
+  <text class="m" x="711" y="180">按 size class 补货</text>
+
+  <rect class="box" x="480" y="285" width="170" height="94"/>
+  <text class="t" x="496" y="314">mheap</text>
+  <text class="s" x="496" y="338">全局页堆</text>
+  <text class="m" x="496" y="360">管理 8KB 页与 arena</text>
+
+  <rect class="os" x="255" y="285" width="170" height="94"/>
+  <text class="t" x="271" y="314">操作系统</text>
+  <text class="s" x="271" y="338">mmap 保留地址空间</text>
+  <text class="m" x="271" y="360">按需提交物理页</text>
+
+  <rect class="warn" x="40" y="285" width="170" height="94"/>
+  <text class="t" x="56" y="314">大于 32KB</text>
+  <text class="s" x="56" y="338">大对象跳过 mcache</text>
+  <text class="m" x="56" y="360">直接向 mheap 按页要</text>
+
+  <path class="ln" d="M210 152 H245"/>
+  <path class="ln" d="M435 152 H470"/>
+  <path class="ln" d="M650 152 H685"/>
+  <path class="dash" d="M757 199 C757 245 640 250 610 278"/>
+  <path class="dash" d="M480 332 H435"/>
+  <path class="ln" d="M255 332 H220"/>
+  <path class="dash" d="M125 199 V278"/>
+
+  <text class="m" x="222" y="142">逃逸</text>
+  <text class="m" x="445" y="142">命中</text>
+  <text class="m" x="660" y="142">补货</text>
+  <text class="m" x="672" y="246">span 用完</text>
+  <text class="m" x="435" y="270">需要新页</text>
+
+  <rect class="os" x="40" y="430" width="780" height="76"/>
+  <text class="s" x="58" y="458">读图要点：绝大多数请求只走到「栈」或「mcache」就结束；只有缓存空了才碰锁，只有页不够才碰操作系统。</text>
+  <text class="s" x="58" y="483">所以优化顺序是：先让变量别逃逸，再减少次数，最后才讨论池化。</text>
+</svg>

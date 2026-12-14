@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-labelledby="t d">
+  <title id="t">订单状态机：回调丢失后由对账收敛</title>
+  <desc id="d">订单从 CREATED 到 PAYING；回调成功到 PAID、失败到 FAILED；回调丢失则停在 PAYING，由查询权威源收敛到终态；重复回调被幂等吸收。</desc>
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <g font-family="-apple-system, 'PingFang SC', sans-serif" font-size="15">
+    <text x="32" y="40" font-size="20" font-weight="700" fill="#1f2937">中间态不是 bug，是合法状态</text>
+
+    <rect x="40" y="140" width="140" height="56" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+    <text x="64" y="174" fill="#334155">CREATED</text>
+    <rect x="250" y="140" width="140" height="56" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="274" y="174" fill="#b45309">PAYING</text>
+    <rect x="500" y="88" width="140" height="56" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="524" y="122" fill="#0f766e">PAID</text>
+    <rect x="500" y="210" width="140" height="56" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+    <text x="524" y="244" fill="#334155">FAILED</text>
+
+    <path d="M180 168 L242 168" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="188" y="158" font-size="12" fill="#64748b">发起支付</text>
+    <path d="M390 160 Q445 110 492 116" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#g)"/>
+    <text x="406" y="118" font-size="12" fill="#0f766e">回调成功</text>
+    <path d="M390 180 Q445 228 492 238" stroke="#475569" stroke-width="2" fill="none" marker-end="url(#s)"/>
+    <text x="406" y="226" font-size="12" fill="#475569">回调失败</text>
+
+    <path d="M320 196 L320 262 Q360 292 410 292 Q470 292 510 250" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a)"/>
+    <text x="330" y="286" font-size="12" fill="#b45309">回调丢失 → 对账查询权威源 → 补状态 / 追加补偿流水</text>
+    <path d="M282 140 Q282 82 330 82 Q400 82 500 108" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#b)"/>
+    <text x="330" y="70" font-size="12" fill="#1d4ed8">重复回调：幂等吸收，不再改状态</text>
+
+    <text x="680" y="120" font-size="14" fill="#0f766e">终态：不会再被回调改写</text>
+    <text x="680" y="148" font-size="14" fill="#64748b">非终态：必须能被查询与补偿</text>
+    <text x="680" y="176" font-size="14" fill="#b45309">悬停太久：告警，不等客诉</text>
+    <defs>
+      <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#64748b"/></marker>
+      <marker id="g" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#0f766e"/></marker>
+      <marker id="s" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#475569"/></marker>
+      <marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#1d4ed8"/></marker>
+    </defs>
+  </g>
+</svg>

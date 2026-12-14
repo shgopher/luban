@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-label="一次 Conn.Read 从 EAGAIN 到 gopark，再到 epoll 就绪后 goready 回到运行队列的完整路径">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">网络轮询：G 停下，M 不卡住</text>
+  <text x="340" y="54" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">fd 还没数据就把 G 挂到 pollDesc 上；数据到了再把它放回运行队列</text>
+
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <!-- 上半：用户态 -->
+    <rect x="30" y="88" width="150" height="70" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="105" y="116" text-anchor="middle" font-weight="700" fill="#0f766e">conn.Read</text>
+    <text x="105" y="138" text-anchor="middle" fill="#374151">Go 代码发起读</text>
+
+    <rect x="218" y="88" width="164" height="70" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="300" y="116" text-anchor="middle" font-weight="700" fill="#b45309">read → EAGAIN</text>
+    <text x="300" y="138" text-anchor="middle" fill="#374151">非阻塞 fd 说「还没好」</text>
+
+    <rect x="420" y="88" width="230" height="70" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="535" y="116" text-anchor="middle" font-weight="700" fill="#1d4ed8">pollDesc.rg = G → gopark</text>
+    <text x="535" y="138" text-anchor="middle" fill="#374151">G 进 _Gwaiting，M 去跑别的 G</text>
+
+    <g stroke="#6b7280" stroke-width="1.6" fill="none">
+      <line x1="180" y1="123" x2="214" y2="123"/><path d="M214 123 l-8 -4 m8 4 l-8 4"/>
+      <line x1="382" y1="123" x2="416" y2="123"/><path d="M416 123 l-8 -4 m8 4 l-8 4"/>
+    </g>
+
+    <!-- 下半：内核与唤醒 -->
+    <rect x="218" y="212" width="164" height="70" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="300" y="240" text-anchor="middle" font-weight="700" fill="#0f766e">epoll_wait 返回</text>
+    <text x="300" y="262" text-anchor="middle" fill="#374151">内核说 fd 可读了</text>
+
+    <rect x="420" y="212" width="230" height="70" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="535" y="240" text-anchor="middle" font-weight="700" fill="#1d4ed8">netpollready → goready</text>
+    <text x="535" y="262" text-anchor="middle" fill="#374151">取出 rg 里的 G，变 _Grunnable</text>
+
+    <rect x="30" y="212" width="150" height="70" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="105" y="240" text-anchor="middle" font-weight="700" fill="#b45309">运行队列</text>
+    <text x="105" y="262" text-anchor="middle" fill="#374151">等 M 取到后重读</text>
+
+    <g stroke="#6b7280" stroke-width="1.6" fill="none">
+      <path d="M535 158 L535 208"/><path d="M535 208 l-4 -9 m4 9 l4 -9"/>
+      <line x1="416" y1="247" x2="184" y2="247"/><path d="M184 247 l8 -4 m-8 4 l8 4"/>
+    </g>
+
+    <!-- 旁路：deadline -->
+    <rect x="30" y="320" width="620" height="82" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="50" y="345" font-weight="700" fill="#b45309">deadline 走的是同一条回程</text>
+    <text x="50" y="368" fill="#374151">SetReadDeadline 注册的是运行时 timer；到期由 netpollDeadline 把 G 唤醒，Read 返回 i/o timeout。</text>
+    <text x="50" y="389" fill="#374151">改 deadline 要 netpollBreak 写唤醒管道，否则 epoll_wait 还按旧的最近到期时间睡着。</text>
+  </g>
+</svg>

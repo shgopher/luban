@@ -1,0 +1,25 @@
+== 三色标记：同一段用户改写，两种屏障 ==
+start   gray=[1]  white=[2 3 4 5]
+scan 1  gray->black,  newly gray=[2 3]
+scan 2  gray->black,  newly gray=[3]
+mutate  black 2 gains 2->5; gray 3 loses 3->4 (both 4 and 5 are white)
+scan 3  gray->black,  newly gray=[]
+result  barrier=false live=[1 2 3] swept=[4 5]
+
+start   gray=[1]  white=[2 3 4 5]
+scan 1  gray->black,  newly gray=[2 3]
+scan 2  gray->black,  newly gray=[3]
+mutate  black 2 gains 2->5; gray 3 loses 3->4 (both 4 and 5 are white)
+barrier insert: shade 5, gray=[3 5]
+barrier delete: shade 4, gray=[3 4 5]
+scan 3  gray->black,  newly gray=[4 5]
+scan 4  gray->black,  newly gray=[5]
+scan 5  gray->black,  newly gray=[]
+result  barrier=true  live=[1 2 3 4 5] swept=[]
+
+== GOGC 目标堆（Go 1.18+：根也计入）==
+live=8MiB roots=2MiB -> goal=live+(live+roots)*GOGC/100
+GOGC=50  goal=13MiB
+GOGC=100 goal=18MiB
+GOGC=200 goal=28MiB
+GOGC=200 + 软上限 20MiB -> 实际目标不超过 20MiB

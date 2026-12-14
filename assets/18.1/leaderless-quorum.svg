@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="无主复制读写 quorum 示意图：三个副本中写集合 W 等于副本一和二，读集合 R 等于副本二和三，交集是副本二；W 加 R 等于四大于三，但两次写仍可能落在完全不相交的副本集合上">
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <g font-family="-apple-system, PingFang SC, Microsoft YaHei, sans-serif">
+    <text x="450" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2937">W+R&gt;N 只保证读写有交集，不保证写与写有交集</text>
+    <text x="450" y="62" text-anchor="middle" font-size="13" fill="#6b7280">图中 N=3，W=2，R=2</text>
+
+    <!-- 三个副本 -->
+    <circle cx="250" cy="170" r="46" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+    <text x="250" y="166" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">副本 1</text>
+    <text x="250" y="188" text-anchor="middle" font-size="11" fill="#0f766e">写集合 W</text>
+
+    <circle cx="450" cy="170" r="46" fill="#fef3c7" stroke="#b45309" stroke-width="4"/>
+    <text x="450" y="166" text-anchor="middle" font-size="16" font-weight="700" fill="#92400e">副本 2</text>
+    <text x="450" y="188" text-anchor="middle" font-size="11" fill="#92400e">读写交集</text>
+
+    <circle cx="650" cy="170" r="46" fill="#eff6ff" stroke="#1d4ed8" stroke-width="3"/>
+    <text x="650" y="166" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">副本 3</text>
+    <text x="650" y="188" text-anchor="middle" font-size="11" fill="#1d4ed8">读集合 R</text>
+
+    <!-- 写覆盖 1、2 -->
+    <path d="M 250 220 Q 300 262 450 222" fill="none" stroke="#0f766e" stroke-width="3" marker-end="url(#grn)"/>
+    <text x="300" y="248" font-size="12" fill="#0f766e">写：发给 2 个副本</text>
+    <!-- 读覆盖 2、3 -->
+    <path d="M 650 220 Q 600 262 450 222" fill="none" stroke="#1d4ed8" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#blu)"/>
+    <text x="566" y="248" font-size="12" fill="#1d4ed8">读：问 2 个副本</text>
+
+    <!-- 交集箭头 -->
+    <path d="M 450 216 L 450 268" stroke="#b45309" stroke-width="2" marker-end="url(#amb)"/>
+    <text x="450" y="288" text-anchor="middle" font-size="12" fill="#b45309">至少一个副本见过这次写</text>
+
+    <!-- 反例 -->
+    <rect x="150" y="310" width="600" height="62" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+    <text x="450" y="334" text-anchor="middle" font-size="13" fill="#dc2626">反例：N=5, W=2, R=4 满足 W+R&gt;N，但两次写可分别落在 {1,2} 和 {3,4}</text>
+    <text x="450" y="358" text-anchor="middle" font-size="13" fill="#dc2626">两边都拿到 2 个确认，最后靠 LWW 丢掉一笔</text>
+
+    <defs>
+      <marker id="grn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/></marker>
+      <marker id="blu" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1d4ed8"/></marker>
+      <marker id="amb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/></marker>
+    </defs>
+  </g>
+</svg>

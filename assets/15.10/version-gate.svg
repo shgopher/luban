@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="版本门控三步流程：先读 go.mod 声明，再比对 API 最低版本，最后决定先改合同还是直接改代码">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui, sans-serif" font-size="18" fill="#0f766e" font-weight="bold">版本门控：go.mod 是合同，不是开关</text>
+  <rect x="24" y="62" width="180" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="42" y="88" font-family="system-ui, sans-serif" font-size="14" fill="#0f766e" font-weight="bold">① 读声明</text>
+  <text x="42" y="112" font-family="monospace" font-size="13" fill="#1f2937">go 1.21.0</text>
+  <text x="42" y="130" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">决定可见的 API</text>
+  <line x1="204" y1="100" x2="248" y2="100" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="250" y="62" width="180" height="76" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="268" y="88" font-family="system-ui, sans-serif" font-size="14" fill="#b45309" font-weight="bold">② 比最低版本</text>
+  <text x="268" y="112" font-family="monospace" font-size="13" fill="#1f2937">CutLast ≥ 1.27</text>
+  <text x="268" y="130" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">21 &lt; 27 → 挡住</text>
+  <line x1="430" y1="100" x2="474" y2="100" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="476" y="62" width="180" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="494" y="88" font-family="system-ui, sans-serif" font-size="14" fill="#1d4ed8" font-weight="bold">③ 先改合同</text>
+  <text x="494" y="112" font-family="monospace" font-size="13" fill="#1f2937">go mod edit -go</text>
+  <text x="494" y="130" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">确认下游后再改代码</text>
+  <rect x="24" y="172" width="632" height="96" rx="10" fill="#f1f5f4" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="42" y="198" font-family="system-ui, sans-serif" font-size="14" fill="#0f766e" font-weight="bold">同一条 for 循环，两种结局</text>
+  <text x="42" y="222" font-family="monospace" font-size="13" fill="#b45309">go 1.21 → go fix -diff 无输出（rangeint 被版本门控挡住）</text>
+  <text x="42" y="246" font-family="monospace" font-size="13" fill="#1d4ed8">go 1.27 → go fix -diff 给出 for i := range 10 的补丁</text>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+</svg>

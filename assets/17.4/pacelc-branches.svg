@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 430" width="840" height="430" role="img" aria-label="PACELC 两条分支：分区时在可用与一致之间选，平时在延迟与一致之间选">
+  <rect width="840" height="430" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#4b5563}
+    .b{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:18px;font-weight:700;fill:#0f766e}
+    .a{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:18px;font-weight:700;fill:#b45309}
+    .u{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:18px;font-weight:700;fill:#1d4ed8}
+    .box{fill:#ffffff;stroke:#d6d3d1;stroke-width:1.5;rx:10}
+  </style>
+  <text x="420" y="38" text-anchor="middle" class="b">一次写请求先问：网络分区了吗？</text>
+  <rect x="330" y="58" width="180" height="42" rx="21" fill="#0f766e"/>
+  <text x="420" y="86" text-anchor="middle" fill="#ffffff" font-size="17" font-family="sans-serif">PACELC 的判断点</text>
+
+  <path d="M420 100 C420 130 210 130 210 164" fill="none" stroke="#b45309" stroke-width="2.5"/>
+  <path d="M420 100 C420 130 630 130 630 164" fill="none" stroke="#1d4ed8" stroke-width="2.5"/>
+  <text x="250" y="146" class="a">P：分区了</text>
+  <text x="590" y="146" class="u">E：平时没分区</text>
+
+  <rect x="55" y="168" width="310" height="220" class="box"/>
+  <text x="75" y="198" class="a">Availability（可用）</text>
+  <text x="75" y="224" class="s">少数派也继续接写 → 可能分叉，</text>
+  <text x="75" y="248" class="s">恢复后要靠冲突处理或人工对账。</text>
+  <text x="75" y="288" class="t">或</text>
+  <text x="75" y="318" class="b">Consistency（一致）</text>
+  <text x="75" y="344" class="s">凑不齐多数派就拒写；</text>
+  <text x="75" y="368" class="s">代价是这段时间的服务不可用。</text>
+
+  <rect x="475" y="168" width="310" height="220" class="box"/>
+  <text x="495" y="198" class="u">Latency（低延迟）</text>
+  <text x="495" y="224" class="s">本地确认就返回，不等远端；</text>
+  <text x="495" y="248" class="s">读者可能看到旧值（陈旧窗口）。</text>
+  <text x="495" y="288" class="t">或</text>
+  <text x="495" y="318" class="b">Consistency（一致）</text>
+  <text x="495" y="344" class="s">等远端确认或租约检查；</text>
+  <text x="495" y="368" class="s">代价是每次写 / 读都多一次往返。</text>
+
+  <text x="420" y="416" text-anchor="middle" class="s">分区是偶发事件；else 分支才是每天都在付的账。</text>
+</svg>

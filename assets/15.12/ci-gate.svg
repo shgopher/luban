@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">语义陷阱的四道检查闸门</title>
+  <desc id="desc">提交代码后依次经过 go vet、shadow/fieldalignment、go test 断言与超时、review 清单；前两道可自动拦，后两道靠断言与人判断。</desc>
+  <rect width="920" height="430" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" fill="#1f2937">
+    <text x="40" y="44" font-size="22" font-weight="700">不是 11 个检查器，而是 4 道闸门各拦一类</text>
+    <text x="40" y="72" font-size="14" fill="#6b7280">绿色只说明「这几道没拦到」，不等于语义正确</text>
+
+    <rect x="40" y="110" width="180" height="100" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+    <text x="60" y="140" font-size="16" font-weight="700" fill="#0f766e">① go vet</text>
+    <text x="60" y="168" font-size="13">默认高置信度</text>
+    <text x="60" y="190" font-family="monospace" font-size="12">printf, copylocks</text>
+
+    <rect x="258" y="110" width="180" height="100" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+    <text x="278" y="140" font-size="16" font-weight="700" fill="#b45309">② 单独 analyzer</text>
+    <text x="278" y="168" font-size="13">要显式安装/接入</text>
+    <text x="278" y="190" font-family="monospace" font-size="12">shadow, fieldalignment</text>
+
+    <rect x="476" y="110" width="180" height="100" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+    <text x="496" y="140" font-size="16" font-weight="700" fill="#1d4ed8">③ 测试断言</text>
+    <text x="496" y="168" font-size="13">把语义写成期望</text>
+    <text x="496" y="190" font-family="monospace" font-size="12">-timeout, -race</text>
+
+    <rect x="694" y="110" width="180" height="100" rx="12" fill="#ffffff" stroke="#e5e7eb" stroke-width="2"/>
+    <text x="714" y="140" font-size="16" font-weight="700" fill="#4c1d95">④ review 清单</text>
+    <text x="714" y="168" font-size="13">剩下的判断权</text>
+    <text x="714" y="190" font-size="12">别名 / 生命周期 / 锁边界</text>
+
+    <path d="M220 160 H258 M438 160 H476 M656 160 H694" stroke="#9ca3af" stroke-width="2" marker-end="url(#a)"/>
+    <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#9ca3af"/></marker></defs>
+
+    <rect x="40" y="260" width="834" height="130" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="62" y="292" font-size="15" font-weight="700">可退：灰度接入，不要一次把 CI 变红</text>
+    <text x="62" y="322" font-size="14">shadow / fieldalignment 先 `|| true` 出报告；修完误报与真实项，再去掉 `|| true` 转硬门禁</text>
+    <text x="62" y="350" font-size="14">死锁测试默认 `t.Skip`，只在显式设置 RUN_DEADLOCK_DEMO=1 时跑；线上故障复现完再撤掉开关</text>
+    <text x="62" y="374" font-size="13" fill="#6b7280">触发条件：检查器版本升级导致批量误报，或离线环境装不上 analyzer 时退回报告模式</text>
+  </g>
+</svg>

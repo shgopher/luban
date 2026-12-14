@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-label="单主异步复制丢写时间线：主库每秒 200 次写，故障发生到选主完成有 30 秒窗口，窗口内的已提交写还没复制到从库，切换后丢失，约 6000 个">
+  <rect width="900" height="330" fill="#fcfbf8"/>
+  <g font-family="-apple-system, PingFang SC, Microsoft YaHei, sans-serif">
+    <text x="450" y="38" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2937">异步单主：切换窗口里的已提交写会丢</text>
+    <text x="450" y="62" text-anchor="middle" font-size="13" fill="#6b7280">写速率 200 QPS，切换耗时 30 秒</text>
+
+    <!-- 时间轴 -->
+    <line x1="80" y1="170" x2="840" y2="170" stroke="#d6d3d1" stroke-width="3"/>
+    <path d="M 840 164 L 852 170 L 840 176 Z" fill="#6b7280"/>
+    <text x="80" y="200" font-size="12" fill="#6b7280">正常写</text>
+    <text x="846" y="200" font-size="12" fill="#6b7280">时间</text>
+
+    <!-- 故障点 -->
+    <line x1="360" y1="96" x2="360" y2="206" stroke="#dc2626" stroke-width="3"/>
+    <text x="360" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#dc2626">主库故障</text>
+    <!-- 选主完成 -->
+    <line x1="620" y1="96" x2="620" y2="206" stroke="#0f766e" stroke-width="3"/>
+    <text x="620" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">新主可写</text>
+
+    <!-- 窗口 -->
+    <rect x="360" y="150" width="260" height="40" fill="#fef3c7" opacity="0.9"/>
+    <text x="490" y="176" text-anchor="middle" font-size="13" fill="#92400e">30 秒切换窗口</text>
+
+    <!-- 正常的写点（青色） -->
+    <g fill="#0f766e">
+      <circle cx="110" cy="170" r="5"/><circle cx="150" cy="170" r="5"/><circle cx="190" cy="170" r="5"/>
+      <circle cx="230" cy="170" r="5"/><circle cx="270" cy="170" r="5"/><circle cx="310" cy="170" r="5"/>
+    </g>
+    <!-- 窗口里丢掉的写（红色叉） -->
+    <g stroke="#dc2626" stroke-width="2.5">
+      <path d="M 386 164 L 398 176 M 398 164 L 386 176"/>
+      <path d="M 428 164 L 440 176 M 440 164 L 428 176"/>
+      <path d="M 470 164 L 482 176 M 482 164 L 470 176"/>
+      <path d="M 512 164 L 524 176 M 524 164 L 512 176"/>
+      <path d="M 554 164 L 566 176 M 566 164 L 554 176"/>
+      <path d="M 596 164 L 608 176 M 608 164 L 596 176"/>
+    </g>
+    <text x="490" y="228" text-anchor="middle" font-size="13" fill="#dc2626">这些写已在旧主提交，但还没送到从库</text>
+
+    <!-- 公式 -->
+    <rect x="250" y="252" width="400" height="48" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="450" y="283" text-anchor="middle" font-size="18" font-weight="700" fill="#b45309">200 QPS × 30 s = 6000 个已提交写可能丢</text>
+    <text x="450" y="318" text-anchor="middle" font-size="12" fill="#6b7280">RPO=0 要等至少一个副本确认，代价是每次写多等一次复制往返</text>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+GOMEMLIMIT=bogus
+fatal error: malformed GOMEMLIMIT; see `go doc runtime/debug.SetMemoryLimit`
+
+runtime stack:
+runtime.throw({0x102c4a78c?, 0xa?})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/panic.go:1243 +0x38 fp=0x16d252bb0 sp=0x16d252b80 pc=0x102c14dc8
+runtime.readGOMEMLIMIT()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mgcpacer.go:1422 +0xb4 fp=0x16d252be0 sp=0x16d252bb0 pc=0x102bce9a4
+runtime.gcinit()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mgc.go:189 +0x38 fp=0x16d252c10 sp=0x16d252be0 pc=0x102bc34e8
+runtime.schedinit()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:912 +0x1c8 fp=0x16d252c80 sp=0x16d252c10 pc=0x102be5468
+runtime.rt0_go()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/asm_arm64.s:181 +0xd0 fp=0x16d252cb0 sp=0x16d252c80 pc=0x102c18690

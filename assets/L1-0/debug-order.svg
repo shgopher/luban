@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#1c1917">排障顺序：和建系统顺序相反</text>
+
+  <!-- 建系统 -->
+  <text x="60" y="78" font-size="14" font-weight="700" fill="#78716c">建系统（自左向右）</text>
+  <g font-size="12.5" text-anchor="middle">
+    <rect x="60" y="90" width="118" height="44" rx="8" fill="#f5f5f4" stroke="#d6d3d1"/>
+    <text x="119" y="117" fill="#57534e">需求</text>
+    <rect x="196" y="90" width="118" height="44" rx="8" fill="#f5f5f4" stroke="#d6d3d1"/>
+    <text x="255" y="117" fill="#57534e">架构</text>
+    <rect x="332" y="90" width="118" height="44" rx="8" fill="#f5f5f4" stroke="#d6d3d1"/>
+    <text x="391" y="117" fill="#57534e">组件</text>
+    <rect x="468" y="90" width="118" height="44" rx="8" fill="#f5f5f4" stroke="#d6d3d1"/>
+    <text x="527" y="117" fill="#57534e">流量</text>
+    <rect x="604" y="90" width="118" height="44" rx="8" fill="#f5f5f4" stroke="#d6d3d1"/>
+    <text x="663" y="117" fill="#57534e">数据</text>
+    <rect x="740" y="90" width="118" height="44" rx="8" fill="#f5f5f4" stroke="#d6d3d1"/>
+    <text x="799" y="117" fill="#57534e">监控</text>
+  </g>
+  <g stroke="#a8a29e" stroke-width="1.5">
+    <line x1="178" y1="112" x2="196" y2="112" marker-end="url(#arr)"/>
+    <line x1="314" y1="112" x2="332" y2="112" marker-end="url(#arr)"/>
+    <line x1="450" y1="112" x2="468" y2="112" marker-end="url(#arr)"/>
+    <line x1="586" y1="112" x2="604" y2="112" marker-end="url(#arr)"/>
+    <line x1="722" y1="112" x2="740" y2="112" marker-end="url(#arr)"/>
+  </g>
+
+  <!-- 排障 -->
+  <text x="60" y="184" font-size="14" font-weight="700" fill="#0f766e">排障（自左向右，先看监控）</text>
+  <g font-size="13" text-anchor="middle" font-weight="600">
+    <rect x="60" y="198" width="188" height="56" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="154" y="222" fill="#0f766e">① 监控</text>
+    <text x="154" y="242" font-size="11" font-weight="400" fill="#57534e">错误率 · P99 · 变更点</text>
+
+    <rect x="272" y="198" width="188" height="56" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="366" y="222" fill="#0f766e">② 流量</text>
+    <text x="366" y="242" font-size="11" font-weight="400" fill="#57534e">QPS · 重试 · 灰度</text>
+
+    <rect x="484" y="198" width="188" height="56" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="578" y="222" fill="#b45309">③ 资源</text>
+    <text x="578" y="242" font-size="11" font-weight="400" fill="#57534e">节点 · 连接池 · 队列</text>
+
+    <rect x="696" y="198" width="162" height="56" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="777" y="222" fill="#b45309">④ 数据</text>
+    <text x="777" y="242" font-size="11" font-weight="400" fill="#57534e">主从延迟 · 锁 · 慢查询</text>
+  </g>
+  <g stroke="#0f766e" stroke-width="2">
+    <line x1="248" y1="226" x2="272" y2="226" marker-end="url(#arr2)"/>
+    <line x1="460" y1="226" x2="484" y2="226" marker-end="url(#arr2)"/>
+  </g>
+  <g stroke="#b45309" stroke-width="2">
+    <line x1="672" y1="226" x2="696" y2="226" marker-end="url(#arr3)"/>
+  </g>
+
+  <text x="60" y="296" font-size="13" fill="#44403c">多数「分布式疑难」在前两步就能定位；直接跳去查数据，通常是在用数据库解释一个流量问题。</text>
+  <text x="60" y="322" font-size="13" fill="#44403c">建系统最后做的监控，排障时第一个看——因为只有它先告诉你「到底出没出事、范围多大」。</text>
+
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#a8a29e"/>
+    </marker>
+    <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <text x="450" y="372" text-anchor="middle" font-size="11" fill="#a8a29e">米底 #fcfbf8 · teal 前两步 · amber 后两步</text>
+</svg>

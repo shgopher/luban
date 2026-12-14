@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" role="img" aria-label="分区期间少数派请求的三种回答：拒写、照写、排队">
+  <rect width="960" height="440" fill="#fcfbf8"/>
+  <text x="480" y="42" text-anchor="middle" font-family="sans-serif" font-size="23" fill="#1f2937" font-weight="bold">同一条网线断了，少数派有三个诚实回答</text>
+  <text x="480" y="70" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#4b5563">横轴是客户端连到的节点；三种策略的差别只在“少数派这一侧怎么回答”</text>
+
+  <g font-family="sans-serif">
+    <!-- CP -->
+    <rect x="40" y="100" width="280" height="300" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="180" y="132" text-anchor="middle" font-size="19" fill="#0f766e" font-weight="bold">拒写（CP）</text>
+    <rect x="70" y="155" width="220" height="62" rx="8" fill="#e6f4f1"/>
+    <text x="180" y="180" text-anchor="middle" font-size="14" fill="#1f2937">多数派：2/3 票，照常写</text>
+    <text x="180" y="202" text-anchor="middle" font-size="13" fill="#4b5563">写入达成法定人数</text>
+    <rect x="70" y="232" width="220" height="62" rx="8" fill="#fde8d7"/>
+    <text x="180" y="257" text-anchor="middle" font-size="14" fill="#b45309" font-weight="bold">少数派：写失败（超时/503）</text>
+    <text x="180" y="279" text-anchor="middle" font-size="13" fill="#4b5563">不产生第二条历史</text>
+    <text x="180" y="330" text-anchor="middle" font-size="14" fill="#1f2937">代价：少数派用户停服</text>
+    <text x="180" y="356" text-anchor="middle" font-size="14" fill="#1f2937">换来：无需合并，无分叉</text>
+    <text x="180" y="382" text-anchor="middle" font-size="13" fill="#4b5563">余额、库存、选主元数据</text>
+
+    <!-- AP -->
+    <rect x="340" y="100" width="280" height="300" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="480" y="132" text-anchor="middle" font-size="19" fill="#b45309" font-weight="bold">照写（AP）</text>
+    <rect x="370" y="155" width="220" height="62" rx="8" fill="#e6f4f1"/>
+    <text x="480" y="180" text-anchor="middle" font-size="14" fill="#1f2937">多数派：本地写成功</text>
+    <text x="480" y="202" text-anchor="middle" font-size="13" fill="#4b5563">用户看到“已提交”</text>
+    <rect x="370" y="232" width="220" height="62" rx="8" fill="#fde8d7"/>
+    <text x="480" y="257" text-anchor="middle" font-size="14" fill="#b45309" font-weight="bold">少数派：本地写也成功</text>
+    <text x="480" y="279" text-anchor="middle" font-size="13" fill="#4b5563">两条历史同时存在</text>
+    <text x="480" y="330" text-anchor="middle" font-size="14" fill="#1f2937">代价：恢复时要合并/对账</text>
+    <text x="480" y="356" text-anchor="middle" font-size="14" fill="#1f2937">换来：两侧都不停服</text>
+    <text x="480" y="382" text-anchor="middle" font-size="13" fill="#4b5563">购物车、点赞、事件流</text>
+
+    <!-- Queue -->
+    <rect x="640" y="100" width="280" height="300" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="780" y="132" text-anchor="middle" font-size="19" fill="#1d4ed8" font-weight="bold">排队（降级）</text>
+    <rect x="670" y="155" width="220" height="62" rx="8" fill="#e6f4f1"/>
+    <text x="780" y="180" text-anchor="middle" font-size="14" fill="#1f2937">多数派：照常写</text>
+    <text x="780" y="202" text-anchor="middle" font-size="13" fill="#4b5563">与 CP 一侧相同</text>
+    <rect x="670" y="232" width="220" height="62" rx="8" fill="#e8efff"/>
+    <text x="780" y="257" text-anchor="middle" font-size="14" fill="#1d4ed8" font-weight="bold">少数派：写进有界队列</text>
+    <text x="780" y="279" text-anchor="middle" font-size="13" fill="#4b5563">满了就明确拒绝</text>
+    <text x="780" y="330" text-anchor="middle" font-size="14" fill="#1f2937">代价：延迟、队列会丢</text>
+    <text x="780" y="356" text-anchor="middle" font-size="14" fill="#1f2937">换来：用户拿到“处理中”</text>
+    <text x="780" y="382" text-anchor="middle" font-size="13" fill="#4b5563">订单状态机（可补偿）</text>
+  </g>
+</svg>

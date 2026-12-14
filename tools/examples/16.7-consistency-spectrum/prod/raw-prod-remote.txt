@@ -1,0 +1,36 @@
+=== 0 前置：镜像 quay.io/coreos/etcd:v3.5.16、Go go1.24.5 ===
+容器 luban167-etcd1 已存在，复用
+容器 luban167-etcd2 已存在，复用
+容器 luban167-etcd3 已存在，复用
+=== 1 三节点健康（quorum = 2） ===
+http://127.0.0.1:2379 is healthy: successfully committed proposal: took = 3.353863ms
++------------------+---------+-------+--------------------------+--------------------------+------------+
+|        ID        | STATUS  | NAME  |        PEER ADDRS        |       CLIENT ADDRS       | IS LEARNER |
++------------------+---------+-------+--------------------------+--------------------------+------------+
+| 2be07e0ae9f70ccf | started | etcd2 | http://172.38.76.12:2380 | http://172.38.76.12:2379 |      false |
+| a41f984ffb08e89e | started | etcd1 | http://172.38.76.11:2380 | http://172.38.76.11:2379 |      false |
+=== 2 基线：多数派写 CREATED，两种读都拿到 CREATED ===
+$ docker exec -e ETCD_ENDPOINT=http://127.0.0.1:2379 -e MODE=put -e KEY=order:7 -e VAL=CREATED luban167-etcd2 /tmp/etcd-client
+PUT(quorum) order:7=CREATED → OK
+$ docker exec -e ETCD_ENDPOINT=http://127.0.0.1:2379 -e MODE=lget -e KEY=order:7 -e VAL= luban167-etcd2 /tmp/etcd-client
+GET(linearizable) order:7 → CREATED
+$ docker exec -e ETCD_ENDPOINT=http://127.0.0.1:2379 -e MODE=sget -e KEY=order:7 -e VAL= luban167-etcd2 /tmp/etcd-client
+GET(serializable) order:7 → CREATED
+=== 3 只把 etcd1 断开：etcd2 + etcd3 仍是多数派 ===
+=== 4 多数派写 PAID ===
+$ docker exec -e ETCD_ENDPOINT=http://127.0.0.1:2379 -e MODE=put -e KEY=order:7 -e VAL=PAID luban167-etcd2 /tmp/etcd-client
+PUT(quorum) order:7=PAID → OK
+$ docker exec -e ETCD_ENDPOINT=http://127.0.0.1:2379 -e MODE=lget -e KEY=order:7 -e VAL= luban167-etcd2 /tmp/etcd-client
+GET(linearizable) order:7 → PAID
+=== 5 孤立节点：线性一致读要拿 quorum，3 秒后超时 ===
+$ docker exec -e ETCD_ENDPOINT=http://127.0.0.1:2379 -e MODE=lget -e KEY=order:7 -e VAL= luban167-etcd1 /tmp/etcd-client
+GET(linearizable) order:7 → ERROR: context deadline exceeded
+=== 5b 孤立节点：写同样要拿 quorum，写失败 ===
+$ docker exec -e ETCD_ENDPOINT=http://127.0.0.1:2379 -e MODE=put -e KEY=order:7 -e VAL=CANCEL-shanghai luban167-etcd1 /tmp/etcd-client
+PUT(quorum) order:7=CANCEL-shanghai → ERROR: context deadline exceeded
+=== 6 孤立节点：serializable 读只读本地，返回旧值 CREATED ===
+$ docker exec -e ETCD_ENDPOINT=http://127.0.0.1:2379 -e MODE=sget -e KEY=order:7 -e VAL= luban167-etcd1 /tmp/etcd-client
+GET(serializable) order:7 → CREATED
+=== 7 可退：把 etcd1 接回网络，追平后再做线性一致读 ===
+$ docker exec -e ETCD_ENDPOINT=http://127.0.0.1:2379 -e MODE=lget -e KEY=order:7 -e VAL= luban167-etcd1 /tmp/etcd-client
+GET(linearizable) order:7 → PAID

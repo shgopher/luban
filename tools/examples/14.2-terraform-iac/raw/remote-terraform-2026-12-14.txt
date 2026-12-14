@@ -1,0 +1,59 @@
+===== 1. init：下载钉死版本的 local provider 2.5.2 =====
+- Reusing previous version of hashicorp/local from the dependency lock file
+Terraform has been successfully initialized!
+
+===== 2. apply 基线：建立 replicas=2 / multi_az=false 的实际态 =====
+terraform_data.db_instance: Creation complete after 0s [id=4a6ebf2e-4ffb-f9cf-aa8f-24c550112c31]
+local_file.app_config: Creation complete after 0s [id=2a65ef96245a851cedb2094fbb3b89922a00fd6c]
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+实际文件：
+{"image":"orders:v1.2.0","replicas":2,"service":"orders"}
+
+===== 3. ~ update：只改 multi_az 以外的 input，triggers_replace 不动 =====
+  ~ update in-place
+  # terraform_data.db_instance will be updated in-place
+      ~ input            = {
+Plan: 0 to add, 1 to change, 0 to destroy.
+
+===== 4. -/+ replace：把 multi_az 默认值 false->true（triggers_replace 变化强制重建） =====
+  # terraform_data.db_instance must be replaced
+Plan: 1 to add, 0 to change, 1 to destroy.
+
+===== 5. 漂移：手工改真实文件（模拟控制台手改），plan 非空 =====
+手改后：
+{"service":"orders","replicas":99,"image":"orders:HAND-EDIT"}
+
+local_file.app_config: Refreshing state... [id=2a65ef96245a851cedb2094fbb3b89922a00fd6c]
+  # local_file.app_config will be created
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+===== 6. 漂移纠正：apply 把手改改回代码声明值 =====
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+纠正后：
+{"image":"orders:v1.2.0","replicas":2,"service":"orders"}
+
+===== 7. import：删掉 db_instance 的 state 记录，用它的真实 id 重新纳入管理 =====
+资源真实 id：4a6ebf2e-4ffb-f9cf-aa8f-24c550112c31
+Removed terraform_data.db_instance
+Successfully removed 1 resource instance(s).
+state 里已无该资源：
+local_file.app_config
+terraform_data.db_instance: Importing from ID "4a6ebf2e-4ffb-f9cf-aa8f-24c550112c31"...
+terraform_data.db_instance: Import prepared!
+Import successful!
+import 后 state 恢复：
+local_file.app_config
+terraform_data.db_instance
+
+===== 8. 失败路径：required_version 钉死，用错版本直接报错 =====
+Error: Unsupported Terraform Core version
+   2:   required_version = "= 9.9.9"
+
+===== 9. 可退：destroy 收回全部资源 =====
+terraform_data.db_instance: Destroying... [id=4a6ebf2e-4ffb-f9cf-aa8f-24c550112c31]
+terraform_data.db_instance: Destruction complete after 0s
+local_file.app_config: Destroying... [id=2a65ef96245a851cedb2094fbb3b89922a00fd6c]
+local_file.app_config: Destruction complete after 0s
+Destroy complete! Resources: 2 destroyed.
+ls: cannot access 'out-prod.json': No such file or directory
+out-prod.json 已删除（资源已收回）

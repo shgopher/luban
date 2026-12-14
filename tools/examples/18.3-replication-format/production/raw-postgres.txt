@@ -1,0 +1,68 @@
+
+===== 0 版本与逻辑解码开关 =====
+$ SELECT version(); SHOW wal_level;
+                                                          version                                                          
+---------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.4 (Debian 16.4-1.pgdg120+2) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 12.2.0-14) 12.2.0, 64-bit
+(1 row)
+
+ wal_level 
+-----------
+ logical
+(1 row)
+
+
+===== 1 有主键 + REPLICA IDENTITY FULL：事件带完整前后镜像 =====
+$ CREATE TABLE orders(id int PRIMARY KEY, status text, score int); ALTER TABLE orders REPLICA IDENTITY FULL;
+DROP TABLE
+CREATE TABLE
+ALTER TABLE
+$ SELECT pg_create_logical_replication_slot('luban183_slot','test_decoding'); INSERT INTO orders VALUES(42,'open',81); UPDATE orders SET status='closed', score=81 WHERE id=42;
+ pg_create_logical_replication_slot 
+------------------------------------
+ (luban183_slot,0/156F2B8)
+(1 row)
+
+INSERT 0 1
+UPDATE 1
+$ SELECT lsn, xid, data FROM pg_logical_slot_peek_changes('luban183_slot', NULL, NULL);
+    lsn    | xid |                                                                             data                                                                             
+-----------+-----+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ 0/156F2B8 | 748 | BEGIN 748
+ 0/156F2B8 | 748 | table public.orders: INSERT: id[integer]:42 status[text]:'open' score[integer]:81
+ 0/156F3A0 | 748 | table public.orders: UPDATE: old-key: id[integer]:42 status[text]:'open' score[integer]:81 new-tuple: id[integer]:42 status[text]:'closed' score[integer]:81
+ 0/156F438 | 748 | COMMIT 748
+(4 rows)
+
+
+===== 2 缺复制标识：UPDATE 事件没有 old-key，下游拿不到旧值 =====
+$ CREATE TABLE orders_noid(id int, status text); INSERT INTO orders_noid VALUES(42, $$open$$); UPDATE orders_noid SET status=$$closed$$ WHERE id=42;
+DROP TABLE
+CREATE TABLE
+INSERT 0 1
+UPDATE 1
+$ SELECT data FROM pg_logical_slot_peek_changes('luban183_slot', NULL, NULL);
+                                                                             data                                                                             
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+ BEGIN 748
+ table public.orders: INSERT: id[integer]:42 status[text]:'open' score[integer]:81
+ table public.orders: UPDATE: old-key: id[integer]:42 status[text]:'open' score[integer]:81 new-tuple: id[integer]:42 status[text]:'closed' score[integer]:81
+ COMMIT 748
+ BEGIN 749
+ table public.orders_noid: INSERT: id[integer]:42 status[text]:'open'
+ table public.orders_noid: UPDATE: id[integer]:42 status[text]:'closed'
+ COMMIT 749
+(8 rows)
+
+
+===== 3 可退：删掉自建槽，返回干净状态 =====
+$ SELECT pg_drop_replication_slot('luban183_slot'); SELECT slot_name FROM pg_replication_slots;
+ pg_drop_replication_slot 
+--------------------------
+ 
+(1 row)
+
+ slot_name 
+-----------
+(0 rows)
+

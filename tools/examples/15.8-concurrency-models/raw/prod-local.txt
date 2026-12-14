@@ -1,0 +1,24 @@
+=== baseline snapshot ===
+{"inflight":0,"served":0}
+
+=== 1. deadlock: 互等 channel, 300ms context 可退 ===
+deadlock: canceled by context (context deadline exceeded)
+ http=200
+=== 2. mailbox: 无界邮箱 60 条生产 / 3 条消费 ===
+mailbox: produced=60 consumed=3 queued=57 (unbounded)
+ http=200
+=== 3. leak: 每请求一个永久 goroutine (n=200) ===
+leak: spawned=200 goroutine_delta=200 (never exit)
+ http=200
+=== 4. bounded: 有界槽位 + 200ms 撤销 ===
+occupy: slot taken
+ http=200
+bounded: rejected (context deadline exceeded)
+ http=503
+release: slot freed
+ http=200
+bounded: served
+ http=200
+=== final snapshot ===
+{"inflight":0,"served":5}
+

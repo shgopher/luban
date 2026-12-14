@@ -1,0 +1,12 @@
+两次并发 +1 的交错（A、B 各加一次）:
+  A load = 0
+  B load = 0   <- B 也读到旧值 0
+  A store = 1
+  B store = 1  <- 用旧值算，覆盖了 A 的写入
+两次 +1 后 counter=1 期望=2 丢了=1
+
+同一个计数器，四种串行化方式 —— 4 worker × 1000 次 +1，期望=4000
+模型=Mutex(共享内存+锁) 结果=4000 期望=4000 串行化者=sync.Mutex
+模型=CSP(channel交接) 结果=4000 期望=4000 串行化者=owner goroutine
+模型=Actor(mailbox) 结果=4000 期望=4000 串行化者=mailbox 消费者
+模型=数据流(map-reduce) 结果=4000 期望=4000 串行化者=reduce 求和

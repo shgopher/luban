@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="测量先行条形图：同一自增在 P=1 与 P=8 的 atomic 与 Mutex 单价对比，争用改变结论">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui, sans-serif" font-size="18" fill="#0f766e" font-weight="bold">测量先行：同一自增，P=1 与 P=8 不是一个故事</text>
+  <text x="24" y="58" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">数据来源：tools/examples/15.6-concurrency，Go 1.27.1 / M1，-count=3 中位数，单位 ns/op</text>
+  <line x1="200" y1="80" x2="200" y2="272" stroke="#9ca3af" stroke-width="1"/>
+  <text x="24" y="104" font-family="system-ui, sans-serif" font-size="13" fill="#1f2937">atomic · P=1</text>
+  <rect x="200" y="90" width="34" height="20" fill="#0f766e"/>
+  <text x="242" y="105" font-family="monospace" font-size="12" fill="#0f766e">7.1</text>
+  <text x="24" y="146" font-family="system-ui, sans-serif" font-size="13" fill="#1f2937">Mutex · P=1</text>
+  <rect x="200" y="132" width="81" height="20" fill="#1d4ed8"/>
+  <text x="289" y="147" font-family="monospace" font-size="12" fill="#1d4ed8">16.8</text>
+  <text x="24" y="188" font-family="system-ui, sans-serif" font-size="13" fill="#1f2937">atomic · P=8</text>
+  <rect x="200" y="174" width="184" height="20" fill="#0f766e"/>
+  <text x="392" y="189" font-family="monospace" font-size="12" fill="#0f766e">38.3</text>
+  <text x="24" y="230" font-family="system-ui, sans-serif" font-size="13" fill="#1f2937">Mutex · P=8</text>
+  <rect x="200" y="216" width="398" height="20" fill="#1d4ed8"/>
+  <text x="606" y="231" font-family="monospace" font-size="12" fill="#1d4ed8">83.0</text>
+  <text x="24" y="284" font-family="system-ui, sans-serif" font-size="12" fill="#b45309">倍数：P=1 时 2.4×，P=8 时 2.2×；但两者自身都涨了 5 倍——争用才是主导项。</text>
+  <text x="24" y="306" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">结论只对你的机器和负载成立；换机器要重跑，不要背数字。</text>
+</svg>

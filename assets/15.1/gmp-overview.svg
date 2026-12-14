@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" role="img" aria-labelledby="t d">
+  <title id="t">GMP 三层结构</title>
+  <desc id="d">goroutine 排在 P 的本地队列，P 绑定 M，M 才是被操作系统调度的内核线程；全局队列与网络轮询器是旁路。</desc>
+  <rect width="760" height="380" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" font-size="15" fill="#1f2937">
+    <text x="24" y="34" font-size="19" font-weight="700" fill="#0f766e">G / M / P：谁排队，谁执行</text>
+    <text x="24" y="58" font-size="13" fill="#6b7280">P 是用户态调度器：本地队列和分配缓存都挂在它身上</text>
+
+    <text x="28" y="98" font-size="14" font-weight="700" fill="#1d4ed8">G（goroutine）</text>
+    <g fill="#ffffff" stroke="#1d4ed8" stroke-width="2">
+      <circle cx="58" cy="145" r="25"/><circle cx="126" cy="145" r="25"/>
+      <circle cx="58" cy="215" r="25"/><circle cx="126" cy="215" r="25"/>
+    </g>
+    <g text-anchor="middle" fill="#1d4ed8" font-weight="700">
+      <text x="58" y="150">G1</text><text x="126" y="150">G2</text>
+      <text x="58" y="220">G3</text><text x="126" y="220">G4</text>
+    </g>
+
+    <rect x="230" y="96" width="220" height="200" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="246" y="124" font-size="16" font-weight="700" fill="#0f766e">P（逻辑处理器）</text>
+    <rect x="246" y="140" width="188" height="38" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="255" y="164" font-size="13" fill="#92400e">runnext：刚创建的 G 优先</text>
+    <rect x="246" y="188" width="188" height="56" rx="8" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="255" y="210" font-size="13" fill="#065f46">runq[256]：本地可运行队列</text>
+    <text x="255" y="232" font-size="12" fill="#065f46">满了搬一半到全局队列</text>
+    <rect x="246" y="254" width="188" height="30" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="255" y="274" font-size="13" fill="#1e40af">mcache：本 P 的分配缓存</text>
+
+    <rect x="540" y="140" width="150" height="90" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="558" y="170" font-size="16" font-weight="700" fill="#0f766e">M（内核线程）</text>
+    <text x="558" y="196" font-size="13">真正执行指令</text>
+    <text x="558" y="216" font-size="13">被操作系统调度</text>
+    <rect x="540" y="266" width="150" height="44" rx="10" fill="#f3f4f6" stroke="#6b7280"/>
+    <text x="562" y="294" font-size="14">OS / CPU</text>
+
+    <rect x="230" y="322" width="220" height="42" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="246" y="348" font-size="13" fill="#92400e">全局队列：所有 P 共享，要加锁</text>
+    <rect x="540" y="322" width="150" height="42" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="555" y="348" font-size="13" fill="#1e40af">netpoller：网络就绪通知</text>
+
+    <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#a)">
+      <path d="M151 180 C190 180 195 210 228 210"/>
+      <path d="M450 165 C490 165 500 180 538 180"/>
+      <path d="M615 230 L615 264"/>
+      <path d="M340 322 L340 300"/>
+      <path d="M615 322 L615 236"/>
+    </g>
+    <text x="168" y="176" font-size="12" fill="#0f766e">入队</text>
+    <text x="462" y="158" font-size="12" fill="#0f766e">绑定</text>
+  </g>
+</svg>

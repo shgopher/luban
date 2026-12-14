@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="第17章骨架图：先判断此刻是否分区，分区走CAP的CP或AP，平时走PACELC的延迟或一致，最终由BASE和责任边界兜底">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:17px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .arrow{stroke:#0f766e;stroke-width:2;fill:none}
+      .dash{stroke:#b45309;stroke-width:2;fill:none;stroke-dasharray:6 4}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="430"/>
+  <text class="h" x="30" y="38">第 17 章骨架：两个时刻，两笔账</text>
+  <rect class="box" x="310" y="55" width="300" height="46"/>
+  <text class="t" x="330" y="85">订单库两机房之间，网线断了吗？</text>
+  <path class="arrow" d="M380 101 L260 130"/>
+  <path class="arrow" d="M540 101 L660 130"/>
+
+  <rect class="amber" x="70" y="130" width="380" height="150"/>
+  <text class="h" x="90" y="160">是：CAP 只管这一瞬（17.1–17.3）</text>
+  <text class="t" x="90" y="190">CP：少数派拒写，拿可用性换一致</text>
+  <text class="t" x="90" y="218">AP：两侧照写，拿一致性换可用</text>
+  <text class="t" x="90" y="246">第三种：写进有边界的队列，事后补</text>
+  <text class="s" x="90" y="270">「三选二」错在把 P 当选项（17.2）</text>
+
+  <rect class="blue" x="470" y="130" width="380" height="150"/>
+  <text class="h" x="490" y="160">否：PACELC 管每一天（17.4）</text>
+  <text class="t" x="490" y="190">要一致：多等一次跨副本往返</text>
+  <text class="t" x="490" y="218">要低延迟：接受一段陈旧读窗口</text>
+  <text class="s" x="490" y="246">往返 12ms × 100 万笔 = 3.33 小时</text>
+  <text class="s" x="490" y="270">「没分区就不用选」是错觉</text>
+
+  <path class="dash" d="M260 280 L260 320"/>
+  <path class="dash" d="M660 280 L660 320"/>
+  <rect class="box" x="70" y="320" width="380" height="80"/>
+  <text class="h" x="90" y="350">选了 AP / EC 之后：BASE 兜底（17.5）</text>
+  <text class="t" x="90" y="378">中间态可见 → 补偿幂等 → 对账归零</text>
+  <rect class="box" x="470" y="320" width="380" height="80"/>
+  <text class="h" x="490" y="350">哪些操作能各自算（17.6）</text>
+  <text class="t" x="490" y="378">单调求和可不协调；去重计数必须协调</text>
+  <text class="s" x="30" y="418">左支是故障时刻，右支是日常运行；越往下，正确性责任越从数据库移向业务。</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <text x="32" y="42" font-size="22" font-weight="700" fill="#1f2937">MySQL 8.0.46 半同步：ACK 走到哪一步，提交走到哪一步</text>
+  <text x="32" y="70" font-size="14" fill="#4b5563">实测拓扑：luban182-src（主）→ luban182-rep1 / rep2，两从开 IO 线程与 SQL 线程。</text>
+
+  <!-- source -->
+  <rect x="40" y="112" width="220" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="60" y="140" font-size="16" font-weight="700" fill="#0f766e">主库 source</text>
+  <text x="60" y="166" font-size="13" fill="#374151">① 写 redo + binlog</text>
+  <text x="60" y="190" font-size="13" fill="#374151">② 等 ACK（AFTER_SYNC）</text>
+  <text x="60" y="214" font-size="13" fill="#374151">③ 提交，客户端看到成功</text>
+  <text x="60" y="244" font-size="12" fill="#b45309">等不到 ACK → 超时后按异步返回</text>
+
+  <!-- arrows -->
+  <g stroke="#1d4ed8" stroke-width="2" fill="none">
+    <path d="M260 160 C330 160 330 160 400 160" marker-end="url(#arrow)"/>
+    <path d="M260 186 C330 186 330 186 400 186" marker-end="url(#arrow)"/>
+  </g>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker></defs>
+  <text x="286" y="148" font-size="12" fill="#1d4ed8">binlog 事件</text>
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M400 206 C330 226 330 226 260 226"/>
+    <path d="M400 232 C330 246 330 246 260 246"/>
+  </g>
+  <text x="292" y="232" font-size="12" fill="#0f766e">ACK（收到并写入 relay log）</text>
+
+  <!-- replica -->
+  <rect x="400" y="112" width="460" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="420" y="140" font-size="16" font-weight="700" fill="#1d4ed8">从库 replica（rep1 / rep2 各一份）</text>
+  <rect x="420" y="156" width="120" height="54" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="436" y="178" font-size="13" fill="#1e40af">IO 线程</text>
+  <text x="436" y="198" font-size="12" fill="#1e40af">收 binlog → relay log</text>
+  <path d="M548 183 L588 183" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <rect x="596" y="156" width="120" height="54" rx="6" fill="#fff7ed" stroke="#fdba74"/>
+  <text x="612" y="178" font-size="13" fill="#9a3412">SQL 线程</text>
+  <text x="612" y="198" font-size="12" fill="#9a3412">回放 relay log</text>
+  <path d="M724 183 L764 183" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <rect x="772" y="156" width="70" height="54" rx="6" fill="#f0fdfa" stroke="#5eead4"/>
+  <text x="788" y="184" font-size="13" fill="#0f766e">表数据</text>
+
+  <rect x="40" y="296" width="820" height="96" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="56" y="320" font-size="14" font-weight="700" fill="#9a3412">实测坑 1：SQL 线程停着，IO 线程照样 ACK</text>
+  <text x="56" y="344" font-size="13" fill="#7c2d12">插入 id=4 后：主库有 4，rep1（SQL 停）看不到，rep2 看得到；rep1 的 SQL 线程一开，4 立刻出现。</text>
+  <text x="56" y="368" font-size="13" fill="#7c2d12">所以半同步的「确认」是收到日志，不是回放完成；要读己之写，得等回放或用 AFTER_SYNC + 回放完成。</text>
+  <text x="56" y="388" font-size="12" fill="#9a3412">实测坑 2：两个从库 IO 全停时，写卡满 1000ms 超时后照样返回成功，Rpl_semi_sync_source_no_times 加 1。</text>
+</svg>

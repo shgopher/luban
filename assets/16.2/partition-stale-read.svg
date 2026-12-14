@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="etcd 三节点隔离 follower 后，串行读返回陈旧值 42，线性一致读超时；恢复后都回到 43">
+  <rect width="920" height="420" fill="#fcfbf8"/>
+  <defs>
+    <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <text x="36" y="44" font-family="sans-serif" font-size="22" font-weight="700" fill="#0f766e">etcd 3.5.16：隔离一个 follower，两种读立刻分叉</text>
+  <text x="36" y="72" font-family="sans-serif" font-size="14" fill="#334155">e1 + e3 构成 2/3 多数派，写入 price 43 成功；e2 被 docker network disconnect 隔离。</text>
+
+  <rect x="60" y="116" width="210" height="86" rx="10" fill="#0f766e" opacity="0.12" stroke="#0f766e" stroke-width="2"/>
+  <text x="80" y="146" font-family="sans-serif" font-size="17" font-weight="700" fill="#0f766e">e1（leader）</text>
+  <text x="80" y="170" font-family="sans-serif" font-size="14" fill="#334155">price = 43</text>
+  <text x="80" y="190" font-family="sans-serif" font-size="13" fill="#0f766e">get --consistency=l → 43</text>
+
+  <rect x="650" y="116" width="210" height="86" rx="10" fill="#0f766e" opacity="0.12" stroke="#0f766e" stroke-width="2"/>
+  <text x="670" y="146" font-family="sans-serif" font-size="17" font-weight="700" fill="#0f766e">e3（follower）</text>
+  <text x="670" y="170" font-family="sans-serif" font-size="14" fill="#334155">已应用 43</text>
+  <text x="670" y="190" font-family="sans-serif" font-size="13" fill="#0f766e">参与多数派确认</text>
+
+  <rect x="355" y="264" width="210" height="96" rx="10" fill="#b45309" opacity="0.10" stroke="#b45309" stroke-width="2" stroke-dasharray="7 4"/>
+  <text x="375" y="294" font-family="sans-serif" font-size="17" font-weight="700" fill="#b45309">e2（被隔离）</text>
+  <text x="375" y="318" font-family="sans-serif" font-size="14" fill="#b45309">s 读 → 42（陈旧）</text>
+  <text x="375" y="340" font-family="sans-serif" font-size="13" fill="#b45309">l 读 → deadline exceeded</text>
+
+  <path d="M270 158 L650 158" stroke="#0f766e" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="392" y="150" font-family="sans-serif" font-size="13" fill="#0f766e">2/3 多数派：put 43 → OK</text>
+
+  <path d="M270 190 C300 240 330 270 352 292" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#bad)"/>
+  <path d="M650 190 C620 240 590 270 568 292" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#bad)"/>
+  <text x="60" y="252" font-family="sans-serif" font-size="13" fill="#b45309">网络断开：e2 收不到新日志</text>
+  <text x="620" y="252" font-family="sans-serif" font-size="13" fill="#b45309">网络断开：e2 失去 quorum</text>
+
+  <path d="M565 385 L355 385" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ok)"/>
+  <text x="300" y="380" font-family="sans-serif" font-size="13" fill="#1d4ed8">docker network connect 后追平：e2 两种读都回到 43</text>
+</svg>

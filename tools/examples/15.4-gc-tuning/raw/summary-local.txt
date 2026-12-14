@@ -1,0 +1,8 @@
+baseline  stdout: version=go1.27.1/arm64 GOMAXPROCS=2 env GOGC=100 GOMEMLIMIT=unset runtime GOGC=100 GOMEMLIMIT=9223372036854775807 live-heap=8MiB done churn=200x1MiB 
+gogc50  stdout: version=go1.27.1/arm64 GOMAXPROCS=2 env GOGC=50 GOMEMLIMIT=unset runtime GOGC=50 GOMEMLIMIT=9223372036854775807 live-heap=8MiB done churn=200x1MiB 
+gogc200  stdout: version=go1.27.1/arm64 GOMAXPROCS=2 env GOGC=200 GOMEMLIMIT=unset runtime GOGC=200 GOMEMLIMIT=9223372036854775807 live-heap=8MiB done churn=200x1MiB 
+off  stdout: version=go1.27.1/arm64 GOMAXPROCS=2 env GOGC=off GOMEMLIMIT=unset runtime GOGC=-1 GOMEMLIMIT=9223372036854775807 live-heap=8MiB done churn=200x1MiB 
+offlimit  stdout: version=go1.27.1/arm64 GOMAXPROCS=2 env GOGC=off GOMEMLIMIT=20MiB runtime GOGC=-1 GOMEMLIMIT=20971520 live-heap=8MiB done churn=200x1MiB 
+lowlimit  stdout: version=go1.27.1/arm64 GOMAXPROCS=2 env GOGC=unset GOMEMLIMIT=4MiB runtime GOGC=100 GOMEMLIMIT=4194304 live-heap=8MiB done churn=20x1MiB 
+badlimit exit=2 stderr_first=GOMEMLIMIT=bogus fatal error: malformed GOMEMLIMIT; see `go doc runtime/debug.SetMemoryLimit` 
+rollback  stdout: version=go1.27.1/arm64 GOMAXPROCS=2 env GOGC=100 GOMEMLIMIT=unset runtime GOGC=100 GOMEMLIMIT=9223372036854775807 live-heap=8MiB done churn=20x1MiB 

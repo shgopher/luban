@@ -1,0 +1,54 @@
+
+=== 0 前置：镜像钉死 ===
+etcd sha256:d967d98a
+redis sha256:bb142a9
+
+=== 1 起三节点 etcd（静态集群，IP 固定） ===
+
+=== 2 复位并等三节点健康（脚本可重复跑） ===
+cluster=3/3 healthy
+http://172.41.171.13:2379 is healthy: successfully committed proposal: took = 4.572118ms
+http://172.41.171.11:2379 is healthy: successfully committed proposal: took = 5.060587ms
+http://172.41.171.12:2379 is healthy: successfully committed proposal: took = 5.239364ms
+
+=== 3 分区前：写入 balance=100，三节点都读到 100 ===
+OK
+etcd1: balance 100 
+etcd2: balance 100 
+etcd3: balance 100 
+
+=== 4 造分区：摘掉 etcd3 的网络（容器还在、进程还活着） ===
+etcd3 networks: 
+
+=== 5 少数派写：etcd3 上 put 失败（CP 姿态：宁可拒答，不返回旧值） ===
+{"level":"warn","ts":"2026-12-14T06:19:31.795688Z","logger":"etcd-client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0002665a0/127.0.0.1:2379","attempt":0,"error":"rpc error: code = Unavailable desc = etcdserver: request timed out"}
+Error: etcdserver: request timed out
+
+=== 5b 少数派默认线性一致读也失败；显式 serializable 读能拿到旧值 100 ===
+{"level":"warn","ts":"2026-12-14T06:19:33.967628Z","logger":"etcd-client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc00026e780/127.0.0.1:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = context deadline exceeded"}
+Error: context deadline exceeded
+balance
+100
+
+=== 6 多数派侧（etcd1+etcd2）照常写 200 并读到 200 ===
+OK
+etcd1: balance 200 
+etcd2: balance 200 
+
+=== 7 恢复网络：etcd3 追上 200（可退，不删容器） ===
+etcd3: balance 200 
+
+=== 8 Redis 主从：分区前从库读到 100 ===
+master: 100
+replica: 100
+connected_slaves:1
+
+=== 9 造分区：从库脱离复制流继续服务，主库写 200，从库照答旧值 100（AP 姿态） ===
+OK
+master: 200
+isolated replica: 100
+isolated replica role: role:master
+
+=== 10 恢复：从库重新挂回主库并同步到 200（可退，不删容器） ===
+replica after rejoin: 200
+replica role: role:slave

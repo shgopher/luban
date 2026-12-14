@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 410" width="680" height="410" role="img" aria-label="每个 P 一个定时器最小堆，堆按 when 排序，tick 到点才触发，Ticker 到期后按 period 重新入堆">
+  <rect width="680" height="410" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">定时器：每个 P 一个最小堆，按 when 排队</text>
+  <text x="340" y="54" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">堆顶是最近要触发的那一个；到期只保证「不早于」，还要等人来检查</text>
+
+  <g font-family="system-ui, sans-serif">
+    <rect x="28" y="82" width="250" height="230" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="48" y="110" font-size="14" font-weight="700" fill="#0f766e">P 的 timer heap</text>
+    <g font-size="12">
+      <rect x="48" y="126" width="210" height="36" rx="6" fill="#0f766e" opacity="0.16"/>
+      <text x="60" y="150" fill="#374151">堆顶 A · when=2 · 一次性</text>
+      <rect x="48" y="170" width="210" height="36" rx="6" fill="#ffffff" stroke="#cfd8d3"/>
+      <text x="60" y="194" fill="#374151">B · when=5 · 一次性</text>
+      <rect x="48" y="214" width="210" height="36" rx="6" fill="#ffffff" stroke="#cfd8d3"/>
+      <text x="60" y="238" fill="#374151">C · when=7 · 一次性</text>
+      <rect x="48" y="258" width="210" height="36" rx="6" fill="#ffffff" stroke="#b45309"/>
+      <text x="60" y="282" fill="#b45309">T · when=8 · period=4</text>
+    </g>
+    <text x="48" y="318" font-size="11" fill="#6b7280">seq 让旧的 Reset / Stop 事件失效</text>
+
+    <rect x="312" y="82" width="340" height="230" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="332" y="110" font-size="14" font-weight="700" fill="#1d4ed8">12 个整数 tick（示例区的手算账）</text>
+    <line x1="334" y1="292" x2="632" y2="292" stroke="#9ca3af" stroke-width="2"/>
+    <g font-size="11" fill="#374151" text-anchor="middle">
+      <text x="344" y="312">1</text><text x="374" y="312">2</text><text x="404" y="312">3</text>
+      <text x="434" y="312">4</text><text x="464" y="312">5</text><text x="494" y="312">6</text>
+      <text x="524" y="312">7</text><text x="554" y="312">8</text><text x="584" y="312">9</text>
+      <text x="614" y="312">12</text>
+    </g>
+    <g font-size="11" text-anchor="middle" fill="#ffffff">
+      <rect x="359" y="126" width="30" height="24" rx="4" fill="#0f766e"/><text x="374" y="142">A</text>
+      <rect x="449" y="126" width="30" height="24" rx="4" fill="#0f766e"/><text x="464" y="142">B</text>
+      <rect x="509" y="126" width="30" height="24" rx="4" fill="#0f766e"/><text x="524" y="142">C</text>
+      <rect x="419" y="158" width="30" height="24" rx="4" fill="#b45309"/><text x="434" y="174">T</text>
+      <rect x="539" y="190" width="30" height="24" rx="4" fill="#b45309"/><text x="554" y="206">T</text>
+      <rect x="599" y="222" width="30" height="24" rx="4" fill="#b45309"/><text x="614" y="238">T</text>
+    </g>
+    <g stroke="#1d4ed8" stroke-width="1.4">
+      <line x1="374" y1="248" x2="374" y2="290"/><line x1="464" y1="248" x2="464" y2="290"/>
+      <line x1="524" y1="248" x2="524" y2="290"/><line x1="434" y1="184" x2="434" y2="290"/>
+      <line x1="554" y1="216" x2="554" y2="290"/><line x1="614" y1="248" x2="614" y2="290"/>
+    </g>
+    <text x="332" y="266" font-size="11" fill="#6b7280">橙色的 T 每 4 tick 回来一次</text>
+  </g>
+
+  <rect x="28" y="336" width="624" height="50" rx="8" fill="#fff7ed" stroke="#b45309"/>
+  <text x="48" y="357" font-family="system-ui, sans-serif" font-size="12" fill="#7c2d12">到期只是「可以唤醒」：还要调度循环或 sysmon 检查到堆顶，G 变 _Grunnable，再由某个 M 取走。</text>
+  <text x="48" y="376" font-family="system-ui, sans-serif" font-size="11" fill="#9a3412">所以 time.Sleep(10ms) 的下限是 10ms，不是精确值；Ticker 不 Stop 就会一直按 period 回来。</text>
+</svg>

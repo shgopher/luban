@@ -1,0 +1,11 @@
+===== 0 版本与格式 =====
+8.0.46
+binlog_format	STATEMENT
+binlog_row_image	FULL
+===== 1 STATEMENT：事件类型是 Query，内容是 SQL 文本 =====
+mysql-bin.000005	236	Query	184	323	BEGIN
+mysql-bin.000005	362	Query	184	508	UPDATE shop.orders SET status='closed', score=RAND() WHERE id=42
+===== 2 ROW：事件类型是 Update_rows，不带 SQL 文本 =====
+mysql-bin.000006	236	Query	184	316	BEGIN
+mysql-bin.000006	316	Table_map	184	377	table_id: 89 (shop.orders)
+mysql-bin.000006	377	Update_rows	184	443	table_id: 89 flags: STMT_END_F

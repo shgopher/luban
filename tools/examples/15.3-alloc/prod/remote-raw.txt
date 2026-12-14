@@ -1,0 +1,52 @@
+$ go version && uname -srm
+go version go1.24.5 linux/amd64
+Linux 6.8.0-48-generic x86_64
+
+$ go build -gcflags='-m=2' -o /dev/null main.go 2>escape.txt; grep -E 'escapes to heap|leaking param' escape.txt | head -8
+./main.go:17:21: fmt.Sprintf("user-%d:%d", ... argument...) escapes to heap:
+./main.go:17:40: i * 2 escapes to heap:
+./main.go:17:36: i escapes to heap:
+./main.go:17:21: fmt.Sprintf("user-%d:%d", ... argument...) escapes to heap
+./main.go:17:36: i escapes to heap
+./main.go:17:40: i * 2 escapes to heap
+./main.go:30:16: string(buf) escapes to heap:
+./main.go:30:17: string(buf) escapes to heap:
+./main.go:30:16: string(buf) escapes to heap
+
+$ # 同一进程，100 次 /alloc?mode=slow&n=2000 与 100 次 mode=fast 前后读 /metrics
+slow_100_bytes=9735336
+fast_100_bytes=6799656
+
+$ go tool pprof -top -alloc_space -nodecount=8 ./server heap-slow2.pprof
+File: server
+Build ID: 9a75a50bd1dff25b7366e8352f6880c418e0637d
+Type: alloc_space
+Time: 2026-12-14 07:51:34 UTC
+Showing nodes accounting for 13312.43kB, 100% of 13312.43kB total
+Showing top 8 nodes out of 14
+      flat  flat%   sum%        cum   cum%
+ 9216.14kB 69.23% 69.23% 12288.19kB 92.31%  main.slow
+ 3072.05kB 23.08% 92.31%  3072.05kB 23.08%  fmt.Sprintf
+  512.17kB  3.85% 96.15%   512.17kB  3.85%  net/url.parseQuery
+  512.07kB  3.85%   100%   512.07kB  3.85%  net/url.parse
+         0     0%   100% 12800.36kB 96.15%  main.main.func1
+         0     0%   100% 12800.36kB 96.15%  net/http.(*ServeMux).ServeHTTP
+         0     0%   100%  1024.17kB  5.88%  net/http.(*conn).readRequest
+
+$ go tool pprof -top -inuse_space -nodecount=8 ./server heap-slow2.pprof
+File: server
+Build ID: 9a75a50bd1dff25b7366e8352f6880c418e0637d
+Type: inuse_space
+Time: 2026-12-14 07:51:34 UTC
+Showing nodes accounting for 0, 0% of 0 total
+      flat  flat%   sum%        cum   cum%
+
+$ # GOMEMLIMIT=16MiB GODEBUG=gctrace=1 ./server -addr 127.0.0.1:18081
+$ # 300 次慢路径请求后（节选）
+gc 1 @0.356s 0%: 0.011+0.99+0.002 ms clock, 0.011+0.084/0.31/0+0.002 ms cpu, 3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 2 @0.719s 0%: 0.026+1.5+0.031 ms clock, 0.026+0.23/0.29/0+0.031 ms cpu, 3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 3 @1.073s 0%: 0.021+0.82+0.002 ms clock, 0.021+0.15/0.072/0+0.002 ms cpu, 3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 4 @1.463s 0%: 0.023+1.0+0.002 ms clock, 0.023+0.13/0.18/0+0.002 ms cpu, 3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 5 @1.853s 0%: 0.018+0.94+0.002 ms clock, 0.018+0.13/0.095/0+0.002 ms cpu, 3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 6 @2.247s 0%: 0.020+1.0+0.002 ms clock, 0.020+0.13/0.18/0+0.002 ms cpu, 3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 7 @2.637s 0%: 0.019+0.96+0.002 ms clock, 0.019+0.11/0.17/0+0.002 ms cpu, 3->3->0 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 1 P

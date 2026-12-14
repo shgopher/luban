@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <text x="32" y="44" font-size="22" font-weight="700" fill="#1f2937">加副本：全同步的尾延迟变差，半同步几乎不动</text>
+  <text x="32" y="72" font-size="14" fill="#4b5563">同一组固定延迟，第 10 次写让最慢那个副本多花 300ms；数据取自 principle/raw.txt。</text>
+
+  <g font-size="14" font-weight="600">
+    <rect x="36" y="96" width="14" height="14" rx="2" fill="#b45309"/><text x="58" y="109" fill="#374151">全同步（等最慢）</text>
+    <rect x="216" y="96" width="14" height="14" rx="2" fill="#1d4ed8"/><text x="238" y="109" fill="#374151">半同步（等最快）</text>
+    <rect x="396" y="96" width="14" height="14" rx="2" fill="#0f766e"/><text x="418" y="109" fill="#374151">异步（只等本地 2ms）</text>
+  </g>
+
+  <line x1="150" y1="140" x2="150" y2="352" stroke="#9ca3af"/>
+  <line x1="150" y1="352" x2="860" y2="352" stroke="#9ca3af"/>
+  <g font-size="12" fill="#6b7280" text-anchor="end">
+    <text x="142" y="356">0</text><text x="142" y="308">100</text><text x="142" y="264">200</text><text x="142" y="220">300</text>
+  </g>
+  <g stroke="#e5e7eb" stroke-dasharray="3 3">
+    <line x1="150" y1="304" x2="860" y2="304"/><line x1="150" y1="256" x2="860" y2="256"/><line x1="150" y1="208" x2="860" y2="208"/>
+  </g>
+  <text x="112" y="200" font-size="12" fill="#6b7280" transform="rotate(-90 112 200)">延迟 / ms</text>
+
+  <g font-size="13" fill="#374151" text-anchor="middle">
+    <!-- N=1 -->
+    <text x="270" y="378">1 个副本</text>
+    <rect x="190" y="337" width="36" height="15" fill="#b45309"/><text x="208" y="332" fill="#9a3412">3</text>
+    <rect x="232" y="195" width="36" height="157" fill="#b45309" opacity="0.55"/><text x="250" y="190" fill="#9a3412">303</text>
+    <rect x="274" y="337" width="36" height="15" fill="#1d4ed8"/><text x="292" y="332" fill="#1e40af">3</text>
+    <rect x="316" y="195" width="36" height="157" fill="#1d4ed8" opacity="0.55"/><text x="334" y="190" fill="#1e40af">303</text>
+    <rect x="358" y="342" width="36" height="10" fill="#0f766e"/><text x="376" y="337" fill="#0f766e">2</text>
+    <!-- N=3 -->
+    <text x="530" y="378">3 个副本</text>
+    <rect x="450" y="317" width="36" height="35" fill="#b45309"/><text x="468" y="312" fill="#9a3412">7</text>
+    <rect x="492" y="193" width="36" height="159" fill="#b45309" opacity="0.55"/><text x="510" y="188" fill="#9a3412">307</text>
+    <rect x="534" y="337" width="36" height="15" fill="#1d4ed8"/><text x="552" y="332" fill="#1e40af">3</text>
+    <rect x="576" y="337" width="36" height="15" fill="#1d4ed8" opacity="0.55"/><text x="594" y="332" fill="#1e40af">3</text>
+    <rect x="618" y="342" width="36" height="10" fill="#0f766e"/><text x="636" y="337" fill="#0f766e">2</text>
+    <!-- N=5 -->
+    <text x="790" y="378">5 个副本</text>
+    <rect x="710" y="287" width="36" height="65" fill="#b45309"/><text x="728" y="282" fill="#9a3412">13</text>
+    <rect x="752" y="189" width="36" height="163" fill="#b45309" opacity="0.55"/><text x="770" y="184" fill="#9a3412">313</text>
+    <rect x="794" y="337" width="36" height="15" fill="#1d4ed8"/><text x="812" y="332" fill="#1e40af">3</text>
+    <rect x="836" y="337" width="36" height="15" fill="#1d4ed8" opacity="0.55"/><text x="854" y="332" fill="#1e40af">3</text>
+  </g>
+  <text x="32" y="394" font-size="12" fill="#6b7280">深色 = 正常那次；浅色 = 第 10 次抖动。1 个副本时半同步与全同步相同（都要等这唯一一个）。</text>
+</svg>

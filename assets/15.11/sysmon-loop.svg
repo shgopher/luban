@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="sysmon 不绑定 P 的巡检循环：从 20 微秒起步，空闲 50 轮后翻倍，封顶 10 毫秒，每轮做死锁检查、定时器、网络轮询、抢占与强制 GC">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">sysmon：不绑定 P 的巡检员</text>
+  <text x="340" y="54" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">它让长循环、卡住的系统调用、长时间不分配的进程都能被拉回正轨</text>
+
+  <g font-family="system-ui, sans-serif">
+    <rect x="28" y="86" width="624" height="34" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="340" y="108" text-anchor="middle" font-size="13" fill="#0f766e">delay = 20μs → 连续空闲超过 50 轮后翻倍 → 封顶 10ms（runtime/proc.go: sysmon）</text>
+
+    <g font-size="12">
+      <rect x="28" y="144" width="196" height="106" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+      <text x="48" y="170" font-weight="700" fill="#0f766e">① 检查死锁</text>
+      <text x="48" y="194" fill="#374151">没有可运行 G、没有 timer、没有网络事件</text>
+      <text x="48" y="220" fill="#6b7280">→ all goroutines are asleep - deadlock!</text>
+
+      <rect x="242" y="144" width="196" height="106" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="262" y="170" font-weight="700" fill="#b45309">② 运行到期 timer</text>
+      <text x="262" y="194" fill="#374151">堆顶到期就唤醒等待的 G</text>
+      <text x="262" y="220" fill="#6b7280">必要时启动新 M，减少偏差</text>
+
+      <rect x="456" y="144" width="196" height="106" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="476" y="170" font-weight="700" fill="#1d4ed8">③ netpoll(0)</text>
+      <text x="476" y="194" fill="#374151">非阻塞收就绪 G</text>
+      <text x="476" y="220" fill="#6b7280">injectglist 放进全局队列</text>
+    </g>
+
+    <g font-size="12">
+      <rect x="135" y="272" width="196" height="106" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="155" y="298" font-weight="700" fill="#b45309">④ 抢占 / handoff</text>
+      <text x="155" y="322" fill="#374151">同一 G 跑超 10ms → preemptone</text>
+      <text x="155" y="348" fill="#6b7280">P 卡在系统调用 → handoffp</text>
+
+      <rect x="349" y="272" width="196" height="106" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+      <text x="369" y="298" font-weight="700" fill="#0f766e">⑤ 强制 GC</text>
+      <text x="369" y="322" fill="#374151">距上次超过 2 分钟触发一次</text>
+      <text x="369" y="348" fill="#6b7280">防止一直不分配导致 GC 饥饿</text>
+    </g>
+
+    <path d="M628 197 C660 240 660 320 556 326" fill="none" stroke="#9ca3af" stroke-width="1.6"/>
+    <text x="48" y="405" font-family="system-ui, sans-serif" font-size="11" fill="#6b7280">10ms 是巡检的量级，不是「一定在 10ms 内处理」的承诺；GODEBUG=schedtrace 会让 sysmon 不进深睡。</text>
+  </g>
+</svg>

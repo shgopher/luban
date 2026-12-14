@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="三种复制模型对比：单主只有主库接受写并推给两个从库；多主在北京和上海各有一个可写主库，中间有复制延迟；无主由客户端写多个副本，写两个读两个且有交集">
+  <rect width="960" height="420" fill="#fcfbf8"/>
+  <g font-family="-apple-system, PingFang SC, Microsoft YaHei, sans-serif">
+    <text x="480" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2937">复制模型只回答一个问题：谁可以接受写</text>
+
+    <!-- 面板 1：单主 -->
+    <rect x="20" y="62" width="296" height="330" rx="12" fill="#ffffff" stroke="#e7e5e4" stroke-width="2"/>
+    <text x="168" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">单主：写收敛到一个点</text>
+    <rect x="112" y="112" width="112" height="40" rx="8" fill="#0f766e"/>
+    <text x="168" y="138" text-anchor="middle" font-size="14" fill="#ffffff">主库 M（可写）</text>
+    <text x="168" y="170" text-anchor="middle" font-size="12" fill="#6b7280">所有写先落这里，自然有序</text>
+    <path d="M 168 152 L 168 200" stroke="#0f766e" stroke-width="3" marker-end="url(#a-teal)"/>
+    <text x="180" y="188" font-size="11" fill="#0f766e">复制日志</text>
+    <rect x="46" y="206" width="106" height="38" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="99" y="230" text-anchor="middle" font-size="13" fill="#0f766e">从库 S1（只读）</text>
+    <rect x="184" y="206" width="106" height="38" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="237" y="230" text-anchor="middle" font-size="13" fill="#0f766e">从库 S2（只读）</text>
+    <path d="M 148 152 L 90 206" stroke="#0f766e" stroke-width="2" marker-end="url(#a-teal)"/>
+    <path d="M 190 152 L 240 206" stroke="#0f766e" stroke-width="2" marker-end="url(#a-teal)"/>
+    <text x="168" y="282" text-anchor="middle" font-size="12" fill="#b45309">写不冲突；主挂了要选主</text>
+    <text x="168" y="307" text-anchor="middle" font-size="12" fill="#6b7280">异步复制时切换会丢未发出去的写</text>
+    <text x="168" y="348" text-anchor="middle" font-size="12" fill="#1d4ed8">MySQL 主从、etcd（Raft）</text>
+
+    <!-- 面板 2：多主 -->
+    <rect x="332" y="62" width="296" height="330" rx="12" fill="#ffffff" stroke="#e7e5e4" stroke-width="2"/>
+    <text x="480" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="#b45309">多主：每个地域都能写</text>
+    <rect x="352" y="132" width="112" height="42" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="408" y="158" text-anchor="middle" font-size="13" fill="#92400e">北京主库（可写）</text>
+    <rect x="496" y="132" width="112" height="42" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="552" y="158" text-anchor="middle" font-size="13" fill="#92400e">上海主库（可写）</text>
+    <path d="M 464 145 Q 480 120 496 145" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a-amber)"/>
+    <path d="M 496 165 Q 480 190 464 165" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a-amber)"/>
+    <text x="480" y="212" text-anchor="middle" font-size="12" fill="#b45309">双向复制（有延迟）</text>
+    <text x="480" y="244" text-anchor="middle" font-size="12" fill="#6b7280">同一个 key 两地都写 → 需要合并</text>
+    <text x="480" y="270" text-anchor="middle" font-size="12" fill="#6b7280">合并规则：LWW / 版本向量 / CRDT</text>
+    <text x="480" y="307" text-anchor="middle" font-size="12" fill="#b45309">延迟就是冲突窗口</text>
+    <text x="480" y="348" text-anchor="middle" font-size="12" fill="#1d4ed8">双活数据中心、Galera</text>
+
+    <!-- 面板 3：无主 -->
+    <rect x="644" y="62" width="296" height="330" rx="12" fill="#ffffff" stroke="#e7e5e4" stroke-width="2"/>
+    <text x="792" y="92" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">无主：写多个副本，读也问多个</text>
+    <circle cx="792" cy="150" r="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="792" y="155" text-anchor="middle" font-size="13" fill="#1d4ed8">副本 A</text>
+    <circle cx="720" cy="224" r="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="720" y="229" text-anchor="middle" font-size="13" fill="#1d4ed8">副本 B</text>
+    <circle cx="864" cy="224" r="26" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="864" y="229" text-anchor="middle" font-size="13" fill="#1d4ed8">副本 C</text>
+    <path d="M 780 174 L 734 202" stroke="#0f766e" stroke-width="3" marker-end="url(#a-teal)"/>
+    <path d="M 804 174 L 850 202" stroke="#0f766e" stroke-width="3" marker-end="url(#a-teal)"/>
+    <text x="792" y="276" text-anchor="middle" font-size="12" fill="#0f766e">写：发给 3 个副本，W=2 个确认即成功</text>
+    <path d="M 738 198 L 786 174" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#a-blue)"/>
+    <path d="M 852 198 L 800 174" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#a-blue)"/>
+    <text x="792" y="300" text-anchor="middle" font-size="12" fill="#1d4ed8">读：问 R=2 个副本，比较版本</text>
+    <text x="792" y="330" text-anchor="middle" font-size="12" fill="#b45309">W+R&gt;N 保证交集，不等于线性一致</text>
+    <text x="792" y="360" text-anchor="middle" font-size="12" fill="#6b7280">Dynamo、Cassandra、Riak</text>
+
+    <defs>
+      <marker id="a-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/></marker>
+      <marker id="a-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#b45309"/></marker>
+      <marker id="a-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1d4ed8"/></marker>
+    </defs>
+  </g>
+</svg>

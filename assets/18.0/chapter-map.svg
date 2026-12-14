@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" role="img" aria-label="第18章数据复制骨架图：一次写请求依次经过写入口、返回点、复制日志、延迟窗口，主库故障引出切换与脑裂，复制拓扑作为贯穿各步的放大系数">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:17px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .arrow{stroke:#0f766e;stroke-width:2;fill:none}
+      .dash{stroke:#b45309;stroke-width:2;fill:none;stroke-dasharray:6 4}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="470"/>
+  <text class="h" x="30" y="38">第 18 章骨架：一次写怎么搬走 → 等谁确认 → 读到哪一份 → 主库挂了怎么办</text>
+
+  <rect class="box" x="330" y="54" width="260" height="46"/>
+  <text class="t" x="350" y="84">用户改昵称，刷新后又变回去</text>
+  <path class="arrow" d="M460 100 L460 122"/>
+
+  <rect class="blue" x="290" y="122" width="340" height="50"/>
+  <text class="h" x="308" y="153">18.1 写入口：谁能接这次写</text>
+  <path class="arrow" d="M460 172 L460 194"/>
+
+  <rect class="box" x="290" y="194" width="340" height="50"/>
+  <text class="h" x="308" y="225">18.2 返回点：写成功等几个副本</text>
+  <path class="arrow" d="M460 244 L460 266"/>
+
+  <rect class="box" x="290" y="266" width="340" height="50"/>
+  <text class="h" x="308" y="297">18.3 + 18.8 复制日志：记做法还是记结果</text>
+  <path class="arrow" d="M460 316 L460 338"/>
+
+  <rect class="amber" x="290" y="338" width="340" height="50"/>
+  <text class="h" x="308" y="369">18.4 延迟窗口：刚写的那笔去哪了</text>
+  <path class="arrow" d="M460 388 L460 410"/>
+
+  <rect class="blue" x="250" y="410" width="420" height="46"/>
+  <text class="h" x="268" y="441">18.5 + 18.6 切换与脑裂：主库挂了，谁来接班</text>
+
+  <rect class="amber" x="700" y="194" width="190" height="118"/>
+  <text class="h" x="716" y="224">18.7 复制拓扑</text>
+  <text class="s" x="716" y="252">星形 / 链式 / 树形</text>
+  <text class="s" x="716" y="276">决定延迟叠加</text>
+  <text class="s" x="716" y="300">和带宽放大倍数</text>
+  <path class="dash" d="M696 250 L630 250"/>
+  <path class="dash" d="M696 290 L630 290"/>
+
+  <text class="s" x="30" y="450">上半段是写的路，下半段是它要还的账：旧值、切错、双主。</text>
+</svg>

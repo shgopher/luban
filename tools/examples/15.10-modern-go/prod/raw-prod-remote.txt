@@ -1,0 +1,22 @@
+# 环境
+go version go1.24.5 linux/amd64
+# 1 三道门判定器（两端一致）
+=== 版本门控 ===
+strings.CutLast → 挡住：声明 go1.21，API 要 go1.27（先改合同，再改代码）
+errors.AsType → 放行：声明 go1.27，API 要 go1.26
+wg.Go → 挡住：声明 go1.21，API 要 go1.25（先改合同，再改代码）
+=== 并发五必查 ===
+数据竞争 → go test -race
+锁顺序 → 人工画锁依赖图
+锁重入 → 人工查持锁调用
+复制 sync 原语 → go vet copylocks
+goroutine 泄漏 → goroutineleak profile（有盲区）
+=== 性能决策 ===
+没跑 benchmark → 不表态；跑了 -benchmem -count=3 → 才选
+# 2 Go 1.24.5 不能编译 Go 1.27 模块（版本门控实证）
+go: go.mod requires go >= 1.27.1 (running go 1.24.5; GOTOOLCHAIN=local)
+# 3 Go 1.24.5 没有 goroutineleak profile
+当前 Go 版本没有 goroutineleak profile
+# 4 Go 1.24.5 没有 WaitGroup.Go
+# command-line-arguments
+../luban1510-wg.go:3:39: wg.Go undefined (type "sync".WaitGroup has no field or method Go)

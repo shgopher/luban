@@ -1,0 +1,280 @@
+runtime: goroutine stack exceeds 32768-byte limit
+runtime: sp=0x69f8db488390 stack=[0x69f8db488000, 0x69f8db490000]
+fatal error: stack overflow
+
+runtime stack:
+runtime.throw({0x100faa132?, 0x200000008?})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/panic.go:1243 +0x38 fp=0x16f0caa90 sp=0x16f0caa60 pc=0x100dac5b8
+runtime.newstack()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/stack.go:1207 +0x480 fp=0x16f0cabc0 sp=0x16f0caa90 pc=0x100d8e500
+runtime.morestack()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/asm_arm64.s:487 +0x70 fp=0x16f0cabc0 sp=0x16f0cabc0 pc=0x100db18f0
+
+goroutine 1 gp=0x69f8db32c1e0 m=0 mp=0x1012e5e40 [running]:
+main.recurse(0x3d7?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:84 +0x38 fp=0x69f8db488390 sp=0x69f8db488390 pc=0x100f58108
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4883b0 sp=0x69f8db488390 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4883d0 sp=0x69f8db4883b0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4883f0 sp=0x69f8db4883d0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488410 sp=0x69f8db4883f0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488430 sp=0x69f8db488410 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488450 sp=0x69f8db488430 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488470 sp=0x69f8db488450 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488490 sp=0x69f8db488470 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4884b0 sp=0x69f8db488490 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4884d0 sp=0x69f8db4884b0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4884f0 sp=0x69f8db4884d0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488510 sp=0x69f8db4884f0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488530 sp=0x69f8db488510 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488550 sp=0x69f8db488530 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488570 sp=0x69f8db488550 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488590 sp=0x69f8db488570 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4885b0 sp=0x69f8db488590 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4885d0 sp=0x69f8db4885b0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4885f0 sp=0x69f8db4885d0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488610 sp=0x69f8db4885f0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488630 sp=0x69f8db488610 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488650 sp=0x69f8db488630 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488670 sp=0x69f8db488650 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488690 sp=0x69f8db488670 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4886b0 sp=0x69f8db488690 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4886d0 sp=0x69f8db4886b0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4886f0 sp=0x69f8db4886d0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488710 sp=0x69f8db4886f0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488730 sp=0x69f8db488710 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488750 sp=0x69f8db488730 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488770 sp=0x69f8db488750 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488790 sp=0x69f8db488770 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4887b0 sp=0x69f8db488790 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4887d0 sp=0x69f8db4887b0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4887f0 sp=0x69f8db4887d0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488810 sp=0x69f8db4887f0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488830 sp=0x69f8db488810 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488850 sp=0x69f8db488830 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488870 sp=0x69f8db488850 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488890 sp=0x69f8db488870 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4888b0 sp=0x69f8db488890 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4888d0 sp=0x69f8db4888b0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4888f0 sp=0x69f8db4888d0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488910 sp=0x69f8db4888f0 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488930 sp=0x69f8db488910 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488950 sp=0x69f8db488930 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488970 sp=0x69f8db488950 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db488990 sp=0x69f8db488970 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db4889b0 sp=0x69f8db488990 pc=0x100f580f0
+...888 frames elided...
+main.recurse(0x69f8db3c2908?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f8d0 sp=0x69f8db48f8b0 pc=0x100f580f0
+main.recurse(0x69f8db3c29c8?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f8f0 sp=0x69f8db48f8d0 pc=0x100f580f0
+main.recurse(0x69f8db41c320?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f910 sp=0x69f8db48f8f0 pc=0x100f580f0
+main.recurse(0x7?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f930 sp=0x69f8db48f910 pc=0x100f580f0
+main.recurse(0x69f8db3c29b8?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f950 sp=0x69f8db48f930 pc=0x100f580f0
+main.recurse(0x31040c9c606e886a?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f970 sp=0x69f8db48f950 pc=0x100f580f0
+main.recurse(0x100fb23f6?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f990 sp=0x69f8db48f970 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f9b0 sp=0x69f8db48f990 pc=0x100f580f0
+main.recurse(0x1012374b8?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f9d0 sp=0x69f8db48f9b0 pc=0x100f580f0
+main.recurse(0x69f8db3c2a18?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48f9f0 sp=0x69f8db48f9d0 pc=0x100f580f0
+main.recurse(0x69f8db3c2a48?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fa10 sp=0x69f8db48f9f0 pc=0x100f580f0
+main.recurse(0x20?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fa30 sp=0x69f8db48fa10 pc=0x100f580f0
+main.recurse(0x20?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fa50 sp=0x69f8db48fa30 pc=0x100f580f0
+main.recurse(0x2?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fa70 sp=0x69f8db48fa50 pc=0x100f580f0
+main.recurse(0x2?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fa90 sp=0x69f8db48fa70 pc=0x100f580f0
+main.recurse(0x69f8db3c2b28?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fab0 sp=0x69f8db48fa90 pc=0x100f580f0
+main.recurse(0x1700000001?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fad0 sp=0x69f8db48fab0 pc=0x100f580f0
+main.recurse(0x1012e5e40?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48faf0 sp=0x69f8db48fad0 pc=0x100f580f0
+main.recurse(0x188?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fb10 sp=0x69f8db48faf0 pc=0x100f580f0
+main.recurse(0x69f8db41c360?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fb30 sp=0x69f8db48fb10 pc=0x100f580f0
+main.recurse(0x69f8db3c2ba8?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fb50 sp=0x69f8db48fb30 pc=0x100f580f0
+main.recurse(0x69f8db3c2bd8?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fb70 sp=0x69f8db48fb50 pc=0x100f580f0
+main.recurse(0x69f8db41e680?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fb90 sp=0x69f8db48fb70 pc=0x100f580f0
+main.recurse(0x69f8db419800?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fbb0 sp=0x69f8db48fb90 pc=0x100f580f0
+main.recurse(0x12?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fbd0 sp=0x69f8db48fbb0 pc=0x100f580f0
+main.recurse(0x69f8db3c2c78?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fbf0 sp=0x69f8db48fbd0 pc=0x100f580f0
+main.recurse(0x69f8db3c2c58?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fc10 sp=0x69f8db48fbf0 pc=0x100f580f0
+main.recurse(0x69f8db3c2c48?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fc30 sp=0x69f8db48fc10 pc=0x100f580f0
+main.recurse(0x69f8db3c2c78?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fc50 sp=0x69f8db48fc30 pc=0x100f580f0
+main.recurse(0x69f8db3c2ce8?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fc70 sp=0x69f8db48fc50 pc=0x100f580f0
+main.recurse(0x100fac144?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fc90 sp=0x69f8db48fc70 pc=0x100f580f0
+main.recurse(0x100dbc200?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fcb0 sp=0x69f8db48fc90 pc=0x100f580f0
+main.recurse(0x1012e5260?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fcd0 sp=0x69f8db48fcb0 pc=0x100f580f0
+main.recurse(0x1012e5260?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fcf0 sp=0x69f8db48fcd0 pc=0x100f580f0
+main.recurse(0x101295f10?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fd10 sp=0x69f8db48fcf0 pc=0x100f580f0
+main.recurse(0x100fac144?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fd30 sp=0x69f8db48fd10 pc=0x100f580f0
+main.recurse(0x69f8db3c2d78?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fd50 sp=0x69f8db48fd30 pc=0x100f580f0
+main.recurse(0x69f8db3c2e98?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fd70 sp=0x69f8db48fd50 pc=0x100f580f0
+main.recurse(0x1012e5e40?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fd90 sp=0x69f8db48fd70 pc=0x100f580f0
+main.recurse(0x10130de00?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fdb0 sp=0x69f8db48fd90 pc=0x100f580f0
+main.recurse(0x10341e800?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fdd0 sp=0x69f8db48fdb0 pc=0x100f580f0
+main.recurse(0x69f8db3c2e38?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fdf0 sp=0x69f8db48fdd0 pc=0x100f580f0
+main.recurse(0x1012e5e40?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fe10 sp=0x69f8db48fdf0 pc=0x100f580f0
+main.recurse(0x69f8db3c2e98?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fe30 sp=0x69f8db48fe10 pc=0x100f580f0
+main.recurse(0x0?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fe50 sp=0x69f8db48fe30 pc=0x100f580f0
+main.recurse(0x69f8db3c2e98?)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:87 +0x20 fp=0x69f8db48fe70 sp=0x69f8db48fe50 pc=0x100f580f0
+main.overflow()
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:92 +0x2c fp=0x69f8db48fe90 sp=0x69f8db48fe70 pc=0x100f5813c
+main.main()
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.2-goroutine-stack/prod/main.go:26 +0x90 fp=0x69f8db48fea0 sp=0x69f8db48fe90 pc=0x100f57c10
+runtime.main()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:302 +0x380 fp=0x69f8db48ffd0 sp=0x69f8db48fea0 pc=0x100d755c0
+runtime.goexit({})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/asm_arm64.s:1039 +0x4 fp=0x69f8db48ffd0 sp=0x69f8db48ffd0 pc=0x100db3724
+
+goroutine 2 gp=0x69f8db32c780 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:474 +0xb8 fp=0x69f8db3a6f90 sp=0x69f8db3a6f70 pc=0x100dac6c8
+runtime.goparkunlock(...)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:480
+runtime.forcegchelper()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:387 +0xb4 fp=0x69f8db3a6fd0 sp=0x69f8db3a6f90 pc=0x100d758a4
+runtime.goexit({})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/asm_arm64.s:1039 +0x4 fp=0x69f8db3a6fd0 sp=0x69f8db3a6fd0 pc=0x100db3724
+created by runtime.init.7 in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:375 +0x24
+
+goroutine 3 gp=0x69f8db32cd20 m=nil [GC sweep wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:474 +0xb8 fp=0x69f8db3a7770 sp=0x69f8db3a7750 pc=0x100dac6c8
+runtime.goparkunlock(...)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:480
+runtime.bgsweep(0x69f8db36a180)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mgcsweep.go:279 +0x9c fp=0x69f8db3a77b0 sp=0x69f8db3a7770 pc=0x100d5f88c
+runtime.gcenable.gowrap1()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mgc.go:214 +0x20 fp=0x69f8db3a77d0 sp=0x69f8db3a77b0 pc=0x100da2c90
+runtime.goexit({})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/asm_arm64.s:1039 +0x4 fp=0x69f8db3a77d0 sp=0x69f8db3a77d0 pc=0x100db3724
+created by runtime.gcenable in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mgc.go:214 +0x6c
+
+goroutine 4 gp=0x69f8db32cf00 m=nil [GC scavenge wait]:
+runtime.gopark(0x69f8db36a180?, 0x100fc6270?, 0x1?, 0x0?, 0x69f8db32cf00?)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:474 +0xb8 fp=0x69f8db3a7f60 sp=0x69f8db3a7f40 pc=0x100dac6c8
+runtime.goparkunlock(...)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:480
+runtime.(*scavengerState).park(0x1012e50a0)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mgcscavenge.go:425 +0x5c fp=0x69f8db3a7f90 sp=0x69f8db3a7f60 pc=0x100d5d4dc
+runtime.bgscavenge(0x69f8db36a180)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mgcscavenge.go:653 +0x44 fp=0x69f8db3a7fb0 sp=0x69f8db3a7f90 pc=0x100d5da04
+runtime.gcenable.gowrap2()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mgc.go:215 +0x20 fp=0x69f8db3a7fd0 sp=0x69f8db3a7fb0 pc=0x100da2c50
+runtime.goexit({})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/asm_arm64.s:1039 +0x4 fp=0x69f8db3a7fd0 sp=0x69f8db3a7fd0 pc=0x100db3724
+created by runtime.gcenable in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mgc.go:215 +0xac
+
+goroutine 17 gp=0x69f8db4043c0 m=nil [finalizer wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:474 +0xb8 fp=0x69f8db3a2580 sp=0x69f8db3a2560 pc=0x100dac6c8
+runtime.runFinalizers()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mfinal.go:210 +0x100 fp=0x69f8db3a27d0 sp=0x69f8db3a2580 pc=0x100d50a70
+runtime.goexit({})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/asm_arm64.s:1039 +0x4 fp=0x69f8db3a27d0 sp=0x69f8db3a27d0 pc=0x100db3724
+created by runtime.createfing in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mfinal.go:172 +0x78
+
+goroutine 18 gp=0x69f8db4045a0 m=nil [cleanup wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:474 +0xb8 fp=0x69f8db3a2f50 sp=0x69f8db3a2f30 pc=0x100dac6c8
+runtime.goparkunlock(...)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/proc.go:480
+runtime.(*cleanupQueue).dequeue(0x1012e52a0)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mcleanup.go:522 +0x160 fp=0x69f8db3a2f90 sp=0x69f8db3a2f50 pc=0x100d4da50
+runtime.runCleanups()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mcleanup.go:718 +0x40 fp=0x69f8db3a2fd0 sp=0x69f8db3a2f90 pc=0x100d4e1a0
+runtime.goexit({})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/asm_arm64.s:1039 +0x4 fp=0x69f8db3a2fd0 sp=0x69f8db3a2fd0 pc=0x100db3724
+created by runtime.(*cleanupQueue).createGs in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/mcleanup.go:672 +0x108

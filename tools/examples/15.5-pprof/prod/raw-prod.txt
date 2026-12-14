@@ -1,0 +1,95 @@
+$ head -1 /tmp/luban155-server.log
+server up: block_rate=0
+
+# 失败路径 1：block/mutex 采样率默认 0，抓到的 profile 是空的
+$ curl .../debug/pprof/block → go tool pprof -top
+File: luban155-server
+Type: delay
+Time: 2026-12-14 15:54:33 CST
+Showing nodes accounting for 0, 0% of 0 total
+      flat  flat%   sum%        cum   cum%
+
+# 无鉴权：任何人只要能连到这个端口，就能拿走调用栈
+$ curl -o /dev/null -w http_code http://127.0.0.1:6060/debug/pprof/heap
+http_code=200
+
+# 打开采样率后重起：SetBlockProfileRate(1) + SetMutexProfileFraction(1)
+$ curl .../debug/pprof/profile?seconds=3 → go tool pprof -top
+File: luban155-server
+Type: cpu
+Time: 2026-12-14 15:54:35 CST
+Duration: 3.10s, Total samples = 790ms (25.48%)
+Showing nodes accounting for 790ms, 100% of 790ms total
+Showing top 8 nodes out of 30
+      flat  flat%   sum%        cum   cum%
+     410ms 51.90% 51.90%      410ms 51.90%  runtime.kevent
+     190ms 24.05% 75.95%      190ms 24.05%  runtime.pthread_cond_wait
+     160ms 20.25% 96.20%      160ms 20.25%  runtime.pthread_cond_signal
+      20ms  2.53% 98.73%       20ms  2.53%  crypto/internal/fips140/sha256.blockSHA2
+      10ms  1.27%   100%       10ms  1.27%  runtime.pthread_mutex_lock
+         0     0%   100%       20ms  2.53%  crypto/internal/fips140/sha256.(*Digest).Write
+         0     0%   100%       20ms  2.53%  crypto/internal/fips140/sha256.block
+
+$ curl .../debug/pprof/heap → alloc_space / inuse_space
+File: luban155-server
+Type: alloc_space
+Time: 2026-12-14 15:54:38 CST
+Showing nodes accounting for 102.40MB, 99.03% of 103.41MB total
+Dropped 21 nodes (cum <= 0.52MB)
+Showing top 5 nodes out of 25
+      flat  flat%   sum%        cum   cum%
+   98.84MB 95.58% 95.58%    98.84MB 95.58%  main.allocHot (inline)
+       2MB  1.94% 97.51%        3MB  2.90%  runtime.mallocgc
+       1MB  0.97% 98.48%        1MB  0.97%  runtime.mallocgcSmallScanNoHeaderSC2
+    0.57MB  0.55% 99.03%     0.57MB  0.55%  runtime/pprof.StartCPUProfile
+         0     0% 99.03%    98.84MB 95.58%  main.main.func2
+
+File: luban155-server
+Type: inuse_space
+Time: 2026-12-14 15:54:38 CST
+Showing nodes accounting for 9810.37kB, 95.04% of 10322.38kB total
+Showing top 5 nodes out of 46
+      flat  flat%   sum%        cum   cum%
+    7175kB 69.51% 69.51%     7175kB 69.51%  main.allocHot
+    1026kB  9.94% 79.45%  1538.01kB 14.90%  runtime.mallocgc
+  578.66kB  5.61% 85.05%   578.66kB  5.61%  runtime/pprof.StartCPUProfile
+  518.65kB  5.02% 90.08%   518.65kB  5.02%  syscall.init.func1
+  512.05kB  4.96% 95.04%   512.05kB  4.96%  internal/sync.runtime_SemacquireMutex
+
+$ curl .../debug/pprof/block → go tool pprof -top
+File: luban155-server
+Type: delay
+Time: 2026-12-14 15:54:39 CST
+Showing nodes accounting for 24.62s, 99.59% of 24.72s total
+Dropped 11 nodes (cum <= 0.12s)
+Showing top 6 nodes out of 14
+      flat  flat%   sum%        cum   cum%
+    16.31s 65.98% 65.98%     16.31s 65.98%  sync.(*Mutex).Lock (inline)
+     5.31s 21.48% 87.46%      5.31s 21.48%  runtime.chansend1
+        3s 12.14% 99.59%         3s 12.14%  runtime.selectgo
+         0     0% 99.59%      5.31s 21.48%  main.blockWork
+         0     0% 99.59%     16.31s 65.98%  main.lockWork
+
+$ curl .../debug/pprof/mutex → go tool pprof -top
+File: luban155-server
+Type: delay
+Time: 2026-12-14 15:54:39 CST
+Showing nodes accounting for 22.31s, 100% of 22.31s total
+Dropped 44 nodes (cum <= 0.11s)
+      flat  flat%   sum%        cum   cum%
+    22.31s   100%   100%     22.31s   100%  sync.(*Mutex).Unlock (inline)
+         0     0%   100%     22.31s   100%  main.lockWork
+         0     0%   100%     22.31s   100%  main.main.func1
+
+$ curl .../debug/pprof/goroutine?debug=1 | head -8
+goroutine profile: total 9
+3 @ 0x102f00758 0x102edcbb4 0x102edcb95 0x102f01bb8 0x102f0aec4 0x1030abc88 0x1030abc21 0x1030abc1d 0x1030abfe0 0x102f07774
+#	0x102f01bb7	internal/sync.runtime_SemacquireMutex+0x27	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/sema.go:95
+#	0x102f0aec3	internal/sync.(*Mutex).lockSlow+0x173		/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/sync/mutex.go:149
+#	0x1030abc87	internal/sync.(*Mutex).Lock+0x97		/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/sync/mutex.go:70
+#	0x1030abc20	sync.(*Mutex).Lock+0x30				/opt/homebrew/Cellar/go/1.27.1/libexec/src/sync/mutex.go:46
+#	0x1030abc1c	main.lockWork+0x2c				/Users/shgopher/Desktop/family/luban/tools/examples/15.5-pprof/prod/server.go:42
+#	0x1030abfdf	main.main.func1+0x1f				/Users/shgopher/Desktop/family/luban/tools/examples/15.5-pprof/prod/server.go:75
+
+# 可退：停掉进程，采样率随进程消失；再次启动默认回到 0
+server up: block_rate=0

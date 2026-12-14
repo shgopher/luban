@@ -1,0 +1,13 @@
+tick=01
+tick=02 timer=A
+tick=03 net=fd7->G1
+tick=04 timer=T(period=4) sysmon=check(busy=4)+retake
+tick=05 timer=B
+tick=06
+tick=07 timer=C net=fd9->G2
+tick=08 timer=T(period=4) sysmon=check(busy=4)+retake
+tick=09
+tick=10
+tick=11
+tick=12 timer=T(period=4) sysmon=check(busy=4)+retake+forceGC
+totals: timer_fire=6 net_ready=2 sysmon_retake=3 force_gc=1

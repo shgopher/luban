@@ -1,0 +1,43 @@
+=== P0 环境 ===
+MySQL 8.0.46 · Redis 7.4.1（会话令牌）
+
+=== P1 复位到 version=1，两个从库追平 ===
+master/reset                 version=1 nickname=旧昵称
+rep1/reset                   version=1 nickname=旧昵称
+rep2/reset                   version=1 nickname=旧昵称
+
+=== P2 停 rep2 重放线程，制造复制延迟 ===
+MySQL 侧执行：STOP REPLICA SQL_THREAD;（只停重放，I/O 线程仍在拉日志）
+
+=== P3 无令牌：写完立刻读，随机落到 rep2 ===
+read/no-token/rep2           version=1 nickname=旧昵称
+read/master                  version=2 nickname=新昵称
+↑ 写己之写违例：写返回后读自己的数据，拿到的还是旧值
+
+=== P4 粘性路由：会话固定在 rep2，单调读成立但读己之写仍违例 ===
+read/sticky/rep2#1           version=1 nickname=
+read/sticky/rep2#2           version=1 nickname=
+↑ 单调读成立：同一个副本版本只增不减（1→1）；但它是旧副本，读己之写照样违例
+
+=== P5 单调读违例：先读新副本 rep1，再读旧副本 rep2 ===
+read/cross-replica#1         version=2 nickname=
+read/cross-replica#2         version=1 nickname=
+↑ 版本从 2 退到 1：单调读被破坏
+
+=== P6 令牌路由：读前先确认副本追到令牌版本，不满足就等/回主库 ===
+session:u1 token=2
+read/token/rep2/timeout->fallback-master version=2 nickname=新昵称
+↑ 可退：等待超时改读主库，宁可多花一次往返也不读到旧值
+
+=== P7 失败路径一：令牌被删（换设备/会话过期）===
+read/token-missing/rep2      version=1 nickname=旧昵称
+↑ 令牌丢失后退回无保证状态，等价于 P3
+
+=== P8 失败路径二：令牌比副本新，但副本始终追不上 → 等待超时 ===
+session:u1 token=99（写入从未发生的版本）
+waitReplica(rep2, 99) = -1（-1 表示 2 秒内始终没追上）
+↑ 生产上此时必须读主库或直接失败，不能假装满足令牌返回旧值
+
+=== P9 可退：关掉令牌逻辑，退回普通读写分离 ===
+只保留 none 路由即可（P3），代价是放弃 RYW/MR 承诺；
+恢复的方式是把 session token 重新写回 Redis 并启用 waitReplica。

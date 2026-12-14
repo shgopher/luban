@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="t d">
+  <title id="t">因果气泡：评论先于帖子出现</title>
+  <desc id="d">用户发帖子 P，另一用户看到 P 后评论 C，因此 P 因果先于 C。但某个副本只先收到了 C、还没收到 P，用户就看到了“回复一条不存在的帖子”。因果一致要求任何副本都不能先看到 C 再看到 P。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="13" fill="#b45309">因果序 P → C，但同步顺序把 C 先送到，就冒出“因果气泡”</text>
+
+  <g font-family="sans-serif" font-size="13">
+    <text x="24" y="66" fill="#0f766e">第三步用户看到的页面（错误）：</text>
+    <rect x="24" y="80" width="632" height="92" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <rect x="40" y="96" width="600" height="26" rx="6" fill="#dbeafe"/>
+    <text x="52" y="114" fill="#1d4ed8">评论 C：讲得清楚（回复了帖子 P）</text>
+    <rect x="40" y="128" width="600" height="34" rx="6" fill="#fef3c7"/>
+    <text x="52" y="149" fill="#b45309">帖子 P：还没同步到，页面点进去是空的</text>
+  </g>
+
+  <g font-family="sans-serif" font-size="12" fill="#0f766e">
+    <text x="24" y="204">同步时序（同一个副本）：</text>
+    <line x1="150" y1="236" x2="620" y2="236" stroke="#0f766e" stroke-width="2"/>
+    <circle cx="200" cy="236" r="7" fill="#b45309"/>
+    <text x="188" y="262" fill="#b45309">C 先到</text>
+    <text x="176" y="280" fill="#b45309">t=1</text>
+    <circle cx="470" cy="236" r="7" fill="#1d4ed8"/>
+    <text x="458" y="262" fill="#1d4ed8">P 后到</text>
+    <text x="446" y="280" fill="#1d4ed8">t=2</text>
+    <text x="300" y="228" fill="#b45309">← 这两秒里，C 可见而 P 不可见 = 气泡窗口 →</text>
+  </g>
+
+  <rect x="24" y="300" width="632" height="26" rx="6" fill="#ecfdf5"/>
+  <text x="36" y="318" font-family="sans-serif" font-size="12" fill="#0f766e">因果一致：把 C 缓冲起来，直到它依赖的 P 到达再一起投递，气泡消失</text>
+</svg>

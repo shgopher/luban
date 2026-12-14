@@ -1,0 +1,18 @@
+env: go version go1.24.5 linux/amd64 / Linux x86_64
+--- normal: 20ms 后收到 ping ---
+mode=normal read_ok=4B payload=ping elapsed_bucket=lt50ms
+--- timeout: 不发字节，等 250ms deadline ---
+mode=timeout read_err=i/o timeout elapsed_bucket=ge250ms
+--- eof: 对端直接关连接 ---
+mode=eof read_err=EOF elapsed_bucket=lt50ms
+--- snapshot: Read 阻塞时的 goroutine 栈 ---
+goroutine 7 [IO wait]:
+internal/poll.(*FD).Read(0xc00009c100, {0xc0000121b0, 0x10, 0x10})
+net.(*conn).Read(0xc00002e080, {0xc0000121b0?, 0x65fec0?, 0x65fec0?})
+--- schedtrace: GODEBUG=schedtrace=100 的调度行（取前两条） ---
+SCHED 0ms: gomaxprocs=1 idleprocs=0 threads=4 spinningthreads=0 needspinning=1 idlethreads=0 runqueue=0 [2]
+SCHED 107ms: gomaxprocs=1 idleprocs=1 threads=5 spinningthreads=0 needspinning=0 idlethreads=1 runqueue=0 [0]
+--- schedtrace=abc: 无效值被静默忽略（两端一致） ---
+exit=0 first_line=mode=normal read_ok=4B payload=ping elapsed_bucket=lt50ms
+--- asynctimerchan=1: 同一命令在 Go 1.27 与 Go 1.24 的分叉 ---
+exit=0 first_line=mode=normal read_ok=4B payload=ping elapsed_bucket=lt50ms

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <rect width="760" height="430" fill="#fcfbf8"/>
+  <text x="380" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#1c1917">会话令牌时序：写完之后，读怎么才能不倒退</text>
+  <text x="380" y="54" text-anchor="middle" font-size="12" fill="#57534e">同一会话：写主库 → 记令牌 → 读副本前先比版本</text>
+
+  <!-- 三条泳道 -->
+  <line x1="60" y1="82" x2="700" y2="82" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="70" y="100" font-size="13" font-weight="600" fill="#0f766e">客户端</text>
+  <line x1="60" y1="170" x2="700" y2="170" stroke="#b45309" stroke-width="1.5"/>
+  <text x="70" y="188" font-size="13" font-weight="600" fill="#b45309">主库 leader</text>
+  <line x1="60" y1="258" x2="700" y2="258" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="70" y="276" font-size="13" font-weight="600" fill="#1d4ed8">副本 follower</text>
+  <line x1="60" y1="346" x2="700" y2="346" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="70" y="364" font-size="13" font-weight="600" fill="#7c3aed">Redis 会话令牌</text>
+
+  <!-- 时间轴刻度 -->
+  <g font-size="11" fill="#78716c" text-anchor="middle">
+    <text x="180" y="78">t1 写</text>
+    <text x="330" y="78">t2 记令牌</text>
+    <text x="500" y="78">t3 读</text>
+    <text x="650" y="78">t4 追上</text>
+  </g>
+
+  <!-- 写主库 -->
+  <line x1="180" y1="100" x2="180" y2="164" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="190" y="140" font-size="12" fill="#1c1917">① 写 v=2</text>
+  <!-- 主库返回 -->
+  <line x1="195" y1="164" x2="195" y2="104" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="205" y="155" font-size="11" fill="#57534e">返回 version=2</text>
+
+  <!-- 记令牌 -->
+  <line x1="330" y1="100" x2="330" y2="340" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="340" y="330" font-size="12" fill="#0f766e">② SET session:u1 = 2</text>
+  <text x="340" y="130" font-size="11" fill="#57534e">令牌随会话走，换设备也带得走</text>
+
+  <!-- 读副本：带令牌 -->
+  <line x1="500" y1="288" x2="500" y2="100" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="510" y="248" font-size="11" fill="#1d4ed8">③ 读，带 token=2</text>
+
+  <!-- 副本版本判断 -->
+  <rect x="560" y="278" width="128" height="56" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="624" y="298" text-anchor="middle" font-size="11" fill="#1d4ed8">副本 version=1</text>
+  <text x="624" y="314" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">1 &lt; 2 → 等 / 回主库</text>
+
+  <!-- 三种读路由的结果 -->
+  <g font-size="11">
+    <rect x="90" y="386" width="180" height="30" rx="5" fill="#fef3c7" stroke="#b45309"/>
+    <text x="180" y="405" text-anchor="middle" fill="#78350f">无令牌：读到 v=1（RYW 违例）</text>
+    <rect x="290" y="386" width="180" height="30" rx="5" fill="#fef3c7" stroke="#b45309"/>
+    <text x="380" y="405" text-anchor="middle" fill="#78350f">粘性：两次都 v=1（MR 成立）</text>
+    <rect x="490" y="386" width="180" height="30" rx="5" fill="#dcfce7" stroke="#15803d"/>
+    <text x="580" y="405" text-anchor="middle" fill="#14532d">令牌：等到 v≥2 才返回</text>
+  </g>
+
+  <defs>
+    <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" role="img" aria-label="复制延迟与陈旧读时间线：主库在 t0 提交 v2，快副本在读取时刻前已追上，停掉重放的副本仍返回 v1，读到 v2 需要等到版本位点或走主库">
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="560" fill="#fcfbf8"/>
+  <g font-family="-apple-system, PingFang SC, Microsoft YaHei, sans-serif">
+    <text x="550" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2937">写完立刻读：同一个时刻，三个副本给出两个答案</text>
+    <text x="550" y="70" text-anchor="middle" font-size="14" fill="#6b7280">时间向右；L 是副本追上这笔写所需的时间，Δ 是写后过多久发起读</text>
+
+    <!-- 时间轴 -->
+    <line x1="80" y1="130" x2="1030" y2="130" stroke="#9ca3af" stroke-width="2" marker-end="url(#arrow-amber)"/>
+    <text x="1040" y="135" font-size="13" fill="#6b7280">时间</text>
+    <line x1="220" y1="118" x2="220" y2="470" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="220" y="110" text-anchor="middle" font-size="13" fill="#1d4ed8" font-weight="600">t0 主库提交</text>
+    <line x1="470" y1="118" x2="470" y2="470" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="470" y="110" text-anchor="middle" font-size="13" fill="#dc2626" font-weight="600">读发生 Δ</text>
+    <line x1="820" y1="118" x2="820" y2="470" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="820" y="110" text-anchor="middle" font-size="13" fill="#0f766e" font-weight="600">W = L 的 p99</text>
+
+    <!-- 陈旧窗口 -->
+    <rect x="220" y="150" width="600" height="24" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="520" y="167" text-anchor="middle" font-size="13" fill="#b45309" font-weight="600">陈旧窗口：这段时间内读副本可能拿到旧值</text>
+
+    <!-- 主库 -->
+    <text x="80" y="228" font-size="15" font-weight="700" fill="#1f2937">主库</text>
+    <rect x="220" y="200" width="130" height="44" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="285" y="228" text-anchor="middle" font-size="14" fill="#1d4ed8">提交 v2</text>
+    <text x="375" y="228" font-size="13" fill="#1d4ed8">读主库 → v2（写后读主兜底）</text>
+
+    <!-- 快副本 rep1 -->
+    <text x="80" y="300" font-size="15" font-weight="700" fill="#1f2937">副本 rep1</text>
+    <rect x="320" y="272" width="130" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="385" y="300" text-anchor="middle" font-size="14" fill="#0f766e">已重放到 v2</text>
+    <path d="M 350 200 L 350 272" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+    <text x="470" y="300" font-size="13" fill="#0f766e">读 rep1 → v2</text>
+
+    <!-- 慢副本 rep2 -->
+    <text x="80" y="372" font-size="15" font-weight="700" fill="#1f2937">副本 rep2</text>
+    <rect x="600" y="344" width="200" height="44" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="700" y="372" text-anchor="middle" font-size="14" fill="#b45309">仍是 v1（重放线程停了）</text>
+    <text x="820" y="372" font-size="13" fill="#b45309">读 rep2 → v1（陈旧读）</text>
+
+    <!-- 版本等待 -->
+    <text x="80" y="444" font-size="15" font-weight="700" fill="#1f2937">版本等待</text>
+    <path d="M 470 420 L 820 420" fill="none" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow-teal)"/>
+    <text x="645" y="442" text-anchor="middle" font-size="13" fill="#0f766e">WAIT_FOR_EXECUTED_GTID_SET(写返回的 GTID) 等到追上再返回</text>
+
+    <text x="360" y="505" text-anchor="middle" font-size="14" fill="#4b5563">P(陈旧读) = P(L &gt; Δ) = 读落在陈旧窗口内的比例；Δ 越小，比例越高</text>
+    <text x="360" y="530" text-anchor="middle" font-size="12" fill="#6b7280">图中时间位置为示意，与正文的手算示例同构；实测数字见示例区 raw.txt</text>
+  </g>
+</svg>

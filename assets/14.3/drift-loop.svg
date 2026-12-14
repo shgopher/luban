@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-labelledby="title desc">
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <title id="title">漂移检测闭环</title>
+  <desc id="desc">Git 期望态、运行实际态、规范化比对、分级动作与回写闭环</desc>
+  <g font-family="system-ui, sans-serif" font-size="15" fill="#292524">
+    <text x="28" y="36" font-size="19" font-weight="700">漂移检测闭环：先规范化，再比对，按级别决定动作</text>
+    <rect x="40" y="80" width="170" height="88" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="125" y="108" text-anchor="middle" font-weight="700" fill="#0f766e">Git 期望态</text>
+    <text x="125" y="132" text-anchor="middle">replicas=3</text>
+    <text x="125" y="152" text-anchor="middle">image=v1.2.0</text>
+    <path d="M210 124 L280 124" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="280" y="80" width="180" height="88" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="370" y="108" text-anchor="middle" font-weight="700" fill="#0f766e">规范化</text>
+    <text x="370" y="132" text-anchor="middle">剔时间戳 / 版本号</text>
+    <text x="370" y="152" text-anchor="middle">剔服务端字段</text>
+    <path d="M460 124 L530 124" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="530" y="80" width="170" height="88" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="615" y="108" text-anchor="middle" font-weight="700" fill="#0f766e">逐字段 diff</text>
+    <text x="615" y="132" text-anchor="middle">修改 / 新增 / 删除</text>
+    <text x="615" y="152" text-anchor="middle">字符串或整数比对</text>
+    <path d="M700 124 L770 124" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="770" y="80" width="90" height="88" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="815" y="108" text-anchor="middle" font-weight="700" fill="#0f766e">分级</text>
+    <text x="815" y="132" text-anchor="middle">P0-P3</text>
+    <text x="815" y="152" text-anchor="middle">动作</text>
+    <path d="M815 168 L815 225" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="510" y="225" width="350" height="60" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="685" y="249" text-anchor="middle" font-weight="700" fill="#b45309">P2 / P1 / P0：告警、冻结发布、人工确认</text>
+    <text x="685" y="271" text-anchor="middle">止血中的改动不自动纠正</text>
+    <path d="M510 255 L360 255 L360 168" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="40" y="225" width="320" height="60" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="200" y="249" text-anchor="middle" font-weight="700" fill="#1d4ed8">P3：自动纠正 + 写审计 → 回写 Git</text>
+    <text x="200" y="271" text-anchor="middle">仅对可逆、非敏感键开启</text>
+    <path d="M40 255 L20 255 L20 124 L40 124" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+    <text x="450" y="330" text-anchor="middle">只有被 IaC / 配置中心声明过的字段，才进入这条闭环</text>
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

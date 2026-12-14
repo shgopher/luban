@@ -1,0 +1,14 @@
+GOMEMLIMIT=bogus
+fatal error: malformed GOMEMLIMIT; see `go doc runtime/debug.SetMemoryLimit`
+
+runtime stack:
+runtime.throw({0x4c0fad?, 0xa?})
+	/usr/local/go/src/runtime/panic.go:1101 +0x48 fp=0x7ffffd9c4be0 sp=0x7ffffd9c4bb0 pc=0x467c28
+runtime.readGOMEMLIMIT()
+	/usr/local/go/src/runtime/mgcpacer.go:1342 +0xaf fp=0x7ffffd9c4c10 sp=0x7ffffd9c4be0 pc=0x4226af
+runtime.gcinit()
+	/usr/local/go/src/runtime/mgc.go:187 +0x2e fp=0x7ffffd9c4c40 sp=0x7ffffd9c4c10 pc=0x4196ce
+runtime.schedinit()
+	/usr/local/go/src/runtime/proc.go:855 +0x1cf fp=0x7ffffd9c4cd0 sp=0x7ffffd9c4c40 pc=0x43a78f
+runtime.rt0_go()
+	/usr/local/go/src/runtime/asm_amd64.s:349 +0x11c fp=0x7ffffd9c4cd8 sp=0x7ffffd9c4cd0 pc=0x46bfbc

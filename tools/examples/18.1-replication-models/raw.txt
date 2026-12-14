@@ -1,0 +1,26 @@
+本机 go1.27.1 darwin/arm64，2026-12-14：
+
+$ cd tools/examples/18.1-replication-models
+$ go run main.go
+A 单主异步: 200 QPS x 30s = 6000 个已提交写可能丢
+B 多主同 key: 10 x 10 x 0.015 = 1.5 次/秒 (两地各 10 次/秒, 单向延迟 15ms)
+C 读写 quorum: N=3..7 共 80 组 W+R>N, 其中 19 组允许两次写落在不相交副本上
+
+$ go run gossip.go
+N=100    fanout=3  轮数 中位= 6 p95= 7  消息 中位=   732  每节点均摊=7.3
+N=1000   fanout=3  轮数 中位= 8 p95= 9  消息 中位=  8511  每节点均摊=8.5
+N=10000  fanout=3  轮数 中位=11 p95=11  消息 中位=124530  每节点均摊=12.5
+
+远程 root@189.24.91.75，go1.24.5 linux/amd64，/tmp/vbyqq437-verify/（目录保留，未删远程任何内容）：
+
+$ cd /tmp/vbyqq437-verify && go run main.go
+A 单主异步: 200 QPS x 30s = 6000 个已提交写可能丢
+B 多主同 key: 10 x 10 x 0.015 = 1.5 次/秒 (两地各 10 次/秒, 单向延迟 15ms)
+C 读写 quorum: N=3..7 共 80 组 W+R>N, 其中 19 组允许两次写落在不相交副本上
+
+$ cd /tmp/vbyqq437-verify && go run gossip.go
+N=100    fanout=3  轮数 中位= 6 p95= 7  消息 中位=   732  每节点均摊=7.3
+N=1000   fanout=3  轮数 中位= 8 p95= 9  消息 中位=  8511  每节点均摊=8.5
+N=10000  fanout=3  轮数 中位=11 p95=11  消息 中位=124530  每节点均摊=12.5
+
+两端逐字一致；远程只有一条无害提示：go: warning: ignoring go.mod in system temp root /tmp。

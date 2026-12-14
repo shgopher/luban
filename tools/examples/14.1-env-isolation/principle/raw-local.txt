@@ -1,0 +1,13 @@
+== ① 连接串守卫（清单：env -> 目标库 host） ==
+  dev      -> pg-dev.internal      PASS
+  staging  -> pg-staging.internal  PASS
+  prod     -> pg-prod.internal     PASS
+  staging  -> pg-prod.internal     VIOLATION
+  dev      -> pg-prod.internal     VIOLATION
+  合计 5 条，违例 2 条
+
+== ② 爆炸半径（假设 prod 失陷；n=3） ==
+  共享账号+共享VPC           网络可达=3 凭证可达=3 → 爆炸半径=3
+  独立账号（同VPC）           网络可达=3 凭证可达=1 → 爆炸半径=3
+  独立VPC（共享账号）          网络可达=1 凭证可达=3 → 爆炸半径=3
+  独立集群+独立账号            网络可达=1 凭证可达=1 → 爆炸半径=1

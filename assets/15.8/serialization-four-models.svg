@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 460" width="680" height="460" role="img" aria-label="四种并发模型的状态串行化结构：线程靠锁、CSP靠通道交接、Actor靠mailbox单线程消费、数据流靠分片后reduce">
+  <rect width="680" height="460" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">同一个计数器，四种「谁说了算」</text>
+  <text x="340" y="52" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">蓝色块是共享状态；teal 是串行化它的机制；箭头是数据/消息的流向</text>
+
+  <!-- 线程 + 锁 -->
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <rect x="28" y="74" width="624" height="82" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="44" y="98" font-size="14" font-weight="700" fill="#1d4ed8">线程 + 共享内存</text>
+    <text x="44" y="118" font-size="11.5" fill="#374151">四个 goroutine 同时盯着同一块状态</text>
+    <rect x="300" y="96" width="72" height="44" rx="6" fill="#1d4ed8" opacity="0.85"/>
+    <text x="336" y="124" text-anchor="middle" font-size="12" fill="#ffffff">counter</text>
+    <g stroke="#0f766e" stroke-width="2">
+      <line x1="150" y1="118" x2="296" y2="118"/><line x1="200" y1="140" x2="296" y2="128"/>
+      <line x1="470" y1="118" x2="376" y2="118"/><line x1="520" y1="140" x2="376" y2="128"/>
+    </g>
+    <rect x="150" y="80" width="60" height="20" rx="4" fill="#0f766e"/>
+    <text x="180" y="94" text-anchor="middle" font-size="10.5" fill="#fff">锁 serializes</text>
+    <text x="560" y="122" font-size="11" fill="#b45309">失败：锁粒度/死锁</text>
+  </g>
+
+  <!-- CSP -->
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <rect x="28" y="166" width="624" height="82" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="44" y="190" font-size="14" font-weight="700" fill="#0f766e">CSP（Go channel）</text>
+    <text x="44" y="210" font-size="11.5" fill="#374151">状态搬进一个 owner goroutine，别人只发「加几次」</text>
+    <g fill="#0f766e" opacity="0.85">
+      <rect x="150" y="196" width="40" height="22" rx="4"/><rect x="200" y="196" width="40" height="22" rx="4"/>
+      <rect x="250" y="196" width="40" height="22" rx="4"/>
+    </g>
+    <g stroke="#0f766e" stroke-width="2" marker-end="url(#ar)">
+      <line x1="190" y1="207" x2="368" y2="207"/><line x1="240" y1="207" x2="368" y2="207"/><line x1="290" y1="207" x2="368" y2="207"/>
+    </g>
+    <rect x="372" y="188" width="94" height="46" rx="6" fill="#0f766e" opacity="0.85"/>
+    <text x="419" y="216" text-anchor="middle" font-size="11.5" fill="#fff">owner</text>
+    <rect x="478" y="196" width="72" height="34" rx="6" fill="#1d4ed8" opacity="0.85"/>
+    <text x="514" y="217" text-anchor="middle" font-size="12" fill="#fff">counter</text>
+    <text x="566" y="214" font-size="11" fill="#b45309">失败：互等/泄漏</text>
+  </g>
+
+  <!-- Actor -->
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <rect x="28" y="258" width="624" height="82" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="44" y="282" font-size="14" font-weight="700" fill="#0f766e">Actor（mailbox）</text>
+    <text x="44" y="302" font-size="11.5" fill="#374151">每个 Actor 一个收件箱，单线程逐条消费，带 reply 保序</text>
+    <g fill="#0f766e" opacity="0.85">
+      <rect x="170" y="288" width="40" height="22" rx="4"/><rect x="220" y="288" width="40" height="22" rx="4"/>
+      <rect x="270" y="288" width="40" height="22" rx="4"/>
+    </g>
+    <g stroke="#0f766e" stroke-width="2" marker-end="url(#ar)">
+      <line x1="210" y1="299" x2="360" y2="299"/><line x1="260" y1="299" x2="360" y2="299"/><line x1="310" y1="299" x2="360" y2="299"/>
+    </g>
+    <rect x="364" y="280" width="120" height="44" rx="6" fill="#fbbf24" opacity="0.85"/>
+    <text x="424" y="298" text-anchor="middle" font-size="11" fill="#7c2d12">mailbox（队列）</text>
+    <text x="424" y="315" text-anchor="middle" font-size="10" fill="#7c2d12">单线程 FIFO 消费</text>
+    <rect x="500" y="288" width="72" height="34" rx="6" fill="#1d4ed8" opacity="0.85"/>
+    <text x="536" y="309" text-anchor="middle" font-size="12" fill="#fff">state</text>
+    <text x="580" y="308" font-size="11" fill="#b45309">失败：邮箱爆炸</text>
+  </g>
+
+  <!-- 数据流 -->
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <rect x="28" y="350" width="624" height="82" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="44" y="374" font-size="14" font-weight="700" fill="#1d4ed8">数据流（map-reduce）</text>
+    <text x="44" y="394" font-size="11.5" fill="#374151">先分片各算各的，最后单点求和；状态是不可变的局部值</text>
+    <g fill="#1d4ed8" opacity="0.8">
+      <rect x="170" y="386" width="52" height="30" rx="4"/><rect x="232" y="386" width="52" height="30" rx="4"/>
+      <rect x="294" y="386" width="52" height="30" rx="4"/>
+    </g>
+    <g font-size="10.5" fill="#fff" text-anchor="middle">
+      <text x="196" y="405">片1</text><text x="258" y="405">片2</text><text x="320" y="405">片3</text>
+    </g>
+    <g stroke="#0f766e" stroke-width="2" marker-end="url(#ar)">
+      <line x1="222" y1="401" x2="398" y2="411"/><line x1="284" y1="401" x2="398" y2="411"/><line x1="346" y1="401" x2="398" y2="411"/>
+    </g>
+    <rect x="402" y="386" width="96" height="34" rx="6" fill="#0f766e" opacity="0.85"/>
+    <text x="450" y="407" text-anchor="middle" font-size="11.5" fill="#fff">reduce 求和</text>
+    <text x="512" y="407" font-size="11" fill="#b45309">失败：反压/状态膨胀</text>
+  </g>
+
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,19 @@
+=== 1 同一条 UPDATE，三种日志长什么样 ===
+STATEMENT  UPDATE orders SET status='closed', score=RAND() WHERE id=42;  (60 B)
+ROW        {"t":"orders","where":{"id":42,"status":"open","score":81},"before":{"id":42,"status":"open","score":81},"after":{"id":42,"status":"closed","score":81}}  (152 B)
+LOGICAL    {"t":"orders","op":"u","pk":42,"set":{"score":81,"status":"closed"}}  (68 B)
+
+=== 2 主库执行后，备库重放结果 ===
+主库执行          id=42 status=closed score=81
+STATEMENT 备库重放 id=42 status=closed score=86
+ROW       备库重放 id=42 status=closed score=81
+LOGICAL   备库重放 id=42 status=closed score=81
+
+=== 3 一条语句改成 10 万行：日志体积 ===
+STATEMENT 1 条 × 60 B = 60 B
+ROW       100000 条 × 152 B = 15200000 B
+LOGICAL   100000 条 × 68 B = 6800000 B
+
+=== 4 定位一行要比较多少次（表内 10000 行）===
+有主键：按 id=42 定位，1 次比较
+无主键：逐行比对所有列，最多 10000 次比较

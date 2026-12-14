@@ -1,0 +1,57 @@
+# 环境
+go version go1.27.1 darwin/arm64
+# 1 三道门判定器（两端一致）
+=== 版本门控 ===
+strings.CutLast → 挡住：声明 go1.21，API 要 go1.27（先改合同，再改代码）
+errors.AsType → 放行：声明 go1.27，API 要 go1.26
+wg.Go → 挡住：声明 go1.21，API 要 go1.25（先改合同，再改代码）
+=== 并发五必查 ===
+数据竞争 → go test -race
+锁顺序 → 人工画锁依赖图
+锁重入 → 人工查持锁调用
+复制 sync 原语 → go vet copylocks
+goroutine 泄漏 → goroutineleak profile（有盲区）
+=== 性能决策 ===
+没跑 benchmark → 不表态；跑了 -benchmem -count=3 → 才选
+# 2 现代写法串烧
+invalid c-3: amount 0: must be > 0
+valid=[a-1 b-2] total=350 bad=2
+contains b-2: true
+cheapest: a-1 100
+workers done: 3
+init once
+# 3 go fix 版本门控：go 1.21.0 不动三段式 for
+(go fix -diff 无输出)
+# 4 抬到 go 1.27.1 后给出 diff，随后改回
+--- /Users/shgopher/Desktop/family/luban/tools/examples/15.10-modern-go/migration/main.go (old)
++++ /Users/shgopher/Desktop/family/luban/tools/examples/15.10-modern-go/migration/main.go (new)
+@@ -4,7 +4,7 @@
+ 
+ func main() {
+ 	total := 0
+-	for i := 0; i < 10; i++ {
++	for i := range 10 {
+ 		total += i
+ 	}
+ 	fmt.Println(total)
+# 5 stdversion 门控：用 go1.27 的 CutLast，声明仍是 go 1.21
+# github.com/shgopher/luban/tools/examples/15.10-modern-go/migration
+./toonew.go:10:20: strings.CutLast requires go1.27 or later (file is go1.21)
+FAIL	github.com/shgopher/luban/tools/examples/15.10-modern-go/migration [build failed]
+FAIL
+# 6 go vet copylocks（真报错）
+prod/copylock/main.go:15:9: inc passes lock by value: github.com/shgopher/luban/tools/examples/15.10-modern-go/prod/copylock.counter contains sync.Mutex
+# 7 go run -race 抓真实数据竞争（只留稳定行）
+WARNING: DATA RACE
+  main.main.func1()
+  main.main.func1()
+n = 2
+Found 1 data race(s)
+# 8 goroutineleak profile（只留稳定行）
+=== goroutineleak ===
+goroutineleak profile: total 1
+#	0x104687817	main.leak.func1+0x27	/Users/shgopher/Desktop/family/luban/tools/examples/15.10-modern-go/leakdemo/main.go:15
+# 9 可退：go.mod 回到 go 1.21.0
+module github.com/shgopher/luban/tools/examples/15.10-modern-go/migration
+
+go 1.21.0

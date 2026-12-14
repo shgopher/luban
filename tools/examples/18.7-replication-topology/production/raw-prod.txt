@@ -1,0 +1,93 @@
+# 18.7 生产版真实回显（2026-12-14，本机 Docker 29.9.2 / mysql:8.0.46）
+# 网络 luban187-net；容器 t187-m / t187-a / t187-b / t187-c（另有 t187-x 专测 OFF）。
+# root 口令由本机环境注入，run.sh 从 docker inspect 读取；不在正文与稿件中落盘。
+
+## 版本与关键变量
+$ docker exec -i t187-m mysql -uroot -p... -e "SELECT VERSION(), @@server_id, @@log_bin, @@log_replica_updates, @@binlog_format\G"
+     v: 8.0.46
+   sid: 1
+logbin: 1
+ logru: 1
+   fmt: ROW
+$ SHOW VARIABLES LIKE 'log_slave_updates';      -> ON
+$ SHOW VARIABLES LIKE 'log_replica_updates';    -> ON
+
+## 星形：主库直发三份
+$ SHOW PROCESSLIST | grep -c 'Binlog Dump'      -> 3
+500 行 × 200 字节突发写入前后 Bytes_sent 差值：330120
+$ SELECT CONCAT(COUNT(*),'/',SUM(note='star-burst')) FROM t187db.t
+m: 500/500    a: 500/500    b: 500/500    c: 500/500
+每跳 SOURCE_DELAY=2，100 行标记 star-burst2 的到达时刻（在主库容器内用 mysql 客户端轮询，避免多次 docker exec 造成秒级偏差）：
+t=+0s a=0 b=0 c=0
+t=+1s a=0 b=0 c=0
+t=+2s a=0 b=0 c=0
+t=+3s a=100 b=100 c=100
+t=+4s a=100 b=100 c=100
+t=+6s a=100 b=100 c=100
+t=+7s a=100 b=100 c=100
+
+## 链式：m -> a -> b -> c，每跳 SOURCE_DELAY=2
+$ 各节点 SHOW PROCESSLIST | grep -c 'Binlog Dump'
+m: 1    a: 1    b: 1
+同样 500 行 × 200 字节突发，主库 Bytes_sent 差值：110978
+500 行标记 chain-burst4 的到达时刻：
+t=+0s a=0 b=0 c=0
+t=+1s a=0 b=0 c=0
+t=+2s a=0 b=0 c=0
+t=+3s a=500 b=0 c=0
+t=+4s a=500 b=0 c=0
+t=+6s a=500 b=0 c=0
+t=+7s a=500 b=500 c=0
+t=+8s a=500 b=500 c=0
+t=+10s a=500 b=500 c=500
+t=+11s a=500 b=500 c=500
+（SHOW REPLICA STATUS 的 SQL_Delay 三节点均为 2；Seconds_Behind_Source 在延迟等待期间读到 0，
+  所以正文用「标记行到达时刻」而不是只看这一个字段。）
+
+## 树形：m -> a,b；a -> c
+$ 各节点 SHOW PROCESSLIST | grep -c 'Binlog Dump'
+m: 2    a: 1    b: 0
+同样 500 行 × 200 字节突发，主库 Bytes_sent 差值：220300
+100 行标记 tree-burst3 的到达时刻：
+t=+0s a=0 b=0 c=0
+t=+2s a=0 b=0 c=0
+t=+3s a=0 b=0 c=0
+t=+4s a=100 b=100 c=0
+t=+5s a=100 b=100 c=0
+t=+6s a=100 b=100 c=0
+t=+7s a=100 b=100 c=100
+
+## 失败路径 F1：中继 a 停掉，下游 c 的 IO 线程报错
+$ docker stop t187-a
+$ docker exec -i t187-c mysql ... -e 'SHOW REPLICA STATUS\G'
+                  Source_Host: t187-a
+           Replica_IO_Running: Connecting
+          Replica_SQL_Running: Yes
+                Last_IO_Error: Error reconnecting to source 'root@t187-a:3306'. This was attempt 1/86400, with a delay of 60 seconds between attempts. Message: Can't connect to MySQL server on 't187-a:3306' (111)
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+$ docker start t187-a && docker exec -i t187-c mysql ... -e 'STOP REPLICA; START REPLICA;'
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: 0
+                Last_IO_Error:
+
+## 失败路径 F2：中继 log_replica_updates=OFF
+$ docker run -d --name t187-x ... --log-replica-updates=OFF mysql:8.0.46
+$ SHOW VARIABLES LIKE 'log_replica_updates'
+Variable_name               Value
+log_replica_updates         OFF
+$ INSERT INTO t187db.t2(id,v) VALUES (1,'relay-off-test')   -- 在 m 上写
+m: t2=1/relay-off-test
+x: t2=1/relay-off-test       -- 中继自己收到了
+c: t2=0                      -- 下游一行都没有
+（x 自己的 binlog 没记下这条应用结果，c 从 x 的 binlog 自然读不到；不是 c 的账号或网络错。）
+
+## 可退：把 c 改回直连主库，从当前位点继续
+$ STOP REPLICA; RESET REPLICA ALL; CHANGE REPLICATION SOURCE TO SOURCE_HOST='t187-m', ... ; START REPLICA;
+$ INSERT INTO t187db.t2(id,v) VALUES (2,'after-rollback')
+c: t2=1/after-rollback
+（位点之后的新行能补上；切换前已经漏掉的 id=1 不会自动回填，要另跑对账。）
+
+## 说明
+- 三个拓扑都只创建容器 / 数据库 / 表，没有删除远程服务器上的任何内容；远程 189.24.91.75 只用于交叉验证原理版 Go 程序（go1.24.5 linux/amd64 与本机 go1.27.1 darwin/arm64 逐字一致），未在其上创建或删除容器。
+- 环境会把部分初始口令改写，脚本不写死口令，统一从容器 Env 读取。

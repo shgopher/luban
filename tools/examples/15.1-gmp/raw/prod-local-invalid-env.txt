@@ -1,0 +1,8 @@
+$ docker run --rm --cpus=2 -e GOMAXPROCS=abc ...
+go=go1.27.1 numcpu=8 gomaxprocs=2 cpu.max=200000 100000
+goroutines_after=1
+exit=0
+$ docker run --rm --cpus=2 -e GOMAXPROCS=0 ...
+go=go1.27.1 numcpu=8 gomaxprocs=2 cpu.max=200000 100000
+goroutines_after=1
+exit=0

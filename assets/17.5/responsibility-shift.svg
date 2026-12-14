@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d">
+  <title id="t">ACID 与 BASE 的正确性责任转移</title>
+  <desc id="d">左侧 ACID 把原子性、隔离性、回滚交给数据库；右侧 BASE 把中间态、幂等、补偿和对账交给业务代码与运维流程。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <g font-family="-apple-system, 'PingFang SC', sans-serif">
+    <text x="32" y="44" font-size="22" font-weight="700" fill="#1f2937">谁来保证“对”？</text>
+    <text x="32" y="72" font-size="14" fill="#4b5563">同一笔跨服务订单，左边由数据库兜底，右边由业务代码兜底</text>
+
+    <rect x="32" y="100" width="380" height="276" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="56" y="136" font-size="20" font-weight="700" fill="#0f766e">ACID：数据库负责</text>
+    <text x="56" y="166" font-size="15" fill="#374151">BEGIN → 多条 SQL → COMMIT / ROLLBACK</text>
+    <g font-size="15" fill="#374151">
+      <rect x="56" y="188" width="332" height="40" rx="8" fill="#ecfdf5"/>
+      <text x="72" y="214">原子性：要么全成，要么全败</text>
+      <rect x="56" y="238" width="332" height="40" rx="8" fill="#ecfdf5"/>
+      <text x="72" y="264">隔离性：锁 / MVCC 挡住并发</text>
+      <rect x="56" y="288" width="332" height="40" rx="8" fill="#ecfdf5"/>
+      <text x="72" y="314">失败：数据库替你撤销</text>
+    </g>
+    <text x="56" y="355" font-size="14" fill="#b45309">代价：长事务持锁、跨节点协调</text>
+
+    <rect x="488" y="100" width="380" height="276" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="512" y="136" font-size="20" font-weight="700" fill="#b45309">BASE：业务负责</text>
+    <text x="512" y="166" font-size="15" fill="#374151">PAYING 对外可见 → 异步收敛</text>
+    <g font-size="15" fill="#374151">
+      <rect x="512" y="188" width="332" height="40" rx="8" fill="#fffbeb"/>
+      <text x="528" y="214">显式状态机：写清“不知道”</text>
+      <rect x="512" y="238" width="332" height="40" rx="8" fill="#fffbeb"/>
+      <text x="528" y="264">幂等 + 补偿：重放与反向动作</text>
+      <rect x="512" y="288" width="332" height="40" rx="8" fill="#fffbeb"/>
+      <text x="528" y="314">对账 + 告警：把错误捞回来</text>
+    </g>
+    <text x="512" y="355" font-size="14" fill="#1d4ed8">代价：代码量与人工兜底翻倍</text>
+
+    <path d="M420 238 L480 238" stroke="#1d4ed8" stroke-width="3" fill="none" marker-end="url(#arrow)"/>
+    <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/></marker></defs>
+    <text x="450" y="226" font-size="12" fill="#1d4ed8">责任</text>
+  </g>
+</svg>

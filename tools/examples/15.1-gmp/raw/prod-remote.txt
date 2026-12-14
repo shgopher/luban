@@ -1,0 +1,28 @@
+$ go version
+go version go1.24.5 linux/amd64
+$ CGO_ENABLED=0 go build -o probe124 probe.go && CGO_ENABLED=0 go build -o throttle124 throttle.go
+$ ./probe124 (host go1.24.5)
+go=go1.24.5 numcpu=1 gomaxprocs=1 cpu.max=unavailable
+goroutines_after=1
+$ docker run --rm --cpus=0.5 -v /tmp/luban151-verify/prod:/app alpine:3.20 /app/probe124
+Unable to find image 'alpine:3.20' locally
+3.20: Pulling from library/alpine
+25f1d6b1951a: Pulling fs layer
+25f1d6b1951a: Download complete
+3a030ca3f633: Download complete
+d4050d56ebf2: Download complete
+25f1d6b1951a: Pull complete
+Digest: sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+Status: Downloaded newer image for alpine:3.20
+go=go1.24.5 numcpu=1 gomaxprocs=1 cpu.max=50000 100000
+goroutines_after=1
+$ docker run --rm --cpus=0.5 -v /tmp/luban151-verify/prod:/app alpine:3.20 /app/luban151-probe-amd64 (go1.27.1)
+go=go1.27.1 numcpu=1 gomaxprocs=1 cpu.max=50000 100000
+goroutines_after=1
+$ docker run --rm --cpus=0.5 -e GOMAXPROCS=8 -v /tmp/luban151-verify/prod:/app alpine:3.20 /app/luban151-throttle-amd64
+go=go1.27.1 numcpu=1 gomaxprocs=8 cpu.max=50000 100000
+before nr_periods 2 | nr_throttled 0 | throttled_usec 0
+after  nr_periods 11 | nr_throttled 7 | throttled_usec 316129
+$ docker run --rm --cpus=0.5 -e GOMAXPROCS=8 -v /tmp/luban151-verify/prod:/app alpine:3.20 /app/luban151-reset-amd64
+go=go1.27.1 numcpu=1 before=8 env_GOMAXPROCS=8
+after_SetDefaultGOMAXPROCS=1

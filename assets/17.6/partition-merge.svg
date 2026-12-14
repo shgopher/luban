@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" role="img" aria-labelledby="t d">
+  <title id="t">两个 Redis 分区的四种合并结果</title>
+  <desc id="d">分区 A 有用户 u1 u2 u3、金额 300、取款 60、余额 100；分区 B 有用户 u3 u4、金额 200、取款 60、余额 100。合并后金额 500 正确、计数 3+2=5 错而集合并 4 正确、取款合并 100-60-60=-20 破不变式、两侧 alice 都注册成功需要协调。</desc>
+  <rect width="920" height="470" fill="#fcfbf8"/>
+  <defs>
+    <marker id="pTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+    <marker id="pAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" fill="#1f2937">
+    <text x="34" y="42" font-size="21" font-weight="700" fill="#0f766e">分区期间两边都自洽，合起来才见分晓</text>
+
+    <rect x="34" y="72" width="270" height="150" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="54" y="102" font-weight="700" fill="#0f766e">Redis A · 16379 / 14 号库</text>
+    <text x="54" y="132">users:a = {u1, u2, u3}</text>
+    <text x="54" y="158">amount:a = 300</text>
+    <text x="54" y="184">balance:a = 100，draws:a = 60</text>
+    <text x="54" y="208" font-size="13" fill="#4b5563">100-60=40 ≥ 0，本地通过</text>
+
+    <rect x="34" y="252" width="270" height="150" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="54" y="282" font-weight="700" fill="#b45309">Redis B · 16380 / 14 号库</text>
+    <text x="54" y="312">users:b = {u3, u4}</text>
+    <text x="54" y="338">amount:b = 200</text>
+    <text x="54" y="364">balance:b = 100，draws:b = 60</text>
+    <text x="54" y="388" font-size="13" fill="#4b5563">100-60=40 ≥ 0，本地通过</text>
+
+    <path d="M304 148 L376 148" stroke="#0f766e" stroke-width="3" marker-end="url(#pTeal)"/>
+    <path d="M304 328 L376 328" stroke="#b45309" stroke-width="3" marker-end="url(#pAmber)"/>
+
+    <rect x="386" y="72" width="500" height="330" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="408" y="104" font-weight="700" fill="#1d4ed8">合并（客户端读两侧再算）</text>
+
+    <rect x="408" y="122" width="456" height="60" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="424" y="146" font-weight="700" fill="#0f766e">金额 300 + 200 = 500 ✅</text>
+    <text x="424" y="168" font-size="13">只增的量，相加就是全局值</text>
+
+    <rect x="408" y="194" width="456" height="60" rx="8" fill="#f8f0e3" stroke="#b45309"/>
+    <text x="424" y="218" font-weight="700" fill="#b45309">人数 3 + 2 = 5 ❌；集合并 = 4 ✅</text>
+    <text x="424" y="240" font-size="13">u3 被算两遍；集合并幂等，但要传整个集合</text>
+
+    <rect x="408" y="266" width="456" height="60" rx="8" fill="#fee2e2" stroke="#b45309" stroke-width="2"/>
+    <text x="424" y="290" font-weight="700" fill="#b45309">取款 100 - 60 - 60 = -20 ❌</text>
+    <text x="424" y="312" font-size="13">两侧各自都通过，不变式「余额 ≥ 0」被破坏</text>
+
+    <rect x="408" y="338" width="456" height="48" rx="8" fill="#eef2ff" stroke="#1d4ed8"/>
+    <text x="424" y="360" font-weight="700" fill="#1d4ed8">alice 在 A、B 都 SET NX 成功 ❌</text>
+    <text x="424" y="378" font-size="13">单节点唯一性 ≠ 跨节点唯一性，必须协调</text>
+
+    <text x="34" y="440" font-size="14" fill="#4b5563">同一组输入来自 tools/examples/17.6-coordination-boundary/；四条结论都能在 raw-prod.txt 里逐行对上。</text>
+  </g>
+</svg>

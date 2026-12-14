@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">多数派与仲裁者：3 节点 2+1 分区、2 节点加见证者</title>
+  <desc id="desc">左侧三节点 A B C 分成 A 与 B C 两个分区，多数派为 2，只有 B C 一侧能写，A 停写。右侧两节点 A B 分区后各得 1 票，谁都不足 2 票；加入不存数据的见证者 W 后，A W 或 B W 可凑够 2 票继续服务。</desc>
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <text x="32" y="40" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#1c1917">谁有资格写：多数派与仲裁者</text>
+
+  <line x1="450" y1="60" x2="450" y2="336" stroke="#d6d3d1" stroke-dasharray="5 4"/>
+
+  <g font-family="system-ui, sans-serif">
+    <text x="32" y="76" font-size="15" font-weight="700" fill="#0f766e">三节点，2+1 分区</text>
+    <text x="32" y="98" font-size="12" fill="#57534e">多数派 = ⌈(3+1)/2⌉ = 2</text>
+
+    <rect x="32" y="120" width="180" height="196" rx="10" fill="#fef2f2" stroke="#b45309"/>
+    <text x="48" y="146" font-size="13" fill="#b45309">少数派（1 票）</text>
+    <circle cx="122" cy="196" r="26" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="122" y="202" text-anchor="middle" font-size="15" fill="#b45309">A</text>
+    <text x="122" y="248" text-anchor="middle" font-size="12" fill="#b45309">拒绝写 / 只读</text>
+    <text x="122" y="272" text-anchor="middle" font-size="12" fill="#57534e">代价：暂时不可用</text>
+    <text x="122" y="298" text-anchor="middle" font-size="12" fill="#57534e">收益：不产生分叉</text>
+
+    <rect x="238" y="120" width="180" height="196" rx="10" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="254" y="146" font-size="13" fill="#0f766e">多数派（2 票）</text>
+    <circle cx="288" cy="196" r="26" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="288" y="202" text-anchor="middle" font-size="15" fill="#0f766e">B</text>
+    <circle cx="370" cy="196" r="26" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="370" y="202" text-anchor="middle" font-size="15" fill="#0f766e">C</text>
+    <text x="329" y="248" text-anchor="middle" font-size="12" fill="#0f766e">可写，继续提交</text>
+    <text x="329" y="272" text-anchor="middle" font-size="12" fill="#57534e">恢复后仍只有一个版本</text>
+
+    <text x="482" y="76" font-size="15" font-weight="700" fill="#1d4ed8">两节点，1:1 平票</text>
+    <text x="482" y="98" font-size="12" fill="#57534e">加一个只投票、不存数据的见证者 W</text>
+
+    <rect x="482" y="120" width="382" height="82" rx="10" fill="#fef2f2" stroke="#b45309"/>
+    <text x="498" y="146" font-size="13" fill="#b45309">没有见证者：A 1 票，B 1 票，都不到 2 票</text>
+    <circle cx="560" cy="178" r="14" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="560" y="183" text-anchor="middle" font-size="12" fill="#b45309">A</text>
+    <text x="600" y="183" font-size="13" fill="#b45309">｜</text>
+    <circle cx="640" cy="178" r="14" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="640" y="183" text-anchor="middle" font-size="12" fill="#b45309">B</text>
+    <text x="672" y="183" font-size="12" fill="#b45309">→ 谁都不能写</text>
+
+    <rect x="482" y="216" width="382" height="100" rx="10" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="498" y="242" font-size="13" fill="#1d4ed8">有见证者：A + W = 2 票，可以写</text>
+    <circle cx="560" cy="278" r="18" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="560" y="283" text-anchor="middle" font-size="13" fill="#1d4ed8">A</text>
+    <circle cx="614" cy="278" r="18" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="614" y="283" text-anchor="middle" font-size="13" fill="#1d4ed8">W</text>
+    <text x="652" y="283" font-size="12" fill="#57534e">W 只投票，不存数据</text>
+  </g>
+</svg>

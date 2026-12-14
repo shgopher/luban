@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520" role="img" aria-labelledby="t d">
+  <title id="t">协调边界的判断流程</title>
+  <desc id="d">从一次操作出发：单调就免协调；否则看不变式是否 I-confluent；再否则尝试缩小协调范围；最后才必须全局协调。右栏标出 causal+ 的一致性上限和 HAT 的隔离级别边界。</desc>
+  <rect width="920" height="520" fill="#fcfbf8"/>
+  <defs>
+    <marker id="aTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+    <marker id="aAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/></marker>
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" fill="#1f2937">
+    <text x="34" y="42" font-size="21" font-weight="700" fill="#0f766e">先问「能不能各自算」，再问「要不要坐下来谈」</text>
+
+    <rect x="48" y="76" width="540" height="404" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="620" y="76" width="266" height="404" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+
+    <rect x="76" y="98" width="180" height="44" rx="8" fill="#eef2ff" stroke="#1d4ed8"/>
+    <text x="98" y="126" font-weight="700" fill="#1d4ed8">一次操作 / 一条数据</text>
+
+    <rect x="76" y="176" width="220" height="52" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="94" y="198" font-weight="700" fill="#0f766e">① 单调？</text>
+    <text x="94" y="218" font-size="13">只知道更多，不会推翻旧结论</text>
+
+    <rect x="356" y="176" width="204" height="52" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="374" y="198" font-weight="700" fill="#0f766e">免协调</text>
+    <text x="374" y="218" font-size="13">各分区算完直接合（CALM）</text>
+    <path d="M256 202 L356 202" stroke="#0f766e" stroke-width="3" marker-end="url(#aTeal)"/>
+    <text x="280" y="190" font-size="13" fill="#0f766e">是</text>
+
+    <rect x="76" y="262" width="220" height="52" rx="8" fill="#f8f0e3" stroke="#b45309"/>
+    <text x="94" y="284" font-weight="700" fill="#b45309">② 不变式 I-confluent？</text>
+    <text x="94" y="304" font-size="13">任意顺序合，都不破坏底线</text>
+    <path d="M186 228 L186 262" stroke="#b45309" stroke-width="3" marker-end="url(#aAmber)"/>
+    <text x="196" y="250" font-size="13" fill="#b45309">否</text>
+
+    <rect x="356" y="262" width="204" height="52" rx="8" fill="#f8f0e3" stroke="#b45309" stroke-width="2"/>
+    <text x="374" y="284" font-weight="700" fill="#b45309">可分区 + 合并校验</text>
+    <text x="374" y="304" font-size="13">读时 / 合并时校验、对账</text>
+    <path d="M296 288 L356 288" stroke="#b45309" stroke-width="3" marker-end="url(#aAmber)"/>
+    <text x="312" y="276" font-size="13" fill="#b45309">是</text>
+
+    <rect x="76" y="348" width="220" height="52" rx="8" fill="#f3f4f6" stroke="#6b7280"/>
+    <text x="94" y="370" font-weight="700">③ 能缩小协调范围？</text>
+    <text x="94" y="390" font-size="13">单 key / 单分片 / 单地域</text>
+    <path d="M186 314 L186 348" stroke="#6b7280" stroke-width="3" marker-end="url(#aBlue)"/>
+    <text x="196" y="336" font-size="13" fill="#4b5563">否</text>
+
+    <rect x="356" y="348" width="204" height="52" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
+    <text x="374" y="370" font-weight="700">局部协调</text>
+    <text x="374" y="390" font-size="13">分段发号、单元化</text>
+    <path d="M296 374 L356 374" stroke="#6b7280" stroke-width="3" marker-end="url(#aBlue)"/>
+    <text x="312" y="362" font-size="13" fill="#4b5563">是</text>
+
+    <rect x="76" y="432" width="484" height="32" rx="8" fill="#fee2e2" stroke="#b45309" stroke-width="2"/>
+    <text x="94" y="453" font-weight="700" fill="#b45309">④ 必须协调：EC / CP，接受延迟或分区时不可用，再配降级、对账、补偿</text>
+    <path d="M186 400 L186 432" stroke="#b45309" stroke-width="3" marker-end="url(#aAmber)"/>
+    <text x="196" y="420" font-size="13" fill="#b45309">否</text>
+
+    <text x="644" y="112" font-weight="700" fill="#b45309">两条边界别混</text>
+    <text x="644" y="150" font-size="14" fill="#0f766e">causal+</text>
+    <text x="644" y="174" font-size="13">始终可用 ⇒ 最多因果一致 + 收敛</text>
+    <text x="644" y="202" font-size="13">再强就要协调（17.1 的证明）</text>
+    <line x1="644" y1="222" x2="866" y2="222" stroke="#d1d5db"/>
+    <text x="644" y="252" font-size="14" fill="#b45309">HAT</text>
+    <text x="644" y="276" font-size="13">读已提交可以高可用</text>
+    <text x="644" y="300" font-size="13">快照隔离 / 可串行化不行</text>
+    <line x1="644" y1="320" x2="866" y2="320" stroke="#d1d5db"/>
+    <text x="644" y="350" font-size="14" fill="#1d4ed8">代价</text>
+    <text x="644" y="374" font-size="13">免协调不是免费：版本向量、</text>
+    <text x="644" y="396" font-size="13">依赖等待、元数据、对账都要付</text>
+    <text x="644" y="440" font-size="13" fill="#4b5563">判断口诀：先算后合会不会改结论？</text>
+  </g>
+</svg>

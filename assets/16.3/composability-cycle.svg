@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="两个对象各自顺序一致，合并后出现约束环">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a3" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0 L9 4.5 L0 9 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="34" font-family="sans-serif" font-size="18" fill="#1f2937" font-weight="bold">单独看都合法，合起来出现环</text>
+  <text x="24" y="58" font-family="sans-serif" font-size="13" fill="#4b5563">四个约束首尾相接，找不到一条同时满足它们的全序。</text>
+
+  <g font-family="sans-serif" font-size="13" text-anchor="middle">
+    <rect x="60" y="105" width="160" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="140" y="127" fill="#1d4ed8">P1：W(X,1)</text>
+    <text x="140" y="145" fill="#4b5563">程序顺序在前</text>
+
+    <rect x="450" y="105" width="170" height="50" rx="8" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="535" y="127" fill="#1d4ed8">P1：W(Y,1)</text>
+    <text x="535" y="145" fill="#4b5563">读 Y=1 要求它在前</text>
+
+    <rect x="450" y="215" width="170" height="50" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="535" y="237" fill="#b45309">P2：R(Y)=1</text>
+    <text x="535" y="255" fill="#4b5563">P2 程序顺序在前</text>
+
+    <rect x="60" y="215" width="160" height="50" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="140" y="237" fill="#b45309">P2：R(X)=0</text>
+    <text x="140" y="255" fill="#4b5563">读到 0 要求它在写前</text>
+
+    <line x1="222" y1="130" x2="448" y2="130" stroke="#0f766e" stroke-width="2" marker-end="url(#a3)"/>
+    <line x1="535" y1="157" x2="535" y2="213" stroke="#0f766e" stroke-width="2" marker-end="url(#a3)"/>
+    <line x1="448" y1="240" x2="222" y2="240" stroke="#0f766e" stroke-width="2" marker-end="url(#a3)"/>
+    <line x1="140" y1="213" x2="140" y2="157" stroke="#b45309" stroke-width="3" marker-end="url(#a3)"/>
+    <text x="340" y="302" fill="#b45309">W(X,1) → W(Y,1) → R(Y)=1 → R(X)=0 → W(X,1)</text>
+  </g>
+</svg>

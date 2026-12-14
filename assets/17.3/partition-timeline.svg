@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 340" role="img" aria-label="分区从断网到恢复的五步时间线：断网、心跳超时推断、选定策略、积压等待、恢复合并">
+  <rect width="960" height="340" fill="#fcfbf8"/>
+  <text x="480" y="38" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#1f2937" font-weight="bold">一条网线断掉之后：节点看到的不是“分区”，是一连串超时</text>
+
+  <line x1="70" y1="170" x2="890" y2="170" stroke="#0f766e" stroke-width="3"/>
+  <g font-family="sans-serif">
+    <g>
+      <circle cx="110" cy="170" r="13" fill="#0f766e"/>
+      <text x="110" y="120" text-anchor="middle" font-size="15" fill="#0f766e" font-weight="bold">1 断网</text>
+      <text x="110" y="215" text-anchor="middle" font-size="13" fill="#4b5563">两侧都活着</text>
+      <text x="110" y="238" text-anchor="middle" font-size="13" fill="#4b5563">消息过不去</text>
+    </g>
+    <g>
+      <circle cx="290" cy="170" r="13" fill="#b45309"/>
+      <text x="290" y="120" text-anchor="middle" font-size="15" fill="#b45309" font-weight="bold">2 推断</text>
+      <text x="290" y="215" text-anchor="middle" font-size="13" fill="#4b5563">N 次心跳没回</text>
+      <text x="290" y="238" text-anchor="middle" font-size="13" fill="#4b5563">可能误判（GC/拥塞）</text>
+    </g>
+    <g>
+      <circle cx="470" cy="170" r="13" fill="#1d4ed8"/>
+      <text x="470" y="120" text-anchor="middle" font-size="15" fill="#1d4ed8" font-weight="bold">3 定策略</text>
+      <text x="470" y="215" text-anchor="middle" font-size="13" fill="#4b5563">拒写 / 照写 / 排队</text>
+      <text x="470" y="238" text-anchor="middle" font-size="13" fill="#4b5563">由数据能否补偿决定</text>
+    </g>
+    <g>
+      <circle cx="650" cy="170" r="13" fill="#b45309"/>
+      <text x="650" y="120" text-anchor="middle" font-size="15" fill="#b45309" font-weight="bold">4 积压</text>
+      <text x="650" y="215" text-anchor="middle" font-size="13" fill="#4b5563">30 秒 × 200 QPS</text>
+      <text x="650" y="238" text-anchor="middle" font-size="13" fill="#4b5563">= 6000 条待处理</text>
+    </g>
+    <g>
+      <circle cx="830" cy="170" r="13" fill="#0f766e"/>
+      <text x="830" y="120" text-anchor="middle" font-size="15" fill="#0f766e" font-weight="bold">5 恢复</text>
+      <text x="830" y="215" text-anchor="middle" font-size="13" fill="#4b5563">追平 + 合并 + 对账</text>
+      <text x="830" y="238" text-anchor="middle" font-size="13" fill="#4b5563">工作量在这里</text>
+    </g>
+  </g>
+  <text x="480" y="300" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#4b5563">检测靠推断，所以必须配滞回和 fencing；恢复靠对账，所以队列要有上限、写要有边界</text>
+</svg>

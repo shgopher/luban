@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-labelledby="title desc">
+  <title id="title">脑裂 fencing 时间线：旧主写入被存储层拒绝</title>
+  <desc id="desc">三节点 A、B、C。t=10 分区，t=11 先把存储层 epoch 从 1 升到 2 再提升 B。B 写 k_11 到 k_13 成功，旧主 A 在 t=11 到 13 的写入被存储层以 token 过期拒绝。若顺序写反，这三秒会留下三笔重复入账。</desc>
+  <rect width="900" height="480" fill="#fcfbf8"/>
+  <text x="36" y="46" font-family="system-ui, sans-serif" font-size="21" font-weight="700" fill="#1c1917">脑裂防护时间线：先加 token，再提升新主</text>
+  <text x="36" y="72" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">旧主 A token=1 · 新主 B token=2 · 每格 1 秒 · 数据来自 tools/examples/18.6-fencing</text>
+
+  <rect x="330" y="106" width="228" height="290" fill="#fffbeb" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="444" y="100" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#b45309">重叠窗口 t=11..13（3 秒）</text>
+
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#57534e">
+    <text x="120" y="132">时间</text>
+    <text x="120" y="190">旧主 A</text>
+    <text x="120" y="270">新主 B</text>
+    <text x="120" y="350">存储层 epoch</text>
+  </g>
+
+  <g stroke="#d6d3d1" stroke-width="1">
+    <line x1="238" y1="112" x2="238" y2="392"/>
+    <line x1="330" y1="112" x2="330" y2="392"/>
+    <line x1="422" y1="112" x2="422" y2="392"/>
+    <line x1="514" y1="112" x2="514" y2="392"/>
+    <line x1="606" y1="112" x2="606" y2="392"/>
+    <line x1="698" y1="112" x2="698" y2="392"/>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#57534e" text-anchor="middle">
+    <text x="266" y="128">t=10</text>
+    <text x="358" y="128">t=11</text>
+    <text x="450" y="128">t=12</text>
+    <text x="542" y="128">t=13</text>
+    <text x="634" y="128">t=14</text>
+  </g>
+
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#44403c">
+    <rect x="240" y="164" width="52" height="34" rx="6" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="266" y="186" text-anchor="middle" fill="#0f766e">写入 ✓</text>
+    <rect x="332" y="164" width="52" height="34" rx="6" fill="#fef2f2" stroke="#b45309" stroke-dasharray="3 2"/>
+    <text x="358" y="186" text-anchor="middle" fill="#b45309">403</text>
+    <rect x="424" y="164" width="52" height="34" rx="6" fill="#fef2f2" stroke="#b45309" stroke-dasharray="3 2"/>
+    <text x="450" y="186" text-anchor="middle" fill="#b45309">403</text>
+    <rect x="516" y="164" width="52" height="34" rx="6" fill="#fef2f2" stroke="#b45309" stroke-dasharray="3 2"/>
+    <text x="542" y="186" text-anchor="middle" fill="#b45309">403</text>
+    <text x="620" y="186" text-anchor="middle" fill="#78716c">本地停写</text>
+
+    <rect x="332" y="244" width="52" height="34" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="358" y="266" text-anchor="middle" fill="#1d4ed8">k_11</text>
+    <rect x="424" y="244" width="52" height="34" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="450" y="266" text-anchor="middle" fill="#1d4ed8">k_12</text>
+    <rect x="516" y="244" width="52" height="34" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="542" y="266" text-anchor="middle" fill="#1d4ed8">k_13</text>
+  </g>
+
+  <g font-family="system-ui, sans-serif" font-size="13" text-anchor="middle">
+    <rect x="240" y="328" width="52" height="34" rx="6" fill="#f5f5f4" stroke="#78716c"/>
+    <text x="266" y="350" fill="#57534e">1</text>
+    <rect x="332" y="328" width="52" height="34" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+    <text x="358" y="350" fill="#0f766e" font-weight="700">2</text>
+    <rect x="424" y="328" width="52" height="34" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+    <text x="450" y="350" fill="#0f766e" font-weight="700">2</text>
+    <rect x="516" y="328" width="52" height="34" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+    <text x="542" y="350" fill="#0f766e" font-weight="700">2</text>
+  </g>
+  <line x1="358" y1="140" x2="358" y2="326" stroke="#0f766e" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="366" y="148" font-family="system-ui, sans-serif" font-size="12" fill="#0f766e">先 +epoch，再提升</text>
+
+  <rect x="36" y="414" width="828" height="46" rx="8" fill="#ffffff" stroke="#d6d3d1"/>
+  <text x="52" y="442" font-family="ui-monospace, monospace" font-size="13" fill="#1c1917">存储层判据：token &lt; epoch ? 拒绝 : 写入账本     epoch=2 时旧主 token=1 → 3 次 403 → 重复入账 0 元</text>
+</svg>

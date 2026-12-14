@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="goroutine 在可运行、运行、等待、系统调用、抢占和死亡状态之间的迁移图">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" fill="#1f2937" font-weight="bold">G 的六个常用状态：跑、排队、睡、进内核、被抢占、回收</text>
+  <text x="24" y="56" font-family="sans-serif" font-size="13" fill="#4b5563">实测里 5 个 worker 停在 chan receive；调用 /stop 后它们离开等待，调度器把它变成可运行或复用。</text>
+
+  <g font-family="sans-serif" font-size="12">
+    <rect x="34" y="96" width="112" height="42" rx="7" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="90" y="122" text-anchor="middle" fill="#1e3a8a">_Grunnable</text>
+    <rect x="214" y="96" width="112" height="42" rx="7" fill="#0f766e"/>
+    <text x="270" y="122" text-anchor="middle" fill="#ffffff">_Grunning</text>
+    <rect x="394" y="96" width="118" height="42" rx="7" fill="#fef3c7" stroke="#b45309"/>
+    <text x="453" y="122" text-anchor="middle" fill="#78350f">_Gsyscall</text>
+    <rect x="214" y="198" width="112" height="42" rx="7" fill="#fde68a" stroke="#b45309"/>
+    <text x="270" y="224" text-anchor="middle" fill="#78350f">_Gwaiting</text>
+    <rect x="34" y="198" width="112" height="42" rx="7" fill="#e0f2f1" stroke="#0f766e"/>
+    <text x="90" y="224" text-anchor="middle" fill="#0f766e">_Gpreempted</text>
+    <rect x="394" y="198" width="118" height="42" rx="7" fill="#e5e7eb" stroke="#4b5563"/>
+    <text x="453" y="224" text-anchor="middle" fill="#374151">_Gdead</text>
+
+    <line x1="146" y1="117" x2="212" y2="117" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="270" y1="138" x2="270" y2="196" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <text x="278" y="170" fill="#b45309">channel / timer</text>
+    <line x1="326" y1="117" x2="392" y2="117" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="214" y1="219" x2="148" y2="219" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <text x="152" y="238" fill="#0f766e">goready</text>
+    <line x1="146" y1="219" x2="146" y2="142" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="270" y1="138" x2="120" y2="196" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="326" y1="122" x2="500" y2="198" stroke="#4b5563" stroke-width="2" marker-end="url(#a)"/>
+    <text x="414" y="166" fill="#4b5563">goexit0</text>
+    <line x1="500" y1="198" x2="120" y2="142" stroke="#4b5563" stroke-width="2" stroke-dasharray="4 4" marker-end="url(#a)"/>
+    <text x="292" y="270" fill="#4b5563">_Gdead 的 G 放回 gFree，下次 go 复用</text>
+  </g>
+
+  <text x="34" y="306" font-family="sans-serif" font-size="13" fill="#374151">箭头只画常用迁移；未画抢占返回、系统调用返回等支线，pprof 里的方括号就是这些状态的名字。</text>
+</svg>

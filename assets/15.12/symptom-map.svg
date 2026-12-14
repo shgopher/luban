@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">15.12 十一个语义陷阱的四类症状地图</title>
+  <desc id="desc">四条泳道把 11 个坑按症状分组：值不对 6 个、内存涨 4 个、卡死 1 个、能力或顺序失控 2 个；有的坑横跨两类。</desc>
+  <rect width="920" height="430" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="16" fill="#1f2937">
+    <text x="40" y="44" font-size="22" font-weight="700">11 个坑不按语言特性分，按你看到的症状分</text>
+    <text x="40" y="72" font-size="14" fill="#6b7280">同一处代码可以同时命中两类；先看症状，再回到机制，比背清单快</text>
+
+    <rect x="40" y="100" width="840" height="68" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="40" y="100" width="150" height="68" rx="10" fill="#0f766e"/>
+    <text x="62" y="129" fill="#ffffff" font-weight="700">值不对</text>
+    <text x="62" y="152" fill="#d1fae5" font-size="13">返回 / 读到别的数</text>
+    <g font-size="14" fill="#0f766e">
+      <rect x="212" y="118" width="116" height="32" rx="16" fill="#ecfdf5" stroke="#0f766e"/>
+      <text x="225" y="139">1 shadow</text>
+      <rect x="340" y="118" width="116" height="32" rx="16" fill="#ecfdf5" stroke="#0f766e"/>
+      <text x="353" y="139">4 slice 别名</text>
+      <rect x="468" y="118" width="116" height="32" rx="16" fill="#ecfdf5" stroke="#0f766e"/>
+      <text x="481" y="139">5 range 副本</text>
+      <rect x="596" y="118" width="116" height="32" rx="16" fill="#ecfdf5" stroke="#0f766e"/>
+      <text x="609" y="139">6 defer 时机</text>
+      <rect x="724" y="118" width="120" height="32" rx="16" fill="#ecfdf5" stroke="#0f766e"/>
+      <text x="737" y="139">7 string 下标</text>
+      <rect x="856" y="118" width="0" height="0"/>
+    </g>
+    <text x="724" y="162" font-size="12" fill="#6b7280">8 假 nil 也在这一类</text>
+
+    <rect x="40" y="182" width="840" height="68" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="40" y="182" width="150" height="68" rx="10" fill="#b45309"/>
+    <text x="62" y="211" fill="#ffffff" font-weight="700">内存涨</text>
+    <text x="62" y="234" fill="#fde68a" font-size="13">GC 收不走</text>
+    <g font-size="14" fill="#b45309">
+      <rect x="212" y="200" width="116" height="32" rx="16" fill="#fffbeb" stroke="#b45309"/>
+      <text x="225" y="221">4 slice 钉住</text>
+      <rect x="340" y="200" width="116" height="32" rx="16" fill="#fffbeb" stroke="#b45309"/>
+      <text x="353" y="221">7 string 钉住</text>
+      <rect x="468" y="200" width="116" height="32" rx="16" fill="#fffbeb" stroke="#b45309"/>
+      <text x="481" y="221">10 填充浪费</text>
+      <rect x="596" y="200" width="164" height="32" rx="16" fill="#fffbeb" stroke="#b45309"/>
+      <text x="609" y="221">11 零拷贝生命周期</text>
+    </g>
+
+    <rect x="40" y="264" width="840" height="68" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="40" y="264" width="150" height="68" rx="10" fill="#1d4ed8"/>
+    <text x="62" y="293" fill="#ffffff" font-weight="700">卡死</text>
+    <text x="62" y="316" fill="#bfdbfe" font-size="13">自己等自己</text>
+    <rect x="212" y="282" width="180" height="32" rx="16" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="225" y="303" fill="#1d4ed8" font-size="14">9 String() 里加锁</text>
+
+    <rect x="40" y="346" width="840" height="68" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+    <rect x="40" y="346" width="150" height="68" rx="10" fill="#4c1d95"/>
+    <text x="62" y="375" fill="#ffffff" font-weight="700">能力 / 顺序失控</text>
+    <text x="62" y="398" fill="#ddd6fe" font-size="13">边界被悄悄改写</text>
+    <rect x="212" y="364" width="150" height="32" rx="16" fill="#f5f3ff" stroke="#4c1d95"/>
+    <text x="225" y="385" fill="#4c1d95" font-size="14">2 init 隐式依赖</text>
+    <rect x="374" y="364" width="150" height="32" rx="16" fill="#f5f3ff" stroke="#4c1d95"/>
+    <text x="387" y="385" fill="#4c1d95" font-size="14">3 嵌入能力外泄</text>
+  </g>
+</svg>

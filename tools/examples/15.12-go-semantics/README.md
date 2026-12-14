@@ -5,12 +5,16 @@
 ```bash
 cd tools/examples/15.12-go-semantics
 go run .                                              # 1–11 号 demo，输出确定
-go test -race ./...                                   # 语义断言（别名、副本、typed nil、布局）
+go test ./...                                         # 语义断言（别名、副本、typed nil、布局）
+go test -race ./...                                   # 同上，打开竞态检测
 go test -run '^$' -bench . -benchmem -benchtime=300ms -count=3
+RUN_DEADLOCK_DEMO=1 go test -run '^TestStringerDeadlockCaughtByTimeout$' -timeout 1s .  # 死锁失败路径
+STRICT_SEMANTICS=0 ./ci-semantics.sh                  # 四道闸门：报告模式，退出 0
+STRICT_SEMANTICS=1 ./ci-semantics.sh                  # 四道闸门：硬门禁，遇到诊断退出 1
 cd oldloop && go run .                                # go.mod = 1.21：循环变量只有一份
 ```
 
-环境：Go 1.27.1、Apple M1（8 核）、macOS 15.6。基准取 `-count=3` 的中位数。
+环境：本机 Go 1.27.1、Apple M1（8 核）、macOS 15.6；远程 Ubuntu 24.04.1 / Go 1.24.5 / x86_64。基准取 `-count=3` 的中位数。Deadlock 测试默认 `t.Skip`，只有显式设置 `RUN_DEADLOCK_DEMO=1` 才跑。
 
 ## 一、`go run .` 的真实输出
 
@@ -36,8 +40,8 @@ cd oldloop && go run .                                # go.mod = 1.21：循环�
   append 别名：s1=[1 2 10] s2=[2] s3=[2 10]
   copy 到 nil slice：n=0 dst=[]
   预分配：make([]int,3,6) 的 len=3 cap=6
-  钉住版本 Alloc=128182 KB（1000×128KB 全部存活）
-  复制版本 Alloc=414 KB（只留 2 个元素）
+  钉住版本 Alloc=128234 KB（1000×128KB 全部存活）
+  复制版本 Alloc=466 KB（只留 2 个元素）
 
 == 5 range：拿到的是副本，不是元素本身 ==
   改副本后：[{100} {200} {300}]
@@ -68,8 +72,8 @@ cd oldloop && go run .                                # go.mod = 1.21：循环�
   range 3 → l
   range 4 → l
   range 5 → o
-  截断后 Alloc=32932 KB（36 字节钉住 32MB 底层数组）
-  strings.Clone 后 Alloc=169 KB
+  截断后 Alloc=32984 KB（36 字节钉住 32MB 底层数组）
+  strings.Clone 后 Alloc=221 KB
 
 == 8 接口值不是 nil，只是它装的东西是 nil ==
   validateBug 返回 err == nil ? false
@@ -97,16 +101,16 @@ cd oldloop && go run .                                # go.mod = 1.21：循环�
 
 | 基准 | 中位数 | 内存 | 分配次数 |
 |---|---|---|---|
-| `BenchmarkAppendNoCap` | 984,153 ns/op | 8,369,454 B/op | 31 allocs/op |
-| `BenchmarkAppendWithCap` | 515,131 ns/op | 1,605,633 B/op | 1 allocs/op |
+| `BenchmarkAppendNoCap` | 1,066,976 ns/op | 8,369,458 B/op | 31 allocs/op |
+| `BenchmarkAppendWithCap` | 492,512 ns/op | 1,605,633 B/op | 1 allocs/op |
 
-倍数：时间 1.91×、内存 5.2×、分配次数 31 → 1。原始输出（节选）：
+倍数：时间 2.17×、内存 5.2×、分配次数 31 → 1。原始输出（节选）：
 
 ```text
-BenchmarkAppendNoCap-8       354   979214 ns/op   8369513 B/op   31 allocs/op
-BenchmarkAppendNoCap-8       376   984153 ns/op   8369454 B/op   31 allocs/op
-BenchmarkAppendWithCap-8     684   515131 ns/op   1605634 B/op    1 allocs/op
-BenchmarkAppendWithCap-8     709   509068 ns/op   1605633 B/op    1 allocs/op
+BenchmarkAppendNoCap-8       308   1066976 ns/op   8369502 B/op   31 allocs/op
+BenchmarkAppendNoCap-8       375    981383 ns/op   8369458 B/op   31 allocs/op
+BenchmarkAppendWithCap-8     702    497317 ns/op   1605633 B/op    1 allocs/op
+BenchmarkAppendWithCap-8     729    492512 ns/op   1605633 B/op    1 allocs/op
 ```
 
 ## 三、`[]byte` ↔ `string`：4 组转换（`-bench`）
@@ -115,27 +119,29 @@ BenchmarkAppendWithCap-8     709   509068 ns/op   1605633 B/op    1 allocs/op
 
 | 基准 | 中位数 | 内存 | 分配次数 |
 |---|---|---|---|
-| `BenchmarkStringToBytes` | 14.41 ns/op | 48 B/op | 1 allocs/op |
-| `BenchmarkStringToBytesUnsafe` | 2.160 ns/op | 0 B/op | 0 allocs/op |
-| `BenchmarkBytesToString` | 11.71 ns/op | 48 B/op | 1 allocs/op |
-| `BenchmarkBytesToStringUnsafe` | 2.215 ns/op | 0 B/op | 0 allocs/op |
+| `BenchmarkStringToBytes` | 14.69 ns/op | 48 B/op | 1 allocs/op |
+| `BenchmarkStringToBytesUnsafe` | 2.156 ns/op | 0 B/op | 0 allocs/op |
+| `BenchmarkBytesToString` | 12.31 ns/op | 48 B/op | 1 allocs/op |
+| `BenchmarkBytesToStringUnsafe` | 2.205 ns/op | 0 B/op | 0 allocs/op |
 
-`unsafe` 版快 5–6.7×，靠的是「一次分配都不做」，不是更聪明的复制。
+`unsafe` 版快 5.6–6.8×，靠的是「一次分配都不做」，不是更聪明的复制。
 
 ## 四、检查器：两条命令的真实输出
 
 `shadow`（不在 `go vet` 默认集里，需要单独装/接 golangci-lint）：
 
 ```text
-$ shadow ./main.go
+$ shadow ./...
 /…/15.12-go-semantics/main.go:61:3: declaration of "client" shadows declaration at line 59
 /…/15.12-go-semantics/main.go:67:3: declaration of "client" shadows declaration at line 59
 ```
 
+检查器版本由 Go 1.27.1 / x/tools v0.54.0 编译；旧版 x/tools v0.9.3 在这份代码上报 `package "fmt" without types` 内部错误，升级后消失。
+
 `fieldalignment`（`go install golang.org/x/tools/go/analysis/passes/fieldalignment/cmd/fieldalignment@latest`）：
 
 ```text
-$ fieldalignment ./main.go
+$ fieldalignment ./...
 /…/main.go:49:17: httpClient has 16 leading bytes of pointer data but optimal value is 8
 /…/main.go:113:12: InMem has 16 leading bytes of pointer data but optimal value is 8
 /…/main.go:350:15: Customer has 32 leading bytes of pointer data but optimal value is 8
@@ -151,11 +157,45 @@ go.mod = go 1.21：3 个指针地址完全相同 = true
 m[1].ID=3 m[2].ID=3 m[3].ID=3
 ```
 
-同一个 `for _, c := range` 写法，`go.mod` 写 `go 1.21` 时三个 `&c` 指向同一地址；主模块（`go 1.27.1`）里三个地址互不相同。语言版本由 `go.mod` 决定，不是由编译器版本决定。
+同一个 `for _, c := range` 写法，`go.mod` 写 `go 1.21` 时三个 `&c` 指向同一地址；主模块（`go 1.27.1`）里三个地址互不相同。远程 Ubuntu 24.04.1 / Go 1.24.5 上跑同一份代码，结论一致。语言版本由 `go.mod` 决定，不是由编译器版本决定。
+
+## 六、死锁失败路径
+
+```console
+$ RUN_DEADLOCK_DEMO=1 go test -run '^TestStringerDeadlockCaughtByTimeout$' -timeout 1s .
+panic: test timed out after 1s
+goroutine 4 [sync.RWMutex.RLock]:
+sync.(*RWMutex).RLock(...)
+/…/main.go:357 +0x78
+```
+
+默认不设置 `RUN_DEADLOCK_DEMO` 时该测试 `t.Skip`，`go test ./...` 正常通过。
+
+## 七、四道闸门脚本
+
+`ci-semantics.sh` 把 `go vet`、`shadow`、`fieldalignment`、`go test` 串成一条命令。默认报告模式，分析器有输出也退出 0；`STRICT_SEMANTICS=1` 时，任何分析器输出都让脚本退出 1。
+
+```console
+$ STRICT_SEMANTICS=0 ./ci-semantics.sh | tail -3
+main.go:390:8: M has size 16 but the optimal size is 8 leading to a waste of 8 bytes (50%)
+main.go:400:10: Bad has size 24 but the optimal size is 16 leading to a waste of 8 bytes (33%)
+ok  	github.com/shgopher/luban/tools/examples/15.12-go-semantics	(cached)
+$ echo $?
+0
+
+$ STRICT_SEMANTICS=1 ./ci-semantics.sh
+main.go:61:3: declaration of "client" shadows declaration at line 59
+main.go:67:3: declaration of "client" shadows declaration at line 59
+FAIL: shadow produced diagnostics
+$ echo $?
+1
+```
+
+前提：`shadow` 与 `fieldalignment` 在 `PATH` 里；离线环境可退回 `go vet ./...` 与 `go test ./...`，并在 issue 里写明缺少 analyzer 二进制。
 
 ## 浮动说明
 
-- 内存绝对值（`128182 KB` / `32932 KB`）会随 GC 时机、分配器 size class 漂 ±5%，**看与对照组的比值**：128182 vs 414 是 300×，32932 vs 169 是 195×。
+- 内存绝对值会随 GC 时机、分配器 size class 漂 ±5%，**看与对照组的比值**：本机 128234 vs 466 约 275×，32984 vs 221 约 149×；远程 Go 1.24.5 是 128052 vs 284、32796 vs 28。
 - `AppendNoCap` 的 31 次分配取决于 200k 规模下的 cap 序列（4 → 8 → … → 256 → 512 → 848 → …），换规模数字就变，比例不变。
 - `M` 的 16 字节是「零大小字段在尾部必须补齐」的规则；`fieldalignment` 报 `optimal is 8` 是把它重排成 `N`。**规则与优化建议不矛盾**：不改布局就该认这 8 字节。
 - `unsafe` 的两组基准只测转换本身，没有触发「字符串底层是否可写」的问题；把 `string` 转出的 `[]byte` 写回去可能打穿只读段，属于未定义行为，不要在生产里试。

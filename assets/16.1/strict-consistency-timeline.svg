@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="严格一致性的时间轴：写 W 在 t=1 生效后必须瞬间对所有节点可见，任何在 t大于1 发起的读都必须返回新值，而物理传播需要时间所以做不到">
+  <rect width="920" height="420" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#1f2937;font-size:15px}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#0f766e;font-size:19px;font-weight:700}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#4b5563;font-size:13px}
+    .axis{stroke:#1f2937;stroke-width:2}
+    .tick{stroke:#9ca3af;stroke-width:1;stroke-dasharray:4 4}
+    .write{stroke:#b45309;stroke-width:3}
+    .read{stroke:#1d4ed8;stroke-width:3}
+    .box{fill:#ffffff;stroke:#e5e7eb;stroke-width:1.5}
+    .ok{fill:#0f766e}
+    .bad{fill:#b45309}
+  </style>
+
+  <text x="30" y="36" class="h">严格一致要求：写生效的那一刻，全世界同时看到</text>
+
+  <!-- 全局时间轴 -->
+  <line x1="80" y1="120" x2="860" y2="120" class="axis"/>
+  <g class="s" text-anchor="middle">
+    <text x="80" y="112">t=0</text><text x="275" y="112">t=1（W 生效）</text>
+    <text x="470" y="112">t=2（R 发起）</text><text x="700" y="112">t=3</text>
+  </g>
+  <g class="tick">
+    <line x1="275" y1="98" x2="275" y2="300"/>
+    <line x1="470" y1="98" x2="470" y2="300"/>
+    <line x1="700" y1="98" x2="700" y2="300"/>
+  </g>
+
+  <!-- 写在 t=1 生效 -->
+  <circle cx="275" cy="120" r="9" class="bad"/>
+  <text x="275" y="150" class="t" text-anchor="middle" fill="#b45309">W(x=1)</text>
+
+  <!-- 三个节点同时变 -->
+  <g>
+    <rect x="150" y="185" width="250" height="90" rx="8" class="box"/>
+    <text x="166" y="212" class="s">节点 A（同城）</text>
+    <text x="166" y="245" class="t" fill="#0f766e">x = 1 ✓ 立即</text>
+    <rect x="430" y="185" width="250" height="90" rx="8" class="box"/>
+    <text x="446" y="212" class="s">节点 B（跨洲）</text>
+    <text x="446" y="245" class="t" fill="#b45309">x = 1 ✓ 立即？</text>
+    <rect x="710" y="185" width="180" height="90" rx="8" class="box"/>
+    <text x="726" y="212" class="s">节点 C</text>
+    <text x="726" y="245" class="t" fill="#b45309">x = 1 ✓ 立即？</text>
+  </g>
+
+  <!-- 读 -->
+  <circle cx="470" cy="120" r="9" class="read" fill="#1d4ed8"/>
+  <text x="470" y="88" class="t" text-anchor="middle" fill="#1d4ed8">R(x) 必须返回 1</text>
+
+  <!-- 物理现实：传播要时间 -->
+  <line x1="275" y1="300" x2="470" y2="300" class="write" stroke-dasharray="6 4"/>
+  <text x="372" y="330" class="s" text-anchor="middle">物理传播至少 0.25ms（同城）~ 55ms（跨洲）</text>
+
+  <rect x="80" y="355" width="810" height="45" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+  <text x="100" y="383" class="t" fill="#b45309">「立即」要求传播时间 = 0；光速给出下界 &gt; 0，所以严格一致在分布式系统里做不到。</text>
+</svg>

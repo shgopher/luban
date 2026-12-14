@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-labelledby="title desc">
+  <title id="title">最终收敛的时间线</title>
+  <desc id="desc">A、B 两个副本在分区期间分别计到 3 和 2，恢复通信后逐分量取最大值，双方都变成 3/2，合计 5。</desc>
+  <rect width="760" height="320" fill="#fcfbf8"/>
+  <text x="24" y="38" font-family="sans-serif" font-size="19" fill="#0f766e" font-weight="bold">停止写入之后，两边怎么走到同一个值</text>
+  <line x1="24" y1="252" x2="736" y2="252" stroke="#64748b" stroke-width="2"/>
+  <text x="24" y="278" font-family="sans-serif" font-size="13" fill="#64748b">分区</text>
+  <text x="320" y="278" font-family="sans-serif" font-size="13" fill="#64748b">恢复通信</text>
+  <text x="620" y="278" font-family="sans-serif" font-size="13" fill="#64748b">收敛</text>
+  <line x1="300" y1="58" x2="300" y2="252" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+  <line x1="600" y1="58" x2="600" y2="252" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 5"/>
+  <rect x="40" y="70" width="210" height="60" rx="8" fill="#e6f5f2" stroke="#0f766e"/>
+  <text x="56" y="94" font-family="sans-serif" font-size="14" fill="#0f766e">副本 A：3 次点赞</text>
+  <text x="56" y="116" font-family="sans-serif" font-size="13" fill="#334155">计数向量 3 / 0，合计 3</text>
+  <rect x="40" y="150" width="210" height="60" rx="8" fill="#fff4e6" stroke="#b45309"/>
+  <text x="56" y="174" font-family="sans-serif" font-size="14" fill="#b45309">副本 B：2 次点赞</text>
+  <text x="56" y="196" font-family="sans-serif" font-size="13" fill="#334155">计数向量 0 / 2，合计 2</text>
+  <rect x="330" y="70" width="230" height="60" rx="8" fill="#e6f5f2" stroke="#0f766e"/>
+  <text x="346" y="94" font-family="sans-serif" font-size="14" fill="#0f766e">A 收到 B 的向量</text>
+  <text x="346" y="116" font-family="sans-serif" font-size="13" fill="#334155">max(3,0)=3，max(0,2)=2</text>
+  <rect x="330" y="150" width="230" height="60" rx="8" fill="#fff4e6" stroke="#b45309"/>
+  <text x="346" y="174" font-family="sans-serif" font-size="14" fill="#b45309">B 收到 A 的向量</text>
+  <text x="346" y="196" font-family="sans-serif" font-size="13" fill="#334155">max(0,3)=3，max(2,0)=2</text>
+  <rect x="620" y="105" width="110" height="70" rx="8" fill="#e8f0fe" stroke="#1d4ed8"/>
+  <text x="634" y="132" font-family="sans-serif" font-size="14" fill="#1d4ed8">A = B</text>
+  <text x="634" y="155" font-family="sans-serif" font-size="13" fill="#334155">3 / 2 → 5</text>
+  <text x="40" y="235" font-family="sans-serif" font-size="13" fill="#64748b">这一段时间里读 A 和读 B，会得到不同的值</text>
+</svg>

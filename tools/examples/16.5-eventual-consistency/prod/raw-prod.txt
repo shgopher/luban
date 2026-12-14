@@ -1,0 +1,42 @@
+== 0 版本与拓扑 ==
+luban165-redis-a redis_version:7.4.1
+luban165-redis-b redis_version:7.4.1
+== 1 分区期间各自写 ==
+A/B 各写入两个计数分量（值在第 2 步读出）
+A SET reg=OK
+A SET ts=OK
+B SET reg=OK
+B SET ts=OK
+== 2 分区期间读：两边不同 ==
+A gc=3/0 sum=3 reg=A:第3次写 ts=203
+B gc=0/2 sum=2 reg=B:第5次写 ts=105
+== 3 反熵送来对方版本（只写暂存键，不改正式值） ==
+A stage=0/2
+B stage=3/0
+== 4 dry-run：只报要改几个分量 ==
+A dry=1
+B dry=1
+== 5 正式合并：G-Counter 逐分量取 max ==
+A apply=1
+B apply=1
+A gc=3/2 sum=5
+B gc=3/2 sum=5
+== 6 重复合并：返回 0，不再加一次 ==
+A again=0
+B again=0
+== 7 LWW：同一批数据，收敛到旧值 ==
+A lww dry=keep
+B lww dry=update
+A lww apply=keep
+B lww apply=update
+A now=A:第3次写 ts=203
+B now=A:第3次写 ts=203
+== 8 三条失败路径 ==
+WRONGTYPE: WRONGTYPE Operation against a key holding the wrong kind of value
+
+Lua bad arg: ERR user_script:1: attempt to perform arithmetic on a nil value script: b7be0a850e2db3a846c2a50affe4a993c4fabbcd, on @user_script:1.
+
+拒连: Could not connect to Redis at 127.0.0.1:63999: Connection refused
+== 9 可退：按写序号把双方覆盖回真实最后一次写 ==
+A now=B:第5次写 ts=105
+B now=B:第5次写 ts=105

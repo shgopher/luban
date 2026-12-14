@@ -1,0 +1,33 @@
+######## 0. 环境与拓扑 ########
+client=29.10.2 server=29.10.2
+8.0.46
+ready
+8.0.46
+######## 1. 搭复制链路 ########
+src: 1=v1,2=v2,3=v3,4=v4,5=v5
+rep: 1=v1,2=v2,3=v3,4=v4,5=v5
+######## 2. EC：写等一个远端确认（半同步 ON） ########
+insert_ms=3.69
+yes_tx: 1 → 2
+src: 1=v1,2=v2a,3=v3,4=v4,5=v5
+rep: 1=v1,2=v2a,3=v3,4=v4,5=v5
+######## 3. EL：写不等远端 + 从库 SQL 线程停 → 陈旧读 ########
+insert_ms=3.00
+src: 1=v1,2=v2a,3=v3a,4=v4,5=v5
+rep(SQL 停): 1=v1,2=v2a,3=v3,4=v4,5=v5
+rep(SQL 开): 1=v1,2=v2a,3=v3a,4=v4,5=v5
+######## 4. P 分支选可用：远端 IO 停 + 1 秒超时后照样返回 ########
+insert_ms=1003.83
+no_times: 7 → 8
+Rpl_semi_sync_source_status	OFF
+src: 1=v1,2=v2a,3=v3a,4=v4a,5=v5
+rep(IO 停): 1=v1,2=v2a,3=v3a,4=v4,5=v5
+Rpl_semi_sync_source_status	ON
+recover_insert_ms=35.20
+Rpl_semi_sync_source_status	ON
+rep(IO 开): 1=v1,2=v2a,3=v3a,4=v4a,5=v5a
+######## 5. 可退：参数调回、复制恢复 ########
+rpl_semi_sync_source_enabled	OFF
+rpl_semi_sync_source_timeout	10000
+src: 1=v1,2=v2a,3=v3a,4=v4a,5=v5a
+rep: 1=v1,2=v2a,3=v3a,4=v4a,5=v5a

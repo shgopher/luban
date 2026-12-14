@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-label="一次请求的五只眼睛：CPU 只看在 CPU 上跑的采样，堆看分配与存活，goroutine 是快照，block 和 mutex 看等待">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">一次请求，五只看不见的眼睛</text>
+  <text x="340" y="54" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#6b7280">横轴是这 100ms 里请求的状态；每只眼睛只记录自己那一类事件</text>
+
+  <!-- 时间轴 -->
+  <text x="28" y="88" font-family="system-ui, sans-serif" font-size="12" fill="#374151">请求时间线</text>
+  <line x1="28" y1="108" x2="652" y2="108" stroke="#9ca3af" stroke-width="2"/>
+  <rect x="28" y="96" width="150" height="24" rx="4" fill="#0f766e" opacity="0.85"/>
+  <rect x="178" y="96" width="120" height="24" rx="4" fill="#b45309" opacity="0.8"/>
+  <rect x="298" y="96" width="180" height="24" rx="4" fill="#0f766e" opacity="0.85"/>
+  <rect x="478" y="96" width="80" height="24" rx="4" fill="#1d4ed8" opacity="0.8"/>
+  <rect x="558" y="96" width="94" height="24" rx="4" fill="#0f766e" opacity="0.85"/>
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">
+    <text x="103" y="112">算 sha256</text>
+    <text x="238" y="112">等数据库</text>
+    <text x="388" y="112">算 sha256</text>
+    <text x="518" y="112">等锁</text>
+    <text x="605" y="112">算 sha256</text>
+  </g>
+  <!-- 采样箭头 -->
+  <g stroke="#0f766e" stroke-width="1.6">
+    <line x1="70" y1="76" x2="70" y2="94"/><line x1="130" y1="76" x2="130" y2="94"/>
+    <line x1="340" y1="76" x2="340" y2="94"/><line x1="410" y1="76" x2="410" y2="94"/>
+    <line x1="580" y1="76" x2="580" y2="94"/>
+  </g>
+  <text x="196" y="81" font-family="system-ui, sans-serif" font-size="11" fill="#0f766e">100Hz：每 10ms 看一眼，只看见 teal 段</text>
+
+  <!-- 五张卡片 -->
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <g>
+      <rect x="28" y="150" width="196" height="106" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+      <text x="42" y="176" font-size="14" font-weight="700" fill="#0f766e">CPU profile</text>
+      <text x="42" y="198" font-size="11.5" fill="#374151">只统计在 CPU 上跑的栈</text>
+      <text x="42" y="218" font-size="11.5" fill="#374151">等数据库、等锁 → 0 个样本</text>
+      <text x="42" y="240" font-size="11" fill="#6b7280">回答：时间花在哪个函数</text>
+    </g>
+    <g>
+      <rect x="242" y="150" width="196" height="106" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="256" y="176" font-size="14" font-weight="700" fill="#1d4ed8">Heap profile</text>
+      <text x="256" y="198" font-size="11.5" fill="#374151">alloc：分配过的总字节</text>
+      <text x="256" y="218" font-size="11.5" fill="#374151">inuse：抓快照时还活着的</text>
+      <text x="256" y="240" font-size="11" fill="#6b7280">回答：谁在分配、谁持有内存</text>
+    </g>
+    <g>
+      <rect x="456" y="150" width="196" height="106" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+      <text x="470" y="176" font-size="14" font-weight="700" fill="#374151">Goroutine profile</text>
+      <text x="470" y="198" font-size="11.5" fill="#374151">某一刻的全量快照</text>
+      <text x="470" y="218" font-size="11.5" fill="#374151">每个栈还停在哪一行</text>
+      <text x="470" y="240" font-size="11" fill="#6b7280">回答：现在卡在哪、有多少个</text>
+    </g>
+    <g>
+      <rect x="135" y="278" width="196" height="106" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="149" y="304" font-size="14" font-weight="700" fill="#b45309">Block profile</text>
+      <text x="149" y="326" font-size="11.5" fill="#374151">等 channel / select / 锁多久</text>
+      <text x="149" y="346" font-size="11.5" fill="#374151">默认关闭，rate=0 没数据</text>
+      <text x="149" y="368" font-size="11" fill="#6b7280">回答：为什么 goroutine 不干活</text>
+    </g>
+    <g>
+      <rect x="349" y="278" width="196" height="106" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="363" y="304" font-size="14" font-weight="700" fill="#b45309">Mutex profile</text>
+      <text x="363" y="326" font-size="11.5" fill="#374151">锁竞争多久，谁导致等待</text>
+      <text x="363" y="346" font-size="11.5" fill="#374151">默认关闭，fraction=0 没数据</text>
+      <text x="363" y="368" font-size="11" fill="#6b7280">回答：哪把锁把人堵住了</text>
+    </g>
+  </g>
+  <text x="340" y="412" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#6b7280">抓错一只眼睛，就会对着空的 profile 得出「代码没问题」的结论</text>
+</svg>

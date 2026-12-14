@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" role="img" aria-labelledby="title desc">
+  <title id="title">三色标记中的写屏障</title>
+  <desc id="desc">对象 1 已扫成黑色，扫完对象 2 后用户代码新增 2 到 5 的引用、删除 3 到 4 的引用；插入屏障把 5 标灰，删除屏障把 4 标灰，两个对象都不会在这一轮被误回收。</desc>
+  <rect width="780" height="360" fill="#fcfbf8"/>
+  <text x="24" y="36" font-family="sans-serif" font-size="19" fill="#0f766e" font-weight="bold">并发标记期间改了指针，屏障把新白对象重新拉回灰色</text>
+
+  <text x="24" y="72" font-family="sans-serif" font-size="14" fill="#334155">标记前：根 → 1 → 2、3；3 → 4</text>
+  <circle cx="90" cy="110" r="22" fill="#334155"/>
+  <text x="78" y="115" font-family="sans-serif" font-size="13" fill="#fcfbf8">根</text>
+  <circle cx="200" cy="110" r="22" fill="#0f766e"/>
+  <text x="192" y="115" font-family="sans-serif" font-size="13" fill="#ffffff">1</text>
+  <circle cx="330" cy="82" r="22" fill="#0f766e"/>
+  <text x="322" y="87" font-family="sans-serif" font-size="13" fill="#ffffff">2</text>
+  <circle cx="330" cy="138" r="22" fill="#b45309"/>
+  <text x="322" y="143" font-family="sans-serif" font-size="13" fill="#ffffff">3</text>
+  <circle cx="470" cy="138" r="22" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="462" y="143" font-family="sans-serif" font-size="13" fill="#334155">4</text>
+  <circle cx="470" cy="82" r="22" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="462" y="87" font-family="sans-serif" font-size="13" fill="#334155">5</text>
+  <line x1="112" y1="110" x2="178" y2="110" stroke="#0f766e" stroke-width="2"/>
+  <line x1="222" y1="110" x2="308" y2="86" stroke="#0f766e" stroke-width="2"/>
+  <line x1="222" y1="110" x2="308" y2="134" stroke="#b45309" stroke-width="2"/>
+  <line x1="352" y1="138" x2="448" y2="138" stroke="#64748b" stroke-width="2" stroke-dasharray="5 4"/>
+
+  <line x1="24" y1="182" x2="756" y2="182" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="24" y="212" font-family="sans-serif" font-size="14" fill="#334155">用户代码：黑 2 新增 → 白 5；灰 3 删除 → 白 4</text>
+  <path d="M352 82 C420 60 440 60 448 74" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#1d4ed8"/></marker></defs>
+  <text x="520" y="78" font-family="sans-serif" font-size="13" fill="#1d4ed8">插入屏障：5 变灰</text>
+  <text x="520" y="143" font-family="sans-serif" font-size="13" fill="#b45309">删除屏障：4 变灰</text>
+
+  <rect x="24" y="238" width="732" height="96" rx="8" fill="#e6f5f2" stroke="#0f766e"/>
+  <text x="44" y="266" font-family="sans-serif" font-size="14" fill="#0f766e">白 = 还没访问   灰 = 已发现、待扫描   黑 = 自己与直接引用都扫完</text>
+  <text x="44" y="292" font-family="sans-serif" font-size="14" fill="#334155">无屏障：这一轮结束后 4、5 仍是白 → 5 被误回收</text>
+  <text x="44" y="318" font-family="sans-serif" font-size="14" fill="#334155">有屏障：4、5 都变灰被扫描 → 存活 1、2、3、4、5，无误收</text>
+</svg>

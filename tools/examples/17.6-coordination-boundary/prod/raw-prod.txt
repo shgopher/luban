@@ -1,0 +1,46 @@
+== 版本 ==
+Redis server v=7.4.1 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=9ce9f16f947e6690
+
+== 分区两侧各自写入 ==
+A SADD users:a u1 u2 u3 -> 3
+B SADD users:b u3 u4    -> 2
+A SET amount:a 300       -> OK
+B SET amount:b 200       -> OK
+A SET balance:a 100      -> OK
+B SET balance:b 100      -> OK
+A SET draws:a 60         -> OK
+B SET draws:b 60         -> OK
+
+== 合并一：只增金额，直接相加 ==
+A GET amount:a -> 300 ；B GET amount:b -> 200 ；合计 500
+
+== 合并二：去重人数，分别相加 vs 集合并 ==
+A SMEMBERS users:a -> u1 u2 u3 
+B SMEMBERS users:b -> u3 u4 
+分别计数 3 + 2 = 5 ；客户端集合并后 SCARD users:merged = 4
+
+== 合并三：两边各自通过的取款，合起来破不变式 ==
+A 判 100-60=40 >= 0 ；B 判 100-60=40 >= 0
+合并：100-60-60=-20 < 0
+
+== 合并四：两侧都注册 alice，单节点 NX 拦不住跨节点重复 ==
+A SET alice:u1 1 NX -> OK
+B SET alice:u1 1 NX -> OK
+A GET alice:u1 -> 1
+B GET alice:u1 -> 1
+同一节点第二次 NX（空行即 nil）-> 
+A GET alice:u1 -> 1
+
+== 失败路径 1：把集合当计数器 ==
+A INCRBY users:a 1 -> WRONGTYPE Operation against a key holding the wrong kind of value
+
+
+== 失败路径 2：连错端口 ==
+Could not connect to Redis at 127.0.0.1:6390: Connection refused
+
+== 可退：停掉专用容器（不删除），再启动恢复 ==
+luban176-redis-a
+luban176-redis-b
+luban176-redis-a
+luban176-redis-b
+恢复后 PING -> PONG

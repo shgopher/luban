@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 360" width="920" height="360" role="img" aria-label="分区时两侧节点各收到一笔写，CP拒绝少数派，AP两侧都写后合并只留一个值，第三种是有界排队事后补写">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:16px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .arrow{stroke:#0f766e;stroke-width:2;fill:none}
+      .broken{stroke:#b45309;stroke-width:3;fill:none;stroke-dasharray:10 8}
+      .cross{stroke:#b45309;stroke-width:3;fill:none}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="360"/>
+  <text class="h" x="30" y="36">网线断了：两侧都活着，但消息到不了对方</text>
+
+  <rect class="box" x="70" y="60" width="220" height="70"/>
+  <text class="t" x="90" y="90">机房 A：收到写 v1</text>
+  <text class="s" x="90" y="114">节点活着，能接请求</text>
+  <rect class="box" x="630" y="60" width="220" height="70"/>
+  <text class="t" x="650" y="90">机房 B：收到写 v2</text>
+  <text class="s" x="650" y="114">节点也活着，也接请求</text>
+  <path class="broken" d="M290 95 L630 95"/>
+  <path class="cross" d="M445 78 L485 112 M485 78 L445 112"/>
+  <text class="s" x="390" y="142">网络分区（P）</text>
+
+  <path class="arrow" d="M180 130 L180 190"/>
+  <path class="arrow" d="M740 130 L740 190"/>
+  <rect class="amber" x="40" y="190" width="270" height="120"/>
+  <text class="h" x="58" y="220">CP：少数派闭嘴</text>
+  <text class="t" x="58" y="248">B 返回「稍后重试」</text>
+  <text class="t" x="58" y="274">接受 1/2 笔写</text>
+  <text class="s" x="58" y="298">代价：那笔写当时不可用</text>
+
+  <rect class="blue" x="325" y="190" width="270" height="120"/>
+  <text class="h" x="343" y="220">AP：两侧照写</text>
+  <text class="t" x="343" y="248">A 存 v1，B 存 v2</text>
+  <text class="t" x="343" y="274">接受 2/2 笔写</text>
+  <text class="s" x="343" y="298">代价：合并后只留一个值</text>
+
+  <rect class="box" x="610" y="190" width="270" height="120"/>
+  <text class="h" x="628" y="220">第三种：有界排队</text>
+  <text class="t" x="628" y="248">写进本地队列，限长</text>
+  <text class="t" x="628" y="274">满了就拒，事后补投</text>
+  <text class="s" x="628" y="298">代价：队列溢出要有人兜底</text>
+  <text class="s" x="30" y="340">三种姿态的判据不是宣传语，而是「写错了能不能事后发现并修复」。</text>
+</svg>

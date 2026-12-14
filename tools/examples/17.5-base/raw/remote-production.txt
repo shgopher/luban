@@ -1,0 +1,21 @@
+== 固定初始状态（每次运行 upsert 回初值，不删表不删行） ==
+orders175：o-1=CREATED o-2=PAYING o-3=PAYING
+gateway175：o-1=SUCCESS o-2=SUCCESS o-3=FAILED
+
+== 回调幂等：同一个 event_id 投两次 ==
+第1次：event=evt-1 order=o-1 state=PAID applied=true
+第2次：Error 1062 (23000): Duplicate entry 'evt-1' for key 'events175.PRIMARY'
+重复回调后 o-1=PAID
+
+== 对账前：o-2 / o-3 的回调丢了，停在 PAYING ==
+待对账悬挂单=2 条
+对账前：o-1=PAID o-2=PAYING o-3=PAYING
+
+== 对账：查权威源，补状态，失败单追加补偿流水 ==
+查询补回 1 单，确认失败并补偿 1 单
+重复对账：补回 0 单，补偿 0 单，待对账=0 条
+补偿流水：o-3=CANCEL_RESERVATION（新写入的一行业务动作，不是回滚）
+
+== 最终状态 ==
+orders175：o-1=PAID o-2=PAID o-3=CANCELLED
+与权威源不一致 0 单

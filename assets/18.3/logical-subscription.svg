@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="一条逻辑变更事件按表名被订单下游、搜索下游与数仓分别订阅">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" fill="#1f2937">
+    <text x="24" y="34" font-size="18" font-weight="700" fill="#1d4ed8">逻辑事件：一份变更，各自取用</text>
+    <text x="24" y="56" font-size="12" fill="#6b7280">示例事件：{"t":"orders","op":"u","pk":42,"set":{"status":"closed","score":81}}</text>
+
+    <rect x="24" y="76" width="250" height="92" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="40" y="102" font-size="14" font-weight="700">主库行变更</text>
+    <text x="40" y="124" font-size="12" font-family="monospace">orders id=42</text>
+    <text x="40" y="144" font-size="12" font-family="monospace">open → closed</text>
+
+    <path d="M274 122 C330 122, 330 160, 386 160" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M274 122 C330 122, 330 220, 386 220" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M274 122 C330 122, 330 280, 386 280" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="386" y="132" width="270" height="56" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="402" y="154" font-size="13" font-weight="700" fill="#0f766e">订单下游</text>
+    <text x="402" y="174" font-size="12">只关心 status，订阅整张 orders</text>
+
+    <rect x="386" y="192" width="270" height="56" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="402" y="214" font-size="13" font-weight="700" fill="#0f766e">搜索下游</text>
+    <text x="402" y="234" font-size="12">只投影 status 字段建索引</text>
+
+    <rect x="386" y="252" width="270" height="56" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="402" y="274" font-size="13" font-weight="700" fill="#0f766e">数仓</text>
+    <text x="402" y="294" font-size="12">按 pk 累加，拿不到事件就不补</text>
+
+    <rect x="24" y="182" width="250" height="126" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="40" y="208" font-size="13" font-weight="700" fill="#b45309">前提：能定位到行</text>
+    <text x="40" y="230" font-size="12">主键 / REPLICA IDENTITY</text>
+    <text x="40" y="252" font-size="12">没设时 UPDATE 事件</text>
+    <text x="40" y="272" font-size="12">没有 old-key，</text>
+    <text x="40" y="292" font-size="12">下游拿不到旧值</text>
+
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

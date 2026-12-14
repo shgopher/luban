@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" width="820" height="330" role="img" aria-labelledby="title desc">
+  <title id="title">接口值的两个机器字与假 nil</title>
+  <desc id="desc">真正的 nil 接口两个字都是零；把 (*MultiError)(nil) 装进 error 后，类型字是 *MultiError，数据字是 nil，因此 err == nil 为假。</desc>
+  <rect width="820" height="330" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" fill="#1f2937">
+    <text x="40" y="42" font-size="21" font-weight="700">接口值 = 类型字 + 数据字；判 nil 要两个字都为零</text>
+
+    <text x="40" y="96" font-size="16" font-weight="700" fill="#0f766e">真 nil</text>
+    <rect x="40" y="112" width="180" height="56" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="58" y="134" font-size="13">类型字</text><text x="58" y="155" font-family="monospace" font-size="16" fill="#0f766e">0</text>
+    <rect x="232" y="112" width="180" height="56" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="250" y="134" font-size="13">数据字</text><text x="250" y="155" font-family="monospace" font-size="16" fill="#0f766e">0</text>
+    <text x="438" y="146" font-size="16">→ err == nil 为 true</text>
+
+    <text x="40" y="220" font-size="16" font-weight="700" fill="#b45309">带类型的 nil</text>
+    <rect x="40" y="236" width="180" height="56" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="58" y="258" font-size="13">类型字</text><text x="58" y="279" font-family="monospace" font-size="15" fill="#b45309">*MultiError</text>
+    <rect x="232" y="236" width="180" height="56" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="250" y="258" font-size="13">数据字</text><text x="250" y="279" font-family="monospace" font-size="16" fill="#b45309">0</text>
+    <text x="438" y="270" font-size="16">→ err == nil 为 false</text>
+
+    <rect x="438" y="236" width="342" height="56" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="456" y="258" font-size="13" fill="#1d4ed8">修法：m == nil 时显式 return nil</text>
+    <text x="456" y="278" font-size="13" fill="#1d4ed8">错误链仍可用 errors.As 找具体类型</text>
+  </g>
+</svg>

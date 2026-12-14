@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="星形、链式、树形三种复制拓扑：星形主库直发三份，链式一跳接一跳，树形由中继分担扇出">
+  <rect width="920" height="430" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#1f2937;font-size:15px}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#0f766e;font-size:19px;font-weight:700}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#4b5563;font-size:13px}
+    .node{fill:#ffffff;stroke:#0f766e;stroke-width:2}
+    .master{fill:#0f766e;stroke:#0f766e}
+    .relay{fill:#b45309;stroke:#b45309}
+    .edge{stroke:#0f766e;stroke-width:2;fill:none}
+    .edge2{stroke:#b45309;stroke-width:2;fill:none}
+    .edge3{stroke:#1d4ed8;stroke-width:2;fill:none}
+    .lab{fill:#ffffff;font-size:12px;font-family:sans-serif;text-anchor:middle}
+  </style>
+
+  <text x="30" y="36" class="h">同一条日志，三种走法（5 个副本，每跳 20ms）</text>
+
+  <!-- 星形 -->
+  <rect x="20" y="60" width="280" height="340" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="36" y="92" class="h">星形：主库直发 N 份</text>
+  <text x="36" y="116" class="s">尾副本 1 跳 = 20ms；主库出流量 5 份</text>
+  <circle cx="160" cy="175" r="24" class="node master"/>
+  <text x="160" y="180" class="lab">M</text>
+  <g class="edge">
+    <line x1="160" y1="199" x2="70" y2="285"/>
+    <line x1="160" y1="199" x2="115" y2="300"/>
+    <line x1="160" y1="199" x2="160" y2="305"/>
+    <line x1="160" y1="199" x2="205" y2="300"/>
+    <line x1="160" y1="199" x2="250" y2="285"/>
+  </g>
+  <g class="node">
+    <circle cx="70" cy="300" r="18"/><circle cx="115" cy="314" r="18"/>
+    <circle cx="160" cy="320" r="18"/><circle cx="205" cy="314" r="18"/>
+    <circle cx="250" cy="300" r="18"/>
+  </g>
+  <g class="s" text-anchor="middle">
+    <text x="70" y="348">R1</text><text x="115" y="362">R2</text>
+    <text x="160" y="368">R3</text><text x="205" y="362">R4</text><text x="250" y="348">R5</text>
+  </g>
+  <text x="36" y="390" class="s">瓶颈：主库出口带宽</text>
+
+  <!-- 链式 -->
+  <rect x="320" y="60" width="280" height="340" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="336" y="92" class="h">链式：一跳接一跳</text>
+  <text x="336" y="116" class="s">尾副本 5 跳 = 100ms；主库只发 1 份</text>
+  <g class="edge2">
+    <line x1="360" y1="190" x2="405" y2="190"/>
+    <line x1="435" y1="190" x2="480" y2="190"/>
+    <line x1="510" y1="190" x2="555" y2="190"/>
+    <line x1="585" y1="190" x2="630" y2="190"/>
+  </g>
+  <g>
+    <circle cx="350" cy="190" r="20" class="node master"/>
+    <circle cx="420" cy="190" r="18" class="node relay"/>
+    <circle cx="495" cy="190" r="18" class="node"/>
+    <circle cx="570" cy="190" r="18" class="node"/>
+    <circle cx="645" cy="190" r="18" class="node"/>
+  </g>
+  <g class="s" text-anchor="middle">
+    <text x="350" y="232">M</text><text x="420" y="232">R1</text><text x="495" y="232">R2</text>
+    <text x="570" y="232">R3</text><text x="645" y="232">R4/R5</text>
+  </g>
+  <g class="s" text-anchor="middle" fill="#b45309">
+    <text x="385" y="176">20ms</text><text x="460" y="176">40ms</text>
+    <text x="535" y="176">60ms</text><text x="610" y="176">80ms</text>
+  </g>
+  <text x="336" y="300" class="s">到达时刻逐跳加 20ms：</text>
+  <text x="336" y="326" class="s">R1=20ms → R2=40ms → R3=60ms</text>
+  <text x="336" y="352" class="s">→ R4=80ms → R5=100ms</text>
+  <text x="336" y="390" class="s">瓶颈：尾副本延迟、任一级断流</text>
+
+  <!-- 树形 -->
+  <rect x="620" y="60" width="280" height="340" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="636" y="92" class="h">树形：中继挡住扇出</text>
+  <text x="636" y="116" class="s">尾副本 2 跳 = 40ms；主库发 2 份</text>
+  <g class="edge3">
+    <line x1="760" y1="190" x2="700" y2="255"/>
+    <line x1="760" y1="190" x2="820" y2="255"/>
+    <line x1="700" y1="280" x2="665" y2="340"/>
+    <line x1="700" y1="280" x2="735" y2="340"/>
+    <line x1="820" y1="280" x2="820" y2="340"/>
+  </g>
+  <circle cx="760" cy="175" r="22" class="node master"/>
+  <text x="760" y="180" class="lab">M</text>
+  <circle cx="700" cy="265" r="20" class="node relay"/>
+  <circle cx="820" cy="265" r="20" class="node relay"/>
+  <g class="lab" fill="#ffffff">
+    <text x="700" y="269">A</text><text x="820" y="269">B</text>
+  </g>
+  <g class="node">
+    <circle cx="665" cy="355" r="17"/><circle cx="735" cy="355" r="17"/><circle cx="820" cy="355" r="17"/>
+  </g>
+  <g class="s" text-anchor="middle">
+    <text x="665" y="392">A1</text><text x="735" y="392">A2</text><text x="820" y="392">B1</text>
+  </g>
+  <text x="636" y="300" class="s">橙色 A/B 是中继：先收再发。</text>
+  <text x="636" y="326" class="s">再深一层（主→中继→中继→叶）才是 3 跳 60ms。</text>
+</svg>

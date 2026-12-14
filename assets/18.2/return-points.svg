@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif">
+  <rect width="900" height="380" fill="#fcfbf8"/>
+  <text x="32" y="42" font-size="22" font-weight="700" fill="#1f2937">同一笔写，三个返回点（单位：ms）</text>
+  <text x="32" y="70" font-size="14" fill="#4b5563">数字取自 tools/examples/18.2-replication-modes/principle/main.go；主库本地 fsync 在 2ms 完成。</text>
+
+  <line x1="170" y1="104" x2="850" y2="104" stroke="#9ca3af" stroke-width="1"/>
+  <g font-size="12" fill="#6b7280" text-anchor="middle">
+    <text x="170" y="96">0</text><text x="262" y="96">2</text><text x="308" y="96">3</text>
+    <text x="400" y="96">5</text><text x="850" y="96">40</text>
+    <text x="170" y="120">写请求到达</text><text x="850" y="120">最慢副本 C</text>
+  </g>
+  <g stroke="#d1d5db" stroke-dasharray="3 3">
+    <line x1="262" y1="126" x2="262" y2="332"/>
+    <line x1="308" y1="126" x2="308" y2="332"/>
+    <line x1="400" y1="126" x2="400" y2="332"/>
+    <line x1="850" y1="126" x2="850" y2="332"/>
+  </g>
+
+  <g font-size="15" font-weight="600">
+    <text x="32" y="166" fill="#0f766e">异步复制</text>
+    <rect x="170" y="150" width="92" height="20" rx="4" fill="#0f766e"/>
+    <text x="272" y="166" font-size="13" fill="#0f766e">2ms 返回：本地写完就走</text>
+
+    <text x="32" y="218" fill="#1d4ed8">半同步复制</text>
+    <rect x="170" y="202" width="138" height="20" rx="4" fill="#1d4ed8"/>
+    <text x="318" y="218" font-size="13" fill="#1d4ed8">3ms 返回：等最快的 A</text>
+
+    <text x="32" y="270" fill="#b45309">同步复制</text>
+    <rect x="170" y="254" width="680" height="20" rx="4" fill="#b45309"/>
+    <text x="676" y="270" font-size="13" fill="#fcfbf8">40ms 返回：等最慢的 C</text>
+  </g>
+
+  <g font-size="13" fill="#374151">
+    <circle cx="308" cy="142" r="4" fill="#1d4ed8"/><text x="316" y="146">A 到达</text>
+    <circle cx="400" cy="142" r="4" fill="#6b7280"/><text x="408" y="146">B 到达</text>
+    <circle cx="850" cy="142" r="4" fill="#b45309"/>
+  </g>
+
+  <rect x="32" y="310" width="836" height="48" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+  <text x="46" y="332" font-size="14" fill="#9a3412">主库在返回时刻立刻宕机：异步这笔写没有任何副本拿到，切换必丢；半同步只有 A 拿到，切到 A 才在。</text>
+  <text x="46" y="350" font-size="13" fill="#9a3412">若 A 与主库同机架一起断电，半同步照样丢；全同步三个副本都有，切到谁都还在。</text>
+</svg>

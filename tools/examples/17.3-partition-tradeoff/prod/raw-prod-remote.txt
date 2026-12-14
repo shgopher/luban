@@ -1,0 +1,76 @@
+
+$ docker exec luban173b-etcd1 etcdctl --endpoints=http://127.0.0.1:2379 put order:7 CREATED-beijing
+OK
+
+$ docker exec luban173b-etcd3 etcdctl --endpoints=http://127.0.0.1:2379 --consistency=s get order:7
+order:7
+CREATED-beijing
+
+$ docker exec luban173b-redis-m redis-cli set cart:u1 beijing:apple
+OK
+
+$ docker exec luban173b-redis-r redis-cli get cart:u1
+beijing:apple
+
+===== 分区：把 etcd c3 与 Redis 从库分别断网 =====
+
+$ docker network disconnect -f luban173-net luban173b-etcd3
+
+$ docker network disconnect -f luban173-net luban173b-redis-r
+
+===== CP：多数派可写，少数派拒写 =====
+
+$ docker exec luban173b-etcd1 etcdctl --endpoints=http://127.0.0.1:2379 put order:7 PAID-beijing
+OK
+
+$ docker exec luban173b-etcd3 etcdctl --endpoints=http://127.0.0.1:2379 --consistency=l --command-timeout=3s get order:7
+{"level":"warn","ts":"2026-12-14T06:17:34.899070Z","logger":"etcd-client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc000266780/127.0.0.1:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = context deadline exceeded"}
+Error: context deadline exceeded
+
+$ docker exec luban173b-etcd3 etcdctl --endpoints=http://127.0.0.1:2379 --command-timeout=3s put order:7 PAID-shanghai
+{"level":"warn","ts":"2026-12-14T06:17:38.061252Z","logger":"etcd-client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0002665a0/127.0.0.1:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = context deadline exceeded"}
+Error: context deadline exceeded
+
+$ docker exec luban173b-etcd3 etcdctl --endpoints=http://127.0.0.1:2379 --consistency=s get order:7
+order:7
+CREATED-beijing
+
+===== AP：两侧都收下，数据分叉 =====
+
+$ docker exec luban173b-redis-r redis-cli set cart:u1 shanghai:apple,banana
+OK
+
+$ docker exec luban173b-redis-m redis-cli set cart:u1 beijing:apple
+OK
+
+$ docker exec luban173b-redis-r redis-cli get cart:u1
+shanghai:apple,banana
+
+===== 恢复：重新接回网络 =====
+
+$ docker network connect --ip 172.38.73.33 luban173-net luban173b-etcd3
+
+$ docker network connect --ip 172.38.73.35 luban173-net luban173b-redis-r
+
+$ docker exec luban173b-etcd3 etcdctl --endpoints=http://127.0.0.1:2379 --consistency=l get order:7
+order:7
+PAID-beijing
+
+$ docker exec luban173b-redis-r redis-cli get cart:u1
+beijing:apple
+
+$ docker exec luban173b-redis-m redis-cli get cart:u1
+beijing:apple
+
+===== 可退：把从库改回只读，禁止少数派写入 =====
+
+$ docker exec luban173b-redis-r redis-cli config set replica-read-only yes
+OK
+
+$ docker exec luban173b-redis-r redis-cli set cart:u1 should-fail
+READONLY You can't write against a read only replica.
+
+
+$ docker exec luban173b-redis-r redis-cli config get replica-read-only
+replica-read-only
+yes

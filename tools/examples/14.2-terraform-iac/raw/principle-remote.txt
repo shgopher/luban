@@ -1,0 +1,12 @@
+# 远程（Ubuntu 24.04.1 / Go 1.24.5 / x86_64）
+```
+== 资源 aws_db_instance.orders 的字段级 diff ==
+  = no-op      engine             postgres
+  = no-op      instance_class     db.r6g.large
+  -/+ replace  multi_az           false -> true
+  ~ update     backup_retention   7 -> 14
+
+== 资源级 diff ==
+  + create     aws_security_group.api   (期望有，state 无)
+  - destroy    aws_instance.legacy       (state 有，期望无)
+```

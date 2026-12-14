@@ -1,0 +1,12 @@
+=== 版本门控 ===
+strings.CutLast → 挡住：声明 go1.21，API 要 go1.27（先改合同，再改代码）
+errors.AsType → 放行：声明 go1.27，API 要 go1.26
+wg.Go → 挡住：声明 go1.21，API 要 go1.25（先改合同，再改代码）
+=== 并发五必查 ===
+数据竞争 → go test -race
+锁顺序 → 人工画锁依赖图
+锁重入 → 人工查持锁调用
+复制 sync 原语 → go vet copylocks
+goroutine 泄漏 → goroutineleak profile（有盲区）
+=== 性能决策 ===
+没跑 benchmark → 不表态；跑了 -benchmem -count=3 → 才选

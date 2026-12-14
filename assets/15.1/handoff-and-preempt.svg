@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="t d">
+  <title id="t">阻塞与抢占时的接手路径</title>
+  <desc id="d">G1 进入系统调用时 M1 释放 P，M2 接过 P 继续跑 G2；网络等待走 netpoller，长循环由 sysmon 发信号抢占。</desc>
+  <rect width="760" height="400" fill="#fcfbf8"/>
+  <defs>
+    <marker id="c" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L9,3 L0,6 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="24" y="34" font-size="19" font-weight="700" fill="#0f766e">G 卡住时，P 不能跟着卡住</text>
+    <text x="24" y="58" font-size="13" fill="#6b7280">三条路：系统调用解绑、网络等待挂起、长循环信号抢占</text>
+
+    <rect x="32" y="88" width="330" height="120" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="50" y="116" font-size="15" font-weight="700" fill="#b45309">系统调用（handoff）</text>
+    <g stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#c)">
+      <path d="M64 152 L142 152"/>
+      <path d="M190 152 L268 152"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="70" y="180">G1 进 syscall</text>
+      <text x="152" y="180">M1 释放 P</text>
+      <text x="248" y="180">M2 接 P 跑 G2</text>
+    </g>
+
+    <rect x="398" y="88" width="330" height="120" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="416" y="116" font-size="15" font-weight="700" fill="#1d4ed8">网络等待（netpoller）</text>
+    <g stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#c)">
+      <path d="M430 152 L520 152"/>
+      <path d="M548 152 L654 152"/>
+    </g>
+    <g font-size="12" text-anchor="middle">
+      <text x="438" y="180">G3 等 socket</text>
+      <text x="526" y="180">M 继续跑别的 G</text>
+      <text x="642" y="180">就绪后回队</text>
+    </g>
+
+    <rect x="32" y="240" width="696" height="120" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="50" y="268" font-size="15" font-weight="700" fill="#0f766e">长循环（异步抢占，Go 1.14+）</text>
+    <g font-size="13">
+      <text x="50" y="302">sysmon 观察到同一 P 跑同一个 G 超过 10ms 量级 → 向 M 发 SIGURG → 信号处理器设置抢占标记 → G 在安全点挂起为 _Gpreempted</text>
+      <text x="50" y="332" fill="#92400e">这是「毫秒级最终会停」，不是硬实时；CPU 密集循环仍应自己检查 ctx.Done()</text>
+    </g>
+  </g>
+</svg>

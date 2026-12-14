@@ -1,0 +1,18 @@
+env: go version go1.27.1 darwin/arm64 / Darwin arm64
+--- normal: 20ms 后收到 ping ---
+mode=normal read_ok=4B payload=ping elapsed_bucket=lt50ms
+--- timeout: 不发字节，等 250ms deadline ---
+mode=timeout read_err=i/o timeout elapsed_bucket=ge250ms
+--- eof: 对端直接关连接 ---
+mode=eof read_err=EOF elapsed_bucket=lt50ms
+--- snapshot: Read 阻塞时的 goroutine 栈 ---
+goroutine 7 [IO wait]:
+internal/poll.(*FD).Read(0x51122db7e100, {0x51122dab8240, 0x10, 0x10})
+net.(*conn).Read(0x51122daa8070, {0x51122dab8240?, 0x1047e4c00?, 0x1047e4c00?})
+--- schedtrace: GODEBUG=schedtrace=100 的调度行（取前两条） ---
+SCHED 0ms: gomaxprocs=8 idleprocs=5 threads=4 spinningthreads=1 needspinning=0 idlethreads=0 runqueue=0 [ 1 0 0 0 0 0 0 0 ] schedticks=[ 0 0 0 0 0 0 0 0 ]
+SCHED 111ms: gomaxprocs=8 idleprocs=8 threads=5 spinningthreads=0 needspinning=0 idlethreads=3 runqueue=0 [ 0 0 0 0 0 0 0 0 ] schedticks=[ 3 0 0 0 0 0 3 4 ]
+--- schedtrace=abc: 无效值被静默忽略（两端一致） ---
+exit=0 first_line=mode=normal read_ok=4B payload=ping elapsed_bucket=lt50ms
+--- asynctimerchan=1: 同一命令在 Go 1.27 与 Go 1.24 的分叉 ---
+exit=2 first_line=fatal error: removed GODEBUG "asynctimerchan" set to old value "1" in environment (https://go.dev/doc/godebug#go-127)

@@ -1,0 +1,7 @@
+$ docker run --rm --cpus=2 -e GODEBUG=containermaxprocs=0 -v /tmp:/app alpine:3.20 /app/luban151-probe-arm64
+go=go1.27.1 numcpu=8 gomaxprocs=8 cpu.max=200000 100000
+goroutines_after=1
+$ docker run --rm --cpus=2 -e GODEBUG=containermaxprocs=0 -v /tmp:/app alpine:3.20 /app/luban151-throttle-arm64
+go=go1.27.1 numcpu=8 gomaxprocs=8 cpu.max=200000 100000
+before nr_periods 1 | nr_throttled 0 | throttled_usec 0
+after  nr_periods 10 | nr_throttled 8 | throttled_usec 4293103

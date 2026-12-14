@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="生产版用 pprof 观察五个阻塞 goroutine，关闭 channel 后归零，panic 与栈溢出分别导致退出码 2">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" fill="#1f2937" font-weight="bold">生产版：先看到阻塞，再分别触发两条失败路径</text>
+  <text x="24" y="55" font-family="sans-serif" font-size="13" fill="#4b5563">同一份程序两种用法：serve 管观测，子命令 panic / overflow 管失败验证。</text>
+
+  <g font-family="sans-serif" font-size="12">
+    <rect x="28" y="92" width="170" height="60" rx="7" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="40" y="116" fill="#1e3a8a">5 个 worker</text>
+    <text x="40" y="138" fill="#1e3a8a">&lt;-done 阻塞</text>
+    <line x1="200" y1="122" x2="252" y2="122" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="256" y="92" width="170" height="60" rx="7" fill="#e0f2f1" stroke="#0f766e"/>
+    <text x="268" y="116" fill="#0f766e">pprof goroutine</text>
+    <text x="268" y="138" fill="#0f766e">before=5 chan receive</text>
+    <line x1="428" y1="122" x2="480" y2="122" stroke="#0f766e" stroke-width="2" marker-end="url(#arr)"/>
+    <rect x="484" y="92" width="168" height="60" rx="7" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="496" y="116" fill="#1e3a8a">/stop 关闭 channel</text>
+    <text x="496" y="138" fill="#1e3a8a">after=0</text>
+
+    <rect x="28" y="188" width="200" height="62" rx="7" fill="#fef3c7" stroke="#b45309"/>
+    <text x="40" y="212" fill="#78350f">panic: boom</text>
+    <text x="40" y="234" fill="#78350f">无 recover → exit=2</text>
+    <rect x="240" y="188" width="200" height="62" rx="7" fill="#fef3c7" stroke="#b45309"/>
+    <text x="252" y="212" fill="#78350f">stack overflow</text>
+    <text x="252" y="234" fill="#78350f">超过 32768B → exit=2</text>
+    <rect x="452" y="188" width="200" height="62" rx="7" fill="#e0f2f1" stroke="#0f766e"/>
+    <text x="464" y="212" fill="#0f766e">recovered=boom</text>
+    <text x="464" y="234" fill="#0f766e">同 goroutine recover → exit=0</text>
+  </g>
+  <text x="28" y="278" font-family="sans-serif" font-size="13" fill="#374151">退出码来自真实脚本；recover 必须在发生 panic 的那个 goroutine 的 defer 里调用。</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-label="同一条 UPDATE 被记成语句、行镜像、逻辑事件三种复制日志，重放后只有语句复制因 RAND 重新求值而分叉">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif" fill="#1f2937">
+    <text x="24" y="34" font-size="19" font-weight="700" fill="#0f766e">一条 UPDATE，三种日志：记「怎么改」还是「改成什么」</text>
+    <text x="24" y="56" font-size="12" fill="#6b7280">示例：UPDATE orders SET status='closed', score=RAND() WHERE id=42;　数字来自 tools/examples/18.3-replication-format</text>
+
+    <rect x="24" y="72" width="632" height="52" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="94" font-size="14" font-weight="700">主库执行一次：id=42, status=closed, score=81</text>
+    <text x="40" y="113" font-size="12" fill="#6b7280">先写日志，再让备库/下游按日志重放 —— 日志里写什么，决定重放会不会走样</text>
+
+    <rect x="24" y="146" width="200" height="244" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <rect x="240" y="146" width="200" height="244" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="456" y="146" width="200" height="244" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+
+    <text x="40" y="172" font-size="15" font-weight="700" fill="#b45309">STATEMENT 语句</text>
+    <text x="256" y="172" font-size="15" font-weight="700" fill="#0f766e">ROW 行镜像</text>
+    <text x="472" y="172" font-size="15" font-weight="700" fill="#1d4ed8">LOGICAL 逻辑事件</text>
+
+    <text x="40" y="198" font-size="12">日志里存：</text>
+    <text x="40" y="218" font-size="12" font-family="monospace">UPDATE ... RAND()</text>
+    <text x="40" y="236" font-size="12" font-family="monospace">60 B / 行</text>
+    <text x="256" y="198" font-size="12">日志里存：</text>
+    <text x="256" y="218" font-size="12" font-family="monospace">before + after</text>
+    <text x="256" y="236" font-size="12" font-family="monospace">152 B / 行（FULL）</text>
+    <text x="472" y="198" font-size="12">日志里存：</text>
+    <text x="472" y="218" font-size="12" font-family="monospace">{t,op,pk,set}</text>
+    <text x="472" y="236" font-size="12" font-family="monospace">68 B / 行（最简）</text>
+
+    <line x1="40" y1="252" x2="208" y2="252" stroke="#d1d5db" stroke-width="1"/>
+    <line x1="256" y1="252" x2="424" y2="252" stroke="#d1d5db" stroke-width="1"/>
+    <line x1="472" y1="252" x2="640" y2="252" stroke="#d1d5db" stroke-width="1"/>
+
+    <text x="40" y="276" font-size="12">备库重放：</text>
+    <text x="40" y="298" font-size="12" fill="#b45309">RAND() 在备库再算一次</text>
+    <text x="40" y="318" font-size="12" fill="#b45309">score=86 ≠ 81 → 分叉</text>
+    <text x="256" y="276" font-size="12">备库重放：</text>
+    <text x="256" y="298" font-size="12" fill="#0f766e">直接写 after 镜像</text>
+    <text x="256" y="318" font-size="12" fill="#0f766e">score=81 → 一致</text>
+    <text x="472" y="276" font-size="12">下游重放：</text>
+    <text x="472" y="298" font-size="12" fill="#1d4ed8">按 pk=42 定位改列</text>
+    <text x="472" y="318" font-size="12" fill="#1d4ed8">score=81 → 一致</text>
+
+    <text x="40" y="352" font-size="12" font-weight="700">代价：最小</text>
+    <text x="40" y="371" font-size="12" fill="#b45309">确定性差</text>
+    <text x="40" y="386" font-size="11" fill="#6b7280">10 万行只写 1 条</text>
+    <text x="256" y="352" font-size="12" font-weight="700">代价：确定</text>
+    <text x="256" y="371" font-size="12" fill="#0f766e">体积大 1520 万 B</text>
+    <text x="256" y="386" font-size="11" fill="#6b7280">10 万行逐行镜像</text>
+    <text x="472" y="352" font-size="12" font-weight="700">代价：可订阅</text>
+    <text x="472" y="371" font-size="12" fill="#1d4ed8">体积 680 万 B</text>
+    <text x="472" y="386" font-size="11" fill="#6b7280">必须有主键/复制标识</text>
+
+    <rect x="24" y="400" width="632" height="22" rx="6" fill="#f3f4f6"/>
+    <text x="36" y="415" font-size="11" fill="#4b5563">生产证据：MySQL 8.0.46 的 STATEMENT=Query 事件、ROW=Update_rows 事件；PostgreSQL 16.4 的 test_decoding 逻辑事件</text>
+  </g>
+</svg>

@@ -1,0 +1,6 @@
+$ docker run --rm --cpus=2 -e GODEBUG=schedtrace=200 -v /tmp:/app alpine:3.20 /app/luban151-blocked-arm64
+SCHED 0ms: gomaxprocs=2 idleprocs=0 threads=4 spinningthreads=0 needspinning=1 idlethreads=0 runqueue=0 [ 0 0 ] schedticks=[ 0 2 ]
+go=go1.27.1 gomaxprocs=2 blocked_goroutines=201
+SCHED 204ms: gomaxprocs=2 idleprocs=2 threads=4 spinningthreads=0 needspinning=0 idlethreads=2 runqueue=0 [ 0 0 ] schedticks=[ 201 3 ]
+SCHED 408ms: gomaxprocs=2 idleprocs=2 threads=4 spinningthreads=0 needspinning=0 idlethreads=2 runqueue=0 [ 0 0 ] schedticks=[ 201 3 ]
+after_600ms_goroutines=201 progress=0

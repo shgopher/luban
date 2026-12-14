@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="title desc">
+  <title id="title">顺序一致与因果一致的分叉：并发写允许两个读者看到不同顺序</title>
+  <desc id="desc">P1 写 x=1 与 P2 写 y=1 并发；P3 读到 x 新 y 旧，P4 读到 y 新 x 旧。顺序一致要求一个全局全序，形成环被判错；因果一致只约束因果先后，并发写允许各看一边。</desc>
+  <rect width="900" height="520" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;fill:#1f2937}
+    .s{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;fill:#4b5563}
+    .h{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+    .amber{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;font-weight:700;fill:#b45309}
+    .blue{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:16px;font-weight:700;fill:#1d4ed8}
+  </style>
+  <text class="h" x="36" y="40">同一段历史，两把尺子量出不同结论</text>
+
+  <rect x="36" y="70" width="180" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text class="t" x="52" y="94">P1：写 x=1</text><text class="s" x="52" y="116">与 P2 无因果</text>
+  <rect x="36" y="156" width="180" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text class="t" x="52" y="180">P2：写 y=1</text><text class="s" x="52" y="202">与 P1 无因果</text>
+
+  <rect x="300" y="70" width="230" height="56" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text class="t" x="316" y="94">P3 读：x=1，y=0</text><text class="s" x="316" y="116">先见 x 写，未见 y 写</text>
+  <rect x="300" y="156" width="230" height="56" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text class="t" x="316" y="180">P4 读：y=1，x=0</text><text class="s" x="316" y="202">先见 y 写，未见 x 写</text>
+
+  <path d="M216 104 C260 104 260 104 300 104" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#b)"/>
+  <path d="M216 190 C260 190 260 190 300 190" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#b)"/>
+
+  <rect x="580" y="70" width="284" height="142" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text class="amber" x="600" y="100">顺序一致：0 / 1</text>
+  <text class="t" x="600" y="132">全局全序要同时满足：</text>
+  <text class="t" x="600" y="158">W(x) 在 P3 的 R(x) 之前、</text>
+  <text class="t" x="600" y="184">W(y) 在 P4 的 R(y) 之前……</text>
+  <text class="s" x="600" y="204">两条先后互相掐住，成环</text>
+
+  <rect x="580" y="242" width="284" height="142" rx="10" fill="#f0fdf4" stroke="#0f766e" stroke-width="2"/>
+  <text class="lbl" x="600" y="272" style="font-family:-apple-system,'PingFang SC',sans-serif;font-size:16px;font-weight:700;fill:#0f766e">因果一致：1 / 1</text>
+  <text class="t" x="600" y="304">只要求有因果的先后不乱：</text>
+  <text class="t" x="600" y="330">P3 没收到 y 写，P4 没收到 x 写，</text>
+  <text class="t" x="600" y="356">两次并发写不必同序</text>
+  <text class="s" x="600" y="376">代价：冲突写要靠规则合并</text>
+
+  <text class="s" x="36" y="464">因果先后由 happened-before 定义：同一进程内的先后、收发消息、以及传递闭包；并发的操作不在其中。</text>
+  <defs>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

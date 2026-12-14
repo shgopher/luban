@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460" role="img" aria-labelledby="t d">
+  <title id="t">Harvest 与 Yield 把可用性拆成两笔账</title>
+  <desc id="d">五个场景并排比较：yield 是被回答的请求比例，harvest 是回答里包含的数据比例；正常 100/100，分片故障 100/90，只读降级读 100 写 0，熔断 20/100，全挂 0/0。</desc>
+  <rect width="920" height="460" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="15" fill="#1f2937">
+    <text x="34" y="42" font-size="21" font-weight="700" fill="#0f766e">同一个「不可用」，其实是两根不同的尺子</text>
+    <text x="34" y="72" font-size="14">青色 = yield：有多少请求拿到了回答；橙色 = harvest：回答里装了多少应有数据</text>
+
+    <rect x="34" y="96" width="852" height="326" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+
+    <g font-size="14">
+      <text x="56" y="130" font-weight="700" fill="#0f766e">场景</text>
+      <text x="250" y="130" font-weight="700" fill="#0f766e">yield · 回答比例</text>
+      <text x="590" y="130" font-weight="700" fill="#b45309">harvest · 数据完整度</text>
+    </g>
+
+    <!-- 正常 -->
+    <g>
+      <text x="56" y="172">正常</text>
+      <rect x="250" y="156" width="300" height="22" rx="5" fill="#e6f4f1" stroke="#0f766e"/>
+      <rect x="250" y="156" width="300" height="22" rx="5" fill="#0f766e"/>
+      <text x="560" y="172" fill="#0f766e">100%</text>
+      <rect x="590" y="156" width="260" height="22" rx="5" fill="#f8f0e3" stroke="#b45309"/>
+      <rect x="590" y="156" width="260" height="22" rx="5" fill="#b45309"/>
+      <text x="860" y="172" fill="#b45309">100%</text>
+    </g>
+    <!-- 分片故障 -->
+    <g>
+      <text x="56" y="222">一个分片挂了</text>
+      <rect x="250" y="206" width="300" height="22" rx="5" fill="#0f766e"/>
+      <text x="560" y="222" fill="#0f766e">100%</text>
+      <rect x="590" y="206" width="234" height="22" rx="5" fill="#b45309"/>
+      <text x="834" y="222" fill="#b45309">90%</text>
+      <text x="590" y="244" font-size="13" fill="#4b5563">搜索少几条，但页面还能用</text>
+    </g>
+    <!-- 只读降级 -->
+    <g>
+      <text x="56" y="284">只读降级</text>
+      <rect x="250" y="268" width="300" height="22" rx="5" fill="#0f766e"/>
+      <text x="560" y="284" fill="#0f766e">读 100%</text>
+      <rect x="590" y="268" width="260" height="22" rx="5" fill="#b45309"/>
+      <text x="860" y="284" fill="#b45309">100%</text>
+      <text x="250" y="306" font-size="13" fill="#4b5563">写请求 yield = 0：能看不能改，不是「都可用」</text>
+    </g>
+    <!-- 熔断 -->
+    <g>
+      <text x="56" y="348">熔断</text>
+      <rect x="250" y="332" width="60" height="22" rx="5" fill="#0f766e"/>
+      <text x="320" y="348" fill="#0f766e">20%</text>
+      <rect x="590" y="332" width="260" height="22" rx="5" fill="#b45309"/>
+      <text x="860" y="348" fill="#b45309">100%</text>
+      <text x="320" y="370" font-size="13" fill="#4b5563">大部分请求被快速拒绝，答案本身不残缺</text>
+    </g>
+    <!-- 全挂 -->
+    <g>
+      <text x="56" y="404">全挂</text>
+      <rect x="250" y="388" width="4" height="22" rx="2" fill="#9ca3af"/>
+      <text x="264" y="404" fill="#6b7280">0</text>
+      <rect x="590" y="388" width="4" height="22" rx="2" fill="#9ca3af"/>
+      <text x="604" y="404" fill="#6b7280">0</text>
+    </g>
+  </g>
+</svg>
