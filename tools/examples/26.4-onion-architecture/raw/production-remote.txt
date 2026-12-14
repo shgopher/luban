@@ -1,0 +1,74 @@
+go: warning: ignoring go.mod in system temp root /tmp
+go: go.mod file not found in current directory or any parent directory; see 'go help modules'
+---PROD---
+seed 完成，5 个账户恢复到初始值
+===== normal =====
+  [通知] A: 转出 10000 分，手续费 100 分
+case=normal from=A to=B amount=10000
+  成功：from=79900 to=15000 fee=100
+  A balance=79900 frozen=false
+  B balance=15000 frozen=false
+  C balance=100 frozen=true
+  D balance=50 frozen=false
+  FORCEFAIL balance=5000 frozen=false
+rc=0
+===== frozen =====
+case=frozen from=C to=B amount=100
+  失败：账户已冻结
+  A balance=90000 frozen=false
+  B balance=5000 frozen=false
+  C balance=100 frozen=true
+  D balance=50 frozen=false
+  FORCEFAIL balance=5000 frozen=false
+rc=1
+===== insufficient =====
+case=insufficient from=D to=B amount=100
+  失败：余额不足
+  A balance=90000 frozen=false
+  B balance=5000 frozen=false
+  C balance=100 frozen=true
+  D balance=50 frozen=false
+  FORCEFAIL balance=5000 frozen=false
+rc=1
+===== self =====
+case=self from=A to=A amount=100
+  失败：不能给自己转账
+  A balance=90000 frozen=false
+  B balance=5000 frozen=false
+  C balance=100 frozen=true
+  D balance=50 frozen=false
+  FORCEFAIL balance=5000 frozen=false
+rc=1
+===== missing =====
+case=missing from=X to=B amount=100
+  失败：账户不存在: X
+  A balance=90000 frozen=false
+  B balance=5000 frozen=false
+  C balance=100 frozen=true
+  D balance=50 frozen=false
+  FORCEFAIL balance=5000 frozen=false
+rc=1
+===== rollback =====
+case=rollback from=A to=FORCEFAIL amount=10000
+  失败：注入的第二笔 Save 失败
+  A balance=90000 frozen=false
+  B balance=5000 frozen=false
+  C balance=100 frozen=true
+  D balance=50 frozen=false
+  FORCEFAIL balance=5000 frozen=false
+rc=1
+===== notify-fail =====
+case=notify-fail from=A to=B amount=10000
+  失败：转账成功但通知失败: 通知服务不可达
+  A balance=79900 frozen=false
+  B balance=15000 frozen=false
+  C balance=100 frozen=true
+  D balance=50 frozen=false
+  FORCEFAIL balance=5000 frozen=false
+rc=0
+===== dry-run =====
+dry-run：from=79900 to=15000 fee=100（未写库）
+rc=0
+===== wrong-dsn =====
+连接数据库失败：Error 1045 (28000): Access denied for user 'root'@'172.17.0.1' (using password: YES)
+rc=2

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" width="720" height="420" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="720" height="420" fill="#fcfbf8"/>
+  <text x="36" y="44" font-size="21" font-weight="700" fill="#0f766e">漂移把「一个时刻」撑成「一段区间」</text>
+  <text x="36" y="70" font-size="13" fill="#57534e">横轴：真实时间　纵轴：本机时钟读数相对真时间的偏差　漂移 100ppm</text>
+
+  <!-- axes -->
+  <line x1="80" y1="360" x2="680" y2="360" stroke="#78716c" stroke-width="1.5"/>
+  <line x1="80" y1="360" x2="80" y2="100" stroke="#78716c" stroke-width="1.5"/>
+  <text x="60" y="365" font-size="12" fill="#78716c">0</text>
+  <text x="84" y="105" font-size="12" fill="#78716c">偏差</text>
+
+  <!-- sawtooth: sync resets error to 0, drift grows linearly -->
+  <polyline points="80,360 200,332 200,360 320,332 320,360 440,332 440,360 560,332 560,360 680,332"
+            fill="none" stroke="#0f766e" stroke-width="3"/>
+  <!-- sync markers -->
+  <g stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3">
+    <line x1="200" y1="360" x2="200" y2="120"/>
+    <line x1="320" y1="360" x2="320" y2="120"/>
+    <line x1="440" y1="360" x2="440" y2="120"/>
+    <line x1="560" y1="360" x2="560" y2="120"/>
+  </g>
+  <g font-size="12" fill="#b45309">
+    <text x="188" y="114">对时</text>
+    <text x="308" y="114">对时</text>
+    <text x="428" y="114">对时</text>
+    <text x="548" y="114">对时</text>
+  </g>
+  <text x="230" y="345" font-size="12" fill="#0f766e">误差累积</text>
+  <text x="600" y="150" font-size="12" fill="#57534e">ε = 漂移 × 同步周期</text>
+
+  <!-- interval band on right -->
+  <rect x="80" y="386" width="600" height="24" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1"/>
+  <line x1="380" y1="382" x2="380" y2="414" stroke="#1d4ed8" stroke-width="2"/>
+  <circle cx="380" cy="398" r="4" fill="#1d4ed8"/>
+  <text x="92" y="402" font-size="12" fill="#1d4ed8">earliest = now − ε</text>
+  <text x="500" y="402" font-size="12" fill="#1d4ed8">latest = now + ε</text>
+  <text x="356" y="432" font-size="12" fill="#57534e">真时间落在区间内</text>
+</svg>

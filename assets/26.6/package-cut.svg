@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-labelledby="t d">
+  <title id="t">按技术切包与按业务切包的改动范围</title>
+  <desc id="d">左侧按 controller、service、dao、model 分层切包，一个改价需求要穿过四个包；右侧按 order、payment 垂直切包，同一需求只落在 order 一个包。</desc>
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <style>
+    .lbl{font:16px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .small{font:13px -apple-system,"PingFang SC",sans-serif;fill:#4b5563}
+    .head{font:600 17px -apple-system,"PingFang SC",sans-serif;fill:#0f766e}
+    .bad{font:600 15px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+    .good{font:600 15px -apple-system,"PingFang SC",sans-serif;fill:#1d4ed8}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:7}
+    .boxb{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:7}
+    .boxg{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:7}
+    .arr{stroke:#b45309;stroke-width:2.5;fill:none;marker-end:url(#ab)}
+    .arrg{stroke:#1d4ed8;stroke-width:2.5;fill:none;marker-end:url(#ag)}
+  </style>
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+  </defs>
+
+  <text x="30" y="34" class="bad">按技术切：一个需求横穿四层</text>
+  <rect x="30" y="50" width="370" height="300" class="boxb"/>
+  <text x="55" y="82" class="small">“给订单加优惠券叠加”</text>
+  <rect x="55" y="98" width="150" height="42" class="boxb"/><text x="130" y="124" class="lbl" text-anchor="middle">controller</text>
+  <rect x="225" y="98" width="150" height="42" class="boxb"/><text x="300" y="124" class="lbl" text-anchor="middle">service</text>
+  <rect x="55" y="160" width="150" height="42" class="boxb"/><text x="130" y="186" class="lbl" text-anchor="middle">dao</text>
+  <rect x="225" y="160" width="150" height="42" class="boxb"/><text x="300" y="186" class="lbl" text-anchor="middle">model</text>
+  <path d="M130 140 L130 160 M300 140 L300 160 M205 181 L225 181" class="arr"/>
+  <text x="55" y="238" class="small">改动：controller → service → dao → model</text>
+  <text x="55" y="268" class="bad">4 个包一起改，4 次 review</text>
+  <text x="55" y="302" class="small">四个包的变化原因相同，却没有一个能独立演进。</text>
+
+  <line x1="440" y1="30" x2="440" y2="370" stroke="#d6d3d1" stroke-width="1"/>
+
+  <text x="470" y="34" class="good">按业务切：一个需求落在一个包</text>
+  <rect x="470" y="50" width="400" height="300" class="boxg"/>
+  <text x="495" y="82" class="small">“给订单加优惠券叠加”</text>
+  <rect x="495" y="98" width="160" height="62" class="boxg"/>
+  <text x="575" y="122" class="lbl" text-anchor="middle">order</text>
+  <text x="575" y="146" class="small" text-anchor="middle">handler / service / repo</text>
+  <rect x="685" y="98" width="160" height="62" class="box"/><text x="765" y="130" class="lbl" text-anchor="middle">payment</text>
+  <rect x="495" y="190" width="160" height="62" class="box"/><text x="575" y="222" class="lbl" text-anchor="middle">inventory</text>
+  <rect x="685" y="190" width="160" height="62" class="box"/><text x="765" y="222" class="lbl" text-anchor="middle">platform/db</text>
+  <path d="M610 60 L575 98" class="arrg"/>
+  <text x="495" y="288" class="small">改动：order 一个包里的多个文件</text>
+  <text x="495" y="318" class="good">1 个包，1 次 review，边界清楚</text>
+
+  <text x="30" y="392" class="small">判据：改动一个需求，看它落在几个包；超过 2 个，先怀疑顶层目录是按技术分的。</text>
+</svg>

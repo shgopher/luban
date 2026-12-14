@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="三条载体的可靠性来源与重复责任对比：内存队列可靠性来自进程、崩溃即丢；CDC 来自数据库提交日志、不丢但会重复；MQ 来自 Broker 持久化、不丢但会重复；三者的重复都要由下游幂等挡住">
+  <rect width="960" height="360" fill="#fcfbf8"/>
+  <defs>
+    <marker id="gray" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#6b7280"/></marker>
+  </defs>
+  <text x="30" y="36" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="21" font-weight="700" fill="#0f766e">可靠性来自哪一层，重复就该谁去挡</text>
+  <text x="30" y="62" font-family="PingFang SC,sans-serif" font-size="14" fill="#444">「不丢」和「不重」是两件事：三条载体都能（或不能）做到不丢，但没有一条能单独做到不重。</text>
+
+  <!-- 表头 -->
+  <rect x="30" y="84" width="900" height="40" rx="6" fill="#eef7f5"/>
+  <text x="44" y="110" font-family="PingFang SC,sans-serif" font-size="13" font-weight="700" fill="#0f766e">载体</text>
+  <text x="230" y="110" font-family="PingFang SC,sans-serif" font-size="13" font-weight="700" fill="#0f766e">可靠性来源</text>
+  <text x="470" y="110" font-family="PingFang SC,sans-serif" font-size="13" font-weight="700" fill="#0f766e">进程崩溃后</text>
+  <text x="690" y="110" font-family="PingFang SC,sans-serif" font-size="13" font-weight="700" fill="#0f766e">重复谁挡</text>
+
+  <!-- 行1 -->
+  <rect x="30" y="128" width="900" height="56" rx="6" fill="#fff" stroke="#e5e2db"/>
+  <text x="44" y="161" font-family="PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#b45309">① 内存队列</text>
+  <text x="230" y="161" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">进程内存</text>
+  <text x="470" y="161" font-family="PingFang SC,sans-serif" font-size="13" fill="#b45309">事件全丢，无从回查</text>
+  <text x="690" y="161" font-family="PingFang SC,sans-serif" font-size="13" fill="#555">谈不上（先解决不丢）</text>
+
+  <!-- 行2 -->
+  <rect x="30" y="188" width="900" height="56" rx="6" fill="#fff" stroke="#e5e2db"/>
+  <text x="44" y="221" font-family="PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#0f766e">② CDC</text>
+  <text x="230" y="221" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">数据库提交日志</text>
+  <text x="470" y="221" font-family="PingFang SC,sans-serif" font-size="13" fill="#0f766e">不丢，日志还在</text>
+  <text x="690" y="221" font-family="PingFang SC,sans-serif" font-size="13" fill="#555">下游幂等（位点回退会重放）</text>
+
+  <!-- 行3 -->
+  <rect x="30" y="248" width="900" height="56" rx="6" fill="#fff" stroke="#e5e2db"/>
+  <text x="44" y="281" font-family="PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">③ MQ 事件源</text>
+  <text x="230" y="281" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">Broker 持久化</text>
+  <text x="470" y="281" font-family="PingFang SC,sans-serif" font-size="13" fill="#0f766e">不丢，Broker 保留</text>
+  <text x="690" y="281" font-family="PingFang SC,sans-serif" font-size="13" fill="#555">下游幂等（重试 / 多消费者）</text>
+
+  <text x="30" y="334" font-family="PingFang SC,sans-serif" font-size="12" fill="#777">结论：三者全是「至少一次」或更弱；把「重复无害」的希望押在载体上一定会落空，幂等键必须落在下游、和业务结果同库同事务落库。</text>
+</svg>

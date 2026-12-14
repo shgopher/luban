@@ -1,0 +1,9 @@
+HTTP /orders/O1/cancel      -> 200 {"order_id":"O1","status":"CANCELLED"}
+HTTP /orders/O2/cancel      -> 409 {"error":"已发货，不能取消"}
+HTTP /orders/O9/cancel      -> 404 {"error":"订单不存在: O9"}
+HTTP /orders/O1/cancel      -> 200 {"order_id":"O1","status":"CANCELLED"}
+CLI O3 -> ok
+最终：O1=CANCELLED O3=CANCELLED（O3 版本号 1）
+事件：
+  order.cancelled {"at":"2026-10-24T16:00:00Z","order_id":"O1","reason":"用户改主意"}
+  order.cancelled {"at":"2026-10-24T16:00:00Z","order_id":"O3","reason":"重复下单"}

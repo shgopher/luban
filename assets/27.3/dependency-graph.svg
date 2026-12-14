@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="坏依赖图与修好后的依赖图对比：坏图里 order 直接 import user/internal 且与 payment 成环；好图里只走 api 包，internal 只被 user 自己使用">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <text x="32" y="40" font-family="sans-serif" font-size="22" font-weight="700" fill="#0f766e">同一组模块，两种依赖图：线画在纸上不算数，CI 认的才算</text>
+  <text x="32" y="66" font-family="sans-serif" font-size="14" fill="#555">左边是评审现场截图里的写法，右边是门禁放行后的写法</text>
+
+  <g font-family="sans-serif">
+    <text x="34" y="104" font-size="16" font-weight="700" fill="#b45309">坏图：两处硬伤</text>
+    <rect x="34" y="120" width="392" height="268" rx="10" fill="#fff8e6" stroke="#b45309" stroke-width="2"/>
+
+    <rect x="62" y="150" width="118" height="48" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="82" y="180" font-size="15" font-weight="700" fill="#333">order</text>
+    <rect x="278" y="150" width="118" height="48" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="296" y="180" font-size="15" font-weight="700" fill="#333">payment</text>
+    <rect x="62" y="278" width="160" height="48" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="78" y="308" font-size="14" font-weight="700" fill="#333">user/internal</text>
+    <rect x="272" y="278" width="124" height="48" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="296" y="308" font-size="15" font-weight="700" fill="#333">common</text>
+
+    <line x1="180" y1="168" x2="274" y2="168" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+    <line x1="278" y1="188" x2="182" y2="188" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+    <text x="188" y="232" font-size="13" fill="#b45309">环：编译期就拒绝</text>
+    <line x1="110" y1="198" x2="110" y2="274" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+    <text x="126" y="248" font-size="13" fill="#b45309">跨模块 internal</text>
+    <line x1="180" y1="180" x2="268" y2="296" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+    <text x="236" y="244" font-size="13" fill="#555">扇入 2</text>
+    <text x="56" y="360" font-size="13" fill="#555">user 用 internal 是允许的；order 用才是违规</text>
+
+    <text x="468" y="104" font-size="16" font-weight="700" fill="#0f766e">好图：边界是 api 包</text>
+    <rect x="468" y="120" width="398" height="268" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <rect x="496" y="150" width="118" height="48" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="514" y="180" font-size="15" font-weight="700" fill="#333">order</text>
+    <rect x="712" y="150" width="126" height="48" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="732" y="180" font-size="14" font-weight="700" fill="#333">payment/api</text>
+    <rect x="496" y="278" width="150" height="48" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="512" y="308" font-size="14" font-weight="700" fill="#333">user/api</text>
+    <rect x="700" y="278" width="138" height="48" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="716" y="308" font-size="14" font-weight="700" fill="#333">user/internal</text>
+
+    <line x1="614" y1="168" x2="708" y2="168" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+    <line x1="540" y1="198" x2="540" y2="274" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+    <line x1="646" y1="198" x2="696" y2="296" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#blue)"/>
+    <text x="650" y="256" font-size="13" fill="#1d4ed8">仅 user 自己</text>
+    <text x="490" y="360" font-size="13" fill="#555">payment/api 不再回调 order；跨模块只走显式契约</text>
+  </g>
+
+  <defs>
+    <marker id="amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/></marker>
+    <marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/></marker>
+    <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

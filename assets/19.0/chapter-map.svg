@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="920" height="500" role="img" aria-label="第19章数据分区骨架图：一台机器装不下引出选分区键，分出哈希分区和范围分区两条切法，四个修均匀的办法汇总成分片选择，再平衡负责搬迁，热点与二级索引是分片管不了的两件事">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:17px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .arrow{stroke:#0f766e;stroke-width:2;fill:none}
+      .dash{stroke:#b45309;stroke-width:2;fill:none;stroke-dasharray:6 4}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="500"/>
+  <text class="h" x="30" y="38">第 19 章骨架：数据装不下 → 怎么切 → 切匀 → 边搬边读写 → 分片管不了的事</text>
+
+  <rect class="box" x="290" y="56" width="340" height="52"/>
+  <text class="t" x="310" y="88">一张订单表上亿行，一台机器写不动</text>
+  <path class="arrow" d="M460 108 L460 132"/>
+
+  <rect class="blue" x="280" y="132" width="360" height="52"/>
+  <text class="t" x="300" y="164">19.1 先选分区键：一条数据去哪片</text>
+  <text class="s" x="300" y="196">键定边界，后面所有选择都踩在它上面</text>
+  <path class="arrow" d="M360 200 L180 240"/>
+  <path class="arrow" d="M560 200 L740 240"/>
+
+  <rect class="box" x="50" y="240" width="250" height="92"/>
+  <text class="h" x="66" y="266">19.2 哈希分区</text>
+  <text class="t" x="66" y="292">取模：点查只打一片</text>
+  <text class="s" x="66" y="316">代价：范围查全片扫</text>
+
+  <rect class="box" x="620" y="240" width="250" height="92"/>
+  <text class="h" x="636" y="266">19.3 范围分区</text>
+  <text class="t" x="636" y="292">按区间：范围扫得快</text>
+  <text class="s" x="636" y="316">代价：写挤在当前区间</text>
+
+  <path class="arrow" d="M175 332 L300 372"/>
+  <path class="arrow" d="M745 332 L620 372"/>
+
+  <rect class="amber" x="240" y="372" width="440" height="52"/>
+  <text class="h" x="256" y="404">19.4–19.6 修均匀：一致性哈希 / 虚拟节点 / 有界负载</text>
+  <path class="arrow" d="M460 424 L460 448"/>
+
+  <rect class="blue" x="180" y="448" width="270" height="44"/>
+  <text class="t" x="196" y="475">19.7 再平衡：边搬边能读写</text>
+  <rect class="amber" x="470" y="448" width="270" height="44"/>
+  <text class="t" x="486" y="475">19.8 热点 / 19.9 二级索引</text>
+</svg>

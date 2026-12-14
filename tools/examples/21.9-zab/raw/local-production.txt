@@ -1,0 +1,55 @@
+=== 前置：镜像与网络 ===
+镜像 zookeeper:3.9.3 就绪；网络 luban219-net 就绪
+
+=== 起三节点（已存在则复用，不删除既有对象）===
+  luban219-zk1 已存在，复用并启动
+  luban219-zk2 已存在，复用并启动
+  luban219-zk3 已存在，复用并启动
+等待 12s 选举...
+
+=== 场景1：三节点稳态，写后读 ===
+  luban219-zk1: Mode: follower
+  luban219-zk2: Mode: follower
+  luban219-zk3: Mode: leader
+  leader=luban219-zk3
+  create /app v1 / set /app v2 / get -s /app：
+Created /app
+v2
+cZxid = 0x300000006
+mZxid = 0x300000007
+
+=== 场景2：停掉 leader，切主后旧键保留 ===
+  docker stop luban219-zk3（原 leader）
+  等待 8s 重新选主...
+  luban219-zk1: Mode: follower
+  luban219-zk2: Mode: leader
+  luban219-zk3: offline
+  新 leader=luban219-zk2
+  get /app → v2
+  set /app v3 后 mZxid：
+v3
+mZxid = 0x400000004
+
+=== 场景3：只剩 1/3 节点，写入失败 ===
+  仅存活 luban219-zk2
+  尝试 create /blocked x：
+  客户端回包：org.apache.zookeeper.ClientCnxn$EndOfStreamException: Unable to read additional data from server sessionid 0x0, likely server has closed socket
+  写入退出码=1（/blocked 未创建，拒绝写入）
+
+=== 场景4：重启另外两台（可退路径），写入恢复 ===
+  等待 12s 重新收敛...
+  luban219-zk1: Mode: follower
+  luban219-zk2: Mode: leader
+  luban219-zk3: Mode: follower
+  get /app / create /app/recovered ok / get /app/recovered：
+v3
+Created /app/recovered
+ok
+
+=== 场景5：只读核对（dry-run，不写任何键）===
+  luban219-zk1: Mode: follower
+  luban219-zk2: Mode: leader
+  luban219-zk3: Mode: follower
+  get /app → v3
+
+完成。集群容器按自有名字保留，未删除任何既有对象。

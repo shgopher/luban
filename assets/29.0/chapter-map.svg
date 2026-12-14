@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 700" width="1240" height="700" role="img" aria-labelledby="title desc">
+  <title id="title">第 29 章领域建模与边界骨架图</title>
+  <desc id="desc">左侧问题空间是领域与子域，中间解空间是限界上下文、上下文映射、聚合和领域事件，右侧落地是事件风暴、服务边界与代码模型；底部写明先切业务、再切模型、最后谈服务的顺序铁律。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="700" fill="#fcfbf8"/>
+  <text x="40" y="48" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#0f766e">第 29 章 · 先切业务，再切模型，最后才谈服务</text>
+
+  <rect x="40" y="80" width="330" height="420" rx="14" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="205" y="114" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#b45309">问题空间：业务怎么说</text>
+  <rect x="66" y="140" width="278" height="96" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="205" y="170" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#b45309">领域 → 子域（29.1）</text>
+  <text x="205" y="198" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">这门生意切开后，哪块值钱</text>
+  <text x="205" y="222" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">核心 / 支撑 / 通用，钱花在核心</text>
+  <rect x="66" y="264" width="278" height="96" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="205" y="294" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#b45309">事件风暴问出来（29.6）</text>
+  <text x="205" y="322" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">按时间轴贴「已经发生的事」</text>
+  <text x="205" y="346" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">业务方说话，口径当场对齐</text>
+  <rect x="66" y="388" width="278" height="88" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="205" y="418" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#b45309">通用语言（29.5）</text>
+  <text x="205" y="446" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">一个上下文一本词典，写进代码</text>
+  <path d="M 370 290 L 408 290" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="412" y="80" width="420" height="420" rx="14" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="622" y="114" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">解空间：模型画多大</text>
+  <rect x="438" y="140" width="368" height="80" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="622" y="170" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#0f766e">限界上下文（29.1）：一词一义</text>
+  <text x="622" y="196" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">20 字段只有 4 个真共享，其余用 ID 引用</text>
+  <path d="M 622 220 L 622 240" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="438" y="244" width="368" height="80" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="622" y="274" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#0f766e">上下文映射（29.2）：界间谁让步</text>
+  <text x="622" y="300" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">七种关系，常用的两招是 ACL 与 OHS</text>
+  <path d="M 622 324 L 622 344" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="438" y="348" width="368" height="80" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="622" y="378" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#0f766e">聚合（29.3）：圈住事务不变量</text>
+  <text x="622" y="404" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">明细 159 与总价 129 必须一起改</text>
+  <path d="M 622 428 L 622 448" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="438" y="452" width="368" height="28" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="622" y="471" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#0f766e">领域事件（29.4）：跨聚合的事实</text>
+  <path d="M 832 290 L 870 290" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="874" y="80" width="326" height="420" rx="14" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="1037" y="114" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#1d4ed8">最后落地：服务与代码</text>
+  <rect x="900" y="140" width="274" height="96" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="1037" y="170" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#1d4ed8">服务边界（29.7）</text>
+  <text x="1037" y="198" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">默认 1 上下文 1 服务 1 份数据</text>
+  <text x="1037" y="222" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">三个独立信号出现才拆</text>
+  <path d="M 1037 236 L 1037 256" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="900" y="260" width="274" height="96" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="1037" y="290" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#1d4ed8">代码模型（29.8）</text>
+  <text x="1037" y="318" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">一个聚合一个包，四类数据对象</text>
+  <text x="1037" y="342" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">仓储位置是取舍，不是教条</text>
+  <rect x="900" y="384" width="274" height="96" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="1037" y="414" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="19" fill="#1d4ed8">全书接口</text>
+  <text x="1037" y="442" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">30 微服务 / 32 数据模式</text>
+  <text x="1037" y="466" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">77 康威定律与团队拓扑</text>
+
+  <rect x="40" y="528" width="1160" height="112" rx="14" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="620" y="562" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#b45309">顺序铁律：聚合画事务，上下文画模型，服务最后谈</text>
+  <text x="620" y="592" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" fill="#5b431f">顺序反了：20 字段共用一个结构体 → 明细 159 / 总价 129 → 6 个上下文硬拆 6 个服务</text>
+  <text x="620" y="620" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" fill="#5b431f">正确的三笔账：4/20 共享、v1→v2→v3 重试、6/9=0.67 先查因再决定拆不拆</text>
+</svg>

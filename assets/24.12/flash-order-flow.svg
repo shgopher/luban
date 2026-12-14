@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">抢购下单七步主链与三条回退路径</title>
+  <desc id="desc">从领 token 到对账的七步顺序图：先挡无效流量的购买次数，再扣库存，再支付，最后补已售与历史；失败时按反方向补偿。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:16px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:13px;fill:#4b5563}
+    .b{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .a{fill:#b45309;stroke:#b45309;stroke-width:2}
+    .n{fill:#1d4ed8;stroke:#1d4ed8;stroke-width:2}
+  </style>
+  <text x="30" y="34" class="t" font-weight="bold">主链：一次只推进一步，失败沿反方向退</text>
+  <g class="b"><rect x="30" y="70" width="120" height="54"/><text x="52" y="92" class="t">① 领 token</text><text x="52" y="112" class="s">挡重复提交</text></g>
+  <g class="b"><rect x="180" y="70" width="130" height="54"/><text x="196" y="92" class="t">② 建订单</text><text x="196" y="112" class="s">拿 orderID + 事件</text></g>
+  <g class="b"><rect x="340" y="70" width="130" height="54"/><text x="356" y="92" class="t">③ 扣次数</text><text x="356" y="112" class="s">准入过滤</text></g>
+  <g class="b"><rect x="500" y="70" width="130" height="54"/><text x="516" y="92" class="t">④ 扣库存</text><text x="516" y="112" class="s">稀缺资源</text></g>
+  <g class="b"><rect x="660" y="70" width="120" height="54"/><text x="678" y="92" class="t">⑤ 支付</text><text x="678" y="112" class="s">花钱且难退</text></g>
+  <g class="b"><rect x="660" y="190" width="120" height="54"/><text x="672" y="212" class="t">⑥ 已售+历史</text><text x="672" y="232" class="s">按 orderID 幂等</text></g>
+  <g class="b"><rect x="340" y="310" width="250" height="54"/><text x="360" y="332" class="t">⑦ 对账：查支付终态、补推进</text><text x="360" y="352" class="s">兜住补偿失败、消息丢失、重复消费</text></g>
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M150 97 H176"/><path d="M310 97 H336"/><path d="M470 97 H496"/><path d="M630 97 H656"/>
+    <path d="M720 124 V186"/><path d="M660 217 H340 L465 306"/>
+  </g>
+  <g stroke="#b45309" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#back)">
+    <path d="M500 140 V164 H400 L405 124"/>
+    <path d="M660 140 V158 H520"/>
+  </g>
+  <text x="410" y="158" class="s" fill="#b45309">库存不足：次数加回</text>
+  <text x="530" y="176" class="s" fill="#b45309">支付失败：库存+次数加回</text>
+  <text x="575" y="292" class="s">支付成功事件丢了，⑥ 没有触发源</text>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 z" fill="#0f766e"/></marker>
+    <marker id="back" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

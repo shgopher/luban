@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 372" role="img" aria-label="日志新旧比较：先比最后一条的任期，任期相同才比长度；任期小的候选人即使日志更长也要拒绝">
+  <rect width="680" height="372" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">「至少一样新」怎么比：先比 term，再比长度</text>
+    <text x="340" y="56" text-anchor="middle" font-size="13" fill="#6b7280">每条方格里是「索引(任期)」，索引是位置号</text>
+
+    <rect x="36" y="78" width="608" height="104" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="56" y="104" font-size="16" font-weight="bold" fill="#0f766e">例 1：候选人更新 → 投赞成</text>
+    <text x="56" y="132" font-size="14">投票人　[1(t1)] [2(t2)]　　末条 term = 2，长度 2</text>
+    <text x="56" y="158" font-size="14">候选人　[1(t1)] [2(t2)] [3(t3)]　末条 term = 3 &gt; 2 → 不用比长度</text>
+
+    <rect x="36" y="198" width="608" height="104" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="56" y="224" font-size="16" font-weight="bold" fill="#b45309">例 2：候选人更旧 → 拒绝，哪怕它更长</text>
+    <text x="56" y="252" font-size="14">投票人　[1(t1)] [2(t3)]　　末条 term = 3，长度 2</text>
+    <text x="56" y="278" font-size="14">候选人　[1(t1)] [2(t2)] [3(t2)]　末条 term = 2 &lt; 3 → 拒绝</text>
+
+    <rect x="36" y="318" width="608" height="38" rx="8" fill="#f1f5f9" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="340" y="343" text-anchor="middle" font-size="14" fill="#1d4ed8">写反成「先比长度」：例 2 会误投给落后者，已提交条目可能被覆盖</text>
+  </g>
+</svg>

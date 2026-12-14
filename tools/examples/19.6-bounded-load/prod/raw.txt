@@ -1,0 +1,14 @@
+# 本机 go1.27.1 darwin/arm64 · 2026-12-14
+$ cd prod && go run .
+github.com/buraksezer/consistent v1.1.0: PartitionCount=1009 ReplicationFactor=20 Load=1.25
+AverageLoad()=158 分区/节点（ceil(1009/8×1.25)）
+LoadDistribution(): node-00=128 node-01=154 node-02=115 node-03=112 node-04=129 node-05=100 node-06=116 node-07=155 
+user:42 → 分区 752 → node-07
+扩容 8→9 节点：151/1009 = 15.0% 分区换主（理论新节点份额 1/9 = 11.1%）
+同一组 Zipf 请求的 请求数最大/均值：3.01（分区数仍全部 ≤158）
+回退重建分区表一致：true
+失败1 GetClosestN(key, 9)：err="insufficient member count"；errors.Is(ErrInsufficientMemberCount)=true
+失败2 GetClosestNForPartition(1009, 2)：err="partition not found"；errors.Is(ErrPartitionNotFound)=true
+失败3 Load=0.90 重建：
+  panic=not enough room to distribute partitions → 修法：Load 调回 1.25（或增加 PartitionCount / 成员数）
+回退后仍是 Load=1.25 的分区表： node-00=128 node-01=154 node-02=115 node-03=112 node-04=129 node-05=100 node-06=116 node-07=155 

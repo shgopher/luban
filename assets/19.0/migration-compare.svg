@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="扩容搬迁对比图：取模分区从3片扩到4片要搬走74.8%的数据，一致性哈希加一台只搬26.6%且只动相邻弧；虚拟节点把每台的负载从3.06倍不均收敛到1.06倍">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:17px;font-weight:700;fill:#0f766e}
+      .big{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:30px;font-weight:700;fill:#b45309}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="420"/>
+  <text class="h" x="30" y="38">同一批 1000 个 key，3 片扩到 4 片：两种切法搬走的数量差三倍</text>
+
+  <rect class="amber" x="40" y="60" width="400" height="230"/>
+  <text class="h" x="60" y="92">取模 hash(key) % N</text>
+  <text class="big" x="60" y="150">74.8% 换片</text>
+  <text class="t" x="60" y="186">3 片 → 4 片，748/1000 个 key 换片</text>
+  <text class="s" x="60" y="216">N 一变，取模结果几乎全变</text>
+  <text class="s" x="60" y="240">user:1 从片 1 跳到片 3</text>
+  <text class="s" x="60" y="264">连带着范围查和扩容一起付账</text>
+
+  <rect class="blue" x="480" y="60" width="400" height="230"/>
+  <text class="h" x="500" y="92">一致性哈希（每节点 200 虚节点）</text>
+  <text class="big" x="500" y="150">26.6% 换主人</text>
+  <text class="t" x="500" y="186">3 节点 → 4 节点，266/1000 换主人</text>
+  <text class="s" x="500" y="216">新节点只接管环上相邻的一段弧</text>
+  <text class="s" x="500" y="240">其余 key 顺时针找的还是原来那家</text>
+  <text class="s" x="500" y="264">理论 1/(N+1)=25%，实测接近</text>
+
+  <rect class="box" x="40" y="310" width="840" height="88"/>
+  <text class="t" x="60" y="340">虚拟节点把「谁多谁少」压平：3 台分 3000 个 key，最多/最少从 3.06 倍降到 1.06 倍</text>
+  <text class="s" x="60" y="368">v=1 → 3.06 倍　v=10 → 3.18 倍　v=100 → 2.90 倍　v=1000 → 1.06 倍（小 v 波动大，要 v 足够多才收敛）</text>
+  <text class="s" x="60" y="390">数字来自 tools/examples/19.0-overview，两端逐字一致；是算例，不是生产阈值</text>
+</svg>

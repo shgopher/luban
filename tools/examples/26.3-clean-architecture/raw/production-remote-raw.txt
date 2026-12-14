@@ -1,0 +1,31 @@
+===== 0. 版本 =====
+go version go1.24.5 linux/amd64
+===== 1. 原理版依赖方向（entity 只 import 标准库）=====
+entity -> errors
+usecase -> clean262/principle/entity context time
+adapter -> bufio clean262/principle/entity context encoding/json errors fmt os time
+===== 2. vet =====
+vet=ok
+===== 3. dry-run（清空后应为 0 行）=====
+可退：删除 0 行（表结构未动）
+dry-run：连库成功，orders_263 共 0 行，本次写入 0 行
+===== 4. 完整用例套件 =====
+① 正常支付：{OrderID:A1001 Status:PAID PaidAt:2026-10-24 15:00:00 +0000 UTC} err=<nil>
+② 重复支付：err=订单已支付，不能重复支付
+③ 订单不存在：err=订单 Z404 不存在
+④ 网关 500：err=通知网关返回 500: {"error":"gateway busy"}
+⑤ 网关不可达：err=Post "http://127.0.0.1:28099/paid": dial tcp 127.0.0.1:28099: connect: connection refused
+===== 5. 通知网关落盘（A1009 因网关 500 不应出现）=====
+A1001:paid
+===== 6. 数据库落库状态（A1009 支付仍 PAID，证明通知失败不回滚）=====
+mysql: [Warning] Using a password on the command line interface can be insecure.
+id	amount	status
+A1001	9900	PAID
+A1002	9900	PAID
+A1009	9900	PAID
+===== 7. 错误 DSN 退出码 =====
+FATAL 连接数据库失败: Error 1045 (28000): Access denied for user 'root'@'172.17.0.1' (using password: YES)
+rc=2
+===== 8. 可退 =====
+可退：删除 3 行（表结构未动）
+dry-run：连库成功，orders_263 共 0 行，本次写入 0 行

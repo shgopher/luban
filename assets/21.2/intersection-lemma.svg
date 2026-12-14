@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2937">相交引理：两只手抓的抽屉加起来超过 N，就必然有重叠</text>
+  <text x="340" y="54" text-anchor="middle" font-size="12" fill="#6b7280">以 N=5 个抽屉、各抓 q=3 个为例</text>
+
+  <!-- 抽屉编号 -->
+  <g font-size="13" fill="#374151" text-anchor="middle">
+    <text x="150" y="92">抽屉 1</text><text x="240" y="92">抽屉 2</text><text x="330" y="92">抽屉 3</text><text x="420" y="92">抽屉 4</text><text x="510" y="92">抽屉 5</text>
+  </g>
+
+  <!-- 五个抽屉方格 -->
+  <g stroke-width="2">
+    <rect x="120" y="100" width="60" height="60" rx="6" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e"/>
+    <rect x="210" y="100" width="60" height="60" rx="6" fill="#0f766e" fill-opacity="0.20" stroke="#0f766e"/>
+    <rect x="300" y="100" width="60" height="60" rx="6" fill="#b45309" fill-opacity="0.55" stroke="#b45309"/>
+    <rect x="390" y="100" width="60" height="60" rx="6" fill="#1d4ed8" fill-opacity="0.20" stroke="#1d4ed8"/>
+    <rect x="480" y="100" width="60" height="60" rx="6" fill="#1d4ed8" fill-opacity="0.20" stroke="#1d4ed8"/>
+  </g>
+
+  <!-- 左手 / 右手标注 -->
+  <path d="M120 88 L150 88" stroke="#0f766e" stroke-width="3"/>
+  <text x="180" y="182" text-anchor="middle" font-size="12" fill="#0f766e">左手抓 {1,2,3}</text>
+  <text x="450" y="182" text-anchor="middle" font-size="12" fill="#1d4ed8">右手抓 {3,4,5}</text>
+
+  <!-- 交集指示 -->
+  <line x1="330" y1="164" x2="330" y2="212" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="330" y="230" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">抽屉 3 被两只手同时抓着 = 交集</text>
+
+  <!-- 算式 -->
+  <rect x="96" y="252" width="488" height="66" rx="8" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
+  <text x="340" y="278" text-anchor="middle" font-size="14" fill="#374151">3 + 3 = 6 &gt; 5 个抽屉，必有重叠</text>
+  <text x="340" y="303" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">最小交集 = |A| + |B| − N = 2q − N = 1</text>
+</svg>

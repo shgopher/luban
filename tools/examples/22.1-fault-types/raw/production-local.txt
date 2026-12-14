@@ -1,0 +1,23 @@
+=== health ===
+56221 ok az=A byz=false
+56222 ok az=B byz=false
+56223 ok az=C byz=true
+56224 ok az=D byz=false
+
+=== 五类故障 ===
+崩溃-停止：D=eof → 换 B 重试 HTTP=200 applied=true writes=1 value=v=1 token=1 az=B
+reset：四个节点状态清零（仅本演示自有进程）
+遗漏：丢回执 HTTP=503 → 重传 HTTP=200 applied=true writes=1 value=v=1 token=1 az=A → 同 id 再传 HTTP=200 applied=false writes=1 value=v=1 token=1 az=A
+reset：四个节点状态清零（仅本演示自有进程）
+时序：A=timeout → B applied=true writes=1 value=v=1 token=1 az=B → 等 A 慢请求落库 value=v=1 writes=1 lastToken=1 az=A → A 同 id 重写 applied=false writes=1 value=v=1 token=1 az=A
+拜占庭：单点读 C=value=v=2 writes=0（被骗）；三点读 value=v=1 writes=1 / value=v=1 writes=1 / value=v=2 writes=0 → 多数表决 v=1
+fencing：先 applied=true writes=2 value=v=9 token=2 az=B，旧主 token=1 再写 HTTP=409 fenced: token=1 < lastToken=2
+
+=== 失败路径与可退 ===
+dry-run：只列计划，不发任何 HTTP 请求；覆盖 crash/omit/timing/byzantine/stale/correlated，可退且无副作用
+dryrun rc=0
+失败路径：端口 1 无监听 → refused
+badport rc=2
+失败路径：非法 fault 参数 → HTTP=400 unknown fault: nope
+相关故障：四节点同机房全灭 → 56221:refused 56222:refused 56223:refused 56224:refused → 多数派无法形成
+correlated rc=0

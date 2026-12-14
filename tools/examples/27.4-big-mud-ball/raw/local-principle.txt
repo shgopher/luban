@@ -1,0 +1,16 @@
+$ go version
+go version go1.27.1 darwin/arm64
+$ go build -o /tmp/mudball-checker .
+(build ok)
+$ /tmp/mudball-checker -deps fixtures/principle.deps
+环: 1 条 (example.com/shop/order -> example.com/shop/payment -> example.com/shop/order)
+跨模块内部依赖: 1 处
+  违规: example.com/shop/order -> example.com/shop/user/internal/model
+最高扇入: example.com/shop/common = 3
+rc=1
+$ /tmp/mudball-checker -deps fixtures/principle.deps -dry-run
+环: 1 条 (example.com/shop/order -> example.com/shop/payment -> example.com/shop/order)
+跨模块内部依赖: 1 处
+  违规: example.com/shop/order -> example.com/shop/user/internal/model
+最高扇入: example.com/shop/common = 3
+rc=0

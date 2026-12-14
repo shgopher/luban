@@ -1,0 +1,6 @@
+$ env -u MP214_DSN ./mp214 setup
+FATAL: MP214_DSN 未设置（DSN 由环境变量注入，口令不入库）
+rc=2
+$ MP214_DSN="root:wrong@..." ./mp214 setup
+FATAL: db.Ping: Error 1045 (28000): Access denied for user 'root'@'172.17.0.1' (using password: YES)
+rc=2

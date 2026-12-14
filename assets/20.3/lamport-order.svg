@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="17" fill="#0f766e" font-weight="bold">Lamport 全序：先比逻辑计数，相同再比节点编号</text>
+  <rect x="30" y="58" width="290" height="88" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="46" y="82" font-family="sans-serif" font-size="14" fill="#1d4ed8" font-weight="bold">请求 A = (count=1, id=1)</text>
+  <text x="46" y="104" font-family="sans-serif" font-size="13" fill="#333333">count 是本地逻辑时钟的计数</text>
+  <text x="46" y="126" font-family="sans-serif" font-size="13" fill="#333333">id 是节点编号，用来打破平局</text>
+  <rect x="360" y="58" width="290" height="88" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="376" y="82" font-family="sans-serif" font-size="14" fill="#b45309" font-weight="bold">请求 B = (count=1, id=2)</text>
+  <text x="376" y="104" font-family="sans-serif" font-size="13" fill="#333333">count 相同，看 id</text>
+  <text x="376" y="126" font-family="sans-serif" font-size="13" fill="#333333">1 &lt; 2 所以 A 更早</text>
+  <path d="M175 150 L175 178" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M505 150 L505 178" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <rect x="120" y="182" width="440" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="210" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0f766e" font-weight="bold">比较规则：count 小者更早；count 相等则 id 小者更早</text>
+  <rect x="30" y="242" width="620" height="42" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1"/>
+  <text x="46" y="268" font-family="sans-serif" font-size="13" fill="#333333">任意两条不同时间戳都能分出先后 = 全序；冲突有明确胜负，不会互相等，故不死锁。</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+</svg>

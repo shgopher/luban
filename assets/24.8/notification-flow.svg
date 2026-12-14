@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="最大努力通知完整流程：我方本地事务提交后写待通知记录并按一秒五秒三十秒退避推送，通知带业务单号和签名，对端按幂等键去重后入账，三次失败转待对账，对端可拿业务单号来查我方状态自行补单，我方也定时对账补推">
+  <rect width="960" height="470" fill="#fcfbf8"/>
+  <defs>
+    <marker id="teal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+    <marker id="amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+    <marker id="blue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="30" y="38" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="21" font-weight="700" fill="#0f766e">最大努力通知：推送可能丢，但有两条路把它找回来</text>
+  <text x="30" y="64" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="14" fill="#444">实线是我方主动推，虚线是对端主动拉；两条路都收敛到同一个幂等入账口。</text>
+
+  <!-- 我方 -->
+  <rect x="30" y="92" width="360" height="348" rx="12" fill="#eef7f5" stroke="#0f766e" stroke-width="2"/>
+  <text x="50" y="120" font-family="PingFang SC,sans-serif" font-size="16" font-weight="700" fill="#0f766e">我方（支付系统）</text>
+
+  <rect x="50" y="136" width="320" height="52" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="66" y="158" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">① 本地事务提交：订单状态 = 已支付</text>
+  <text x="66" y="178" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">同时写一条「待通知」记录（bizId）</text>
+
+  <rect x="50" y="206" width="320" height="52" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="66" y="228" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">② 退避推送：1s → 5s → 30s</text>
+  <text x="66" y="248" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">POST 带 bizId、事件、金额、HMAC 签名</text>
+
+  <rect x="50" y="276" width="320" height="52" rx="8" fill="#fff" stroke="#b45309"/>
+  <text x="66" y="298" font-family="PingFang SC,sans-serif" font-size="13" fill="#b45309">③ 三次全失败 → 状态「待对账」</text>
+  <text x="66" y="318" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">停止重试，不无限打对端</text>
+
+  <rect x="50" y="346" width="320" height="72" rx="8" fill="#fff" stroke="#1d4ed8"/>
+  <text x="66" y="368" font-family="PingFang SC,sans-serif" font-size="13" fill="#1d4ed8">④ 查询接口：GET /status?bizId=…</text>
+  <text x="66" y="388" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">对端来查时，返回订单真实状态 + 签名</text>
+  <text x="66" y="407" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">⑤ 对账任务：定时比对双方终态，补推差异</text>
+
+  <!-- 对端 -->
+  <rect x="570" y="92" width="360" height="348" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="590" y="120" font-family="PingFang SC,sans-serif" font-size="16" font-weight="700" fill="#b45309">对端（商户 / 外部合作方）</text>
+
+  <rect x="590" y="150" width="320" height="60" rx="8" fill="#fff" stroke="#b45309"/>
+  <text x="606" y="174" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">校验 HMAC 签名 + 时间戳</text>
+  <text x="606" y="194" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">签名不对 → HTTP 401 拒绝</text>
+
+  <rect x="590" y="228" width="320" height="72" rx="8" fill="#fff" stroke="#b45309"/>
+  <text x="606" y="252" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">按幂等键 bizId + 事件 去重</text>
+  <text x="606" y="272" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">第一次入账 credited=1</text>
+  <text x="606" y="290" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">重复通知 credited=0（不重复入账）</text>
+
+  <rect x="590" y="318" width="320" height="72" rx="8" fill="#fff" stroke="#1d4ed8"/>
+  <text x="606" y="342" font-family="PingFang SC,sans-serif" font-size="13" fill="#1d4ed8">没收到通知？主动拿 bizId 查我方</text>
+  <text x="606" y="362" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">查到 PAID → 自己补单（仍走幂等）</text>
+  <text x="606" y="380" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">这是「不会静默丢失」的关键一半</text>
+
+  <!-- 推送箭头 -->
+  <line x1="372" y1="232" x2="568" y2="232" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+  <text x="404" y="222" font-family="PingFang SC,sans-serif" font-size="12" fill="#0f766e">主动推（可能失败）</text>
+  <!-- 查询箭头：对端 -> 我方，虚线 -->
+  <line x1="590" y1="360" x2="372" y2="360" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#blue)"/>
+  <text x="404" y="352" font-family="PingFang SC,sans-serif" font-size="12" fill="#1d4ed8">主动拉（补丢失的通知）</text>
+  <!-- 对账补推 -->
+  <line x1="590" y1="414" x2="372" y2="414" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#amber)"/>
+  <text x="418" y="430" font-family="PingFang SC,sans-serif" font-size="12" fill="#b45309">对账补推</text>
+</svg>

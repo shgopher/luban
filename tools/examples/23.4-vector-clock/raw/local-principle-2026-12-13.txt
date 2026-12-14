@@ -1,0 +1,10 @@
+== 事件向量 ==
+a=[1 0 0]  b=[2 0 0]  c=[2 1 0]  d=[2 2 0]  e=[0 0 1]
+== 比较结果 ==
+b→c 因果(a→b 成立): true
+a∥e 并发: true
+d∥e 并发: true
+c→d 因果: true
+d→c 反向因果: false
+== 手算断言（期望全 true）==
+a→b: true ; b→c: true ; a∥e: true ; d∥e: true ; d→c=false: true

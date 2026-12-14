@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" role="img" aria-label="哈希链四块结构：每块的 id 由本块数据和前块 id 一起算出，改第三块后第三、第四块的 id 都必须重算">
+  <rect width="680" height="350" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">哈希链：前一块的 id 被焊进后一块</text>
+    <text x="340" y="56" text-anchor="middle" font-size="13" fill="#6b7280">idᵢ = H(dataᵢ ‖ idᵢ₋₁)，箭头方向就是「改动会往哪传」</text>
+
+    <rect x="28" y="96" width="140" height="104" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="98" y="122" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f766e">第 1 块</text>
+    <text x="98" y="146" text-anchor="middle" font-size="12">data₁ = a:recharge 2</text>
+    <text x="98" y="170" text-anchor="middle" font-size="12">id₁ = f1a7d53a8251…</text>
+
+    <rect x="190" y="96" width="140" height="104" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="260" y="122" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f766e">第 2 块</text>
+    <text x="260" y="146" text-anchor="middle" font-size="12">data₂ = b:pay 3</text>
+    <text x="260" y="170" text-anchor="middle" font-size="12">id₂ = 787eae801c65…</text>
+
+    <rect x="352" y="96" width="140" height="104" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="3"/>
+    <text x="422" y="122" text-anchor="middle" font-size="14" font-weight="bold" fill="#b45309">第 3 块（被改）</text>
+    <text x="422" y="146" text-anchor="middle" font-size="12">c:refund 1 → 9</text>
+    <text x="422" y="170" text-anchor="middle" font-size="12">id₃ 必须重算</text>
+
+    <rect x="514" y="96" width="140" height="104" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="3"/>
+    <text x="584" y="122" text-anchor="middle" font-size="14" font-weight="bold" fill="#b45309">第 4 块（连带）</text>
+    <text x="584" y="146" text-anchor="middle" font-size="12">data₄ = d:pay 5</text>
+    <text x="584" y="170" text-anchor="middle" font-size="12">id₄ 也必须重算</text>
+
+    <path d="M170 148 L186 148" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M332 148 L348 148" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M494 148 L510 148" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <text x="340" y="236" text-anchor="middle" font-size="14" fill="#b45309">改第 3 条 → 第一个不同的 id 下标 = 2 → 重算 2 个哈希（第 3、4 块），共 4 条</text>
+    <text x="340" y="268" text-anchor="middle" font-size="13">改得越靠前，后面被牵连的块越多；这就是「越旧的块越安全」的全部含义</text>
+    <text x="340" y="302" text-anchor="middle" font-size="12" fill="#6b7280">注意：重算很便宜。真正让改动「几乎不可能」的是共识（21.14），不是这条链</text>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="活锁时间线：两个 proposer 交替用更高编号 prepare 打断对方的 accept，三次 accept 都收到 409，最终没有值被选定">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="30" text-anchor="middle" font-size="21" font-weight="bold">安全性没破，但一直选不出来</text>
+    <text x="340" y="52" text-anchor="middle" font-size="13" fill="#6b7280">每一条 accept 都被更高的 promised 挡住（HTTP 409）</text>
+
+    <line x1="88" y1="84" x2="620" y2="84" stroke="#0f766e" stroke-width="2"/>
+    <line x1="88" y1="212" x2="620" y2="212" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="40" y="89" font-size="14" font-weight="bold" fill="#0f766e">P1</text>
+    <text x="40" y="217" font-size="14" font-weight="bold" fill="#1d4ed8">P2</text>
+
+    <g font-size="12">
+      <rect x="96" y="62" width="96" height="34" rx="7" fill="#ecfdf5" stroke="#0f766e"/>
+      <text x="144" y="84" text-anchor="middle">prepare n=2</text>
+      <rect x="196" y="190" width="96" height="34" rx="7" fill="#eff6ff" stroke="#1d4ed8"/>
+      <text x="244" y="212" text-anchor="middle">prepare n=3</text>
+      <rect x="300" y="62" width="96" height="34" rx="7" fill="#fff7ed" stroke="#b45309"/>
+      <text x="348" y="84" text-anchor="middle">accept n=2 ✗</text>
+      <text x="348" y="110" text-anchor="middle" fill="#b45309">promised=3</text>
+      <rect x="400" y="62" width="96" height="34" rx="7" fill="#ecfdf5" stroke="#0f766e"/>
+      <text x="448" y="84" text-anchor="middle">prepare n=4</text>
+      <rect x="500" y="190" width="96" height="34" rx="7" fill="#fff7ed" stroke="#b45309"/>
+      <text x="548" y="212" text-anchor="middle">accept n=3 ✗</text>
+      <text x="548" y="238" text-anchor="middle" fill="#b45309">promised=4</text>
+      <rect x="196" y="270" width="400" height="42" rx="9" fill="#ffffff" stroke="#94a3b8"/>
+      <text x="212" y="297" font-size="13">若继续：P2 prepare n=5 → P1 accept n=4 仍被 409 拒绝；循环可以一直重复</text>
+    </g>
+
+    <rect x="96" y="270" width="88" height="42" rx="9" fill="#fef2f2" stroke="#dc2626"/>
+    <text x="140" y="297" text-anchor="middle" font-size="14" font-weight="bold" fill="#dc2626">chosen=false</text>
+  </g>
+</svg>

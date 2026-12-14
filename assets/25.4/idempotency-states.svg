@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 300" role="img" aria-labelledby="title desc">
+  <title id="title">幂等记录的状态迁移</title>
+  <desc id="desc">占位后进入 PENDING；业务成功转 DONE，业务失败转 FAILED；超时清理转 EXPIRED，但不物理删除。</desc>
+  <rect width="860" height="300" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" fill="#1f2937">
+    <text x="430" y="36" text-anchor="middle" font-size="20" font-weight="700" fill="#0f766e">一条幂等记录的四种状态</text>
+    <rect x="330" y="76" width="200" height="64" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="430" y="116" text-anchor="middle" font-weight="700" fill="#b45309">PENDING 已占位</text>
+    <rect x="80" y="196" width="200" height="64" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="180" y="236" text-anchor="middle" font-weight="700" fill="#0f766e">DONE 首次成功</text>
+    <rect x="330" y="196" width="200" height="64" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="430" y="236" text-anchor="middle" font-weight="700" fill="#1d4ed8">FAILED 业务失败</text>
+    <rect x="580" y="196" width="200" height="64" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+    <text x="680" y="236" text-anchor="middle" font-weight="700" fill="#4b5563">EXPIRED 已过期</text>
+    <path d="M380 140 L210 190" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M430 140 L430 190" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)"/>
+    <path d="M490 140 L660 190" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#c)"/>
+    <text x="268" y="160" font-size="13" fill="#4b5563">业务提交成功</text>
+    <text x="440" y="170" font-size="13" fill="#4b5563">余额不足</text>
+    <text x="570" y="160" font-size="13" fill="#4b5563">租约超时</text>
+    <text x="430" y="288" text-anchor="middle" font-size="13" fill="#b45309">EXPIRED 仍保留一段时间；直接 DELETE 会让迟到重试重新执行</text>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#1d4ed8"/></marker>
+    <marker id="c" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#6b7280"/></marker>
+  </defs>
+</svg>

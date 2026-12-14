@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="租约双端等待时间线：持租方在 9.949 秒停手，授租方 10.000 秒才授新租，中间 51 毫秒空档防止两份授权重叠">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:15px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="420"/>
+  <text class="h" x="30" y="38">双端等待：T=10s，ε=51ms（漂移 1ms + 固定开销 50ms）</text>
+
+  <line x1="70" y1="130" x2="850" y2="130" stroke="#0f766e" stroke-width="3"/>
+  <polygon points="850,130 838,123 838,137" fill="#0f766e"/>
+  <text class="s" x="70" y="112">t0 = 0s</text>
+  <text class="s" x="750" y="112">10s</text>
+
+  <rect class="blue" x="70" y="150" width="640" height="54"/>
+  <text class="t" x="86" y="184">持租方可合法动手：0s → 9.949s（T−ε）</text>
+  <rect class="amber" x="710" y="150" width="140" height="54"/>
+  <text class="t" x="724" y="170">51ms 空档</text>
+  <text class="s" x="724" y="190">两端都不动手</text>
+
+  <line x1="710" y1="210" x2="710" y2="286" stroke="#b45309" stroke-width="2" stroke-dasharray="5,4"/>
+  <line x1="724" y1="210" x2="724" y2="286" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5,4"/>
+  <text class="s" x="620" y="306">9.949s 停手</text>
+  <text class="s" x="744" y="306">10.000s 授新</text>
+
+  <rect class="box" x="40" y="326" width="840" height="68"/>
+  <text class="t" x="58" y="354">fencing：旧令牌 rev=7，当前 rev=9 → 只有 rev=9 的写被放行</text>
+  <text class="s" x="58" y="380">51ms 是算例估计值不是实测；NTP 跳变与 GC 停顿都要算进 ε。</text>
+</svg>

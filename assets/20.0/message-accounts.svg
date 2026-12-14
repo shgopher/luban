@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="三种算法一次加锁的消息量对比：集中式固定2条，全票通过2乘N减1条随节点线性增长，令牌环稳态1条">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:18px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="430"/>
+  <text class="h" x="30" y="36">一次加锁发多少条消息（稳态、不含重传与故障恢复）</text>
+
+  <rect class="box" x="40" y="56" width="840" height="66"/>
+  <text class="h" x="58" y="84">集中式：请求 + 授权 = 2 条，与节点数无关</text>
+  <text class="t" x="58" y="108">N=3 → 2　N=5 → 2　N=10 → 2　　代价：协调者是单点</text>
+
+  <rect class="blue" x="40" y="134" width="840" height="66"/>
+  <text class="h" x="58" y="162">全票通过：向 N−1 人各发请求、各收回复 = 2(N−1) 条</text>
+  <text class="t" x="58" y="186">N=3 → 4　N=5 → 8　N=10 → 18　　代价：随规模线性涨</text>
+
+  <rect class="amber" x="40" y="212" width="840" height="66"/>
+  <text class="h" x="58" y="240">令牌环：拿到令牌即进、沿环传 1 条</text>
+  <text class="t" x="58" y="264">N=3 → 1　N=5 → 1　N=10 → 1　　代价：等令牌绕行 (N−1)/2 跳</text>
+
+  <text class="t" x="40" y="310">读法：省消息的代价总是换到了别处——集中式换成单点，全票换成消息量，令牌环换成等待延迟。</text>
+  <rect class="box" x="40" y="326" width="840" height="86"/>
+  <text class="s" x="60" y="352">N=10 时：全票 18 条 vs 集中式 2 条 vs 令牌环 1 条；</text>
+  <text class="s" x="60" y="376">但令牌环平均要等 4.5 跳，集中式要赌协调者不宕机。</text>
+  <text class="s" x="60" y="400">没有「都最优」，只有瓶颈落在消息、延迟还是容错上。</text>
+</svg>

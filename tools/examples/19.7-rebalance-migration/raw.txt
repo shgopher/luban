@@ -1,0 +1,6 @@
+copy     lastKey=10 old=10 moved=10 backlog=0 owner=old
+writes   old=12 moved=10 backlog=4 owner=old
+catchup  old=12 moved=12 backlog=0 owner=old v2=1
+switch   old=13 moved=13 backlog=0 owner=new
+rollback old=13 moved=13 owner=old v2=2
+lag1=3 lag2=6 lag3=9 lag4=12 

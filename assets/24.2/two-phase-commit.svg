@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-labelledby="t d">
+  <title id="t">两阶段提交时序：正常提交与协调者崩溃后的阻塞窗口</title>
+  <desc id="d">协调者先发 prepare，两个参与者落盘并回 yes 后持锁等待；协调者写决定日志再广播 commit，参与者提交并回 ack。若协调者在收齐投票后崩溃，参与者停在 prepared 持锁阻塞，只能靠 XA RECOVER 找到悬挂事务并按日志决定重放提交或回滚。</desc>
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="20" y="28" font-family="sans-serif" font-size="14" fill="#b45309">两阶段提交：一次投票、一次决定，中间是一段谁都不敢动的窗口</text>
+
+  <!-- 三条生命线 -->
+  <g font-family="sans-serif" font-size="12" text-anchor="middle">
+    <rect x="30" y="44" width="120" height="30" rx="8" fill="#1d4ed8"/>
+    <text x="90" y="63" fill="#ffffff">协调者 TM</text>
+    <rect x="280" y="44" width="120" height="30" rx="8" fill="#0f766e"/>
+    <text x="340" y="63" fill="#ffffff">订单库 RM</text>
+    <rect x="530" y="44" width="120" height="30" rx="8" fill="#0f766e"/>
+    <text x="590" y="63" fill="#ffffff">账户库 RM</text>
+  </g>
+  <g stroke="#c9c5bb" stroke-width="1" stroke-dasharray="4 4">
+    <line x1="90" y1="74" x2="90" y2="410"/>
+    <line x1="340" y1="74" x2="340" y2="410"/>
+    <line x1="590" y1="74" x2="590" y2="410"/>
+  </g>
+
+  <!-- 阶段一 -->
+  <text x="20" y="98" font-family="sans-serif" font-size="12" fill="#b45309">阶段一 · 投票（prepare）</text>
+  <g stroke="#1d4ed8" stroke-width="1.6" fill="none" marker-end="url(#a1)">
+    <line x1="90" y1="112" x2="336" y2="112"/><line x1="90" y1="112" x2="586" y2="112"/>
+  </g>
+  <text x="200" y="108" font-family="monospace" font-size="11" fill="#1d4ed8">prepare</text>
+  <text x="450" y="108" font-family="monospace" font-size="11" fill="#1d4ed8">prepare</text>
+  <g stroke="#0f766e" stroke-width="1.6" fill="none" marker-end="url(#a2)">
+    <line x1="340" y1="140" x2="94" y2="140"/><line x1="590" y1="140" x2="94" y2="140"/>
+  </g>
+  <text x="200" y="154" font-family="monospace" font-size="11" fill="#0f766e">yes（已落盘、持锁）</text>
+  <text x="450" y="154" font-family="monospace" font-size="11" fill="#0f766e">yes（已落盘、持锁）</text>
+
+  <!-- 阻塞窗口 -->
+  <rect x="24" y="170" width="632" height="66" rx="8" fill="#fff7ed" stroke="#f59e0b" stroke-dasharray="5 3"/>
+  <text x="36" y="192" font-family="sans-serif" font-size="12" fill="#b45309">阻塞窗口：参与者停在 prepared，锁不放、改不提交也不回滚</text>
+  <text x="36" y="214" font-family="sans-serif" font-size="11" fill="#7c2d12">此时协调者要把「commit 决定」写进自己的日志并 fsync，才敢进入阶段二</text>
+
+  <!-- 阶段二 -->
+  <text x="20" y="262" font-family="sans-serif" font-size="12" fill="#b45309">阶段二 · 决定（commit / abort）</text>
+  <g stroke="#1d4ed8" stroke-width="1.6" fill="none" marker-end="url(#a1)">
+    <line x1="90" y1="278" x2="336" y2="278"/><line x1="90" y1="278" x2="586" y2="278"/>
+  </g>
+  <text x="200" y="274" font-family="monospace" font-size="11" fill="#1d4ed8">commit</text>
+  <text x="450" y="274" font-family="monospace" font-size="11" fill="#1d4ed8">commit</text>
+  <g stroke="#0f766e" stroke-width="1.6" fill="none" marker-end="url(#a2)">
+    <line x1="340" y1="306" x2="94" y2="306"/><line x1="590" y1="306" x2="94" y2="306"/>
+  </g>
+  <text x="200" y="320" font-family="monospace" font-size="11" fill="#0f766e">ack</text>
+  <text x="450" y="320" font-family="monospace" font-size="11" fill="#0f766e">ack</text>
+
+  <!-- 故障与恢复 -->
+  <text x="20" y="356" font-family="sans-serif" font-size="12" fill="#b45309">故障：协调者在收齐投票后崩溃</text>
+  <rect x="24" y="366" width="632" height="52" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text x="36" y="388" font-family="sans-serif" font-size="11" fill="#1e3a8a">恢复：新协调者 XA RECOVER 列出 prepared 分支 → 读旧 TM 日志 → 有 commit 决定就重放 commit，无则 presumed abort 回滚</text>
+  <text x="36" y="407" font-family="sans-serif" font-size="11" fill="#1e3a8a">没有日志可查，就谁也不敢替它决定——这正是 2PC 必须让协调者高可用的原因</text>
+
+  <defs>
+    <marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

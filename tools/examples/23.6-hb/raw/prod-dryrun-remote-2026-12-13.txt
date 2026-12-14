@@ -1,0 +1,7 @@
+DRY-RUN：不连库、不写库。
+1) CREATE TABLE IF NOT EXISTS hb236_event / hb236_edge / hb236_clock
+2) 清空并写入本实验自己的 hb236_* 表（8 事件、7 条边、8 个向量时钟）
+3) WITH RECURSIVE 求可达对 → 关系矩阵 + 并发对计数
+4) 逐分量比较向量时钟 → 验证 f1∥e3、e1→f3
+回退：本实验不删任何既有表；需要复位时只 TRUNCATE hb236_* 三张自有表。
+rc=0

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="一致性光谱：从本地事务到最大努力通知七种模型，越往右可用性与吞吐越高、隔离性与实现约束越低">
+  <rect width="920" height="430" fill="#fcfbf8"/>
+  <g font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+    <text x="40" y="46" font-size="22" font-weight="700" fill="#1c1917">一致性是一条光谱：每向右一步，拿隔离换吞吐和可用性</text>
+
+    <defs>
+      <linearGradient id="spec" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#0f766e"/>
+        <stop offset="55%" stop-color="#b45309"/>
+        <stop offset="100%" stop-color="#1d4ed8"/>
+      </linearGradient>
+    </defs>
+    <rect x="60" y="92" width="800" height="14" rx="7" fill="url(#spec)"/>
+    <text x="60" y="84" font-size="14" fill="#0f766e">强一致</text>
+    <text x="780" y="84" font-size="14" fill="#1d4ed8">弱一致</text>
+
+    <g font-size="13" fill="#44403c" text-anchor="middle">
+      <rect x="60" y="126" width="104" height="58" rx="8" fill="#e6f2f0" stroke="#0f766e"/>
+      <text x="112" y="150" font-weight="700" fill="#0f766e">本地事务</text>
+      <text x="112" y="170">0 窗口</text>
+
+      <rect x="172" y="126" width="104" height="58" rx="8" fill="#e6f2f0" stroke="#0f766e"/>
+      <text x="224" y="150" font-weight="700" fill="#0f766e">2PC / XA</text>
+      <text x="224" y="170">prepare→commit</text>
+
+      <rect x="284" y="126" width="104" height="58" rx="8" fill="#e6f2f0" stroke="#0f766e"/>
+      <text x="336" y="150" font-weight="700" fill="#0f766e">TCC</text>
+      <text x="336" y="170">Try→Confirm</text>
+
+      <rect x="396" y="126" width="104" height="58" rx="8" fill="#fff4e6" stroke="#b45309"/>
+      <text x="448" y="150" font-weight="700" fill="#b45309">Saga</text>
+      <text x="448" y="170">整个流程</text>
+
+      <rect x="508" y="126" width="104" height="58" rx="8" fill="#fff4e6" stroke="#b45309"/>
+      <text x="560" y="150" font-weight="700" fill="#b45309">本地消息表</text>
+      <text x="560" y="170">提交→搬运→消费</text>
+
+      <rect x="620" y="126" width="104" height="58" rx="8" fill="#eaf0fb" stroke="#1d4ed8"/>
+      <text x="672" y="150" font-weight="700" fill="#1d4ed8">事务消息</text>
+      <text x="672" y="170">提交→转正→消费</text>
+
+      <rect x="732" y="126" width="128" height="58" rx="8" fill="#eaf0fb" stroke="#1d4ed8"/>
+      <text x="796" y="150" font-weight="700" fill="#1d4ed8">最大努力通知</text>
+      <text x="796" y="170">回调→重试→对账</text>
+    </g>
+
+    <g font-size="14" fill="#44403c">
+      <text x="60" y="228" font-weight="700" fill="#0f766e">越往左</text>
+      <text x="60" y="254">· 不一致窗口越短，中间态不可见</text>
+      <text x="60" y="278">· 持锁或预留，吞吐受冲突点限制</text>
+      <text x="60" y="302">· 参与方要支持同一套协议</text>
+
+      <text x="500" y="228" font-weight="700" fill="#b45309">越往右</text>
+      <text x="500" y="254">· 吞吐与可用性上升，参与方门槛下降</text>
+      <text x="500" y="278">· 中间态可见，要靠幂等、重试、对账兜底</text>
+      <text x="500" y="302">· 不一致窗口从毫秒拉到小时</text>
+    </g>
+
+    <rect x="60" y="336" width="800" height="62" rx="10" fill="#ffffff" stroke="#d6d3d1"/>
+    <text x="82" y="362" font-size="15" font-weight="700" fill="#1c1917">选型就是在这一条线上找一个落点</text>
+    <text x="82" y="386" font-size="14" fill="#44403c">不是「越左越高级」，而是「业务能接受、团队维护得起」；兼容第三方时通常必须往右走</text>
+  </g>
+</svg>

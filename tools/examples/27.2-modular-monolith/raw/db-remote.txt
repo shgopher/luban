@@ -1,0 +1,9 @@
+$ # root@189.24.91.75 · Ubuntu 24.04 · Go 1.24.5 · MySQL 8.0.46 (容器 luban272-mysql, 端口 56392)
+$ # 合法：只查自己 schema
+id	amount
+1	9900
+$ # 违规：跨 schema JOIN
+ERROR 1142 (42000) at line 1: SELECT command denied to user 'o272'@'127.0.0.1' for table 'users'
+$ # 回滚演练：授权后 JOIN 可用
+id	name
+1	alice

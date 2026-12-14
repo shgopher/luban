@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="真 etcd 租约到期后键消失，fencing 比较旧修订失败、新修订成功">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a2" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+  <text x="24" y="34" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f766e">租约到期 + fencing：真 etcd 3.5.16</text>
+
+  <rect x="24" y="56" width="632" height="62" rx="8" fill="#0f766e" opacity="0.10"/>
+  <text x="40" y="80" font-family="ui-monospace, monospace" font-size="14" fill="#0f766e">t0: lease grant 5 → put /owner A --lease=L</text>
+  <text x="40" y="104" font-family="ui-monospace, monospace" font-size="14" fill="#374151">get → A    mod_revision = 9（令牌）</text>
+
+  <rect x="24" y="132" width="632" height="62" rx="8" fill="#b45309" opacity="0.10"/>
+  <text x="40" y="156" font-family="ui-monospace, monospace" font-size="14" fill="#b45309">停掉 keep-alive，TTL 走完</text>
+  <text x="40" y="180" font-family="ui-monospace, monospace" font-size="14" fill="#374151">get → &lt;empty&gt;    lease → already expired    get --rev=9 → A（历史值）</text>
+
+  <line x1="340" y1="194" x2="340" y2="218" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a2)"/>
+
+  <rect x="24" y="224" width="306" height="58" rx="8" fill="#b45309" opacity="0.10"/>
+  <text x="40" y="248" font-family="ui-monospace, monospace" font-size="13" fill="#b45309">旧令牌 rev=9 提交</text>
+  <text x="40" y="270" font-family="ui-monospace, monospace" font-size="13" fill="#374151">txn mod=9 → FAILURE（fenced）</text>
+
+  <rect x="350" y="224" width="306" height="58" rx="8" fill="#0f766e" opacity="0.10"/>
+  <text x="366" y="248" font-family="ui-monospace, monospace" font-size="13" fill="#0f766e">新令牌 rev=11 提交</text>
+  <text x="366" y="270" font-family="ui-monospace, monospace" font-size="13" fill="#374151">txn mod=11 → SUCCESS</text>
+</svg>

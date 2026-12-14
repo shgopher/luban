@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-label="可验证数据结构：把一批数据压成小指纹，验证方拿指纹加一小段证明判断数据是否被改">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">可验证数据结构：大对象 → 小指纹 → 可核验的证明</text>
+    <text x="340" y="56" text-anchor="middle" font-size="13" fill="#6b7280">指纹回答「变没变」，证明回答「哪一项变了 / 在不在里面」</text>
+
+    <rect x="34" y="94" width="176" height="132" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="122" y="122" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f766e">输入：一批数据</text>
+    <text x="122" y="150" text-anchor="middle" font-size="13">4 条审计日志 / 8 笔交易</text>
+    <text x="122" y="174" text-anchor="middle" font-size="13">体量大，逐条比对很贵</text>
+    <text x="122" y="200" text-anchor="middle" font-size="12" fill="#6b7280">GORM：db.Where(...).Find(&amp;rows)</text>
+
+    <rect x="252" y="94" width="176" height="132" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="340" y="122" text-anchor="middle" font-size="16" font-weight="bold" fill="#b45309">压成 32 字节指纹</text>
+    <text x="340" y="150" text-anchor="middle" font-size="13">形状一：哈希链（管顺序）</text>
+    <text x="340" y="174" text-anchor="middle" font-size="13">形状二：Merkle 树（管集合）</text>
+    <text x="340" y="200" text-anchor="middle" font-size="12" fill="#6b7280">SHA-256：一个 bit 变，摘要全变</text>
+
+    <rect x="470" y="94" width="176" height="132" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="558" y="122" text-anchor="middle" font-size="16" font-weight="bold" fill="#1d4ed8">验证方：指纹 + 证明</text>
+    <text x="558" y="150" text-anchor="middle" font-size="13">链：从改动点往后重算</text>
+    <text x="558" y="174" text-anchor="middle" font-size="13">树：log₂(n) 个兄弟哈希</text>
+    <text x="558" y="200" text-anchor="middle" font-size="12" fill="#6b7280">不必传回整批数据</text>
+
+    <path d="M212 160 L248 160" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M430 160 L466 160" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <text x="340" y="272" text-anchor="middle" font-size="13">两句话的边界：它不解决「谁有权写」，也不替代共识；根本身必须锚定在可信处</text>
+    <text x="340" y="300" text-anchor="middle" font-size="12" fill="#6b7280">删掉这张图，正文照样讲得通；图只是把三层关系摆在同一屏</text>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="共识三条性质关系图：一致性与有效性是安全条件，终止性是活性条件，永远不决定会平凡满足前两条却违反终止性">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:15px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="420"/>
+  <text class="h" x="30" y="38">三把尺子：两条安全条件 + 一条活性条件</text>
+
+  <rect class="blue" x="40" y="70" width="390" height="140"/>
+  <text class="h" x="60" y="100">安全性 safety：不会错</text>
+  <text class="t" x="60" y="132">一致性 agreement：正常节点决定的值相同</text>
+  <text class="s" x="60" y="158">破它 → 双主、两份对账单都显示成功</text>
+  <text class="t" x="60" y="188">有效性 validity：决定的值必须有人提过</text>
+
+  <rect class="amber" x="470" y="70" width="410" height="140"/>
+  <text class="h" x="490" y="100">活性 liveness：最终会有结果</text>
+  <text class="t" x="490" y="132">终止性 termination：正常节点最终决定</text>
+  <text class="s" x="490" y="158">破它 → 系统卡住，业务上等于不可用</text>
+  <text class="s" x="490" y="188">FLP：异步 + 可崩溃 + 确定性下无法保证</text>
+
+  <text class="t" x="40" y="250">同一个「什么都不做」的执行，三项判定是这样的：</text>
+  <rect class="box" x="40" y="268" width="840" height="102"/>
+  <text class="t" x="60" y="296">一致性 = true（没有两个不同的决定）</text>
+  <text class="t" x="60" y="324">有效性 = true（没有没人提过的值）</text>
+  <text class="t" x="60" y="352">终止性 = false（没有节点决定，卡在那里）</text>
+
+  <text class="s" x="40" y="398">所以三条性质正交：前两条是「若有决定则……」的条件句，只有终止性要求真的产生决定。</text>
+</svg>

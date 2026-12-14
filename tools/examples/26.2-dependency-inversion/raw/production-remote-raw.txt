@@ -1,0 +1,19 @@
+=== CASE1 ===
+① 注册：user=&{ID:U160000-0001 Phone:13800000001 VIP:false} err=<nil>
+② 重复注册：err=手机号已注册
+③ 格式错误：err=手机号格式不对
+=== CASE2 ===
+① 注册：user=&{ID:U160000-0009 Phone:13800000009 VIP:false} err=用户已创建，但欢迎短信失败: 网关返回 500: {"error":"gateway busy"}
+② 重复注册：err=手机号已注册
+③ 格式错误：err=手机号格式不对
+=== CASE3 ===
+① 注册：user=&{ID:U160000-0002 Phone:13800000002 VIP:false} err=用户已创建，但欢迎短信失败: Post "http://127.0.0.1:28081/sms": dial tcp 127.0.0.1:28081: connect: connection refused
+② 重复注册：err=手机号已注册
+③ 格式错误：err=手机号格式不对
+=== CASE4 ===
+rc=2
+=== CASE5 ===
+FATAL 连接数据库失败: Error 1045 (28000): Access denied for user 'root'@'172.17.0.1' (using password: YES)
+dry-run：连库成功，当前 users 共 0 行，本次写入 0 行
+=== CASE6 reset ===
+可退：删除 0 行（表结构未动）

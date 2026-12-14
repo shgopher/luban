@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="查询扇出对比图：带分区键user_id=7的查询只打p7一片，不带分区键按amount过滤的查询打全部p0到p15十六片，EXPLAIN的partitions列直接显示命中哪些片">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.6;rx:6}
+      .hit{fill:#ccfbf1;stroke:#0f766e;stroke-width:2;rx:6}
+      .miss{fill:#f3f4f6;stroke:#d1d5db;stroke-width:1;rx:6}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:18px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .code{font-family:'SF Mono',Menlo,monospace;font-size:12px;fill:#1d4ed8}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="400"/>
+  <text class="h" x="30" y="36">同一个表、16 个分区：带不带分区键，查询打几片完全不同</text>
+
+  <text class="t" x="30" y="72">带分区键　WHERE user_id = 7　→　EXPLAIN 的 partitions 列：p7　（只打 1 片）</text>
+  <text class="code" x="30" y="96">EXPLAIN SELECT ... WHERE user_id = 7;   →   partitions = p7</text>
+  <g>
+    <rect class="hit" x="40" y="112" width="100" height="34"/><text class="t" x="72" y="134">p7 ✓</text>
+  </g>
+  <text class="s" x="170" y="134">← 只扫这一片，96 行</text>
+
+  <text class="t" x="30" y="182">不带分区键　WHERE amount &gt; 480　→　partitions 列：p0…p15　（打全部 16 片）</text>
+  <text class="code" x="30" y="206">EXPLAIN SELECT ... WHERE amount &gt; 480;   →   partitions = p0,p1,…,p15</text>
+  <g id="all-shards">
+    <rect class="hit" x="40" y="222" width="50" height="30"/><text class="s" x="50" y="242">p0</text>
+    <rect class="hit" x="96" y="222" width="50" height="30"/><text class="s" x="106" y="242">p1</text>
+    <rect class="hit" x="152" y="222" width="50" height="30"/><text class="s" x="162" y="242">p2</text>
+    <rect class="hit" x="208" y="222" width="50" height="30"/><text class="s" x="218" y="242">p3</text>
+    <rect class="hit" x="264" y="222" width="50" height="30"/><text class="s" x="274" y="242">p4</text>
+    <rect class="hit" x="320" y="222" width="50" height="30"/><text class="s" x="330" y="242">p5</text>
+    <rect class="hit" x="376" y="222" width="50" height="30"/><text class="s" x="386" y="242">p6</text>
+    <rect class="hit" x="432" y="222" width="50" height="30"/><text class="s" x="442" y="242">p7</text>
+    <rect class="hit" x="488" y="222" width="50" height="30"/><text class="s" x="498" y="242">p8</text>
+    <rect class="hit" x="544" y="222" width="50" height="30"/><text class="s" x="554" y="242">p9</text>
+    <rect class="hit" x="600" y="222" width="55" height="30"/><text class="s" x="610" y="242">p10</text>
+    <rect class="hit" x="661" y="222" width="55" height="30"/><text class="s" x="671" y="242">p11</text>
+    <rect class="hit" x="722" y="222" width="55" height="30"/><text class="s" x="732" y="242">p12</text>
+    <rect class="hit" x="783" y="222" width="55" height="30"/><text class="s" x="793" y="242">p13</text>
+    <rect class="hit" x="844" y="222" width="40" height="30"/><text class="s" x="850" y="242">p14</text>
+    <rect class="hit" x="40" y="262" width="50" height="30"/><text class="s" x="50" y="282">p15</text>
+  </g>
+  <text class="s" x="105" y="282">← 16 片全扫，每片都要查一遍，尾延迟由最慢那片决定</text>
+
+  <text class="t" x="30" y="330">热点落点：user_id=0 的 800 行全挤 p0（HASH(0)%16=0），p0 共 872 行；普通片各 72~85 行。</text>
+  <text class="s" x="30" y="356">这就是「哈希均匀的是 key 数量，不是负载」在真实 MySQL 分区表里的样子——key 数匀（每片约 100），请求/存储不匀（p0 是均值的约 7 倍）。</text>
+  <text class="s" x="30" y="380">把 user-0 拆成 16 个加盐子键后，写入散开；代价是「按 user-0 查」要 fan-out 到 16 个子键再合并。</text>
+</svg>

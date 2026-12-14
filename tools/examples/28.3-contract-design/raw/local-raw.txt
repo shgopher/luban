@@ -1,0 +1,66 @@
+$ oasdiff --version
+oasdiff version 1.43.0
+
+$ GO111MODULE=off go build -o gate .
+
+### 1 compatible: base -> optional
+$ oasdiff [breaking --fail-on ERR --color never ../fixtures/base.yaml ../fixtures/optional.yaml]
+No breaking changes to report, but the specs are different.
+Run 'oasdiff diff' to see structural differences.
+gate exit=0
+gate: 未发现结构破坏性变更，允许合并（语义仍需人工评审）
+rc=0
+
+### 2 semantic blind spot: base -> semantic
+$ oasdiff [breaking --fail-on ERR --color never ../fixtures/base.yaml ../fixtures/semantic.yaml]
+No breaking changes to report, but the specs are different.
+Run 'oasdiff diff' to see structural differences.
+gate exit=0
+gate: 未发现结构破坏性变更，允许合并（语义仍需人工评审）
+rc=0
+
+### 3 breaking: base -> breaking
+$ oasdiff [breaking --fail-on ERR --color never ../fixtures/base.yaml ../fixtures/breaking.yaml]
+2 changes: 2 error, 0 warning, 0 info
+error	[new-required-request-parameter] at ../fixtures/breaking.yaml
+	in API GET /orders/{id}
+		added the new required `query` request parameter `channel`
+
+error	[response-property-type-changed] at ../fixtures/breaking.yaml
+	in API GET /orders/{id}
+		the `status` response's property `type` changed from `string` to `integer` for status `200`
+
+
+gate exit=1
+gate: 发现破坏性变更，阻断合并
+rc=1
+
+### 4 malformed: base -> bad
+$ oasdiff [breaking --fail-on ERR --color never ../fixtures/base.yaml ../fixtures/bad.yaml]
+Error: failed to load revision spec from "../fixtures/bad.yaml": failed to unmarshal data: yaml error: yaml: line 13: did not find expected ',' or ']'
+gate exit=102
+gate: 契约文件解析失败，阻断合并
+rc=102
+
+### 5 observe-only rollback: base -> breaking
+$ oasdiff [breaking --fail-on ERR --color never ../fixtures/base.yaml ../fixtures/breaking.yaml]
+2 changes: 2 error, 0 warning, 0 info
+error	[new-required-request-parameter] at ../fixtures/breaking.yaml
+	in API GET /orders/{id}
+		added the new required `query` request parameter `channel`
+
+error	[response-property-type-changed] at ../fixtures/breaking.yaml
+	in API GET /orders/{id}
+		the `status` response's property `type` changed from `string` to `integer` for status `200`
+
+
+gate exit=1
+gate: observe-only，破坏性变更只报告不阻断
+rc=0
+
+### 6 restore base -> base
+$ oasdiff [breaking --fail-on ERR --color never ../fixtures/base.yaml ../fixtures/base.yaml]
+No changes detected
+gate exit=0
+gate: 未发现结构破坏性变更，允许合并（语义仍需人工评审）
+rc=0

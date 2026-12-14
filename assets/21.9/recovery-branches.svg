@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" role="img" aria-label="恢复三分支：follower 落后用 DIFF 补、多出未提交后缀用 TRUNC 截、差距过大用 SNAP 发快照，leader 日志为基准">
+  <rect width="680" height="280" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="34" text-anchor="middle" font-size="21" font-weight="bold">恢复三分支：以 leader 日志为基准</text>
+    <text x="340" y="58" text-anchor="middle" font-size="13" fill="#6b7280">leader lastZxid=(6,10)，逐一对齐每个 follower</text>
+
+    <rect x="24" y="86" width="200" height="150" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+    <text x="124" y="112" text-anchor="middle" font-size="14" font-weight="bold">leader 日志（基准）</text>
+    <text x="124" y="140" text-anchor="middle" font-size="12">(6,7)</text>
+    <text x="124" y="160" text-anchor="middle" font-size="12">(6,8)</text>
+    <text x="124" y="180" text-anchor="middle" font-size="12">(6,9)</text>
+    <text x="124" y="200" text-anchor="middle" font-size="12">(6,10)</text>
+    <text x="124" y="224" text-anchor="middle" font-size="11" fill="#6b7280">全部已提交</text>
+
+    <rect x="248" y="86" width="132" height="150" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="314" y="112" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f766e">DIFF 补</text>
+    <text x="314" y="140" text-anchor="middle" font-size="12">follower 到 (6,7)</text>
+    <text x="314" y="164" text-anchor="middle" font-size="12">历史一致但落后</text>
+    <text x="314" y="196" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f766e">补 (6,8)~(6,10)</text>
+    <text x="314" y="222" text-anchor="middle" font-size="11" fill="#6b7280">最常见</text>
+
+    <rect x="396" y="86" width="132" height="150" rx="12" fill="#fef3e2" stroke="#b45309" stroke-width="2"/>
+    <text x="462" y="112" text-anchor="middle" font-size="14" font-weight="bold" fill="#b45309">TRUNC 截</text>
+    <text x="462" y="140" text-anchor="middle" font-size="12">follower 到 (6,14)</text>
+    <text x="462" y="164" text-anchor="middle" font-size="12">多出未提交后缀</text>
+    <text x="462" y="196" text-anchor="middle" font-size="12" font-weight="bold" fill="#b45309">截到 (6,10)</text>
+    <text x="462" y="222" text-anchor="middle" font-size="11" fill="#6b7280">丢弃未提交提案</text>
+
+    <rect x="544" y="86" width="116" height="150" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="602" y="112" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d4ed8">SNAP 快照</text>
+    <text x="602" y="140" text-anchor="middle" font-size="12">follower 到 (3,4)</text>
+    <text x="602" y="164" text-anchor="middle" font-size="12">差 3 个 epoch</text>
+    <text x="602" y="196" text-anchor="middle" font-size="12" font-weight="bold" fill="#1d4ed8">发完整快照</text>
+    <text x="602" y="222" text-anchor="middle" font-size="11" fill="#6b7280">日志已被清理</text>
+
+    <text x="340" y="266" text-anchor="middle" font-size="12" fill="#6b7280">等价 Raft：Raft 用 AppendEntries 回退隐式完成，ZAB 在同步阶段显式分类</text>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+version: "2"
+linters:
+  enable:
+    - depguard
+  settings:
+    depguard:
+      rules:
+        domain-purity:
+          files:
+            - $all
+          deny:
+            - pkg: example.com/layered/infra
+              desc: domain must not depend on infra

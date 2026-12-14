@@ -1,0 +1,30 @@
+=== S3 prepare x2 ===
+BEGIN
+UPDATE 1
+PREPARE TRANSACTION
+=== S4 prepared still pending from another session ===
+    gid     
+------------
+ luban243x2
+(1 row)
+
+ id | balance 
+----+---------
+  1 |     100
+(1 row)
+
+=== TM decides commit ===
+COMMIT PREPARED
+ id | balance 
+----+---------
+  1 |       0
+(1 row)
+
+=== restore for repeat ===
+UPDATE 1
+ id | balance 
+----+---------
+  1 |     100
+(1 row)
+
+EXP2_DONE

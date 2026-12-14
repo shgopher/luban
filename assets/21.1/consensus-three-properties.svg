@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 372" role="img" aria-label="共识三条性质关系图：一致性与有效性是安全条件，终止性是活性条件，永远不决定会平凡满足前两条却违反终止性">
+  <rect width="680" height="372" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="16" fill="#1f2937">
+    <text x="340" y="34" text-anchor="middle" font-size="21" font-weight="bold">一个决定，要同时过三道关</text>
+    <text x="340" y="58" text-anchor="middle" font-size="13" fill="#6b7280">少一条都不叫共识</text>
+
+    <rect x="40" y="84" width="290" height="118" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="110" font-size="17" font-weight="bold" fill="#0f766e">安全性（safety）：不错</text>
+    <text x="60" y="138" font-size="15">① 一致性　正确节点不能决定两个不同的值</text>
+    <text x="60" y="166" font-size="15">② 有效性　决定的值必须有人提过</text>
+    <text x="60" y="190" font-size="13" fill="#6b7280">破了 = 脑裂 / 返回没人提过的值</text>
+
+    <rect x="350" y="84" width="290" height="118" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="370" y="110" font-size="17" font-weight="bold" fill="#b45309">活性（liveness）：能完</text>
+    <text x="370" y="138" font-size="15">③ 终止性　每个正确节点最终都要决定</text>
+    <text x="370" y="166" font-size="15">异步 + 崩溃下最难保证</text>
+    <text x="370" y="190" font-size="13" fill="#6b7280">破了 = 系统卡住、等于不可用</text>
+
+    <rect x="96" y="234" width="488" height="112" rx="12" fill="#f1f5f9" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="116" y="262" font-size="16" font-weight="bold" fill="#1d4ed8">关键陷阱：前两条「平凡满足」</text>
+    <text x="116" y="290" font-size="15">一个「永远不决定」的算法：没有两个不同的决定 ✓　没有没人提过的值 ✓</text>
+    <text x="116" y="316" font-size="15">一致性、有效性都成立，却没有共识——因为终止性 = false</text>
+    <text x="116" y="338" font-size="13" fill="#b45309">所以共识的全部工程难度，都花在「故障下仍然终止」</text>
+  </g>
+</svg>

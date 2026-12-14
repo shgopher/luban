@@ -1,0 +1,28 @@
+== 场景1：投递失败2次后成功，同一消息消费两次 ==
+  [事务提交后] alice=900 bob=100
+  [事务提交后] 消息 m-1 status=0 retries=0
+  第1轮relay：
+  ✗ m-1 投递失败（第1次）：MQ 超时
+  第2轮relay：
+  ✗ m-1 投递失败（第2次）：MQ 超时
+  第3轮relay：
+  ✓ m-1 投递成功（status 0→1）
+  第4轮relay：
+  → 消费 m-1：alice→bob 100元（发积分）
+  ↺ 消费 m-1：重复，丢弃
+  [最终] alice=900 bob=100
+  [最终] 消息 m-1 status=1 retries=2
+
+== 场景2：三次都失败 → 转死信 ==
+  第1轮relay：
+  ✗ m-2 投递失败（第1次）：MQ 不可达
+  第2轮relay：
+  ✗ m-2 投递失败（第2次）：MQ 不可达
+  第3轮relay：
+  ☠ m-2 重试3次仍失败 → DEAD + 告警
+  [最终] alice=900 bob=100
+  [最终] 消息 m-2 status=2 retries=3
+
+== 场景3：余额不足 → 整笔回滚，不写消息 ==
+  transfer 返回：余额不足
+  [回滚后] alice=1000 bob=0

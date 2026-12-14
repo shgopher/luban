@@ -1,0 +1,31 @@
+openapi: 3.0.3
+info:
+  title: Order API
+  version: 1.1.0
+paths:
+  /orders/{id}:
+    get:
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: channel
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, status, channel]
+                properties:
+                  id: {type: string}
+                  status: {type: integer}
+                  amount: {type: integer, description: "money in yuan"}
+                  channel: {type: string}

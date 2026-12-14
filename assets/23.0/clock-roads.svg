@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620" role="img" aria-label="两条定序路线图：墙钟带日期会回拨只适合给人看，往左走是把误差写成区间并等过去的 TrueTime，往右走是只数消息与事件的逻辑时钟家族">
+  <defs>
+    <marker id="arrow23" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:16px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .ln{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow23)}
+      .lnb{stroke:#1d4ed8;stroke-width:2;marker-end:url(#arrow23)}
+      .lna{stroke:#b45309;stroke-width:2;marker-end:url(#arrow23)}
+    </style>
+  </defs>
+  <rect class="bg" width="900" height="620"/>
+  <text class="h" x="30" y="40">第 23 章两条路线：墙钟不可靠之后，往哪走</text>
+
+  <rect class="amber" x="30" y="62" width="840" height="76"/>
+  <text class="t" x="50" y="90">典型麻烦：A 地日志 10:00:00.010，B 地日志 10:00:00.005 —— B 的钟被拨回 40ms</text>
+  <text class="s" x="50" y="116">按时间戳排序，旧值覆盖新值；墙钟带日期、会漂、会被拨回，只适合给人看</text>
+
+  <rect class="box" x="336" y="168" width="228" height="66"/>
+  <text class="t" x="356" y="196">问题：谁先发生？</text>
+  <text class="s" x="356" y="219">跨机时间戳不能直接比</text>
+
+  <line class="lnb" x1="336" y1="216" x2="196" y2="276"/>
+  <line class="ln" x1="564" y1="216" x2="704" y2="276"/>
+
+  <rect class="blue" x="40" y="278" width="312" height="88"/>
+  <text class="t" x="58" y="306">路 A：交出误差区间（23.2）</text>
+  <text class="s" x="58" y="330">TrueTime → [earliest, latest]，ε = 漂移 × 周期</text>
+  <text class="s" x="58" y="352">只有 A.latest &lt; B.earliest 才定序；提交等 2ε</text>
+
+  <rect class="box" x="548" y="278" width="312" height="88"/>
+  <text class="t" x="566" y="306">路 B：不读钟表，数因果（23.3–23.6）</text>
+  <text class="s" x="566" y="330">happened-before：同进程先后 + 发消息先于收消息</text>
+  <text class="s" x="566" y="352">没链就是并发，可以相隔很久</text>
+
+  <line class="lnb" x1="196" y1="366" x2="196" y2="410"/>
+  <line class="ln" x1="704" y1="366" x2="704" y2="410"/>
+
+  <rect class="blue" x="40" y="412" width="312" height="52"/>
+  <text class="s" x="58" y="432">要真实时间、愿意等：NTP 对齐 → TrueTime 区间</text>
+  <text class="s" x="58" y="452">ε=0.8ms 等 1.6ms；ε=30ms 等 60ms</text>
+
+  <rect class="box" x="548" y="412" width="312" height="52"/>
+  <text class="s" x="566" y="432">要排序用 Lamport；判并发用向量；</text>
+  <text class="s" x="566" y="452">兼顾时间范围查询用 HLC</text>
+
+  <rect class="amber" x="176" y="500" width="548" height="84"/>
+  <text class="t" x="196" y="528">选型口诀：测耗时用单调钟，定顺序用逻辑钟，要真实时间就交区间</text>
+  <text class="s" x="196" y="554">23.1 漂移到什么程度 → 23.2 交区间 → 23.6 因果边界 → 23.3/23.4/23.5 落到具体时钟</text>
+  <text class="s" x="196" y="574">两条路线都成立的场合：先看业务能容忍的 ε，再决定要不要为区间等待付费</text>
+</svg>

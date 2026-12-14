@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-label="四层结构与依赖方向：表现层、应用层、领域层从上到下，基础设施层在底部实现接口，右侧标出各层变化频率">
+  <rect width="900" height="520" fill="#fcfbf8"/>
+  <text x="36" y="48" font-family="system-ui, sans-serif" font-size="24" fill="#1f2937" font-weight="700">四层结构：依赖朝内，变化原因各归一层</text>
+  <text x="36" y="76" font-family="system-ui, sans-serif" font-size="14" fill="#6b7280">实线箭头＝调用方向；虚线箭头＝接口实现方向（26.2 展开）</text>
+
+  <g font-family="system-ui, sans-serif">
+    <rect x="40" y="100" width="560" height="72" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="130" font-size="18" fill="#0f766e" font-weight="700">① 表现层 Presentation</text>
+    <text x="60" y="156" font-size="14" fill="#374151">HTTP / JSON / CLI：协议转换、格式校验、入口鉴权</text>
+
+    <rect x="40" y="192" width="560" height="72" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="222" font-size="18" fill="#0f766e" font-weight="700">② 应用层 Application</text>
+    <text x="60" y="248" font-size="14" fill="#374151">Service / UseCase：用例编排、事务边界、调用顺序</text>
+
+    <rect x="40" y="284" width="560" height="72" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="60" y="314" font-size="18" fill="#b45309" font-weight="700">③ 领域层 Domain（圆心）</text>
+    <text x="60" y="340" font-size="14" fill="#374151">Entity / 规则 / 状态机：只用业务术语，不认识 HTTP 与 SQL</text>
+
+    <rect x="40" y="376" width="560" height="72" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="60" y="406" font-size="18" fill="#1d4ed8" font-weight="700">④ 基础设施层 Infrastructure</text>
+    <text x="60" y="432" font-size="14" fill="#374151">DAO / Repository 实现 / MQ / SDK：唯一认识具体技术的一层</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#tealArrow)">
+    <path d="M320 172 L320 192"/>
+    <path d="M320 264 L320 284"/>
+  </g>
+  <defs>
+    <marker id="tealArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#0f766e"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+  <path d="M150 284 C100 300 100 360 150 376" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#blueArrow)"/>
+  <text x="20" y="346" font-family="system-ui, sans-serif" font-size="12" fill="#1d4ed8">实现接口</text>
+
+  <g font-family="system-ui, sans-serif" font-size="14" fill="#4b5563">
+    <rect x="632" y="100" width="228" height="348" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="652" y="130" font-size="16" fill="#111827" font-weight="700">变化原因（一年改几次）</text>
+    <text x="652" y="166">协议 / 前端约定：20–50 次</text>
+    <text x="652" y="202">业务流程调整：5–20 次</text>
+    <text x="652" y="238">业务规则 / 监管：1–5 次</text>
+    <text x="652" y="274">技术选型 / 升级：跟随社区</text>
+    <line x1="652" y1="296" x2="840" y2="296" stroke="#d1d5db"/>
+    <text x="652" y="326" fill="#0f766e">边界画在变化频率断裂处</text>
+    <text x="652" y="356">两个模块永远一起改，</text>
+    <text x="652" y="380">就不该分成两层。</text>
+    <text x="652" y="416" fill="#b45309">⚠ 内层不许 import 外层</text>
+  </g>
+</svg>

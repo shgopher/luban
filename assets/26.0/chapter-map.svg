@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" role="img" aria-label="第26章骨架图：从改一处动四个文件出发，经分层、依赖倒置、三种同构画法，落到包与CI，最后得到一个变化只动一处">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:17px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:21px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#4b5563}
+      .ln{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect class="bg" width="900" height="600"/>
+  <text class="h" x="40" y="42">第 26 章骨架：先把代码切开，再把箭头翻过来，最后把规则钉进包与 CI</text>
+
+  <rect class="amber" x="40" y="80" width="220" height="86"/>
+  <text class="t" x="58" y="110">典型场景：加「应付金额」</text>
+  <text class="s" x="58" y="136">入口、编排、存储、展示各改一遍</text>
+  <text class="s" x="58" y="156">四个文件，四个评审人</text>
+
+  <rect class="box" x="325" y="80" width="230" height="86"/>
+  <text class="t" x="343" y="110">26.1 分层架构</text>
+  <text class="s" x="343" y="136">按变化原因切开，依赖只朝下</text>
+  <text class="s" x="343" y="156">留下病：应用层 import DAO</text>
+
+  <rect class="box" x="325" y="230" width="230" height="86"/>
+  <text class="t" x="343" y="260">26.2 依赖倒置</text>
+  <text class="s" x="343" y="286">接口在内层，实现在外层</text>
+  <text class="s" x="343" y="306">组装点决定「用谁」</text>
+
+  <rect class="box" x="60" y="380" width="210" height="78"/>
+  <text class="t" x="78" y="410">26.3 整洁架构</text>
+  <text class="s" x="78" y="436">同心圆，依赖只向圆心</text>
+
+  <rect class="box" x="345" y="380" width="210" height="78"/>
+  <text class="t" x="363" y="410">26.4 洋葱架构</text>
+  <text class="s" x="363" y="436">圆心是领域模型与领域服务</text>
+
+  <rect class="box" x="630" y="380" width="210" height="78"/>
+  <text class="t" x="648" y="410">26.5 六边形架构</text>
+  <text class="s" x="648" y="436">核心 + 端口 + 适配器</text>
+
+  <rect class="blue" x="325" y="510" width="230" height="70"/>
+  <text class="t" x="343" y="540">26.6 模块化与包设计</text>
+  <text class="s" x="343" y="566">import 与 CI 让边界能被拒收</text>
+
+  <rect class="amber" x="630" y="510" width="230" height="70"/>
+  <text class="t" x="648" y="540">判据：一个变化只动一处</text>
+  <text class="s" x="648" y="566">换实现不动业务代码</text>
+
+  <path class="ln" d="M260 123 L320 123"/>
+  <path class="ln" d="M440 166 L440 225"/>
+  <path class="ln" d="M440 316 L440 375"/>
+  <path class="ln" d="M440 458 L440 505"/>
+  <path class="ln" d="M555 545 L625 545"/>
+
+  <text class="s" x="268" y="196">分目录不够</text>
+  <text class="s" x="446" y="200">箭头方向反了</text>
+  <text class="s" x="446" y="355">同一规则的三种画法</text>
+  <text class="s" x="446" y="490">下沉到包</text>
+
+  <text class="s" x="40" y="590">青色：结构　橙色：问题与判据　蓝色：机器可校验的边界</text>
+</svg>

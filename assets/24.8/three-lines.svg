@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="三条保障线的分工：有限退避重试覆盖瞬时故障，对端幂等让重试安全，主动查询加对账把重试覆盖不到的永久丢失找回来，三者合起来把不保证送达变成不会静默丢失">
+  <rect width="960" height="400" fill="#fcfbf8"/>
+  <defs>
+    <marker id="teal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="30" y="38" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="21" font-weight="700" fill="#0f766e">三条保障线：各自补上一种失败</text>
+  <text x="30" y="64" font-family="PingFang SC,sans-serif" font-size="14" fill="#444">没有哪一条能单独兜底；叠起来才是「最大努力」的全部含义。</text>
+
+  <!-- 保障线1 -->
+  <rect x="30" y="92" width="290" height="230" rx="12" fill="#eef7f5" stroke="#0f766e" stroke-width="2"/>
+  <text x="50" y="122" font-family="PingFang SC,sans-serif" font-size="16" font-weight="700" fill="#0f766e">① 有限退避重试</text>
+  <text x="50" y="150" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">补：瞬时故障</text>
+  <text x="50" y="176" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">网络抖动、对端重启</text>
+  <text x="50" y="200" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">1s / 5s / 30s 后退避</text>
+  <text x="50" y="224" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">带随机抖动，避免重试风暴</text>
+  <text x="50" y="260" font-family="PingFang SC,sans-serif" font-size="12" fill="#b45309">边界：对端挂 10 分钟就够不着</text>
+  <text x="50" y="284" font-family="PingFang SC,sans-serif" font-size="12" fill="#b45309">必须有上限，不能无限打</text>
+
+  <!-- 保障线2 -->
+  <rect x="335" y="92" width="290" height="230" rx="12" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="355" y="122" font-family="PingFang SC,sans-serif" font-size="16" font-weight="700" fill="#b45309">② 对端幂等</text>
+  <text x="355" y="150" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">补：重试带来的重复</text>
+  <text x="355" y="176" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">键 = bizId + 事件类型</text>
+  <text x="355" y="200" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">第一次入账，重复返回 0</text>
+  <text x="355" y="224" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">让「多推几次」变得无害</text>
+  <text x="355" y="260" font-family="PingFang SC,sans-serif" font-size="12" fill="#b45309">边界：对端必须实现，我方代替不了</text>
+  <text x="355" y="284" font-family="PingFang SC,sans-serif" font-size="12" fill="#b45309">不同事件不能共用同一个键</text>
+
+  <!-- 保障线3 -->
+  <rect x="640" y="92" width="290" height="230" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="660" y="122" font-family="PingFang SC,sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">③ 查询 + 对账</text>
+  <text x="660" y="150" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">补：重试够不着的永久丢失</text>
+  <text x="660" y="176" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">对端拿 bizId 查我方状态</text>
+  <text x="660" y="200" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">我方定时比对终态与金额</text>
+  <text x="660" y="224" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">发现差异就补推 / 补单</text>
+  <text x="660" y="260" font-family="PingFang SC,sans-serif" font-size="12" fill="#b45309">边界：查询接口要有鉴权与限流</text>
+  <text x="660" y="284" font-family="PingFang SC,sans-serif" font-size="12" fill="#b45309">对账频率按业务容忍度定</text>
+
+  <!-- 汇总 -->
+  <line x1="480" y1="322" x2="480" y2="344" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+  <rect x="210" y="346" width="540" height="42" rx="10" fill="#0f766e"/>
+  <text x="480" y="374" text-anchor="middle" font-family="PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#fff">三条叠加 = 不保证送达，但不会静默丢失</text>
+</svg>

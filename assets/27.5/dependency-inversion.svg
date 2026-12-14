@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-labelledby="t d">
+  <title id="t">依赖倒置前后的模块调用图</title>
+  <desc id="d">左侧演进前：订单模块直接调用用户模块的 internal 包，并与支付模块互相调用；右侧演进后：订单只依赖用户和支付的公开 API，本地实现可以换成远程实现而不改订单代码。</desc>
+  <rect width="960" height="420" fill="#fcfbf8"/>
+  <g font-family="sans-serif">
+    <text x="240" y="42" text-anchor="middle" font-size="21" font-weight="bold" fill="#b45309">演进前：调用方知道对方的内部结构</text>
+    <text x="720" y="42" text-anchor="middle" font-size="21" font-weight="bold" fill="#0f766e">演进后：调用方只知道自己要的能力</text>
+
+    <rect x="70" y="90" width="130" height="58" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="135" y="126" text-anchor="middle" font-size="17" fill="#1d4ed8">order 模块</text>
+    <rect x="70" y="220" width="130" height="58" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="135" y="256" text-anchor="middle" font-size="17" fill="#1d4ed8">payment 模块</text>
+    <rect x="300" y="90" width="160" height="58" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="380" y="126" text-anchor="middle" font-size="15" fill="#b45309">user/internal</text>
+    <rect x="300" y="220" width="160" height="58" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="380" y="256" text-anchor="middle" font-size="15" fill="#1d4ed8">user 模块</text>
+
+    <g stroke="#b45309" stroke-width="3" fill="none">
+      <path d="M202 118 L296 118" marker-end="url(#amber)"/>
+      <path d="M200 140 Q270 180 200 244" marker-end="url(#amber)"/>
+      <path d="M200 244 Q270 180 200 140" marker-end="url(#amber)"/>
+    </g>
+    <text x="240" y="178" font-size="14" fill="#b45309">环</text>
+    <text x="250" y="105" font-size="13" fill="#b45309">击穿</text>
+    <path d="M380 150 L380 216" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="390" y="190" font-size="13" fill="#0f766e">本模块自用，合法</text>
+
+    <line x1="480" y1="70" x2="480" y2="350" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 6"/>
+
+    <rect x="540" y="90" width="130" height="58" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="605" y="126" text-anchor="middle" font-size="17" fill="#1d4ed8">order 模块</text>
+    <rect x="540" y="220" width="130" height="58" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="605" y="256" text-anchor="middle" font-size="17" fill="#1d4ed8">payment 模块</text>
+    <rect x="780" y="90" width="150" height="58" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+    <text x="855" y="126" text-anchor="middle" font-size="15" fill="#0f766e">user/api（公开）</text>
+    <rect x="780" y="220" width="150" height="58" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="3"/>
+    <text x="855" y="256" text-anchor="middle" font-size="15" fill="#0f766e">payment/api（公开）</text>
+
+    <g stroke="#0f766e" stroke-width="3" fill="none">
+      <path d="M672 118 L776 118" marker-end="url(#teal)"/>
+      <path d="M672 140 Q730 180 672 248" marker-end="url(#teal)"/>
+    </g>
+    <path d="M855 150 L855 216" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="866" y="190" font-size="13" fill="#b45309">本模块自用</text>
+
+    <text x="720" y="325" text-anchor="middle" font-size="15" fill="#333">把 api 后面的本地实现换成远程调用，order 的代码一行不改</text>
+    <text x="135" y="330" text-anchor="middle" font-size="14" fill="#b45309">违规 1 · 环 1</text>
+    <text x="720" y="355" text-anchor="middle" font-size="14" fill="#0f766e">违规 0 · 环 0 · 影响面 3 → 2</text>
+
+    <defs>
+      <marker id="amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="#b45309"/>
+      </marker>
+      <marker id="teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

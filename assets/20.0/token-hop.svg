@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="令牌环等待跳数示意：5个节点排成环，请求者到令牌持有者平均等待2跳，最坏4跳">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .node{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2}
+      .tok{fill:#fff7ed;stroke:#b45309;stroke-width:3}
+      .me{fill:#ffffff;stroke:#0f766e;stroke-width:3}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:18px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="400"/>
+  <text class="h" x="30" y="36">令牌环：消息省到 1 条，等待却要按跳数还</text>
+
+  <text class="t" x="60" y="92">5 个节点围成环，令牌（橙色）沿箭头单向传递：</text>
+  <circle class="tok" cx="200" cy="170" r="34"/>
+  <text class="t" x="182" y="176">T</text>
+  <text class="s" x="168" y="222">持有者</text>
+
+  <circle class="node" cx="360" cy="120" r="30"/>
+  <text class="t" x="348" y="126">N2</text>
+  <circle class="node" cx="540" cy="120" r="30"/>
+  <text class="t" x="528" y="126">N3</text>
+  <circle class="node" cx="660" cy="230" r="30"/>
+  <text class="t" x="648" y="236">N4</text>
+  <circle class="me" cx="400" cy="270" r="34"/>
+  <text class="t" x="384" y="276">我</text>
+  <text class="s" x="374" y="322">刚想进</text>
+
+  <text class="s" x="60" y="250">令牌 →</text>
+  <text class="s" x="250" y="350">→ 传给我要经过的节点数，就是等待跳数</text>
+
+  <rect class="box" x="40" y="340" width="840" height="46"/>
+  <text class="t" x="58" y="369">平均等待 (N−1)/2 跳：N=3→1.0　N=5→2.0　N=10→4.5　N=50→24.5；最坏 N−1 跳。</text>
+</svg>

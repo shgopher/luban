@@ -1,0 +1,337 @@
+
+
+=== 环境 ===
+docker 29.10.2
+etcd Version: 3.5.16
+Git SHA: f20bbad
+write /dev/stdout: broken pipe
+镜像：quay.io/coreos/etcd:v3.5.16；心跳 100ms；选举超时 1000ms；网络：luban218-net
+
+=== 场景1：三节点起步，写入一条数据 ===
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+|        ID        | STATUS  |      NAME      |         PEER ADDRS         |        CLIENT ADDRS        | IS LEARNER |
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+| 49f002858016273b | started | luban218-etcd2 | http://luban218-etcd2:2380 | http://luban218-etcd2:2379 |      false |
+| 71f2db7707fe6832 | started | luban218-etcd1 | http://luban218-etcd1:2380 | http://luban218-etcd1:2379 |      false |
+| e842e95672d92106 | started | luban218-etcd3 | http://luban218-etcd3:2380 | http://luban218-etcd3:2379 |      false |
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+OK
+order/218
+paid-99
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|          ENDPOINT          |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| http://luban218-etcd1:2379 | 71f2db7707fe6832 |  3.5.16 |   37 kB |      true |      false |         2 |          9 |                  9 |        |
+| http://luban218-etcd2:2379 | 49f002858016273b |  3.5.16 |   37 kB |     false |      false |         2 |          9 |                  9 |        |
+| http://luban218-etcd3:2379 | e842e95672d92106 |  3.5.16 |   37 kB |     false |      false |         2 |          9 |                  9 |        |
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+
+=== 场景2：逐个加节点 4（etcd 应用层一次只改一个）===
+Member 75f4705b0918d050 added to cluster a8724d2c8193b894
+
+ETCD_NAME="luban218-etcd4"
+ETCD_INITIAL_CLUSTER="luban218-etcd2=http://luban218-etcd2:2380,luban218-etcd1=http://luban218-etcd1:2380,luban218-etcd4=http://luban218-etcd4:2380,luban218-etcd3=http://luban218-etcd3:2380"
+ETCD_INITIAL_ADVERTISE_PEER_URLS="http://luban218-etcd4:2380"
+ETCD_INITIAL_CLUSTER_STATE="existing"
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+|        ID        | STATUS  |      NAME      |         PEER ADDRS         |        CLIENT ADDRS        | IS LEARNER |
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+| 49f002858016273b | started | luban218-etcd2 | http://luban218-etcd2:2380 | http://luban218-etcd2:2379 |      false |
+| 71f2db7707fe6832 | started | luban218-etcd1 | http://luban218-etcd1:2380 | http://luban218-etcd1:2379 |      false |
+| 75f4705b0918d050 | started | luban218-etcd4 | http://luban218-etcd4:2380 | http://luban218-etcd4:2379 |      false |
+| e842e95672d92106 | started | luban218-etcd3 | http://luban218-etcd3:2380 | http://luban218-etcd3:2379 |      false |
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+
+=== 场景3：再单独加节点 5，得到 3→5 ===
+{"level":"warn","ts":"2026-12-13T14:11:36.678215Z","logger":"etcd-client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0002665a0/luban218-etcd1:2379","attempt":0,"error":"rpc error: code = Unavailable desc = etcdserver: unhealthy cluster"}
+Error: etcdserver: unhealthy cluster
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+|        ID        | STATUS  |      NAME      |         PEER ADDRS         |        CLIENT ADDRS        | IS LEARNER |
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+| 49f002858016273b | started | luban218-etcd2 | http://luban218-etcd2:2380 | http://luban218-etcd2:2379 |      false |
+| 71f2db7707fe6832 | started | luban218-etcd1 | http://luban218-etcd1:2380 | http://luban218-etcd1:2379 |      false |
+| 75f4705b0918d050 | started | luban218-etcd4 | http://luban218-etcd4:2380 | http://luban218-etcd4:2379 |      false |
+| e842e95672d92106 | started | luban218-etcd3 | http://luban218-etcd3:2380 | http://luban218-etcd3:2379 |      false |
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+order/218
+paid-99
+
+=== 失败路径1：重复 peer URL 被拒绝，成员表不变 ===
+{"level":"warn","ts":"2026-12-13T14:11:40.810722Z","logger":"etcd-client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0002665a0/luban218-etcd1:2379","attempt":0,"error":"rpc error: code = FailedPrecondition desc = etcdserver: Peer URLs already exists"}
+Error: etcdserver: Peer URLs already exists
+退出码=1
+7
+
+=== 场景4：拍快照，记录当时的 revision ===
++{"level":"warn","ts":"2026-12-13T14:11:46.185483Z","logger":"etcd-client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc00026e5a0/luban218-etcd1:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = latest balancer error: last connection error: connection error: desc = \"transport: Error while dialing: dial tcp: lookup luban218-etcd5 on 127.0.0.11:53: server misbehaving\""}
+Failed to get the status of endpoint http://luban218-etcd5:2379 (context deadline exceeded)
+----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|          ENDPOINT          |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| http://luban218-etcd1:2379 | 71f2db7707fe6832 |  3.5.16 |   37 kB |      true |      false |         2 |         12 |                 12 |        |
+| http://luban218-etcd2:2379 | 49f002858016273b |  3.5.16 |   37 kB |     false |      false |         2 |         12 |                 12 |        |
+| http://luban218-etcd3:2379 | e842e95672d92106 |  3.5.16 |   37 kB |     false |      false |         2 |         12 |                 12 |        |
+| http://luban218-etcd4:2379 | 75f4705b0918d050 |  3.5.16 |   37 kB |     false |      false |         2 |         12 |                 12 |        |
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+Error: snapshot must be requested to one selected node, not multiple [http://luban218-etcd1:2379 http://luban218-etcd2:2379 http://luban218-etcd3:2379 http://luban218-etcd4:2379 http://luban218-etcd5:2379]
+Error response from daemon: Could not find the file /etcd-data/snap1.db in container luban218-etcd1
+Deprecated: Use `etcdutl snapshot status` instead.
+
+Error: stat /etcd-data/snap1.db: no such file or directory
+
+=== 场景5：快照后再写 188，用旧快照恢复到新目录 ===
+OK
+order/218
+paid-188
+Deprecated: Use `etcdutl snapshot restore` instead.
+
+2026-12-13T14:11:47Z	info	snapshot/v3_snapshot.go:265	restoring snapshot	{"path": "/snap/snap1.db", "wal-dir": "/restore/node1/member/wal", "data-dir": "/restore/node1", "snap-dir": "/restore/node1/member/snap", "initial-memory-map-size": 0}
+Error: read /snap/snap1.db: is a directory
+
+=== 场景6：启动恢复节点，读到的是快照里的 99，不是后来的 188 ===
++-------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|           ENDPOINT            |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++-------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| http://luban218-restored:2379 | 8a9ad4019af7861b |  3.5.16 |   37 kB |      true |      false |         2 |          4 |                  4 |        |
++-------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+
+=== 失败路径2：恢复到已有数据目录被拒绝（可退：换空目录重试）===
+Deprecated: Use `etcdutl snapshot restore` instead.
+
+2026-12-13T14:11:51Z	info	snapshot/v3_snapshot.go:265	restoring snapshot	{"path": "/snap/snap1.db", "wal-dir": "/restore/node1/member/wal", "data-dir": "/restore/node1", "snap-dir": "/restore/node1/member/snap", "initial-memory-map-size": 0}
+Error: read /snap/snap1.db: is a directory
+退出码=1
+
+=== 完成：容器仍保留，未删除任何既有对象 ===
+luban218-etcd1
+luban218-etcd2
+luban218-etcd3
+luban218-etcd4
+luban218-restored
+
+
+=== 续跑1：先确认四节点健康，再单独加节点 5 ===
++----------------------------+--------+-------------+-------+
+|          ENDPOINT          | HEALTH |    TOOK     | ERROR |
++----------------------------+--------+-------------+-------+
+| http://luban218-etcd1:2379 |   true | 36.829641ms |       |
+| http://luban218-etcd4:2379 |   true | 38.356284ms |       |
+| http://luban218-etcd2:2379 |   true | 38.102617ms |       |
+| http://luban218-etcd3:2379 |   true | 38.176555ms |       |
++----------------------------+--------+-------------+-------+
+Member b8ff2ef6d09d4ae5 added to cluster a8724d2c8193b894
+
+ETCD_NAME="luban218-etcd5"
+ETCD_INITIAL_CLUSTER="luban218-etcd2=http://luban218-etcd2:2380,luban218-etcd1=http://luban218-etcd1:2380,luban218-etcd4=http://luban218-etcd4:2380,luban218-etcd5=http://luban218-etcd5:2380,luban218-etcd3=http://luban218-etcd3:2380"
+ETCD_INITIAL_ADVERTISE_PEER_URLS="http://luban218-etcd5:2380"
+ETCD_INITIAL_CLUSTER_STATE="existing"
+docker: Error response from daemon: Conflict. The container name "/luban218-etcd5" is already in use by container "ce8654878bc100093f237c8b749d01b8d741aa3d9657e96a0e6b6f19c4c4a9a7". You have to remove (or rename) that container to be able to reuse that name.
+
+Run 'docker run --help' for more information
+-- 五节点成员表 --
++------------------+-----------+----------------+----------------------------+----------------------------+------------+
+|        ID        |  STATUS   |      NAME      |         PEER ADDRS         |        CLIENT ADDRS        | IS LEARNER |
++------------------+-----------+----------------+----------------------------+----------------------------+------------+
+| 49f002858016273b |   started | luban218-etcd2 | http://luban218-etcd2:2380 | http://luban218-etcd2:2379 |      false |
+| 71f2db7707fe6832 |   started | luban218-etcd1 | http://luban218-etcd1:2380 | http://luban218-etcd1:2379 |      false |
+| 75f4705b0918d050 |   started | luban218-etcd4 | http://luban218-etcd4:2380 | http://luban218-etcd4:2379 |      false |
+| b8ff2ef6d09d4ae5 | unstarted |                | http://luban218-etcd5:2380 |                            |      false |
+| e842e95672d92106 |   started | luban218-etcd3 | http://luban218-etcd3:2380 | http://luban218-etcd3:2379 |      false |
++------------------+-----------+----------------+----------------------------+----------------------------+------------+
+-- 五节点健康 --
++----------------------------+--------+--------------+---------------------------+
+|          ENDPOINT          | HEALTH |     TOOK     |           ERROR           |
++----------------------------+--------+--------------+---------------------------+
+| http://luban218-etcd2:2379 |   true |  14.961654ms |                           |
+| http://luban218-etcd3:2379 |   true |  14.780321ms | {"level":"warn","ts":"2026-12-13T14:12:24.407385Z","logger":"client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0003a2000/luban218-etcd5:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = latest balancer error: last connection error: connection error: desc = \"transport: Error while dialing: dial tcp: lookup luban218-etcd5 on 127.0.0.11:53: server misbehaving\""}
+                          |
+| http://luban218-etcd4:2379 |   true |  14.877214ms |                           |
+| http://luban218-etcd1:2379 |   true |  18.891518ms |                           |
+| http://luban218-etcd5:2379 |  false | 5.002493147s | context deadline exceeded |
++----------------------------+--------+--------------+---------------------------+
+
+=== 续跑2：把 key 定在 99，拍快照并记录 revision / raft index ===
+Error: unhealthy cluster
+OK
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|          ENDPOINT          |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| http://luban218-etcd1:2379 | 71f2db7707fe6832 |  3.5.16 |   37 kB |      true |      false |         2 |         23 |                 23 |        |
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+{"level":"info","ts":"2026-12-13T14:12:25.004941Z","caller":"snapshot/v3_snapshot.go:65","msg":"created temporary db file","path":"/etcd-data/snap2.db.part"}
+{"level":"info","ts":"2026-12-13T14:12:25.010713Z","logger":"client","caller":"v3@v3.5.16/maintenance.go:212","msg":"opened snapshot stream; downloading"}
+{"level":"info","ts":"2026-12-13T14:12:25.011072Z","caller":"snapshot/v3_snapshot.go:73","msg":"fetching snapshot","endpoint":"http://luban218-etcd1:2379"}
+{"level":"info","ts":"2026-12-13T14:12:25.013886Z","logger":"client","caller":"v3@v3.5.16/maintenance.go:220","msg":"completed snapshot read; closing"}
+Snapshot saved at /etcd-data/snap2.db
+{"level":"info","ts":"2026-12-13T14:12:25.015489Z","caller":"snapshot/v3_snapshot.go:88","msg":"fetched snapshot","endpoint":"http://luban218-etcd1:2379","size":"37 kB","took":"now"}
+{"level":"info","ts":"2026-12-13T14:12:25.015715Z","caller":"snapshot/v3_snapshot.go:97","msg":"saved","path":"/etcd-data/snap2.db"}
+-rw------- 1 root root 36896 Dec 13 14:12 /root/luban218/snap2.db
++----------+----------+------------+------------+
+|   HASH   | REVISION | TOTAL KEYS | TOTAL SIZE |
++----------+----------+------------+------------+
+| 4ead3b25 |        4 |         13 |      37 kB |
++----------+----------+------------+------------+
+
+=== 续跑3：快照之后把 key 改成 188 ===
+OK
+order/218
+paid-188
+
+=== 续跑4：用快照恢复到全新目录（不覆盖任何既有目录）===
+Deprecated: Use `etcdutl snapshot restore` instead.
+
+2026-12-13T14:12:27Z	info	snapshot/v3_snapshot.go:265	restoring snapshot	{"path": "/snap/snap2.db", "wal-dir": "/restore/node1/member/wal", "data-dir": "/restore/node1", "snap-dir": "/restore/node1/member/snap", "initial-memory-map-size": 0}
+2026-12-13T14:12:27Z	info	membership/store.go:141	Trimming membership information from the backend...
+2026-12-13T14:12:27Z	info	membership/cluster.go:421	added member	{"cluster-id": "48b29cdfda5f950c", "local-member-id": "0", "added-peer-id": "cfa7cd9cdd8e8839", "added-peer-peer-urls": ["http://luban218-restored2:2380"]}
+2026-12-13T14:12:27Z	info	snapshot/v3_snapshot.go:293	restored snapshot	{"path": "/snap/snap2.db", "wal-dir": "/restore/node1/member/wal", "data-dir": "/restore/node1", "snap-dir": "/restore/node1/member/snap", "initial-memory-map-size": 0}
+
+=== 续跑5：启动恢复节点，读到快照里的 99 而非 188 ===
++--------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|            ENDPOINT            |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++--------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| http://luban218-restored2:2379 | cfa7cd9cdd8e8839 |  3.5.16 |   25 kB |      true |      false |         2 |          4 |                  4 |        |
++--------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+
+=== 失败路径2：恢复到已有 data-dir 被拒绝（可退：换空目录）===
+Deprecated: Use `etcdutl snapshot restore` instead.
+
+Error: data-dir "/restore/node1" not empty or could not be read
+退出码=1
+-- 可退：换一个新空目录重试，先只做 restore 不启动 --
+Deprecated: Use `etcdutl snapshot restore` instead.
+
+2026-12-13T14:12:34Z	info	snapshot/v3_snapshot.go:265	restoring snapshot	{"path": "/snap/snap2.db", "wal-dir": "/restore/node1/member/wal", "data-dir": "/restore/node1", "snap-dir": "/restore/node1/member/snap", "initial-memory-map-size": 0}
+2026-12-13T14:12:34Z	info	membership/store.go:141	Trimming membership information from the backend...
+2026-12-13T14:12:34Z	info	membership/cluster.go:421	added member	{"cluster-id": "cc8a2b9e8f7e78c1", "local-member-id": "0", "added-peer-id": "e0b5f604a9849e7a", "added-peer-peer-urls": ["http://luban218-restored3:2380"]}
+2026-12-13T14:12:34Z	info	snapshot/v3_snapshot.go:293	restored snapshot	{"path": "/snap/snap2.db", "wal-dir": "/restore/node1/member/wal", "data-dir": "/restore/node1", "snap-dir": "/restore/node1/member/snap", "initial-memory-map-size": 0}
+退出码=0
+
+=== 完成：所有容器仍在，未删除任何对象 ===
+luban218-etcd1
+luban218-etcd2
+luban218-etcd3
+luban218-etcd4
+luban218-restored
+luban218-restored2
+
+
+=== 续跑6：启动第一次遗留的第五节点容器（成员已登记，数据目录已初始化）===
+luban218-etcd5
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+|        ID        | STATUS  |      NAME      |         PEER ADDRS         |        CLIENT ADDRS        | IS LEARNER |
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+| 49f002858016273b | started | luban218-etcd2 | http://luban218-etcd2:2380 | http://luban218-etcd2:2379 |      false |
+| 71f2db7707fe6832 | started | luban218-etcd1 | http://luban218-etcd1:2380 | http://luban218-etcd1:2379 |      false |
+| 75f4705b0918d050 | started | luban218-etcd4 | http://luban218-etcd4:2380 | http://luban218-etcd4:2379 |      false |
+| b8ff2ef6d09d4ae5 | started | luban218-etcd5 | http://luban218-etcd5:2380 | http://luban218-etcd5:2379 |      false |
+| e842e95672d92106 | started | luban218-etcd3 | http://luban218-etcd3:2380 | http://luban218-etcd3:2379 |      false |
++------------------+---------+----------------+----------------------------+----------------------------+------------+
+-- 五节点健康 --
++----------------------------+--------+-------------+-------+
+|          ENDPOINT          | HEALTH |    TOOK     | ERROR |
++----------------------------+--------+-------------+-------+
+| http://luban218-etcd1:2379 |   true |  8.890388ms |       |
+| http://luban218-etcd3:2379 |   true | 13.588399ms |       |
+| http://luban218-etcd4:2379 |   true | 11.663757ms |       |
+| http://luban218-etcd5:2379 |   true | 20.118476ms |       |
+| http://luban218-etcd2:2379 |   true | 18.779297ms |       |
++----------------------------+--------+-------------+-------+
+-- 五节点下读 key --
+order/218
+paid-188
+-- 快照之后写入的 188 是否仍在主集群 --
+OK
+order/218
+paid-188
+=== 容器清单（未删除任何对象）===
+luban218-etcd1 Up About a minute
+luban218-etcd2 Up About a minute
+luban218-etcd3 Up About a minute
+luban218-etcd4 Up About a minute
+luban218-etcd5 Up 7 seconds
+luban218-restored Up About a minute
+luban218-restored2 Up 35 seconds
+
+
+=== 干净快照实验1：五节点健康，写入 99 ===
+| http://luban218-etcd2:2379 |   true |  9.942898ms |       |
+| http://luban218-etcd5:2379 |   true | 12.790931ms |       |
+| http://luban218-etcd4:2379 |   true | 15.071367ms |       |
+| http://luban218-etcd1:2379 |   true | 12.075366ms |       |
+| http://luban218-etcd3:2379 |   true | 18.518216ms |       |
++----------------------------+--------+-------------+-------+
+OK
+order/218
+paid-99
+-- 拍快照前主节点状态（RAFT TERM / RAFT INDEX）--
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|          ENDPOINT          |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| http://luban218-etcd1:2379 | 71f2db7707fe6832 |  3.5.16 |   37 kB |      true |      false |         2 |         37 |                 37 |        |
++----------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+
+=== 干净快照实验2：保存快照并读元数据 ===
+Snapshot saved at /etcd-data/snap3.db
+{"level":"info","ts":"2026-12-13T14:13:43.916688Z","caller":"snapshot/v3_snapshot.go:88","msg":"fetched snapshot","endpoint":"http://luban218-etcd1:2379","size":"37 kB","took":"now"}
+{"level":"info","ts":"2026-12-13T14:13:43.916752Z","caller":"snapshot/v3_snapshot.go:97","msg":"saved","path":"/etcd-data/snap3.db"}
+-rw------- 1 root root 36896 Dec 13 14:13 /root/luban218/snap3.db
++----------+----------+------------+------------+
+|   HASH   | REVISION | TOTAL KEYS | TOTAL SIZE |
++----------+----------+------------+------------+
+| b6053698 |        7 |         16 |      37 kB |
++----------+----------+------------+------------+
+
+=== 干净快照实验3：快照后写入 188 ===
+OK
+order/218
+paid-188
+
+=== 干净快照实验4：恢复到全新目录并启动 restored4 ===
+2026-12-13T14:13:45Z	info	snapshot/v3_snapshot.go:265	restoring snapshot	{"path": "/snap/snap3.db", "wal-dir": "/restore/node1/member/wal", "data-dir": "/restore/node1", "snap-dir": "/restore/node1/member/snap", "initial-memory-map-size": 0}
+2026-12-13T14:13:45Z	info	membership/store.go:141	Trimming membership information from the backend...
+2026-12-13T14:13:45Z	info	membership/cluster.go:421	added member	{"cluster-id": "9d673f3eed5f4822", "local-member-id": "0", "added-peer-id": "f9654c7ab596099a", "added-peer-peer-urls": ["http://luban218-restored4:2380"]}
+2026-12-13T14:13:45Z	info	snapshot/v3_snapshot.go:293	restored snapshot	{"path": "/snap/snap3.db", "wal-dir": "/restore/node1/member/wal", "data-dir": "/restore/node1", "snap-dir": "/restore/node1/member/snap", "initial-memory-map-size": 0}
+-- 恢复节点读到的值（应为快照里的 paid-99）--
++--------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|            ENDPOINT            |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++--------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| http://luban218-restored4:2379 | f9654c7ab596099a |  3.5.16 |   20 kB |      true |      false |         2 |          4 |                  4 |        |
++--------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+=== 未删除任何对象；新增容器如下 ===
+luban218-etcd1 Up 2 minutes
+luban218-etcd2 Up 2 minutes
+luban218-etcd3 Up 2 minutes
+luban218-etcd4 Up 2 minutes
+luban218-etcd5 Up 55 seconds
+luban218-restored Up 2 minutes
+luban218-restored2 Up About a minute
+luban218-restored4 Up 4 seconds
+
+
+=== 干净快照实验5：恢复 snap3 到新目录 restore5/node1 ===
+2026-12-13T14:14:06Z	info	membership/store.go:141	Trimming membership information from the backend...
+2026-12-13T14:14:06Z	info	membership/cluster.go:421	added member	{"cluster-id": "a8718a182dbec28d", "local-member-id": "0", "added-peer-id": "5c0472cdd4a9c9a9", "added-peer-peer-urls": ["http://luban218-restored5:2380"]}
+2026-12-13T14:14:06Z	info	snapshot/v3_snapshot.go:293	restored snapshot	{"path": "/snap/snap3.db", "wal-dir": "/restore/node1/member/wal", "data-dir": "/restore/node1", "snap-dir": "/restore/node1/member/snap", "initial-memory-map-size": 0}
+-- 启动 restored5，显式挂载恢复目录到 /etcd-data --
+-- 恢复节点读 order/218（应为快照里的 paid-99）--
+order/218
+paid-99
+-- 恢复节点状态 --
++--------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+|            ENDPOINT            |        ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ERRORS |
++--------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+| http://luban218-restored5:2379 | 5c0472cdd4a9c9a9 |  3.5.16 |   37 kB |      true |      false |         2 |          4 |                  4 |        |
++--------------------------------+------------------+---------+---------+-----------+------------+-----------+------------+--------------------+--------+
+-- 主集群仍是 paid-188 --
+order/218
+paid-188
+=== 未删除任何对象 ===
+luban218-etcd1 Up 2 minutes
+luban218-etcd2 Up 2 minutes
+luban218-etcd3 Up 2 minutes
+luban218-etcd4 Up 2 minutes
+luban218-etcd5 Up About a minute
+luban218-restored Up 2 minutes
+luban218-restored2 Up About a minute
+luban218-restored4 Up 26 seconds
+luban218-restored5 Up 5 seconds

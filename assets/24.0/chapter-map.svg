@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" width="900" height="660" role="img" aria-label="第24章骨架图：从一个库内全做或全不做的边界出发，跨库后分出2PC强一致路线和补偿、消息两条最终一致路线，三路都汇入24.9按约束选型，再落到24.10代码、24.11事件载体和24.12抢购演练">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:17px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#4b5563}
+      .ln{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect class="bg" width="900" height="660"/>
+  <text class="h" x="36" y="42">第 24 章骨架：先划边界，再按能不能锁、能不能等选路线</text>
+
+  <rect class="amber" x="36" y="70" width="828" height="72"/>
+  <text class="t" x="56" y="100">典型场景：小林转账，库 1 扣了 100，库 2 加款失败，用户看到 A=900、B=1000</text>
+  <text class="s" x="56" y="126">同一根线还长出：支付回调重发、库存超卖、通知漏发、对账不平</text>
+
+  <rect class="box" x="266" y="168" width="368" height="84"/>
+  <text class="t" x="288" y="198">24.1 本地事务边界</text>
+  <text class="s" x="288" y="222">A/I/D 靠日志、锁、回滚段；只管一个库</text>
+  <text class="s" x="288" y="242">出库后没人能同时锁住两边</text>
+
+  <line class="ln" x1="450" y1="252" x2="450" y2="286"/>
+  <text class="s" x="466" y="276">跨库之后</text>
+
+  <rect class="blue" x="36" y="296" width="248" height="96"/>
+  <text class="t" x="54" y="326">强一致：24.2 / 24.3</text>
+  <text class="s" x="54" y="352">2PC 先投票再提交，阻塞换一致</text>
+  <text class="s" x="54" y="374">3PC 超时也挡不住分区</text>
+
+  <rect class="amber" x="326" y="296" width="248" height="96"/>
+  <text class="t" x="344" y="326">补偿：24.4 / 24.5</text>
+  <text class="s" x="344" y="352">TCC 用冻结换锁，处理空回滚</text>
+  <text class="s" x="344" y="374">Saga 逆序补偿，自己扛隔离</text>
+
+  <rect class="box" x="616" y="296" width="248" height="96"/>
+  <text class="t" x="634" y="326">消息：24.6 / 24.7 / 24.8</text>
+  <text class="s" x="634" y="352">消息表同库落盘，事务消息转正</text>
+  <text class="s" x="634" y="374">通知靠重试、幂等、查询兜底</text>
+
+  <line class="ln" x1="160" y1="392" x2="350" y2="468"/>
+  <line class="ln" x1="450" y1="392" x2="450" y2="468"/>
+  <line class="ln" x1="740" y1="392" x2="550" y2="468"/>
+
+  <rect class="blue" x="266" y="478" width="368" height="68"/>
+  <text class="t" x="288" y="506">24.9 选型：先约束、再隔离、算总成本</text>
+  <text class="s" x="288" y="530">同库用本地事务；长流程跨服务要留中间态与对账</text>
+
+  <line class="ln" x1="450" y1="546" x2="450" y2="576"/>
+
+  <rect class="box" x="110" y="586" width="680" height="56"/>
+  <text class="t" x="132" y="610">24.10 代码怎么写 → 24.11 事件放哪里 → 24.12 抢购链路怎么排</text>
+  <text class="s" x="132" y="631">Biz 管边界、Store 管 SQL；事件在内存 / CDC / MQ；对账兜底</text>
+</svg>

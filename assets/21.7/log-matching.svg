@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="日志匹配性质：两份日志若在相同索引处有相同的任期，则该索引之前的全部条目都相同；只比索引不比任期会漏掉同长度不同历史的分叉">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="20" font-weight="bold">日志匹配：相同 (index, term) 是「前缀相同」的凭据</text>
+    <text x="340" y="54" text-anchor="middle" font-size="12" fill="#6b7280">方格 = 索引，格内数字 = 该条目写入时的任期</text>
+
+    <!-- 例1 匹配 -->
+    <rect x="36" y="72" width="608" height="92" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="56" y="98" font-size="15" font-weight="bold" fill="#0f766e">例 1：index3 处两份都是 term2 → 前缀必相同</text>
+    <text x="70" y="126" font-size="13" font-family="ui-monospace, monospace">leader　 [1(t1)][2(t2)][3(t2)][4(t3)]</text>
+    <text x="70" y="150" font-size="13" font-family="ui-monospace, monospace">follower [1(t1)][2(t2)][3(t2)]　　　　 ← index3 的 (3,2) 相同</text>
+
+    <!-- 例2 分叉 -->
+    <rect x="36" y="178" width="608" height="92" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="56" y="204" font-size="15" font-weight="bold" fill="#b45309">例 2：index3 同为长度 3，但 term 不同 → 绝不可能是同一份历史</text>
+    <text x="70" y="232" font-size="13" font-family="ui-monospace, monospace"> follower [1(t1)][2(t3)][3(t3)]</text>
+    <text x="70" y="256" font-size="13" font-family="ui-monospace, monospace"> candidate [1(t1)][2(t2)][3(t2)]　← 只比长度会漏掉这个分叉</text>
+
+    <rect x="36" y="288" width="608" height="38" rx="8" fill="#f1f5f9" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="340" y="313" text-anchor="middle" font-size="13" fill="#1d4ed8">所以 AppendEntries 必须同时带 prevLogIndex 和 prevLogTerm，缺一不可</text>
+  </g>
+</svg>

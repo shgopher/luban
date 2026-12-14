@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" role="img" aria-labelledby="t d">
+  <title id="t">单体内部演进的四道闸门</title>
+  <desc id="d">四个阶段从左到右依次为分包、立边界、拆数据、拆进程；每两个阶段之间有一道退出标准闸门，未达标就停在原地。</desc>
+  <rect width="960" height="430" fill="#fcfbf8"/>
+  <text x="480" y="40" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1d4ed8">先让边界可校验，再让数据可归属，最后才轮到进程</text>
+
+  <g font-family="sans-serif">
+    <rect x="30" y="100" width="190" height="120" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+    <text x="125" y="135" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f766e">① 分包</text>
+    <text x="125" y="165" text-anchor="middle" font-size="14" fill="#333">按业务能力重组目录</text>
+    <text x="125" y="190" text-anchor="middle" font-size="14" fill="#333">不按 service/dao 切</text>
+
+    <rect x="270" y="100" width="190" height="120" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+    <text x="365" y="135" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f766e">② 立边界</text>
+    <text x="365" y="165" text-anchor="middle" font-size="14" fill="#333">只走公开 API</text>
+    <text x="365" y="190" text-anchor="middle" font-size="14" fill="#333">规则进 CI，不是文档</text>
+
+    <rect x="510" y="100" width="190" height="120" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+    <text x="605" y="135" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f766e">③ 拆数据</text>
+    <text x="605" y="165" text-anchor="middle" font-size="14" fill="#333">每模块拥有自己的表</text>
+    <text x="605" y="190" text-anchor="middle" font-size="14" fill="#333">跨模块 JOIN 要拒</text>
+
+    <rect x="750" y="100" width="180" height="120" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="3"/>
+    <text x="840" y="135" text-anchor="middle" font-size="20" font-weight="bold" fill="#b45309">④ 拆进程</text>
+    <text x="840" y="165" text-anchor="middle" font-size="14" fill="#333">只拆有独立</text>
+    <text x="840" y="190" text-anchor="middle" font-size="14" fill="#333">伸缩/发布/隔离的</text>
+
+    <g stroke="#1d4ed8" stroke-width="3" fill="none">
+      <path d="M222 160 L266 160" marker-end="url(#arrow)"/>
+      <path d="M462 160 L506 160" marker-end="url(#arrow)"/>
+      <path d="M702 160 L746 160" marker-end="url(#arrow)"/>
+    </g>
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/>
+      </marker>
+    </defs>
+
+    <text x="244" y="92" text-anchor="middle" font-size="12" fill="#b45309">新人找得到 80%</text>
+    <text x="484" y="92" text-anchor="middle" font-size="12" fill="#b45309">违规 0 · 环 0</text>
+    <text x="724" y="92" text-anchor="middle" font-size="12" fill="#b45309">改表只影响一个模块</text>
+
+    <rect x="30" y="266" width="900" height="122" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="55" y="298" font-size="17" font-weight="bold" fill="#1d4ed8">每道闸门都要有同一组指标复测</text>
+    <text x="55" y="330" font-size="15" fill="#333">跨模块 internal 违规数 · 模块级循环依赖数 · 最高扇入 · 改动一个包的影响模块数</text>
+    <text x="55" y="358" font-size="15" fill="#b45309">任一项没达到本阶段退出标准，就停在这一阶段；跳过闸门得到的只是「看起来整齐」的目录。</text>
+  </g>
+</svg>

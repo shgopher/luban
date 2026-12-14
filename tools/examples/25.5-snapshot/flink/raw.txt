@@ -1,0 +1,18 @@
+远程环境：Linux 6.8.0-48-generic / Docker 29.10.2 / flink:1.20.0
+提交回显：
+[INFO] Submitting SQL update statement to the cluster...
+[INFO] SQL update statement has been successfully submitted to the cluster:
+Job ID: 17ad90d66565b83fa7ad9aa2dbe28fb0
+
+REST 作业状态：
+{"jobs":[{"id":"a8c81d890af0d20062911230f0dd1a97","status":"RESTARTING"},
+         {"id":"17ad90d66565b83fa7ad9aa2dbe28fb0","status":"RUNNING"}]}
+
+checkpoint 计数（第二个作业）：
+{"counts":{"restored":0,"total":2,"in_progress":1,"completed":0,"failed":1}, ...}
+
+失败路径：
+Checkpoint storage is set to 'jobmanager'
+java.io.IOException: Size of the state is larger than the maximum permitted memory-backed state. Size=8000040, maxSize=5242880. Consider using a different checkpoint storage, like the FileSystemCheckpointStorage.
+
+说明：filesystem storage 的修法已写入作业 SQL，但提交后远程服务器暂时失联，未能读到新的 REST 计数；未验证部分已在正文标注。远程容器、镜像、文件均未删除。

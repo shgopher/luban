@@ -1,0 +1,25 @@
+=== 本机环境 ===
+$ go version
+go version go1.27.1 darwin/arm64
+$ uname -srm
+Darwin 24.6.0 arm64
+=== 原理版 ===
+$ go run .
+输入：7 次细粒度调用，每次 1 RTT=30ms
+逐次累计（ms）：30 60 90 120 150 180 210
+细粒度：7×30ms=210ms；粗粒度：1×30ms=30ms；省 180ms
+契约：client=v1 在 service=v1 内 → 通过
+$ go run . -client v0
+输入：7 次细粒度调用，每次 1 RTT=30ms
+逐次累计（ms）：30 60 90 120 150 180 210
+细粒度：7×30ms=210ms；粗粒度：1×30ms=30ms；省 180ms
+拒绝：client=v0 不在 service=v1 内 → 先升级契约再调用
+exit status 1
+rc=1
+=== 生产版（编译后） ===
+请求：{"schema":"v1","source_id":"C-1001","target_id":"C-2002","operator":"u-7"}
+响应：status=200 body={"ok":true,"schema":"v1","message":"merged","owner":"customer-team"}用时 25.400166ms
+rc=0
+请求：{"schema":"v1","source_id":"C-1001","target_id":"C-2002","operator":"u-7","extra":"not-in-contract"}
+响应：status=400 body=400 契约不符: json: unknown field "extra"用时 552.125µs
+rc=1

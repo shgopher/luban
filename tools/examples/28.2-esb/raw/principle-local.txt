@@ -1,0 +1,5 @@
+ROUTE type=ORDER_CREATE handler=create id=1001 amount_cents=129900
+ROUTE type=REFUND       handler=refund id=1002 amount_cents=49900
+DLQ  type=UNKNOWN      reason=未知类型
+DLQ  type=ORDER_CREATE reason=amt 不是数字: "abc"
+结算：路由 2 条，死信 2 条

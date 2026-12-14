@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="Lamport 时钟的三个推理方向：有因果必然时钟变大；时钟相等必然并发；时钟小不能推出因果在前">
+  <style>
+    .bg { fill: #fcfbf8; }
+    .box { fill: #ffffff; stroke: #c9d6d3; stroke-width: 2; rx: 10; }
+    .ok { stroke: #0f766e; stroke-width: 2.5; fill: none; marker-end: url(#a-ok); }
+    .warn { stroke: #b45309; stroke-width: 2.5; stroke-dasharray: 7 5; fill: none; marker-end: url(#a-warn); }
+    .t { fill: #1f2937; font: 16px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .h { fill: #1d4ed8; font: 700 19px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .g { fill: #0f766e; font: 700 17px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .o { fill: #b45309; font: 700 17px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="a-ok" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+    <marker id="a-warn" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="960" height="360"/>
+  <text class="h" x="36" y="46">三条推理，只有两条成立</text>
+
+  <rect class="box" x="36" y="82" width="220" height="74"/>
+  <text class="t" x="56" y="112">a → b（存在因果链）</text>
+  <text class="t" x="56" y="138">例如同进程先后、消息收发</text>
+  <rect class="box" x="700" y="82" width="224" height="74"/>
+  <text class="t" x="720" y="112">C(a) &lt; C(b)</text>
+  <text class="t" x="720" y="138">时钟值严格变大</text>
+  <path class="ok" d="M264,118 L692,118"/>
+  <text class="g" x="402" y="106">成立：时钟的定义保证</text>
+
+  <rect class="box" x="36" y="184" width="220" height="74"/>
+  <text class="t" x="56" y="214">C(a) = C(b)</text>
+  <text class="t" x="56" y="240">两个事件拿到同一个值</text>
+  <rect class="box" x="700" y="184" width="224" height="74"/>
+  <text class="t" x="720" y="214">a ∥ b（并发）</text>
+  <text class="t" x="720" y="240">无法从因果上排序</text>
+  <path class="ok" d="M264,220 L692,220"/>
+  <text class="g" x="366" y="208">成立：相等就不可能有因果</text>
+
+  <rect class="box" x="36" y="286" width="220" height="60"/>
+  <text class="t" x="56" y="322">C(a) &lt; C(b)</text>
+  <rect class="box" x="700" y="286" width="224" height="60"/>
+  <text class="t" x="720" y="322">a → b（因果在前）</text>
+  <path class="warn" d="M264,316 L692,316"/>
+  <text class="o" x="386" y="306">不成立：并发也可以一大一小</text>
+</svg>

@@ -1,0 +1,57 @@
+# 环境：远程 Ubuntu 22.04 / Docker 29.10.2 / redis:7.4.1 官方镜像
+# 集群：3 主（7000/7001/7002），后扩容 7003；3000 个 key（user:0..user:2999）
+# 记录日期：2026-12-14
+
+## 1. 3 主槽位分配（初始）
+Master[0] -> Slots 0 - 5460
+Master[1] -> Slots 5461 - 10922
+Master[2] -> Slots 10923 - 16383
+[OK] All 16384 slots covered.
+
+## 2. key 的槽位映射
+user:0       slot=14907
+user:1       slot=10778
+user:42      slot=15880
+order:7      slot=6368
+user:1234    slot=15814
+
+## 3. 3 节点写 3000 key 的落点（均匀）
+node 7000 dbsize=1001
+node 7001 dbsize=1000
+node 7002 dbsize=1000
+
+## 4. 失败路径 A：CROSSSLOT（一条命令操作不同槽的 key）
+$ redis-cli -c -p 7000 MSET user:0 a user:1 b
+CROSSSLOT Keys in request don't hash to the same slot
+
+## 5. 失败路径 B：MOVED（客户端不用 -c，连错节点）
+$ redis-cli -p 7000 GET user:1234
+MOVED 15814 172.27.0.4:7002
+$ redis-cli -c -p 7000 GET user:1234
+v0
+
+## 6. 扩容到 4 主：reshard 4096 槽后
+node 7000 dbsize=748
+node 7001 dbsize=754
+node 7002 dbsize=751
+node 7003 dbsize=747
+新节点接过 747/3000 = 24.9%（理论 1/(N+1)=25%）
+cluster_state:ok
+cluster_slots_assigned:16384
+cluster_size:4
+
+## 7. 失败路径 C：主节点宕机
+$ docker stop luban195-redis-7002
+cluster_state:fail
+cluster_slots_assigned:16384
+cluster_slots_fail:4096
+$ redis-cli -c -p 7000 GET user:0     # user:0 slot=14907 属 7002
+CLUSTERDOWN The cluster is down
+
+## 8. 可退：重启故障节点，集群自愈
+$ docker start luban195-redis-7002
+cluster_state:ok
+cluster_slots_assigned:16384
+cluster_slots_fail:0
+$ redis-cli -c -p 7000 GET user:0
+v0

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" role="img" aria-labelledby="title desc">
+  <title id="title">两个节点通过 HTTP 传递 HLC 并落库</title>
+  <desc id="desc">A 节点把 (100,1) 经 HTTP 发给 B，B 用自己的 now=99 收到后得到 (100,2)；随后 B 回拨时钟仍写出 (103,1)，A 收到后得到 (103,2)。所有事件写入同一张 MySQL 表。</desc>
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" fill="#1f2937">
+    <text x="450" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#0f766e">生产版：真实 HTTP 传消息，MySQL 存全序</text>
+    <rect x="46" y="74" width="252" height="116" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="172" y="106" text-anchor="middle" font-weight="700" fill="#0f766e">节点 A · :38081</text>
+    <text x="172" y="136" text-anchor="middle" font-size="14">假时钟 now=100</text>
+    <text x="172" y="166" text-anchor="middle" font-size="14">本地事件 → (100,1)</text>
+    <rect x="602" y="74" width="252" height="116" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="728" y="106" text-anchor="middle" font-weight="700" fill="#b45309">节点 B · :38082</text>
+    <text x="728" y="136" text-anchor="middle" font-size="14">假时钟 now=99</text>
+    <text x="728" y="166" text-anchor="middle" font-size="14">收到后 → (100,2)</text>
+    <path d="M302 120 L596 120" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+    <text x="450" y="110" text-anchor="middle" font-size="14" fill="#0f766e">POST /recv  pt=100&amp;l=1</text>
+    <path d="M596 172 L302 172" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="450" y="194" text-anchor="middle" font-size="14" fill="#1d4ed8">回传 (103,1) → A 得 (103,2)</text>
+
+    <rect x="180" y="244" width="540" height="96" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="450" y="274" text-anchor="middle" font-weight="700" fill="#1d4ed8">MySQL 8.0.46 · lab235.hlc_events_235</text>
+    <text x="450" y="304" text-anchor="middle" font-size="14">e1=(100,0)　e2=(100,1)　e3=(100,3)　e4=(103,0)　e5=(103,1)　e6=(103,3)</text>
+    <path d="M172 190 L172 240" stroke="#9ca3af" stroke-width="2" marker-end="url(#arrow-gray)"/>
+    <path d="M728 190 L728 240" stroke="#9ca3af" stroke-width="2" marker-end="url(#arrow-gray)"/>
+    <text x="450" y="374" text-anchor="middle" font-size="15" fill="#b45309">只按 pt 查 (100,103) 得 0 行；(pt,l) 一起查得 e2、e3、e4 三行</text>
+  </g>
+  <defs>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#0f766e"/></marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#1d4ed8"/></marker>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#9ca3af"/></marker>
+  </defs>
+</svg>

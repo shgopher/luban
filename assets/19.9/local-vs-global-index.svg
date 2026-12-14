@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="本地索引与全局索引的查询路径对比：左边一次查询打四个分片再归并，右边一次索引点查加一次回表">
+  <defs>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="640" fill="#fcfbf8"/>
+  <text x="600" y="38" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2937">同一条查询 WHERE order_no='A-1002-05'，索引放在哪里决定了打几片</text>
+  <line x1="600" y1="58" x2="600" y2="600" stroke="#cbd5e1" stroke-dasharray="6 6"/>
+
+  <!-- 左：本地索引 -->
+  <text x="60" y="88" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">本地索引：索引和数据同片</text>
+  <rect x="70" y="108" width="230" height="42" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="185" y="135" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#1d4ed8">查询 order_no = A-1002-05</text>
+  <rect x="70" y="190" width="470" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="70" y="264" width="470" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="70" y="338" width="470" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="70" y="412" width="470" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="86" y="222" font-family="sans-serif" font-size="15" fill="#334155">分片 p0：本地索引 → 本片订单</text>
+  <text x="86" y="296" font-family="sans-serif" font-size="15" fill="#334155">分片 p1：本地索引 → 本片订单</text>
+  <text x="86" y="370" font-family="sans-serif" font-size="15" fill="#334155">分片 p2：本地索引 → 本片订单</text>
+  <text x="86" y="444" font-family="sans-serif" font-size="15" fill="#334155">分片 p3：本地索引 → 本片订单（命中 1 条）</text>
+  <path d="M 185 150 C 185 170, 130 170, 130 190" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <path d="M 185 150 C 185 172, 250 240, 250 264" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <path d="M 185 150 C 185 172, 320 310, 320 338" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <path d="M 185 150 C 185 172, 400 380, 400 412" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="290" y="178" font-family="sans-serif" font-size="14" fill="#1d4ed8">4 次子查询（N=100 时就是 100 次）</text>
+  <rect x="175" y="500" width="260" height="46" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="305" y="529" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0f766e">归并 4 份结果 → 1 条</text>
+  <path d="M 305 466 L 305 500" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="60" y="580" font-family="sans-serif" font-size="14" fill="#475569">写只落数据所在的那一片，但读要问遍所有片</text>
+
+  <!-- 右：全局索引 -->
+  <text x="640" y="88" font-family="sans-serif" font-size="18" font-weight="bold" fill="#b45309">全局索引：按 order_no 单独分片</text>
+  <rect x="645" y="108" width="230" height="42" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="760" y="135" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#1d4ed8">查询 order_no = A-1002-05</text>
+  <rect x="645" y="190" width="105" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="765" y="190" width="105" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="885" y="190" width="105" height="54" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="3"/>
+  <rect x="1005" y="190" width="105" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="697" y="222" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#334155">idx p0</text>
+  <text x="817" y="222" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#334155">idx p1</text>
+  <text x="937" y="222" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#b45309">idx p2 命中</text>
+  <text x="1057" y="222" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#334155">idx p3</text>
+  <path d="M 760 150 C 800 165, 900 170, 937 190" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <text x="830" y="175" font-family="sans-serif" font-size="14" fill="#1d4ed8">1 次索引点查</text>
+  <rect x="700" y="292" width="410" height="52" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="905" y="323" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#b45309">索引行：order_no → (user_id=1002, order_id=5)</text>
+  <path d="M 937 244 L 937 292" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <rect x="645" y="400" width="105" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="765" y="400" width="105" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <rect x="885" y="400" width="105" height="54" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="3"/>
+  <rect x="1005" y="400" width="105" height="54" rx="8" fill="#ffffff" stroke="#94a3b8"/>
+  <text x="697" y="432" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#334155">orders p0</text>
+  <text x="817" y="432" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#334155">orders p1</text>
+  <text x="937" y="432" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0f766e">命中分片</text>
+  <text x="1057" y="432" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#334155">orders p3</text>
+  <path d="M 937 344 L 937 400" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <text x="955" y="378" font-family="sans-serif" font-size="14" fill="#b45309">1 次回表</text>
+  <rect x="730" y="500" width="350" height="46" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="905" y="529" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#b45309">总代价：1 次索引点查 + 1 次回表</text>
+  <path d="M 937 454 L 937 500" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text x="640" y="580" font-family="sans-serif" font-size="14" fill="#475569">读只打一片，但每次写主表都要让另一片的索引跟上</text>
+
+  <text x="600" y="620" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#64748b">N 个分片时：本地索引读放大 N×，全局索引写放大（跨分区更新或异步回填）</text>
+</svg>

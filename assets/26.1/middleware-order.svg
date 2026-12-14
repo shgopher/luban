@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 560" width="980" height="560" role="img" aria-label="中间件链顺序对比：正确链从外到内依次为恢复、指标、国际化、幂等、限流、追踪、鉴权、校验、日志；错序链把日志放最外层并把校验排在鉴权之前">
+  <rect width="980" height="560" fill="#fcfbf8"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="36" y="46" font-size="24" fill="#1f2937" font-weight="700">中间件顺序是设计：同样九个环节，排错就换一种故障</text>
+    <text x="36" y="74" font-size="14" fill="#6b7280">左端＝最外层（先接到请求）；右端＝最内层（紧贴业务处理器）</text>
+
+    <text x="36" y="124" font-size="18" fill="#0f766e" font-weight="700">正确顺序 CHAIN=good</text>
+    <g font-size="12" fill="#374151">
+      <rect x="36" y="140" width="88" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/><text x="46" y="162" fill="#0f766e" font-weight="700">recovery</text><text x="46" y="182">兜住 panic</text>
+      <rect x="136" y="140" width="80" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/><text x="146" y="162" fill="#0f766e" font-weight="700">metrics</text><text x="146" y="182">计数</text>
+      <rect x="228" y="140" width="72" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/><text x="238" y="162" fill="#0f766e" font-weight="700">i18n</text><text x="238" y="182">语言</text>
+      <rect x="312" y="140" width="88" height="56" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="322" y="162" fill="#b45309" font-weight="700">idempotent</text><text x="322" y="182">拦重复</text>
+      <rect x="412" y="140" width="80" height="56" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="422" y="162" fill="#b45309" font-weight="700">ratelimit</text><text x="422" y="182">挡洪水</text>
+      <rect x="504" y="140" width="80" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/><text x="514" y="162" fill="#0f766e" font-weight="700">tracing</text><text x="514" y="182">trace id</text>
+      <rect x="596" y="140" width="72" height="56" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="606" y="162" fill="#b45309" font-weight="700">authz</text><text x="606" y="182">先筛人</text>
+      <rect x="680" y="140" width="80" height="56" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="690" y="162" fill="#b45309" font-weight="700">validate</text><text x="690" y="182">再筛参</text>
+      <rect x="772" y="140" width="80" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="782" y="162" fill="#1d4ed8" font-weight="700">logging</text><text x="782" y="182">看结果</text>
+      <rect x="864" y="140" width="80" height="56" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2"/><text x="874" y="162" font-weight="700">handler</text><text x="874" y="182">业务</text>
+    </g>
+
+    <g stroke="#9ca3af" stroke-width="2">
+      <path d="M124 168 H136"/><path d="M216 168 H228"/><path d="M300 168 H312"/><path d="M400 168 H412"/>
+      <path d="M492 168 H504"/><path d="M584 168 H596"/><path d="M668 168 H680"/><path d="M760 168 H772"/><path d="M852 168 H864"/>
+    </g>
+
+    <text x="36" y="266" font-size="18" fill="#b45309" font-weight="700">错序 CHAIN=legacy（仅用于复现）</text>
+    <g font-size="12" fill="#374151">
+      <rect x="36" y="282" width="128" height="56" rx="8" fill="#fee2e2" stroke="#b45309" stroke-width="2"/><text x="46" y="304" fill="#b45309" font-weight="700">logging 最外</text><text x="46" y="324">只记 path</text>
+      <rect x="176" y="282" width="88" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/><text x="186" y="304" fill="#0f766e" font-weight="700">metrics</text><text x="186" y="324">计数</text>
+      <rect x="276" y="282" width="88" height="56" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="286" y="304" fill="#b45309" font-weight="700">idempotent</text><text x="286" y="324">拦重复</text>
+      <rect x="376" y="282" width="80" height="56" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><text x="386" y="304" fill="#b45309" font-weight="700">ratelimit</text><text x="386" y="324">挡洪水</text>
+      <rect x="468" y="282" width="80" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/><text x="478" y="304" fill="#0f766e" font-weight="700">tracing</text><text x="478" y="324">trace id</text>
+      <rect x="560" y="282" width="116" height="56" rx="8" fill="#fee2e2" stroke="#b45309" stroke-width="2"/><text x="570" y="304" fill="#b45309" font-weight="700">validate 提前</text><text x="570" y="324">未认证也校验</text>
+      <rect x="688" y="282" width="72" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/><text x="698" y="304" fill="#0f766e" font-weight="700">authz</text><text x="698" y="324">来晚了</text>
+      <rect x="772" y="282" width="172" height="56" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2"/><text x="782" y="304" font-weight="700">handler</text><text x="782" y="324">业务</text>
+    </g>
+
+    <rect x="36" y="390" width="908" height="140" rx="12" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="60" y="422" font-size="16" fill="#111827" font-weight="700">两条判据，一眼分出错序</text>
+    <text x="60" y="456" font-size="14" fill="#374151">① 要看最终结果（日志、审计）→ 靠内；负责兜住别人（recovery）→ 最外。</text>
+    <text x="60" y="484" font-size="14" fill="#374151">② 贵的放后面：让限流、鉴权先筛掉无效流量，再轮到校验与查询。</text>
+    <text x="60" y="512" font-size="14" fill="#b45309">真实回显：good 链未认证请求 validate_calls 不增加；legacy 链增加 1 次。</text>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+$ docker exec -i luban272-mysql mysql -h127.0.0.1 -uo272 -po272pw lab272_order -e "SELECT o.id, o.amount FROM orders o WHERE o.id=1;"
+id	amount
+1	9900
+$ docker exec -i luban272-mysql mysql -h127.0.0.1 -uo272 -po272pw lab272_order -e "SELECT o.id, u.name FROM orders o JOIN lab272_user.users u ON o.id=u.id;"
+ERROR 1142 (42000) at line 1: SELECT command denied to user 'o272'@'127.0.0.1' for table 'users'
+rc=1
+$ # 回滚演练：先补授权，跨 schema JOIN 立刻可用
+$ docker exec -i luban272-mysql mysql -h127.0.0.1 -uroot -pluban272root -e "GRANT SELECT ON lab272_user.* TO 'o272'@'%'; FLUSH PRIVILEGES;"
+$ docker exec -i luban272-mysql mysql -h127.0.0.1 -uo272 -po272pw lab272_order -e "SELECT o.id, u.name FROM orders o JOIN lab272_user.users u ON o.id=u.id;"
+id	name
+1	alice
+rc=0
+$ # 再回收授权，回到受控状态
+$ docker exec -i luban272-mysql mysql -h127.0.0.1 -uroot -pluban272root -e "REVOKE SELECT ON lab272_user.* FROM 'o272'@'%'; FLUSH PRIVILEGES;"

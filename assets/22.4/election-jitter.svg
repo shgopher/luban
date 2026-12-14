@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" width="820" height="340" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="820" height="340" fill="#fcfbf8"/>
+  <text x="40" y="42" font-size="21" font-weight="700" fill="#1c1917">超时错开：谁先醒来，谁先拿到多数</text>
+  <text x="40" y="70" font-size="13" fill="#57534e">同样的三个节点，只改「多久没收到心跳就发起选举」这个时间，第一轮结果就不同</text>
+
+  <text x="40" y="112" font-size="15" font-weight="700" fill="#b45309">固定 150 / 150 / 150 ms</text>
+  <line x1="40" y1="152" x2="780" y2="152" stroke="#a8a29e" stroke-width="1.2"/>
+  <circle cx="190" cy="152" r="7" fill="#b45309"/><circle cx="190" cy="152" r="14" fill="none" stroke="#b45309" stroke-width="1.5"/>
+  <text x="190" y="180" font-size="12" fill="#b45309" text-anchor="middle">n1 n2 n3 同时超时</text>
+  <text x="240" y="128" font-size="13" fill="#b45309">选票被分成三份 → 谁都不够多数 → 空转一轮</text>
+
+  <text x="40" y="224" font-size="15" font-weight="700" fill="#0f766e">随机化 150 / 220 / 280 ms</text>
+  <line x1="40" y1="264" x2="780" y2="264" stroke="#a8a29e" stroke-width="1.2"/>
+  <circle cx="190" cy="264" r="7" fill="#0f766e"/>
+  <text x="190" y="292" font-size="12" fill="#0f766e" text-anchor="middle">n1 150ms</text>
+  <circle cx="330" cy="264" r="7" fill="#78716c"/>
+  <text x="330" y="292" font-size="12" fill="#78716c" text-anchor="middle">n2 220ms</text>
+  <circle cx="430" cy="264" r="7" fill="#78716c"/>
+  <text x="430" y="292" font-size="12" fill="#78716c" text-anchor="middle">n3 280ms</text>
+  <text x="480" y="240" font-size="13" fill="#0f766e">n1 先拿齐多数 → 一轮选出；n2、n3 收到心跳后不再发起</text>
+
+  <text x="40" y="326" font-size="12" fill="#78716c">注意：随机化不制造同步假设，它只降低「同时超时」的概率；真正让判定有效的是 GST 之后延迟有界</text>
+</svg>

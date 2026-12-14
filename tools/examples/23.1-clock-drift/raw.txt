@@ -1,0 +1,36 @@
+$ uname -a
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+$ head -3 /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+$ go version
+go version go1.24.5 linux/amd64
+$ cat /sys/devices/system/clocksource/clocksource0/current_clocksource
+kvm-clock
+$ timedatectl timesync-status
+       Server: 185.125.190.57 (ntp.ubuntu.com)
+Poll interval: 34min 8s (min: 32s; max 34min 8s)
+         Leap: normal
+      Version: 4
+      Stratum: 2
+    Reference: 1D586304
+    Precision: 1us (-25)
+Root distance: 4.729ms (max: 5s)
+       Offset: +48us
+        Delay: 13.612ms
+       Jitter: 3.260ms
+ Packet count: 140
+    Frequency: +6.101ppm
+$ t1=$(date +%s.%N); sleep 0.2; t2=$(date +%s.%N); echo start=$t1; echo end=$t2
+start=1797162280.469285594
+end=1797162280.676202263
+$ timedatectl set-time "2026-01-01 00:00:00"
+Failed to set time: Automatic time synchronization is enabled
+$ cd /root/luban-231 && go run main.go
+now: 2026-12-13 11:44:41.198811842 +0000 UTC m=+0.000024747
+wall only: 2026-12-13 11:44:41.198811842 +0000 UTC
+elapsed (monotonic): 150.470167ms
+after round-trip: 2026-12-13 11:44:41.198811842 +0000 UTC
+elapsed (wall only): 150.50917ms
+elapsed (simulated step-back): -1.84949083s

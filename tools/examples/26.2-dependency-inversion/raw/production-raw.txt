@@ -1,0 +1,26 @@
+=== CASE0 reset ===
+可退：删除 0 行（表结构未动）
+=== CASE1 正常注册（含重复/格式错） ===
+① 注册：user=&{ID:U160000-0001 Phone:13800000001 VIP:false} err=<nil>
+② 重复注册：err=手机号已注册
+③ 格式错误：err=手机号格式不对
+=== CASE2 短信网关失败（尾号9） ===
+① 注册：user=&{ID:U160000-0009 Phone:13800000009 VIP:false} err=用户已创建，但欢迎短信失败: 网关返回 500: {"error":"gateway busy"}
+② 重复注册：err=手机号已注册
+③ 格式错误：err=手机号格式不对
+=== CASE3 网关不可达 ===
+① 注册：user=&{ID:U160000-0002 Phone:13800000002 VIP:false} err=用户已创建，但欢迎短信失败: Post "http://127.0.0.1:28081/sms": dial tcp 127.0.0.1:28081: connect: connection refused
+② 重复注册：err=手机号已注册
+③ 格式错误：err=手机号格式不对
+=== CASE4 错误 DSN ===
+FATAL 连接数据库失败: Error 1045 (28000): Access denied for user 'root'@'192.168.65.1' (using password: YES)
+rc=2
+=== CASE5 dry-run ===
+dry-run：连库成功，当前 users 共 1 行，本次写入 0 行
+=== CASE6 短信落盘 ===
+13800000001:欢迎注册
+
+=== CASE7 可退 reset ===
+可退：删除 1 行（表结构未动）
+=== CASE8 清库后确认 ===
+dry-run：连库成功，当前 users 共 0 行，本次写入 0 行

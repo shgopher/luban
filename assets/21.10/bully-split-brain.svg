@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-label="Bully 算法网络分区示意：五节点切成三组与两组后，各自选出编号最大的节点，形成两个 leader">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#0f766e">Bully 分区后：两边都“合法”，于是出现两个 leader</text>
+  <g font-family="sans-serif" font-size="14">
+    <rect x="45" y="70" width="260" height="180" rx="12" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="175" y="95" text-anchor="middle" fill="#0f766e">左分区 {1,2,3}</text>
+    <circle cx="100" cy="150" r="20" fill="#e6f5f2" stroke="#0f766e"/><text x="100" y="156" text-anchor="middle" fill="#0f766e">1</text>
+    <circle cx="175" cy="150" r="20" fill="#e6f5f2" stroke="#0f766e"/><text x="175" y="156" text-anchor="middle" fill="#0f766e">2</text>
+    <circle cx="250" cy="150" r="28" fill="#0f766e"/><text x="250" y="156" text-anchor="middle" fill="#fff">3</text>
+    <text x="250" y="204" text-anchor="middle" fill="#b45309">本地最大 → leader</text>
+
+    <rect x="375" y="70" width="260" height="180" rx="12" fill="#fff" stroke="#b45309" stroke-width="2"/>
+    <text x="505" y="95" text-anchor="middle" fill="#b45309">右分区 {4,5}</text>
+    <circle cx="430" cy="150" r="20" fill="#fff4e5" stroke="#b45309"/><text x="430" y="156" text-anchor="middle" fill="#b45309">4</text>
+    <circle cx="505" cy="150" r="28" fill="#b45309"/><text x="505" y="156" text-anchor="middle" fill="#fff">5</text>
+    <text x="505" y="204" text-anchor="middle" fill="#b45309">本地最大 → leader</text>
+
+    <path d="M305 160 L375 160" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 6"/>
+    <text x="340" y="152" text-anchor="middle" fill="#6b7280">分区：消息不通</text>
+    <text x="340" y="275" text-anchor="middle" fill="#1d4ed8">多数派规则下，{4,5} 只有 2/5 票，选不出 leader，双主被挡住</text>
+  </g>
+</svg>

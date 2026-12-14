@@ -1,0 +1,8 @@
+step
+=== 失败路径 A：没有 MAXVALUE 兜底，插入超出所有区间的值 ===
+ERROR 1526 (HY000) at line 13: Table has no partition for value 900000
+step
+=== 失败路径 B：复合分区键少了前缀维度，退化为单调热点 ===
+note
+（此条为设计约束的验证：主键必须包含所有分区键列，否则建表直接报错）
+ERROR 1503 (HY000) at line 18: A PRIMARY KEY must include all columns in the table's partitioning function (prefixed columns are not considered).

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">订单状态机：orderID 串起正向推进与反向补偿</title>
+  <desc id="desc">订单从 INIT 到 TIMES_DEDUCTED、STOCK_DEDUCTED、PAYING、PAID、DONE；任一中间态都能反向补偿到 ROLLED_BACK，未知终态进 PENDING_RECONCILE。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:15px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-size:12px;fill:#4b5563}
+    .node{fill:#ffffff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .end{fill:#ecfdf5;stroke:#0f766e;stroke-width:2;rx:8}
+    .bad{fill:#fffbeb;stroke:#b45309;stroke-width:2;rx:8}
+  </style>
+  <g><rect class="node" x="30" y="70" width="130" height="48"/><text x="50" y="100" class="t">INIT</text></g>
+  <g><rect class="node" x="200" y="70" width="160" height="48"/><text x="214" y="100" class="t">TIMES_DEDUCTED</text></g>
+  <g><rect class="node" x="400" y="70" width="160" height="48"/><text x="416" y="100" class="t">STOCK_DEDUCTED</text></g>
+  <g><rect class="node" x="600" y="70" width="120" height="48"/><text x="620" y="100" class="t">PAYING</text></g>
+  <g><rect class="node" x="740" y="70" width="120" height="48"/><text x="758" y="100" class="t">PAID</text></g>
+  <g><rect class="end" x="740" y="240" width="120" height="48"/><text x="770" y="270" class="t">DONE</text></g>
+  <g><rect class="bad" x="400" y="240" width="160" height="48"/><text x="414" y="270" class="t">PENDING_RECONCILE</text></g>
+  <g><rect class="bad" x="180" y="310" width="160" height="48"/><text x="206" y="340" class="t">ROLLED_BACK</text></g>
+  <g><rect class="bad" x="30" y="240" width="130" height="48"/><text x="48" y="270" class="t">CANCELLED</text></g>
+  <g stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#fw)">
+    <path d="M160 94 H196"/><path d="M360 94 H396"/><path d="M560 94 H596"/><path d="M720 94 H736"/>
+    <path d="M800 118 V236"/><path d="M740 264 H570 L480 118"/>
+  </g>
+  <g stroke="#b45309" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#bk)">
+    <path d="M400 130 V180 H200 L150 236"/>
+    <path d="M480 118 V210 H340 L260 306"/>
+  </g>
+  <text x="30" y="40" class="t" font-weight="bold">蓝色是正向推进，橙色是反向补偿或挂起；每一跳都带 orderID 做幂等键</text>
+  <text x="580" y="252" class="s">仍未知 → 挂起等对账</text>
+  <text x="420" y="220" class="s">查得已付 → 继续推进</text>
+  <text x="200" y="200" class="s">库存不足：只退次数</text>
+  <text x="300" y="292" class="s">支付失败：库存与次数都退</text>
+  <defs>
+    <marker id="fw" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 z" fill="#1d4ed8"/></marker>
+    <marker id="bk" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0 0 L8 3 L0 6 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

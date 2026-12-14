@@ -1,0 +1,89 @@
+== env ==
+go version go1.27.1 darwin/arm64
+Darwin 24.6.0 arm64
+
+== principle bad ==
+模块依赖: common -> []
+模块依赖: order -> [common payment user/internal]
+模块依赖: payment -> [order]
+模块依赖: user -> [user/internal]
+跨模块 internal 违规: 1 处 [order -> user/internal]
+模块级环: [order <-> payment]
+扇入: common=1 order=1 payment=1 user/internal=2
+
+== principle good ==
+模块依赖: common -> []
+模块依赖: order -> [common payment/api user/api]
+模块依赖: payment -> []
+模块依赖: user -> []
+跨模块 internal 违规: 0 处 []
+模块级环: []
+扇入: common=1 payment/api=1 user/api=1
+
+== go build bad ==
+package example.com/app27/order
+	imports example.com/app27/payment from order.go
+	imports example.com/app27/order from payment.go: import cycle not allowed
+rc=1
+
+== go build internal-only ==
+package example.com/app27/order
+	order/order.go:3:8: use of internal package example.com/app27/user/internal not allowed
+rc=1
+
+== go build good ==
+rc=0
+
+== gate bad ==
+规则: prefix=example.com/app27/ maxFanIn=2
+扫描: fixture/bad（5 文件）
+违规 3 处，冻结 0 处，新增 3 处
+  NEW    cycle         order <-> payment            模块级 import 环
+  NEW    internal      order/order.go:8             order -> user/internal
+  NEW    shared-table  order/order.go:13            order 用了 user 的表 user_vip
+扇入最高: user/internal=2（阈值 2）
+判定: FAIL（新增 3 处）
+rc=1
+
+== gate dry ==
+规则: prefix=example.com/app27/ maxFanIn=2
+扫描: fixture/bad（5 文件）
+违规 3 处，冻结 0 处，新增 3 处
+  NEW    cycle         order <-> payment            模块级 import 环
+  NEW    internal      order/order.go:8             order -> user/internal
+  NEW    shared-table  order/order.go:13            order 用了 user 的表 user_vip
+扇入最高: user/internal=2（阈值 2）
+判定: WOULD-FAIL（新增 3 处，dry-run 未阻断）
+rc=0
+
+== gate frozen ==
+规则: prefix=example.com/app27/ maxFanIn=2
+扫描: fixture/bad（5 文件）
+违规 3 处，冻结 3 处，新增 0 处
+  FROZEN cycle         order <-> payment            模块级 import 环
+  FROZEN internal      order/order.go:8             order -> user/internal
+  FROZEN shared-table  order/order.go:13            order 用了 user 的表 user_vip
+扇入最高: user/internal=2（阈值 2）
+判定: PASS
+rc=0
+
+== gate regression ==
+规则: prefix=example.com/app27/ maxFanIn=2
+扫描: fixture/regression（6 文件）
+违规 1 处，冻结 0 处，新增 1 处
+  NEW    shared-table  order/new_violation.go:4     order 用了 user 的表 user_profile
+扇入最高: common=1（阈值 2）
+判定: FAIL（新增 1 处）
+rc=1
+
+== gate good ==
+规则: prefix=example.com/app27/ maxFanIn=2
+扫描: fixture/good（5 文件）
+违规 0 处，冻结 0 处，新增 0 处
+扇入最高: common=1（阈值 2）
+判定: PASS
+rc=0
+
+== gate missing rules ==
+rules: open nope.json: no such file or directory
+rc=2

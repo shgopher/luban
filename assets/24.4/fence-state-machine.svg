@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320">
+  <defs>
+    <marker id="a1" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="a2" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="#b45309"/></marker>
+    <style>
+      .bg{fill:#fcfbf8}.t{font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1f2937}.h{font:20px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#0f172a}.s{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#475569}.box{rx:14;ry:14;stroke-width:2}
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="960" height="320"/>
+  <text class="h" x="32" y="40">分支状态机：只有 TRIED 能变成终态</text>
+  <text class="s" x="32" y="62">CANCELLED 既是回滚结果，也是拦截迟到 Try 的栅栏</text>
+
+  <rect class="box" x="40" y="120" width="170" height="72" fill="#ffffff" stroke="#94a3b8"/>
+  <text class="t" x="60" y="150">无记录</text><text class="s" x="60" y="174">第一次收到指令</text>
+
+  <rect class="box" x="290" y="120" width="170" height="72" fill="#ecfdf5" stroke="#0f766e"/>
+  <text class="t" x="310" y="150">TRIED</text><text class="s" x="310" y="174">已冻结，未落账</text>
+
+  <rect class="box" x="560" y="60" width="190" height="72" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text class="t" x="580" y="90">CONFIRMED</text><text class="s" x="580" y="114">已扣冻结，终态</text>
+
+  <rect class="box" x="560" y="190" width="190" height="72" fill="#fffbeb" stroke="#b45309"/>
+  <text class="t" x="580" y="220">CANCELLED</text><text class="s" x="580" y="244">已退冻结 / 空回滚，终态</text>
+
+  <path d="M210 156 H282" stroke="#0f766e" stroke-width="2" marker-end="url(#a1)"/>
+  <text class="s" x="216" y="146">Try 成功</text>
+  <path d="M460 150 C510 150, 515 96, 552 96" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#a1)"/>
+  <text class="s" x="482" y="112">Confirm</text>
+  <path d="M460 168 C510 168, 515 220, 552 226" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+  <text class="s" x="482" y="212">Cancel</text>
+  <path d="M125 192 C125 260, 470 290, 556 250" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#a2)"/>
+  <text class="s" x="240" y="276">Cancel 查无 Try：直接写 CANCELLED（空回滚 + 栅栏）</text>
+  <text class="s" x="770" y="100">重复 Confirm / Cancel：</text>
+  <text class="s" x="770" y="124">终态不再推进</text>
+  <text class="s" x="770" y="230">迟到 Try 见到栅栏：</text>
+  <text class="s" x="770" y="254">空执行返回成功</text>
+</svg>

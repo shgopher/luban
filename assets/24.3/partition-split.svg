@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" role="img" aria-label="网络分区下 3PC 的两侧参与者超时后分别提交和回滚，导致同一笔事务结局不一致">
+  <rect width="920" height="470" fill="#fcfbf8"/>
+  <text x="36" y="42" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="700" fill="#0f766e">分区 + 超时：两边都「合理」，结局却不一致</text>
+  <text x="36" y="68" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="14" fill="#444">分区 = 网断了但两边进程都活着；超时看不出这是「挂了」还是「网断了」。</text>
+
+  <g font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="15">
+    <!-- coordinator -->
+    <rect x="370" y="92" width="180" height="54" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+    <text x="460" y="124" text-anchor="middle" fill="#374151">协调者（失联）</text>
+    <line x1="430" y1="146" x2="200" y2="196" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="490" y1="146" x2="400" y2="196" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <text x="286" y="162" fill="#b45309">preCommit 到了</text>
+    <line x1="540" y1="146" x2="722" y2="196" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#x)"/>
+    <text x="630" y="162" fill="#b45309">分区：没送到</text>
+
+    <!-- participants -->
+    <rect x="110" y="196" width="180" height="56" rx="8" fill="#fff4e6" stroke="#b45309" stroke-width="1.5"/>
+    <text x="200" y="222" text-anchor="middle" font-weight="700" fill="#b45309">参与者 A</text>
+    <text x="200" y="242" text-anchor="middle" font-size="13" fill="#444">状态：PRECOMMIT</text>
+    <rect x="310" y="196" width="180" height="56" rx="8" fill="#fff4e6" stroke="#b45309" stroke-width="1.5"/>
+    <text x="400" y="222" text-anchor="middle" font-weight="700" fill="#b45309">参与者 B</text>
+    <text x="400" y="242" text-anchor="middle" font-size="13" fill="#444">状态：PRECOMMIT</text>
+    <rect x="630" y="196" width="180" height="56" rx="8" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="720" y="222" text-anchor="middle" font-weight="700" fill="#1d4ed8">参与者 C</text>
+    <text x="720" y="242" text-anchor="middle" font-size="13" fill="#444">状态：CANCOMMIT</text>
+
+    <!-- decisions -->
+    <line x1="200" y1="252" x2="200" y2="320" stroke="#0f766e" stroke-width="2" marker-end="url(#t)"/>
+    <line x1="400" y1="252" x2="400" y2="320" stroke="#0f766e" stroke-width="2" marker-end="url(#t)"/>
+    <line x1="720" y1="252" x2="720" y2="320" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)"/>
+    <text x="300" y="290" text-anchor="middle" fill="#0f766e">超时 → 自行提交</text>
+    <text x="720" y="290" text-anchor="middle" fill="#1d4ed8">超时 → 自行回滚</text>
+
+    <!-- outcomes -->
+    <rect x="110" y="320" width="380" height="66" rx="8" fill="#eef7f4" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="300" y="348" text-anchor="middle" font-weight="700" fill="#0f766e">A=COMMITTED · B=COMMITTED</text>
+    <text x="300" y="372" text-anchor="middle" font-size="13" fill="#444">「大家都同意过，赌协调者会提交」</text>
+    <rect x="630" y="320" width="180" height="66" rx="8" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="720" y="348" text-anchor="middle" font-weight="700" fill="#1d4ed8">C=ABORTED</text>
+    <text x="720" y="372" text-anchor="middle" font-size="13" fill="#444">「没人承诺过，回滚安全」</text>
+
+    <rect x="110" y="412" width="700" height="40" rx="8" fill="#fff4e6" stroke="#b45309" stroke-width="1.5"/>
+    <text x="460" y="439" text-anchor="middle" font-weight="700" fill="#b45309">同一笔事务，两种结局 → 3PC 在分区下不保证一致</text>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="t" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="x" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M1,1 L9,9 M9,1 L1,9" stroke="#b45309" stroke-width="2"/></marker>
+  </defs>
+</svg>

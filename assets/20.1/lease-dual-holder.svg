@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-label="持有者 A 停顿超过租约，锁到期后 B 合法拿锁，A 恢复造成双持有者的时间线">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="24" y="28" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f766e">租约到期后的双持有者：A 停了，锁却不会等它</text>
+  <text x="24" y="48" font-family="system-ui, sans-serif" font-size="12" fill="#334155">租约 = 带期限的锁；期限一到，别人可以合法拿锁，哪怕原持有者只是在 GC 停顿</text>
+
+  <!-- 时间轴 -->
+  <line x1="60" y1="120" x2="640" y2="120" stroke="#64748b" stroke-width="1.5"/>
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#64748b">
+    <text x="60" y="112">t0</text>
+    <text x="250" y="112">t0+3s</text>
+    <text x="410" y="112">t0+10s 租约到期</text>
+    <text x="560" y="112">t0+12s</text>
+  </g>
+  <g fill="#64748b">
+    <circle cx="60" cy="120" r="4"/><circle cx="250" cy="120" r="4"/>
+    <circle cx="410" cy="120" r="4" fill="#b45309"/><circle cx="560" cy="120" r="4"/>
+  </g>
+
+  <!-- A 的生命线 -->
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <text x="24" y="166" font-weight="700" fill="#1d4ed8">A</text>
+    <rect x="60" y="150" width="190" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="72" y="170" fill="#1e3a8a">持锁、改库存</text>
+    <rect x="250" y="150" width="310" height="30" rx="6" fill="#e2e8f0" stroke="#94a3b8" stroke-dasharray="5 3"/>
+    <text x="300" y="170" fill="#475569">GC 停顿 12s，本地还以为持锁</text>
+    <rect x="560" y="150" width="80" height="30" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="568" y="170" fill="#7c2d12">恢复，继续写</text>
+
+    <!-- B 的生命线 -->
+    <text x="24" y="226" font-weight="700" fill="#0f766e">B</text>
+    <rect x="60" y="210" width="340" height="30" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="150" y="230" fill="#94a3b8">请求拿锁，失败（锁还在 A 手里）</text>
+    <rect x="410" y="210" width="230" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="424" y="230" fill="#134e4a">租约到期，B 合法拿到锁</text>
+
+    <!-- 危险窗口 -->
+    <rect x="410" y="150" width="230" height="90" rx="6" fill="none" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="418" y="264" font-size="11" font-weight="700" fill="#b45309">危险窗口：A、B 都以为自己持锁</text>
+
+    <!-- 锁的实际归属 -->
+    <text x="24" y="316" font-weight="700" fill="#334155">锁的</text>
+    <text x="24" y="330" font-weight="700" fill="#334155">实际归属</text>
+    <rect x="60" y="304" width="350" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="180" y="324" fill="#1e3a8a">A（租约未到期）</text>
+    <rect x="410" y="304" width="230" height="30" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="440" y="324" fill="#134e4a">B（新持有者）</text>
+  </g>
+
+  <!-- 结论 -->
+  <rect x="24" y="352" width="632" height="58" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="36" y="374" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#7c2d12">“加锁成功” 不等于 “一直独占”</text>
+  <text x="36" y="396" font-family="system-ui, sans-serif" font-size="12" fill="#7c2d12">根治办法：每次授权带单调递增的 fencing token，存储层拒绝比已见最大值更小的写</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="租约时间线：t0 授租，持租方在 t0+T-ε 前停手，授租方在 t0+T 后才可授新">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="24" y="34" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f766e">租约时间线：一次授权，一段有效期</text>
+
+  <text x="24" y="76" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">授租方</text>
+  <text x="24" y="132" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">持租方</text>
+
+  <line x1="112" y1="70" x2="600" y2="70" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="112" y1="126" x2="600" y2="126" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow)"/>
+
+  <rect x="112" y="84" width="386" height="22" rx="5" fill="#0f766e" opacity="0.14"/>
+  <rect x="112" y="140" width="334" height="22" rx="5" fill="#1d4ed8" opacity="0.14"/>
+  <text x="126" y="100" font-family="system-ui, sans-serif" font-size="13" fill="#0f766e">承诺：T 内不再授给第二个人</text>
+  <text x="126" y="156" font-family="system-ui, sans-serif" font-size="13" fill="#1d4ed8">可不问授租方，直接读 / 写 / 持锁</text>
+
+  <line x1="112" y1="60" x2="112" y2="180" stroke="#b45309" stroke-width="2"/>
+  <line x1="498" y1="60" x2="498" y2="180" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4"/>
+  <line x1="540" y1="60" x2="540" y2="180" stroke="#0f766e" stroke-width="2"/>
+
+  <text x="102" y="202" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#b45309">t0 授租</text>
+  <text x="430" y="202" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#b45309">t0+T−ε 停手</text>
+  <text x="516" y="222" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f766e">t0+T 才可授新</text>
+
+  <text x="24" y="258" font-family="system-ui, sans-serif" font-size="14" fill="#374151">ε 覆盖两端时钟误差与处理延迟；停手线与授新线之间的空档，就是不会双主的原因。</text>
+  <text x="24" y="282" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">[t0, t0+T) 是左闭右开区间：包含 t0，不包含 t0+T。</text>
+</svg>

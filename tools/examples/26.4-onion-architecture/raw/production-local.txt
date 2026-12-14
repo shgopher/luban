@@ -1,0 +1,14 @@
+===== seed =====
+seed 完成，5 个账户恢复到初始值
+===== normal =====
+  [通知] A: 转出 10000 分，手续费 100 分
+case=normal from=A to=B amount=10000
+  成功：from=79900 to=15000 fee=100
+  A balance=79900 frozen=false
+  B balance=15000 frozen=false
+  C balance=100 frozen=true
+  D balance=50 frozen=false
+  FORCEFAIL balance=5000 frozen=false
+===== wrong-dsn =====
+连接数据库失败：Error 1045 (28000): Access denied for user 'root'@'192.168.65.1' (using password: YES)
+rc=2

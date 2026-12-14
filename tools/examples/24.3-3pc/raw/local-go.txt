@@ -1,0 +1,33 @@
+=== go run main.go partition ===
+模式：partition
+① canCommit：A=CANCOMMIT B=CANCOMMIT C=CANCOMMIT
+② preCommit：A=PRECOMMIT B=PRECOMMIT C=CANCOMMIT（分区下 C 没收到）
+③ 协调者失联，各自超时：
+   A: → COMMITTED
+   B: → COMMITTED
+   C: → ABORTED
+最终：A=COMMITTED B=COMMITTED C=ABORTED
+← 一半提交、一半回滚：这就是 3PC 的一致性漏洞
+=== go run main.go normal ===
+模式：normal
+① canCommit：A=CANCOMMIT B=CANCOMMIT C=CANCOMMIT
+② preCommit：A=PRECOMMIT B=PRECOMMIT C=PRECOMMIT
+③ 协调者失联，各自超时：
+   A: → COMMITTED
+   B: → COMMITTED
+   C: → COMMITTED
+最终：A=COMMITTED B=COMMITTED C=COMMITTED
+=== go run main.go veto ===
+模式：veto
+① canCommit：A=CANCOMMIT B=CANCOMMIT C=ABORTED
+有人回 no → 协调者直接 abort，没有进入持锁阶段
+=== go run main.go 2pc ===
+模式：2pc
+① canCommit：A=CANCOMMIT B=CANCOMMIT C=CANCOMMIT
+② preCommit：A=PRECOMMIT B=PRECOMMIT C=PRECOMMIT
+③ 协调者失联，各自超时：
+   A: → BLOCKED
+   B: → BLOCKED
+   C: → BLOCKED
+最终：A=BLOCKED B=BLOCKED C=BLOCKED
+← 全体 BLOCKED：2PC 牺牲可用性，但没有出现部分提交

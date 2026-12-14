@@ -1,0 +1,32 @@
+$ redis-cli -p 56386 info server | grep redis_version
+redis_version:7.4.1
+$ ./luban256-prod -mode seed
+seed：写入 R0=1 R1=10 R2=2；add:x={a1,b1} add:y={a2} rm:x={a1}
+  rc=0
+$ ./luban256-prod -mode dry
+G-Counter 合并值=13（R0=1 R1=10 R2=2）
+OR-Set x：add={a1,b1} rm={a1} 可见=true
+OR-Set y：add={a2} rm={} 可见=true
+OR-Set 合并可见=[x y]
+dry-run：不写 luban256:merged
+  rc=0
+$ ./luban256-prod -mode merge
+G-Counter 合并值=13（R0=1 R1=10 R2=2）
+OR-Set x：add={a1,b1} rm={a1} 可见=true
+OR-Set y：add={a2} rm={} 可见=true
+OR-Set 合并可见=[x y]
+写回 luban256:merged = map[gcounter:13 orset:x,y]
+  rc=0
+$ ./luban256-prod -mode wrongtype
+G-Counter 合并值=13（R0=1 R1=10 R2=2）
+失败： SMEMBERS add/x: WRONGTYPE Operation against a key holding the wrong kind of value
+  rc=3
+$ ./luban256-prod -mode down
+连接 Redis 失败： dial tcp 127.0.0.1:56387: connect: connection refused
+  rc=2
+$ ./luban256-prod -mode restore
+restore：删除本演示自己的 7 个键
+  rc=0
+$ ./luban256-prod -mode merge (restore 之后)
+失败： GET ctr/R0: redis: nil
+  rc=3

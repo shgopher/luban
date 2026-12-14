@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" width="900" height="480" role="img" aria-labelledby="t d">
+  <title id="t">一次取消订单请求穿过两层适配器的时序</title>
+  <desc id="d">按时间从上到下：HTTP 适配器解析 JSON 与鉴权，把请求翻成 CancelCommand；核心做三条规则判断；核心通过 OrderRepo 端口找订单、保存状态，再通过 EventBus 端口发事件；MySQL 适配器执行 SQL；最后 HTTP 适配器把错误语义翻译成 200、409、404、400 状态码。</desc>
+  <rect width="900" height="480" fill="#fcfbf8"/>
+  <style>
+    .lbl{font:14px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .small{font:12px -apple-system,"PingFang SC",sans-serif;fill:#4b5563}
+    .head{font:600 16px -apple-system,"PingFang SC",sans-serif;fill:#0f766e}
+    .blue{font:600 14px -apple-system,"PingFang SC",sans-serif;fill:#1d4ed8}
+    .amber{font:600 14px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+    .lane{fill:#ffffff;stroke:#0f766e;stroke-width:1.5;rx:6}
+    .arr{stroke:#1d4ed8;stroke-width:1.8;fill:none;marker-end:url(#a)}
+    .arrg{stroke:#0f766e;stroke-width:1.8;fill:none;marker-end:url(#b)}
+    .step{font:600 12px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+  </defs>
+
+  <rect x="20" y="16" width="175" height="42" class="lane"/><text x="108" y="43" class="blue" text-anchor="middle">HTTP 适配器（左）</text>
+  <rect x="225" y="16" width="240" height="42" class="lane"/><text x="345" y="43" class="head" text-anchor="middle">应用核心 CancelOrder</text>
+  <rect x="495" y="16" width="175" height="42" class="lane"/><text x="583" y="43" class="amber" text-anchor="middle">OrderRepo 端口</text>
+  <rect x="700" y="16" width="180" height="42" class="lane"/><text x="790" y="43" class="amber" text-anchor="middle">gormOrderRepo（右）</text>
+
+  <text x="108" y="80" class="small" text-anchor="middle">POST /orders/O1/cancel</text>
+  <path d="M108 64 L108 92 L345 92 L345 116" class="arr"/>
+  <text x="230" y="88" class="step">① JSON → 命令 + 鉴权</text>
+
+  <rect x="245" y="116" width="200" height="66" class="lane"/>
+  <text x="345" y="138" class="lbl" text-anchor="middle">② 规则判断</text>
+  <text x="345" y="157" class="small" text-anchor="middle">原因为空 → 400</text>
+  <text x="345" y="174" class="small" text-anchor="middle">已发货 → 409 · 已取消 → 幂等返回</text>
+
+  <path d="M345 182 L345 214 L583 214 L583 240" class="arrg"/>
+  <text x="460" y="208" class="step">③ 调端口：Find(ctx, id)</text>
+  <rect x="505" y="240" width="156" height="40" class="lane"/>
+  <text x="583" y="265" class="lbl" text-anchor="middle">接口，不含 SQL</text>
+  <path d="M583 280 L583 306 L790 306 L790 328" class="arr"/>
+  <text x="690" y="300" class="step">④ SELECT * FROM orders WHERE id=?</text>
+  <rect x="710" y="328" width="160" height="42" class="lane"/>
+  <text x="790" y="354" class="lbl" text-anchor="middle">真正执行 SQL</text>
+
+  <path d="M790 370 L790 388 L345 388" class="arrg"/>
+  <text x="560" y="383" class="step">⑤ 返回 Order 结构（核心不认识数据库行）</text>
+  <path d="M345 388 L345 404 L583 404 L583 420" class="arrg"/>
+  <text x="470" y="400" class="step">⑥ Save + Publish 都经端口</text>
+
+  <path d="M345 420 L345 436 L108 436" class="arrg"/>
+  <rect x="30" y="424" width="156" height="44" class="lane"/>
+  <text x="108" y="444" class="lbl" text-anchor="middle">⑦ 错误 → 状态码</text>
+  <text x="108" y="460" class="small" text-anchor="middle">200 / 409 / 404 / 400</text>
+
+  <text x="620" y="440" class="small">核心外的两侧各司其职：左侧翻译协议，右侧实现端口；</text>
+  <text x="620" y="460" class="small">规则、幂等、错误语义都只写在中间一份。</text>
+</svg>

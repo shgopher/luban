@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="不同算力占比下双花成功率随确认数下降">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f766e">双花成功率：确认数越多，曲线越贴近 0</text>
+  <text x="24" y="50" font-family="system-ui, sans-serif" font-size="12" fill="#334155">同一组 z，攻击者算力 q 越高，需要的确认数越多</text>
+
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#334155">
+    <line x1="90" y1="290" x2="650" y2="290" stroke="#334155"/>
+    <line x1="90" y1="80" x2="90" y2="290" stroke="#334155"/>
+    <text x="56" y="86">70%</text><text x="56" y="146">40%</text><text x="56" y="206">20%</text><text x="64" y="294">0</text>
+    <text x="152" y="310">z = 1</text><text x="286" y="310">z = 3</text><text x="420" y="310">z = 6</text><text x="548" y="310">z = 12</text>
+    <rect x="500" y="328" width="12" height="12" fill="#0f766e"/><text x="518" y="338">q = 10%</text>
+    <rect x="588" y="328" width="12" height="12" fill="#b45309"/><text x="606" y="338">q = 30%</text>
+  </g>
+
+  <g font-family="system-ui, sans-serif" font-size="11">
+    <!-- z=1: 20.5% / 62.8% -->
+    <rect x="120" y="231" width="26" height="59" fill="#0f766e"/>
+    <rect x="150" y="110" width="26" height="180" fill="#b45309"/>
+    <text x="112" y="226" fill="#0f766e" font-weight="700">20.5%</text><text x="142" y="104" fill="#b45309" font-weight="700">62.8%</text>
+    <!-- z=3: 1.3% / 32.5% -->
+    <rect x="254" y="286" width="26" height="4" fill="#0f766e"/>
+    <rect x="284" y="197" width="26" height="93" fill="#b45309"/>
+    <text x="246" y="281" fill="#0f766e" font-weight="700">1.3%</text><text x="276" y="191" fill="#b45309" font-weight="700">32.5%</text>
+    <!-- z=6: 0.024% / 13.2% -->
+    <rect x="388" y="288" width="26" height="2" fill="#0f766e"/>
+    <rect x="418" y="252" width="26" height="38" fill="#b45309"/>
+    <text x="380" y="283" fill="#0f766e" font-weight="700">0.024%</text><text x="410" y="246" fill="#b45309" font-weight="700">13.2%</text>
+    <!-- z=12: ~0 / 2.4% -->
+    <rect x="522" y="289" width="26" height="1" fill="#0f766e"/>
+    <rect x="552" y="283" width="26" height="7" fill="#b45309"/>
+    <text x="514" y="284" fill="#0f766e" font-weight="700">≈0</text><text x="544" y="277" fill="#b45309" font-weight="700">2.4%</text>
+  </g>
+  <text x="24" y="266" font-family="system-ui, sans-serif" font-size="11" fill="#334155">纵轴为双花成功率（0–70%）；数值来自 tools/examples/21.14-pow/ 的模拟列。</text>
+</svg>

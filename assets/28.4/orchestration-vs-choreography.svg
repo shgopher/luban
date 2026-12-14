@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 500" width="880" height="500" role="img" aria-labelledby="t d">
+  <title id="t">服务编排与服务编制：流程知识放在哪里</title>
+  <desc id="d">左图编排：一个协调者保存流程状态，依次向库存、支付、发货、通知发命令并收回复。右图编制：没有中心，订单事件发布后各服务自行订阅、自行决定下一步。</desc>
+  <rect width="880" height="500" fill="#fcfbf8"/>
+  <g font-family="-apple-system, PingFang SC, sans-serif" font-size="16" fill="#1f2937">
+    <text x="220" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f766e">编排：一个协调者喊下一步</text>
+    <text x="660" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#b45309">编制：各自订阅，自己走下一步</text>
+    <line x1="440" y1="50" x2="440" y2="480" stroke="#d6d3d1" stroke-dasharray="6 6"/>
+
+    <!-- 左：编排 -->
+    <rect x="60" y="64" width="320" height="66" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="220" y="92" text-anchor="middle" font-weight="bold">协调者（流程状态机）</text>
+    <text x="220" y="116" text-anchor="middle" font-size="13">下一步写在这里 · 知道谁负责补偿</text>
+    <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#teal)">
+      <path d="M120 130 L120 178"/><path d="M190 130 L190 178"/><path d="M260 130 L260 178"/><path d="M330 130 L330 178"/>
+    </g>
+    <g font-size="12" fill="#0f766e" text-anchor="middle">
+      <text x="120" y="170">命令 1</text><text x="190" y="170">命令 2</text><text x="260" y="170">命令 3</text><text x="330" y="170">命令 4</text>
+    </g>
+    <g fill="#ffffff" stroke="#0f766e" stroke-width="1.5">
+      <rect x="80" y="180" width="80" height="46" rx="8"/><rect x="150" y="180" width="80" height="46" rx="8"/>
+      <rect x="220" y="180" width="80" height="46" rx="8"/><rect x="290" y="180" width="80" height="46" rx="8"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="120" y="207">库存</text><text x="190" y="207">支付</text><text x="260" y="207">发货</text><text x="330" y="207">通知</text>
+    </g>
+    <g stroke="#94a3b8" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#gray)">
+      <path d="M120 226 L120 248 L220 248 L220 132"/>
+      <path d="M190 226 L190 240 L220 240"/><path d="M330 226 L330 256 L220 256"/>
+    </g>
+    <text x="220" y="282" text-anchor="middle" font-size="13" fill="#0f766e">回复回到协调者；失败时它按状态机逆序补偿</text>
+    <rect x="60" y="310" width="320" height="140" rx="10" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="78" y="338" font-size="14" font-weight="bold" fill="#0f766e">加一步：改协调者一处</text>
+    <text x="78" y="364" font-size="13">可见性强：一个地方看全流程</text>
+    <text x="78" y="388" font-size="13">代价：协调者要高可用（单点）</text>
+    <text x="78" y="412" font-size="13">适合：强顺序、要补偿的订单/支付</text>
+    <text x="78" y="436" font-size="13">（见 31.3 的消息账：N 步约 1+2N 条）</text>
+
+    <!-- 右：编制 -->
+    <rect x="500" y="64" width="320" height="54" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="660" y="88" text-anchor="middle" font-weight="bold">事件总线（发布 / 订阅）</text>
+    <text x="660" y="108" text-anchor="middle" font-size="13">没有中心 · 谁订阅谁决定下一步</text>
+    <g stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#amber)">
+      <path d="M560 118 L560 168"/><path d="M620 118 L620 168"/><path d="M700 118 L700 168"/><path d="M760 118 L760 168"/>
+    </g>
+    <g font-size="12" fill="#b45309" text-anchor="middle">
+      <text x="560" y="162">订阅</text><text x="620" y="162">订阅</text><text x="700" y="162">订阅</text><text x="760" y="162">订阅</text>
+    </g>
+    <g fill="#ffffff" stroke="#b45309" stroke-width="1.5">
+      <rect x="520" y="170" width="80" height="46" rx="8"/><rect x="580" y="170" width="80" height="46" rx="8"/>
+      <rect x="660" y="170" width="80" height="46" rx="8"/><rect x="720" y="170" width="80" height="46" rx="8"/>
+    </g>
+    <g font-size="13" text-anchor="middle">
+      <text x="560" y="197">库存</text><text x="620" y="197">支付</text><text x="700" y="197">发货</text><text x="760" y="197">通知</text>
+    </g>
+    <g stroke="#b45309" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#amber)">
+      <path d="M560 216 L560 244 L660 244 L660 120"/>
+      <path d="M620 216 L620 236 L660 236"/><path d="M760 216 L760 256 L660 256"/>
+    </g>
+    <text x="660" y="280" text-anchor="middle" font-size="13" fill="#b45309">下一步散在各订阅者里；失败事件没人订阅就静默漏掉</text>
+    <rect x="500" y="310" width="320" height="140" rx="10" fill="#fffbeb" stroke="#b45309"/>
+    <text x="518" y="338" font-size="14" font-weight="bold" fill="#b45309">加一步：新增订阅者，生产方不用改</text>
+    <text x="518" y="364" font-size="13">解耦强：参与方彼此不认识</text>
+    <text x="518" y="388" font-size="13">代价：可见性弱，要跨服务拼链路</text>
+    <text x="518" y="412" font-size="13">适合：通知、积分、统计等旁路</text>
+    <text x="518" y="436" font-size="13">（漏一个订阅 = 漏一条补偿）</text>
+  </g>
+  <defs>
+    <marker id="teal" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#0f766e"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b45309"/></marker>
+    <marker id="gray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#94a3b8"/></marker>
+  </defs>
+</svg>

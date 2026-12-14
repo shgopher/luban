@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="三副本被切成二加一，CP 路径拒绝对少数派写入，AP 路径两侧都接受写入，恢复后需要对账两行">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="21" font-weight="700" fill="#1f2937">3 副本被网络切成 2|1：同一笔转账，两种选择</text>
+
+  <!-- three replicas -->
+  <text x="40" y="80" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#6b7280">分区前</text>
+  <rect x="40" y="92" width="120" height="44" rx="8" fill="#0f766e"/>
+  <text x="100" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" fill="#ffffff">副本 A</text>
+  <rect x="180" y="92" width="120" height="44" rx="8" fill="#0f766e"/>
+  <text x="240" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" fill="#ffffff">副本 B</text>
+  <rect x="320" y="92" width="120" height="44" rx="8" fill="#0f766e"/>
+  <text x="380" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" fill="#ffffff">副本 C</text>
+  <text x="470" y="120" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">写要 2 票（多数派）才算成功</text>
+
+  <!-- split -->
+  <line x1="450" y1="150" x2="450" y2="178" stroke="#6b7280" stroke-width="2" marker-end="url(#arrow-gray)"/>
+  <text x="40" y="200" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#6b7280">分区后</text>
+  <rect x="40" y="212" width="260" height="50" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="170" y="243" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" fill="#0f766e">多数派：A + B（2 票）</text>
+  <rect x="320" y="212" width="260" height="50" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="450" y="243" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" fill="#b45309">少数派：C（1 票）</text>
+  <line x1="300" y1="237" x2="318" y2="237" stroke="#b45309" stroke-width="3" stroke-dasharray="5 4"/>
+
+  <!-- CP branch -->
+  <rect x="40" y="296" width="400" height="104" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="60" y="324" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f766e">CP：一致性优先（资金）</text>
+  <text x="60" y="350" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">A+B 写成功；C 只有 1 票，拒绝写</text>
+  <text x="60" y="376" font-family="system-ui, sans-serif" font-size="13" fill="#b45309">账单：少数派用户这段时间不可用</text>
+
+  <!-- AP branch -->
+  <rect x="460" y="296" width="400" height="104" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="480" y="324" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">AP：可用性优先（feed）</text>
+  <text x="480" y="350" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">A+B 写一笔，C 也写一笔；恢复后 2 行</text>
+  <text x="480" y="376" font-family="system-ui, sans-serif" font-size="13" fill="#b45309">账单：业务层要对账、合并这 2 行</text>
+
+  <defs>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" role="img" aria-label="事务模型选型的四步漏斗：约束排除、隔离定强度、成本比剩余、组合落盘">
+  <rect width="900" height="440" fill="#fcfbf8"/>
+  <g font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+    <text x="40" y="48" font-size="22" font-weight="700" fill="#1c1917">选型不是挑最强的，是逐层排除后剩下可维护的</text>
+
+    <rect x="40" y="82" width="820" height="64" rx="10" fill="#e6f2f0" stroke="#0f766e" stroke-width="2"/>
+    <text x="62" y="108" font-size="17" font-weight="700" fill="#0f766e">① 约束：参与方改不了、资源留不住、网络扛不住</text>
+    <text x="62" y="132" font-size="14" fill="#44403c">第三方支付 / 银行接口 → 没有 Try / XA，TCC 与 2PC 直接出局；输出：候选集</text>
+
+    <path d="M450 146 L450 166 M440 158 L450 168 L460 158" stroke="#0f766e" stroke-width="2" fill="none"/>
+
+    <rect x="80" y="170" width="740" height="64" rx="10" fill="#e6f2f0" stroke="#0f766e" stroke-width="2"/>
+    <text x="102" y="196" font-size="17" font-weight="700" fill="#0f766e">② 隔离：中间态会被谁读到、读到后做什么决定</text>
+    <text x="102" y="220" font-size="14" fill="#44403c">库存防超卖、余额校验 → 无隔离的 Saga 出局；输出：本地事务 / TCC 预留</text>
+
+    <path d="M450 234 L450 254 M440 246 L450 256 L460 246" stroke="#0f766e" stroke-width="2" fill="none"/>
+
+    <rect x="120" y="258" width="660" height="64" rx="10" fill="#fff4e6" stroke="#b45309" stroke-width="2"/>
+    <text x="142" y="284" font-size="17" font-weight="700" fill="#b45309">③ 成本：改造量 + 运维量 + 故障赔付，三项相加</text>
+    <text x="142" y="308" font-size="14" fill="#44403c">TCC 每分支 3 个接口；2PC 热点行持锁把吞吐锁死；输出：剩下的里选总成本最低</text>
+
+    <path d="M450 322 L450 342 M440 334 L450 344 L460 334" stroke="#b45309" stroke-width="2" fill="none"/>
+
+    <rect x="160" y="346" width="580" height="64" rx="10" fill="#eaf0fb" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="182" y="372" font-size="17" font-weight="700" fill="#1d4ed8">④ 组合：主链路强一点，通知链路弱一点，最后对账兜底</text>
+    <text x="182" y="396" font-size="14" fill="#44403c">编排 Saga + 库存/券 TCC + 积分消息 + 日终对账；输出：ADR（否决理由写进去）</text>
+  </g>
+</svg>

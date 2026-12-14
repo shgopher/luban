@@ -1,0 +1,29 @@
+=== 场景A 一次送达 ===
+业务 pay-2001 本地事务已提交，开始通知
+  第1次（退避 1s）：
+  POST → HTTP 200 OK credited=1
+
+=== 场景B 重复通知，对端幂等去重 ===
+业务 pay-2001 的确认丢了，通知被重发一次：
+  POST → HTTP 200 OK credited=0
+
+=== 场景C 通知全丢，对端主动查询兜底 ===
+业务 pay-2002 通知三次，对端持续 500：
+  第1次（退避 1s）：
+  POST → HTTP 500 peer temporarily unavailable
+  第2次（退避 5s）：
+  POST → HTTP 500 peer temporarily unavailable
+  第3次（退避 30s）：
+  POST → HTTP 500 peer temporarily unavailable
+  → 标记待对账。对端拿 bizId 查我方状态接口：
+  GET <peer>/status?bizId=pay-2002 → {"bizId":"pay-2002","status":"PAID","sign":"c34f436d34dee8dbdf922bc2034e4549f9f40258fd0df90c60359a36dcdbf0ac"}
+  → 查到 PAID，对端自己补单（带幂等键写入一次）：
+  补单 pay-2002：credited=1
+
+=== 对账补推：扫描待对账清单，重推一次 ===
+  待对账：pay-2002（状态未确认）→ 按 bizId 重推通知
+  POST → HTTP 200 OK credited=0
+
+=== 最终对端账本（data/ledger.json）===
+  pay-2001|PAID → credited=1
+  pay-2002|PAID → credited=1

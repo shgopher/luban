@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="三个进程的 Lamport 时钟时间线：p1 的 b 发送时钟 2，p2 收到后取 max 加一得到 3，p3 独立自增">
+  <style>
+    .bg { fill: #fcfbf8; }
+    .lane { stroke: #c9d6d3; stroke-width: 2; stroke-dasharray: 6 6; }
+    .axis { fill: #1d4ed8; font: 600 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .lbl { fill: #1f2937; font: 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .val { fill: #0f766e; font: 700 16px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .note { fill: #b45309; font: 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .ev { fill: #fcfbf8; stroke: #0f766e; stroke-width: 2.5; }
+    .causal { stroke: #0f766e; stroke-width: 2.5; fill: none; marker-end: url(#arrow-t); }
+    .independent { stroke: #b45309; stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+  </style>
+  <defs>
+    <marker id="arrow-t" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="960" height="420"/>
+  <text class="axis" x="36" y="46">Lamport 时钟：消息把两进程的时间线接起来，第三条完全独立</text>
+
+  <text class="axis" x="36" y="120">p1</text>
+  <line class="lane" x1="96" y1="114" x2="900" y2="114"/>
+  <circle class="ev" cx="180" cy="114" r="20"/>
+  <text class="val" x="172" y="120">1</text>
+  <text class="lbl" x="164" y="152">a</text>
+  <circle class="ev" cx="420" cy="114" r="20"/>
+  <text class="val" x="412" y="120">2</text>
+  <text class="lbl" x="404" y="152">b（发送）</text>
+
+  <text class="axis" x="36" y="234">p2</text>
+  <line class="lane" x1="96" y1="228" x2="900" y2="228"/>
+  <circle class="ev" cx="600" cy="228" r="20"/>
+  <text class="val" x="592" y="234">3</text>
+  <text class="lbl" x="584" y="266">c（接收）</text>
+  <circle class="ev" cx="800" cy="228" r="20"/>
+  <text class="val" x="792" y="234">4</text>
+  <text class="lbl" x="786" y="266">d</text>
+
+  <text class="axis" x="36" y="348">p3</text>
+  <line class="lane" x1="96" y1="342" x2="900" y2="342"/>
+  <circle class="ev" cx="180" cy="342" r="20"/>
+  <text class="val" x="172" y="348">1</text>
+  <text class="lbl" x="164" y="380">e1</text>
+  <circle class="ev" cx="420" cy="342" r="20"/>
+  <text class="val" x="412" y="348">2</text>
+  <text class="lbl" x="404" y="380">e2</text>
+  <circle class="ev" cx="600" cy="342" r="20"/>
+  <text class="val" x="592" y="348">3</text>
+  <text class="lbl" x="584" y="380">e3</text>
+
+  <path class="causal" d="M440,114 C500,114 520,228 580,228"/>
+  <text class="lbl" x="472" y="170">消息 m，携带 C(b)=2</text>
+  <path class="independent" d="M180,160 L180,320"/>
+  <text class="note" x="700" y="404">a 与 e1 同值 1 ⇒ 并发；a 与 e3 值不同（1 &lt; 3）却仍并发</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" role="img" aria-labelledby="title desc">
+  <title id="title">HLC 的两个分量与时钟回拨</title>
+  <desc id="desc">一个 HLC 值由物理分量和逻辑分量组成；假时钟从 103 回拨到 101 时，物理分量停在 103，逻辑分量加一， stamp 仍然变大。</desc>
+  <rect width="900" height="380" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" fill="#1f2937">
+    <text x="450" y="40" text-anchor="middle" font-size="21" font-weight="700" fill="#0f766e">HLC = 物理分量 pt + 逻辑分量 l</text>
+    <rect x="52" y="76" width="796" height="92" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="78" y="108" font-size="15" fill="#4b5563">时间戳 (pt, l)</text>
+    <rect x="230" y="92" width="250" height="58" rx="10" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+    <text x="355" y="128" text-anchor="middle" font-weight="700" fill="#0f766e">pt = 103（毫秒）</text>
+    <text x="558" y="128" font-weight="700" fill="#b45309">l = 1（同毫秒第 2 个）</text>
+    <text x="78" y="154" font-size="14" fill="#4b5563">先比 pt，pt 相同再比 l；两个分量一起构成全序</text>
+
+    <text x="52" y="210" font-size="18" font-weight="700" fill="#1d4ed8">时钟回拨时发生了什么</text>
+    <line x1="92" y1="290" x2="830" y2="290" stroke="#9ca3af" stroke-width="2"/>
+    <circle cx="200" cy="290" r="8" fill="#0f766e"/>
+    <circle cx="430" cy="290" r="8" fill="#1d4ed8"/>
+    <circle cx="660" cy="290" r="8" fill="#b45309"/>
+    <text x="200" y="260" text-anchor="middle">now=103</text>
+    <text x="200" y="322" text-anchor="middle" font-size="14">(103,0)</text>
+    <text x="430" y="260" text-anchor="middle">now=101（回拨 2ms）</text>
+    <text x="430" y="322" text-anchor="middle" font-size="14" fill="#b45309">stamp=(103,1)</text>
+    <text x="660" y="260" text-anchor="middle">now=101 之后</text>
+    <text x="660" y="322" text-anchor="middle" font-size="14">stamp=(103,2)…</text>
+    <path d="M208 278 L422 278" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="450" y="365" text-anchor="middle" fill="#b45309" font-size="15">物理分量不回退，只让逻辑分量往前走：后发生的事件一定更大</text>
+  </g>
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

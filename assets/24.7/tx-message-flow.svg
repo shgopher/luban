@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440">
+  <defs>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .bg { fill: #fcfbf8; }
+      .box { rx: 12; ry: 12; stroke-width: 2; }
+      .t { font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1f2937; }
+      .h { font: 20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f172a; }
+      .s { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .lbl { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+      .mono { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f766e; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="960" height="440"/>
+  <text class="h" x="32" y="42">一次事务消息：两段投递 + 一次兜底回查</text>
+  <text class="s" x="32" y="66">示例订单 order-247；绿色 = 对消费者可见的那一刻，琥珀色 = 丢弃分支</text>
+
+  <!-- 三条泳道标题 -->
+  <rect x="40" y="92" width="180" height="40" rx="8" fill="#eef2ff" stroke="#6366f1"/>
+  <text class="t" x="70" y="118">生产者 Producer</text>
+  <rect x="380" y="92" width="200" height="40" rx="8" fill="#ecfdf5" stroke="#0f766e"/>
+  <text class="t" x="410" y="118">Broker（MQ 服务端）</text>
+  <rect x="720" y="92" width="200" height="40" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text class="t" x="750" y="118">消费者 Consumer</text>
+
+  <!-- ① 半消息 -->
+  <rect class="box" x="380" y="160" width="200" height="70" fill="#fffbeb" stroke="#b45309"/>
+  <text class="t" x="398" y="188">① 半消息落盘</text>
+  <text class="s" x="398" y="212">half topic，不可见</text>
+  <path d="M220 195 H372" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber)"/>
+  <text class="lbl" x="232" y="184" fill="#b45309">发 Prepared</text>
+
+  <!-- ③ 本地事务 -->
+  <rect class="box" x="40" y="270" width="180" height="70" fill="#eef2ff" stroke="#6366f1"/>
+  <text class="t" x="56" y="298">③ 本地事务</text>
+  <text class="s" x="56" y="322">订单 + 状态表</text>
+  <path d="M480 232 C480 250, 200 250, 140 264" stroke="#6366f1" stroke-width="2" fill="none" marker-end="url(#arrow-gray)"/>
+  <text class="lbl" x="288" y="252" fill="#6366f1">② 返回存储成功</text>
+
+  <!-- ④ COMMIT 转正 -->
+  <rect class="box" x="380" y="270" width="200" height="70" fill="#ecfdf5" stroke="#0f766e"/>
+  <text class="t" x="398" y="298">④ Commit → 转正</text>
+  <text class="s" x="398" y="322">写入真实 topic</text>
+  <path d="M220 305 H372" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text class="lbl" x="232" y="294" fill="#0f766e">本地成功后确认</text>
+  <path d="M580 305 H712" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <text class="lbl" x="600" y="294" fill="#0f766e">此刻才可见</text>
+
+  <!-- ⑤ 回查兜底 -->
+  <rect class="box" x="380" y="372" width="200" height="52" fill="#fffbeb" stroke="#b45309"/>
+  <text class="t" x="398" y="398">⑤ 定时回查生产者</text>
+  <text class="s" x="398" y="416">查本地事务表裁决</text>
+  <path d="M580 398 C680 398, 240 372, 132 348" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrow-amber)"/>
+  <text class="lbl" x="300" y="392" fill="#b45309">确认丢了才走这条</text>
+
+  <!-- 消费者 -->
+  <rect class="box" x="720" y="270" width="200" height="70" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text class="t" x="738" y="298">只读真实 topic</text>
+  <text class="s" x="738" y="322">看到「订单已创建」</text>
+
+  <text class="s" x="40" y="432">铁律：半消息在 half topic 里等盖章；只有 Commit / 回查判定 Commit 后，才写进真实 topic，消费者才读得到。</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="17" fill="#0f766e" font-weight="bold">全票通过：拿满 N−1 张回复才进临界区</text>
+  <rect x="250" y="54" width="180" height="46" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="84" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0f766e" font-weight="bold">请求者 A（想进入）</text>
+  <text x="96" y="128" font-family="sans-serif" font-size="13" fill="#1d4ed8">① 广播请求 (t,id)</text>
+  <text x="470" y="128" font-family="sans-serif" font-size="13" fill="#1d4ed8">② 各自裁决回复</text>
+  <rect x="40" y="140" width="120" height="40" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="100" y="166" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333333">节点 B ✓</text>
+  <rect x="170" y="140" width="120" height="40" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="230" y="166" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333333">节点 C ✓</text>
+  <rect x="300" y="140" width="120" height="40" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="360" y="166" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#b45309">节点 D ✗失联</text>
+  <rect x="430" y="140" width="120" height="40" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="490" y="166" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333333">节点 E ✓</text>
+  <path d="M340 100 L100 140" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+  <path d="M340 100 L230 140" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+  <path d="M340 100 L360 140" stroke="#b45309" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+  <path d="M340 100 L490 140" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+  <rect x="40" y="206" width="600" height="42" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+  <text x="56" y="232" font-family="sans-serif" font-size="13" fill="#333333">N=5 需要 4 票；D 失联只收到 3 票 → 永远等不齐 → 进不去（零容错）。</text>
+  <rect x="40" y="258" width="600" height="46" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1"/>
+  <text x="56" y="284" font-family="sans-serif" font-size="13" fill="#333333">改成多数派 3/5：容忍 2 个节点失联，任意两个多数派必有交集 → 换容错，降票数。</text>
+</svg>

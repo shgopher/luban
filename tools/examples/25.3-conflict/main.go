@@ -127,9 +127,10 @@ type mcStat struct {
 	maxBranches  float64 // 并发分支（极大版本）平均数
 	wrongWinner  float64 // LWW 选中的版本被其他版本因果支配的试验占比
 	vvLost       float64 // 若上层只保留一个值（误用 VV 而不合并），平均丢写
+	lwwLost      float64 // LWW 只保留最后一个值，覆盖掉多少个先前版本
 }
 
-func genVersions(r *rand.Rand, writes int, dropRate float64, skewMs float64) []version {
+func genVersions(r *rand.Rand, writes int, dropRate float64, skewMs float64) ([]version, int) {
 	seen := make([][]int, replicas) // 每个副本已见过的版本下标
 	skew := [replicas]float64{}
 	for i := range skew {
@@ -158,10 +159,10 @@ func genVersions(r *rand.Rand, writes int, dropRate float64, skewMs float64) []v
 			}
 		}
 	}
-	return vs
+	return vs, writes - 1
 }
 
-func analyze(vs []version) mcStat {
+func analyze(vs []version, lost int) mcStat {
 	n := len(vs)
 	dominated := make([]bool, n) // 被其他版本严格支配（有因果更晚的写）
 	anyConflict := false
@@ -200,7 +201,7 @@ func analyze(vs []version) mcStat {
 	}
 	// 若把 VV 结果「只留一个」误用：保留 stamp 最大的，丢掉其余极大版本
 	return mcStat{conflictRate: conflict, maxBranches: float64(heads),
-		wrongWinner: wrong, vvLost: float64(heads - 1)}
+		wrongWinner: wrong, vvLost: float64(heads - 1), lwwLost: float64(lost)}
 }
 
 func main() {
@@ -223,12 +224,13 @@ func main() {
 		r := rand.New(rand.NewSource(20261122))
 		var sum mcStat
 		for k := 0; k < tries; k++ {
-			vs := genVersions(r, writes, s.dropRate, s.skew)
-			st := analyze(vs)
+			vs, lost := genVersions(r, writes, s.dropRate, s.skew)
+			st := analyze(vs, lost)
 			sum.conflictRate += st.conflictRate
 			sum.maxBranches += st.maxBranches
 			sum.wrongWinner += st.wrongWinner
 			sum.vvLost += st.vvLost
+			sum.lwwLost += st.lwwLost
 		}
 		f := func(x float64) float64 { return x / tries }
 		row([]string{s.name,
@@ -236,10 +238,10 @@ func main() {
 			fmt.Sprintf("%.1f 个", f(sum.maxBranches)),
 			fmt.Sprintf("%.0f%%", 100*f(sum.wrongWinner)),
 			fmt.Sprintf("%.1f 次", f(sum.vvLost)),
-			fmt.Sprintf("%d 次", writes-1)},
+			fmt.Sprintf("%.0f 次", f(sum.lwwLost))},
 			[]int{30, 12, 14, 12, 12, 10})
 	}
-	fmt.Println("\n   读数：LWW 无论哪一行都只保留 1 个值 → 99 次写被静默覆盖；VV 保留全部并发分支（需业务合并），")
+	fmt.Println("\n   读数：LWW 无论是否有分区都只保留最后一个值，先前 99 次写被静默覆盖；VV 保留全部并发分支（需业务合并），")
 	fmt.Println("   但 VV 无法替你决定 A 和 C 谁对——它只回答「这两个写谁也没见过谁」。")
 
 	fmt.Println("\n③ 元数据开销（每个 key 每次写都要带）")

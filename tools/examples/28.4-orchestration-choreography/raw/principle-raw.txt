@@ -1,0 +1,11 @@
+$ cd tools/examples/28.4-orchestration-choreography/principle
+$ go run .
+t=0  审批定时器：写持久化 store[t=3]，同时放内存 timer[t=3]
+t=1  进程重启：内存 timer=0（丢了）；store 里仍有 t=3
+t=3  扫持久化 store 到期项：[stop-1:审批] → 触发审批超时升级
+t=3  实例 A 钉住 v1 启动，已完成「预留库存」；此时定义升级为 v2
+t=4  实例 A 仍按 v1 走下一步：扣款（不会被插入 v2 的主管审批）
+t=4  新实例 B 按 v2 走第一步：预留库存
+
+# 远程 Linux（GOOS=linux GOARCH=amd64 交叉编译后跑 /tmp/wf284p-linux）输出与上逐字一致。
+# 环境：本机 macOS arm64 / Go 1.27.1；远程 Linux 6.8.0-48 x86_64 / Go 1.24.5。

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#0f766e">两个向量比大小的三种结果</text>
+  <text x="24" y="60" font-size="13" fill="#57534e">判据只看逐分量比较；三种结果覆盖全部情况，没有第四种</text>
+
+  <!-- 情形1 因果 -->
+  <rect x="24" y="84" width="200" height="220" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="124" y="110" font-size="15" font-weight="700" fill="#0f766e" text-anchor="middle">① a → b 因果</text>
+  <text x="40" y="140" font-size="12" fill="#57534e">每个分量都满足：</text>
+  <text x="40" y="166" font-size="13" fill="#1c1917">a[i] ≤ b[i]</text>
+  <text x="40" y="190" font-size="12" fill="#57534e">且至少一个严格小：</text>
+  <text x="40" y="216" font-size="13" fill="#1c1917">a[i] &lt; b[i]</text>
+  <text x="40" y="246" font-size="12" fill="#0f766e" font-weight="600">例 [2,0,0] → [2,1,0]</text>
+  <text x="40" y="268" font-size="11" fill="#57534e">0&lt;1 严格，其余相等</text>
+  <text x="40" y="292" font-size="11" fill="#57534e">→ 能判定先后</text>
+
+  <!-- 情形2 反向因果 -->
+  <rect x="240" y="84" width="200" height="220" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="340" y="110" font-size="15" font-weight="700" fill="#1d4ed8" text-anchor="middle">② b → a 反向</text>
+  <text x="256" y="140" font-size="12" fill="#57534e">把①的 a、b 对调：</text>
+  <text x="256" y="166" font-size="13" fill="#1c1917">b[i] ≤ a[i]</text>
+  <text x="256" y="190" font-size="12" fill="#57534e">且至少一个严格小：</text>
+  <text x="256" y="216" font-size="13" fill="#1c1917">b[i] &lt; a[i]</text>
+  <text x="256" y="246" font-size="12" fill="#1d4ed8" font-weight="600">例 [2,1,0] → [2,0,0]</text>
+  <text x="256" y="268" font-size="11" fill="#57534e">1&gt;0 反向严格</text>
+  <text x="256" y="292" font-size="11" fill="#57534e">→ 方向相反，仍是因果</text>
+
+  <!-- 情形3 并发 -->
+  <rect x="456" y="84" width="200" height="220" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="556" y="110" font-size="15" font-weight="700" fill="#dc2626" text-anchor="middle">③ a ∥ b 并发</text>
+  <text x="472" y="140" font-size="12" fill="#57534e">两个方向都不成立：</text>
+  <text x="472" y="166" font-size="13" fill="#1c1917">存在 i 使 a[i] &gt; b[i]</text>
+  <text x="472" y="190" font-size="13" fill="#1c1917">存在 j 使 a[j] &lt; b[j]</text>
+  <text x="472" y="218" font-size="12" fill="#57534e">即「互有大小」</text>
+  <text x="472" y="246" font-size="12" fill="#dc2626" font-weight="600">例 [1,0,0] ∥ [0,0,1]</text>
+  <text x="472" y="268" font-size="11" fill="#57534e">第0位 1&gt;0，第2位 0&lt;1</text>
+  <text x="472" y="292" font-size="11" fill="#57534e">→ 无因果，需合并</text>
+
+  <text x="24" y="326" font-size="11" fill="#57534e">完全相等（a[i]=b[i] 全分量）单独处理：幂等，同一个事件，不算因果也不算并发。</text>
+</svg>

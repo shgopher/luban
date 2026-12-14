@@ -1,0 +1,16 @@
+mysql=8.0.46 go=go1.27.1 payment=http://127.0.0.1:18112
+-- A 正常单 + 重放 + 重复建单
+ok2412       DONE               used=2 remaining=1 sold=1 written=1 actions=3 HTTP 200 PAID post=sold_rows=1 hist_rows=1
+ok2412       DONE               used=2 remaining=1 sold=1 written=1 actions=3 replay post=sold_rows=0 hist_rows=0
+ok2412       duplicate_create=Error 1062 (23000): Duplicate entry 'ok2412' for key 'fs2412_orders.PRIMARY'
+-- B 库存不足
+nostock2412  CANCELLED          used=0 remaining=0 sold=1 written=0 actions=3 stock rows=0 -> undo times
+-- C 超过限购
+limit2412    CANCELLED          used=2 remaining=2 sold=1 written=0 actions=1 limit rows=0
+-- D 支付明确失败
+payfail2412  ROLLED_BACK        used=0 remaining=2 sold=1 written=0 actions=3 HTTP 402 FAILED
+-- E 支付回包丢失，查到已付
+lostack2412  DONE               used=2 remaining=1 sold=2 written=1 actions=3 Get "http://127.0.0.1:18112/charge?order=lostack2412": context deadline exceeded query=HTTP 200 PAID post=sold_rows=1 hist_rows=1
+-- F 支付终态未知，对账后推进
+unknown2412  PENDING_RECONCILE  used=2 remaining=1 sold=1 written=0 actions=1 HTTP 408 UNKNOWN query=HTTP 200 UNKNOWN
+unknown2412  DONE               used=2 remaining=1 sold=2 written=1 actions=3 reconcile query=HTTP 200 PAID post=sold_rows=1 hist_rows=1

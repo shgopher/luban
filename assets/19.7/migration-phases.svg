@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="迁移四阶段：准备、追平、切换、清理，以及从切换回退到旧节点的回滚箭头">
+  <rect width="960" height="430" fill="#fcfbf8"/>
+  <text x="40" y="52" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="26" font-weight="700" fill="#0f766e">迁移四阶段与回滚点</text>
+  <text x="40" y="82" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="15" fill="#444">顺序固定：先追平、再切换、后清理；旧节点在清理前始终保持可写，才有回滚点</text>
+
+  <g font-family="-apple-system, 'PingFang SC', sans-serif">
+    <rect x="40" y="120" width="190" height="126" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="152" font-size="18" font-weight="700" fill="#0f766e">① 准备</text>
+    <text x="60" y="180" font-size="14" fill="#333">新节点入集群</text>
+    <text x="60" y="204" font-size="14" fill="#333">元数据登记</text>
+    <text x="60" y="228" font-size="14" fill="#333">限速 ≤ 50%</text>
+
+    <rect x="270" y="120" width="190" height="126" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="290" y="152" font-size="18" font-weight="700" fill="#0f766e">② 追平</text>
+    <text x="290" y="180" font-size="14" fill="#333">快照拷贝 + 增量回放</text>
+    <text x="290" y="204" font-size="14" fill="#333">until backlog = 0</text>
+    <text x="290" y="228" font-size="14" fill="#b45309">写入速率 &lt; 迁移带宽</text>
+
+    <rect x="500" y="120" width="190" height="126" rx="12" fill="#fdf3e7" stroke="#b45309" stroke-width="2"/>
+    <text x="520" y="152" font-size="18" font-weight="700" fill="#b45309">③ 切换</text>
+    <text x="520" y="180" font-size="14" fill="#333">先切读 10→50→100%</text>
+    <text x="520" y="204" font-size="14" fill="#333">再切写；窗口内双写</text>
+    <text x="520" y="228" font-size="14" fill="#333">记录位点，可回退</text>
+
+    <rect x="730" y="120" width="190" height="126" rx="12" fill="#eaf0fb" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="750" y="152" font-size="18" font-weight="700" fill="#1d4ed8">④ 清理</text>
+    <text x="750" y="180" font-size="14" fill="#333">观察数日</text>
+    <text x="750" y="204" font-size="14" fill="#333">旧副本转只读/备份</text>
+    <text x="750" y="228" font-size="14" fill="#333">最后才回收空间</text>
+
+    <g stroke="#0f766e" stroke-width="2" fill="none">
+      <path d="M230 183 L266 183" marker-end="url(#arrow-teal)"/>
+      <path d="M460 183 L496 183" marker-end="url(#arrow-teal)"/>
+      <path d="M690 183 L726 183" marker-end="url(#arrow-teal)"/>
+    </g>
+
+    <path d="M700 260 C700 320 520 340 380 300 C350 291 340 275 350 250" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#arrow-amber)"/>
+    <rect x="410" y="316" width="330" height="34" rx="8" fill="#fdf3e7" stroke="#b45309"/>
+    <text x="425" y="339" font-size="14" fill="#b45309">回滚：读/写指回旧节点，旧库未删、位点可查</text>
+
+    <rect x="40" y="368" width="880" height="42" rx="10" fill="#fff" stroke="#c9c4b8"/>
+    <text x="56" y="394" font-size="14" fill="#333">追不平的判据：每轮新增写 &gt; 每轮回放量 → backlog 逐轮变大（3 → 6 → 9 → 12），此时禁止切换</text>
+  </g>
+
+  <defs>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

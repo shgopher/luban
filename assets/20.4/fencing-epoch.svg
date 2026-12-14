@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="令牌丢失后由唯一重建者把纪元从一加到二，旧纪元令牌再出现时被 fencing 拒绝">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <text x="340" y="32" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1f2937">重建令牌：唯一权威 + 纪元 fencing</text>
+
+  <rect x="36" y="66" width="150" height="56" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="111" y="89" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#b45309">旧令牌 A:1</text>
+  <text x="111" y="109" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">持有者崩溃，没传出</text>
+
+  <line x1="190" y1="94" x2="252" y2="94" stroke="#b45309" stroke-width="3" marker-end="url(#arrowAmber)"/>
+
+  <rect x="256" y="66" width="176" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="344" y="89" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0f766e">SETNX 抢唯一重建权</text>
+  <text x="344" y="109" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#0f766e">INCR epoch → 2</text>
+
+  <line x1="436" y1="94" x2="496" y2="94" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow3)"/>
+
+  <rect x="500" y="66" width="144" height="56" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="572" y="89" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#0f766e">新令牌 A:2</text>
+  <text x="572" y="109" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">旧令牌自动作废</text>
+
+  <path d="M 111 126 L 111 188 L 300 188" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowAmber)"/>
+  <text x="150" y="178" font-family="sans-serif" font-size="13" fill="#b45309">旧令牌迟到重放</text>
+
+  <rect x="304" y="164" width="150" height="48" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="379" y="194" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1d4ed8">EVAL 检查 epoch</text>
+
+  <line x1="458" y1="188" x2="510" y2="188" stroke="#b45309" stroke-width="3" marker-end="url(#arrowAmber)"/>
+  <rect x="514" y="164" width="132" height="48" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="580" y="194" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#b45309">STALE_EPOCH 拒绝</text>
+
+  <text x="340" y="260" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1f2937">重建只有一次成功；纪元不匹配时，旧凭证再真也进不去</text>
+  <text x="340" y="282" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1d4ed8">本图对应生产版场景 2 的真实回显：RECOVERED epoch=2，重放 rc=3</text>
+</svg>

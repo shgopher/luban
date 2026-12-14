@@ -1,0 +1,19 @@
+== 本地事务：扣款 + 写 outbox 同一事务 ==
+  提交后：alice=900 bob=100
+  outbox RUN-1：status=0(NEW) retries=0
+
+== relay 投递 + 消费端幂等 ==
+  relay：投递 RUN-1 到 MQ → status=SENT(1)
+  消费 RUN-1：首次消费：发积分
+  消费 RUN-1：重复消息：幂等挡住，丢弃
+
+== 重复投递窗口：status 更新失败后重发 ==
+  第1轮：投递 RUN-2 成功，但 UPDATE status 失败 → 仍 NEW(0)，retries+1
+  第2轮：重投 RUN-2 → status=SENT(1)
+  消费 RUN-2：首次消费：发积分
+  消费 RUN-2：重复消息：幂等挡住，丢弃
+  outbox RUN-2：status=1(SENT) retries=1
+
+== 失败路径1：业务重复提交撞唯一键 ==
+  重复提交 RUN-1 → ERROR 1062：Error 1062 (23000): Duplicate entry 'RUN-1' for key 'outbox246.PRIMARY'
+  事务回滚：alice 提交前=800 提交后=800（没有再次扣款）

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 540" width="900" height="540" role="img" aria-label="一致窗口时序图：同库本地事务提交前后没有中间态；两阶段提交在prepare后进入等待窗口，余额可见但冻结不放；Saga和本地消息表在扣款成功到补偿或投递成功之间存在窗口，靠幂等和对账把账补平">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:16px;fill:#1f2937}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .grid{stroke:#d1d5db;stroke-width:1;stroke-dasharray:4 4}
+    </style>
+  </defs>
+  <rect class="bg" width="900" height="540"/>
+  <text class="h" x="36" y="40">同一笔转账的四条时间线：中间态不会被取消，只会被补平</text>
+
+  <line class="grid" x1="250" y1="76" x2="250" y2="470"/>
+  <line class="grid" x1="410" y1="76" x2="410" y2="470"/>
+  <line class="grid" x1="570" y1="76" x2="570" y2="470"/>
+  <line class="grid" x1="730" y1="76" x2="730" y2="470"/>
+  <text class="s" x="228" y="68">t0 开始</text>
+  <text class="s" x="392" y="68">t1 库1扣款</text>
+  <text class="s" x="552" y="68">t2 库2/补偿</text>
+  <text class="s" x="712" y="68">t3 对账完成</text>
+
+  <rect class="box" x="36" y="86" width="828" height="82"/>
+  <text class="t" x="54" y="114">本地事务（24.1）：A=1000 B=1000 → 一次提交 → A=900 B=1100</text>
+  <text class="s" x="54" y="140">窗口长度 0：要么全成，要么整组回滚，别人看不到 900/1000 这种半截状态</text>
+
+  <rect class="blue" x="36" y="184" width="828" height="88"/>
+  <text class="t" x="54" y="212">2PC（24.2）：prepare 后 A可用=900、冻结=100，B 挂起 1 笔</text>
+  <rect class="amber" x="410" y="222" width="320" height="24"/>
+  <text class="s" x="416" y="239">协调者缺席 → 冻结不释放，等待</text>
+  <text class="s" x="54" y="262">一致性靠阻塞换来；3PC 用超时赌，分区时仍可能两边判断相反</text>
+
+  <rect class="amber" x="36" y="288" width="828" height="88"/>
+  <text class="t" x="54" y="316">Saga（24.5）：T1 后 A=900 B=1000，T2 失败才逆序补偿</text>
+  <rect class="amber" x="410" y="326" width="320" height="24"/>
+  <text class="s" x="416" y="343">窗口里余额少 100，别的请求看得见</text>
+  <text class="s" x="54" y="364">补偿把钱加回来：A=1000 B=1000；它不提供隔离，只提供最终收场</text>
+
+  <rect class="box" x="36" y="392" width="828" height="74"/>
+  <text class="t" x="54" y="420">本地消息表 / 事务消息（24.6、24.7）：业务和待发消息同库落盘</text>
+  <text class="s" x="54" y="444">消息重试至少一次，对端幂等 + 主动查询把重复与漏投递补平</text>
+
+  <text class="s" x="36" y="500">读图方法：看橙色带的长度，不看「最终一致」四个字；窗口越长，越要回答「窗口里谁看见了什么」。</text>
+</svg>

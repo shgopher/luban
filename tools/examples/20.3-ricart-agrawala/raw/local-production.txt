@@ -1,0 +1,40 @@
+=== 前置：镜像 / 容器 ===
+容器 luban203-etcd 已存在，复用并启动
+etcdctl version: 3.5.16
+API version: 3.5
+命名空间=/luban203/1797177241
+
+=== 准备：短租约占位后自然到期，让 5 个票键回到空（不删任何对象）===
+票键1当前值=<empty>
+
+=== 场景1：全票进入——5 票键全空，一次 txn 全占位 -> SUCCESS ===
+全票 txn 结果=SUCCESS
+占位后票键1值=A 票键5值=A
+进入临界区=true
+
+=== 场景2：一个节点不可达（票键3被占）-> 全票 txn FAILURE（零容错）===
+票键3值=BLOCKED
+全票 txn 结果=FAILURE
+任一节点不可达即进不去=true
+
+=== 场景3：多数派降级——只要求 3/5 票键为空，容忍 2 个被占 ===
+被占票键数=2（node3,node4）
+多数派(3/5) txn 结果=SUCCESS
+全票(5/5) txn 结果=FAILURE
+多数派容忍少数故障=true
+
+=== 场景4：租约到期自动放票（对应节点恢复 / 持锁者崩溃）===
+到期前票键1值=Q
+到期前租约=lease 6a6ca270181d8aac granted with TTL(20s), remaining(19s)
+到期后租约=lease 6a6ca270181d8aac already expired
+到期后票键1值=<empty>
+
+=== 失败路径（真实报错与退出码）===
+错误端点：rc=1 connection refused
+非法租约ID：rc=128 bad lease ID (strconv.ParseInt: parsing "deadbeefdeadbeef": value out of range), expecting ID in Hex
+全票被拒：txn结果=FAILURE（任一票键被占时必须 FAILURE）
+
+=== 可退：只读核对，不写不删 ===
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 2.096709ms
+只读复核票键3值=
+退出码=0（只读核对完成，未删除任何键/容器）

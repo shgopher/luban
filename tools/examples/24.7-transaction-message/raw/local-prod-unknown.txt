@@ -1,0 +1,26 @@
+发事务消息：topic=T247_OrderTx orderID=order-247-unknown-1797158091266
+time="2026-12-13T18:34:51+08:00" level=info msg="the topic route info changed" changeTo="{\"OrderTopicConf\":\"\",\"queueDatas\":[{\"brokerName\":\"broker-a\",\"readQueueNums\":4,\"writeQueueNums\":4,\"perm\":6,\"topicSynFlag\":0}],\"brokerDatas\":[{\"cluster\":\"DefaultCluster\",\"brokerName\":\"broker-a\",\"brokerAddrs\":{\"0\":\"127.0.0.1:10911\"}}]}" changedFrom="<nil>" topic=T247_OrderTx
+  本地事务：order-247-unknown-1797158091266 → COMMITTED
+time="2026-12-13T18:34:51+08:00" level=error msg="executeLocalTransaction but state unexpected" localState=3 message="[topic=T247_OrderTx, body=order-247-unknown-1797158091266, Flag=0, properties=map[PGROUP:G247_OrderTxProducer TRAN_MSG:true UNIQ_KEY:C0A801051B4A0000000041c8fcf80001 __transactionId__:C0A801051B4A0000000041c8fcf80001], TransactionId=C0A801051B4A0000000041c8fcf80001]"
+  发送返回：SendResult [sendStatus=0, msgIds=C0A801051B4A0000000041c8fcf80001, offsetMsgId=7F00000100002A9F0000000000000A0E, queueOffset=4, messageQueue=MessageQueue [topic=T247_OrderTx, brokerName=broker-a, queueId=1]]
+  等待 Broker 回查 55s …
+  ↻ 第1次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第2次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第3次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第4次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第5次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第6次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第7次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第8次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第9次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第10次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第11次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第12次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第13次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第14次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+  ↻ 第15次回查 order-247-unknown-1797158091266：查表无结论 → UNKNOWN
+完成。
+time="2026-12-13T18:35:46+08:00" level=info msg="The RMQClient stopping do rebalance" clientID=192.168.1.5@72522
+time="2026-12-13T18:35:46+08:00" level=info msg="The RMQClient stopping clean off line broker and heart beat" clientID=192.168.1.5@72522
+time="2026-12-13T18:35:46+08:00" level=info msg="The RMQClient stopping update name server domain info." clientID=192.168.1.5@72522
+time="2026-12-13T18:35:46+08:00" level=info msg="will remove client from clientMap" clientID=192.168.1.5@72522

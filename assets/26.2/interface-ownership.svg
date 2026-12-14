@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 330" width="900" height="330" role="img" aria-labelledby="t d">
+  <title id="t">接口放在实现包与调用方的分水岭</title>
+  <desc id="d">左侧：接口定义在 mysqlrepo 实现包，应用层必须 import 实现包，源码依赖方向没有反转，是假倒置。右侧：接口定义在 app 调用方，实现包反过来 import app，是真倒置。</desc>
+  <rect width="900" height="330" fill="#fcfbf8"/>
+  <style>
+    .lbl{font:15px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .small{font:13px -apple-system,"PingFang SC",sans-serif;fill:#4b5563}
+    .bad{font:600 16px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+    .good{font:600 16px -apple-system,"PingFang SC",sans-serif;fill:#1d4ed8}
+    .bx{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .bb{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .bg{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .ab{stroke:#b45309;stroke-width:2.5;fill:none;marker-end:url(#mb)}
+    .ag{stroke:#1d4ed8;stroke-width:2.5;fill:none;marker-end:url(#mg)}
+  </style>
+  <defs>
+    <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+    <marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+  </defs>
+
+  <text x="30" y="34" class="bad">假倒置：接口在实现方</text>
+  <rect x="30" y="54" width="160" height="150" class="bx"/>
+  <text x="110" y="82" class="lbl" text-anchor="middle">app</text>
+  <text x="110" y="108" class="small" text-anchor="middle">NewService(</text>
+  <text x="110" y="128" class="small" text-anchor="middle">mysqlrepo.UserRepo)</text>
+  <text x="110" y="156" class="small" text-anchor="middle">必须 import</text>
+  <text x="110" y="176" class="small" text-anchor="middle">实现包</text>
+  <path d="M190 125 L250 125" class="ab"/>
+  <rect x="250" y="54" width="240" height="150" class="bb"/>
+  <text x="370" y="82" class="lbl" text-anchor="middle">mysqlrepo（实现方）</text>
+  <text x="370" y="110" class="small" text-anchor="middle">type UserRepo interface</text>
+  <text x="370" y="134" class="small" text-anchor="middle">FindByPhone / BulkInsert</text>
+  <text x="370" y="162" class="small" text-anchor="middle">接口由供应商写采购单</text>
+  <text x="370" y="186" class="small" text-anchor="middle">还塞进自己方便的方法</text>
+  <text x="30" y="236" class="small">换存储：改 app 的 import。方向没变，只是绕了一圈。</text>
+
+  <line x1="510" y1="30" x2="510" y2="300" stroke="#d6d3d1" stroke-width="1"/>
+
+  <text x="540" y="34" class="good">真倒置：接口在调用方</text>
+  <rect x="540" y="54" width="240" height="150" class="bg"/>
+  <text x="660" y="82" class="lbl" text-anchor="middle">app（调用方）</text>
+  <text x="660" y="110" class="small" text-anchor="middle">type UserRepo interface</text>
+  <text x="660" y="134" class="small" text-anchor="middle">只写用得到的方法</text>
+  <text x="660" y="162" class="small" text-anchor="middle">NewService(repo UserRepo)</text>
+  <text x="660" y="186" class="small" text-anchor="middle">需求属于提出需求的一方</text>
+  <path d="M780 125 L830 125" class="ag"/>
+  <rect x="830" y="54" width="50" height="150" class="bx"/>
+  <text x="855" y="118" class="small" text-anchor="middle">mysql</text>
+  <text x="855" y="140" class="small" text-anchor="middle">repo</text>
+  <text x="855" y="162" class="small" text-anchor="middle">import</text>
+  <text x="855" y="184" class="small" text-anchor="middle">app</text>
+  <text x="540" y="236" class="small">换存储：新增 pgUserRepo，只改组装点 1 行。源码依赖方向真的反转了。</text>
+
+  <text x="30" y="288" class="small">判据：接口放在哪，决定的是「import 指向谁」，不是「有没有写 interface」。</text>
+</svg>

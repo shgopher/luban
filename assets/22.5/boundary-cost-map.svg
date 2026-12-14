@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-label="四条理论边界分别指向四笔工程成本：CAP 指向一致性与可用性取舍，FLP 指向超时与切主，拜占庭指向三倍副本与签名，两将军指向幂等对账">
+  <rect width="900" height="520" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="700" fill="#1f2937">每条理论边界，都对应一笔必须付的工程成本</text>
+  <text x="450" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">左边是「定理说了什么」，右边是「代码里要多写什么」</text>
+
+  <!-- CAP -->
+  <rect x="40" y="96" width="180" height="76" rx="10" fill="#0f766e"/>
+  <text x="130" y="126" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#ffffff">CAP</text>
+  <text x="130" y="150" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff">分区时 C 与 A 二选一</text>
+  <line x1="220" y1="134" x2="340" y2="134" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <rect x="350" y="96" width="510" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="366" y="124" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">按业务分级：资金选 CP，feed 选 AP</text>
+  <text x="366" y="150" font-family="system-ui, sans-serif" font-size="13" fill="#b45309">代价：选 CP 牺牲少数派可用；选 AP 留下对账</text>
+
+  <!-- FLP -->
+  <rect x="40" y="200" width="180" height="76" rx="10" fill="#1d4ed8"/>
+  <text x="130" y="230" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#ffffff">FLP</text>
+  <text x="130" y="254" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff">异步+崩溃下无确定共识</text>
+  <line x1="220" y1="238" x2="340" y2="238" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <rect x="350" y="200" width="510" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="366" y="228" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">超时 + 随机化 + 部分同步假设</text>
+  <text x="366" y="254" font-family="system-ui, sans-serif" font-size="13" fill="#b45309">代价：超时误判切主，GST 前短时不可用</text>
+
+  <!-- Byzantine -->
+  <rect x="40" y="304" width="180" height="76" rx="10" fill="#0f766e"/>
+  <text x="130" y="334" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#ffffff">拜占庭</text>
+  <text x="130" y="358" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff">要 3f+1 才能容 f 个作恶</text>
+  <line x1="220" y1="342" x2="340" y2="342" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <rect x="350" y="304" width="510" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="366" y="332" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">多副本 + 签名 + 审计</text>
+  <text x="366" y="358" font-family="system-ui, sans-serif" font-size="13" fill="#b45309">代价：f=1 就从 3 副本涨到 4 副本，还要签名</text>
+
+  <!-- Two generals -->
+  <rect x="40" y="408" width="180" height="76" rx="10" fill="#1d4ed8"/>
+  <text x="130" y="438" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#ffffff">两将军</text>
+  <text x="130" y="462" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#ffffff">确认的确认没有终点</text>
+  <line x1="220" y1="446" x2="340" y2="446" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <rect x="350" y="408" width="510" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="366" y="436" font-family="system-ui, sans-serif" font-size="14" fill="#1f2937">幂等键 + 有限重试 + 对账</text>
+  <text x="366" y="462" font-family="system-ui, sans-serif" font-size="13" fill="#b45309">代价：业务多一张去重表，多一道对账流程</text>
+
+  <defs>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

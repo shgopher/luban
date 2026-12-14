@@ -1,0 +1,37 @@
+$ uname -srm && go version
+Linux 6.8.0-48-generic x86_64
+go version go1.24.5 linux/amd64
+$ go build -o checker .
+$ ./checker -deps fixtures/principle.deps
+环: 1 条 (example.com/shop/order -> example.com/shop/payment -> example.com/shop/order)
+跨模块内部依赖: 1 处
+  违规: example.com/shop/order -> example.com/shop/user/internal/model
+最高扇入: example.com/shop/common = 3
+rc=1
+$ ./checker -deps fixtures/principle.deps -dry-run
+环: 1 条 (example.com/shop/order -> example.com/shop/payment -> example.com/shop/order)
+跨模块内部依赖: 1 处
+  违规: example.com/shop/order -> example.com/shop/user/internal/model
+最高扇入: example.com/shop/common = 3
+rc=0
+$ cd production && go list -e -f ... ./...
+(written to fixtures/before.deps) rc=0
+$ ./checker -deps fixtures/before.deps
+环: 1 条 (example.com/shop/order -> example.com/shop/payment -> example.com/shop/order)
+跨模块内部依赖: 1 处
+  违规: example.com/shop/order -> example.com/shop/user/internal/model
+最高扇入: example.com/shop/common = 2
+rc=1
+$ cd production-fixed && go list -e -f ... ./...
+(written to fixtures/after.deps) rc=0
+$ ./checker -deps fixtures/after.deps
+环: 0 条
+跨模块内部依赖: 0 处
+最高扇入: example.com/shop/common = 2
+rc=0
+$ ./checker -deps fixtures/nope.deps
+rc=2
+$ ./checker
+rc=2
+读取依赖清单失败: open fixtures/nope.deps: no such file or directory
+缺少 -deps 参数

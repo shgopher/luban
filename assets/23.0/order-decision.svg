@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" width="900" height="580" role="img" aria-label="因果判定图：同进程先后或有消息链才是 happened-before，没有链就是并发；Lamport 能排序不能反推，向量时钟能判并发，HLC 给一个单调且贴近真实时间的值">
+  <defs>
+    <marker id="arr23b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:16px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .ln{stroke:#0f766e;stroke-width:2;marker-end:url(#arr23b)}
+      .dash{stroke:#b45309;stroke-width:2;stroke-dasharray:6 5}
+    </style>
+  </defs>
+  <rect class="bg" width="900" height="580"/>
+  <text class="h" x="30" y="40">因果判定：有没有链，决定能说多少</text>
+
+  <rect class="box" x="30" y="62" width="840" height="118"/>
+  <text class="t" x="50" y="90">p1： a=1 ──▶ b=2 ──── 发消息（带上 2） ────┐</text>
+  <text class="t" x="50" y="122">p2：                        收消息 c=3 ──▶ d=4</text>
+  <text class="t" x="50" y="154">p3： e1=1 ──▶ e2=2 ──▶ e3=3　　（与 p1/p2 没有消息往来）</text>
+  <line class="ln" x1="286" y1="108" x2="470" y2="136"/>
+  <line class="dash" x1="470" y1="170" x2="470" y2="196"/>
+  <text class="s" x="486" y="170">p3 这条线没有箭头连出去</text>
+
+  <rect class="blue" x="30" y="202" width="410" height="78"/>
+  <text class="t" x="48" y="228">有链：happened-before（a → b）</text>
+  <text class="s" x="48" y="252">同进程前一步先于后一步；发消息先于收消息；</text>
+  <text class="s" x="48" y="272">传递：a→b 且 b→c 则 a→c。例：b→c 成立</text>
+
+  <rect class="amber" x="460" y="202" width="410" height="78"/>
+  <text class="t" x="478" y="228">没链：并发（a ∥ b）</text>
+  <text class="s" x="478" y="252">两个方向都推不出；例：a∥e1、d∥e3</text>
+  <text class="s" x="478" y="272">不是「同时发生」，可以相隔几分钟</text>
+
+  <line class="ln" x1="235" y1="280" x2="235" y2="326"/>
+  <line class="ln" x1="665" y1="280" x2="665" y2="326"/>
+
+  <rect class="box" x="30" y="328" width="410" height="86"/>
+  <text class="t" x="48" y="354">Lamport：1 个整数</text>
+  <text class="s" x="48" y="378">有因果必有序：1 &lt; 3 不能反推；</text>
+  <text class="s" x="48" y="398">a=1 与 e3=3 并发，却一小一大</text>
+
+  <rect class="box" x="460" y="328" width="410" height="86"/>
+  <text class="t" x="478" y="354">向量时钟：N 个整数</text>
+  <text class="s" x="478" y="378">逐位比：全小于才是先后，互有大小即并发；</text>
+  <text class="s" x="478" y="398">[1,0,0] ∥ [0,0,1]，元数据 O(N)</text>
+
+  <rect class="blue" x="30" y="438" width="410" height="86"/>
+  <text class="t" x="48" y="464">HLC：(pt, l) 一对数</text>
+  <text class="s" x="48" y="488">物理分量贴近真实时间、逻辑计数保单调；</text>
+  <text class="s" x="48" y="508">回拨到 99 仍得 (101,1)，但判不出并发</text>
+
+  <rect class="amber" x="460" y="438" width="410" height="86"/>
+  <text class="t" x="478" y="464">选型的四个问题</text>
+  <text class="s" x="478" y="488">排序 → Lamport；判冲突 → 向量；范围查询 → HLC；</text>
+  <text class="s" x="478" y="508">可证先后且能等 → TrueTime 区间 + 2ε</text>
+
+  <text class="s" x="30" y="552">判据只有一条：有没有消息链。数字大小、相隔多久、钟准不准，都不是并发的判据。</text>
+</svg>

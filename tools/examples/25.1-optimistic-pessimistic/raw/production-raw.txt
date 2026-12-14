@@ -1,0 +1,11 @@
+MySQL 8.0.46 表 orders251 已就绪
+A/B 都读到：version=0 status=created
+无版本核对：A 写 paid_by_A，B 后写 paid_by_B：status=paid_by_B version=0
+B 先提交 CAS(version=0)：影响行数=1
+A 用旧 version=0 提交：影响行数=0（0 表示冲突）
+A 重读 version=1 重试：影响行数=1
+乐观重试成功：status=paid_by_A version=2
+A 已 FOR UPDATE 锁住 id=43210（version=0），未提交
+B 等待 2.2s 后报错：Error 1205 (HY000): Lock wait timeout exceeded; try restarting transaction
+A 提交后 B 重试 FOR UPDATE 成功：status=created version=0
+已回滚到初值：status=created version=0

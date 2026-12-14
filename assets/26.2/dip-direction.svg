@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d">
+  <title id="t">依赖倒置前后的源码依赖方向</title>
+  <desc id="d">上半部分：应用层直接依赖具体实现 mysqlUserRepo 与阿里云短信客户端，箭头指向易变细节。下半部分：应用层定义 UserRepo 与 SMS 接口，实现包反过来依赖接口，箭头指向稳定的抽象。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <style>
+    .lbl{font:16px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .small{font:13px -apple-system,"PingFang SC",sans-serif;fill:#4b5563}
+    .head{font:600 17px -apple-system,"PingFang SC",sans-serif;fill:#0f766e}
+    .bad{font:600 15px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+    .good{font:600 15px -apple-system,"PingFang SC",sans-serif;fill:#1d4ed8}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .boxb{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .boxg{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .arr{stroke:#b45309;stroke-width:2.5;fill:none;marker-end:url(#ab)}
+    .arrg{stroke:#1d4ed8;stroke-width:2.5;fill:none;marker-end:url(#ag)}
+  </style>
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+  </defs>
+
+  <text x="30" y="36" class="bad">改造前：高层 → 低层（依赖指向易变细节）</text>
+  <rect x="30" y="56" width="200" height="62" class="box"/>
+  <text x="130" y="82" class="lbl" text-anchor="middle">RegisterService</text>
+  <text x="130" y="104" class="small" text-anchor="middle">业务规则 / 稳定</text>
+  <path d="M230 87 L330 87" class="arr"/>
+  <rect x="330" y="56" width="210" height="62" class="boxb"/>
+  <text x="435" y="82" class="lbl" text-anchor="middle">mysqlUserRepo</text>
+  <text x="435" y="104" class="small" text-anchor="middle">换库就要改它</text>
+  <path d="M540 87 L640 87" class="arr"/>
+  <rect x="640" y="56" width="230" height="62" class="boxb"/>
+  <text x="755" y="82" class="lbl" text-anchor="middle">阿里云短信客户端</text>
+  <text x="755" y="104" class="small" text-anchor="middle">换厂商就要改它</text>
+  <text x="30" y="146" class="small">业务代码里出现 new(*mysqlUserRepo) / new(*aliyunSMSClient)：单测必须连真库、真短信。</text>
+
+  <line x1="30" y1="170" x2="870" y2="170" stroke="#d6d3d1" stroke-width="1"/>
+
+  <text x="30" y="204" class="good">改造后：双方都依赖抽象（接口由调用方定义）</text>
+  <rect x="300" y="222" width="300" height="126" class="boxg"/>
+  <text x="450" y="250" class="good" text-anchor="middle">app（调用方）</text>
+  <text x="450" y="278" class="lbl" text-anchor="middle">type UserRepo interface { ... }</text>
+  <text x="450" y="302" class="lbl" text-anchor="middle">type SMS interface { ... }</text>
+  <text x="450" y="328" class="small" text-anchor="middle">RegisterService 只认识这两个接口</text>
+
+  <rect x="30" y="240" width="200" height="90" class="box"/>
+  <text x="130" y="268" class="lbl" text-anchor="middle">mysqlUserRepo</text>
+  <text x="130" y="292" class="small" text-anchor="middle">实现 UserRepo</text>
+  <text x="130" y="312" class="small" text-anchor="middle">import app</text>
+  <path d="M230 285 L300 285" class="arrg"/>
+
+  <rect x="670" y="240" width="200" height="90" class="box"/>
+  <text x="770" y="268" class="lbl" text-anchor="middle">httpSMS</text>
+  <text x="770" y="292" class="small" text-anchor="middle">实现 SMS</text>
+  <text x="770" y="312" class="small" text-anchor="middle">import app</text>
+  <path d="M670 285 L600 285" class="arrg"/>
+
+  <text x="30" y="382" class="small">组装点 main() 只有一个地方知道「用哪个实现」：换库、换厂商、写 fake，业务代码零改动。</text>
+</svg>

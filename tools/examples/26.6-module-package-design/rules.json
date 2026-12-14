@@ -1,0 +1,22 @@
+{
+  "scopes": [
+    {
+      "name": "domain-pure",
+      "prefix": "example.com/shop/internal/domain",
+      "deny": [
+        "example.com/shop/internal/app",
+        "example.com/shop/internal/adapter",
+        "example.com/shop/internal/util",
+        "example.com/shop/internal/infra",
+        "gorm.io/gorm"
+      ]
+    },
+    {
+      "name": "adapter-isolation",
+      "prefix": "example.com/shop/internal/adapter/",
+      "deny": [
+        "example.com/shop/internal/adapter/"
+      ]
+    }
+  ]
+}

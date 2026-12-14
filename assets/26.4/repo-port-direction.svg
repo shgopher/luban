@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-labelledby="t d">
+  <title id="t">仓储接口放在领域侧与放在应用层的依赖方向对比</title>
+  <desc id="d">上半部分：洋葱把 AccountRepo 接口定义在领域服务圈，MySQL 实现在基础设施圈并反过来依赖领域。下半部分：若把接口放在应用层，领域服务要想取账户就得依赖应用，箭头朝外。</desc>
+  <rect width="920" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font:600 22px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .h{font:600 16px -apple-system,"PingFang SC",sans-serif;fill:#0f766e}
+    .b{font:600 16px -apple-system,"PingFang SC",sans-serif;fill:#1d4ed8}
+    .w{font:600 16px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+    .l{font:14px -apple-system,"PingFang SC",sans-serif;fill:#374151}
+    .s{font:13px -apple-system,"PingFang SC",sans-serif;fill:#6b7280}
+    .box{fill:#e6f4f1;stroke:#0f766e;stroke-width:2;rx:8}
+    .boxb{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .boxw{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .arr{stroke:#0f766e;stroke-width:2.5;fill:none;marker-end="url(#ag)"}
+    .arrw{stroke:#b45309;stroke-width:2.5;fill:none;marker-end="url(#aw)"}
+  </style>
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+    <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+  </defs>
+
+  <text x="34" y="36" class="t">同一份 AccountRepo，放哪里决定箭头朝哪边</text>
+
+  <text x="34" y="72" class="h">洋葱：接口定义权在领域</text>
+  <rect x="34" y="86" width="240" height="72" class="box"/>
+  <text x="154" y="114" class="h" text-anchor="middle">领域服务圈</text>
+  <text x="154" y="138" class="l" text-anchor="middle">定义 AccountRepo 接口</text>
+  <path d="M280 122 L400 122" class="arr"/>
+  <text x="340" y="112" class="s" text-anchor="middle">实现</text>
+  <rect x="406" y="86" width="260" height="72" class="boxb"/>
+  <text x="536" y="114" class="b" text-anchor="middle">基础设施圈</text>
+  <text x="536" y="138" class="l" text-anchor="middle">mysqlRepo 实现它</text>
+  <text x="690" y="118" class="l">箭头朝内：换存储只改外圈。</text>
+
+  <line x1="34" y1="190" x2="886" y2="190" stroke="#d1d5db" stroke-width="1"/>
+
+  <text x="34" y="222" class="w">反例：接口放应用层，领域服务要取账户就得朝外认识应用</text>
+  <rect x="34" y="238" width="240" height="72" class="box"/>
+  <text x="154" y="266" class="h" text-anchor="middle">领域服务圈</text>
+  <text x="154" y="290" class="l" text-anchor="middle">只想要「取账户」的能力</text>
+  <path d="M280 274 L400 274" class="arrw"/>
+  <text x="340" y="264" class="s" text-anchor="middle">依赖</text>
+  <rect x="406" y="238" width="260" height="72" class="boxw"/>
+  <text x="536" y="266" class="w" text-anchor="middle">应用服务圈</text>
+  <text x="536" y="290" class="l" text-anchor="middle">AccountRepo 接口在这里</text>
+  <text x="690" y="270" class="l">箭头朝外：圆心漏了。</text>
+
+  <text x="34" y="350" class="s">Clean 把端口放用例层、Onion 把端口放领域侧；两边都能跑通，但同一项目只能选一套写进规范。</text>
+  <text x="34" y="376" class="s">图中「接口定义权」指的是谁写 interface、谁决定方法签名，不是谁最后调用它。</text>
+</svg>

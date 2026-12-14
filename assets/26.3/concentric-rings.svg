@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500" role="img" aria-labelledby="t d">
+  <title id="t">整洁架构四层同心圆与依赖方向</title>
+  <desc id="d">四个嵌套矩形代表四层：最外是框架与驱动（HTTP、GORM、Redis），向内是接口适配器（Controller、Repository 实现、DTO），再内是用例层，最内是企业规则。所有 import 箭头由外向内；控制流可以向外穿过端口到达实现。</desc>
+  <rect width="900" height="500" fill="#fcfbf8"/>
+  <style>
+    .lbl{font:15px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .small{font:12px -apple-system,"PingFang SC",sans-serif;fill:#4b5563}
+    .head{font:600 17px -apple-system,"PingFang SC",sans-serif;fill:#0f766e}
+    .n{font:700 15px -apple-system,"PingFang SC",sans-serif;fill:#ffffff}
+  </style>
+
+  <text x="30" y="36" class="head">整洁架构：源代码依赖只能由外向内</text>
+
+  <!-- ④ 最外圈 -->
+  <rect x="60" y="60" width="520" height="380" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <rect x="74" y="74" width="30" height="26" rx="6" fill="#b45309"/>
+  <text x="89" y="92" class="n" text-anchor="middle">4</text>
+  <text x="112" y="92" class="lbl">Frameworks &amp; Drivers　框架与驱动</text>
+  <text x="80" y="116" class="small">HTTP 框架、GORM、Redis 客户端、Kafka —— 换技术栈就改这里</text>
+
+  <!-- ③ -->
+  <rect x="100" y="132" width="440" height="288" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="114" y="146" width="30" height="26" rx="6" fill="#1d4ed8"/>
+  <text x="129" y="164" class="n" text-anchor="middle">3</text>
+  <text x="152" y="164" class="lbl">Interface Adapters　接口适配器</text>
+  <text x="120" y="188" class="small">Controller、Repository 实现、DTO —— 做内外数据格式转换</text>
+
+  <!-- ② -->
+  <rect x="140" y="204" width="360" height="196" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <rect x="154" y="218" width="30" height="26" rx="6" fill="#0f766e"/>
+  <text x="169" y="236" class="n" text-anchor="middle">2</text>
+  <text x="192" y="236" class="lbl">Use Cases　应用业务规则</text>
+  <text x="160" y="260" class="small">找实体、调规则、存结果 —— 一次用例的编排</text>
+
+  <!-- ① -->
+  <rect x="180" y="276" width="280" height="104" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+  <rect x="194" y="290" width="30" height="26" rx="6" fill="#0f766e"/>
+  <text x="209" y="308" class="n" text-anchor="middle">1</text>
+  <text x="232" y="308" class="lbl">Entities　企业规则</text>
+  <text x="196" y="332" class="small">金额校验、状态机、复式记账 —— 年级变更，最稳定</text>
+  <text x="196" y="356" class="small">只 import 标准库，不认识 gorm / HTTP / Redis</text>
+
+  <!-- 依赖箭头：由外向内 -->
+  <defs>
+    <marker id="ai" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+  </defs>
+  <path d="M610 100 C660 180 660 330 610 400" stroke="#0f766e" stroke-width="2.5" fill="none" marker-end="url(#ai)"/>
+  <text x="620" y="220" class="small" fill="#0f766e">import</text>
+  <text x="620" y="238" class="small" fill="#0f766e">只能向内</text>
+
+  <!-- 右侧判据 -->
+  <text x="620" y="60" class="head">一眼判据</text>
+  <text x="620" y="92" class="lbl">① 里出现 gorm？→ 破了</text>
+  <text x="620" y="120" class="lbl">② 里出现 SQL？ → 破了</text>
+  <text x="620" y="148" class="lbl">③ 才允许转换格式</text>
+  <text x="620" y="176" class="lbl">④ 只负责组装与驱动</text>
+  <line x1="620" y1="196" x2="870" y2="196" stroke="#d6d3d1"/>
+  <text x="620" y="224" class="head">控制流 ≠ 依赖</text>
+  <text x="620" y="252" class="small">② 调自己定义的端口，</text>
+  <text x="620" y="272" class="small">实现由④注入：控制流向</text>
+  <text x="620" y="292" class="small">外，依赖箭头仍向内。</text>
+  <text x="620" y="330" class="head">可以跨层</text>
+  <text x="620" y="358" class="small">④ → ① 合法，跳过中间</text>
+  <text x="620" y="378" class="small">层；反向一律违规。</text>
+  <text x="620" y="410" class="small">圈数是画法，不是契约。</text>
+
+  <text x="60" y="470" class="small">越靠内越稳定、越不该改；越靠外越具体、越容易被替换。</text>
+</svg>

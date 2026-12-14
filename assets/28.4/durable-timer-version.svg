@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" role="img" aria-labelledby="t d">
+  <title id="t">durable timer 与在途版本钉住的时序</title>
+  <desc id="d">上半部分：进程1把审批定时器写进Redis ZSET后退出，进程2重启后从Redis读回并在t=3触发。下半部分：实例A钉住v1，定义升级到v2后仍按v1走扣款，新实例B按v2走主管审批。</desc>
+  <rect width="900" height="520" fill="#fcfbf8"/>
+  <g font-family="-apple-system, PingFang SC, sans-serif" font-size="15" fill="#1f2937">
+    <text x="24" y="32" font-size="19" font-weight="bold" fill="#1d4ed8">(1) durable timer：定时器落 Redis，进程重启不丢</text>
+
+    <!-- 时间轴 -->
+    <line x1="60" y1="62" x2="840" y2="62" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#blue)"/>
+    <g font-size="12" fill="#64748b" text-anchor="middle">
+      <text x="120" y="56">t=0</text><text x="380" y="56">t=1 重启</text><text x="700" y="56">t=3</text>
+    </g>
+    <g stroke="#94a3b8" stroke-dasharray="4 4"><line x1="120" y1="62" x2="120" y2="200"/><line x1="380" y1="62" x2="380" y2="200"/><line x1="700" y1="62" x2="700" y2="200"/></g>
+
+    <!-- 进程1 -->
+    <rect x="60" y="76" width="290" height="52" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="74" y="98" font-size="13" font-weight="bold" fill="#0f766e">进程 1（还活着）</text>
+    <text x="74" y="118" font-size="12">time.After=3 在内存；ZADD timers 3 审批</text>
+
+    <!-- Redis -->
+    <rect x="380" y="76" width="300" height="104" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="394" y="98" font-size="13" font-weight="bold" fill="#1d4ed8">Redis 7.4.1（进程之外的持久层）</text>
+    <text x="394" y="120" font-size="12">ZSET 284:timers：审批到期 score=3</text>
+    <text x="394" y="140" font-size="12">　　　　　　　发货超时 score=9</text>
+    <text x="394" y="164" font-size="12">Hash flow:wf1：status=waiting_approval</text>
+    <g stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#blue)"><path d="M350 102 L378 102"/></g>
+
+    <!-- 进程2 -->
+    <rect x="560" y="196" width="280" height="52" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="574" y="218" font-size="13" font-weight="bold" fill="#0f766e">进程 2（重启后）</text>
+    <text x="574" y="238" font-size="12">内存定时器=0；从 Redis 读回 timer</text>
+    <g stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#blue)"><path d="M560 210 L520 180"/></g>
+
+    <!-- 触发 -->
+    <rect x="600" y="264" width="300" height="52" rx="8" fill="#fffbeb" stroke="#b45309"/>
+    <text x="614" y="286" font-size="13" font-weight="bold" fill="#b45309">t=3 扫到期：ZRANGEBYSCORE -inf 3</text>
+    <text x="614" y="306" font-size="12">命中审批(3)、跳过发货(9) → status=escalated</text>
+    <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#teal)"><path d="M740 248 L740 262"/></g>
+
+    <line x1="24" y1="336" x2="876" y2="336" stroke="#d6d3d1"/>
+
+    <text x="24" y="368" font-size="19" font-weight="bold" fill="#1d4ed8">(2) 在途版本钉住：老实例按老版本跑完</text>
+
+    <rect x="60" y="386" width="240" height="96" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="74" y="410" font-size="13" font-weight="bold" fill="#0f766e">实例 A（t=0 启动）</text>
+    <text x="74" y="432" font-size="12">启动时钉住 version=1</text>
+    <text x="74" y="454" font-size="12">已完成「预留库存」</text>
+    <text x="74" y="474" font-size="12" fill="#0f766e">下一步 → 扣款</text>
+
+    <rect x="350" y="386" width="220" height="96" rx="8" fill="#ffffff" stroke="#b45309"/>
+    <text x="364" y="410" font-size="13" font-weight="bold" fill="#b45309">t=1 定义升级</text>
+    <text x="364" y="432" font-size="12">v1：库存→扣款→发货</text>
+    <text x="364" y="454" font-size="12">v2：库存→主管审批→扣款→发货</text>
+    <text x="364" y="474" font-size="12" fill="#b45309">新步骤只影响新实例</text>
+
+    <rect x="620" y="386" width="220" height="96" rx="8" fill="#fffbeb" stroke="#b45309"/>
+    <text x="634" y="410" font-size="13" font-weight="bold" fill="#b45309">实例 B（t=2 启动）</text>
+    <text x="634" y="432" font-size="12">钉住 version=2</text>
+    <text x="634" y="454" font-size="12">下一步 → 主管审批</text>
+    <text x="634" y="474" font-size="12" fill="#b45309">A 不会被插入审批节点</text>
+
+    <g stroke="#94a3b8" stroke-width="1.5" fill="none" marker-end="url(#gray)"><path d="M300 434 L348 434"/><path d="M570 434 L618 434"/></g>
+  </g>
+  <defs>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#1d4ed8"/></marker>
+    <marker id="teal" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#0f766e"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#b45309"/></marker>
+    <marker id="gray" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#94a3b8"/></marker>
+  </defs>
+</svg>

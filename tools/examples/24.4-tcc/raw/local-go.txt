@@ -1,0 +1,16 @@
+① 正常：Try → Confirm
+[tx1] alice 可用=900 冻结=0
+② 空回滚：Try 从未执行，Cancel 到达
+   ↳ Cancel 查无 Try 记录：写入 CANCELLED（空回滚 + 防悬挂）
+[tx2] alice 可用=900 冻结=0
+③ 悬挂：Cancel 先到，Try 迟到
+   ↳ Cancel 查无 Try 记录：写入 CANCELLED（空回滚 + 防悬挂）
+   ↳ Try 发现 CANCELLED 记录，空执行（挡住悬挂）
+[tx3] alice 可用=900 冻结=0
+④ 幂等：Confirm / Cancel 各重复一次
+   ↳ Confirm 重复到达，幂等返回
+   ↳ Cancel 重复到达，幂等返回
+[tx4+tx5] alice 可用=700 冻结=0
+⑤ 空提交：Confirm 先于 Try 到达
+   错误： 空提交：没有 Try 记录，需人工介入
+[tx6] alice 可用=700 冻结=0

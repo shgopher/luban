@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="互斥三条要求关系图：安全性保证不冲突、活性保证能推进、容错保证节点故障后仍成立，三者各自独立缺一不可">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:15px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:19px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .red{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#b45309}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="420"/>
+  <text class="h" x="30" y="38">三把尺子：安全性 + 活性 + 容错，缺一条都不叫互斥</text>
+
+  <rect class="box" x="40" y="62" width="270" height="150"/>
+  <text class="h" x="58" y="92">安全性 safety</text>
+  <text class="t" x="58" y="122">任何时刻至多一个持有者</text>
+  <text class="s" x="58" y="150">说不冲突：两个进程同时改库存</text>
+  <text class="s" x="58" y="174">就是它破了。</text>
+  <text class="red" x="58" y="200">破它 → 脑裂、超卖</text>
+
+  <rect class="blue" x="325" y="62" width="270" height="150"/>
+  <text class="h" x="343" y="92">活性 liveness</text>
+  <text class="t" x="343" y="122">想进的请求最终进得去</text>
+  <text class="s" x="343" y="150">说能推进：令牌丢了没人修，</text>
+  <text class="s" x="343" y="174">全环永远等，就是它破了。</text>
+  <text class="red" x="343" y="200">破它 → 停摆、饿死</text>
+
+  <rect class="amber" x="610" y="62" width="270" height="150"/>
+  <text class="h" x="628" y="92">容错 fault tolerance</text>
+  <text class="t" x="628" y="122">节点崩、消息丢仍成立</text>
+  <text class="s" x="628" y="150">说扛故障：协调者一挂全员</text>
+  <text class="s" x="628" y="174">停摆，就是这一条没满足。</text>
+  <text class="red" x="628" y="200">破它 → 单点故障</text>
+
+  <text class="t" x="40" y="248">四种执行各破哪一条（来自 [1] 账）：</text>
+  <rect class="box" x="40" y="264" width="840" height="128"/>
+  <text class="t" x="60" y="292">正常运行　　　　　安全 ✓　活性 ✓　容错 ✓</text>
+  <text class="t" x="60" y="318">脑裂双持有者　　　安全 ✗　活性 ✓　容错 ✓　→ 只破安全性</text>
+  <text class="t" x="60" y="344">永久阻塞　　　　　安全 ✓　活性 ✗　容错 ✓　→ 只破活性</text>
+  <text class="t" x="60" y="370">协调者宕机全员停　安全 ✓　活性 ✓　容错 ✗　→ 只破容错</text>
+</svg>

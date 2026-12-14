@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="循环依赖与链的对比图：左边三个模块互相牵连成环，改一处要三个模块一起验证；右边打断成单向链，改上游且接口不变时只需验证一个模块">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="amberArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#b45309"/>
+    </marker>
+    <marker id="tealArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="170" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="bold" fill="#7c2d12">循环依赖：谁也离不开谁</text>
+  <text x="510" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="bold" fill="#115e59">打断成链：依赖只有一个方向</text>
+
+  <circle cx="170" cy="120" r="8" fill="#b45309"/>
+  <circle cx="90" cy="190" r="8" fill="#b45309"/>
+  <circle cx="250" cy="190" r="8" fill="#b45309"/>
+  <path d="M164 126 L96 183" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#amberArrow)"/>
+  <path d="M98 190 L242 190" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#amberArrow)"/>
+  <path d="M245 183 L177 127" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#amberArrow)"/>
+  <text x="170" y="105" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#7c2d12">order</text>
+  <text x="90" y="216" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#7c2d12">payment</text>
+  <text x="250" y="216" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#7c2d12">notice</text>
+  <text x="170" y="252" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#7c2d12">改 order → 连带验证 3 个模块</text>
+
+  <rect x="430" y="105" width="70" height="34" rx="7" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <rect x="510" y="105" width="70" height="34" rx="7" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <rect x="590" y="105" width="70" height="34" rx="7" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="465" y="127" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#115e59">order</text>
+  <text x="545" y="127" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#115e59">payment</text>
+  <text x="625" y="127" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#115e59">notice</text>
+  <path d="M500 122 L508 122" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#tealArrow)"/>
+  <path d="M580 122 L588 122" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#tealArrow)"/>
+  <text x="510" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#115e59">箭头 = import 方向</text>
+  <text x="510" y="195" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#115e59">改 order、接口不变 → 只验证 1 个</text>
+  <text x="510" y="231" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">下游 payment、notice 不用跟着发版</text>
+  <text x="340" y="282" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">图里的模块名与账二程序输出一致；这是教学模型，不是某系统的依赖图。</text>
+</svg>

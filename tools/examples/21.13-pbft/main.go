@@ -1,19 +1,20 @@
 package main
 
-import "fmt"
+import (
+	"crypto/sha256"
+	"fmt"
+)
 
-// 枚举 n 个节点里所有大小为 q 的集合，检查「任意两个是否必相交」以及最小交集大小。
-// 这是 PBFT 安全性的全部算术：跨视图的两个 quorum 只要交出一个诚实节点，
-// 新主就一定能从视图切换消息里学到「已经提交的请求」。
+// 这个文件只做组合数学与状态账，不启动网络、不读取随机源。
+// 它回答三件事：quorum 是否必交、三阶段状态何时推进、换主时证据怎么继承。
 
 func subsets(n, q int) [][]int {
 	var out [][]int
-	var cur []int
+	cur := make([]int, 0, q)
 	var rec func(start int)
 	rec = func(start int) {
 		if len(cur) == q {
-			cp := append([]int(nil), cur...)
-			out = append(out, cp)
+			out = append(out, append([]int(nil), cur...))
 			return
 		}
 		for i := start; i < n; i++ {
@@ -26,8 +27,8 @@ func subsets(n, q int) [][]int {
 	return out
 }
 
-func intersectSet(a, b []int) []int {
-	set := map[int]bool{}
+func intersect(a, b []int) []int {
+	set := make(map[int]bool, len(a))
 	for _, x := range a {
 		set[x] = true
 	}
@@ -40,84 +41,78 @@ func intersectSet(a, b []int) []int {
 	return out
 }
 
-func intersect(a, b []int) int {
-	set := map[int]bool{}
-	for _, x := range a {
-		set[x] = true
-	}
-	c := 0
-	for _, y := range b {
-		if set[y] {
-			c++
-		}
-	}
-	return c
-}
-
-// 返回：最小交集、是否存在不相交的一对、给出反例（如果存在）
-func check(n, q int) (int, bool, []int, []int) {
+// check 枚举所有大小为 q 的集合对，返回最小交集；若有不相交的一对，给出反例。
+func check(n, q int) (int, []int, []int, bool) {
 	ss := subsets(n, q)
-	min := q
+	minInter := q
+	var a, b []int
 	disjoint := false
-	var d1, d2 []int
 	for i := 0; i < len(ss); i++ {
 		for j := i + 1; j < len(ss); j++ {
-			c := intersect(ss[i], ss[j])
-			if c < min {
-				min = c
+			it := intersect(ss[i], ss[j])
+			if len(it) < minInter {
+				minInter = len(it)
 			}
-			if c == 0 && !disjoint {
-				disjoint, d1, d2 = true, ss[i], ss[j]
+			if len(it) == 0 && !disjoint {
+				disjoint, a, b = true, ss[i], ss[j]
 			}
 		}
 	}
-	return min, disjoint, d1, d2
+	return minInter, a, b, disjoint
+}
+
+func digest(s string) string {
+	h := sha256.Sum256([]byte(s))
+	return fmt.Sprintf("%x", h[:4])
 }
 
 func main() {
-	fmt.Println("=== 任意两个 quorum 的最小交集 ===")
-	fmt.Printf("%-4s %-4s %-8s %-10s %s\n", "n", "q", "最小交集", "可不相交", "场景")
+	fmt.Println("=== 任意两个 quorum 的最小交集（穷举所有集合对）===")
+	fmt.Printf("%-4s %-4s %-10s %-10s %s\n", "n", "q", "最小交集", "可不相交", "场景")
 	for _, c := range []struct {
 		n, q int
 		name string
 	}{
-		{4, 3, "PBFT n=4 f=1（正确：q=2f+1）"},
-		{7, 5, "PBFT n=7 f=2"},
-		{4, 2, "错误配置：q=f+1=2（照抄崩溃模型）"},
-		{3, 2, "Raft n=3（崩溃模型，q=f+1）"},
+		{4, 3, "PBFT n=4 f=1，q=2f+1（正确）"},
+		{7, 5, "PBFT n=7 f=2，q=2f+1（正确）"},
+		{4, 2, "n=4 f=1 却用 q=f+1（错误）"},
+		{3, 2, "Raft n=3 崩溃模型 q=f+1（不同前提）"},
 	} {
-		min, disjoint, a, b := check(c.n, c.q)
+		min, a, b, dis := check(c.n, c.q)
 		note := "任意两组必相交"
-		if disjoint {
+		if dis {
 			note = fmt.Sprintf("反例 %v 与 %v 完全不相交", a, b)
 		}
-		fmt.Printf("%-4d %-4d %-8d %-10v %s\n", c.n, c.q, min, disjoint, note)
+		fmt.Printf("%-4d %-4d %-10d %-10v %s\n", c.n, c.q, min, dis, note)
 	}
 
 	fmt.Println("\n=== 每请求消息数（n 个副本，含主）===")
-	fmt.Printf("%-4s %-12s %-12s %-10s %-8s %-8s\n", "n", "pre-prepare", "prepare", "commit", "reply", "合计")
+	fmt.Printf("%-4s %-12s %-10s %-10s %-8s %-8s\n", "n", "pre-prepare", "prepare", "commit", "reply", "合计")
 	for _, n := range []int{4, 7, 10} {
-		pre := n - 1              // 主 → 每个备
-		prep := (n - 1) * (n - 1) // 每个备 → 所有其他副本
-		com := n * (n - 1)        // 每个副本（含主）→ 所有其他副本
-		reply := n                // 每个副本 → 客户端
-		total := pre + prep + com + reply
-		fmt.Printf("%-4d %-12d %-12d %-10d %-8d %-8d\n", n, pre, prep, com, reply, total)
+		pre := n - 1
+		prep := (n - 1) * (n - 1)
+		commit := n * (n - 1)
+		reply := n
+		fmt.Printf("%-4d %-12d %-10d %-10d %-8d %-8d\n", n, pre, prep, commit, reply, pre+prep+commit+reply)
 	}
-	fmt.Println("（不含签名校验与重传；渐近为 2n²，n=4 时论文粗算 32）")
+	fmt.Println("注：不含签名、重传、checkpoint 与 new-view；渐近为 2n²。")
 
-	fmt.Println("\n=== 视图切换：新主必须拿到哪些证据 ===")
-	// 已提交的请求：至少 2f+1 个副本 commit 过
-	n, f := 4, 1
+	d := digest("pay-7")
+	fmt.Printf("\n=== 三阶段状态账（n=4, f=1, req=pay-7, d=%s）===\n", d)
+	fmt.Println("阶段        证据门槛                      推进后的状态")
+	fmt.Printf("%-12s %-30s %s\n", "pre-prepare", "主给出 (v=1, seq=7, d)", "assigned：序号 7 临时绑定 d")
+	fmt.Printf("%-12s %-30s %s\n", "prepare", "自己 + 2f=2 份同 (v,seq,d)", "prepared：本视图内不再是别的值")
+	fmt.Printf("%-12s %-30s %s\n", "commit", "自己 + 2f=2 份同 (v,seq,d)", "committed-local：可以执行并回复")
+	fmt.Printf("%-12s %-30s %s\n", "reply", "client 收到 f+1=2 份相同回复", "done：至少一份来自诚实副本")
+	fmt.Printf("%-12s %-30s %s\n", "反例", "seq=8 收到 dA 与 dB 两个值", "equivocation 已识别，不提交")
+
+	fmt.Println("\n=== 视图切换：旧 commit 与新 view-change 的交集 ===")
 	commitQ := []int{0, 1, 2}
-	// 新视图的视图切换 quorum：至少 2f+1 个 view-change 消息
 	viewQ := []int{1, 2, 3}
-	inter := intersectSet(commitQ, viewQ)
-	fmt.Printf("  n=%d f=%d：commit quorum=%v，view-change quorum=%v\n", n, f, commitQ, viewQ)
-	fmt.Printf("  交集=%v（%d 个），其中至少 1 个诚实 → 新主必能学到该请求\n", inter, len(inter))
-	if len(inter) < f+1 {
-		fmt.Println("  ✗ 交集不足 f+1，安全性被破坏")
-	} else {
-		fmt.Println("  ✓ 交集 ≥ f+1，满足 PBFT 的跨视图安全条件")
+	inter := intersect(commitQ, viewQ)
+	fmt.Printf("n=4 f=1：commit quorum=%v，view-change quorum=%v，交集=%v\n", commitQ, viewQ, inter)
+	fmt.Printf("(2f+1)+(2f+1)-(3f+1)=%d，其中至多 1 个作恶，至少 %d 个诚实\n", len(inter), len(inter)-1)
+	if len(inter) >= 1 {
+		fmt.Println("结论：新主必然看到 pay-7 的 commit 证据，new-view 重放它")
 	}
 }

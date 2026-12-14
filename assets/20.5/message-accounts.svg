@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="集中式、Ricart-Agrawala 与令牌环的消息路径对比">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <style>
+    .t { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1f2937; font-size: 13px; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f766e; }
+    .h { font-size: 14px; font-weight: 700; }
+    .small { font-size: 12px; fill: #4b5563; }
+    .box { fill: #ffffff; stroke: #0f766e; stroke-width: 1.5; rx: 6; }
+    .amber { stroke: #b45309; fill: #fffbeb; }
+    .blue { stroke: #1d4ed8; fill: #eff6ff; }
+    .line { stroke: #0f766e; stroke-width: 1.8; fill: none; marker-end: url(#arrow-teal); }
+    .line-a { stroke: #b45309; stroke-width: 1.8; fill: none; marker-end: url(#arrow-amber); }
+    .line-b { stroke: #1d4ed8; stroke-width: 1.8; fill: none; marker-end: url(#arrow-blue); }
+  </style>
+  <defs>
+    <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+  </defs>
+
+  <text class="t title" x="24" y="32">同一把锁，三种消息路径</text>
+  <text class="t small" x="24" y="52">箭头数就是一次进入要跨节点发送的消息；N 是参与节点数，不把协调者副本数算进 N。</text>
+
+  <rect class="box" x="24" y="72" width="192" height="180" rx="8"/>
+  <text class="t h" x="38" y="96">集中式</text>
+  <rect class="box amber" x="46" y="116" width="56" height="30" rx="5"/>
+  <text class="t" x="61" y="136">客户端</text>
+  <rect class="box amber" x="140" y="116" width="58" height="30" rx="5"/>
+  <text class="t" x="151" y="136">协调者</text>
+  <path class="line-a" d="M104 126 L138 126"/>
+  <text class="t small" x="110" y="120">请求</text>
+  <path class="line-a" d="M138 141 L104 141"/>
+  <text class="t small" x="110" y="156">授权</text>
+  <path class="line-a" d="M104 166 L138 166"/>
+  <text class="t small" x="110" y="182">释放</text>
+  <text class="t" x="38" y="220">3 条/次 · O(1) 消息</text>
+  <text class="t small" x="38" y="240">关键路径 C + 2L，中心是单点</text>
+
+  <rect class="box" x="240" y="72" width="200" height="180" rx="8"/>
+  <text class="t h" x="254" y="96">Ricart-Agrawala</text>
+  <circle class="box amber" cx="340" cy="145" r="22"/>
+  <text class="t" x="327" y="150">A</text>
+  <circle class="box" cx="276" cy="125" r="16"/><text class="t small" x="271" y="129">B</text>
+  <circle class="box" cx="404" cy="125" r="16"/><text class="t small" x="399" y="129">C</text>
+  <circle class="box" cx="276" cy="187" r="16"/><text class="t small" x="271" y="191">D</text>
+  <circle class="box" cx="404" cy="187" r="16"/><text class="t small" x="399" y="191">E</text>
+  <path class="line-a" d="M322 137 L290 128"/><path class="line-a" d="M358 137 L390 128"/>
+  <path class="line-a" d="M322 155 L290 181"/><path class="line-a" d="M358 155 L390 181"/>
+  <text class="t" x="254" y="220">2(N−1) 条/次 · O(N) 消息</text>
+  <text class="t small" x="254" y="240">等 N−1 票，谁慢就等多久</text>
+
+  <rect class="box" x="464" y="72" width="192" height="180" rx="8"/>
+  <text class="t h" x="478" y="96">令牌环</text>
+  <circle class="box blue" cx="560" cy="146" r="30"/>
+  <text class="t small" x="531" y="112">A</text>
+  <text class="t small" x="594" y="146">B</text>
+  <text class="t small" x="531" y="190">D</text>
+  <text class="t small" x="494" y="146">C</text>
+  <path class="line-b" d="M544 124 Q560 108 584 124"/>
+  <path class="line-b" d="M588 158 Q578 180 556 174"/>
+  <path class="line-b" d="M534 172 Q508 160 530 128"/>
+  <text class="t" x="478" y="220">每跳 1 条 · O(N) 等待</text>
+  <text class="t small" x="478" y="240">K=N 时摊到 1 条/次</text>
+
+  <rect x="24" y="266" width="632" height="24" fill="#0f766e" opacity="0.08" rx="5"/>
+  <text class="t" x="36" y="282">读图：消息数看协议，每秒消息量还要乘吞吐；令牌环的 1 条/次只在满载成立。</text>
+</svg>

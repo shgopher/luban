@@ -1,0 +1,67 @@
+remote_dir=/tmp/luban275-remote-1797147746
+$ uname -srm
+Linux 6.8.0-48-generic x86_64
+$ go version
+go version go1.24.5 linux/amd64
+$ go build -o ./gate ./cmd/gate
+rc=0
+
+$ ./gate -deps deps-before.txt -rules rules-before.json
+阶段: 2 · 模块: example.com/luban275/before
+跨模块 internal 违规: 1 [internal/order->internal/user/internal]
+模块级循环依赖: 1 [internal/order<->internal/payment]
+最高扇入: 2 (internal/user/internal)
+改动 internal/user/internal 影响模块数: 3 (order,payment,user)
+门禁: FAIL (exit 1)
+rc=1
+
+$ ./gate -deps deps-after.txt -rules rules-after.json
+阶段: 2 · 模块: example.com/luban275/after
+跨模块 internal 违规: 0 []
+模块级循环依赖: 0 []
+最高扇入: 1 (internal/payment/api)
+改动 internal/user/internal 影响模块数: 2 (order,user)
+门禁: PASS (exit 0)
+rc=0
+
+$ ./gate -deps deps-before.txt -rules rules-before-frozen.json
+阶段: 2 · 模块: example.com/luban275/before
+跨模块 internal 违规: 0 []
+模块级循环依赖: 0 []
+最高扇入: 2 (internal/user/internal)
+改动 internal/user/internal 影响模块数: 3 (order,payment,user)
+门禁: PASS (exit 0)
+rc=0
+
+$ ./gate -deps deps-before.txt -rules rules-before.json -dry-run
+阶段: 2 · 模块: example.com/luban275/before
+跨模块 internal 违规: 1 [internal/order->internal/user/internal]
+模块级循环依赖: 1 [internal/order<->internal/payment]
+最高扇入: 2 (internal/user/internal)
+改动 internal/user/internal 影响模块数: 3 (order,payment,user)
+门禁: DRY-RUN 仅报告 (exit 0)
+rc=0
+
+$ ./gate -deps deps-after.txt -rules rules-bad.json
+rules 解析失败: unexpected end of JSON input
+rc=2
+
+$ ./gate -deps missing.txt -rules rules-after.json
+deps 读取失败: open missing.txt: no such file or directory
+rc=2
+
+$ (cd after && go vet ./...)
+rc=0
+$ go run . fixtures/before.txt user.internal
+跨模块 internal 违规: 1
+模块级循环依赖: 1
+最高扇入: 2 (user.internal)
+改动 user.internal 影响模块数: 3 (order,payment,user)
+rc=0
+
+$ go run . fixtures/after.txt user.internal
+跨模块 internal 违规: 0
+模块级循环依赖: 0
+最高扇入: 1 (payment.api)
+改动 user.internal 影响模块数: 2 (order,user)
+rc=0

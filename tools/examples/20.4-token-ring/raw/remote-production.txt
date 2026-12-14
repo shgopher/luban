@@ -1,0 +1,43 @@
+== 生产版 · go version go1.24.5 linux/amd64 · Redis 7.4.1 · 端口 16379 ==
+-- 场景 1：正常轮转三次 --
+READY ring=A,B,C token=A:1 epoch=1 mode=ring
+rc=0
+enter id=A epoch=1 note=q1 -> ENTER_OK:holder=B:epoch=1
+rc=0
+enter id=A epoch=1 note=q2 -> NOT_YOUR_TURN:B
+rc=3
+enter id=B epoch=1 note=q2 -> ENTER_OK:holder=C:epoch=1
+rc=0
+enter id=C epoch=1 note=q3 -> ENTER_OK:holder=A:epoch=1
+rc=0
+-- 场景 2：令牌丢失 → 停摆 → 唯一重建 --
+FAULT token=missing（模拟持有者崩溃，令牌没能传出去）
+rc=0
+enter id=A epoch=1 note=q4 -> NO_TOKEN
+rc=3
+recover -> RECOVERED:holder=A:epoch=2
+rc=0
+enter id=A epoch=1 note=replay-old-token -> STALE_EPOCH:have=2 want=1
+rc=3
+-- 场景 3：新纪元继续；降级与恢复 --
+enter id=A epoch=2 note=q4 -> ENTER_OK:holder=B:epoch=2
+rc=0
+DEGRADED mode=central token=CENTRAL:0（互斥改由集中式协调者授权）
+rc=0
+enter id=B epoch=2 note=q5 -> DEGRADED_CENTRAL
+rc=3
+RESTORED mode=ring token=A:2
+rc=0
+token=A:2 epoch=2 mode=ring ring=A|B|C
+log: q1 @A->B epoch=1
+log: q2 @B->C epoch=1
+log: q3 @C->A epoch=1
+log: q4 @A->B epoch=2
+rc=0
+-- 场景 4：可退与失败路径 --
+DRY-CFG 不写 Redis，仅打印将要使用的配置：
+  ring=luban204:ring token=luban204:token epoch=luban204:epoch log=luban204:log lock=luban204:recovering
+  Redis=7.4.1 DB=0；ENTER/RECOVER 均为 EVAL 原子脚本；降级写 mode=central
+rc=0
+ERR 连接 Redis 失败（127.0.0.1:1）：dial tcp 127.0.0.1:1: connect: connection refused
+rc=2

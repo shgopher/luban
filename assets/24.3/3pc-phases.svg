@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="3PC 三轮消息时序：canCommit 只问可行性，preCommit 写日志并持锁，doCommit 才提交">
+  <rect width="920" height="430" fill="#fcfbf8"/>
+  <text x="36" y="42" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="700" fill="#0f766e">3PC 的三轮消息：多出来的第一轮只问「能不能」</text>
+  <text x="36" y="70" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="14" fill="#444">每轮都是一去一回；三轮就是三个 RTT。RTT 是一次请求来回的时间。</text>
+
+  <g font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="15">
+    <!-- 第一轮 -->
+    <rect x="36" y="92" width="848" height="92" rx="10" fill="#eef7f4" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="52" y="118" font-weight="700" fill="#0f766e">① canCommit</text>
+    <text x="52" y="142" fill="#333">协调者问：条件具备吗？参与者只回答 yes / no</text>
+    <text x="52" y="165" fill="#0f766e">不写日志 · 不持锁 · 失败在这里就能刹车</text>
+    <line x1="600" y1="126" x2="820" y2="126" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+    <line x1="820" y1="155" x2="600" y2="155" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#teal)"/>
+    <text x="690" y="118" fill="#0f766e">问 / yes</text>
+
+    <!-- 第二轮 -->
+    <rect x="36" y="194" width="848" height="92" rx="10" fill="#fff4e6" stroke="#b45309" stroke-width="1.5"/>
+    <text x="52" y="220" font-weight="700" fill="#b45309">② preCommit</text>
+    <text x="52" y="244" fill="#333">协调者发 preCommit；参与者写日志、锁住要改的数据</text>
+    <text x="52" y="267" fill="#b45309">重活在这一轮；从这里开始，超时才有「自行决定」的赌注</text>
+    <line x1="600" y1="228" x2="820" y2="228" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+    <line x1="820" y1="257" x2="600" y2="257" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#amber)"/>
+    <text x="680" y="220" fill="#b45309">发 / 回执</text>
+
+    <!-- 第三轮 -->
+    <rect x="36" y="296" width="848" height="92" rx="10" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="52" y="322" font-weight="700" fill="#1d4ed8">③ doCommit</text>
+    <text x="52" y="346" fill="#333">协调者发最终决定；参与者提交或回滚，释放锁</text>
+    <text x="52" y="369" fill="#1d4ed8">这一轮和 2PC 的 commit 一样，不是新增的收益</text>
+    <line x1="600" y1="330" x2="820" y2="330" stroke="#1d4ed8" stroke-width="2" marker-end="url(#blue)"/>
+    <line x1="820" y1="359" x2="600" y2="359" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#blue)"/>
+    <text x="686" y="322" fill="#1d4ed8">决定 / ack</text>
+  </g>
+  <defs>
+    <marker id="teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

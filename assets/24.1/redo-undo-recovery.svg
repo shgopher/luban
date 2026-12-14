@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2937">一次提交记了什么，崩溃后怎么恢复</text>
+  <text x="340" y="55" text-anchor="middle" font-size="12.5" fill="#6b7280">日志里只有「改前值 / 改后值 / 是否提交」，恢复就靠这三样</text>
+
+  <!-- 日志区 -->
+  <text x="36" y="88" font-size="13" font-weight="700" fill="#0f766e">① 运行中：先写日志，再改内存</text>
+  <g font-size="11.5" font-family="ui-monospace, Menlo, monospace">
+    <rect x="36" y="98" width="608" height="112" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="50" y="120" fill="#374151">T1  A: 1000 → 900</text>
+    <text x="50" y="140" fill="#374151">T1  B: 1000 → 1100</text>
+    <text x="50" y="160" fill="#1d4ed8">T1  COMMIT ✓  （提交标记落盘）</text>
+    <text x="50" y="180" fill="#b45309">T2  A: 900 → 850   （没有 COMMIT，崩溃）</text>
+    <text x="50" y="200" fill="#6b7280">崩溃前内存：A=850  B=1100（T2 改了一半）</text>
+  </g>
+
+  <!-- 箭头 -->
+  <line x1="340" y1="212" x2="340" y2="238" stroke="#0f766e" stroke-width="2"/>
+  <polygon points="340,242 334,232 346,232" fill="#0f766e"/>
+  <text x="352" y="232" font-size="11.5" fill="#6b7280">掉电，内存清零</text>
+
+  <!-- 恢复区 -->
+  <text x="36" y="264" font-size="13" font-weight="700" fill="#1d4ed8">② 恢复：先 redo，再 undo</text>
+  <g>
+    <rect x="36" y="274" width="296" height="92" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="50" y="296" font-size="12.5" font-weight="700" fill="#1d4ed8">第一步 redo（重做）</text>
+    <text x="50" y="318" font-size="11.5" fill="#374151">有 COMMIT 标记的事务，</text>
+    <text x="50" y="337" font-size="11.5" fill="#374151">把「改后值」重新写一遍：</text>
+    <text x="50" y="356" font-size="11.5" fill="#374151">A=900  B=1100</text>
+  </g>
+  <g>
+    <rect x="348" y="274" width="296" height="92" rx="8" fill="#fffbeb" stroke="#b45309"/>
+    <text x="362" y="296" font-size="12.5" font-weight="700" fill="#b45309">第二步 undo（撤销）</text>
+    <text x="362" y="318" font-size="11.5" fill="#374151">没有 COMMIT 的 T2，</text>
+    <text x="362" y="337" font-size="11.5" fill="#374151">倒序把「改前值」写回：</text>
+    <text x="362" y="356" font-size="11.5" fill="#374151">A 退回 900</text>
+  </g>
+
+  <rect x="36" y="378" width="608" height="0" fill="none"/>
+  <text x="340" y="388" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">恢复后：A=900  B=1100 —— T1 提交生效，T2 未提交被撤销</text>
+</svg>

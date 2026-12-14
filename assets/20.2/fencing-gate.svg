@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" width="680" height="290">
+  <rect width="680" height="290" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="17" fill="#0f766e" font-weight="bold">fencing：把「谁还有效」变成存储侧的一次整数比较</text>
+  <rect x="30" y="62" width="190" height="70" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="125" y="90" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#b45309">旧持有者 A</text>
+  <text x="125" y="114" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333333">写请求 token=42</text>
+  <rect x="30" y="158" width="190" height="70" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="125" y="186" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0f766e">新持有者 B</text>
+  <text x="125" y="210" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333333">写请求 token=43</text>
+  <path d="M220 97 L320 130" stroke="#b45309" stroke-width="2" fill="none"/>
+  <path d="M220 193 L320 160" stroke="#0f766e" stroke-width="2" fill="none"/>
+  <rect x="325" y="92" width="160" height="104" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="405" y="120" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1d4ed8">存储侧闸门</text>
+  <text x="405" y="144" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333333">last=43（已接受最大编号）</text>
+  <text x="405" y="168" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333333">规则：token &lt; last 才拒绝</text>
+  <path d="M485 125 L560 125" stroke="#b45309" stroke-width="2" fill="none"/>
+  <text x="595" y="130" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#b45309">REJECT</text>
+  <path d="M485 165 L560 165" stroke="#0f766e" stroke-width="2" fill="none"/>
+  <text x="595" y="170" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#0f766e">ACCEPT</text>
+  <text x="30" y="262" font-family="sans-serif" font-size="13" fill="#333333">相等也放行：当前持有者可以连续写；只有更小的旧编号被拦下。</text>
+</svg>

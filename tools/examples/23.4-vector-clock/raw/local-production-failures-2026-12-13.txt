@@ -1,0 +1,9 @@
+### 失败路径A 缺 DSN（env -u VC_DSN）
+FATAL: VC_DSN 未设置（DSN 由环境变量注入，口令不入库）
+rc=2
+### 失败路径B 端口拒连（把端口改成 1）
+FATAL: db.Ping: dial tcp 127.0.0.1:1: connect: connection refused
+rc=2
+### 失败路径C 口令错误（Error 1045）
+FATAL: db.Ping: Error 1045 (28000): Access denied for user 'root'@'192.168.65.1' (using password: YES)
+rc=2

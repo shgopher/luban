@@ -1,0 +1,12 @@
+p1 a=1
+p1 b=2
+p2 c=3 (recv 2)
+p2 d=4
+p3 e1=1
+p3 e2=2
+p3 e3=3
+b->c: C(b)=2 < C(c)=3 => true
+a||e1: C(a)=1 == C(e1)=1 => true
+a||e3: C(a)=1 < C(e3)=3, causality? no
+d/e3: C(d)=4 > C(e3)=3, causality? no
+p3 events: e1=1 e2=2 e3=3 (independent)

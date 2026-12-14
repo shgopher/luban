@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="两个天然重复点与幂等闸门：relay 投递成功但改状态失败会重发，消费方处理成功但 ack 前崩溃会重投，两个重复点都靠 msg_id 幂等表挡住，效果是至少一次投递加幂等等于只处理一次">
+  <rect width="960" height="430" fill="#fcfbf8"/>
+  <defs>
+    <marker id="amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+    <marker id="teal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="32" y="40" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="700" fill="#0f766e">两个天然重复点：指望「不重复」注定失望</text>
+  <text x="32" y="68" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="14" fill="#444">图中两处橙色闪电是崩溃窗口；它们挡不住，只能靠幂等把重复变成无害。</text>
+
+  <!-- 重复点 1 -->
+  <rect x="36" y="96" width="428" height="150" rx="10" fill="#fff4e6" stroke="#b45309" stroke-width="2"/>
+  <text x="56" y="124" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="15" font-weight="700" fill="#b45309">重复点 ① relay 侧</text>
+  <text x="56" y="152" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="13" fill="#333">消息发到 MQ 成功 → 还没 UPDATE status=1 就崩了。</text>
+  <text x="56" y="178" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="13" fill="#333">重启后这行仍是 NEW → 下轮 relay 又发一遍。</text>
+  <text x="56" y="204" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="13" fill="#333">「发了两次」和「改状态失败」无法合成一个原子操作。</text>
+  <text x="56" y="230" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="12" fill="#b45309">实测：第 1、2 轮投递失败，第 3 轮成功，status 0→1。</text>
+
+  <!-- 重复点 2 -->
+  <rect x="496" y="96" width="428" height="150" rx="10" fill="#fff4e6" stroke="#b45309" stroke-width="2"/>
+  <text x="516" y="124" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="15" font-weight="700" fill="#b45309">重复点 ② 消费侧</text>
+  <text x="516" y="152" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="13" fill="#333">下游执行完业务 → 还没 ack 就崩了。</text>
+  <text x="516" y="178" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="13" fill="#333">MQ 没收到确认 → 同一条消息再投一次。</text>
+  <text x="516" y="204" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="13" fill="#333">业务执行与 ack 之间也没有本地事务可合并。</text>
+  <text x="516" y="230" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="12" fill="#b45309">实测：同一条消息消费两次，第二次被幂等丢弃。</text>
+
+  <!-- 幂等闸门 -->
+  <rect x="180" y="288" width="600" height="76" rx="10" fill="#eef7f4" stroke="#0f766e" stroke-width="2"/>
+  <text x="480" y="318" text-anchor="middle" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="16" font-weight="700" fill="#0f766e">幂等闸门：consumed_msg 主键 (consumer_group, msg_id)</text>
+  <text x="480" y="344" text-anchor="middle" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="13" fill="#333">第一次 UPDATE state 0→1 影响 1 行 → 执行；第二次影响 0 行 → 丢弃</text>
+  <line x1="250" y1="246" x2="380" y2="284" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+  <line x1="710" y1="246" x2="580" y2="284" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+
+  <rect x="180" y="384" width="600" height="34" rx="8" fill="#eaf1fd" stroke="#1d4ed8"/>
+  <text x="480" y="407" text-anchor="middle" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">结论：at-least-once 投递 + 消费端幂等 = 效果上只处理一次</text>
+</svg>

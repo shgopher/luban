@@ -1,0 +1,33 @@
+=== S1 prepare in session 1 ===
+BEGIN
+UPDATE 1
+PREPARE TRANSACTION
+=== S2 after session 1 disconnected ===
+    gid     |           prepared            |  owner   | database 
+------------+-------------------------------+----------+----------
+ luban243x1 | 2026-12-13 09:53:20.271218+00 | postgres | postgres
+(1 row)
+
+ id | balance 
+----+---------
+  1 |     100
+(1 row)
+
+=== F1 commit unknown gid ===
+ERROR:  prepared transaction with identifier "no-such-gid" does not exist
+=== F2 duplicate gid ===
+BEGIN
+UPDATE 1
+ERROR:  transaction identifier "luban243x1" is already in use
+=== ROLLBACK path ===
+ROLLBACK PREPARED
+ gid 
+-----
+(0 rows)
+
+ id | balance 
+----+---------
+  1 |     100
+(1 row)
+
+EXP_DONE

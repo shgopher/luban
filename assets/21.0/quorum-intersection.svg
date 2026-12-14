@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-label="两种 quorum 的相交结构：N=5 时多数派提交集与选举集交于节点 C 是两次相交，读写 quorum 的写集合与读集合交于节点 B 是一次相交">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:15px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="440"/>
+  <text class="h" x="30" y="38">同一个交集引理，两种问题：交集下界 = 2q − N</text>
+
+  <text class="t" x="40" y="78">多数派 quorum：提交集 {A,B,C} 与选举集 {C,D,E}，两次相交</text>
+  <rect class="blue" x="40" y="94" width="380" height="86"/>
+  <text class="s" x="58" y="120">提交集（3 票）</text>
+  <text class="t" x="58" y="152">A　B　C</text>
+  <rect class="blue" x="450" y="94" width="380" height="86"/>
+  <text class="s" x="468" y="120">选举集（3 票）</text>
+  <text class="t" x="468" y="152">C　D　E</text>
+  <rect class="amber" x="852" y="112" width="48" height="50"/>
+  <text class="t" x="864" y="144">C</text>
+
+  <text class="t" x="40" y="224">读写 quorum：写集合 {A,B} 与读集合 {B,C,D,E}，只交一次</text>
+  <rect class="box" x="40" y="240" width="380" height="86"/>
+  <text class="s" x="58" y="266">写集合 W=2</text>
+  <text class="t" x="58" y="298">A　B</text>
+  <rect class="box" x="450" y="240" width="380" height="86"/>
+  <text class="s" x="468" y="266">读集合 R=4</text>
+  <text class="t" x="468" y="298">B　C　D　E</text>
+  <rect class="amber" x="852" y="258" width="48" height="50"/>
+  <text class="t" x="864" y="290">B</text>
+
+  <text class="t" x="40" y="370">N=5, W=2, R=4 → W+R=6&gt;5 保证读能看到写；但 2W=4≤5，两次写可落在 {A,B} 与 {C,D} 上互不相交。</text>
+  <text class="s" x="40" y="406">结论：两次交集（提交 ∩ 选举）管「已提交不丢」；一次交集（写 ∩ 读）只管「读得到」。</text>
+</svg>

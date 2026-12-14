@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" role="img" aria-label="租约与fencing时间线：持租方在9.949秒停手，授权方10秒才授新租，中间51毫秒空档；旧编号rev7被拒写，新编号rev9放行">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:18px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="440"/>
+  <text class="h" x="30" y="36">租约 + fencing：锁会被判走，所以授权要过期、写入要验编号</text>
+
+  <text class="t" x="40" y="76">时间线（T=10s，ε=51ms，均为算例）：</text>
+  <rect class="blue" x="40" y="90" width="700" height="30"/>
+  <text class="s" x="52" y="110">持租方 A 认为持有 [0, 9.949s]</text>
+  <rect class="amber" x="780" y="90" width="100" height="30"/>
+  <text class="s" x="788" y="110">10.000s 起</text>
+  <rect class="box" x="742" y="90" width="38" height="30"/>
+  <text class="s" x="300" y="148">中间 51ms 空档：两端都不授权，防止两份许可重叠</text>
+
+  <text class="t" x="40" y="190">为什么要空档：A 进程被 GC 停顿 21s，醒来时租约早过期，B 已合法拿到锁。</text>
+  <text class="t" x="40" y="216">A 若继续写，就会和 B 同时改同一行 —— fencing 编号就是最后一道闸。</text>
+
+  <rect class="box" x="40" y="236" width="840" height="80"/>
+  <text class="h" x="60" y="264">fencing：每次授权带一个只增不减的编号 rev</text>
+  <text class="t" x="60" y="292">存储层记住见过最大的 rev=9：rev=7 是旧授权 → 拒写；rev=9 相等 → 放行；rev=10 → 放行。</text>
+
+  <text class="t" x="40" y="348">一句话：租约让"僵尸持有者"的授权自动失效，fencing 让它的旧编号连存储层都过不去。</text>
+  <rect class="amber" x="40" y="366" width="840" height="56"/>
+  <text class="s" x="60" y="392">注意：T=10s、ρ=100ppm、50ms 固定开销都是演算用的假设值，</text>
+  <text class="s" x="60" y="414">真实系统要靠压测与监控估 ε；比较规则才是要记住的真语义。</text>
+</svg>

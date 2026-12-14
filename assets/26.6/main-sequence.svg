@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-labelledby="t d">
+  <title id="t">主序列图：不稳定度 I 与抽象度 A</title>
+  <desc id="d">横轴是不稳定度 I 从 0 到 1，纵轴是抽象度 A 从 0 到 1。对角线 A+I=1 是主序列。ports 在主序列上，domain 略偏，app 与 adapter 位于不稳定具体的一侧，util 与 infra/config 位于稳定具体的一侧，D 较大。</desc>
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <style>
+    .lbl{font:15px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .small{font:13px -apple-system,"PingFang SC",sans-serif;fill:#4b5563}
+    .head{font:600 17px -apple-system,"PingFang SC",sans-serif;fill:#0f766e}
+    .bad{font:600 14px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+    .good{font:600 14px -apple-system,"PingFang SC",sans-serif;fill:#1d4ed8}
+    .grid{stroke:#e7e5e4;stroke-width:1}
+    .axis{stroke:#57534e;stroke-width:2}
+    .seq{stroke:#0f766e;stroke-width:3;stroke-dasharray:7 5;fill:none}
+  </style>
+
+  <text x="30" y="36" class="head">主序列：稳定的包应该抽象，易变的包可以具体</text>
+  <rect x="90" y="60" width="700" height="340" class="grid" fill="#ffffff"/>
+  <line x1="90" y1="400" x2="790" y2="400" class="axis"/>
+  <line x1="90" y1="60" x2="90" y2="400" class="axis"/>
+  <line x1="90" y1="400" x2="790" y2="60" class="seq"/>
+  <text x="795" y="404" class="small">I=1 最不稳定</text>
+  <text x="26" y="66" class="small">A=1 全抽象</text>
+  <text x="26" y="404" class="small">A=0</text>
+  <text x="80" y="425" class="small">I=0 最稳定</text>
+  <text x="420" y="448" class="small">横轴 I=Ce/(Ca+Ce)，纵轴 A=抽象类型数/总类型数；虚线是 A+I=1</text>
+
+  <circle cx="170" cy="400" r="8" fill="#b45309"/><text x="184" y="394" class="bad">infra/config (I=0.00, A=0.00, D=1.00)</text>
+  <circle cx="265" cy="400" r="8" fill="#b45309"/><text x="279" y="388" class="bad">util (I=0.25, A=0.00, D=0.75)</text>
+  <circle cx="170" cy="196" r="8" fill="#1d4ed8"/><text x="184" y="194" class="good">domain (0.00, 0.60, 0.40)</text>
+  <circle cx="265" cy="60" r="8" fill="#1d4ed8"/><text x="279" y="80" class="good">ports (0.25, 1.00, 0.25)</text>
+  <circle cx="615" cy="342" r="8" fill="#0f766e"/><text x="629" y="338" class="lbl">app (0.75, 0.17, 0.08)</text>
+  <circle cx="790" cy="359" r="8" fill="#0f766e"/><text x="620" y="382" class="lbl">adapter (I=1.00, A≈0.1)</text>
+
+  <text x="90" y="462" class="small">D 是探照灯不是判决书：infra/config 是叶子常量包，稳定且具体合理；util 才是要动手的那个。</text>
+</svg>

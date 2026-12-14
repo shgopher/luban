@@ -1,0 +1,12 @@
+goos: linux
+goarch: amd64
+pkg: example.com/hash-partition-bench
+cpu: AMD EPYC 7K62 48-Core Processor                
+BenchmarkCRC32      	20370702	        29.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFNV1a      	26976724	        36.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMapHash    	36379260	        14.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSHA1       	 1000000	       498.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMD5        	 1000000	       429.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFmtSprintf 	 1000000	       570.1 ns/op	      24 B/op	       1 allocs/op
+PASS
+ok  	example.com/hash-partition-bench	3.693s

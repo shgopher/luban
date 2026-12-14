@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2937">ACID 四个字母，各有各的靠山</text>
+  <text x="340" y="57" text-anchor="middle" font-size="12.5" fill="#6b7280">只有 A / I / D 是数据库能保证的，C 要靠约束和业务一起扛</text>
+
+  <!-- A -->
+  <g>
+    <rect x="28" y="82" width="148" height="232" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="28" y="82" width="148" height="40" rx="12" fill="#0f766e"/>
+    <text x="102" y="109" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">A 原子性</text>
+    <text x="42" y="146" font-size="12.5" fill="#374151">全做或全不做</text>
+    <text x="42" y="172" font-size="12" fill="#6b7280">靠：undo 日志</text>
+    <text x="42" y="192" font-size="12" fill="#6b7280">改之前先记旧值</text>
+    <text x="42" y="212" font-size="12" fill="#6b7280">失败就照旧值</text>
+    <text x="42" y="232" font-size="12" fill="#6b7280">一步步退回去</text>
+    <line x1="42" y1="250" x2="162" y2="250" stroke="#e5e7eb"/>
+    <text x="42" y="272" font-size="11.5" fill="#b45309">代价：写 undo</text>
+    <text x="42" y="292" font-size="11.5" fill="#b45309">占空间与 IO</text>
+  </g>
+
+  <!-- C -->
+  <g>
+    <rect x="190" y="82" width="148" height="232" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <rect x="190" y="82" width="148" height="40" rx="12" fill="#b45309"/>
+    <text x="264" y="109" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">C 一致性</text>
+    <text x="204" y="146" font-size="12.5" fill="#374151">数据合乎业务规则</text>
+    <text x="204" y="172" font-size="12" fill="#6b7280">靠：约束 + 业务</text>
+    <text x="204" y="192" font-size="12" fill="#6b7280">唯一键、外键挡脏</text>
+    <text x="204" y="212" font-size="12" fill="#6b7280">数据，剩下的判断</text>
+    <text x="204" y="232" font-size="12" fill="#6b7280">写在业务代码里</text>
+    <line x1="204" y1="250" x2="324" y2="250" stroke="#e5e7eb"/>
+    <text x="204" y="272" font-size="11.5" fill="#b45309">数据库不单方面</text>
+    <text x="204" y="292" font-size="11.5" fill="#b45309">保证这一条</text>
+  </g>
+
+  <!-- I -->
+  <g>
+    <rect x="352" y="82" width="148" height="232" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <rect x="352" y="82" width="148" height="40" rx="12" fill="#1d4ed8"/>
+    <text x="426" y="109" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">I 隔离性</text>
+    <text x="366" y="146" font-size="12.5" fill="#374151">并发事务互不踩</text>
+    <text x="366" y="172" font-size="12" fill="#6b7280">靠：锁 或 MVCC</text>
+    <text x="366" y="192" font-size="12" fill="#6b7280">锁 = 排队改同一行</text>
+    <text x="366" y="212" font-size="12" fill="#6b7280">MVCC = 各看各的</text>
+    <text x="366" y="232" font-size="12" fill="#6b7280">版本快照</text>
+    <line x1="366" y1="250" x2="486" y2="250" stroke="#e5e7eb"/>
+    <text x="366" y="272" font-size="11.5" fill="#b45309">代价：并发度降</text>
+    <text x="366" y="292" font-size="11.5" fill="#b45309">或存多版本</text>
+  </g>
+
+  <!-- D -->
+  <g>
+    <rect x="514" y="82" width="148" height="232" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="514" y="82" width="148" height="40" rx="12" fill="#0f766e"/>
+    <text x="588" y="109" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">D 持久性</text>
+    <text x="528" y="146" font-size="12.5" fill="#374151">提交就不怕断电</text>
+    <text x="528" y="172" font-size="12" fill="#6b7280">靠：WAL + fsync</text>
+    <text x="528" y="192" font-size="12" fill="#6b7280">先写日志再刷页</text>
+    <text x="528" y="212" font-size="12" fill="#6b7280">提交时把日志</text>
+    <text x="528" y="232" font-size="12" fill="#6b7280">刷到磁盘才算数</text>
+    <line x1="528" y1="250" x2="648" y2="250" stroke="#e5e7eb"/>
+    <text x="528" y="272" font-size="11.5" fill="#b45309">代价：每次提交</text>
+    <text x="528" y="292" font-size="11.5" fill="#b45309">一次 fsync</text>
+  </g>
+
+  <text x="340" y="345" text-anchor="middle" font-size="11.5" fill="#9ca3af">A / I / D 由数据库机制兜底，C 需要约束和业务一起保证</text>
+</svg>

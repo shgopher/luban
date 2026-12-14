@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="全票通过的时间戳排序：Lamport计数器小者先进入，计数器相同用节点号打破平局，请求者须收到所有人的回复才进临界区">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:18px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="400"/>
+  <text class="h" x="30" y="36">全票通过：没有中心，靠"谁更早"自己排先后</text>
+
+  <rect class="box" x="40" y="56" width="840" height="70"/>
+  <text class="t" x="58" y="84">每个请求带 Lamport 时间戳 (计数器, 节点号)；收到请求的节点比一比：</text>
+  <text class="t" x="58" y="110">计数器小 → 它更早，我排队并回"同意"；我更早 → 立即回"同意"。</text>
+
+  <rect class="blue" x="40" y="140" width="270" height="120"/>
+  <text class="h" x="58" y="168">情形 1</text>
+  <text class="t" x="58" y="196">A(5,1) vs B(6,2)</text>
+  <text class="s" x="58" y="222">A 计数器 5 &lt; 6</text>
+  <text class="s" x="58" y="246">→ A 先进</text>
+
+  <rect class="amber" x="325" y="140" width="270" height="120"/>
+  <text class="h" x="343" y="168">情形 2</text>
+  <text class="t" x="343" y="196">A(5,1) vs B(5,2)</text>
+  <text class="s" x="343" y="222">计数器相同，节点号 1 &lt; 2</text>
+  <text class="s" x="343" y="246">→ A 先进</text>
+
+  <rect class="box" x="610" y="140" width="270" height="120"/>
+  <text class="h" x="628" y="168">情形 3</text>
+  <text class="t" x="628" y="196">A(4,3) vs B(5,1)</text>
+  <text class="s" x="628" y="222">A 计数器 4 &lt; 5</text>
+  <text class="s" x="628" y="246">→ A 先进（不看节点号）</text>
+
+  <text class="t" x="40" y="296">进入条件：向其余 N−1 个节点各发一份请求，收齐 N−1 个"同意"才进；退出时再逐个放行。</text>
+  <rect class="amber" x="40" y="312" width="840" height="70"/>
+  <text class="s" x="60" y="338">代价：2(N−1) 条消息。N=5 就是 8 条；节点越多越贵。</text>
+  <text class="s" x="60" y="364">好处：没有单点；任一节点挂了，只要还剩过半可通信，就不至于全员停摆。</text>
+</svg>

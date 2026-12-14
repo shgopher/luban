@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="节点故障、租约到期与 fencing 的可用性路径">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <style>
+    .t { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #1f2937; font-size: 13px; }
+    .title { font-size: 18px; font-weight: 700; fill: #0f766e; }
+    .h { font-size: 14px; font-weight: 700; }
+    .small { font-size: 12px; fill: #4b5563; }
+    .box { fill: #ffffff; stroke: #0f766e; stroke-width: 1.4; rx: 6; }
+    .bad { fill: #fff7ed; stroke: #b45309; stroke-width: 1.4; rx: 6; }
+    .good { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 1.4; rx: 6; }
+    .line { stroke: #0f766e; stroke-width: 1.6; fill: none; marker-end: url(#a-teal); }
+    .line-b { stroke: #b45309; stroke-width: 1.6; fill: none; marker-end: url(#a-amber); }
+  </style>
+  <defs>
+    <marker id="a-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="a-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+
+  <text class="t title" x="24" y="32">可用性看“故障后还能不能进”，fencing 看“旧持锁者还能不能写”</text>
+
+  <rect class="bad" x="24" y="58" width="192" height="88"/>
+  <text class="t h" x="38" y="82">集中式</text>
+  <text class="t small" x="38" y="104">单机中心挂：全员停写</text>
+  <text class="t small" x="38" y="124">加副本 + 共识：多数派可用</text>
+  <rect class="bad" x="240" y="58" width="192" height="88"/>
+  <text class="t h" x="254" y="82">Ricart-Agrawala</text>
+  <text class="t small" x="254" y="104">要凑齐 N−1 票</text>
+  <text class="t small" x="254" y="124">任一节点失联：队首卡住</text>
+  <rect class="bad" x="456" y="58" width="200" height="88"/>
+  <text class="t h" x="470" y="82">令牌环</text>
+  <text class="t small" x="470" y="104">令牌丢失 / 某节点扣住</text>
+  <text class="t small" x="470" y="124">整个环停摆</text>
+
+  <text class="t h" x="24" y="182">把单点换成租约之后，还要拦住“暂停后恢复”的旧持锁者</text>
+  <rect class="box" x="28" y="200" width="104" height="42"/>
+  <text class="t" x="46" y="226">旧持锁者</text>
+  <rect class="box" x="176" y="200" width="128" height="42"/>
+  <text class="t" x="190" y="226">资源侧比较 token</text>
+  <rect class="good" x="348" y="200" width="128" height="42"/>
+  <text class="t" x="368" y="226">新持锁者写入</text>
+  <rect class="bad" x="520" y="200" width="136" height="42"/>
+  <text class="t" x="536" y="226">旧 token 被拒</text>
+  <path class="line-b" d="M134 221 L174 221"/>
+  <path class="line" d="M306 216 L346 216"/>
+  <path class="line-b" d="M306 232 Q430 276 518 232"/>
+  <text class="t small" x="178" y="264">带旧 mod_revision 的写：txn 比较 FAILURE</text>
+  <text class="t small" x="346" y="264">带新 mod_revision 的写：txn 比较 SUCCESS</text>
+
+  <rect x="24" y="288" width="632" height="24" fill="#0f766e" opacity="0.08" rx="5"/>
+  <text class="t" x="36" y="304">租约负责“到期自动放锁”，fencing 负责“过期者写不动”；少一个都可能出现双写。</text>
+</svg>

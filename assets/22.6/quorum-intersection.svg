@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img" aria-label="n=4 f=1 时两个 2f+1=3 的 quorum 交集至少 f+1=2 个节点，其中至少一个诚实，保证两次决定不冲突">
+  <style>
+    .bg { fill: #fcfbf8; }
+    .t { fill: #1f2937; font: 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .h { fill: #0f766e; font: 700 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .note { fill: #b45309; font: 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .q1 { fill: #eef8f5; stroke: #0f766e; stroke-width: 2.5; }
+    .q2 { fill: #eff4ff; stroke: #1d4ed8; stroke-width: 2.5; }
+    .inter { fill: #fff8ef; stroke: #b45309; stroke-width: 3; }
+    .honest { fill: #0f766e; }
+    .bad { fill: #b45309; }
+    .mono { fill: #1f2937; font: 700 15px -apple-system, "Menlo", monospace; }
+  </style>
+  <defs>
+    <marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="960" height="460"/>
+  <text class="h" x="30" y="40">n = 3f+1 = 4（f=1），quorum = 2f+1 = 3</text>
+
+  <rect class="q1" x="40" y="70" width="360" height="220" rx="12"/>
+  <text class="h" x="60" y="100">Quorum 甲（视图 1 的 3 票）</text>
+  <circle class="honest" cx="90" cy="160" r="22"/><text class="t" x="80" y="166" fill="#fff">1</text>
+  <circle class="honest" cx="200" cy="160" r="22"/><text class="t" x="190" y="166" fill="#fff">2</text>
+  <circle class="bad" cx="310" cy="160" r="22"/><text class="t" x="300" y="166" fill="#fff">3</text>
+  <text class="note" x="60" y="240">3 是叛徒：投给甲假票</text>
+
+  <rect class="q2" x="560" y="70" width="360" height="220" rx="12"/>
+  <text class="blue" x="580" y="100" style="font-weight:700">Quorum 乙（视图 2 的 3 票）</text>
+  <circle class="bad" cx="610" cy="160" r="22"/><text class="t" x="600" y="166" fill="#fff">3</text>
+  <circle class="honest" cx="720" cy="160" r="22"/><text class="t" x="710" y="166" fill="#fff">4</text>
+  <circle class="honest" cx="830" cy="160" r="22"/><text class="t" x="820" y="166" fill="#fff">1</text>
+  <text class="note" x="580" y="240">同一叛徒 3 也投给乙反票</text>
+
+  <!-- 交集高亮：节点 1 同时出现在两个 quorum -->
+  <rect class="inter" x="180" y="300" width="600" height="70" rx="10"/>
+  <text class="note" x="200" y="328">交集下界 2q − n = 2×3 − 4 = 2 = f+1；两个 quorum 至少共用 2 个节点</text>
+  <text class="t" x="200" y="354">叛徒最多 f=1 个 → 交集里至少 1 个诚实节点 → 两次决定必须一致，不能各投各的</text>
+
+  <rect class="box" x="40" y="395" width="880" height="50" rx="8" fill="#eef8f5" stroke="#0f766e" stroke-width="2"/>
+  <text class="mono" x="60" y="426">2q − n = 2(2f+1) − (3f+1) = f+1 ≥ 1</text>
+  <text class="t" x="470" y="426">把这条不等式钉住，就解释了为什么副本数取 3f+1 而不是 m+2。</text>
+</svg>

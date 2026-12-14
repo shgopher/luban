@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="t d">
+  <title id="t">防腐层把旧字段挡在领域层之外</title>
+  <desc id="d">左侧旧系统返回 CUST_NO、STAT、AMT_UNIT、AMT；中间虚线边界内是 ACL，把状态 1 翻成 Frozen、把单位 2 的分翻成 AmountCents，并拒绝 STAT=9；右侧领域层只看到自己的模型。下方一条被划掉的箭头表示绕过 ACL 直读旧表。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+
+  <rect x="24" y="58" width="180" height="176" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="114" y="84" font-family="sans-serif" font-size="14" fill="#b45309" text-anchor="middle">旧系统（不可改）</text>
+  <g font-family="monospace" font-size="12" fill="#b45309">
+    <text x="40" y="112">CUST_NO = "c-1002"</text>
+    <text x="40" y="136">STAT = 1</text>
+    <text x="40" y="160">AMT_UNIT = 2</text>
+    <text x="40" y="184">AMT = 12345</text>
+  </g>
+  <text x="40" y="214" font-family="sans-serif" font-size="11" fill="#b45309">无文档：9 = 注销</text>
+
+  <rect x="244" y="44" width="192" height="204" rx="12" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="340" y="70" font-family="sans-serif" font-size="14" fill="#0f766e" text-anchor="middle">边界：ACL 适配器</text>
+  <rect x="262" y="88" width="156" height="42" rx="8" fill="#0f766e"/>
+  <text x="340" y="114" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">STAT 1 → Frozen=true</text>
+  <rect x="262" y="140" width="156" height="42" rx="8" fill="#0f766e"/>
+  <text x="340" y="166" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">单位 2 → 12345 分</text>
+  <rect x="262" y="192" width="156" height="42" rx="8" fill="#b45309"/>
+  <text x="340" y="218" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle">STAT 9 → 拒绝</text>
+
+  <path d="M204 146 L242 146" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <path d="M438 146 L476 146" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#1d4ed8"/></marker></defs>
+
+  <rect x="478" y="78" width="180" height="136" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="568" y="104" font-family="sans-serif" font-size="14" fill="#1d4ed8" text-anchor="middle">领域层</text>
+  <g font-family="monospace" font-size="12" fill="#1d4ed8">
+    <text x="494" y="132">id = "c-1002"</text>
+    <text x="494" y="156">frozen = true</text>
+    <text x="494" y="180">amountCents = 12345</text>
+  </g>
+
+  <path d="M114 236 Q114 306 340 306 Q566 306 566 216" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" fill="none"/>
+  <line x1="330" y1="296" x2="350" y2="316" stroke="#b45309" stroke-width="3"/>
+  <line x1="350" y1="296" x2="330" y2="316" stroke="#b45309" stroke-width="3"/>
+  <text x="340" y="338" font-family="sans-serif" font-size="12" fill="#b45309" text-anchor="middle">绕过 ACL 直读旧表：分被当元，金额放大 100 倍</text>
+  <text x="340" y="372" font-family="sans-serif" font-size="12" fill="#0f766e" text-anchor="middle">旧概念停在边界内；越界由 lint 在 CI 里拦</text>
+</svg>

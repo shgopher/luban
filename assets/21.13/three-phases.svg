@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="四副本 PBFT 三阶段消息流：主节点先定序，备节点交换 prepare，所有副本交换 commit 后才执行">
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L7,3 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+  <text x="40" y="42" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2937">三阶段：一条请求怎么被钉住</text>
+  <text x="40" y="70" font-family="sans-serif" font-size="14" fill="#4b5563">n=4，f=1；数字 0 是主，1–3 是备；箭头表示消息方向，不是时间比例</text>
+
+  <g font-family="sans-serif" font-size="14" text-anchor="middle">
+    <rect x="70" y="105" width="150" height="40" rx="8" fill="#0f766e"/>
+    <text x="145" y="131" fill="#ffffff" font-weight="bold">0 primary</text>
+    <rect x="290" y="105" width="130" height="40" rx="8" fill="#e0f2f1" stroke="#0f766e"/>
+    <text x="355" y="131" fill="#0f766e">1 backup</text>
+    <rect x="470" y="105" width="130" height="40" rx="8" fill="#e0f2f1" stroke="#0f766e"/>
+    <text x="535" y="131" fill="#0f766e">2 backup</text>
+    <rect x="650" y="105" width="130" height="40" rx="8" fill="#e0f2f1" stroke="#0f766e"/>
+    <text x="715" y="131" fill="#0f766e">3 backup</text>
+
+    <line x1="220" y1="125" x2="282" y2="125" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="220" y1="136" x2="462" y2="155" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="220" y1="136" x2="642" y2="155" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="80" y="180" font-size="13" fill="#0f766e" text-anchor="start">① pre-prepare：主给 (v=1, seq=7, d=m) 定序</text>
+
+    <line x1="355" y1="150" x2="150" y2="225" stroke="#b45309" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <line x1="535" y1="150" x2="150" y2="225" stroke="#b45309" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <line x1="715" y1="150" x2="150" y2="225" stroke="#b45309" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <line x1="355" y1="150" x2="490" y2="225" stroke="#b45309" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <line x1="535" y1="150" x2="670" y2="225" stroke="#b45309" stroke-width="2" marker-end="url(#arrowBlue)"/>
+    <text x="80" y="250" font-size="13" fill="#b45309" text-anchor="start">② prepare：每个备把同一摘要广播给别人；自己 + 2f 份匹配才 prepared</text>
+
+    <rect x="70" y="275" width="710" height="44" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="425" y="303" fill="#b45309" font-weight="bold">③ commit：四个副本互相广播 commit；拿到 2f+1=3 份才 committed-local，随后执行并回复</text>
+
+    <rect x="70" y="345" width="710" height="44" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="425" y="373" fill="#1d4ed8" font-weight="bold">只有 committed-local 才能回复客户端：prepared 仍可能被换主改写</text>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+=== 修复前 ===
+① 跨模块 internal 依赖: 1 处 [order/domain -> user/internal/secret]
+② 模块级循环: 1 对 [order <-> payment]
+③ 最高扇入: user/internal/secret 被 2 个包依赖
+=== 修复后 ===
+① 跨模块 internal 依赖: 0 处 []
+② 模块级循环: 0 对 []
+③ 最高扇入: common/money 被 1 个包依赖

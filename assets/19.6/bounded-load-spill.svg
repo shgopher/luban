@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="有界负载一致性哈希：热点 key 落到已满节点后顺时针外溢到下一个未满节点，右侧对比普通环与有界环的最大负载">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#1f2937">
+    <text x="28" y="34" font-size="20" font-weight="700">满了就往环上下一个节点走</text>
+    <text x="28" y="58" font-size="13">左：一次路由的走向　右：同一组 20 万次请求的最大负载</text>
+
+    <!-- 左：哈希环与外溢 -->
+    <circle cx="235" cy="232" r="130" fill="none" stroke="#94a3b8" stroke-width="2"/>
+    <g fill="#0f766e">
+      <circle cx="235" cy="102" r="12"/><circle cx="105" cy="232" r="12"/><circle cx="235" cy="362" r="12"/>
+    </g>
+    <circle cx="365" cy="232" r="12" fill="#b45309"/>
+    <text x="235" y="88" font-size="13" text-anchor="middle">node-A</text>
+    <text x="92" y="266" font-size="13" text-anchor="middle">node-D</text>
+    <text x="235" y="386" font-size="13" text-anchor="middle">node-C</text>
+    <text x="392" y="266" font-size="13" text-anchor="middle">node-B 已满</text>
+
+    <path d="M 300 128 A 130 130 0 0 1 362 222" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <path d="M 358 251 A 130 130 0 0 1 258 358" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#arrow-amber)"/>
+    <circle cx="296" cy="139" r="6" fill="#1d4ed8"/>
+    <text x="262" y="128" font-size="13" fill="#1d4ed8">key:000167</text>
+    <text x="392" y="300" font-size="12" fill="#b45309">首选 B：25000/25000</text>
+    <text x="300" y="410" font-size="12" fill="#b45309">探测 2 跳，落到未满的 C</text>
+    <text x="28" y="232" font-size="12">顺</text>
+    <text x="28" y="250" font-size="12">时</text>
+    <text x="28" y="268" font-size="12">针</text>
+
+    <!-- 右：实测条形 -->
+    <rect x="470" y="86" width="390" height="278" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+    <text x="492" y="112" font-size="15" font-weight="700">最大负载 ÷ 平均负载</text>
+    <text x="492" y="146" font-size="12">普通一致性哈希</text>
+    <rect x="492" y="156" width="290" height="24" fill="#94a3b8"/>
+    <text x="790" y="174" font-size="14" font-weight="700" fill="#334155">2.32</text>
+    <text x="492" y="206" font-size="12">有界负载 ε=0.25</text>
+    <rect x="492" y="216" width="156" height="24" fill="#0f766e"/>
+    <line x1="648" y1="210" x2="648" y2="246" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="654" y="234" font-size="12" fill="#b45309">上限 1.25</text>
+    <text x="492" y="278" font-size="12">代价：13.8% 请求外溢</text>
+    <text x="492" y="300" font-size="12">平均探测 1.22 跳</text>
+    <text x="492" y="330" font-size="12" fill="#1d4ed8">上限管的是「计数口径」，不是所有压力</text>
+  </g>
+  <defs>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+</svg>

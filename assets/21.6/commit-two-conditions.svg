@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-label="提交的两道闸门：先按多数派 matchIndex 中位数推进 commitIndex，再检查该条目 term 是否等于当前任期">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">提交要连过两道闸门</text>
+    <text x="340" y="56" text-anchor="middle" font-size="13" fill="#6b7280">五节点集群，排序后取第 3 大的 matchIndex；当前 term = 4</text>
+
+    <rect x="30" y="84" width="620" height="86" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="52" y="112" font-size="15" font-weight="bold" fill="#0f766e">闸门 1：多数派</text>
+    <text x="52" y="138" font-size="13">match=[6 6 6 4 3] → 排序后第 3 大 = 6；match=[6 5 4 3 2] → 第 3 大 = 4</text>
+    <text x="52" y="158" font-size="12" fill="#6b7280">只证明「这一条在多数派磁盘上」，还不能证明「可以对外说成功」</text>
+
+    <rect x="30" y="192" width="300" height="100" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="180" y="220" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f766e">闸门 2 通过</text>
+    <text x="180" y="246" text-anchor="middle" font-size="13">index 6 的 term = 4 = 当前 term</text>
+    <text x="180" y="272" text-anchor="middle" font-size="13">commitIndex=6，可提交并 apply</text>
+
+    <rect x="350" y="192" width="300" height="100" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="500" y="220" text-anchor="middle" font-size="15" font-weight="bold" fill="#b45309">闸门 2 拦住</text>
+    <text x="500" y="246" text-anchor="middle" font-size="13">index 4 的 term = 2 ≠ 当前 term</text>
+    <text x="500" y="272" text-anchor="middle" font-size="13">旧任期条目不能靠多数派直接提交</text>
+
+    <text x="340" y="316" text-anchor="middle" font-size="12" fill="#6b7280">正确做法：先把当前任期的一条日志复制到多数派，间接带上它（理由见 21.7 图 8）</text>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+=== 260-1 两笔账（手算对齐） ===
+第 26 章概论：两笔账（输入见 README）
+账一 换实现：直连改 2 个文件 [direct/service/service.go direct/cmd/main.go]
+账一 换实现：倒置改 1 个文件 [cmd/db2/main.go]，业务文件 0 个
+账二 加折扣规则：按技术角色动 4 处 [controller/order.go service/order.go dao/order.go view/order.go]
+账二 加折扣规则：按变化原因动 1 处 [domain/order.go]
+业务文件 sha256 domain/order.go=1d85bcced7a7b8f51e2a63b593ccfbfaabbdfa0c65fb6c4760eb9d810d682f24
+业务文件 sha256 usecase/service.go=15b3af6b5883be3f579407f05c13a35fdc34b1e72cae9284458051ec85015bc6
+=== 260-2 依赖方向：go list 打印源码 import ===
+luban260/domain -> 
+luban260/usecase -> context luban260/domain
+luban260/infra/db1 -> context fmt luban260/domain luban260/usecase
+luban260/infra/db2 -> context fmt luban260/domain luban260/usecase
+luban260/direct/service -> context luban260/domain luban260/infra/db1
+=== 260-3 换实现：两个组装点真跑，业务文件相同 ===
+存到 db1：o-1 应付 8500 分
+组装点 db1：应付 8500 分
+存到 db2：o-1 应付 8500 分
+组装点 db2：应付 8500 分
+=== 260-4 直连版真跑（换实现要改业务文件） ===
+存到 db1：o-1 应付 8500 分
+直连 db1：应付 8500 分
+=== 260-5 静态检查 ===

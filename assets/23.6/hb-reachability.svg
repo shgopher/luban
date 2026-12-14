@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 480" width="720" height="480" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <rect width="720" height="480" fill="#fcfbf8"/>
+  <text x="360" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2937">happened-before 是偏序：8 个事件，12 对并发</text>
+  <text x="360" y="56" text-anchor="middle" font-size="12" fill="#6b7280">箭头 = 可达（因果先于）；没有箭头相连的两点 = 并发（不可比）</text>
+
+  <!-- 分组背景 -->
+  <rect x="40" y="86" width="196" height="330" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+  <rect x="262" y="86" width="196" height="330" rx="12" fill="#fffbeb" stroke="#fde68a"/>
+  <rect x="484" y="86" width="196" height="330" rx="12" fill="#eff6ff" stroke="#bfdbfe"/>
+  <text x="138" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">P1</text>
+  <text x="360" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">P2</text>
+  <text x="582" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">P3</text>
+
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#0f766e"/>
+    </marker>
+    <marker id="arA" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <!-- 边：程序顺序 -->
+  <line x1="138" y1="160" x2="138" y2="234" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="138" y1="270" x2="138" y2="344" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="360" y1="160" x2="360" y2="234" stroke="#b45309" stroke-width="2" marker-end="url(#arA)"/>
+  <line x1="360" y1="270" x2="360" y2="344" stroke="#b45309" stroke-width="2" marker-end="url(#arA)"/>
+  <line x1="582" y1="270" x2="582" y2="344" stroke="#1d4ed8" stroke-width="2"/>
+  <!-- 消息边 e2 -> f2 -->
+  <line x1="162" y1="252" x2="336" y2="252" stroke="#b45309" stroke-width="2.5" stroke-dasharray="7,4" marker-end="url(#arA)"/>
+  <text x="249" y="246" text-anchor="middle" font-size="10" fill="#b45309">消息 e2→f2</text>
+  <!-- 消息边 f3 -> g2 -->
+  <line x1="384" y1="360" x2="558" y2="360" stroke="#b45309" stroke-width="2.5" stroke-dasharray="7,4" marker-end="url(#arA)"/>
+  <text x="471" y="354" text-anchor="middle" font-size="10" fill="#b45309">消息 f3→g2</text>
+
+  <!-- 节点 -->
+  <circle cx="138" cy="146" r="18" fill="#0f766e"/><text x="138" y="151" text-anchor="middle" font-size="12" fill="#fff">e1</text>
+  <circle cx="138" cy="252" r="18" fill="#0f766e"/><text x="138" y="257" text-anchor="middle" font-size="12" fill="#fff">e2</text>
+  <circle cx="138" cy="362" r="18" fill="#0f766e"/><text x="138" y="367" text-anchor="middle" font-size="12" fill="#fff">e3</text>
+  <circle cx="360" cy="146" r="18" fill="#b45309"/><text x="360" y="151" text-anchor="middle" font-size="12" fill="#fff">f1</text>
+  <circle cx="360" cy="252" r="18" fill="#b45309"/><text x="360" y="257" text-anchor="middle" font-size="12" fill="#fff">f2</text>
+  <circle cx="360" cy="362" r="18" fill="#b45309"/><text x="360" y="367" text-anchor="middle" font-size="12" fill="#fff">f3</text>
+  <circle cx="582" cy="252" r="18" fill="#1d4ed8"/><text x="582" y="257" text-anchor="middle" font-size="12" fill="#fff">g1</text>
+  <circle cx="582" cy="362" r="18" fill="#1d4ed8"/><text x="582" y="367" text-anchor="middle" font-size="12" fill="#fff">g2</text>
+
+  <!-- 传递示例标注 -->
+  <rect x="40" y="432" width="640" height="34" rx="6" fill="#f3f4f6"/>
+  <text x="52" y="454" font-size="12" fill="#374151">传递：e1→e2→f2，故 e1→f2；但 e3 与 f2 都源于 e2 却互不可达 ⇒ e3 ∥ f2（并发）。</text>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-label="Raft 三种状态与迁移：follower 超时变 candidate，拿到多数票变 leader，发现更高任期退回 follower">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">一个节点的三种身份</text>
+    <text x="340" y="56" text-anchor="middle" font-size="13" fill="#6b7280">箭头是「发生了什么」，不是「过了多少秒」</text>
+
+    <rect x="36" y="96" width="174" height="96" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="123" y="126" text-anchor="middle" font-size="18" font-weight="bold" fill="#0f766e">follower 跟随者</text>
+    <text x="123" y="152" text-anchor="middle" font-size="13">被动收心跳 / 日志</text>
+    <text x="123" y="174" text-anchor="middle" font-size="13">超时没收到心跳 → 行动</text>
+
+    <rect x="253" y="96" width="174" height="96" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="340" y="126" text-anchor="middle" font-size="18" font-weight="bold" fill="#b45309">candidate 候选人</text>
+    <text x="340" y="152" text-anchor="middle" font-size="13">term+1、投自己</text>
+    <text x="340" y="174" text-anchor="middle" font-size="13">并发发 RequestVote</text>
+
+    <rect x="470" y="96" width="174" height="96" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="557" y="126" text-anchor="middle" font-size="18" font-weight="bold" fill="#1d4ed8">leader 主节点</text>
+    <text x="557" y="152" text-anchor="middle" font-size="13">周期发空 AppendEntries</text>
+    <text x="557" y="174" text-anchor="middle" font-size="13">接写请求、复制日志</text>
+
+    <path d="M210 132 L249 132" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <text x="230" y="120" text-anchor="middle" font-size="11" fill="#0f766e">选举超时</text>
+    <path d="M427 132 L466 132" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+    <text x="447" y="120" text-anchor="middle" font-size="11" fill="#1d4ed8">多数票</text>
+
+    <path d="M470 214 C340 278 180 266 130 196" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <text x="340" y="258" text-anchor="middle" font-size="13" fill="#b45309">收到更高 term：立刻退回 follower（candidate 也一样）</text>
+    <path d="M340 192 L340 200 M253 214 C200 240 150 230 123 196" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="340" y="296" text-anchor="middle" font-size="12" fill="#6b7280">candidate 再超时 → 仍是 candidate，term 再加一，重新拉票</text>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="context-stroke"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,16 @@
+节点就绪：A=127.0.0.1:38081（假时钟 now=100） B=127.0.0.1:38082（假时钟 now=99） run_id=dry dryrun=true
+1  A  事件 e1  now 胜出（逻辑清零）                (100,0)  [DRY-RUN 不写库]
+2  A  事件 e2  now 未前进（逻辑+1）               (100,1)  [DRY-RUN 不写库]
+3  B  收消息 (100,1)  消息 pt 胜出（消息 l +1）           (100,2)
+4  B  事件 e3  now 未前进（逻辑+1）               (100,3)  [DRY-RUN 不写库]
+5  B  故障注入：假时钟设为 103（模拟 NTP 跳变）
+6  B  事件 e4  now 胜出（逻辑清零）                (103,0)  [DRY-RUN 不写库]
+7  B  故障注入：假时钟设为 101（模拟 NTP 跳变）
+8  B  事件 e5  now 未前进（逻辑+1）               (103,1)  [DRY-RUN 不写库]
+9  A  收消息 (103,1)  消息 pt 胜出（消息 l +1）           (103,2)
+10  A  事件 e6  now 未前进（逻辑+1）               (103,3)  [DRY-RUN 不写库]
+落库计数：run_id=dry 共 0 行（dryrun=true，重复运行同 run_id 覆盖不新增）
+只按物理分量查 (100,103) 开区间：0 行
+按 (pt,l) 一起查同一区间：
+坏消息回显：HTTP 400 Bad Request bad pt: strconv.ParseInt: parsing "nope": invalid syntax
+未删除任何库、表或行；需要回滚时先停服务，再按用户确认的清单处理。

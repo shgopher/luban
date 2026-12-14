@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="两个 2f+1 quorum 在 3f+1 个副本中必交出至少 f+1 个节点，图中 n=4 时交集为节点 1 和 2">
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <text x="40" y="42" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2937">为什么新主一定能学到已提交的请求</text>
+  <text x="40" y="70" font-family="sans-serif" font-size="14" fill="#4b5563">两组各取 2f+1 份证据，总数超过 n=3f+1 的部分必须重叠</text>
+
+  <g font-family="sans-serif" font-size="15">
+    <rect x="70" y="120" width="350" height="120" rx="12" fill="#e0f2f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="95" y="150" fill="#0f766e" font-weight="bold">commit quorum（旧视图）</text>
+    <text x="95" y="182" fill="#1f2937">节点 0　节点 1　节点 2</text>
+    <text x="95" y="216" fill="#4b5563" font-size="13">至少 3 个副本留下 commit 证据</text>
+
+    <rect x="390" y="120" width="350" height="120" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="415" y="150" fill="#1d4ed8" font-weight="bold">view-change quorum（新视图）</text>
+    <text x="415" y="182" fill="#1f2937">节点 1　节点 2　节点 3</text>
+    <text x="415" y="216" fill="#4b5563" font-size="13">新主必须收齐 3 份才进入 v+1</text>
+
+    <rect x="365" y="145" width="80" height="70" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="405" y="178" fill="#b45309" font-weight="bold" text-anchor="middle">1, 2</text>
+    <text x="405" y="200" fill="#b45309" font-size="12" text-anchor="middle">交集</text>
+
+    <rect x="70" y="285" width="670" height="60" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="95" y="315" fill="#1f2937" font-size="17" font-family="monospace">(2f+1) + (2f+1) - (3f+1) = f+1 ≥ 1</text>
+    <text x="95" y="337" fill="#4b5563" font-size="13">n=4、f=1 时：3 + 3 - 4 = 2 个重叠节点，至多 1 个作恶，至少 1 个诚实</text>
+
+    <text x="70" y="375" fill="#1d4ed8" font-size="14">交集里的诚实副本把旧视图的 commit 证书带进 view-change，新主据此重放，不会丢已提交请求。</text>
+  </g>
+</svg>

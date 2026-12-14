@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 460" width="920" height="460" role="img" aria-label="日志匹配与选举限制：提交集与选举集必相交，交集节点只投给日志至少一样新的候选人，缺条目的 D 与任期旧的 E 都凑不够票">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:15px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="460"/>
+  <text class="h" x="30" y="38">已提交条目 index=7 (term=2, 扣100) 在提交集 {1,2,3}</text>
+
+  <rect class="blue" x="40" y="64" width="390" height="120"/>
+  <text class="s" x="58" y="90">提交集：多数派持久化</text>
+  <text class="t" x="58" y="120">节点 1 · 节点 2 · 节点 3</text>
+  <text class="t" x="58" y="152">index=7 已提交，且属于当前任期</text>
+
+  <rect class="amber" x="470" y="64" width="410" height="120"/>
+  <text class="s" x="488" y="90">选举集：另一组多数派</text>
+  <text class="t" x="488" y="120">与提交集必相交 ≥ 1 个节点</text>
+  <text class="t" x="488" y="152">交集节点手里有 (7,2,扣100)</text>
+
+  <text class="t" x="40" y="230">投票人只投给「日志至少和自己一样新」的候选人：</text>
+  <rect class="box" x="40" y="248" width="390" height="96"/>
+  <text class="t" x="58" y="278">候选人 D：最后条目 (index=6, term=2)</text>
+  <text class="s" x="58" y="310">6 &lt; 7 → 交集节点拒投 → 凑不够票</text>
+  <rect class="box" x="470" y="248" width="410" height="96"/>
+  <text class="t" x="488" y="278">候选人 E：最后条目 (index=7, term=1)</text>
+  <text class="s" x="488" y="310">term=1 &lt; 2 → 交集节点拒投 → 凑不够票</text>
+
+  <text class="t" x="40" y="390">日志匹配：两条日志在某个 index 上相同，则之前所有条目也相同。</text>
+  <text class="s" x="40" y="422">所以新主必含全部已提交条目；它不等于「日志一样长」，长的那条可能只多抄了后面几条。</text>
+</svg>

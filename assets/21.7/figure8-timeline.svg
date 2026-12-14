@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 500" role="img" aria-label="图 8 纠正后的时序：(a) S1 复制 term2 条目给 S2；(b) S5 用 S3、S4、自己当选 term3，只在自己 index2 写 term3；(c) S1 重启当选 term4，把 term2 条目复制到 S3 形成多数派但未提交；(d) S1 再崩，S5 当选 term5 覆盖该条目">
+  <rect width="680" height="500" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="30" text-anchor="middle" font-size="20" font-weight="bold">图 8（纠正版）：旧任期条目「多数派持有」也会被覆盖</text>
+    <text x="340" y="52" text-anchor="middle" font-size="12" fill="#6b7280">每行是一个时刻，方格里是日志各位置的 term；粗框=该时刻的关键变化</text>
+
+    <!-- (a) -->
+    <text x="24" y="86" font-size="14" font-weight="bold" fill="#0f766e">(a)</text>
+    <text x="60" y="86" font-size="13">S1 当 leader，把 index2 的 term2 条目复制给 S2</text>
+    <g font-size="12" font-family="ui-monospace, monospace">
+      <text x="70" y="110">S1 [1][2]</text><text x="220" y="110">S2 [1][2]</text>
+      <text x="370" y="110">S3 [1]</text><text x="480" y="110">S4 [1]</text><text x="590" y="110">S5 [1]</text>
+    </g>
+
+    <!-- (b) -->
+    <text x="24" y="150" font-size="14" font-weight="bold" fill="#b45309">(b)</text>
+    <text x="60" y="150" font-size="13">S1 崩；S5 当选 term3，仅自己写 index2=term3</text>
+    <g font-size="12" font-family="ui-monospace, monospace">
+      <text x="70" y="174">S1 [1][2]</text><text x="220" y="174">S2 [1][2]</text>
+      <text x="370" y="174">S3 [1]</text><text x="480" y="174">S4 [1]</text>
+      <text x="588" y="174" font-weight="bold" fill="#b45309">S5 [1][3]</text>
+    </g>
+    <text x="60" y="196" font-size="12" fill="#b45309">关键：S3/S4 此刻仍是 [1]，否则 (c) 的 S1 根本选不上</text>
+
+    <!-- (c) -->
+    <text x="24" y="232" font-size="14" font-weight="bold" fill="#0f766e">(c)</text>
+    <text x="60" y="232" font-size="13">S5 崩；S1 重启当选 term4，把 term2 条目复制到 S3</text>
+    <g font-size="12" font-family="ui-monospace, monospace">
+      <text x="70" y="256" font-weight="bold" fill="#0f766e">S1 [1][2]</text>
+      <text x="220" y="256" font-weight="bold" fill="#0f766e">S2 [1][2]</text>
+      <text x="370" y="256" font-weight="bold" fill="#0f766e">S3 [1][2]</text>
+      <text x="480" y="256">S4 [1]</text><text x="590" y="256">S5 [1][3]</text>
+    </g>
+    <rect x="60" y="268" width="560" height="30" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+    <text x="72" y="288" font-size="12" fill="#92400e">{S1,S2,S3} 多数派持有 term2 条目，但 leader term=4 ≠ 2 → 不算提交</text>
+
+    <!-- (d) -->
+    <text x="24" y="326" font-size="14" font-weight="bold" fill="#dc2626">(d)</text>
+    <text x="60" y="326" font-size="13">S1 再崩；S5 用 [1][3] 当选 term5，覆盖 index2</text>
+    <g font-size="12" font-family="ui-monospace, monospace">
+      <text x="70" y="350">S1 [1][2]</text>
+      <text x="220" y="350" font-weight="bold" fill="#dc2626">S2 [1][3]</text>
+      <text x="370" y="350" font-weight="bold" fill="#dc2626">S3 [1][3]</text>
+      <text x="480" y="350" font-weight="bold" fill="#dc2626">S4 [1][3]</text>
+      <text x="590" y="350">S5 [1][3]</text>
+    </g>
+    <text x="60" y="372" font-size="12" fill="#dc2626">规则 A（错）判 term2 为「已提交」→ 这里被覆盖，不变式被打破</text>
+
+    <!-- conclusion -->
+    <rect x="40" y="398" width="600" height="82" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="60" y="424" font-size="15" font-weight="bold" fill="#1d4ed8">规则 B（对）：只按「当前任期」条目计票提交</text>
+    <text x="60" y="448" font-size="13">(c) 的 term2 不算提交；S1 要再写一条 term4 条目并提交，term2 才被间接提交。</text>
+    <text x="60" y="470" font-size="13">S1 没来得及就崩了 → term2 从未提交 → (d) 覆盖合法，状态机安全成立。</text>
+  </g>
+</svg>

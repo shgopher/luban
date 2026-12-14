@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-label="PBFT 每请求消息数随副本数平方增长：n=4 为 28 条，n=7 为 91 条，n=10 为 190 条">
+  <rect width="900" height="380" fill="#fcfbf8"/>
+  <text x="40" y="42" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2937">三阶段为什么把规模压在十几个节点</text>
+  <text x="40" y="68" font-family="sans-serif" font-size="14" fill="#4b5563">每个副本都要向其他副本广播；消息总数随 n² 增长，不是随 n 线性增长</text>
+
+  <g font-family="sans-serif" font-size="14">
+    <line x1="80" y1="310" x2="850" y2="310" stroke="#9ca3af"/>
+    <line x1="80" y1="100" x2="80" y2="310" stroke="#9ca3af"/>
+
+    <rect x="130" y="255" width="90" height="55" fill="#0f766e"/>
+    <text x="175" y="245" text-anchor="middle" fill="#0f766e" font-weight="bold">28</text>
+    <text x="175" y="332" text-anchor="middle" fill="#1f2937">n=4</text>
+
+    <rect x="360" y="185" width="90" height="125" fill="#b45309"/>
+    <text x="405" y="175" text-anchor="middle" fill="#b45309" font-weight="bold">91</text>
+    <text x="405" y="332" text-anchor="middle" fill="#1f2937">n=7</text>
+
+    <rect x="590" y="60" width="90" height="250" fill="#1d4ed8"/>
+    <text x="635" y="50" text-anchor="middle" fill="#1d4ed8" font-weight="bold">190</text>
+    <text x="635" y="332" text-anchor="middle" fill="#1f2937">n=10</text>
+
+    <text x="740" y="120" fill="#1f2937" font-weight="bold">逐项拆账（n=4）</text>
+    <text x="740" y="150" fill="#4b5563">pre-prepare：3 条</text>
+    <text x="740" y="176" fill="#4b5563">prepare：9 条</text>
+    <text x="740" y="202" fill="#4b5563">commit：12 条</text>
+    <text x="740" y="228" fill="#4b5563">reply：4 条</text>
+    <text x="740" y="258" fill="#0f766e" font-weight="bold">合计 28 条</text>
+    <text x="740" y="290" fill="#4b5563" font-size="12">不含重传、签名与检查点</text>
+  </g>
+</svg>

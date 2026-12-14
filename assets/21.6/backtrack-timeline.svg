@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="nextIndex 从 7 逐条回退到 3 的五帧时间线，每帧写出 prevLogIndex 的 term 比较结果与下一步">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">nextIndex 回退：一格一格找最后一致的位置</text>
+    <text x="340" y="56" text-anchor="middle" font-size="13" fill="#6b7280">输入：leader 6 条 [t1,t1,t2,t2,t4,t4]；follower 4 条 [t1,t1,t3,t3]</text>
+
+    <g font-size="12" text-anchor="middle">
+      <rect x="20" y="88" width="122" height="112" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="81" y="112" font-weight="bold" fill="#b45309">第 1 次</text>
+      <text x="81" y="136">next=7</text>
+      <text x="81" y="158">prev=6</text>
+      <text x="81" y="182">6 &gt; len(follower)</text>
+
+      <rect x="158" y="88" width="122" height="112" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="219" y="112" font-weight="bold" fill="#b45309">第 2 次</text>
+      <text x="219" y="136">next=6</text>
+      <text x="219" y="158">prev=5</text>
+      <text x="219" y="182">leader t4 / 无</text>
+
+      <rect x="296" y="88" width="122" height="112" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="357" y="112" font-weight="bold" fill="#b45309">第 3-4 次</text>
+      <text x="357" y="136">next=5→4</text>
+      <text x="357" y="158">prev=4/3</text>
+      <text x="357" y="182">t2 ≠ t3</text>
+
+      <rect x="434" y="88" width="122" height="112" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="495" y="112" font-weight="bold" fill="#1d4ed8">第 5 次</text>
+      <text x="495" y="136">next=3</text>
+      <text x="495" y="158">prev=2</text>
+      <text x="495" y="182">t1 = t1 ✓</text>
+
+      <rect x="16" y="232" width="648" height="72" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+      <text x="340" y="260" font-size="14" font-weight="bold" fill="#0f766e">停在 nextIndex=3：从 index 3 起用 leader 的条目覆盖 follower</text>
+      <text x="340" y="286" font-size="13">修复后 follower = 1(t1:a=1) 2(t1:b=2) 3(t2:c=3) 4(t2:d=4) 5(t4:e=5) 6(t4:f=6)</text>
+    </g>
+    <path d="M142 144 L154 144 M280 144 L292 144 M418 144 L430 144 M556 144 L568 144" stroke="#6b7280" stroke-width="2"/>
+    <text x="340" y="326" text-anchor="middle" font-size="12" fill="#6b7280">每一步都只做一次比较：本地在 prevLogIndex 处不存在，或 term 不同 → 退一格</text>
+  </g>
+</svg>

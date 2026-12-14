@@ -1,0 +1,11 @@
+$ go vet ./...
+exit=0
+$ go run .
+[1] t=0  A acquire(ttl=15)  -> token=42 ok=true 到期 t=15（一次往返）
+[2] t=3  B acquire          -> token=0 ok=false 原因=A 未到期
+[3] t=21 A 暂停超过 t=15，B 再请求 -> token=43 ok=true 到期 t=36
+[4] last=0  B 写 token=43  -> ACCEPT token=43 >= last=0
+[5] last=43 A 恢复后写 token=42 -> REJECT stale token=42 < last=43
+[6] last=43 B 连续写 token=43 -> ACCEPT token=43 >= last=43
+[7] 数字：TTL=15s，续租间隔=ttl/3=5s，故障后自动释放 <= 15s，加锁 1 RTT
+exit=0

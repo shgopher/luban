@@ -1,0 +1,18 @@
+读到 x: 0
+==================
+WARNING: DATA RACE
+Write at 0x00c00011c038 by goroutine 7:
+  main.main.func1()
+      /Users/shgopher/Desktop/family/luban/tools/examples/23.6-hb/racecheck/main.go:8 +0x2c
+
+Previous read at 0x00c00011c038 by main goroutine:
+  main.main()
+      /Users/shgopher/Desktop/family/luban/tools/examples/23.6-hb/racecheck/main.go:9 +0xcc
+
+Goroutine 7 (running) created at:
+  main.main()
+      /Users/shgopher/Desktop/family/luban/tools/examples/23.6-hb/racecheck/main.go:8 +0x9c
+==================
+读到 y: 42
+Found 1 data race(s)
+exit status 66

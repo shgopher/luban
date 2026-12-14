@@ -1,0 +1,90 @@
+===== A. 迁移前 =====
+before node-7100 dbsize=1000
+before node-7101 dbsize=1000
+before node-7102 dbsize=1000
+before node-7103 dbsize=0
+4561f6f8182432a61e6efe268fa17765d57f85f5 172.28.0.2:7100@17100 myself,master 2-5460
+6fc9465eaded2af4e179cbe56abf7038a07adf14 172.28.0.5:7103@17103 master 0-1
+===== B. 在线迁移：从 7100 搬 2000 个槽到 7103 =====
+Moving slot 1977 from luban197-redis-7100:7100 to 172.28.0.5:7103: .
+Moving slot 1978 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1979 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1980 from luban197-redis-7100:7100 to 172.28.0.5:7103: .
+Moving slot 1981 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1982 from luban197-redis-7100:7100 to 172.28.0.5:7103: .
+Moving slot 1983 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1984 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1985 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1986 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1987 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1988 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1989 from luban197-redis-7100:7100 to 172.28.0.5:7103: .
+Moving slot 1990 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1991 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1992 from luban197-redis-7100:7100 to 172.28.0.5:7103: .
+Moving slot 1993 from luban197-redis-7100:7100 to 172.28.0.5:7103: .
+Moving slot 1994 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1995 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1996 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1997 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1998 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 1999 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 2000 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+Moving slot 2001 from luban197-redis-7100:7100 to 172.28.0.5:7103: 
+迁移结果：
+after node-7100 dbsize=631
+after node-7101 dbsize=1000
+after node-7102 dbsize=1000
+after node-7103 dbsize=369
+4561f6f8182432a61e6efe268fa17765d57f85f5 172.28.0.2:7100@17100 myself,master 2002-5460
+6fc9465eaded2af4e179cbe56abf7038a07adf14 172.28.0.5:7103@17103 master 0-2001
+b5d5062c6ae7163d25a43241178d686dbb4008d9 172.28.0.3:7101@17101 master 5461-10922
+f9fad57f5d8f41f82cc6f9879a9c09eabcaefe2b 172.28.0.4:7102@17102 master 10923-16383
+===== C. 失败路径 A：旧节点直接读已迁走的 key -> MOVED =====
+样例 key=user:12 slot=509
+旧节点 7100 直接 GET（不带 -c）:
+MOVED 509 172.28.0.5:7103
+
+带 -c 的客户端跟随 MOVED 重定向:
+v12
+===== D. 失败路径 B：多 key 命令跨槽 -> CROSSSLOT =====
+CROSSSLOT Keys in request don't hash to the same slot
+
+===== E. 失败路径 C：槽 MIGRATING 时旧节点读一个尚未搬走的 key -> ASK =====
+样例 key=user:3006 slot=3039 exists=0
+OK
+OK
+旧节点 7100 直接 GET:
+ASK 3039 172.28.0.5:7103
+
+客户端按 ASK 提示先 ASKING 再在新节点 7103 GET:
+OK
+
+清理迁移标记（STABLE）:
+OK
+OK
+4561f6f8182432a61e6efe268fa17765d57f85f5 172.28.0.2:7100@17100 myself,master 2002-5460
+6fc9465eaded2af4e179cbe56abf7038a07adf14 172.28.0.5:7103@17103 master 0-2001
+===== F. 回滚：2002 个槽搬回 7100 =====
+Moving slot 1990 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+Moving slot 1991 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+Moving slot 1992 from luban197-redis-7103:7103 to 172.28.0.2:7100: .
+Moving slot 1993 from luban197-redis-7103:7103 to 172.28.0.2:7100: .
+Moving slot 1994 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+Moving slot 1995 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+Moving slot 1996 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+Moving slot 1997 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+Moving slot 1998 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+Moving slot 1999 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+Moving slot 2000 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+Moving slot 2001 from luban197-redis-7103:7103 to 172.28.0.2:7100: 
+回滚结果：
+rollback node-7100 dbsize=1000
+rollback node-7101 dbsize=1000
+rollback node-7102 dbsize=1000
+rollback node-7103 dbsize=0
+4561f6f8182432a61e6efe268fa17765d57f85f5 172.28.0.2:7100@17100 myself,master 0-5460
+6fc9465eaded2af4e179cbe56abf7038a07adf14 172.28.0.5:7103@17103 slave 
+抽样读回滚后的 key:
+v12
+===== DONE =====

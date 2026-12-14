@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="左侧四个系统两两直连形成六条交叉连线，右侧四个系统各连一条线到中心总线，总线内含路由、协议桥接、数据映射、编排四个格子">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <text x="28" y="34" font-family="sans-serif" font-size="20" font-weight="bold" fill="#1d4ed8">同样是四个系统：点对点 6 条线，中心总线 8 条线</text>
+
+  <!-- 左：点对点 -->
+  <text x="40" y="66" font-family="sans-serif" font-size="15" fill="#0f766e">点对点：每两个系统都要认识对方</text>
+  <g stroke="#94a3b8" stroke-width="1.6" fill="none">
+    <line x1="150" y1="108" x2="300" y2="108"/>
+    <line x1="105" y1="126" x2="105" y2="246"/>
+    <line x1="345" y1="126" x2="345" y2="246"/>
+    <line x1="150" y1="264" x2="300" y2="264"/>
+    <line x1="150" y1="120" x2="300" y2="250"/>
+    <line x1="300" y1="120" x2="150" y2="250"/>
+  </g>
+  <g font-family="sans-serif" font-size="14" fill="#fcfbf8" text-anchor="middle">
+    <rect x="60" y="90" width="90" height="36" rx="6" fill="#0f766e"/><text x="105" y="113">订单系统</text>
+    <rect x="255" y="90" width="90" height="36" rx="6" fill="#0f766e"/><text x="300" y="113">库存系统</text>
+    <rect x="60" y="246" width="90" height="36" rx="6" fill="#0f766e"/><text x="105" y="269">财务系统</text>
+    <rect x="255" y="246" width="90" height="36" rx="6" fill="#0f766e"/><text x="300" y="269">CRM 系统</text>
+  </g>
+  <text x="42" y="320" font-family="sans-serif" font-size="14" fill="#b45309">连线数 = 4×3÷2 = 6；新增第 5 个系统，要多接 4 条</text>
+
+  <!-- 分隔 -->
+  <line x1="440" y1="56" x2="440" y2="340" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="5 5"/>
+
+  <!-- 右：中心总线 -->
+  <text x="478" y="66" font-family="sans-serif" font-size="15" fill="#0f766e">中心总线：每个系统只认识总线</text>
+  <g stroke="#1d4ed8" stroke-width="1.8" fill="none">
+    <line x1="530" y1="126" x2="620" y2="188"/>
+    <line x1="810" y1="126" x2="720" y2="188"/>
+    <line x1="530" y1="286" x2="620" y2="232"/>
+    <line x1="810" y1="286" x2="720" y2="232"/>
+  </g>
+  <g font-family="sans-serif" font-size="14" fill="#fcfbf8" text-anchor="middle">
+    <rect x="470" y="90" width="120" height="36" rx="6" fill="#0f766e"/><text x="530" y="113">订单系统</text>
+    <rect x="750" y="90" width="120" height="36" rx="6" fill="#0f766e"/><text x="810" y="113">库存系统</text>
+    <rect x="470" y="286" width="120" height="36" rx="6" fill="#0f766e"/><text x="530" y="309">财务系统</text>
+    <rect x="750" y="286" width="120" height="36" rx="6" fill="#0f766e"/><text x="810" y="309">CRM 系统</text>
+  </g>
+  <rect x="600" y="150" width="140" height="120" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="670" y="172" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309" text-anchor="middle">ESB 总线</text>
+  <g font-family="sans-serif" font-size="12" fill="#1d4ed8" text-anchor="middle">
+    <rect x="612" y="182" width="116" height="20" rx="4" fill="#dbeafe"/><text x="670" y="196">路由</text>
+    <rect x="612" y="205" width="116" height="20" rx="4" fill="#dbeafe"/><text x="670" y="219">协议桥接</text>
+    <rect x="612" y="228" width="116" height="20" rx="4" fill="#dbeafe"/><text x="670" y="242">数据映射</text>
+    <rect x="612" y="251" width="116" height="14" rx="4" fill="#dbeafe"/><text x="670" y="262">编排</text>
+  </g>
+  <text x="478" y="320" font-family="sans-serif" font-size="14" fill="#b45309">连线数 = 4×2 = 8；但四个格子里的逻辑不再属于任何服务</text>
+
+  <text x="28" y="378" font-family="sans-serif" font-size="14" fill="#334155">橙框是代价：接线少了，判断多了。路由规则、字段映射、重试策略一旦沉进总线，就没人能在代码仓库里审稿。</text>
+  <text x="28" y="404" font-family="sans-serif" font-size="13" fill="#64748b">注：每个系统到总线一进一出各一条，故 4 个系统共 8 条；点对点按两两之间一条线计 6 条。</text>
+</svg>

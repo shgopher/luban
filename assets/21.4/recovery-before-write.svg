@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" role="img" aria-label="恢复规则时序图：旧 leader 在 slot3 写入 c 后崩溃，新 leader 先 prepare 学到 c 再 accept c；跳过 prepare 直接写 X 会覆盖已选定值">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="34" text-anchor="middle" font-size="21" font-weight="bold" fill="#0f766e">恢复：先问，再写</text>
+
+    <rect x="34" y="56" width="612" height="76" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="54" y="82" font-size="16" font-weight="bold" fill="#0f766e">旧 leader L1</text>
+    <text x="54" y="110" font-size="15">slot3：accept(3,"c") → A1、A2 接受 = 已选定（c），但 L1 还没收到确认就崩了</text>
+
+    <rect x="34" y="150" width="292" height="176" rx="12" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="54" y="178" font-size="16" font-weight="bold" fill="#b45309">错误：跳过阶段 1</text>
+    <text x="54" y="208" font-size="15">L2 不知道 slot3 已选定</text>
+    <text x="54" y="236" font-size="15">accept(10,"X") → 多数派接受</text>
+    <text x="54" y="264" font-size="15">chosen[slot3] 从 c 变 X</text>
+    <text x="54" y="300" font-size="14" fill="#b45309">已选定的 c 被覆盖 → 安全性被破坏</text>
+
+    <rect x="354" y="150" width="292" height="176" rx="12" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="374" y="178" font-size="16" font-weight="bold" fill="#0f766e">正确：先 prepare</text>
+    <text x="374" y="208" font-size="15">prepare(10) → 多数派回报 (3,"c")</text>
+    <text x="374" y="236" font-size="15">提案值强制改成 c</text>
+    <text x="374" y="264" font-size="15">accept(10,"c") → 仍是 c</text>
+    <text x="374" y="300" font-size="14" fill="#0f766e">沿用已接受的最高编号值 → 安全</text>
+
+    <text x="340" y="360" text-anchor="middle" font-size="14" fill="#6b7280">编号 10 只是本图举例；关键是「比所有已见过的编号都大」</text>
+  </g>
+</svg>

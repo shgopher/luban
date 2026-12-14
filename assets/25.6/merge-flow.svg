@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 620" width="1120" height="620" role="img" aria-labelledby="title desc">
+  <title id="title">CRDT 状态型合并收敛图</title>
+  <desc id="desc">左侧三台设备各自保存一份状态：R0 的计数器向量是 1,0,0；R1 是 0,10,0；R2 是 0,0,2。三条箭头进入中间的 merge，merge 对每个槽取最大值，得到 1,10,2，合计 13。箭头顺序任意、重复输入同一份状态都不改变输出，三份副本最终都拿到同一状态。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1120" height="620" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="24" font-weight="bold" fill="#0f766e">状态型 CRDT：各存一份，合起来只认最大值</text>
+
+  <rect x="40" y="84" width="260" height="110" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="170" y="118" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="19" fill="#0f766e">设备 R0（离线加 1）</text>
+  <text x="170" y="150" text-anchor="middle" font-family="monospace" font-size="20" fill="#1d4ed8">[1 0 0]</text>
+  <text x="170" y="178" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">只写自己那一格</text>
+
+  <rect x="40" y="224" width="260" height="110" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="170" y="258" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="19" fill="#0f766e">设备 R1（离线加 10）</text>
+  <text x="170" y="290" text-anchor="middle" font-family="monospace" font-size="20" fill="#1d4ed8">[0 10 0]</text>
+  <text x="170" y="318" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">不需要问别人</text>
+
+  <rect x="40" y="364" width="260" height="110" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="170" y="398" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="19" fill="#0f766e">设备 R2（离线加 2）</text>
+  <text x="170" y="430" text-anchor="middle" font-family="monospace" font-size="20" fill="#1d4ed8">[0 0 2]</text>
+  <text x="170" y="458" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">断网也能继续</text>
+
+  <path d="M 300 139 L 452 275" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 300 279 L 452 279" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 300 419 L 452 283" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <rect x="460" y="208" width="220" height="142" rx="14" fill="#fdf1e3" stroke="#b45309" stroke-width="2.5"/>
+  <text x="570" y="244" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="22" font-weight="bold" fill="#b45309">merge</text>
+  <text x="570" y="278" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="17" fill="#5b431f">逐槽取 max</text>
+  <text x="570" y="308" text-anchor="middle" font-family="monospace" font-size="17" fill="#1d4ed8">max(1,0,0)=1</text>
+  <text x="570" y="334" text-anchor="middle" font-family="monospace" font-size="17" fill="#1d4ed8">max(0,10,0)=10</text>
+
+  <path d="M 680 279 L 812 279" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="746" y="263" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="14" fill="#b45309">乱序 / 重传都行</text>
+
+  <rect x="820" y="196" width="260" height="166" rx="14" fill="#e6f4f1" stroke="#0f766e" stroke-width="2.5"/>
+  <text x="950" y="232" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">收敛状态 [1 10 2]</text>
+  <text x="950" y="268" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="17" fill="#1d4ed8">合计 = 1 + 10 + 2 = 13</text>
+  <text x="950" y="300" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">交换：先合谁都一样</text>
+  <text x="950" y="324" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">结合：分两批合也一样</text>
+  <text x="950" y="348" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">幂等：同一份合两次一样</text>
+
+  <path d="M 950 362 L 950 424" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="650" y="432" width="600" height="92" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="950" y="466" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="18" font-weight="bold" fill="#1d4ed8">三台设备最终都拿到 [1 10 2]</text>
+  <text x="950" y="497" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">网络把顺序打乱、把消息重发，终点不变——这就是收敛</text>
+
+  <text x="40" y="580" font-family="PingFang SC, sans-serif" font-size="14" fill="#5b431f">边界：这里的“值”必须能写成只增的槽 / 集合；余额、库存这类“必须拒绝”的约束不能用它表达。</text>
+</svg>

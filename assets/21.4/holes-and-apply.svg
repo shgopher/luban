@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" role="img" aria-label="日志有洞示意图：slot1、slot2、slot4 已选定，slot3 未选定，状态机应用到 slot3 必须停下">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="34" text-anchor="middle" font-size="21" font-weight="bold" fill="#0f766e">日志可以有洞，读不能跳过洞</text>
+
+    <text x="40" y="72" font-size="14" fill="#6b7280">日志槽位（slot）</text>
+    <g stroke-width="2">
+      <rect x="40" y="84" width="112" height="72" rx="10" fill="#ecfdf5" stroke="#0f766e"/>
+      <rect x="166" y="84" width="112" height="72" rx="10" fill="#ecfdf5" stroke="#0f766e"/>
+      <rect x="292" y="84" width="112" height="72" rx="10" fill="#fff7ed" stroke="#b45309" stroke-dasharray="6 4"/>
+      <rect x="418" y="84" width="112" height="72" rx="10" fill="#eff6ff" stroke="#1d4ed8"/>
+      <rect x="544" y="84" width="96" height="72" rx="10" fill="#eff6ff" stroke="#1d4ed8"/>
+    </g>
+    <g font-size="17" text-anchor="middle" fill="#1f2937">
+      <text x="96" y="114">slot1</text><text x="96" y="140">a</text>
+      <text x="222" y="114">slot2</text><text x="222" y="140">b</text>
+      <text x="348" y="114">slot3</text><text x="348" y="140" fill="#b45309">? 洞</text>
+      <text x="474" y="114">slot4</text><text x="474" y="140">d</text>
+      <text x="592" y="114">slot5</text><text x="592" y="140">e</text>
+    </g>
+
+    <text x="40" y="202" font-size="14" fill="#6b7280">状态机应用（apply）顺序</text>
+    <rect x="40" y="216" width="222" height="52" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="151" y="247" text-anchor="middle" font-size="15" fill="#0f766e">已应用 a、b</text>
+    <path d="M266 242 L 300 242" stroke="#b45309" stroke-width="3" fill="none"/>
+    <polygon points="300,242 292,237 292,247" fill="#b45309"/>
+    <rect x="308" y="216" width="252" height="52" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="434" y="247" text-anchor="middle" font-size="15" fill="#b45309">停在 slot3：等洞被填上</text>
+
+    <rect x="40" y="292" width="600" height="50" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="58" y="322" font-size="14" fill="#1d4ed8">读若跳过洞，会把「建立在缺失状态之上」的 d、e 暴露给业务：看到未来的状态</text>
+  </g>
+</svg>

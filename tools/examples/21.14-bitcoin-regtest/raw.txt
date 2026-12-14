@@ -1,0 +1,56 @@
+===== F1 节点未启动时查询 =====
+error: timeout on transient error: Could not connect to the server 127.0.0.1:18443
+
+Make sure the bitcoind server is running and that you are connecting to the correct RPC port.
+Use "bitcoin-cli -help" for more info.
+
+Bitcoin Core starting
+===== 启动后 getblockchaininfo（截取关键字段） =====
+{'chain': 'regtest', 'blocks': 0, 'headers': 0, 'verificationprogress': 1}
+
+===== F2 错误密码 =====
+error: Authorization failed: Incorrect rpcuser or rpcpassword
+
+===== createwallet =====
+{
+  "name": "luban214"
+}
+
+ADDR=bcrt1q9qtkwwguses6dh5rqlrutpx8x6ls0deggy6gjm
+ADDR2=bcrt1q25culhkm8rld9jptk5pc3tk4z5u4dhrjfwp6ry
+===== 生成 101 个成熟区块（截取） =====
+生成块数: 101
+首个块哈希: 4cfb4449dda00106ce26c769672a5a18158cb0846b99cd786e2c8f2f2ddc5679
+末个块哈希: 1146dc325b2ccb000e36bf92b7748c6a0570c43106ffbafb6139a2a5c76346e2
+
+===== getbalance =====
+50.00000000
+
+===== F3 余额不足 =====
+error code: -6
+error message:
+Insufficient funds
+
+TXID=590d10732a91e54868d87d173e70f24d96a6d99727bb3974deeb7da0490f37e8
+===== 刚广播：confirmations=0 =====
+{'txid': '590d10732a91e54868d87d173e70f24d96a6d99727bb3974deeb7da0490f37e8', 'confirmations': 0, 'amount': 0.0}
+
+BLOCK1=[
+  "1cb9046869c5d4c5afbb27b3be2cb1c124dbffb6f6473f2a4d204b340ddc117b"
+]
+===== 1 个确认 =====
+{'txid': '590d10732a91e54868d87d173e70f24d96a6d99727bb3974deeb7da0490f37e8', 'confirmations': 1, 'amount': 0.0}
+
+===== 回滚：invalidateblock 第 102 块 =====
+101
+
+===== 回滚后交易状态 =====
+{'txid': '590d10732a91e54868d87d173e70f24d96a6d99727bb3974deeb7da0490f37e8', 'confirmations': 0, 'amount': 0.0}
+
+===== 恢复：reconsiderblock 第 102 块 =====
+102
+
+===== 恢复后确认数 =====
+{'txid': '590d10732a91e54868d87d173e70f24d96a6d99727bb3974deeb7da0490f37e8', 'confirmations': 1, 'amount': 0.0}
+
+Bitcoin Core stopping

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 600" width="1120" height="600" role="img" aria-labelledby="title desc">
+  <title id="title">OR-Set 并发增删的 tag 时间线</title>
+  <desc id="desc">时间线从左到右：A 加 x 并贴上 tag a1，A 加 y 贴 a2；B 在分区里加 x 贴 b1，并删除自己见过的 a1；两份状态相遇后按 tag 合并，x 还有 b1 所以可见，y 有 a2 所以可见。结果是 add-wins：并发的添加不会被对方的删除抹掉。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1120" height="600" fill="#fcfbf8"/>
+  <text x="40" y="44" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="bold" fill="#0f766e">OR-Set：删除只拿掉自己见过的 tag，拿不掉对方新贴的</text>
+
+  <line x1="70" y1="120" x2="1050" y2="120" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="70" y="104" font-family="PingFang SC, sans-serif" font-size="15" fill="#0f766e">时间 →</text>
+
+  <rect x="70" y="156" width="232" height="150" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="186" y="188" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="18" font-weight="bold" fill="#0f766e">设备 A（分区内）</text>
+  <text x="186" y="220" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="16" fill="#1d4ed8">add x，贴 tag a1</text>
+  <text x="186" y="248" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="16" fill="#1d4ed8">add y，贴 tag a2</text>
+  <text x="186" y="282" text-anchor="middle" font-family="monospace" font-size="16" fill="#5b431f">{x:[a1], y:[a2]}</text>
+
+  <rect x="360" y="156" width="252" height="150" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="486" y="188" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="18" font-weight="bold" fill="#b45309">设备 B（另一分区）</text>
+  <text x="486" y="220" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="16" fill="#1d4ed8">add x，贴 tag b1</text>
+  <text x="486" y="248" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="16" fill="#b45309">remove x：只删见过的 a1</text>
+  <text x="486" y="282" text-anchor="middle" font-family="monospace" font-size="16" fill="#5b431f">{x:[b1], 已删 a1}</text>
+
+  <path d="M 302 230 L 358 230" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+  <text x="330" y="216" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="13" fill="#b45309">断网</text>
+
+  <path d="M 186 306 L 470 420" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 486 306 L 560 420" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <rect x="380" y="428" width="360" height="126" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+  <text x="560" y="462" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="19" font-weight="bold" fill="#1d4ed8">相遇后合并 tag 集合</text>
+  <text x="560" y="494" text-anchor="middle" font-family="monospace" font-size="17" fill="#0f766e">x → {a1, b1}，a1 被删但 b1 还在</text>
+  <text x="560" y="522" text-anchor="middle" font-family="monospace" font-size="17" fill="#0f766e">y → {a2}</text>
+  <text x="560" y="546" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">可见元素 = [x y]（添加优先）</text>
+
+  <rect x="780" y="428" width="310" height="126" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="935" y="462" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="17" font-weight="bold" fill="#b45309">对比：2P-Set 的墓碑</text>
+  <text x="935" y="492" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">删过的元素进墓碑，永远不可见</text>
+  <text x="935" y="520" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">代价：删了就不能再加回来</text>
+  <text x="935" y="546" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" fill="#5b431f">选谁，由业务语义决定</text>
+
+  <text x="70" y="586" font-family="PingFang SC, sans-serif" font-size="14" fill="#5b431f">tag 是“这次添加的唯一身份牌”；删除只能认领身份牌，不能凭元素名一刀切。</text>
+</svg>

@@ -1,0 +1,12 @@
+goos: darwin
+goarch: arm64
+pkg: example.com/hash-partition-bench
+cpu: Apple M1
+BenchmarkCRC32-8        	54643423	         6.985 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFNV1a-8        	43206912	         7.719 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMapHash-8      	92301775	         3.900 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSHA1-8         	 7573744	        47.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMD5-8          	 3647115	       101.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFmtSprintf-8   	 6681374	        52.26 ns/op	      24 B/op	       1 allocs/op
+PASS
+ok  	example.com/hash-partition-bench	2.669s

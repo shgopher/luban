@@ -1,0 +1,29 @@
+=== 场景A：follower 在 index 3 分叉，逐条回退 ===
+  leader:   1(t1:a=1) 2(t1:b=2) 3(t2:c=3) 4(t2:d=4) 5(t4:e=5) 6(t4:f=6)
+  follower: 1(t1:a=1) 2(t1:b=2) 3(t3:x=9) 4(t3:y=9)
+  nextIndex=7 → prevLogIndex=6 不一致，退到 6
+  nextIndex=6 → prevLogIndex=5 不一致，退到 5
+  nextIndex=5 → prevLogIndex=4 不一致，退到 4
+  nextIndex=4 → prevLogIndex=3 不一致，退到 3
+  停在 nextIndex=3：prevLogIndex=2 的 term 相同，从此处覆盖
+  修复后:      1(t1:a=1) 2(t1:b=2) 3(t2:c=3) 4(t2:d=4) 5(t4:e=5) 6(t4:f=6)
+
+=== 场景B：commitIndex=多数派 matchIndex 的中位数，再查当前任期 ===
+  match=[6 6 6 4 3] → commitIndex=6（该条目 term=4，当前 term=4）→ 可提交（多数派 + 当前任期）
+  match=[6 5 4 3 2] → commitIndex=4（该条目 term=2，当前 term=4）→ 不能直接提交：旧任期条目，须等当前任期条目先提交
+  match=[6 6 5 5 4] → commitIndex=5（该条目 term=4，当前 term=4）→ 可提交（多数派 + 当前任期）
+
+=== 场景C：日志匹配不变量 ===
+  index 1..3 的 (term,cmd) 逐项相同 → 短日志是长日志的前缀：true
+  index 3 同为 term=2 却 cmd 不同（c=3 vs x=9）→ 同 index 同 term 必同命令，正确实现不可达
+
+=== 场景D：批大小 / RTT 换算（批 100 条 × 200B）===
+  RTT=    1ms 批=  1 条 → 0.2000 MB/s
+  RTT=    1ms 批=100 条 → 20.0000 MB/s
+  RTT=   30ms 批=  1 条 → 0.0067 MB/s
+  RTT=   30ms 批=100 条 → 0.6667 MB/s
+
+=== 场景E：commitIndex 与 lastApplied 分工 ===
+  t0 commitIndex=2 lastApplied=0 → lastApplied<=commitIndex：true
+  t1 commitIndex=4 lastApplied=2 → lastApplied<=commitIndex：true
+  t2 commitIndex=4 lastApplied=4 → lastApplied<=commitIndex：true

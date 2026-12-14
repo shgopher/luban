@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="三条工程载体共用同一套三步骨架：先写事件到载体，监测服务回查关键事务过滤幽灵事件，再顺序执行子事务并用幂等挡住重复；三条载体的区别只在事件存在哪里、可靠性来自哪一层">
+  <rect width="960" height="470" fill="#fcfbf8"/>
+  <defs>
+    <marker id="teal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+    <marker id="amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="30" y="36" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="21" font-weight="700" fill="#0f766e">三条载体，同一套三步骨架</text>
+  <text x="30" y="62" font-family="PingFang SC,sans-serif" font-size="14" fill="#444">业务骨架完全一样；变量只有「事件存在哪」和「可靠性押在谁身上」。</text>
+
+  <!-- 步骤框 -->
+  <rect x="30" y="88" width="270" height="96" rx="10" fill="#eef7f5" stroke="#0f766e" stroke-width="2"/>
+  <text x="46" y="116" font-family="PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#0f766e">① 先写事件到载体</text>
+  <text x="46" y="142" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">事务主动方把「要做什么」</text>
+  <text x="46" y="164" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">记到一个能取出来的地方</text>
+
+  <rect x="345" y="88" width="270" height="96" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="361" y="116" font-family="PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#b45309">② 回查关键事务</text>
+  <text x="361" y="142" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">事件只是「可能要做」</text>
+  <text x="361" y="164" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">业务表说了算，失败就丢弃</text>
+
+  <rect x="660" y="88" width="270" height="96" rx="10" fill="#eef7f5" stroke="#0f766e" stroke-width="2"/>
+  <text x="676" y="116" font-family="PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#0f766e">③ 顺序执行 + 幂等</text>
+  <text x="676" y="142" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">按序跑子事务；重复投递</text>
+  <text x="676" y="164" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">由下游幂等表挡住</text>
+
+  <line x1="300" y1="136" x2="345" y2="136" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+  <line x1="615" y1="136" x2="660" y2="136" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+
+  <!-- 分隔 -->
+  <text x="30" y="228" font-family="PingFang SC,sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">事件存在哪 —— 三种载体</text>
+  <line x1="30" y1="240" x2="930" y2="240" stroke="#d6d3cd" stroke-width="1"/>
+
+  <!-- 三载体 -->
+  <rect x="30" y="256" width="290" height="176" rx="10" fill="#fff" stroke="#b45309" stroke-width="2"/>
+  <text x="46" y="284" font-family="PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#b45309">① 内存队列</text>
+  <text x="46" y="310" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">存在：进程内存</text>
+  <text x="46" y="332" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">可靠性：进程活着</text>
+  <text x="46" y="354" font-family="PingFang SC,sans-serif" font-size="13" fill="#b45309">崩溃 → 事件全丢，无从回查</text>
+  <text x="46" y="382" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">适合：可重算的统计、索引</text>
+  <text x="46" y="404" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">不适合：资金、库存、订单</text>
+
+  <rect x="335" y="256" width="290" height="176" rx="10" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+  <text x="351" y="284" font-family="PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#0f766e">② 数据库日志 CDC</text>
+  <text x="351" y="310" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">存在：binlog / oplog</text>
+  <text x="351" y="332" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">可靠性：提交才写日志</text>
+  <text x="351" y="354" font-family="PingFang SC,sans-serif" font-size="13" fill="#0f766e">回滚 → 没有事件；不改业务代码</text>
+  <text x="351" y="382" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">代价：多实例投递要锁 / 选主</text>
+  <text x="351" y="404" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">重复由下游幂等挡</text>
+
+  <rect x="640" y="256" width="290" height="176" rx="10" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="656" y="284" font-family="PingFang SC,sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">③ MQ 事件源</text>
+  <text x="656" y="310" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">存在：Broker</text>
+  <text x="656" y="332" font-family="PingFang SC,sans-serif" font-size="13" fill="#333">可靠性：Broker 持久化 + 重试</text>
+  <text x="656" y="354" font-family="PingFang SC,sans-serif" font-size="13" fill="#1d4ed8">写入即可消费，要削峰、下游多</text>
+  <text x="656" y="382" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">代价：回查放大热点库读</text>
+  <text x="656" y="404" font-family="PingFang SC,sans-serif" font-size="12" fill="#555">分区键保序，重复由幂等挡</text>
+
+  <text x="30" y="458" font-family="PingFang SC,sans-serif" font-size="12" fill="#777">三种都不是「事务」，只是事件的可靠寄存处；真正的原子性仍来自第 ① 步那次本地写之后的业务提交。</text>
+</svg>

@@ -1,0 +1,38 @@
+模式=inherit 端口=58201-58203 多数派=2/3 状态=磁盘持久化
+  P1 prepare(n=1)：承诺=3/3 继承(an=0 av="")
+  P1 accept(n=1 v=A)：接受=3/3 chosen=true
+  P2 prepare(n=2)：承诺=3/3 继承(an=1 av="A") → 实际提案="A"
+  P2 accept(n=2 v=A)：接受=3/3 chosen=true
+  三个 acceptor 当前状态：
+    A HTTP 200 promised=2 an=2 av="A"
+    B HTTP 200 promised=2 an=2 av="A"
+    C HTTP 200 promised=2 an=2 av="A"
+  进程重启后从磁盘读回状态：
+    A HTTP 200 promised=2 an=2 av="A"
+    B HTTP 200 promised=2 an=2 av="A"
+    C HTTP 200 promised=2 an=2 av="A"
+模式=stale 端口=58201-58203 多数派=2/3 状态=磁盘持久化
+  已用 n=2 选定 A
+  P2 prepare(n=1)：承诺=0/3，拒绝明细：A=409(promised=2) B=409(promised=2) C=409(promised=2)
+  P2 accept(n=1 v=B)：接受=0/3 chosen=false，拒绝明细：A=409(promised=2) B=409(promised=2) C=409(promised=2)
+  旧编号没有覆盖已选定值：
+    A HTTP 200 promised=2 an=2 av="A"
+    B HTTP 200 promised=2 an=2 av="A"
+    C HTTP 200 promised=2 an=2 av="A"
+模式=duel 端口=58201-58203 多数派=2/3 状态=磁盘持久化
+  P1 prepare(n=2)：承诺=3/3 继承(an=0 av="")
+  P2 prepare(n=3)：承诺=3/3 继承(an=0 av="")
+  P1 accept(n=2 v=X)：接受=0/3 chosen=false，拒绝：A=409(promised=3) B=409(promised=3) C=409(promised=3)
+  P1 prepare(n=4)：承诺=3/3 继承(an=0 av="")
+  P2 accept(n=3 v=Y)：接受=0/3 chosen=false，拒绝：A=409(promised=4) B=409(promised=4) C=409(promised=4)
+  P2 prepare(n=5)：承诺=3/3 继承(an=0 av="")
+  P1 accept(n=4 v=X)：接受=0/3 chosen=false，拒绝：A=409(promised=5) B=409(promised=5) C=409(promised=5)
+  最终状态（承诺在涨，但没有值被选定）：
+    A HTTP 200 promised=5 an=0 av=""
+    B HTTP 200 promised=5 an=0 av=""
+    C HTTP 200 promised=5 an=0 av=""
+  chosen=false：安全性没破，但这一轮谁也没选出来
+模式=dry-run：不监听端口、不写状态文件（可退）
+  P1 prepare(1) → P1 accept(1,A) → P2 prepare(2) 继承 A → P2 accept(2,A)
+  stale：prepare(1)/accept(1,B) 均被 promised=2 拒绝
+  duel：每次 accept 前都有更高编号 prepare 插入，chosen=false

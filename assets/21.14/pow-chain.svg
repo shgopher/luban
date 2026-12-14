@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-label="区块头字段、链式结构与分叉示意">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="b" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <text x="24" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f766e">区块头：矿工反复改 nonce 的那 80 字节</text>
+  <text x="24" y="50" font-family="system-ui, sans-serif" font-size="12" fill="#334155">每次改动都重算双 SHA-256，直到结果小于 target</text>
+
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <rect x="24" y="64" width="632" height="150" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <rect x="24" y="64" width="150" height="25" rx="8" fill="#0f766e"/>
+    <text x="38" y="82" font-size="12" font-weight="700" fill="#ffffff">字段</text>
+    <text x="190" y="82" font-size="12" font-weight="700" fill="#ffffff">作用</text>
+    <text x="410" y="82" font-size="12" font-weight="700" fill="#ffffff">挖矿时</text>
+    <line x1="24" y1="89" x2="656" y2="89" stroke="#0f766e"/>
+    <g fill="#1d4ed8" font-weight="600">
+      <text x="38" y="109">version</text><text x="38" y="131">prev_block</text><text x="38" y="153">merkle_root</text>
+      <text x="38" y="175">timestamp</text><text x="38" y="197">bits</text>
+    </g>
+    <g fill="#334155">
+      <text x="190" y="109">协议版本 / 投票位</text><text x="190" y="131">父区块哈希</text><text x="190" y="153">交易集合的承诺</text>
+      <text x="190" y="175">时间戳</text><text x="190" y="197">目标值的紧凑编码</text>
+    </g>
+    <g fill="#334155">
+      <text x="410" y="109">不是常规搜索变量</text><text x="410" y="131">决定接在哪条链后</text><text x="410" y="153">改交易就要重算</text>
+      <text x="410" y="175">允许偏差，不当精确时钟</text><text x="410" y="197">难度调整改的就是它</text>
+    </g>
+    <text x="38" y="211" fill="#1d4ed8" font-weight="600">nonce</text>
+    <text x="190" y="211" fill="#334155">32 位计数器</text>
+    <text x="410" y="211" fill="#b45309" font-weight="700">主要搜索变量：从 0 往上试</text>
+  </g>
+
+  <text x="24" y="248" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f766e">分叉与收敛：比的是累计工作量，不是高度</text>
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <rect x="40" y="300" width="110" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="54" y="321" fill="#1d4ed8" font-weight="700">#100 累计 100</text><text x="54" y="340" fill="#334155">共同祖先</text>
+    <line x1="150" y1="326" x2="205" y2="300" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="150" y1="326" x2="205" y2="360" stroke="#b45309" stroke-width="2" marker-end="url(#b)"/>
+
+    <rect x="210" y="274" width="130" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="224" y="295" fill="#1d4ed8" font-weight="700">链 A：#101</text><text x="224" y="314" fill="#334155">难度 1 → 101</text>
+    <rect x="210" y="334" width="130" height="52" rx="8" fill="#ffffff" stroke="#b45309"/>
+    <text x="224" y="355" fill="#b45309" font-weight="700">链 B：#101</text><text x="224" y="374" fill="#334155">难度 2 → 102</text>
+
+    <line x1="340" y1="300" x2="395" y2="300" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="340" y1="360" x2="395" y2="360" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="400" y="274" width="120" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="414" y="295" fill="#1d4ed8" font-weight="700">#102 / 累计 102</text><text x="414" y="314" fill="#334155">继续延伸</text>
+    <rect x="400" y="334" width="120" height="52" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="414" y="355" fill="#1d4ed8" font-weight="700">#102 / 累计 104</text><text x="414" y="374" fill="#334155">累计更高</text>
+
+    <line x1="520" y1="300" x2="565" y2="300" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 4"/>
+    <line x1="520" y1="360" x2="565" y2="360" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="570" y="322" width="86" height="56" rx="8" fill="#0f766e"/>
+    <text x="582" y="345" fill="#ffffff" font-weight="700">B 胜出</text><text x="582" y="364" fill="#ffffff">A 变孤块</text>
+  </g>
+  <text x="24" y="414" font-family="system-ui, sans-serif" font-size="11" fill="#334155">注：图中难度只取 1 / 2 便于手算；真实比特币按 bits 换算，比较的是累计工作量。</text>
+</svg>

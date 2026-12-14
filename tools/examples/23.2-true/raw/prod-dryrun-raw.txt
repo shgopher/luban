@@ -1,0 +1,5 @@
+读到真实 tracking：Leap=Normal RootDisp=9.7679e-05s Skew=2.251ppm Interval=16.2s
+由 NTP 数据算得 ε = 根离散度 + |偏移| + 偏斜×间隔 = 213µs
+TrueTime 风格区间：[now-213µs, now+213µs]，宽度 426µs
+可提交：ε=213µs < 预算 1ms，按提交等待 2ε=426µs 再放行下一个事务
+dry-run：只算不睡，未做真实等待（可退）

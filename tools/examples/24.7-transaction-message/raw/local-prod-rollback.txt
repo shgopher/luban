@@ -1,0 +1,9 @@
+发事务消息：topic=T247_OrderTx orderID=order-247-rollback-1797158070728
+time="2026-12-13T18:34:30+08:00" level=info msg="the topic route info changed" changeTo="{\"OrderTopicConf\":\"\",\"queueDatas\":[{\"brokerName\":\"broker-a\",\"readQueueNums\":4,\"writeQueueNums\":4,\"perm\":6,\"topicSynFlag\":0}],\"brokerDatas\":[{\"cluster\":\"DefaultCluster\",\"brokerName\":\"broker-a\",\"brokerAddrs\":{\"0\":\"127.0.0.1:10911\"}}]}" changedFrom="<nil>" topic=T247_OrderTx
+  本地事务：order-247-rollback-1797158070728 → ROLLED_BACK
+time="2026-12-13T18:34:30+08:00" level=error msg="executeLocalTransaction but state unexpected" localState=2 message="[topic=T247_OrderTx, body=order-247-rollback-1797158070728, Flag=0, properties=map[PGROUP:G247_OrderTxProducer TRAN_MSG:true UNIQ_KEY:C0A8010519DB0000000041c8aaf00001 __transactionId__:C0A8010519DB0000000041c8aaf00001], TransactionId=C0A8010519DB0000000041c8aaf00001]"
+  发送返回：SendResult [sendStatus=0, msgIds=C0A8010519DB0000000041c8aaf00001, offsetMsgId=7F00000100002A9F00000000000002E6, queueOffset=1, messageQueue=MessageQueue [topic=T247_OrderTx, brokerName=broker-a, queueId=1]]
+完成。
+time="2026-12-13T18:34:30+08:00" level=info msg="The RMQClient stopping update topic route info." clientID=192.168.1.5@72155
+time="2026-12-13T18:34:30+08:00" level=info msg="The RMQClient stopping do rebalance" clientID=192.168.1.5@72155
+time="2026-12-13T18:34:30+08:00" level=info msg="will remove client from clientMap" clientID=192.168.1.5@72155

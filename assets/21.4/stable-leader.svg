@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="稳定 leader 示意图：第一次 prepare 拿到多数派承诺后，后续多个 slot 直接 accept，每值从两轮降到一轮">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="34" text-anchor="middle" font-size="21" font-weight="bold" fill="#0f766e">稳定 leader：一次承诺，覆盖一串 slot</text>
+
+    <rect x="34" y="58" width="612" height="96" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="54" y="84" font-size="16" font-weight="bold" fill="#0f766e">上任时：跑一次阶段 1（prepare / promise）</text>
+    <text x="54" y="112" font-size="15">L2 ── prepare(n=10) ──▶ A1、A2、A3　← 多数派承诺「不再接受编号 &lt; 10 的提案」</text>
+    <text x="54" y="140" font-size="15">回报里带上每张票已经接受过的最高编号值，不确定 slot 必须先继承它</text>
+
+    <rect x="34" y="172" width="612" height="96" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="54" y="198" font-size="16" font-weight="bold" fill="#1d4ed8">稳态：只跑阶段 2（accept / accepted）</text>
+    <text x="54" y="226" font-size="15">slot1 a ──▶　slot2 b ──▶　slot3 c ──▶　slot4 d ──▶ …　每个值 1 RTT、2N 条消息</text>
+    <text x="54" y="254" font-size="15">跳过阶段 1 的前提：没有别的 proposer 用更高编号打断，且 leader 知道每个 slot 的状态</text>
+
+    <rect x="34" y="286" width="612" height="38" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="54" y="311" font-size="14" fill="#b45309">换人 / 有人用更大编号打断：旧 leader 的 accept 被拒，新 leader 对不确定 slot 重跑阶段 1</text>
+  </g>
+</svg>

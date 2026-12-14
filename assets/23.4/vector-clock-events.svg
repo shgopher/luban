@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <text x="24" y="36" font-size="20" font-weight="700" fill="#0f766e">三节点向量时钟：事件怎么推进</text>
+  <text x="24" y="60" font-size="13" fill="#57534e">每个节点一行；向量下标顺序 = (p1, p2, p3)；消息把发送方的向量带过因果链</text>
+
+  <!-- 时间轴刻度 -->
+  <line x1="150" y1="86" x2="150" y2="330" stroke="#a8a29e" stroke-width="1"/>
+  <line x1="330" y1="86" x2="330" y2="330" stroke="#a8a29e" stroke-width="1"/>
+  <line x1="510" y1="86" x2="510" y2="330" stroke="#a8a29e" stroke-width="1"/>
+  <text x="128" y="100" font-size="12" fill="#78716c">p1</text>
+  <text x="308" y="100" font-size="12" fill="#78716c">p2</text>
+  <text x="488" y="100" font-size="12" fill="#78716c">p3</text>
+
+  <!-- p1 的事件 a、b -->
+  <circle cx="150" cy="130" r="16" fill="#0f766e"/>
+  <text x="150" y="135" font-size="13" fill="#fff" text-anchor="middle">a</text>
+  <text x="150" y="163" font-size="12" fill="#0f766e" text-anchor="middle">[1,0,0]</text>
+  <circle cx="150" cy="205" r="16" fill="#0f766e"/>
+  <text x="150" y="210" font-size="13" fill="#fff" text-anchor="middle">b</text>
+  <text x="150" y="238" font-size="12" fill="#0f766e" text-anchor="middle">[2,0,0]</text>
+  <line x1="150" y1="146" x2="150" y2="189" stroke="#0f766e" stroke-width="2"/>
+
+  <!-- b 发消息给 p2 -->
+  <path d="M 168 205 Q 250 205 312 255" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="228" y="223" font-size="12" fill="#b45309">send [2,0,0]</text>
+
+  <!-- p2 的事件 c、d -->
+  <circle cx="330" cy="270" r="16" fill="#1d4ed8"/>
+  <text x="330" y="275" font-size="13" fill="#fff" text-anchor="middle">c</text>
+  <text x="330" y="303" font-size="12" fill="#1d4ed8" text-anchor="middle">[2,1,0]</text>
+  <circle cx="330" cy="340" r="13" fill="#1d4ed8"/>
+  <text x="330" y="344" font-size="11" fill="#fff" text-anchor="middle">d</text>
+  <text x="360" y="344" font-size="12" fill="#1d4ed8">[2,2,0]</text>
+  <line x1="330" y1="286" x2="330" y2="327" stroke="#1d4ed8" stroke-width="2"/>
+
+  <!-- p3 的事件 e（独立） -->
+  <circle cx="510" cy="130" r="16" fill="#b45309"/>
+  <text x="510" y="135" font-size="13" fill="#fff" text-anchor="middle">e</text>
+  <text x="510" y="163" font-size="12" fill="#b45309" text-anchor="middle">[0,0,1]</text>
+
+  <!-- 并发标注 -->
+  <line x1="166" y1="130" x2="494" y2="130" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <text x="330" y="122" font-size="12" fill="#dc2626" text-anchor="middle">a ∥ e 并发（互不可比）</text>
+  <line x1="346" y1="340" x2="494" y2="145" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <text x="440" y="258" font-size="12" fill="#dc2626" text-anchor="middle">d ∥ e</text>
+
+  <rect x="24" y="352" width="632" height="22" rx="4" fill="#f5f5f4"/>
+  <text x="34" y="367" font-size="11" fill="#57534e">因果：b → c（b 的每个分量 ≤ c，且至少一个严格小）　并发：a ∥ e、d ∥ e（两个方向都不成立）</text>
+</svg>

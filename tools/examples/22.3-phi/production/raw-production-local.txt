@@ -1,0 +1,49 @@
+$ go version
+go version go1.27.1 darwin/arm64
+$ uname -sr
+Darwin 24.6.0
+
+$ /tmp/luban223-detector -role=monitor -scenario=normal
+场景=normal 收到正常心跳=24 次 样本 n=10 μ=99.4ms σ=28.8ms
+最大 φ=0.77 越过 φ=3/8/12 的时刻=未达到/未达到/未达到
+OK: 最大 φ=0.77 < 阈值 8，不摘流量
+
+$ /tmp/luban223-detector -role=monitor -scenario=stall
+场景=stall 收到正常心跳=10 次 样本 n=9 μ=109.0ms σ=37.2ms
+最大 φ=307.75 越过 φ=3/8/12 的时刻=1349ms/1349ms/1511ms
+ACTION: quarantine node-A at φ=307.75
+
+$ /tmp/luban223-detector -role=monitor -scenario=down
+场景=down 收到正常心跳=0 次 样本 n=0 μ=100.0ms σ=20.0ms（预热不足，用默认值）
+最大 φ=276.91 越过 φ=3/8/12 的时刻=203ms/304ms/304ms
+ACTION: quarantine node-A at φ=276.91
+
+$ /tmp/luban223-detector -role=monitor -scenario=stall -dry-run
+场景=stall 收到正常心跳=10 次 样本 n=9 μ=99.2ms σ=30.4ms
+最大 φ=253.54 越过 φ=3/8/12 的时刻=1217ms/1217ms/1217ms
+DRY-RUN: would quarantine node-A at φ=253.54（没有真的摘流量）
+
+$ /tmp/luban223-detector -role=monitor -threshold=abc ; echo rc=$?
+invalid value "abc" for flag -threshold: parse error
+Usage of /tmp/luban223-detector:
+  -dry-run
+    	只记录不动作
+  -max-ms int
+    	观察总时长 ms (default 2500)
+  -poll-ms int
+    	轮询间隔 ms (default 100)
+  -port int
+    	心跳端口 (default 38123)
+  -role string
+    	monitor 或 target (default "monitor")
+  -scenario string
+    	normal | stall | down (default "normal")
+  -threshold float
+    	触发摘流量的 φ 阈值 (default 8)
+  -warmup int
+    	预热心跳条数 (default 10)
+rc=2
+
+$ /tmp/luban223-detector -role=monitor -scenario=weird ; echo rc=$?
+未知场景，只能是 normal / stall / down： weird
+rc=3

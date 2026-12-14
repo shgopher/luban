@@ -1,0 +1,53 @@
+## 1. 起 3 主集群（已存在则复用，不删除）
+luban198-redis-7200 Up 6 minutes
+luban198-redis-7201 Up 6 minutes
+luban198-redis-7202 Up 6 minutes
+cluster_state:ok
+cluster_slots_assigned:16384
+cluster_size:3
+Redis 7.4.1
+槽位范围：
+127.0.0.1:7201@17201 5461-10922
+127.0.0.1:7202@17202 10923-16383
+127.0.0.1:7200@17200 0-5460
+
+## 2. 单热 key：600 次 GET 全落一片
+slot=12103
+OK
+keyspace_hits 增量: 7200=0 7201=0 7202=600
+
+## 3. 加盐：16 个桶 hot:{s}:product:42
+salt=0 slot=13907
+salt=1 slot=9842
+salt=2 slot=5649
+salt=3 slot=1584
+salt=4 slot=14039
+salt=5 slot=9974
+salt=6 slot=5781
+salt=7 slot=1716
+salt=8 slot=14171
+salt=9 slot=10106
+salt=10 slot=247
+salt=11 slot=4310
+salt=12 slot=8373
+salt=13 slot=12436
+salt=14 slot=115
+salt=15 slot=4178
+keyspace_hits 增量: 7200=224 7201=226 7202=150
+
+## 4. 失败路径 A：盐放在 {} 外，槽位不变
+hot:{product:42}#0 slot=12456
+hot:{product:42}#1 slot=12456
+hot:{product:42}#2 slot=12456
+hot:{product:42}#3 slot=12456
+
+## 5. 失败路径 B：跨槽 MGET
+CROSSSLOT Keys in request don't hash to the same slot
+
+
+## 6. 失败路径 C：客户端未开集群模式
+MOVED 5649 127.0.0.1:7201
+
+
+## 7. 可退：盐数调回 1，原 key 仍可读（未删任何键）
+v42

@@ -1,0 +1,42 @@
+本轮键=/luban202/lock-1797176173
+=== 前置：镜像 / 容器 / 版本 ===
+容器 luban202-etcd 已创建
+etcdctl version: 3.5.16
+API version: 3.5
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 2.25833ms
+
+=== 场景1：协调者用一次 txn 原子授权，token = key 的 mod_revision ===
+lease 6a6ca2700c253f09 granted with TTL(5s)
+SUCCESS
+
+OK
+TOKEN_1=2 当前值=A 租约=lease 6a6ca2700c253f09 granted with TTL(5s), remaining(4s)
+
+=== 场景2：续租期间可读；持有者停顿超过 TTL 后锁自动释放 ===
+LEASE_ALIVE=true
+过期后租约查询：lease 6a6ca2700c253f09 already expired
+过期后 KEY_PRESENT=false
+
+=== 场景3：新持有者拿到更大的 token ===
+lease 6a6ca2700c253f10 granted with TTL(5s)
+SUCCESS
+
+OK
+TOKEN_2=4 TOKEN_ADVANCED=true
+
+=== 场景4：fencing——存储侧比较 token，旧持有者写被拒 ===
+旧 token=2 结果=FAILURE
+新 token=4 结果=SUCCESS
+OLD_FENCED=true NEW_ACCEPTED=true
+最终值=FRESH
+
+=== 场景5：真实失败路径（错误文本 + 退出码）===
+错误端点：rc=1 connection refused
+已过期租约写入：rc=1 {"level":"warn","ts":"2026-12-13T15:36:29.480808Z","logger":"etcd-client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0002665a0/127.0.0.1:2379","attempt":0,"error":"rpc error: code = NotFound desc = etcdserver: requested lease not found"}
+非法 txn 语法：rc=3 Error: malformed comparison: mod("/luban202/lock-1797176173") ???; got mod("/luban202/lock-1797176173") ??? ""
+已有持有者时重复授权：rc=0 FAILURE
+
+=== 可退：只读核对，不写不删 ===
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 2.451924ms
+只读复核 最终值=FRESH
+退出码=0（只读核对完成）

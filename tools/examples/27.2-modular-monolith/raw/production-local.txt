@@ -1,0 +1,21 @@
+$ go build -o /tmp/guard272 .
+$ /tmp/guard272 -root fixture-bad
+scan root=fixture-bad dry-run=false
+VIOLATION [internal] order imports example.com/app/modules/user/internal/secret
+VIOLATION [cycle] order <-> payment
+FAIL: 2 处违规
+rc=2
+$ /tmp/guard272 -root fixture-bad -dry-run
+scan root=fixture-bad dry-run=true
+VIOLATION [internal] order imports example.com/app/modules/user/internal/secret
+VIOLATION [cycle] order <-> payment
+FAIL: 2 处违规
+DRY-RUN: 仅报告，不阻断合并（退出码 0）
+rc=0
+$ /tmp/guard272 -root fixture-good
+scan root=fixture-good dry-run=false
+OK: 0 处违规，边界规则通过
+rc=0
+$ /tmp/guard272 -root /tmp/nope-272
+CONFIG ERROR: /tmp/nope-272/modules 不存在（缺什么条件：可扫描的 Go 源码树）
+rc=1

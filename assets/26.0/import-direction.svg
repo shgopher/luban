@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-label="依赖方向对比图：左侧业务服务直接import存储实现，换实现要改业务文件；右侧存储实现依赖业务侧接口，组装点注入，换实现只改组装点">
+  <defs>
+    <marker id="amberArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+    <marker id="tealArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg{fill:#fcfbf8}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:17px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#4b5563}
+      .inner{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .outer{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .bad{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .a{stroke:#b45309;stroke-width:2;marker-end:url(#amberArrow)}
+      .b{stroke:#0f766e;stroke-width:2;marker-end:url(#tealArrow)}
+    </style>
+  </defs>
+  <rect class="bg" width="900" height="470"/>
+  <text class="h" x="40" y="40">依赖方向：箭头指错，改动就顺着箭头扩散</text>
+
+  <text class="h" x="60" y="86">直连：业务认识实现</text>
+  <rect class="bad" x="70" y="110" width="250" height="66"/>
+  <text class="t" x="88" y="139">direct/service.Place</text>
+  <text class="s" x="88" y="163">import infra/db1</text>
+  <rect class="outer" x="70" y="245" width="250" height="66"/>
+  <text class="t" x="88" y="274">infra/db1.Repo</text>
+  <text class="s" x="88" y="298">具体实现，换库时要换掉</text>
+  <path class="a" d="M195 176 L195 240"/>
+  <text class="s" x="210" y="212">源码依赖向下</text>
+  <text class="s" x="70" y="350">换 db2：改 service.go 与 main.go，共 2 个文件</text>
+  <text class="s" x="70" y="376">业务规则跟着存储技术变，测试必须连真库</text>
+
+  <line x1="440" y1="70" x2="440" y2="420" stroke="#d1d5db" stroke-width="1" stroke-dasharray="6 6"/>
+
+  <text class="h" x="490" y="86">倒置：实现认识业务接口</text>
+  <rect class="outer" x="560" y="108" width="250" height="48"/>
+  <text class="s" x="576" y="138">组装点 main.go：注入「用谁」</text>
+  <rect class="inner" x="500" y="185" width="310" height="76"/>
+  <text class="t" x="518" y="215">usecase.Service + Repo 接口</text>
+  <text class="s" x="518" y="241">规则在这里，接口也在这里定义</text>
+  <rect class="outer" x="500" y="292" width="135" height="62"/>
+  <text class="t" x="516" y="320">infra/db1</text>
+  <text class="s" x="516" y="344">实现接口</text>
+  <rect class="outer" x="675" y="292" width="135" height="62"/>
+  <text class="t" x="691" y="320">infra/db2</text>
+  <text class="s" x="691" y="344">实现同一个接口</text>
+  <path class="b" d="M567 292 L600 266"/>
+  <path class="b" d="M742 292 L710 266"/>
+  <path class="b" d="M685 156 L685 180"/>
+  <text class="s" x="490" y="390">换 db2：只换组装点，1 个文件；业务文件 0 个</text>
+  <text class="s" x="490" y="416">两个实现的输出同为 8500 分，规则没动</text>
+
+  <text class="s" x="40" y="453">橙色箭头：业务直接依赖实现（换实现牵连业务）　青色箭头：实现依赖业务侧接口（改动被挡在外层）</text>
+</svg>

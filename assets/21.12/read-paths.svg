@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" width="680" height="440" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif">
+  <rect width="680" height="440" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2937">三种读法：多花的往返，买的是"不会读到旧值"</text>
+
+  <!-- 卡片1：直接读 -->
+  <g>
+    <rect x="24" y="60" width="204" height="290" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <rect x="24" y="60" width="204" height="46" rx="10" fill="#b45309" fill-opacity="0.12"/>
+    <text x="126" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">从 leader 直接读</text>
+    <text x="126" y="132" text-anchor="middle" font-size="13" fill="#374151">额外往返：0 RTT</text>
+    <line x1="44" y1="150" x2="208" y2="150" stroke="#e5e7eb"/>
+    <text x="126" y="176" text-anchor="middle" font-size="13" font-weight="600" fill="#b45309">不保证线性一致</text>
+    <text x="40" y="206" font-size="12" fill="#374151">这个 leader 可能已被分区</text>
+    <text x="40" y="228" font-size="12" fill="#374151">隔离，自己还不知道；它本地</text>
+    <text x="40" y="250" font-size="12" fill="#374151">状态机停在旧值，直接读返回</text>
+    <text x="40" y="272" font-size="12" fill="#374151">的就是旧值，甚至脏读。</text>
+    <text x="40" y="306" font-size="11" fill="#6b7280">适合：只读监控、近似值</text>
+    <text x="40" y="328" font-size="11" fill="#6b7280">不适合：余额、配置、锁</text>
+  </g>
+
+  <!-- 卡片2：ReadIndex -->
+  <g>
+    <rect x="238" y="60" width="204" height="290" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="238" y="60" width="204" height="46" rx="10" fill="#0f766e" fill-opacity="0.12"/>
+    <text x="340" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">ReadIndex</text>
+    <text x="340" y="132" text-anchor="middle" font-size="13" fill="#374151">额外往返：1 RTT</text>
+    <line x1="258" y1="150" x2="422" y2="150" stroke="#e5e7eb"/>
+    <text x="340" y="176" text-anchor="middle" font-size="13" font-weight="600" fill="#0f766e">线性一致</text>
+    <text x="254" y="206" font-size="12" fill="#374151">读之前先向多数派确认</text>
+    <text x="254" y="228" font-size="12" fill="#374151">"我仍是 leader"，记下当前</text>
+    <text x="254" y="250" font-size="12" fill="#374151">commit index，等本地状态机</text>
+    <text x="254" y="272" font-size="12" fill="#374151">应用到它，再返回值。</text>
+    <text x="254" y="306" font-size="11" fill="#6b7280">适合：余额、配置、锁</text>
+    <text x="254" y="328" font-size="11" fill="#6b7280">代价：多一次多数派往返</text>
+  </g>
+
+  <!-- 卡片3：租约读 -->
+  <g>
+    <rect x="452" y="60" width="204" height="290" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <rect x="452" y="60" width="204" height="46" rx="10" fill="#1d4ed8" fill-opacity="0.12"/>
+    <text x="554" y="90" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">租约读（lease）</text>
+    <text x="554" y="132" text-anchor="middle" font-size="13" fill="#374151">额外往返：0 RTT（租约内）</text>
+    <line x1="472" y1="150" x2="636" y2="150" stroke="#e5e7eb"/>
+    <text x="554" y="176" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">线性一致（有前提）</text>
+    <text x="468" y="206" font-size="12" fill="#374151">leader 持有一段租约，期间</text>
+    <text x="468" y="228" font-size="12" fill="#374151">保证没有别的 leader 能当选，</text>
+    <text x="468" y="250" font-size="12" fill="#374151">于是免掉确认往返直接读。</text>
+    <text x="468" y="272" font-size="12" fill="#b45309">前提：时钟漂移 &lt; 租约时长</text>
+    <text x="468" y="306" font-size="11" fill="#6b7280">适合：高频强一致读</text>
+    <text x="468" y="328" font-size="11" fill="#6b7280">前提不成立会读到旧值</text>
+  </g>
+
+  <rect x="24" y="368" width="632" height="52" rx="8" fill="#b45309" fill-opacity="0.08"/>
+  <text x="340" y="390" text-anchor="middle" font-size="12" font-weight="600" fill="#b45309">共同陷阱：新 leader 上台后必须先提交一条 no-op（空写），把前任未提交的旧条目挡掉</text>
+  <text x="340" y="410" text-anchor="middle" font-size="11" fill="#6b7280">否则它本地 index 虚高，读路径可能读到本该被丢弃的旧值 —— 这是"从 leader 直接读"不安全的根因之一</text>
+</svg>

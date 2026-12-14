@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-label="第27章骨架图：先用27.1判断一个进程是否装得下，装得下就留单体并接受部署耦合；装不下走27.2模块化，再经27.3立边界、27.4抓泥球信号、27.5按分包到拆进程的顺序演进">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="340" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="bold" fill="#1f2937">一个进程还装得下吗？</text>
+  <rect x="250" y="52" width="180" height="38" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="340" y="77" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#7c2d12">先看变更频率 × 团队规模</text>
+
+  <path d="M340 90 L180 126" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M340 90 L500 126" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="212" y="112" font-family="system-ui, sans-serif" font-size="13" fill="#0f766e">装得下</text>
+  <text x="464" y="112" font-family="system-ui, sans-serif" font-size="13" fill="#0f766e">装不下</text>
+
+  <rect x="60" y="128" width="240" height="74" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="180" y="153" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="bold" fill="#115e59">27.1 留单体</text>
+  <text x="180" y="177" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#115e59">调试便宜、事务在进程内</text>
+  <text x="180" y="194" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#115e59">代价：接受部署耦合</text>
+
+  <rect x="380" y="128" width="240" height="74" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="500" y="153" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="bold" fill="#1e40af">27.2 先模块化</text>
+  <text x="500" y="177" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1e40af">一个进程、一个制品</text>
+  <text x="500" y="194" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1e40af">内部按业务切模块</text>
+
+  <path d="M180 202 L180 254" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M500 202 L500 254" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="60" y="256" width="240" height="60" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="180" y="281" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#115e59">判断做完就停在这里</text>
+  <text x="180" y="301" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#115e59">不必为了「先进」而拆进程</text>
+
+  <rect x="380" y="256" width="240" height="60" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="500" y="277" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1e40af">27.3 边界进 CI　27.4 抓泥球信号</text>
+  <text x="500" y="299" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#1e40af">规则能机器校验、滑坡能早期发现</text>
+
+  <path d="M500 316 L500 348" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="330" y="350" width="340" height="52" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="500" y="372" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="bold" fill="#115e59">27.5 分包 → 立边界 → 拆数据 → 拆进程</text>
+  <text x="500" y="391" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#115e59">只在有独立伸缩 / 发布 / 隔离需求时，拆那一个</text>
+  <text x="340" y="422" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">删掉这张图，上面几段叙述仍能讲通；图只省掉脑内记忆五个方框的力气。</text>
+</svg>

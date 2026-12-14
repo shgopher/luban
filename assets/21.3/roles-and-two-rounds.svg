@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" role="img" aria-label="Basic Paxos 三个角色与两轮消息时序图：阶段一 prepare 与 promise，阶段二 accept 与 accepted，多数派为二分之三">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">三个角色，两轮来回消息</text>
+    <text x="340" y="56" text-anchor="middle" font-size="13" fill="#6b7280">一个进程可以同时当 proposer / acceptor / learner；投票的规矩只管 acceptor</text>
+
+    <rect x="32" y="76" width="616" height="126" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="48" y="99" font-size="15" font-weight="bold" fill="#0f766e">阶段 1 · prepare / promise：抢编号，并打听已接受的值</text>
+    <rect x="56" y="122" width="130" height="58" rx="8" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="121" y="145" text-anchor="middle" font-size="14" font-weight="bold">Proposer</text>
+    <text x="121" y="166" text-anchor="middle" font-size="12" fill="#6b7280">选一个编号 n</text>
+    <line x1="190" y1="138" x2="330" y2="138" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+    <text x="260" y="130" text-anchor="middle" font-size="13" fill="#0f766e">prepare(n)</text>
+    <line x1="330" y1="166" x2="190" y2="166" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="260" y="185" text-anchor="middle" font-size="12" fill="#1d4ed8">promise(n, an, av)</text>
+    <g>
+      <rect x="336" y="112" width="82" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="377" y="143" text-anchor="middle" font-size="13">A1</text>
+      <rect x="430" y="112" width="82" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="471" y="143" text-anchor="middle" font-size="13">A2</text>
+      <rect x="524" y="112" width="82" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="565" y="143" text-anchor="middle" font-size="13">A3</text>
+    </g>
+    <text x="340" y="192" text-anchor="middle" font-size="12" fill="#b45309">拿到 2/3 个承诺才进入阶段 2；回报里带各自已接受的最高编号提案</text>
+
+    <rect x="32" y="222" width="616" height="126" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="48" y="245" font-size="15" font-weight="bold" fill="#1d4ed8">阶段 2 · accept / accepted：按继承值投票，过半即选定</text>
+    <rect x="56" y="268" width="130" height="58" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="121" y="291" text-anchor="middle" font-size="14" font-weight="bold">Proposer</text>
+    <text x="121" y="312" text-anchor="middle" font-size="12" fill="#6b7280">v = 回报中最高 an 的 av</text>
+    <line x1="190" y1="284" x2="330" y2="284" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="260" y="276" text-anchor="middle" font-size="13" fill="#1d4ed8">accept(n, v)</text>
+    <line x1="330" y1="312" x2="190" y2="312" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+    <text x="260" y="331" text-anchor="middle" font-size="12" fill="#0f766e">accepted(n, v)</text>
+    <g>
+      <rect x="336" y="258" width="82" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="377" y="289" text-anchor="middle" font-size="13">A1</text>
+      <rect x="430" y="258" width="82" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="471" y="289" text-anchor="middle" font-size="13">A2</text>
+      <rect x="524" y="258" width="82" height="52" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+      <text x="565" y="289" text-anchor="middle" font-size="13">A3</text>
+    </g>
+    <text x="340" y="338" text-anchor="middle" font-size="12" fill="#b45309">2/3 个 accepted → 值被选定（chosen），再通知 learner</text>
+
+    <rect x="196" y="364" width="288" height="28" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="340" y="383" text-anchor="middle" font-size="12" fill="#b45309">多数派 q = ⌊3/2⌋ + 1 = 2；少一票就不算数</text>
+  </g>
+</svg>

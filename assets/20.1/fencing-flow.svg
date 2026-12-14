@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="fencing token 校验流程：存储层记住已见最大令牌，只接受令牌严格更大的写">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <text x="24" y="28" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f766e">fencing token：把“谁有权写”交给存储层判定</text>
+  <text x="24" y="48" font-family="system-ui, sans-serif" font-size="12" fill="#334155">锁服务每次授权发一个严格递增的号码；存储层只接受号码比自己见过的最大值更大的写</text>
+
+  <defs>
+    <marker id="g" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <!-- 三笔写 -->
+    <text x="24" y="84" font-weight="700" fill="#334155">收到三笔写（按到达顺序）</text>
+    <rect x="24" y="96" width="180" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="34" y="113" fill="#334155">旧持有者 A</text><text x="34" y="129" fill="#64748b">token = 1</text>
+    <rect x="216" y="96" width="180" height="40" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="226" y="113" fill="#134e4a">新持有者 B</text><text x="226" y="129" fill="#134e4a">token = 2</text>
+    <rect x="408" y="96" width="180" height="40" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="418" y="113" fill="#334155">A 恢复后重发</text><text x="418" y="129" fill="#64748b">token = 1</text>
+
+    <!-- 判定框 -->
+    <rect x="24" y="164" width="632" height="60" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="36" y="188" font-size="13" font-weight="700" fill="#1d4ed8">存储层维护一个值：已见最大 token（初始 0）</text>
+    <text x="36" y="210" fill="#334155">若 本次 token &gt; 已见最大 → 接受写入，并把已见最大更新为本次 token；否则拒绝</text>
+
+    <!-- 三条判定结果 -->
+    <line x1="114" y1="136" x2="114" y2="164" stroke="#64748b" marker-end="url(#g)"/>
+    <line x1="306" y1="136" x2="306" y2="164" stroke="#64748b" marker-end="url(#g)"/>
+    <line x1="498" y1="136" x2="498" y2="164" stroke="#64748b" marker-end="url(#g)"/>
+
+    <rect x="24" y="248" width="180" height="64" rx="6" fill="#fee2e2" stroke="#b45309"/>
+    <text x="34" y="270" font-weight="700" fill="#7c2d12">1 &gt; 0 ? 是 → 接受</text>
+    <text x="34" y="290" fill="#7c2d12">最大更新为 1</text>
+    <text x="34" y="304" fill="#7c2d12">（第一笔合法）</text>
+
+    <rect x="216" y="248" width="180" height="64" rx="6" fill="#dcfce7" stroke="#0f766e"/>
+    <text x="226" y="270" font-weight="700" fill="#134e4a">2 &gt; 1 ? 是 → 接受</text>
+    <text x="226" y="290" fill="#134e4a">最大更新为 2</text>
+    <text x="226" y="304" fill="#134e4a">（新持有者写入）</text>
+
+    <rect x="408" y="248" width="248" height="64" rx="6" fill="#fee2e2" stroke="#b45309"/>
+    <text x="418" y="270" font-weight="700" fill="#7c2d12">1 &gt; 2 ? 否 → 拒绝</text>
+    <text x="418" y="290" fill="#7c2d12">A 的旧写被挡住，资源不被污染</text>
+
+    <!-- 关键结论 -->
+    <rect x="24" y="336" width="632" height="64" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="36" y="360" font-size="13" font-weight="700" fill="#0f766e">为什么必须“严格大于”</text>
+    <text x="36" y="382" fill="#334155">若用“大于等于”，A 恢复后的 token=1 虽被拒，但两个同号令牌会互相覆盖；严格递增让令牌成为全局有序的写权限凭证</text>
+  </g>
+</svg>

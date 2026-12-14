@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" role="img" aria-label="Raft 安全性四步证明链：多数派相交推出一个任期一个 leader，AppendEntries 前缀检查推出日志匹配，两者加选举限制推出 leader 完整性，最终推出状态机安全">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">Raft 安全性：一条四步链，前一步是后一步的地基</text>
+    <text x="340" y="55" text-anchor="middle" font-size="13" fill="#6b7280">每个方框是一个引理，箭头上的小字是「靠什么推出下一步」</text>
+
+    <rect x="40" y="76" width="600" height="66" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="102" font-size="16" font-weight="bold" fill="#0f766e">① 选举安全　一个任期最多一个 leader</text>
+    <text x="60" y="128" font-size="13">多数派相交（2q &gt; N）＋ 每任期每人只投一票</text>
+
+    <path d="M340 142 L340 170" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+    <text x="352" y="161" font-size="12" fill="#64748b">两个多数派必有交集</text>
+
+    <rect x="40" y="174" width="600" height="66" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="200" font-size="16" font-weight="bold" fill="#0f766e">② 日志匹配　相同 (index, term)  ⇒  前缀全相同</text>
+    <text x="60" y="226" font-size="13">AppendEntries 带 prevLogIndex / prevLogTerm 做前缀检查</text>
+
+    <path d="M340 240 L340 268" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+    <text x="352" y="259" font-size="12" fill="#64748b">加上「日志至少一样新」的投票限制</text>
+
+    <rect x="40" y="272" width="600" height="66" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="60" y="298" font-size="16" font-weight="bold" fill="#b45309">③ leader 完整性　已提交条目出现在之后所有 leader</text>
+    <text x="60" y="324" font-size="13">交集节点只投给不比自己旧的候选人 ⇒ 新 leader 覆盖已提交位置</text>
+
+    <path d="M340 338 L340 366" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+    <text x="352" y="357" font-size="12" fill="#64748b">同一位置不可能提交两次不同内容</text>
+
+    <rect x="40" y="370" width="600" height="50" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="60" y="399" font-size="16" font-weight="bold" fill="#1d4ed8">④ 状态机安全　同一 index 不会 apply 两个不同命令</text>
+
+    <defs>
+      <marker id="a" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+        <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

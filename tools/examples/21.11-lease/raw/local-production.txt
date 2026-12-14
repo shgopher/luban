@@ -1,0 +1,40 @@
+=== 前置：镜像、容器、版本 ===
+容器 luban211-etcd 已存在，复用并启动
+etcdctl version: 3.5.16
+API version: 3.5
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 1.1395ms
+
+=== 场景1：授租 T=5s，绑定到自有键 ===
+lease 6a6ca26fdeae5439 granted with TTL(5s)
+lease 6a6ca26fdeae5439 granted with TTL(5s), remaining(4s)
+OK
+当前值=A
+绑定时 mod_revision=13
+
+=== 场景2：保活期间可读，停掉保活后租约到期 ===
+保活中LEASE_ALIVE=true
+到期后租约查询：lease 6a6ca26fdeae5439 already expired
+到期后KEY_PRESENT=false
+
+=== 场景3：历史修订仍可读，当前值已消失 ===
+旧修订 13 读回=A
+当前读回=<empty>
+HISTORY_STILL_READABLE=true
+CURRENT_VALUE_GONE=true
+
+=== 场景4：fencing——旧令牌被拒，新令牌可写 ===
+旧令牌(rev=13)提交结果=FAILURE
+新令牌(rev=15)提交结果=SUCCESS
+OLD_FENCED=true
+NEW_ACCEPTED=true
+最终值=FRESH
+
+=== 场景5：失败路径（每条带真实报错与退出码）===
+错误端点：rc=1，connection refused
+已过期租约续查：rc=0，lease 6a6ca26fdeae5439 already expired
+不存在的租约 ID：rc=128，Error: bad lease ID (strconv.ParseInt: parsing "deadbeefdeadbeef": value out of range), expecting ID in Hex
+
+=== 可退：只读核对，不写不删 ===
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 2.751375ms
+只读复核 最终值=FRESH
+退出码=0（只读核对完成）

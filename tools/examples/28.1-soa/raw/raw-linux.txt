@@ -1,0 +1,68 @@
+=== 环境 ===
+$ uname -srm
+Linux 6.8.0-48-generic x86_64
+$ go version
+go version go1.24.5 linux/amd64
+=== 原理版：默认 ===
+$ go run .
+输入：7 次细粒度调用，每次 1 RTT=30ms
+逐次累计（ms）：30 60 90 120 150 180 210
+细粒度：7×30ms=210ms；粗粒度：1×30ms=30ms；省 180ms
+契约：client=v1 在 service=v1 内 → 通过
+=== 原理版：契约不匹配（失败路径）===
+$ go run . -client v0
+输入：7 次细粒度调用，每次 1 RTT=30ms
+逐次累计（ms）：30 60 90 120 150 180 210
+细粒度：7×30ms=210ms；粗粒度：1×30ms=30ms；省 180ms
+拒绝：client=v0 不在 service=v1 内 → 先升级契约再调用
+exit status 1
+rc=1
+=== 生产版：服务未启动（失败路径）===
+$ ./server-linux -mode client -addr 127.0.0.1:38081 -call coarse
+调用失败：Post "http://127.0.0.1:38081/mergeCustomer": dial tcp 127.0.0.1:38081: connect: connection refused（用时 310.814µs）
+rc=1
+=== 生产版：服务 v2 启动 ===
+$ ./server-linux -mode server -addr 127.0.0.1:38081 -schema v2 -step-ms 3 &
+2026/12/13 07:18:46 服务已启动：addr=127.0.0.1:38081 schema=v2 step=3ms
+=== 粗粒度：v1 客户端调用 v2 服务 ===
+$ ./server-linux -mode client -addr 127.0.0.1:38081 -call coarse
+请求：{"schema":"v1","source_id":"C-1001","target_id":"C-2002","operator":"u-7"}
+响应：status=200 body={"ok":true,"schema":"v1","message":"merged","owner":"customer-team"}用时 24.476321ms
+rc=0
+=== 细粒度：7 次独立调用 ===
+$ ./server-linux -mode client -addr 127.0.0.1:38081 -call fine -step-ms 3
+第 1 次：status=200 body={"step":1,"ok":true}用时 4.749971ms
+第 2 次：status=200 body={"step":2,"ok":true}用时 3.711368ms
+第 3 次：status=200 body={"step":3,"ok":true}用时 3.645754ms
+第 4 次：status=200 body={"step":4,"ok":true}用时 3.544013ms
+第 5 次：status=200 body={"step":5,"ok":true}用时 3.580392ms
+第 6 次：status=200 body={"step":6,"ok":true}用时 3.692322ms
+第 7 次：status=200 body={"step":7,"ok":true}用时 3.797501ms
+细粒度合计：7 次往返，用时 27.214409ms
+rc=0
+=== 契约不符：多余字段（失败路径）===
+$ ./server-linux -mode client -addr 127.0.0.1:38081 -call badfield
+请求：{"schema":"v1","source_id":"C-1001","target_id":"C-2002","operator":"u-7","extra":"not-in-contract"}
+响应：status=400 body=400 契约不符: json: unknown field "extra"用时 2.02594ms
+rc=1
+=== v2 客户端：新增必填字段 ===
+$ ./server-linux -mode client -addr 127.0.0.1:38081 -call v2
+请求：{"schema":"v2","source_id":"C-1001","target_id":"C-2002","operator":"u-7","reason":"duplicate"}
+响应：status=200 body={"ok":true,"schema":"v2","message":"merged","affected_orders":3,"owner":"customer-team"}用时 24.747683ms
+rc=0
+=== 可退：切回 v1 服务，v1 客户端恢复 ===
+2026/12/13 07:18:48 服务已启动：addr=127.0.0.1:38081 schema=v1 step=3ms
+$ ./server-linux -mode client -addr 127.0.0.1:38081 -call coarse
+请求：{"schema":"v1","source_id":"C-1001","target_id":"C-2002","operator":"u-7"}
+响应：status=200 body={"ok":true,"schema":"v1","message":"merged","owner":"customer-team"}用时 24.205914ms
+rc=0
+$ ./server-linux -mode client -addr 127.0.0.1:38081 -call v2（应被拒）
+请求：{"schema":"v2","source_id":"C-1001","target_id":"C-2002","operator":"u-7","reason":"duplicate"}
+响应：status=400 body=400 契约不符: 服务只提供 v1，收到 v2用时 1.163658ms
+rc=1
+=== 服务端日志 ===
+2026/12/13 07:18:46 服务已启动：addr=127.0.0.1:38081 schema=v2 step=3ms
+2026/12/13 07:18:47 mergeCustomer schema=v1 source=C-1001 target=C-2002 steps=7
+2026/12/13 07:18:47 mergeCustomer schema=v2 source=C-1001 target=C-2002 steps=7
+2026/12/13 07:18:48 服务已启动：addr=127.0.0.1:38081 schema=v1 step=3ms
+2026/12/13 07:18:49 mergeCustomer schema=v1 source=C-1001 target=C-2002 steps=7

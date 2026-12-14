@@ -1,0 +1,38 @@
+=== MySQL 版本 ===
+8.0.46
+=== setup ===
+setup：建好 orders2411 / applied2411，两张表已清空
+=== A commit（提交才有事件）===
+commit：事务已提交，orders2411 里 o-1=PAID（binlog 中可见）
+=== B rollback（回滚没有事件）===
+rollback：o-ghost 事务已回滚，orders2411 里没有这行（binlog 中无事件）
+=== C dup（重复投递被幂等挡住）===
+dup：事件 e-1 被投递两次（位点回退 / 多消费者）：
+  事件 e-1 → 回查 PAID、唯一索引未命中 → 执行子事务
+  事件 e-1 → 回查 PAID、唯一索引命中(1062) → 幂等跳过
+  → 本次执行 1 个子事务，applied2411 共 1 行
+=== D ghost（幽灵事件被回查丢弃）===
+ghost：事件 e-ghost:o-ghost 到达，但业务已回滚：
+  事件 e-ghost → 回查业务表 status=""（非 PAID / 不存在）→ 丢弃幽灵事件
+  → 本次执行 0 个子事务，applied2411 共 1 行
+=== E dryrun（可退开关）===
+dryrun：只回查不写库（可退开关）：
+  事件 e-1 → 回查 PAID；dryrun 只回查不写库 → 跳过
+  事件 e-ghost → 回查业务表 status=""（非 PAID / 不存在）→ 丢弃幽灵事件
+  → 本次执行 0 个子事务，applied2411 共 1 行
+=== 最终业务表 ===
+order_id	status	amount
+o-1	PAID	100
+event_id	order_id	applied_at
+e-1	o-1	2026-12-13 11:15:42
+=== binlog 事件类型统计（MySQL 8.0.46，SHOW BINLOG EVENTS IN 'binlog.000002'）===
+  34 Anonymous_Gtid
+   1 Format_desc
+   1 Previous_gtids
+  34 Query
+  15 Table_map
+   2 Update_rows
+  13 Write_rows
+  15 Xid
+说明：Write_rows / Xid 是提交的事务留下的事件；回滚的事务不产生 Write_rows。
+本库与其他章共用 MySQL 实例，此统计只作机制佐证，具体行数会随其他实验变化。

@@ -1,0 +1,26 @@
+--- R0 主库建复制账号、业务表和初始行 ---
+SQL@master> SELECT 'master-init' AS src, o.version, o.status, i.version AS idx_version FROM orders o JOIN idx_order_no i USING(order_no) WHERE o.order_no='A-1002-05'
+src	version	status	idx_version
+master-init	1	NEW	1
+--- R1 配置复制并等从库追平初始行 ---
+SQL@replica> SELECT 'replica-init' AS src, o.version, o.status, i.version AS idx_version FROM orders o JOIN idx_order_no i USING(order_no) WHERE o.order_no='A-1002-05'
+src	version	status	idx_version
+replica-init	1	NEW	1
+--- R2 停掉从库 SQL 线程，模拟重放落后 ---
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: No
+--- R3 主库同库同事务改主表和索引，然后提交 ---
+SQL@master> BEGIN; UPDATE orders SET version=2,status='PAID' WHERE order_no='A-1002-05'; UPDATE idx_order_no SET version=2 WHERE order_no='A-1002-05'; COMMIT; SELECT 'master-committed' AS src, o.version, o.status, i.version AS idx_version FROM orders o JOIN idx_order_no i USING(order_no) WHERE o.order_no='A-1002-05'
+src	version	status	idx_version
+master-committed	2	PAID	2
+--- R4 从库读：索引和主表都还是提交前的版本 ---
+SQL@replica> SELECT 'replica-lagging' AS src, o.version, o.status, i.version AS idx_version FROM orders o JOIN idx_order_no i USING(order_no) WHERE o.order_no='A-1002-05'
+src	version	status	idx_version
+replica-lagging	1	NEW	1
+--- R5 恢复从库重放，追平后再读 ---
+SQL@replica> SELECT 'replica-caughtup' AS src, o.version, o.status, i.version AS idx_version FROM orders o JOIN idx_order_no i USING(order_no) WHERE o.order_no='A-1002-05'
+src	version	status	idx_version
+replica-caughtup	2	PAID	2
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+        Seconds_Behind_Source: 1

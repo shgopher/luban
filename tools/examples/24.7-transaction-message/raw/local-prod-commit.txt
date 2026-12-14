@@ -1,0 +1,10 @@
+发事务消息：topic=T247_OrderTx orderID=order-247-commit-1797158070292
+time="2026-12-13T18:34:30+08:00" level=warning msg="query topic route from server error" underlayError="topic not exist"
+time="2026-12-13T18:34:30+08:00" level=warning msg="queryTopicRouteInfoFromServer return nil" topic=T247_OrderTx
+time="2026-12-13T18:34:30+08:00" level=info msg="the topic route info changed" changeTo="{\"OrderTopicConf\":\"\",\"queueDatas\":[{\"brokerName\":\"broker-a\",\"readQueueNums\":4,\"writeQueueNums\":4,\"perm\":7,\"topicSynFlag\":0}],\"brokerDatas\":[{\"cluster\":\"DefaultCluster\",\"brokerName\":\"broker-a\",\"brokerAddrs\":{\"0\":\"127.0.0.1:10911\"}}]}" changedFrom="<nil>" topic=T247_OrderTx
+  本地事务：order-247-commit-1797158070292 → COMMITTED
+  发送返回：SendResult [sendStatus=0, msgIds=C0A8010519D30000000041c8aaf00001, offsetMsgId=7F00000100002A9F0000000000000000, queueOffset=0, messageQueue=MessageQueue [topic=T247_OrderTx, brokerName=broker-a, queueId=1]]
+完成。
+time="2026-12-13T18:34:30+08:00" level=info msg="will remove client from clientMap" clientID=192.168.1.5@72147
+time="2026-12-13T18:34:30+08:00" level=info msg="The RMQClient stopping update topic route info." clientID=192.168.1.5@72147
+time="2026-12-13T18:34:30+08:00" level=info msg="The RMQClient stopping do rebalance" clientID=192.168.1.5@72147

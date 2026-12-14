@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400">
+  <defs>
+    <marker id="arrow-teal" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow-amber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#b45309"/>
+    </marker>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#94a3b8"/>
+    </marker>
+    <style>
+      .bg { fill: #fcfbf8; }
+      .box { rx: 12; ry: 12; stroke-width: 2; }
+      .t { font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #1f2937; }
+      .h { font: 20px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #0f172a; }
+      .s { font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #475569; }
+      .lbl { font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="960" height="400"/>
+  <text class="h" x="32" y="42">回查的三种回答：一条消息最终的四种命运</text>
+  <text class="s" x="32" y="66">生产者只回答「已经发生的本地事务是什么结果」，绝不重新执行业务</text>
+
+  <!-- 起点 -->
+  <rect class="box" x="40" y="170" width="200" height="90" fill="#fffbeb" stroke="#b45309"/>
+  <text class="t" x="58" y="202">半消息超时未确认</text>
+  <text class="s" x="58" y="228">Broker 发起回查</text>
+  <text class="s" x="58" y="248">读本地事务表</text>
+
+  <!-- 三个回答 -->
+  <rect class="box" x="360" y="90" width="180" height="70" fill="#ecfdf5" stroke="#0f766e"/>
+  <text class="t" x="378" y="118">答 COMMIT</text>
+  <text class="s" x="378" y="142">查到 COMMITTED</text>
+
+  <rect class="box" x="360" y="170" width="180" height="70" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text class="t" x="378" y="198">答 ROLLBACK</text>
+  <text class="s" x="378" y="222">查到 ROLLED_BACK</text>
+
+  <rect class="box" x="360" y="250" width="180" height="70" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text class="t" x="378" y="278">答 UNKNOWN</text>
+  <text class="s" x="378" y="302">查不到 / 主从延迟</text>
+
+  <path d="M240 195 C300 195, 300 125, 352 125" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow-teal)"/>
+  <path d="M240 205 H352" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow-blue)"/>
+  <path d="M240 215 C300 215, 300 285, 352 285" stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#arrow-gray)"/>
+
+  <!-- 三种命运 -->
+  <rect class="box" x="640" y="90" width="280" height="70" fill="#ecfdf5" stroke="#0f766e"/>
+  <text class="t" x="658" y="118">转正 → 消费者可见</text>
+  <text class="s" x="658" y="142">场景 lost-ack：回查 1 次转正</text>
+
+  <rect class="box" x="640" y="170" width="280" height="70" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text class="t" x="658" y="198">删除 → 永不投递</text>
+  <text class="s" x="658" y="222">场景 rollback：本地已回滚</text>
+
+  <rect class="box" x="640" y="250" width="280" height="70" fill="#fffbeb" stroke="#b45309"/>
+  <text class="t" x="658" y="278">再等一轮 → 超限丢弃</text>
+  <text class="s" x="658" y="302">场景 unknown：15 次触顶丢弃</text>
+
+  <path d="M540 125 H632" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow-teal)"/>
+  <path d="M540 205 H632" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+  <path d="M540 285 C600 285, 600 300, 632 300" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrow-amber)"/>
+  <path d="M540 300 C590 300, 590 285, 632 285" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" fill="none" marker-end="url(#arrow-gray)"/>
+  <text class="lbl" x="548" y="332" fill="#94a3b8">UNKNOWN 会循环消耗回查预算</text>
+
+  <text class="s" x="40" y="372">铁律：UNKNOWN 是合法回答，但每次都在花掉有限的回查次数；次数用完，Broker 替你决定丢弃。</text>
+</svg>

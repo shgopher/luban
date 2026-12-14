@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" width="680" height="280">
+  <rect width="680" height="280" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="17" fill="#0f766e" font-weight="bold">租约时间线：停顿超过 TTL 后，锁在持有者不知情时易主</text>
+  <line x1="60" y1="110" x2="630" y2="110" stroke="#0f766e" stroke-width="2"/>
+  <g font-family="sans-serif" font-size="12" fill="#333333" text-anchor="middle">
+    <text x="80" y="98">t=0</text><text x="230" y="98">t=3</text><text x="350" y="98">t=15</text><text x="500" y="98">t=21</text><text x="620" y="98">t=22</text>
+  </g>
+  <g stroke="#0f766e" stroke-width="2"><line x1="80" y1="104" x2="80" y2="116"/><line x1="230" y1="104" x2="230" y2="116"/><line x1="350" y1="104" x2="350" y2="116"/><line x1="500" y1="104" x2="500" y2="116"/><line x1="620" y1="104" x2="620" y2="116"/></g>
+  <rect x="80" y="130" width="270" height="34" rx="6" fill="#d1fae5" stroke="#0f766e"/>
+  <text x="215" y="152" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#0f766e">A 持锁（token=42，t=15 到期）</text>
+  <rect x="350" y="130" width="270" height="34" rx="6" fill="#fef3c7" stroke="#b45309"/>
+  <text x="485" y="152" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#b45309">B 合法持锁（token=43）</text>
+  <rect x="230" y="180" width="390" height="34" rx="6" fill="#fee2e2" stroke="#b45309" stroke-dasharray="4 3"/>
+  <text x="425" y="202" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#b45309">A 的 GC 停顿：t=3 → t=22，它以为自己仍在锁内</text>
+  <text x="60" y="244" font-family="sans-serif" font-size="13" fill="#333333">t=3：B 申请被拒，因为 A 的租约还没到期。</text>
+  <text x="60" y="264" font-family="sans-serif" font-size="13" fill="#333333">t=21：租约已过期，B 拿到更大的 token；A 恢复后的写必须被存储侧拦下。</text>
+</svg>

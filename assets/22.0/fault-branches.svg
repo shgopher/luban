@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" width="920" height="600" role="img" aria-label="四种故障分支图：从一台机器不回话出发，分出崩溃、遗漏、时序、拜占庭四类，前三类沉默但守协议，第四类主动说谎，兜法从重试升级到多数派加签名">
+  <defs>
+    <marker id="arr220a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:15px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .ln{stroke:#0f766e;stroke-width:2;marker-end:url(#arr220a)}
+      .lna{stroke:#b45309;stroke-width:2;marker-end:url(#arr220a)}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="600"/>
+  <text class="h" x="30" y="40">第 22 章第一问：不回话的机器，到底坏在哪</text>
+  <rect class="amber" x="260" y="62" width="400" height="64"/>
+  <text class="t" x="285" y="90">现象：一台节点迟迟没有答复</text>
+  <text class="s" x="285" y="113">光看现象分不出坏法，先约定「坏法有几种」</text>
+
+  <line class="ln" x1="460" y1="126" x2="215" y2="186"/>
+  <line class="ln" x1="460" y1="126" x2="375" y2="186"/>
+  <line class="ln" x1="460" y1="126" x2="535" y2="186"/>
+  <line class="lna" x1="460" y1="126" x2="695" y2="186"/>
+
+  <rect class="box" x="70" y="186" width="290" height="96"/>
+  <text class="t" x="88" y="212">崩溃故障：沉默</text>
+  <text class="s" x="88" y="237">不回话，也不说错话</text>
+  <text class="s" x="88" y="262">兜法：换一台副本重试</text>
+
+  <rect class="box" x="230" y="306" width="290" height="96"/>
+  <text class="t" x="248" y="332">遗漏故障：丢或重</text>
+  <text class="s" x="248" y="357">该到的没到，或到了两遍</text>
+  <text class="s" x="248" y="382">兜法：重传 + 请求号去重</text>
+
+  <rect class="box" x="390" y="426" width="290" height="96"/>
+  <text class="t" x="408" y="452">时序故障：迟到</text>
+  <text class="s" x="408" y="477">没死，但回话超过期限</text>
+  <text class="s" x="408" y="502">兜法：超时判死，快慢要权衡</text>
+
+  <rect class="amber" x="550" y="186" width="300" height="150"/>
+  <text class="t" x="568" y="212">拜占庭故障：说谎</text>
+  <text class="s" x="568" y="237">对不同人给不同答案</text>
+  <text class="s" x="568" y="262">重试只会把谎话重试一遍</text>
+  <text class="s" x="568" y="290">兜法：3f+1 副本 + 2f+1 quorum</text>
+  <text class="s" x="568" y="315">签名做认证，不做真相证明</text>
+
+  <rect class="blue" x="70" y="452" width="300" height="98"/>
+  <text class="t" x="88" y="478">分界：前三类守协议</text>
+  <text class="s" x="88" y="503">只是没做到，重试 / 超时能兜</text>
+  <text class="s" x="88" y="528">第四类破坏协议，靠人多压住</text>
+
+  <text class="s" x="30" y="570">删掉这张图，正文对四类故障的叙述仍成立；图只省掉你在脑子里同时记住四条分支。</text>
+</svg>

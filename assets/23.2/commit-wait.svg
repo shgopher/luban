@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="720" height="360" fill="#fcfbf8"/>
+  <text x="36" y="42" font-size="21" font-weight="700" fill="#0f766e">提交等待：等区间错开，才敢说「我比你早」</text>
+
+  <!-- time axis -->
+  <line x1="70" y1="300" x2="670" y2="300" stroke="#78716c" stroke-width="1.5"/>
+  <polygon points="670,300 662,296 662,304" fill="#78716c"/>
+  <text x="640" y="320" font-size="12" fill="#78716c">时间</text>
+
+  <!-- tx1 interval -->
+  <text x="70" y="92" font-size="14" fill="#1d4ed8" font-weight="600">事务 A 取戳 s</text>
+  <line x1="150" y1="110" x2="330" y2="110" stroke="#1d4ed8" stroke-width="14" stroke-linecap="round" opacity="0.35"/>
+  <circle cx="240" cy="110" r="4" fill="#1d4ed8"/>
+  <line x1="330" y1="86" x2="330" y2="150" stroke="#b45309" stroke-width="2"/>
+  <text x="300" y="80" font-size="12" fill="#b45309">s = A.latest</text>
+  <text x="150" y="140" font-size="12" fill="#1d4ed8">A=[earliest, latest]</text>
+
+  <!-- wait band 2e -->
+  <rect x="330" y="180" width="200" height="26" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+  <text x="352" y="198" font-size="13" fill="#b45309">提交等待 2ε</text>
+  <text x="352" y="228" font-size="12" fill="#57534e">等墙上时间越过 s+ε</text>
+  <line x1="330" y1="170" x2="330" y2="300" stroke="#b45309" stroke-width="1" stroke-dasharray="4 3"/>
+  <line x1="530" y1="170" x2="530" y2="300" stroke="#b45309" stroke-width="1" stroke-dasharray="4 3"/>
+
+  <!-- tx2 interval, now after s -->
+  <text x="530" y="262" font-size="14" fill="#0f766e" font-weight="600">事务 B 的 earliest</text>
+  <line x1="530" y1="250" x2="530" y2="250" stroke="#0f766e" stroke-width="2"/>
+  <line x1="530" y1="272" x2="660" y2="272" stroke="#0f766e" stroke-width="14" stroke-linecap="round" opacity="0.35"/>
+  <circle cx="530" cy="272" r="4" fill="#0f766e"/>
+  <text x="548" y="294" font-size="12" fill="#0f766e">B.earliest ≥ s</text>
+
+  <text x="70" y="345" font-size="13" fill="#57534e">结论：B 的所有可能时刻都晚于 s，于是 A 一定早于 B —— 外部一致性成立</text>
+</svg>

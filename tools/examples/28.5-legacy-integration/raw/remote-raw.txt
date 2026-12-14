@@ -1,0 +1,35 @@
+go version go1.24.5 linux/amd64
+=== 旧系统原始回显（字段/枚举都是旧口径） ===
+{"CUST_NO":"c-1002","STAT":1,"AMT_UNIT":2,"AMT":12345}
+
+=== 新系统领域回显（经 ACL 翻译） ===
+{"id":"c-1002","frozen":true,"amount_cents":12345}
+
+=== 网关 dry-run：只记录差异，仍由旧系统服务 ===
+{"id":"c-1002","frozen":true,"amount_yuan":12345,"served_by":"old","drift":true}
+
+=== 改配置切到新实现（不重启进程） ===
+{"id":"c-1002","frozen":true,"amount_cents":12345,"served_by":"new","drift":true}
+
+=== 一键回切到旧实现 ===
+{"id":"c-1002","frozen":true,"amount_yuan":12345,"served_by":"old","drift":true}
+
+=== 网关双跑日志 ===
+gateway listening on 127.0.0.1:38087
+[DUAL] id=c-1002 old={ID:c-1002 Frozen:true AmountCents:1234500} acl={ID:c-1002 Frozen:true AmountCents:12345} new={ID:c-1002 Frozen:true AmountCents:12345} drift=true route=old served=old dry_run=true
+[DUAL] id=c-1002 old={ID:c-1002 Frozen:true AmountCents:1234500} acl={ID:c-1002 Frozen:true AmountCents:12345} new={ID:c-1002 Frozen:true AmountCents:12345} drift=true route=new served=new dry_run=false
+[DUAL] id=c-1002 old={ID:c-1002 Frozen:true AmountCents:1234500} acl={ID:c-1002 Frozen:true AmountCents:12345} new={ID:c-1002 Frozen:true AmountCents:12345} drift=true route=old served=old dry_run=false
+=== 失败路径 1：旧系统不可用 ===
+http_code=502
+{"error":"upstream legacy: Get \"http://127.0.0.1:38085/legacy/customer?id=c-1002\": dial tcp 127.0.0.1:38085: connect: connection refused"}
+
+=== 失败路径 2：路由配置非法 ===
+配置检查失败: 配置 production/route-bad.json 的 route="banana" 非法，只接受 old/new
+check exit=2
+=== 边界可检查：领域层旧字段扫描 ===
+fixtures/domain-before/order.go:5: 命中旧字段 STAT
+fixtures/domain-before/order.go:6: 命中旧字段 AMT_UNIT
+findings=2 verdict=FAIL
+lint-before exit=1
+findings=0 verdict=PASS
+lint-after exit=0

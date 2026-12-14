@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" role="img" aria-label="四种模块边界手段从弱到强：目录前缀、语言可见性、CI依赖规则、数据库隔离，各自挡得住什么">
+  <rect width="900" height="440" fill="#fcfbf8"/>
+  <text x="450" y="34" font-family="sans-serif" font-size="20" font-weight="700" fill="#1f2937" text-anchor="middle">四种边界手段：越往下越硬，挡的东西也越多</text>
+  <text x="450" y="58" font-family="sans-serif" font-size="13" fill="#6b7280" text-anchor="middle">同一份 order / user 代码，换一种手段，违规就从「靠自觉」变成「机器拒绝」</text>
+
+  <g font-family="sans-serif">
+    <rect x="40" y="86" width="820" height="74" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+    <circle cx="72" cy="123" r="16" fill="#f1f5f9" stroke="#94a3b8"/>
+    <text x="72" y="129" font-size="14" font-weight="700" fill="#475569" text-anchor="middle">1</text>
+    <text x="102" y="114" font-size="15" font-weight="700" fill="#334155">目录 / 包前缀</text>
+    <text x="102" y="140" font-size="12" fill="#64748b">internal/order、internal/user　→　靠命名，改名就破</text>
+    <text x="700" y="118" font-size="13" font-weight="700" fill="#94a3b8" text-anchor="middle">弱</text>
+    <text x="700" y="140" font-size="11" fill="#94a3b8" text-anchor="middle">挡不住 import</text>
+
+    <rect x="40" y="170" width="820" height="74" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <circle cx="72" cy="207" r="16" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="72" y="213" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="middle">2</text>
+    <text x="102" y="198" font-size="15" font-weight="700" fill="#1d4ed8">语言可见性</text>
+    <text x="102" y="224" font-size="12" fill="#1e3a8a">Go 的 internal 包　→　编译期拒绝跨模块读内部实现</text>
+    <text x="700" y="202" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">中</text>
+    <text x="700" y="224" font-size="11" fill="#1d4ed8" text-anchor="middle">挡不住模块级环</text>
+
+    <rect x="40" y="254" width="820" height="74" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <circle cx="72" cy="291" r="16" fill="#e7f5f2" stroke="#0f766e"/>
+    <text x="72" y="297" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">3</text>
+    <text x="102" y="288" font-size="15" font-weight="700" fill="#0f766e">依赖规则检查（CI）</text>
+    <text x="102" y="314" font-size="12" fill="#134e4a">扫 import 建图　→　跨模块 internal 与模块级环都让合并失败</text>
+    <text x="700" y="292" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">强</text>
+    <text x="700" y="314" font-size="11" fill="#0f766e" text-anchor="middle">挡住方向</text>
+
+    <rect x="40" y="338" width="820" height="74" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <circle cx="72" cy="375" r="16" fill="#fffbeb" stroke="#b45309"/>
+    <text x="72" y="381" font-size="14" font-weight="700" fill="#b45309" text-anchor="middle">4</text>
+    <text x="102" y="372" font-size="15" font-weight="700" fill="#b45309">数据隔离</text>
+    <text x="102" y="398" font-size="12" fill="#92400e">每模块独立 schema + 最小权限　→　跨模块 JOIN 被数据库拒绝（ERROR 1142）</text>
+    <text x="700" y="376" font-size="13" font-weight="700" fill="#b45309" text-anchor="middle">强</text>
+    <text x="700" y="398" font-size="11" fill="#b45309" text-anchor="middle">挡住数据共享</text>
+  </g>
+  <text x="450" y="432" font-family="sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">第 3、4 种才叫「机器校验」：不靠人记得，靠合并失败和数据库报错</text>
+</svg>

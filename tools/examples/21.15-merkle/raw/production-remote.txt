@@ -1,0 +1,46 @@
+
+### ./prod seed
+MySQL 8.0.46 · audit_event 8 行 · merkle_anchor 1 行
+锚点 batch-2215：id[0]=603f563d9d02… id[7]=e74739c8b4e5…
+锚点根哈希 = 00c44ac866986502024c56baf8a3fd1f010819c810c62746b0e85601039a478c
+rc=0
+
+### ./prod verify
+哈希链：8 条记录的 prev_hash / event_hash 全部吻合
+Merkle 根：库中重算 = 00c44ac866986502024c56baf8a3fd1f010819c810c62746b0e85601039a478c
+Merkle 根：锚点原值 = 00c44ac866986502024c56baf8a3fd1f010819c810c62746b0e85601039a478c
+结论：链与根都一致，未检测到改动
+rc=0
+
+### ./prod tamper
+模拟越权写入：第 4 条 payload 改为 dave->erin 6，哈希列未动
+rc=0
+
+### ./prod verify
+哈希链：从第 4 条开始不吻合（payload 与哈希对不上）
+Merkle 根：库中重算 = 4eb4b144c1d221df87422648a4bcc6160b4c2550fe7ec5c914acfa323a01bd25
+Merkle 根：锚点原值 = 00c44ac866986502024c56baf8a3fd1f010819c810c62746b0e85601039a478c
+结论：根不一致，检测到篡改
+rc=3
+
+### ./prod restore
+MySQL 8.0.46 · audit_event 8 行 · merkle_anchor 1 行
+锚点 batch-2215：id[0]=603f563d9d02… id[7]=e74739c8b4e5…
+锚点根哈希 = 00c44ac866986502024c56baf8a3fd1f010819c810c62746b0e85601039a478c
+已把第 4 条恢复为原值并重算其后哈希（可退）
+rc=0
+
+### ./prod verify
+哈希链：8 条记录的 prev_hash / event_hash 全部吻合
+Merkle 根：库中重算 = 00c44ac866986502024c56baf8a3fd1f010819c810c62746b0e85601039a478c
+Merkle 根：锚点原值 = 00c44ac866986502024c56baf8a3fd1f010819c810c62746b0e85601039a478c
+结论：链与根都一致，未检测到改动
+rc=0
+
+### ./prod dry-run
+只读检查：MySQL 8.0.46 · audit_event 8 行 · 锚点根 00c44ac86698…
+rc=0
+
+### ./prod bad-auth
+连接失败：Error 1045 (28000): Access denied for user 'root'@'172.17.0.1' (using password: YES)
+rc=2

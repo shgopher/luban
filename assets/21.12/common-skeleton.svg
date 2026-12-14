@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 470" width="680" height="470" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif">
+  <rect width="680" height="470" fill="#fcfbf8"/>
+  <text x="340" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2937">所有共识算法都在解同一道题：三根骨架，缺一根就不叫共识</text>
+
+  <!-- 骨架 1：多数派 -->
+  <g>
+    <rect x="24" y="58" width="632" height="112" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <rect x="24" y="58" width="150" height="112" rx="10" fill="#0f766e" fill-opacity="0.12"/>
+    <text x="99" y="98" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">① 多数派</text>
+    <text x="99" y="122" text-anchor="middle" font-size="12" fill="#6b7280">q = ⌊N/2⌋+1</text>
+    <text x="99" y="144" text-anchor="middle" font-size="12" fill="#6b7280">N=5 → q=3</text>
+    <text x="196" y="88" font-size="13" fill="#374151">是什么：任何决定要被 q 个节点记下来；任意两个多数派必相交。</text>
+    <text x="196" y="114" font-size="13" fill="#374151">最小例子：5 个节点，提交集 {A,B,C} 与选举集 {C,D,E} 必在 C 碰头。</text>
+    <text x="196" y="140" font-size="13" fill="#b45309">不这样做：两个各被 2/5 节点接受的决定可能不同，已提交的值被推翻。</text>
+    <text x="196" y="162" font-size="12" fill="#1d4ed8">Raft / Paxos / ZAB / PBFT 全靠它 —— PBFT 只是把 q 换成 2f+1。</text>
+  </g>
+
+  <!-- 骨架 2：编号/任期 -->
+  <g>
+    <rect x="24" y="182" width="632" height="112" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <rect x="24" y="182" width="150" height="112" rx="10" fill="#1d4ed8" fill-opacity="0.10"/>
+    <text x="99" y="222" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">② 编号 / 任期</text>
+    <text x="99" y="246" text-anchor="middle" font-size="12" fill="#6b7280">单调递增</text>
+    <text x="99" y="268" text-anchor="middle" font-size="12" fill="#6b7280">term / view / zxid</text>
+    <text x="196" y="212" font-size="13" fill="#374151">是什么：每轮提案带一个只会变大的号；号小的提案一律被拒绝。</text>
+    <text x="196" y="238" font-size="13" fill="#374151">最小例子：旧 leader 拿 term=2 来写，节点已见 term=3，当场拒绝。</text>
+    <text x="196" y="264" font-size="13" fill="#b45309">不这样做：网络分区恢复后，旧主的新写入会覆盖新主已提交的值。</text>
+    <text x="196" y="286" font-size="12" fill="#0f766e">这是" fencing（隔离旧主）"的底层机制，不是某一家算法的专利。</text>
+  </g>
+
+  <!-- 骨架 3：日志匹配 -->
+  <g>
+    <rect x="24" y="306" width="632" height="112" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <rect x="24" y="306" width="150" height="112" rx="10" fill="#b45309" fill-opacity="0.10"/>
+    <text x="99" y="346" text-anchor="middle" font-size="16" font-weight="700" fill="#b45309">③ 日志匹配</text>
+    <text x="99" y="370" text-anchor="middle" font-size="12" fill="#6b7280">前缀性质</text>
+    <text x="99" y="392" text-anchor="middle" font-size="12" fill="#6b7280">slot / index</text>
+    <text x="196" y="336" font-size="13" fill="#374151">是什么：两条日志在同一位置相同，则它之前的所有位置都相同。</text>
+    <text x="196" y="362" font-size="13" fill="#374151">最小例子：两边第 3 条都是 (term=2, X)，那前 2 条必然逐条一致。</text>
+    <text x="196" y="388" font-size="13" fill="#b45309">不这样做：新主可能带着一条"后半段相同、前半段不同"的日志当选。</text>
+    <text x="196" y="410" font-size="12" fill="#0f766e">Raft 把它写成硬规则；Multi-Paxos 允许 slot 有洞，恢复时逐槽补齐。</text>
+  </g>
+
+  <text x="340" y="445" text-anchor="middle" font-size="12" fill="#6b7280">记住这三根骨架，横向对比时就不会被"谁快谁慢"带偏 —— 差别在怎么实现，不在这三条</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 500" width="960" height="500" role="img" aria-label="n=3 m=1 的不可区分场景：忠诚指挥官加叛徒 C，与叛徒指挥官加忠诚 C，B 收到的两条消息完全相同，却要求相反动作">
+  <style>
+    .bg { fill: #fcfbf8; }
+    .t { fill: #1f2937; font: 15px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .h { fill: #0f766e; font: 700 18px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .amber { fill: #b45309; font: 700 16px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .blue { fill: #1d4ed8; font: 700 16px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+    .box { fill: #ffffff; stroke: #c9d6d3; stroke-width: 2; }
+    .boxbad { fill: #fff8ef; stroke: #b45309; stroke-width: 2.5; }
+    .boxok { fill: #eef8f5; stroke: #0f766e; stroke-width: 2.5; }
+    .arrow { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#ar); }
+    .eq { fill: #b45309; font: 700 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; }
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect class="bg" x="0" y="0" width="960" height="500"/>
+
+  <text class="h" x="30" y="40">场景 A：A 忠诚、C 叛徒</text>
+  <text class="h" x="520" y="40">场景 B：A 叛徒、C 忠诚</text>
+
+  <rect class="boxok" x="30" y="60" width="180" height="54" rx="8"/>
+  <text class="t" x="46" y="82">A（忠诚指挥官）</text><text class="blue" x="46" y="104">发“进攻”</text>
+  <rect class="boxbad" x="30" y="150" width="180" height="54" rx="8"/>
+  <text class="t" x="46" y="172">C（叛徒）</text><text class="amber" x="46" y="194">转述“A 说撤退”</text>
+  <rect class="box" x="30" y="250" width="180" height="70" rx="8"/>
+  <text class="t" x="46" y="274">B（忠诚）</text><text class="t" x="46" y="298">收到两条消息</text>
+
+  <path class="arrow" d="M210,87 L300,270"/>
+  <path class="arrow" d="M210,177 L300,285"/>
+
+  <rect class="boxok" x="520" y="60" width="180" height="54" rx="8"/>
+  <text class="t" x="536" y="82">A（叛徒指挥官）</text><text class="amber" x="536" y="104">发“进攻”</text>
+  <rect class="boxbad" x="520" y="150" width="180" height="54" rx="8"/>
+  <text class="t" x="536" y="172">C（忠诚）</text><text class="blue" x="536" y="194">如实转述“进攻”</text>
+  <rect class="box" x="520" y="250" width="180" height="70" rx="8"/>
+  <text class="t" x="536" y="274">B（忠诚）</text><text class="t" x="536" y="298">收到两条消息</text>
+
+  <path class="arrow" d="M700,87 L630,270"/>
+  <path class="arrow" d="M700,177 L630,285"/>
+
+  <!-- 中间：B 看到的证据相同 -->
+  <text class="eq" x="400" y="285">=</text>
+  <rect class="box" x="250" y="345" width="460" height="50" rx="8"/>
+  <text class="t" x="270" y="376">B 看到的证据：A 说“进攻”，C 说“撤退”——两种场景完全一样</text>
+
+  <rect class="boxok" x="60" y="420" width="360" height="56" rx="8"/>
+  <text class="blue" x="78" y="442">场景 A 正确动作：听 A → 进攻</text>
+  <text class="t" x="78" y="464">破坏 IC2（违抗忠诚指挥官）</text>
+
+  <rect class="boxbad" x="540" y="420" width="370" height="56" rx="8"/>
+  <text class="amber" x="558" y="442">场景 B 正确动作：不听 A → 撤退</text>
+  <text class="t" x="558" y="464">破坏 IC1（跟随叛徒）</text>
+
+  <text class="t" x="30" y="492">同样的输入要相反的输出 → 没有算法能同时对 —— 这就是 n=3, m=1 无解。</text>
+</svg>

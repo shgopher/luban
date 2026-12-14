@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" role="img" aria-labelledby="title desc">
+  <title id="title">快照边界与 follower 追日志的两条路</title>
+  <desc id="desc">日志 1 到 100 被快照覆盖；follower 下一条日志大于 100 时补日志，小于等于 100 时用 InstallSnapshot 发快照。</desc>
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#1f2937">快照把日志截到 index 100，follower 走哪条路看它的下一条日志</text>
+
+  <text x="40" y="66" font-family="sans-serif" font-size="13" fill="#374151">leader 日志</text>
+  <g font-family="sans-serif" font-size="11" text-anchor="middle">
+    <rect x="40" y="78" width="44" height="34" rx="4" fill="#e5e7eb" stroke="#9ca3af"/><text x="62" y="99" fill="#6b7280">1…100</text>
+    <rect x="88" y="78" width="44" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/><text x="110" y="99" fill="#0f766e">101</text>
+    <rect x="136" y="78" width="44" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/><text x="158" y="99" fill="#0f766e">102</text>
+    <rect x="184" y="78" width="44" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/><text x="206" y="99" fill="#0f766e">103</text>
+    <rect x="232" y="78" width="44" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/><text x="254" y="99" fill="#0f766e">104</text>
+    <rect x="280" y="78" width="44" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/><text x="302" y="99" fill="#0f766e">105</text>
+  </g>
+  <path d="M84 70 L84 120" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="62" y="132" font-family="sans-serif" font-size="12" fill="#b45309">快照边界 100：左侧已截断</text>
+
+  <rect x="40" y="148" width="284" height="52" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="56" y="170" font-family="sans-serif" font-size="13" fill="#1d4ed8">follower：下一条 next=105 &gt; 100</text>
+  <text x="56" y="190" font-family="sans-serif" font-size="12" fill="#374151">发 AppendEntries，从 105 继续补日志（便宜）</text>
+
+  <rect x="356" y="148" width="284" height="52" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="372" y="170" font-family="sans-serif" font-size="13" fill="#b45309">follower：下一条 next=99 ≤ 100</text>
+  <text x="372" y="190" font-family="sans-serif" font-size="12" fill="#374151">发 InstallSnapshot，整块状态搬过去（昂贵）</text>
+
+  <path d="M182 200 L182 228" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a1)"/>
+  <path d="M498 200 L498 228" stroke="#b45309" stroke-width="2" marker-end="url(#a2)"/>
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/></marker>
+    <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+  </defs>
+
+  <rect x="40" y="232" width="600" height="66" rx="8" fill="#f3f4f6" stroke="#d1d5db"/>
+  <text x="56" y="255" font-family="sans-serif" font-size="13" fill="#374151">快照元数据必须一起带走：lastIncludedIndex=100、lastIncludedTerm=2、当时的成员配置。</text>
+  <text x="56" y="278" font-family="sans-serif" font-size="13" fill="#b45309">少了 term：follower 说「我有 index 100」时，leader 无法判断两边是不是同一段历史。</text>
+</svg>

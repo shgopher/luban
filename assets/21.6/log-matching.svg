@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" role="img" aria-label="Raft 日志条目按 index 排列，每条带 term 和命令；前两个位置相同构成前缀，第三个位置 term 不同产生分叉">
+  <rect width="680" height="310" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">日志是一串按 index 编号的条目</text>
+    <text x="340" y="56" text-anchor="middle" font-size="13" fill="#6b7280">每条记着「第几届主写的（term）」和「写了什么命令」</text>
+
+    <text x="24" y="94" font-size="13" font-weight="bold" fill="#0f766e">index</text>
+    <text x="24" y="129" font-size="13" font-weight="bold" fill="#0f766e">term</text>
+    <text x="24" y="164" font-size="13" font-weight="bold" fill="#0f766e">命令</text>
+    <text x="24" y="216" font-size="13" font-weight="bold" fill="#0f766e">leader</text>
+    <text x="24" y="268" font-size="13" font-weight="bold" fill="#b45309">旧 follower</text>
+
+    <g font-size="13" text-anchor="middle">
+      <text x="110" y="94">1</text><text x="200" y="94">2</text><text x="290" y="94">3</text><text x="380" y="94">4</text><text x="470" y="94">5</text><text x="560" y="94">6</text>
+      <text x="110" y="129">1</text><text x="200" y="129">1</text><text x="290" y="129">2</text><text x="380" y="129">2</text><text x="470" y="129">4</text><text x="560" y="129">4</text>
+      <text x="110" y="164">a=1</text><text x="200" y="164">b=2</text><text x="290" y="164">c=3</text><text x="380" y="164">d=4</text><text x="470" y="164">e=5</text><text x="560" y="164">f=6</text>
+      <text x="110" y="216">a=1</text><text x="200" y="216">b=2</text><text x="290" y="216">c=3</text><text x="380" y="216">d=4</text><text x="470" y="216">e=5</text><text x="560" y="216">f=6</text>
+      <text x="110" y="268">a=1</text><text x="200" y="268">b=2</text><text x="290" y="268" fill="#b45309">x=9 (t3)</text><text x="380" y="268" fill="#b45309">y=9 (t3)</text>
+    </g>
+
+    <rect x="72" y="182" width="256" height="100" rx="8" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="200" y="204" text-anchor="middle" font-size="12" fill="#0f766e">前缀相同：index 1–2 的 (term, 命令) 全一致</text>
+    <path d="M290 236 L290 252" stroke="#b45309" stroke-width="2" marker-end="url(#arr)"/>
+    <text x="380" y="298" text-anchor="middle" font-size="12" fill="#b45309">从 index 3 起分叉：term 不同，旧条目要被覆盖</text>
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M0 0 L10 5 L0 10 z" fill="#b45309"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

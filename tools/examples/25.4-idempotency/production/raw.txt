@@ -1,0 +1,8 @@
+go version go1.24.5 linux/amd64 / postgres:16.4 / user=u-2 初始余额 1000 分
+200 首次执行：OK: 扣款 10 分，余额 990（status=DONE）
+200 重复请求返回首次结果：OK: 扣款 10 分，余额 990
+200 首次执行：OK: 扣款 10 分，余额 980（status=DONE）
+409 同键不同参数：首次 hash=h1，本次 hash=h2
+422 首次执行：REJECTED: 余额不足（status=FAILED）
+422 重复请求返回首次结果：REJECTED: 余额不足
+DRY-RUN 不写库：key=order-9603/PAY hash=h1 amount=10；将执行 INSERT idempotency(PENDING) → UPDATE accounts → UPDATE idempotency(DONE) → COMMIT

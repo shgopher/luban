@@ -1,0 +1,92 @@
+### 环境
+go version go1.27.1 darwin/arm64
+Darwin 24.6.0
+go env: darwin arm64 
+
+### S1 正常：p1 发消息给 p2，时钟头被透传
+ok id=p1 event=a clock=1
+
+ok id=p1 send_clock=2 peer_status=200
+
+ok id=p2 event=d clock=4
+
+id=p2 clock=4
+
+--- p1.log ---
+start id=p1 addr=:38081 state=<work>/state-p1-normal.json enforce=false drop-header=false dryrun=false
+event=p1/a clock=1
+event=p1/b clock=2 send_header=2
+peer_response status=200 body=ok id=p2 event=c clock=3
+--- p2.log ---
+start id=p2 addr=:38082 state=<work>/state-p2-normal.json enforce=false drop-header=false dryrun=false
+event=p2/c header=2 clock=3 violation=0 causality=ok
+event=p2/d clock=4
+
+### S2 失败路径一：网关吞掉 X-Lamport-Clock，接收方照单全收
+ok id=p1 event=a clock=1
+
+ok id=p1 send_clock=2 peer_status=200
+
+ok id=p2 event=d clock=2
+
+id=p2 clock=2
+
+--- p1.log ---
+start id=p1 addr=:38081 state=<work>/state-p1-missing.json enforce=false drop-header=true dryrun=false
+event=p1/a clock=1
+event=p1/b clock=2 send_header=<missing>
+peer_response status=200 body=ok id=p2 event=c clock=1 violation=1
+--- p2.log ---
+start id=p2 addr=:38082 state=<work>/state-p2-missing.json enforce=false drop-header=false dryrun=false
+event=p2/c header=missing clock=1 violation=1 causality=broken
+event=p2/d clock=2
+
+### S3 失败路径一（收紧）：p2 开 -enforce，缺头直接 400
+ok id=p1 event=a clock=1
+
+ok id=p1 send_clock=2 peer_status=400
+
+id=p2 clock=0
+
+--- p2.log ---
+start id=p2 addr=:38082 state=<work>/state-p2-enforce.json enforce=true drop-header=false dryrun=false
+event=p2/c header=missing status=400 rejected
+
+### S4 失败路径二：无 causal 往来的两台机器各加一次，拿到相同值
+ok id=p1 event=x clock=1
+
+ok id=p2 event=y clock=1
+
+id=p1 clock=1
+
+id=p2 clock=1
+
+--- p1.log ---
+start id=p1 addr=:38081 state=<work>/state-p1-concurrent.json enforce=false drop-header=false dryrun=false
+event=p1/x clock=1
+--- p2.log ---
+start id=p2 addr=:38082 state=<work>/state-p2-concurrent.json enforce=false drop-header=false dryrun=false
+event=p2/y clock=1
+
+### S5 失败路径三：不带 -state，进程重启后计数归零
+ok id=p1 event=a clock=1
+
+ok id=p1 event=b clock=1
+
+--- 第一次启动 ---
+start id=p1 addr=:38081 state= enforce=false drop-header=false dryrun=false
+event=p1/a clock=1
+--- 重启之后 ---
+start id=p1 addr=:38081 state= enforce=false drop-header=false dryrun=false
+event=p1/b clock=1
+
+### S6 可退：p1 开 -dryrun，只打印不发消息、不改状态
+dryrun ok would_clock=1
+
+id=p1 clock=0
+
+id=p2 clock=0
+
+--- p1.log ---
+start id=p1 addr=:38081 state=<work>/state-p1-dryrun.json enforce=false drop-header=false dryrun=true
+dryrun send=p1/z would_clock=1 header=1 peer=http://127.0.0.1:38082

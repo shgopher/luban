@@ -1,0 +1,39 @@
+# 远程 Linux（root@189.24.91.75，Linux 6.8.0-48 x86_64）真实回显
+# Redis 7.4.1-alpine 容器 luban284-redis，映射 56384；生产程序本机交叉编译 linux/amd64 后传远程执行。
+# 只新建容器与二进制，未删除任何既有容器、镜像、文件或数据。
+
+$ /tmp/wf284-linux -addr 127.0.0.1:56384 -case timer
+--- 进程 1：写定时器后退出 ---
+  写流程状态 flow:284-wf1 = version=2 step=2 status=waiting_approval
+  ZADD 284:timers 3 审批到期 / 9 发货超时（逻辑时刻 t）
+  进程 1 退出：内存里的 time.After 随之消失
+--- 进程 2：重启后只认 Redis 里的定时器 ---
+  从 Redis 读回 flow:284-wf1 = version=2 status=waiting_approval
+  ZRANGEBYSCORE 284:timers -inf 3 → 命中 1 条：[284-wf1:审批到期]
+  （发货超时 score=9 未到期，不命中）
+  触发 284-wf1:审批到期 → 状态改为 escalated（转人工升级，不是 failed）
+  再读 status=escalated：重启后定时器确实触发了
+
+$ /tmp/wf284-linux -addr 127.0.0.1:56384 -case version
+--- 在途实例版本钉住 ---
+  HSET flow:284-A = version=1 step=1（v1 启动，已完成「预留库存」）
+  流程定义升级：v1=[预留库存 扣款 发货] → v2=[预留库存 主管审批 扣款 发货]
+  实例 A 读到 version=1 → 下一步=扣款（钉住旧版，不被插入审批）
+  新实例 B 读到 version=2 → 下一步=主管审批（走新版）
+
+$ /tmp/wf284-linux -case dry-run
+dry-run：只打印计划，不连 Redis、不写任何键（可退）
+  计划 ZADD 284:timers 3 审批到期
+  计划 HSET 284:flow:wf1 status=waiting_approval
+  实际写入 0 个键
+
+$ /tmp/wf284-linux -addr 127.0.0.1:56384 -case fail-version
+未知流程版本 v=99：定义里只有 [1 2]（缺什么条件：该版本的流程定义没注册）
+rc=3
+
+$ /tmp/wf284-linux -addr 127.0.0.1:56385 -case timer
+redis: 2026/12/13 07:25:20 pool.go:914: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:56385: connect: connection refused
+连接 Redis 失败：dial tcp 127.0.0.1:56385: connect: connection refused（缺什么条件：127.0.0.1:56385 上没有 Redis 7.4.1）
+rc=1
+
+# 本机 macOS arm64 / Go 1.27.1 跑同样五个 case，输出与上面逐字一致（除 fail-conn 里的时间戳）。

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-labelledby="t d">
+  <title id="t">六边形架构：左侧驱动适配器、右侧被驱动适配器与中间应用核心</title>
+  <desc id="d">中间是应用核心，含 CancelOrder 用例、领域规则与三个端口。左侧 HTTP、CLI、定时任务作为驱动适配器主动调用核心；右侧内存仓库、MySQL 仓库、事件总线作为被驱动适配器实现核心定义的端口。两侧地位对称，核心不 import 任何适配器。</desc>
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <style>
+    .lbl{font:15px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .small{font:13px -apple-system,"PingFang SC",sans-serif;fill:#4b5563}
+    .head{font:600 17px -apple-system,"PingFang SC",sans-serif;fill:#0f766e}
+    .blue{font:600 15px -apple-system,"PingFang SC",sans-serif;fill:#1d4ed8}
+    .amber{font:600 15px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .boxb{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .boxa{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .core{fill:#f0fdfa;stroke:#0f766e;stroke-width:3;rx:12}
+    .arr{stroke:#1d4ed8;stroke-width:2.2;fill:none;marker-end:url(#a)}
+    .arr2{stroke:#0f766e;stroke-width:2.2;fill:none;marker-end:url(#b)}
+    .dash{stroke:#b45309;stroke-width:1.6;fill:none;stroke-dasharray:5 4}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+  </defs>
+
+  <text x="30" y="34" class="head">左侧：谁调用你（驱动适配器，主动调核心）</text>
+  <text x="600" y="34" class="head">右侧：你调用谁（被驱动适配器，实现端口）</text>
+
+  <rect x="30" y="56" width="150" height="46" class="boxb"/><text x="105" y="84" class="blue" text-anchor="middle">HTTP handler</text>
+  <rect x="30" y="116" width="150" height="46" class="boxb"/><text x="105" y="144" class="blue" text-anchor="middle">CLI 命令</text>
+  <rect x="30" y="176" width="150" height="46" class="boxb"/><text x="105" y="204" class="blue" text-anchor="middle">定时任务</text>
+  <rect x="30" y="236" width="150" height="46" class="boxb"/><text x="105" y="264" class="blue" text-anchor="middle">MQ 消费者</text>
+
+  <path d="M180 79 C240 79 250 130 305 168" class="arr"/>
+  <path d="M180 139 C240 139 252 158 305 184" class="arr"/>
+  <path d="M180 199 C240 199 260 198 305 202" class="arr"/>
+  <path d="M180 259 C240 259 252 232 305 218" class="arr"/>
+
+  <rect x="305" y="70" width="290" height="286" class="core"/>
+  <text x="450" y="98" class="head" text-anchor="middle">应用核心（不 import 任何适配器）</text>
+  <rect x="325" y="112" width="250" height="50" class="box"/>
+  <text x="450" y="134" class="lbl" text-anchor="middle">CancelOrder.Handle</text>
+  <text x="450" y="152" class="small" text-anchor="middle">用例编排 + 业务规则</text>
+  <rect x="325" y="176" width="250" height="72" class="box"/>
+  <text x="450" y="196" class="small" text-anchor="middle">端口 = 核心定义的接口</text>
+  <text x="450" y="216" class="lbl" text-anchor="middle">OrderRepo · EventBus · Clock</text>
+  <text x="450" y="236" class="small" text-anchor="middle">形状由核心需要决定，不是由实现决定</text>
+  <text x="450" y="274" class="small" text-anchor="middle">同一份规则，四个入口共用</text>
+  <text x="450" y="300" class="small" text-anchor="middle">重复取消幂等 · 已发货拒取消 · 版本号 +1</text>
+  <text x="450" y="332" class="lbl" text-anchor="middle">核心只认识端口，不认识 HTTP / MySQL</text>
+
+  <path d="M595 150 C650 150 655 110 700 100" class="arr2"/>
+  <path d="M595 200 C650 200 655 200 700 200" class="arr2"/>
+  <path d="M595 250 C650 250 655 290 700 300" class="arr2"/>
+
+  <rect x="700" y="70" width="170" height="60" class="boxa"/><text x="785" y="96" class="amber" text-anchor="middle">memoryRepo</text><text x="785" y="116" class="small" text-anchor="middle">原理版出口</text>
+  <rect x="700" y="170" width="170" height="60" class="boxa"/><text x="785" y="196" class="amber" text-anchor="middle">gormOrderRepo</text><text x="785" y="216" class="small" text-anchor="middle">生产版出口（MySQL）</text>
+  <rect x="700" y="270" width="170" height="60" class="boxa"/><text x="785" y="296" class="amber" text-anchor="middle">outboxBus</text><text x="785" y="316" class="small" text-anchor="middle">事件写同一张库</text>
+
+  <path d="M450 356 L450 410" class="dash"/>
+  <text x="450" y="432" class="small" text-anchor="middle">所有箭头都指向核心的端口：两侧对称，换任何一边核心不动</text>
+  <text x="450" y="456" class="small" text-anchor="middle">"六" 只是画起来方便，画成八边形、十条边架构不变</text>
+</svg>

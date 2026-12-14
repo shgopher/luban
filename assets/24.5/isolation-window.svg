@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 400" width="920" height="400" role="img" aria-label="Saga 缺隔离性：从扣款成功到补偿结束之间，用户和另一个请求都能看见未完成中间态">
+  <rect width="920" height="400" fill="#fcfbf8"/>
+  <text x="36" y="42" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="22" font-weight="700" fill="#0f766e">中间态可见：这段窗口里，别人看到的是半笔订单</text>
+  <text x="36" y="70" font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="14" fill="#444">2PC 把窗口锁住；Saga 不持锁，所以窗口里的数据谁都能读。</text>
+
+  <g font-family="PingFang SC,Noto Sans CJK SC,sans-serif" font-size="15">
+    <line x1="80" y1="150" x2="840" y2="150" stroke="#6b7280" stroke-width="2" marker-end="url(#gray)"/>
+    <circle cx="160" cy="150" r="6" fill="#0f766e"/>
+    <text x="160" y="134" text-anchor="middle" font-size="13" fill="#0f766e">T1 创建订单</text>
+    <circle cx="400" cy="150" r="6" fill="#0f766e"/>
+    <text x="400" y="134" text-anchor="middle" font-size="13" fill="#0f766e">T4 扣款成功</text>
+    <circle cx="640" cy="150" r="6" fill="#b45309"/>
+    <text x="640" y="134" text-anchor="middle" font-size="13" fill="#b45309">T5 开始补偿</text>
+    <circle cx="820" cy="150" r="6" fill="#0f766e"/>
+    <text x="820" y="134" text-anchor="middle" font-size="13" fill="#0f766e">补偿完成</text>
+    <rect x="160" y="168" width="480" height="34" rx="6" fill="#fff4e6" stroke="#b45309" stroke-dasharray="5 4"/>
+    <text x="400" y="191" text-anchor="middle" font-size="13" fill="#b45309">中间态窗口：已扣款、待发货、券已核销</text>
+
+    <rect x="56" y="236" width="388" height="126" rx="10" fill="#eef7f4" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="76" y="264" font-weight="700" fill="#0f766e">用户看到什么</text>
+    <text x="76" y="292" fill="#333">订单页：支付成功 / 待发货。</text>
+    <text x="76" y="318" fill="#333">用户再点一次「下单」，幂等键没带对就成两笔。</text>
+    <text x="76" y="344" font-size="13" fill="#333">客服看到的和数据库里的一致——都是半笔。</text>
+
+    <rect x="476" y="236" width="388" height="126" rx="10" fill="#eaf1fd" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="496" y="264" font-weight="700" fill="#1d4ed8">另一个请求看到什么</text>
+    <text x="496" y="292" fill="#333">库存服务按「券已用」判断，可能拒绝合法退单。</text>
+    <text x="496" y="318" fill="#333">补偿过程中读到的又是另一个值。</text>
+    <text x="496" y="344" font-size="13" fill="#333">Saga 只能降低概率，强隔离要换单库事务或 TCC。</text>
+  </g>
+  <defs>
+    <marker id="gray" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#6b7280"/></marker>
+  </defs>
+</svg>

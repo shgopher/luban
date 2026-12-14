@@ -1,0 +1,18 @@
+=== GST 前：延迟 300ms，超时 150/220/280ms ===
+n1 attempt t=150ms too_slow=1 (delay=300ms > timeout=150ms) winner=none
+n2 attempt t=220ms too_slow=1 (delay=300ms > timeout=220ms) winner=none
+n3 attempt t=280ms too_slow=1 (delay=300ms > timeout=280ms) winner=none
+结果：decisions=0 winner=none term=0
+
+=== GST 后：延迟 20ms，超时 150/220/280ms ===
+n1 attempt t=150ms won=1 term=1
+n2 attempt t=220ms lease_held_by=n1
+n3 attempt t=280ms lease_held_by=n1
+结果：decisions=1 winner=n1 term=1
+
+=== GST 后固定超时：延迟 20ms，超时 150/150/150ms ===
+n1 attempt t=150ms won=1 term=1
+n2 attempt t=150ms lease_held_by=n1
+n3 attempt t=150ms lease_held_by=n1
+结果：decisions=1 winner=n1 term=1
+

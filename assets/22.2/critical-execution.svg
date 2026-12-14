@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" role="img" aria-label="临界执行时间线：同一状态下，B 崩溃推出决定 0，消息送达推出决定 1，消息无限延迟使系统停留在二价状态">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="15" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="20" font-weight="bold">同一状态 S：A 提议 0，B 提议 1，B→A 的消息在途</text>
+    <rect x="250" y="56" width="180" height="54" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="340" y="78" text-anchor="middle" font-weight="bold">S（二价）</text>
+    <text x="340" y="98" text-anchor="middle" font-size="13">A.inbox = []</text>
+    <path d="M300 110 L170 170" stroke="#b45309" stroke-width="2" marker-end="url(#arrowA)"/>
+    <path d="M380 110 L520 170" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrowB)"/>
+    <rect x="52" y="172" width="240" height="76" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="172" y="198" text-anchor="middle" font-weight="bold">一步：B 崩溃</text>
+    <text x="172" y="222" text-anchor="middle" font-size="13">唯一正常的 A 必须决定 → 0</text>
+    <text x="172" y="240" text-anchor="middle" font-size="13">0-价（0-valent）</text>
+    <rect x="390" y="172" width="240" height="76" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="510" y="198" text-anchor="middle" font-weight="bold">一步：消息送达</text>
+    <text x="510" y="222" text-anchor="middle" font-size="13">A 收到 1，与 B 一致 → 1</text>
+    <text x="510" y="240" text-anchor="middle" font-size="13">1-价（1-valent）</text>
+    <path d="M340 110 C340 146 340 158 340 168" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrowC)"/>
+    <rect x="208" y="284" width="264" height="60" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="340" y="308" text-anchor="middle" font-weight="bold">对手第三步：继续延迟那条消息</text>
+    <text x="340" y="330" text-anchor="middle" font-size="13">视图不变 → 还能走向 0 或 1 → 仍未决定</text>
+    <text x="340" y="370" text-anchor="middle" font-size="13">延迟没有上界，所以“再等一会儿”不是算法能给的保证</text>
+    <defs>
+      <marker id="arrowA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#b45309"/></marker>
+      <marker id="arrowB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#1d4ed8"/></marker>
+      <marker id="arrowC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/></marker>
+    </defs>
+  </g>
+</svg>

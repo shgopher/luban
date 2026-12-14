@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="临界资源被两个进程同时访问会双写，互斥要求同一时刻至多一个持有者">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#0f766e"/>
+    </marker>
+    <marker id="r" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0,0 L9,4.5 L0,9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <text x="24" y="30" font-family="system-ui, sans-serif" font-size="18" font-weight="700" fill="#0f766e">临界区：一段不能并发执行的代码</text>
+  <text x="24" y="50" font-family="system-ui, sans-serif" font-size="12" fill="#334155">临界资源（如库存余额）一次只容许一个进程读写；访问它的那段代码就是临界区</text>
+
+  <!-- 错误：两个进程同时进 -->
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <rect x="24" y="64" width="308" height="150" rx="8" fill="#ffffff" stroke="#b45309"/>
+    <text x="36" y="86" font-size="13" font-weight="700" fill="#b45309">✗ 没有互斥：双写</text>
+    <rect x="40" y="98" width="120" height="26" rx="5" fill="#b45309"/>
+    <text x="52" y="116" fill="#ffffff">进程 A 进入</text>
+    <rect x="40" y="132" width="120" height="26" rx="5" fill="#b45309"/>
+    <text x="52" y="150" fill="#ffffff">进程 B 进入</text>
+    <line x1="166" y1="111" x2="250" y2="128" stroke="#b45309" stroke-width="1.5" marker-end="url(#r)"/>
+    <line x1="166" y1="145" x2="250" y2="136" stroke="#b45309" stroke-width="1.5" marker-end="url(#r)"/>
+    <rect x="252" y="108" width="66" height="50" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="262" y="128" fill="#7c2d12">库存=100</text>
+    <text x="262" y="146" fill="#7c2d12">两人各扣</text>
+    <text x="36" y="190" fill="#7c2d12">结果：两次扣款基于同一个旧值 → 超卖 / 重复扣款</text>
+
+    <!-- 正确：一个进 -->
+    <rect x="348" y="64" width="308" height="150" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="360" y="86" font-size="13" font-weight="700" fill="#0f766e">✓ 互斥：同一时刻至多一个</text>
+    <rect x="364" y="98" width="120" height="26" rx="5" fill="#0f766e"/>
+    <text x="376" y="116" fill="#ffffff">进程 A 进入</text>
+    <rect x="364" y="132" width="120" height="26" rx="5" fill="#94a3b8"/>
+    <text x="376" y="150" fill="#ffffff">进程 B 等待</text>
+    <line x1="490" y1="111" x2="574" y2="128" stroke="#0f766e" stroke-width="1.5" marker-end="url(#a)"/>
+    <rect x="576" y="108" width="66" height="50" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="586" y="128" fill="#134e4a">库存=100</text>
+    <text x="586" y="146" fill="#134e4a">A 扣后 99</text>
+    <text x="360" y="190" fill="#134e4a">结果：B 等 A 退出后才进，基于新值 99 再扣</text>
+  </g>
+
+  <!-- 三条性质 -->
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <text x="24" y="246" font-size="14" font-weight="700" fill="#1d4ed8">一扇门，要同时守住三件事</text>
+    <rect x="24" y="258" width="204" height="110" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="36" y="280" font-size="13" font-weight="700" fill="#0f766e">安全性</text>
+    <text x="36" y="300" fill="#334155">门里最多一人</text>
+    <text x="36" y="320" fill="#334155">违反 → 双写</text>
+    <text x="36" y="344" fill="#64748b">同一时刻的约束</text>
+
+    <rect x="238" y="258" width="204" height="110" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="250" y="280" font-size="13" font-weight="700" fill="#1d4ed8">活性</text>
+    <text x="250" y="300" fill="#334155">排队的人终会进去</text>
+    <text x="250" y="320" fill="#334155">违反 → 死锁/饥饿</text>
+    <text x="250" y="344" fill="#64748b">向前推进的约束</text>
+
+    <rect x="452" y="258" width="204" height="110" rx="8" fill="#ffffff" stroke="#b45309"/>
+    <text x="464" y="280" font-size="13" font-weight="700" fill="#b45309">容错</text>
+    <text x="464" y="300" fill="#334155">有人崩了门也能开</text>
+    <text x="464" y="320" fill="#334155">违反 → 永久锁死</text>
+    <text x="464" y="344" fill="#64748b">故障下的约束</text>
+  </g>
+</svg>

@@ -1,0 +1,33 @@
+node=0 port_base=58310 n=4 f=1 quorum=3 view=1 watermark=[1,200] hmac=luban2113-demo-key
+=== 健康状态：四个真 HTTP 进程 ===
+node 0 /health -> HTTP 200 {"ok":true,"node":0,"view":1,"seq":0,"state":"up"}
+node 1 /health -> HTTP 200 {"ok":true,"node":1,"view":1,"seq":0,"state":"up"}
+node 2 /health -> HTTP 200 {"ok":true,"node":2,"view":1,"seq":0,"state":"up"}
+node 3 /health -> HTTP 200 {"ok":true,"node":3,"view":1,"seq":0,"state":"up"}
+
+=== 正常路径：三阶段提交 pay-7 ===
+client -> primary /request seq=7 -> HTTP 200 {"ok":true,"node":0,"view":1,"seq":7,"digest":"fab5356d","state":"request accepted"}
+node 0 /state -> HTTP 200 {"ok":true,"node":0,"view":1,"seq":0,"state":"executed:1:7=fab5356d;conflict:"}
+node 1 /state -> HTTP 200 {"ok":true,"node":1,"view":1,"seq":0,"state":"executed:;conflict:"}
+node 2 /state -> HTTP 200 {"ok":true,"node":2,"view":1,"seq":0,"state":"executed:1:7=fab5356d;conflict:"}
+node 3 /state -> HTTP 200 {"ok":true,"node":3,"view":1,"seq":0,"state":"executed:;conflict:"}
+
+=== 失败路径一：主对两个备说不同的话（equivocation）===
+primary -> node 1 pre-prepare seq=8 dA -> HTTP 200 {"ok":true,"node":1,"view":1,"seq":8,"digest":"8268c5eb","state":"pre-prepared"}
+primary -> node 2 pre-prepare seq=8 dB -> HTTP 200 {"ok":true,"node":2,"view":1,"seq":8,"digest":"0427f206","state":"pre-prepared"}
+node 1 -> node 3 prepare dA -> HTTP 200 {"ok":true,"node":3,"view":1,"seq":8,"digest":"8268c5eb","state":"prepared-pending:1/3"}
+node 2 -> node 3 prepare dB -> HTTP 409 {"ok":false,"node":3,"view":1,"seq":8,"state":"conflict","message":"equivocation detected"}
+node 3 /state -> HTTP 200 {"ok":true,"node":3,"view":1,"seq":0,"state":"executed:;conflict:1:8"}
+
+=== 失败路径二：水位线拒绝超大序号 ===
+client -> primary /request seq=500 -> HTTP 400 {"ok":false,"node":0,"view":0,"seq":0,"state":"rejected","message":"seq outside watermark"}
+
+=== 失败路径三：view-change  quorum 不足就停服 ===
+node 1 /view-change sources=[1,2] -> HTTP 409 {"ok":false,"node":1,"view":1,"seq":0,"state":"stopped","message":"quorum insufficient; no new view"}
+
+=== 视图切换：2f+1 份证据带过已提交请求 ===
+node 1 /view-change sources=[1,2,3] -> HTTP 200 {"ok":true,"node":1,"view":2,"seq":0,"state":"new-view installed","message":"replayed 1 entries"}
+node 0 /state -> HTTP 200 {"ok":true,"node":0,"view":2,"seq":0,"state":"executed:1:7=fab5356d,2:7=fab5356d;conflict:1:8"}
+node 1 /state -> HTTP 200 {"ok":true,"node":1,"view":2,"seq":0,"state":"executed:2:7=fab5356d;conflict:1:8"}
+node 2 /state -> HTTP 200 {"ok":true,"node":2,"view":2,"seq":0,"state":"executed:1:7=fab5356d,2:7=fab5356d;conflict:"}
+node 3 /state -> HTTP 200 {"ok":true,"node":3,"view":2,"seq":0,"state":"executed:2:7=fab5356d;conflict:1:8"}

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d">
+  <title id="t">全局性功能的两种依赖方向</title>
+  <desc id="d">上半部分核心系统依赖 Visitor 与 Command 框架，框架侵入核心；下半部分核心只暴露一个稳定的 IoDocument 接口子集，存盘与撤销功能反向依赖它。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <style>
+    .lbl{font:16px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .small{font:13px -apple-system,"PingFang SC",sans-serif;fill:#4b5563}
+    .head{font:600 16px -apple-system,"PingFang SC",sans-serif;fill:#0f766e}
+    .bad{font:600 15px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+    .good{font:600 15px -apple-system,"PingFang SC",sans-serif;fill:#1d4ed8}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .boxb{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .boxg{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .arr{stroke:#b45309;stroke-width:2.5;fill:none;marker-end:url(#ab)}
+    .arrg{stroke:#1d4ed8;stroke-width:2.5;fill:none;marker-end:url(#ag)}
+  </style>
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+  </defs>
+
+  <text x="30" y="34" class="bad">① 核心装框架：Visitor / Command 机制进核心</text>
+  <rect x="30" y="52" width="280" height="92" class="boxb"/><text x="170" y="86" class="lbl" text-anchor="middle">核心 Document</text><text x="170" y="112" class="small" text-anchor="middle">加遍历接口、事件队列</text>
+  <path d="M310 98 L430 98" class="arr"/>
+  <rect x="430" y="52" width="300" height="92" class="boxb"/><text x="580" y="86" class="lbl" text-anchor="middle">IO / Undo 框架</text><text x="580" y="112" class="small" text-anchor="middle">99% 工作量在实现 Command</text>
+  <text x="760" y="102" class="bad">核心再也拿不掉</text>
+
+  <line x1="30" y1="176" x2="870" y2="176" stroke="#d6d3d1" stroke-width="1"/>
+
+  <text x="30" y="210" class="good">③ 反向依赖：全局功能依赖核心的稳定子集</text>
+  <rect x="300" y="232" width="300" height="130" class="box"/>
+  <text x="450" y="262" class="good" text-anchor="middle">核心 Document</text>
+  <text x="450" y="290" class="lbl" text-anchor="middle">Io() → IoDocument</text>
+  <text x="450" y="320" class="small" text-anchor="middle">接口是核心数据访问能力的子集</text>
+  <text x="450" y="346" class="small" text-anchor="middle">只加一个转换函数</text>
+  <rect x="30" y="250" width="210" height="88" class="boxg"/><text x="135" y="284" class="lbl" text-anchor="middle">存盘模块</text><text x="135" y="310" class="small" text-anchor="middle">只认识 IoDocument</text>
+  <rect x="660" y="250" width="210" height="88" class="boxg"/><text x="765" y="284" class="lbl" text-anchor="middle">Undo / Redo</text><text x="765" y="310" class="small" text-anchor="middle">回退到上一个版本</text>
+  <path d="M240 294 L300 294" class="arrg"/>
+  <path d="M660 294 L600 294" class="arrg"/>
+  <text x="30" y="392" class="small">判据：全局性功能依赖核心的稳定接口，核心不依赖全局性功能的框架。前者核心加一扇窗，后者核心装一套机制。</text>
+</svg>

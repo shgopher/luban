@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="920" height="560" role="img" aria-label="从FLP三条前提到工程两条出路线图：异步、可崩溃、确定性三条同时成立时不能保证终止；出路是靠超时判死，或换假设到部分同步，两条都要付成本">
+  <defs>
+    <marker id="arr220b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:15px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .ln{stroke:#0f766e;stroke-width:2;marker-end:url(#arr220b)}
+      .lna{stroke:#b45309;stroke-width:2;marker-end:url(#arr220b)}
+      .lnb{stroke:#1d4ed8;stroke-width:2;marker-end:url(#arr220b)}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="560"/>
+  <text class="h" x="30" y="40">第 22 章第二问：定理说不能保证终止，工程往哪走</text>
+
+  <rect class="amber" x="40" y="66" width="250" height="52"/>
+  <text class="t" x="58" y="97">异步：消息延迟无上界</text>
+  <rect class="amber" x="335" y="66" width="250" height="52"/>
+  <text class="t" x="353" y="97">可崩溃：至少一个会沉默</text>
+  <rect class="amber" x="630" y="66" width="250" height="52"/>
+  <text class="t" x="648" y="97">确定性：同输入同调度同结果</text>
+
+  <line class="lna" x1="165" y1="118" x2="430" y2="168"/>
+  <line class="lna" x1="460" y1="118" x2="460" y2="168"/>
+  <line class="lna" x1="755" y1="118" x2="490" y2="168"/>
+
+  <rect class="amber" x="280" y="168" width="360" height="88"/>
+  <text class="t" x="300" y="198">FLP：三条同时成立 ⇒ 不能保证有限步终止</text>
+  <text class="s" x="300" y="224">否的是「保证终止」，不是「共识做不了」</text>
+  <text class="s" x="300" y="246">定理不许绕过，只许换掉其中一条前提</text>
+
+  <line class="ln" x1="410" y1="256" x2="250" y2="316"/>
+  <line class="lnb" x1="510" y1="256" x2="670" y2="316"/>
+
+  <rect class="box" x="70" y="316" width="360" height="128"/>
+  <text class="t" x="88" y="344">出路一：22.3 判死</text>
+  <text class="s" x="88" y="370">超时 / φ 值：把死活换成怀疑度</text>
+  <text class="s" x="88" y="394">代价：超时短误判切主，长则恢复慢</text>
+  <text class="s" x="88" y="424">换掉的是「完全可靠 detector」这条隐含前提</text>
+
+  <rect class="blue" x="490" y="316" width="360" height="128"/>
+  <text class="t" x="508" y="344">出路二：22.4 换假设</text>
+  <text class="s" x="508" y="370">部分同步：GST 之后延迟才有上界 Δ</text>
+  <text class="s" x="508" y="394">Paxos / Raft 只承诺 GST 后收敛</text>
+  <text class="s" x="508" y="424">代价：GST 之前没有时间保证</text>
+
+  <rect class="box" x="230" y="486" width="460" height="52"/>
+  <text class="t" x="248" y="517">22.5 收账：每条边界都是一笔要买的保险</text>
+
+  <text class="s" x="30" y="555">删掉这张图，正文仍讲得通；图只省掉你在脑子里同时记住三条前提、两条出路和一笔账。</text>
+</svg>

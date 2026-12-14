@@ -1,0 +1,17 @@
+mysql: [Warning] Using a password on the command line interface can be insecure.
+marker
+=== F1 重复 Try 撞主键：ON DUPLICATE KEY 被去掉时会报错 ===
+ERROR 1062 (23000) at line 6: Duplicate entry 'f1b-b1' for key 'tcc_branch.PRIMARY'
+marker
+F1 之后原记录未变：
+status
+TRIED
+marker
+=== F2 没有 TRIED 却扣冻结：CHECK 约束拒绝 ===
+available	frozen
+1000	0
+ERROR 3819 (HY000) at line 13: Check constraint 'chk_frozen_nonneg' is violated.
+marker
+F2 之后账户未变：
+available	frozen
+1000	0

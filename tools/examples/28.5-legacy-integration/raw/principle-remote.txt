@@ -1,0 +1,7 @@
+ACL c-1001 -> {ID:c-1001 Frozen:false AmountCents:80000} | 直读旧表 -> {ID:c-1001 Frozen:false AmountCents:80000} | 一致
+ACL c-1002 -> {ID:c-1002 Frozen:true AmountCents:12345} | 直读旧表 -> {ID:c-1002 Frozen:true AmountCents:1234500} | 不一致
+ACL c-1003 拒绝: ERR_LEGACY_9: 已注销 | 直读旧表却返回 {ID:c-1003 Frozen:false AmountCents:5000}
+手算对账: 比较 3 条, 不一致 2 条
+路由第 1 次: route=old 实际服务=old
+路由第 2 次: route=new 实际服务=new
+路由第 3 次: route=old 实际服务=old

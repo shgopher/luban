@@ -1,0 +1,37 @@
+########## 生产版真实回显 2026-12-13 本机 MySQL 8.0.46 ##########
+### 场景0 reset：初始化 cart:sku1 = {} [0 0 0]
+reset OK: cart:sku1 -> content={} v=[0 0 0]
+### 场景1 因果写：p1 本地写 A [1 0 0]（库内 [0 0 0] → 因果后继，接受）
+write content="{\"sku1\":\"A by p1\"}" dry=false
+  库内 v=[0 0 0] 请求 v=[1 0 0]
+  => 接受：因果后继，已覆盖 (rc=0)
+rc=0
+### 场景2 因果写：p2 收到 p1 后写 B [1 1 0]（库内 [1 0 0] → 因果后继，接受）
+write content="{\"sku1\":\"B by p2\"}" dry=false
+  库内 v=[1 0 0] 请求 v=[1 1 0]
+  => 接受：因果后继，已覆盖 (rc=0)
+rc=0
+### 场景3 幂等：重复提交 [1 1 0]（向量相同，不重写）
+write content="{\"sku1\":\"dup\"}" dry=false
+  库内 v=[1 1 0] 请求 v=[1 1 0]
+  => 幂等：向量相同，不重写 (rc=0)
+rc=0
+### 场景4 stale 拒绝：p1 拿旧向量 [1 0 0] 写（库内 [1 1 0] → 拒绝）
+write content="{\"sku1\":\"stale p1\"}" dry=false
+  库内 v=[1 1 0] 请求 v=[1 0 0]
+  => 拒绝：stale 写（请求因果先于库内值） (rc=3)
+rc=3
+### 场景5 并发冲突：p3 独立写 [0 0 1]（与库内 [1 1 0] 不可比 → 拒绝）
+write content="{\"sku1\":\"C by p3 concurrent\"}" dry=false
+  库内 v=[1 1 0] 请求 v=[0 0 1]
+  => 拒绝：并发写冲突（向量不可比），请合并后重试 (rc=4)
+rc=4
+### 场景6 最终 show：应为 B [1 1 0]
+show: cart:sku1 content="{\"sku1\":\"B by p2\"}" v=[1 1 0]
+### 场景7 dry-run：因果后继 [1 1 1] 演练不落库
+write content="{\"sku1\":\"dryrun\"}" dry=true
+  库内 v=[1 1 0] 请求 v=[1 1 1]
+  => 演练：因果后继，dry-run 不落库 (rc=0)
+rc=0
+### 场景8 dry-run 后 show：仍为 [1 1 0]
+show: cart:sku1 content="{\"sku1\":\"B by p2\"}" v=[1 1 0]

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="t d">
+  <title id="t">绞杀者按功能切片接管旧系统的四个状态</title>
+  <desc id="d">时间轴从左到右：全部流量到旧系统；开启双跑对账后小比例切到新实现；扩大切片到五成；全部切到新实现并让旧系统退出。每步之间有路由开关，回切箭头指回上一状态。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="34" font-family="sans-serif" font-size="14" fill="#0f766e" text-anchor="middle">绞杀者：不是某天开关一按，而是一条可回退的时间线</text>
+
+  <line x1="56" y1="172" x2="624" y2="172" stroke="#0f766e" stroke-width="2" marker-end="url(#a2)"/>
+  <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker></defs>
+
+  <g font-family="sans-serif" font-size="12" text-anchor="middle">
+    <circle cx="92" cy="172" r="7" fill="#b45309"/>
+    <text x="92" y="152" fill="#b45309">状态 1</text>
+    <rect x="40" y="196" width="104" height="62" rx="10" fill="#ffffff" stroke="#b45309"/>
+    <text x="92" y="218" fill="#b45309">旧系统 100%</text>
+    <text x="92" y="238" fill="#b45309">新 0%</text>
+
+    <circle cx="262" cy="172" r="7" fill="#b45309"/>
+    <text x="262" y="152" fill="#b45309">状态 2</text>
+    <rect x="210" y="196" width="104" height="62" rx="10" fill="#ffffff" stroke="#b45309"/>
+    <text x="262" y="218" fill="#b45309">旧 90%</text>
+    <text x="262" y="238" fill="#b45309">新 10% · 双跑</text>
+
+    <circle cx="432" cy="172" r="7" fill="#1d4ed8"/>
+    <text x="432" y="152" fill="#1d4ed8">状态 3</text>
+    <rect x="380" y="196" width="104" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="432" y="218" fill="#1d4ed8">旧 50%</text>
+    <text x="432" y="238" fill="#1d4ed8">新 50% · 对账</text>
+
+    <circle cx="602" cy="172" r="7" fill="#1d4ed8"/>
+    <text x="602" y="152" fill="#1d4ed8">状态 4</text>
+    <rect x="550" y="196" width="104" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="602" y="218" fill="#1d4ed8">新 100%</text>
+    <text x="602" y="238" fill="#1d4ed8">旧系统退出</text>
+  </g>
+
+  <g font-family="sans-serif" font-size="11" fill="#0f766e" text-anchor="middle">
+    <text x="177" y="190">先加双跑</text>
+    <text x="347" y="190">对账通过再扩</text>
+    <text x="517" y="190">观察一个业务周期</text>
+  </g>
+
+  <path d="M580 282 Q340 330 120 282" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#b2)"/>
+  <defs><marker id="b2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker></defs>
+  <text x="340" y="326" font-family="sans-serif" font-size="12" fill="#b45309" text-anchor="middle">任一步差异超阈值：改 route=old，一键回切，查完再往前走</text>
+</svg>

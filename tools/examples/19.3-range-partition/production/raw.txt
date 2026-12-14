@@ -1,0 +1,50 @@
+step
+=== 1. 建表：按 id 的 RANGE 分区，4 片 ===
+*************************** 1. row ***************************
+       Table: events
+Create Table: CREATE TABLE `events` (
+  `id` bigint NOT NULL,
+  `payload` varchar(32) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+/*!50100 PARTITION BY RANGE (`id`)
+(PARTITION p0 VALUES LESS THAN (250000) ENGINE = InnoDB,
+ PARTITION p1 VALUES LESS THAN (500000) ENGINE = InnoDB,
+ PARTITION p2 VALUES LESS THAN (750000) ENGINE = InnoDB,
+ PARTITION p3 VALUES LESS THAN MAXVALUE ENGINE = InnoDB) */
+step
+=== 2. 插入 4 条边界数据 ===
+id	payload
+100000	in-p0
+300000	in-p1
+600000	in-p2
+900000	in-p3
+step
+=== 3. 分区裁剪：EXPLAIN 的 partitions 列显示扫哪几片 ===
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	events	p0,p1	range	PRIMARY	PRIMARY	8	NULL	2	100.00	Using where
+note
+--- 点查 id=600000，只扫 p2 ---
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	events	p2	const	PRIMARY	PRIMARY	8	const	1	100.00	NULL
+step
+=== 4. 写入集中：连续单调写都落 MAXVALUE 那片 ===
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	events	p3	range	PRIMARY	PRIMARY	8	NULL	3	100.00	Using where
+step
+=== 5. 分裂：把 MAXVALUE 片拆成两段（在线 REORGANIZE）===
+PARTITION_NAME
+p0
+p1
+p2
+p3a
+p3b
+step
+=== 6. 归档/删除一个区间：DROP PARTITION（哈希做不到）===
+id	payload
+300000	in-p1
+600000	in-p2
+900000	in-p3
+910000	w1
+920000	w2
+930000	w3

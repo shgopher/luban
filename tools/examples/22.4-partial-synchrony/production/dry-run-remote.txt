@@ -1,0 +1,5 @@
+dry-run: CREATE DATABASE IF NOT EXISTS lab224;
+dry-run: CREATE TABLE IF NOT EXISTS leader_lease_224 (slot, term, leader, lease_until);
+dry-run: SELECT term, leader, lease_until FROM leader_lease_224 WHERE slot=1;
+dry-run: UPDATE leader_lease_224 SET term=term+1, leader=?, lease_until=? WHERE slot=1 AND lease_until < ?;
+dry-run: 未连接数据库，未写任何行

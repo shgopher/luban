@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 356" role="img" aria-label="任期膨胀对照：关闭预投票时隔离节点任期冲到 7 并抢走主位，开启预投票后任期停在 6、健康主节点不变">
+  <rect width="680" height="356" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="32" text-anchor="middle" font-size="21" font-weight="bold">被隔离 6 秒再回来：谁打断了谁</text>
+    <text x="340" y="56" text-anchor="middle" font-size="13" fill="#6b7280">数据来自 quay.io/coreos/etcd:v3.5.16，心跳 100ms / 选举超时 1000ms</text>
+
+    <rect x="36" y="78" width="608" height="112" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="56" y="106" font-size="17" font-weight="bold" fill="#b45309">--pre-vote=false：隔离者回来抢主</text>
+    <text x="56" y="134" font-size="15">隔离前：term 2，leader 是 etcd2（健康两节点仍在）</text>
+    <text x="56" y="160" font-size="15">回来后：term 2 → 7，leader 变成刚回来的 etcd3</text>
+    <text x="56" y="181" font-size="13" fill="#6b7280">健康集群白丢一次主，业务出现一次选举停顿</text>
+
+    <rect x="36" y="206" width="608" height="112" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="56" y="234" font-size="17" font-weight="bold" fill="#0f766e">--pre-vote=true（etcd 默认）：隔离者先问再选</text>
+    <text x="56" y="262" font-size="15">隔离前：term 6，leader 是 etcd1</text>
+    <text x="56" y="288" font-size="15">回来后：term 仍是 6，leader 仍是 etcd1</text>
+    <text x="56" y="309" font-size="13" fill="#6b7280">预投票拿不到多数派，就不加 term、不打扰集群</text>
+
+    <text x="340" y="342" text-anchor="middle" font-size="13" fill="#1d4ed8">这是活性/可用性差异，不是安全性差异：两边都不会选出两个主</text>
+  </g>
+</svg>

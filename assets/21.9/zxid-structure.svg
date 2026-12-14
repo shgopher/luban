@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-label="zxid 64 位结构：高 32 位是 epoch 任期号，低 32 位是 counter 计数器，epoch 放高位保证换任后编号仍单调">
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="340" y="34" text-anchor="middle" font-size="21" font-weight="bold">zxid：一个 64 位整数，拆成两半</text>
+    <text x="340" y="58" text-anchor="middle" font-size="13" fill="#6b7280">高位 epoch 决定"第几任"，低位 counter 是"这一任的第几条"</text>
+
+    <rect x="70" y="88" width="250" height="70" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="195" y="116" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f766e">epoch（高 32 位）</text>
+    <text x="195" y="140" text-anchor="middle" font-size="12">0x00000005 → 第 5 任 leader</text>
+
+    <rect x="360" y="88" width="250" height="70" rx="8" fill="#fef3e2" stroke="#b45309" stroke-width="2"/>
+    <text x="485" y="116" text-anchor="middle" font-size="15" font-weight="bold" fill="#b45309">counter（低 32 位）</text>
+    <text x="485" y="140" text-anchor="middle" font-size="12">0x00000003 → 这一任第 3 条</text>
+
+    <text x="340" y="134" text-anchor="middle" font-size="18" font-weight="bold">+</text>
+
+    <rect x="70" y="184" width="540" height="52" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="340" y="206" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d4ed8">比较规则：先比 epoch，相同再比 counter</text>
+    <text x="340" y="226" text-anchor="middle" font-size="12">(5,999) &lt; (6,0)：新任第 0 条 &gt; 旧任第 999 条，全序不断</text>
+  </g>
+</svg>

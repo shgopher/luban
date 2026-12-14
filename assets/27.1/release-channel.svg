@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="-apple-system,PingFang SC,Helvetica,Arial,sans-serif">
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2937">共享发布通道：多条变更流挤一个窗口</text>
+
+  <!-- 左侧：多个团队 -->
+  <text x="120" y="70" text-anchor="middle" font-size="14" fill="#6b7280">N 个团队（变更流）</text>
+  <g fill="#1d4ed8">
+  <rect x="60" y="95" width="120" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="120" y="115" text-anchor="middle" font-size="13" fill="#1d4ed8">团队 1 的改动</text>
+  <rect x="60" y="140" width="120" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="120" y="160" text-anchor="middle" font-size="13" fill="#1d4ed8">团队 2 的改动</text>
+  <rect x="60" y="185" width="120" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="120" y="205" text-anchor="middle" font-size="13" fill="#1d4ed8">团队 3 的改动</text>
+  <rect x="60" y="230" width="120" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="120" y="250" text-anchor="middle" font-size="13" fill="#1d4ed8">团队 4 的改动</text>
+  <rect x="60" y="275" width="120" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="120" y="295" text-anchor="middle" font-size="13" fill="#1d4ed8">团队 5 的改动</text>
+  <rect x="60" y="320" width="120" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="120" y="340" text-anchor="middle" font-size="13" fill="#1d4ed8">团队 6 的改动</text>
+  <text x="120" y="375" text-anchor="middle" font-size="13" fill="#9ca3af">⋯ 更多团队</text>
+  </g>
+
+  <!-- 箭头汇入通道 -->
+  <g stroke="#9ca3af" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+    <path d="M180 110 C 240 110, 250 210, 320 210"/>
+    <path d="M180 155 C 240 155, 250 210, 320 210"/>
+    <path d="M180 200 C 240 200, 250 210, 320 210"/>
+    <path d="M180 245 C 240 245, 250 210, 320 210"/>
+    <path d="M180 290 C 240 290, 250 210, 320 210"/>
+    <path d="M180 335 C 240 335, 250 210, 320 210"/>
+  </g>
+  <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#9ca3af"/></marker></defs>
+
+  <!-- 中间：单一发布通道 -->
+  <rect x="330" y="170" width="150" height="80" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="405" y="200" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">单一发布通道</text>
+  <text x="405" y="222" text-anchor="middle" font-size="12" fill="#92400e">20 分钟 / 次</text>
+  <text x="405" y="238" text-anchor="middle" font-size="11" fill="#92400e">构建·测试·审批·观察</text>
+
+  <!-- 排队队列 -->
+  <text x="540" y="160" font-size="13" fill="#6b7280">排队等待（Wq）</text>
+  <g>
+  <rect x="540" y="180" width="120" height="26" rx="5" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="600" y="198" text-anchor="middle" font-size="12" fill="#dc2626">等待窗口</text>
+  <rect x="540" y="215" width="120" height="26" rx="5" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="600" y="233" text-anchor="middle" font-size="12" fill="#dc2626">等待窗口</text>
+  <rect x="540" y="250" width="120" height="26" rx="5" fill="#fee2e2" stroke="#dc2626"/>
+  <text x="600" y="268" text-anchor="middle" font-size="12" fill="#dc2626">等待窗口</text>
+  </g>
+  <path d="M480 210 L535 210" stroke="#b45309" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+
+  <!-- 右侧：结论 -->
+  <rect x="700" y="90" width="175" height="250" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="787" y="118" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">利用越高，等越久</text>
+  <text x="716" y="150" font-size="13" fill="#134e4a">ρ = 团队数 / 36</text>
+  <text x="716" y="178" font-size="13" fill="#134e4a">ρ=0.33 → 等 10 分</text>
+  <text x="716" y="204" font-size="13" fill="#134e4a">ρ=0.67 → 等 40 分</text>
+  <text x="716" y="230" font-size="13" fill="#dc2626">ρ≥1 → 队列无界</text>
+  <line x1="716" y1="244" x2="860" y2="244" stroke="#99f6e4"/>
+  <text x="716" y="268" font-size="12" fill="#134e4a">瓶颈不是代码量，</text>
+  <text x="716" y="288" font-size="12" fill="#134e4a">是变更流挤一个窗口</text>
+  <text x="716" y="318" font-size="11" fill="#6b7280">36 团队是临界点</text>
+
+  <text x="450" y="440" text-anchor="middle" font-size="12" fill="#9ca3af">图：团队越多→到达率 λ 越高→利用率 ρ 越高→排队时间 Wq 非线性放大</text>
+</svg>

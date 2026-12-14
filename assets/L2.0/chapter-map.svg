@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 760" width="1240" height="760" role="img" aria-labelledby="title desc">
+  <title id="title">第四篇 L2 架构风格骨架图</title>
+  <desc id="desc">三次决策从左到右：切边界、定协作、选落位；每次决策下面挂一笔账和对应的章。切对应账一与 26、27、29 章；连对应账二与 28、30、31、32 章；放对应账三与 33 章。底部是主线结论：三笔一起算，风格才定得下来。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="760" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#0f766e">第四篇 · 先切边界，再定协作，最后选落位——三笔一起算，风格才定得下来</text>
+  <text x="40" y="74" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#6b7280">这是系统的骨架，不是代码内部的组织；后者在第零篇</text>
+
+  <!-- 第一列：切 -->
+  <rect x="40" y="96" width="360" height="72" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="220" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">① 切 · 边界画在哪</text>
+  <text x="220" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">按变化原因切，不按技术角色切</text>
+
+  <rect x="40" y="186" width="360" height="86" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="220" y="216" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="bold" fill="#b45309">账一 · 改动扇出</text>
+  <text x="220" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">一次规则变更要回归几个部件</text>
+  <text x="220" y="262" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#5b431f">本例：8 个 → 2 个</text>
+
+  <rect x="40" y="292" width="360" height="52" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="324" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">26 分层与依赖 · 依赖方向</text>
+  <rect x="40" y="354" width="360" height="52" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="386" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">27 单体与模块化 · 进程内边界</text>
+  <rect x="40" y="416" width="360" height="52" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="448" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">29 领域建模与边界 · 先业务后模型</text>
+
+  <!-- 第二列：连 -->
+  <rect x="440" y="96" width="360" height="72" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="620" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#1d4ed8">② 连 · 切开怎么协作</text>
+  <text x="620" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#1e3a8a">同步调用、事件、读写分离</text>
+
+  <rect x="440" y="186" width="360" height="86" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="620" y="216" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="bold" fill="#b45309">账二 · 跨边界成本</text>
+  <text x="620" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">调用贵多少、可用性乘掉多少</text>
+  <text x="620" y="262" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#5b431f">本例：5 万倍、0.999³=0.997003</text>
+
+  <rect x="440" y="292" width="360" height="52" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="324" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">28 面向服务与集成 · 契约与编排</text>
+  <rect x="440" y="354" width="360" height="52" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="386" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">30 微服务 · 网络边界换独立部署</text>
+  <rect x="440" y="416" width="360" height="52" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="448" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">31 事件驱动 · 生产者不认识消费者</text>
+  <rect x="440" y="478" width="360" height="52" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="510" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">32 数据模式 · 读写模型分开</text>
+
+  <!-- 第三列：放 -->
+  <rect x="840" y="96" width="360" height="72" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="1020" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#b45309">③ 放 · 摆在哪里跑</text>
+  <text x="1020" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">粒度、距离、谁对客户端收口</text>
+
+  <rect x="840" y="186" width="360" height="86" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="1020" y="216" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="bold" fill="#0f766e">账三 · 落位成本</text>
+  <text x="1020" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">距离带来多少延迟、失败域多大</text>
+  <text x="1020" y="262" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#134e4a">本例：0.1→100 ms、100%→10%</text>
+
+  <rect x="840" y="292" width="360" height="52" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="324" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">33 部署形态 · 单体到边缘</text>
+
+  <!-- 横向箭头 -->
+  <path d="M 404 132 L 434 132" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 804 132 L 834 132" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 底部主线 -->
+  <rect x="40" y="566" width="1160" height="150" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="60" y="598" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#334155">读法：这是一个 decision 链，不是八个并列的名词</text>
+  <text x="60" y="630" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#334155">先问边界画在哪（26/27/29），再问切开怎么协作（28/30/31/32），最后问摆在哪里（33）。</text>
+  <text x="60" y="658" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#334155">顺序反了，就会先挑一个「先进」的形态，再倒过来找理由——这是架构评审里最常见的返工。</text>
+  <text x="60" y="690" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#334155">这三笔账是全篇共用的尺子；每一章会代入自己的场景算细账，尺子不变。</text>
+</svg>

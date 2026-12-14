@@ -1,0 +1,81 @@
+环境：远程 Ubuntu 24.04.1 / Docker 29.10.2 / mysql:8.0.46（8.0.46-1.el9）；容器 luban244-mysql，宿主端口 13344。
+命令形态：ssh <host> 'docker exec -i luban244-mysql mysql -uroot -p<实验口令> --force 2>&1' < production/<file>.sql
+说明：只创建 luban244 库、account / tcc_branch 两张表和 alice 一行实验数据；未删除远程任何已有对象。
+
+mysql: [Warning] Using a password on the command line interface can be insecure.
+marker
+=== 环境 ===
+mysql_version	isolation
+8.0.46	REPEATABLE-READ
+available	frozen
+1000	0
+mysql: [Warning] Using a password on the command line interface can be insecure.
+marker
+=== S1 Try：冻结 100，写 TRIED ===
+try_account_rows
+1
+try_branch_rows
+1
+status
+TRIED
+available	frozen
+900	100
+marker
+=== S2 Confirm + 重复 Confirm ===
+confirm_rows
+1
+confirm_account_rows
+1
+confirm_repeat_rows
+0
+available	frozen
+900	0
+marker
+=== S3 空回滚：Cancel 先到，迟到 Try 被挡 ===
+cancel_empty_rows
+1
+status
+CANCELLED
+late_try_rows
+0
+available	frozen
+900	0
+marker
+=== S4 悬挂后的正常 Cancel + 重复 Cancel ===
+available	frozen
+600	300
+cancel_rows
+1
+cancel_account_rows
+1
+cancel_repeat_rows
+0
+available	frozen
+900	0
+marker
+=== S5 可退：COMMIT 前发现发错，直接 ROLLBACK ===
+available	frozen
+850	0
+available	frozen
+900	0
+marker
+=== S6 复位实验行，便于重跑 ===
+available	frozen
+1000	0
+mysql: [Warning] Using a password on the command line interface can be insecure.
+marker
+=== F1 重复 Try 撞主键：ON DUPLICATE KEY 被去掉时会报错 ===
+ERROR 1062 (23000) at line 6: Duplicate entry 'f1b-b1' for key 'tcc_branch.PRIMARY'
+marker
+F1 之后原记录未变：
+status
+TRIED
+marker
+=== F2 没有 TRIED 却扣冻结：CHECK 约束拒绝 ===
+available	frozen
+1000	0
+ERROR 3819 (HY000) at line 13: Check constraint 'chk_frozen_nonneg' is violated.
+marker
+F2 之后账户未变：
+available	frozen
+1000	0

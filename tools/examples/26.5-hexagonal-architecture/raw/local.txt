@@ -1,0 +1,33 @@
+== 0. 建库造数 ==
+id	status	version
+O1	PAID	0
+O2	SHIPPED	0
+O3	CREATED	0
+== 1. 启动 HTTP 服务 ==
+server_log: SERVING :18065
+== 2. HTTP 入口（成功 / 业务规则 / 幂等） ==
+POST /orders/O1/cancel -> HTTP=200 {"order_id":"O1","status":"CANCELLED"}
+POST /orders/O2/cancel -> HTTP=409 {"error":"已发货，不能取消"}
+POST /orders/O9/cancel -> HTTP=404 {"error":"订单不存在: O9"}
+POST /orders/O1/cancel -> HTTP=200 {"order_id":"O1","status":"CANCELLED"}
+== 3. CLI 入口：同一核心，零改动 ==
+CLI O3 -> CANCELLED version=1
+== 4. 失败路径：空 DSN / 连不上的端口 / 空原因 / 方法不对 ==
+empty_dsn: DSN_EMPTY：无法连接数据库（这是故意的失败路径） (rc=2)
+bad_port:  OPEN_FAIL: dial tcp 127.0.0.1:1: connect: connection refused (rc=2)
+empty_reason -> HTTP=400 {"error":"取消原因不能为空"}
+GET -> HTTP=405 {"error":"只支持 POST"}
+== 5. 组装点：两个入口共用同一份 core ==
+core 包被两个 main import，core.NewCancelOrder 的函数体两边逐字相同：
+/Users/shgopher/Desktop/family/luban/tools/examples/26.5-hexagonal-architecture/principle/main.go:95:	uc := core.NewCancelOrder(repo, bus, fixedClock{time.Date(2026, 10, 24, 16, 0, 0, 0, time.UTC)})
+/Users/shgopher/Desktop/family/luban/tools/examples/26.5-hexagonal-architecture/production/main.go:140:	uc := core.NewCancelOrder(&gormOrderRepo{db: db}, &outboxBus{db: db}, systemClock{})
+== 6. 验证落库结果（outbox 的 at 归一化，避免时间戳漂移） ==
+id	status	version
+O1	CANCELLED	1
+O2	SHIPPED	0
+O3	CANCELLED	1
+topic	payload_norm
+order.cancelled	{"at": "TS", "reason": "用户改主意", "order_id": "O1"}
+order.cancelled	{"at": "TS", "reason": "重复下单", "order_id": "O3"}
+== 7. 可退：停服务、清表 ==
+已停本次启动的服务 PID=24418，已清本次创建的两张表；未删容器、镜像或其它数据。

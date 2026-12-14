@@ -1,0 +1,135 @@
+## 正确顺序 CHAIN=good，RATE_LIMIT=5，端口 18061
+
+=== 1 成功：等级 3，10000 分打 85 折 ===
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+X-Lang: zh-CN
+X-Trace-Id: trace-001
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 76
+
+{"id":"O1","user_id":"U1","amount":10000,"payable":8500,"status":"CREATED"}
+
+
+=== 2 同幂等键重放：业务前拦住 ===
+HTTP/1.1 409 Conflict
+Content-Type: application/json; charset=utf-8
+X-Err-Code: IDEMPOTENT_DUP
+X-Lang: zh-CN
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 94
+
+{"id":"","user_id":"","amount":0,"payable":0,"status":"","error":"duplicate idempotency key"}
+
+
+=== 3 未认证 + 坏参数：应在 validate 之前被 401 拦住 ===
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+X-Err-Code: UNAUTHORIZED
+X-Lang: zh-CN
+X-Trace-Id: trace-002
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 81
+
+{"id":"","user_id":"","amount":0,"payable":0,"status":"","error":"unauthorized"}
+
+
+=== 4 已认证但参数错：400 ===
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+X-Err-Code: INVALID_PARAM
+X-Lang: zh-CN
+X-Trace-Id: trace-003
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 86
+
+{"id":"","user_id":"","amount":0,"payable":0,"status":"","error":"invalid parameter"}
+
+
+=== 5 处理器 panic：最外层 recovery 兜住 ===
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/json; charset=utf-8
+X-Lang: zh-CN
+X-Trace-Id: trace-004
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 83
+
+{"id":"","user_id":"","amount":0,"payable":0,"status":"","error":"internal error"}
+
+
+=== 6 成功：等级 2，19900 分打 92 折 ===
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+X-Lang: zh-CN
+X-Trace-Id: trace-005
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 77
+
+{"id":"O2","user_id":"U1","amount":19900,"payable":18308,"status":"CREATED"}
+
+
+=== 7 令牌耗尽：第 6 个 /orders 请求被 429 拦住 ===
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/json; charset=utf-8
+X-Err-Code: RATE_LIMITED
+X-Lang: zh-CN
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 81
+
+{"id":"","user_id":"","amount":0,"payable":0,"status":"","error":"rate limited"}
+
+
+=== 8 计数器：validate_calls 只数真正走到校验的请求 ===
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 174
+
+{"authz_denied":1,"authz_pass":4,"idempotent_dup":1,"idempotent_new":6,"orders_created":2,"ratelimit_pass":5,"ratelimited":1,"requests":7,"tokens_left":0,"validate_calls":4}
+
+
+## 错序 CHAIN=legacy，端口 18062
+
+=== 9 未认证 + 坏参数：validate 排在 authz 前，先做校验 ===
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+X-Err-Code: INVALID_PARAM
+X-Lang: zh-CN
+X-Trace-Id: trace-001
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 86
+
+{"id":"","user_id":"","amount":0,"payable":0,"status":"","error":"invalid parameter"}
+
+
+=== 10 计数器：validate_calls=1 而 authz_denied=0 ===
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 108
+
+{"idempotent_new":1,"orders_created":0,"ratelimit_pass":1,"requests":1,"tokens_left":19,"validate_calls":1}
+
+
+## 可退：切回 CHAIN=good，端口 18063
+
+=== 11 回滚后再发一次正常请求 ===
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+X-Lang: zh-CN
+X-Trace-Id: trace-001
+Date: Sun, 13 Dec 2026 08:00:08 GMT
+Content-Length: 73
+
+{"id":"O1","user_id":"U2","amount":500,"payable":500,"status":"CREATED"}
+
+
+=== server log（按顺序拼接，含两种链）===
+2026/12/13 16:00:07 server: addr=:18061 chain=good rate_limit=5
+2026/12/13 16:00:08 logging: path=/orders status=200 elapsed_ms=0 errcode=
+2026/12/13 16:00:08 recovery: panic=demo panic from /orders
+2026/12/13 16:00:08 logging: path=/orders status=200 elapsed_ms=0 errcode=
+2026/12/13 16:00:08 server: addr=:18062 chain=legacy rate_limit=20
+2026/12/13 16:00:08 logging: path=/orders
+2026/12/13 16:00:08 server: addr=:18063 chain=good rate_limit=20
+2026/12/13 16:00:08 logging: path=/orders status=200 elapsed_ms=0 errcode=

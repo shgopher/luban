@@ -1,0 +1,39 @@
+=== 前置：镜像、容器、版本 ===
+容器 luban205-etcd 已存在，复用并启动
+etcdctl version: 3.5.16
+API version: 3.5
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 1.387041ms
+
+=== 准备：让自有键先回到未持有状态（短租约到期，不删除任何对象）===
+自有键当前值=<empty>
+
+=== 场景1：两个客户端争同一把锁（txn 比较 mod=0，即键尚不存在）===
+客户端A的txn结果=SUCCESS
+客户端B的txn结果=FAILURE
+当前持有者=A
+A写入的token(mod_revision)=12
+互斥成立=true
+
+=== 场景2：租约到期，键自动消失，B 重新获取 ===
+到期前查询：lease 6a6ca2700ae47a3d granted with TTL(8s), remaining(7s)
+到期后查询：lease 6a6ca2700ae47a3d already expired
+EXPIRED_KEY_GONE=true
+B重新获取txn结果=SUCCESS
+新token(mod_revision)=14
+
+=== 场景3：fencing——旧 token 被拒，新 token 被接受 ===
+旧token(12)写入=FAILURE
+新token(14)写入=SUCCESS
+STALE_FENCED=true
+FRESH_ACCEPTED=true
+最终值=FRESH
+
+=== 场景4：失败路径（真实报错与退出码）===
+错误端点：rc=1，connection refused
+非法租约ID：rc=128，Error: bad lease ID (strconv.ParseInt: parsing "deadbeefdeadbeef": value out of range), expecting ID in Hex
+旧token被拒：txn结果=FAILURE（fencing 生效时必须为 FAILURE）
+
+=== 可退：只读核对，不写不删 ===
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 2.635541ms
+只读复核最终值=FRESH
+退出码=0（只读核对完成）

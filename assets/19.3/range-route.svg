@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <rect x="0" y="0" width="680" height="380" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">范围分区：路由表把有序 key 映射到分片</text>
+
+  <!-- key axis -->
+  <line x1="80" y1="70" x2="620" y2="70" stroke="#9ca3af" stroke-width="2"/>
+  <polygon points="620,70 612,66 612,74" fill="#9ca3af"/>
+  <text x="80" y="62" font-size="12" fill="#6b7280">key 增大 →</text>
+  <text x="80" y="92" font-size="12" fill="#6b7280">0</text>
+  <text x="210" y="92" font-size="12" fill="#6b7280">25万</text>
+  <text x="335" y="92" font-size="12" fill="#6b7280">50万</text>
+  <text x="460" y="92" font-size="12" fill="#6b7280">75万</text>
+  <text x="600" y="92" font-size="12" fill="#6b7280">+∞</text>
+  <g stroke="#9ca3af" stroke-width="1" stroke-dasharray="3 3">
+    <line x1="215" y1="70" x2="215" y2="100"/>
+    <line x1="340" y1="70" x2="340" y2="100"/>
+    <line x1="465" y1="70" x2="465" y2="100"/>
+  </g>
+
+  <!-- four bands -->
+  <g>
+    <rect x="80" y="110" width="130" height="46" fill="#0f766e" opacity="0.85" rx="4"/>
+    <rect x="218" y="110" width="118" height="46" fill="#1d4ed8" opacity="0.8" rx="4"/>
+    <rect x="344" y="110" width="117" height="46" fill="#0f766e" opacity="0.85" rx="4"/>
+    <rect x="469" y="110" width="151" height="46" fill="#b45309" opacity="0.8" rx="4"/>
+    <text x="145" y="139" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">shard 0</text>
+    <text x="277" y="139" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">shard 1</text>
+    <text x="402" y="139" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">shard 2</text>
+    <text x="544" y="139" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff">shard 3</text>
+  </g>
+  <text x="80" y="178" font-size="12" fill="#6b7280">每个分片内部按 key 有序存放（B+ 树 / LSM 的 SSTable）</text>
+
+  <!-- point query -->
+  <text x="80" y="218" font-size="14" font-weight="700" fill="#0f766e">点查 key=600000</text>
+  <line x1="145" y1="206" x2="145" y2="206" stroke="#0f766e"/>
+  <path d="M 620 228 L 410 228 L 410 160" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+  <text x="470" y="222" font-size="12" fill="#1d4ed8">二分定位 → 只命中 shard 2</text>
+  <circle cx="402" cy="133" r="9" fill="none" stroke="#fcd34d" stroke-width="3"/>
+
+  <!-- range query -->
+  <text x="80" y="270" font-size="14" font-weight="700" fill="#b45309">范围查 [10万, 30万)</text>
+  <rect x="135" y="282" width="205" height="18" fill="#fcd34d" opacity="0.55" rx="3"/>
+  <text x="238" y="296" text-anchor="middle" font-size="12" fill="#92400e">起点 shard 0 → 顺序读 → 跨到 shard 1</text>
+  <text x="80" y="326" font-size="12" fill="#6b7280">对比：同一区间在哈希分区里会散落到各片，必须 fan-out 全分片扫描</text>
+
+  <!-- legends -->
+  <rect x="80" y="344" width="14" height="14" fill="#0f766e" opacity="0.85" rx="2"/>
+  <text x="100" y="356" font-size="11" fill="#374151">普通分片</text>
+  <rect x="200" y="344" width="14" height="14" fill="#b45309" opacity="0.8" rx="2"/>
+  <text x="220" y="356" font-size="11" fill="#374151">当前写热点（MAXVALUE 片）</text>
+
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

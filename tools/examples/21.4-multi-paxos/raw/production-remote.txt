@@ -1,0 +1,48 @@
+# 远程 Go 1.24.5 / mysql:8.0.46 127.0.0.1:13375 / lab214
+$ mp214 setup
+setup OK: 3 acceptor x 4 slot 全部 promised=0 accepted=0（UPSERT，不删除任何行）
+rc=0
+$ mp214 steady
+L1 accept(slot1,n=1,"a") → A1、A2 接受，A3 掉线
+L1 accept(slot2,n=2,"b") → A1、A2 接受，A3 掉线
+L1 accept(slot3,n=3,"c") → A1、A2 接受，A3 掉线
+chosen=["a" "b" "c"]：slot3 已选定为 "c"，L1 还没学习就崩了
+rc=0
+$ mp214 recover
+phase1(slot3,n=10)：多数派承诺=3，学到最高编号 (n=3,v="c")
+正确做法：accept(slot3,n=10,"c") → chosen[slot3]="c"
+rc=0
+$ mp214 write 4 d 10
+write slot=4 value="d" ballot=10 → A1、A2 接受，chosen="d"（rc=0）
+rc=0
+$ mp214 stale
+REJECT: A1 在 slot4 已承诺 n=10，拒绝陈旧编号 n=9
+write slot=4 value="X" ballot=9 → 0 张接受，未达多数派（rc=3）
+rc=3
+$ mp214 show
+slot1 chosen="a" | A1(p=1,n=1,v="a") A2(p=1,n=1,v="a") A3(p=0,n=0,v="")
+slot2 chosen="b" | A1(p=2,n=2,v="b") A2(p=2,n=2,v="b") A3(p=0,n=0,v="")
+slot3 chosen="c" | A1(p=10,n=10,v="c") A2(p=10,n=10,v="c") A3(p=10,n=10,v="c")
+slot4 chosen="d" | A1(p=10,n=10,v="d") A2(p=10,n=10,v="d") A3(p=0,n=0,v="")
+rc=0
+$ mp214 write 4 z 11 dry
+dry-run：计划 accept(slot4,n=11,"z") → 多数派 2/3；未写库（可退，rc=0）
+rc=0
+$ mp214 setup
+setup OK: 3 acceptor x 4 slot 全部 promised=0 accepted=0（UPSERT，不删除任何行）
+rc=0
+$ mp214 steady
+L1 accept(slot1,n=1,"a") → A1、A2 接受，A3 掉线
+L1 accept(slot2,n=2,"b") → A1、A2 接受，A3 掉线
+L1 accept(slot3,n=3,"c") → A1、A2 接受，A3 掉线
+chosen=["a" "b" "c"]：slot3 已选定为 "c"，L1 还没学习就崩了
+rc=0
+$ mp214 skip
+错误做法：L2 跳过阶段 1，accept(slot3,n=10,"X") → chosen[slot3]="X"
+rc=0
+$ mp214 show
+slot1 chosen="a" | A1(p=1,n=1,v="a") A2(p=1,n=1,v="a") A3(p=0,n=0,v="")
+slot2 chosen="b" | A1(p=2,n=2,v="b") A2(p=2,n=2,v="b") A3(p=0,n=0,v="")
+slot3 chosen="X" | A1(p=10,n=10,v="X") A2(p=10,n=10,v="X") A3(p=10,n=10,v="X")
+slot4 chosen="" | A1(p=0,n=0,v="") A2(p=0,n=0,v="") A3(p=0,n=0,v="")
+rc=0

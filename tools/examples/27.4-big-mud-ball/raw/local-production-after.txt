@@ -1,0 +1,15 @@
+$ cd production-fixed && go list -e -f ... ./...
+example.com/shop/common 
+example.com/shop/order example.com/shop/payment example.com/shop/user
+example.com/shop/payment 
+example.com/shop/report example.com/shop/common
+example.com/shop/user example.com/shop/common example.com/shop/user/internal/model
+example.com/shop/user/internal/model 
+rc=0
+$ /tmp/mudball-checker -deps fixtures/after.deps
+环: 0 条
+跨模块内部依赖: 0 处
+最高扇入: example.com/shop/common = 2
+rc=0
+$ (cd production-fixed && go vet ./...)
+rc=0

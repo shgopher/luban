@@ -1,0 +1,10 @@
+=== 前两次 500，第三次成功（真退避重试）===
+业务 pay-2003 本地事务已提交，开始通知
+  第1次（退避 1s）：
+  POST → HTTP 500 peer temporarily unavailable
+  第2次（退避 5s）：
+  POST → HTTP 500 peer temporarily unavailable
+  第3次（退避 30s）：
+  POST → HTTP 200 OK credited=1
+=== 对端账本 ===
+  pay-2003|PAID → credited=1

@@ -1,0 +1,14 @@
+场景 1：第一次提案，3 个 acceptor 中 2 个同意即选定
+  n=1 原提案="A" 继承(an=0,av="")→实提="A" 承诺=3/3 接受=3/3 chosen=true
+
+场景 2：另一个 proposer 想改值（n=2 v=B），阶段 1 会强制继承 A
+  n=2 原提案="B" 继承(an=1,av="A")→实提="A" 承诺=3/3 接受=3/3 chosen=true
+
+场景 3：两个 proposer 交替抢编号，安全性没破但选不出值
+  P1 prepare n=2 → 承诺 3/3（继承 an=0 av=""）
+  P2 prepare n=3 → 承诺 3/3（继承 an=0 av=""）
+  P1 accept  n=2 v="X" → 接受 0/3 chosen=false
+  P1 prepare n=4 → 承诺 3/3（继承 an=0 av=""）
+  P2 accept  n=3 v="Y" → 接受 0/3 chosen=false
+  P2 prepare n=5 → 承诺 3/3（继承 an=0 av=""）
+  P1 accept  n=4 v="X" → 接受 0/3 chosen=false

@@ -1,0 +1,36 @@
+【远程 Linux 6.8 / Go 1.24.5 编译二进制 · Docker MySQL 8.0.46 · 127.0.0.1:13371 · lab222】
+
+$ -dry-run
+DRY-RUN：不连库、不写库。
+1) CREATE TABLE IF NOT EXISTS flp222_lease / flp222_decision
+2) -seed 用 UPSERT 把自有表复位到 epoch=0，不删任何既有表
+3) -holder A -value 1：租约未过期则放弃 rc=4；过期则 epoch 加一并写决定
+4) -wait-ms 400 -holder B -value 0：等过 300ms 租约后换主，epoch 再加一
+5) -stale-epoch 1：旧 token 写入被拒 rc=3
+回退：本实验只写自己的 flp222_* 两张表；重跑 -seed 可复位，不删任何既有对象。
+rc=0
+
+$ -seed
+已建表并复位：flp222_lease epoch=0 holder=none；flp222_decision epoch=0
+rc=0
+
+$ -holder A -value 1
+换主成功：holder=A epoch=1 value=1 lease=300ms（部分同步假设生效）
+rc=0
+
+$ -holder B -value 0
+租约仍有效：holder=A epoch=1（300ms 租约未到）→ B 放弃，rc=4
+rc=4
+
+$ -holder B -value 0 -wait-ms 400
+换主成功：holder=B epoch=2 value=0 lease=300ms（部分同步假设生效）
+rc=0
+
+$ -holder A -value 1 -stale-epoch 1
+ERR 陈旧写入被挡： fencing 拒绝：旧 epoch=1 < 当前 epoch=2
+rc=3
+
+$ -holder A -dsn root:wrong@tcp(127.0.0.1:13371)/lab222
+ERR 连不上 MySQL： Error 1045 (28000): Access denied for user 'root'@'172.17.0.1' (using password: YES)
+rc=2
+

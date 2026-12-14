@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="340" y="34" text-anchor="middle" font-size="19" font-weight="700" fill="#1f2937">同样是两个集合相交，交集用在哪里决定了能力边界</text>
+
+  <!-- 左：多数派 quorum，两次相交 -->
+  <g>
+    <rect x="24" y="56" width="306" height="330" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="177" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">多数派 quorum（Raft / Paxos）</text>
+    <text x="177" y="103" text-anchor="middle" font-size="12" fill="#6b7280">N=5，q=3，提交集 ∩ 选举集 ≠ ∅</text>
+
+    <!-- 提交集 Qc -->
+    <circle cx="112" cy="188" r="52" fill="#0f766e" fill-opacity="0.16" stroke="#0f766e" stroke-width="2"/>
+    <circle cx="112" cy="188" r="14" fill="#0f766e" fill-opacity="0.32"/>
+    <circle cx="112" cy="188" r="4" fill="#0f766e"/>
+    <text x="112" y="262" text-anchor="middle" font-size="13" font-weight="600" fill="#0f766e">提交集 Qc</text>
+    <text x="112" y="280" text-anchor="middle" font-size="11" fill="#6b7280">{A,B,C}</text>
+
+    <!-- 选举集 Qv -->
+    <circle cx="240" cy="188" r="52" fill="#1d4ed8" fill-opacity="0.14" stroke="#1d4ed8" stroke-width="2"/>
+    <circle cx="240" cy="188" r="14" fill="#1d4ed8" fill-opacity="0.30"/>
+    <text x="240" y="262" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">选举集 Qv</text>
+    <text x="240" y="280" text-anchor="middle" font-size="11" fill="#6b7280">{C,D,E}</text>
+
+    <!-- 交集高亮 -->
+    <rect x="165" y="160" width="22" height="56" rx="4" fill="#b45309" fill-opacity="0.55"/>
+    <text x="176" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">交点 C</text>
+
+    <line x1="44" y1="306" x2="310" y2="306" stroke="#e5e7eb" stroke-width="1"/>
+    <text x="177" y="330" text-anchor="middle" font-size="12" fill="#374151">交集里带着已提交条目</text>
+    <text x="177" y="350" text-anchor="middle" font-size="12" fill="#374151">＋「日志至少一样新」的选举限制</text>
+    <text x="177" y="374" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">⇒ 已确认的写不丢</text>
+  </g>
+
+  <!-- 右：读写 quorum，一次相交 -->
+  <g>
+    <rect x="350" y="56" width="306" height="330" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="503" y="82" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">读写 quorum（Dynamo / Cassandra）</text>
+    <text x="503" y="103" text-anchor="middle" font-size="12" fill="#6b7280">N=5，W=2，R=4，写集合 ∩ 读集合 ≠ ∅</text>
+
+    <!-- 写集合 Sw -->
+    <circle cx="438" cy="188" r="52" fill="#b45309" fill-opacity="0.14" stroke="#b45309" stroke-width="2"/>
+    <circle cx="438" cy="188" r="14" fill="#b45309" fill-opacity="0.30"/>
+    <text x="438" y="262" text-anchor="middle" font-size="13" font-weight="600" fill="#b45309">写集合 Sw</text>
+    <text x="438" y="280" text-anchor="middle" font-size="11" fill="#6b7280">{A,B}</text>
+
+    <!-- 读集合 Sr -->
+    <circle cx="566" cy="188" r="52" fill="#1d4ed8" fill-opacity="0.14" stroke="#1d4ed8" stroke-width="2"/>
+    <circle cx="566" cy="188" r="14" fill="#1d4ed8" fill-opacity="0.30"/>
+    <text x="566" y="262" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">读集合 Sr</text>
+    <text x="566" y="280" text-anchor="middle" font-size="11" fill="#6b7280">{B,C,D,E}</text>
+
+    <!-- 交集高亮 -->
+    <rect x="491" y="160" width="22" height="56" rx="4" fill="#0f766e" fill-opacity="0.55"/>
+    <text x="502" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#b45309">交点 B</text>
+
+    <line x1="370" y1="306" x2="636" y2="306" stroke="#e5e7eb" stroke-width="1"/>
+    <text x="503" y="330" text-anchor="middle" font-size="12" fill="#374151">交点只让读看到最近一次写</text>
+    <text x="503" y="350" text-anchor="middle" font-size="12" fill="#374151">没有选举限制，也没有提交协议</text>
+    <text x="503" y="374" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">⇒ 已确认的写可能丢</text>
+  </g>
+</svg>

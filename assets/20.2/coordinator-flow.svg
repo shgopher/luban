@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="17" fill="#0f766e" font-weight="bold">集中式互斥：三个角色与三步授权</text>
+  <rect x="30" y="60" width="160" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="110" y="84" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1d4ed8">客户端 A</text>
+  <text x="110" y="104" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#333333">申请 / 续租 / 释放</text>
+  <rect x="260" y="60" width="160" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="84" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0f766e">协调者（锁服务）</text>
+  <text x="340" y="104" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#333333">持有者 + 到期时间 + 编号</text>
+  <rect x="490" y="60" width="160" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="570" y="84" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#b45309">存储 / 资源</text>
+  <text x="570" y="104" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#333333">被保护的数据</text>
+  <path d="M190 82 L255 82" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="222" y="72" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1d4ed8">① acquire</text>
+  <path d="M255 100 L190 100" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="222" y="122" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">② token=42, TTL=15s</text>
+  <path d="M190 140 L520 140" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+  <text x="355" y="132" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">③ 带 token 执行临界区里的写</text>
+  <path d="M520 162 L190 162" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrow)" stroke-dasharray="4 3"/>
+  <text x="355" y="182" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">④ 存储只放行符合令牌规则的写</text>
+  <rect x="30" y="212" width="620" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+  <text x="46" y="236" font-family="sans-serif" font-size="13" fill="#333333">互斥靠协调者裁决；正确性靠存储侧校验令牌，不靠客户端自觉。</text>
+  <text x="46" y="258" font-family="sans-serif" font-size="13" fill="#333333">协调者单机故障时整条路停摆；要做高可用，就得在它背后放共识复制的多副本。</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+</svg>

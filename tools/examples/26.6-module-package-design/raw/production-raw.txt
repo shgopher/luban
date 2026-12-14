@@ -1,0 +1,66 @@
+### env
+go version go1.27.1 darwin/arm64
+
+### principle: go vet + go run
+包               Ce  Ca      I      A      D
+infra/config     0   1   0.00   0.00   1.00  ← 偏离主序列
+util             1   3   0.25   0.00   0.75  ← 偏离主序列
+domain           0   3   0.00   0.60   0.40
+ports            1   3   0.25   1.00   0.25
+adapter/http     3   0   1.00   0.12   0.12
+adapter/mysql    3   0   1.00   0.10   0.10
+app              3   1   0.75   0.17   0.08
+principle rc=0
+
+### production: go vet + build
+build rc=0
+
+### case1 strict on violations
+[adapter-isolation] example.com/shop/internal/adapter/http -> example.com/shop/internal/adapter/mysql
+[domain-pure] example.com/shop/internal/domain -> example.com/shop/internal/util
+违规 2 处
+rc=1
+
+### case2 dry-run on violations
+[adapter-isolation] example.com/shop/internal/adapter/http -> example.com/shop/internal/adapter/mysql
+[domain-pure] example.com/shop/internal/domain -> example.com/shop/internal/util
+DRY-RUN 违规 2 处
+rc=0
+
+### case3 baseline rollback
+基线豁免 [adapter-isolation] example.com/shop/internal/adapter/http -> example.com/shop/internal/adapter/mysql
+基线豁免 [domain-pure] example.com/shop/internal/domain -> example.com/shop/internal/util
+OK：0 处违规（共扫描 8 个非标准包）
+rc=0
+
+### case4 strict on fixed
+OK：0 处违规（共扫描 8 个非标准包）
+rc=0
+
+### case5 missing rules
+rules: open /Users/shgopher/Desktop/family/luban/tools/examples/26.6-module-package-design/no-such-rules.json: no such file or directory
+rc=2
+
+### case6 real import cycle (go build)
+package example.com/cycle/p
+	imports example.com/cycle/q from p.go
+	imports example.com/cycle/p from q.go: import cycle not allowed
+rc=1
+
+### case6b gate sees the cycle
+[no-cycle] cycle: example.com/cycle/p -> example.com/cycle/q -> example.com/cycle/p
+违规 1 处
+rc=1
+
+### case7 internal visibility (go build)
+package example.com/outsider
+	main.go:6:2: use of internal package example.com/shop-internal/internal/secret not allowed
+rc=1
+
+### case8 pkg is importable (go run)
+public-ok
+rc=0
+
+### case9 one directory two packages (go build)
+found packages a (a.go) and b (b.go) in /Users/shgopher/Desktop/family/luban/tools/examples/26.6-module-package-design/fixtures/two-packages/m
+rc=1

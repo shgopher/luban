@@ -1,0 +1,76 @@
+【远程 Linux · Go 1.24.5 · 三节点 net/http · 端口 58101-58103】
+
+===== ./consensus211-prod -mode normal =====
+【21.1 生产版 · 三节点 HTTP 共识演示】
+场景=normal 端口基=58101 多数派=2/3
+三节点就绪：58101 58102 58103
+场景 normal：三节点收到 value=7（term=1）
+  A：已接受 term=1 value=7
+  B：已接受 term=1 value=7
+  C：已接受 term=1 value=7
+多数派成立（3≥2）→ 决定 value=7
+一致性：三个节点 state 如下，应同为 value=7
+  A：term=1 value=7
+  B：term=1 value=7
+  C：term=1 value=7
+有效性：7 来自客户端提议，非凭空产生；终止性：非故障节点都给出了决定。
+rc=0
+[进程退出码 rc=0]
+
+===== ./consensus211-prod -mode validity =====
+【21.1 生产版 · 三节点 HTTP 共识演示】
+场景=validity 端口基=58101 多数派=2/3
+三节点就绪：58101 58102 58103
+场景 validity：提议 value=7，但尝试让节点决定没人提过的 value=99
+  A：已接受 term=1 value=7
+  B：已接受 term=1 value=7
+  C：已接受 term=1 value=7
+节点状态里只有 7：
+  A：term=1 value=7
+  B：term=1 value=7
+  C：term=1 value=7
+校验：99 ∉ {已提议的值} → 拒绝决定 99。有效性要求决定值必须有人提过，这条守住了。
+rc=3
+[进程退出码 rc=3]
+
+===== ./consensus211-prod -mode agreement =====
+【21.1 生产版 · 三节点 HTTP 共识演示】
+场景=agreement 端口基=58101 多数派=2/3
+三节点就绪：58101 58102 58103
+场景 agreement：先 term=1 决定 7，再用陈旧 term=1 提议 8
+  A：已接受 term=1 value=7
+  B：已接受 term=1 value=7
+  C：已接受 term=1 value=7
+大部分节点已接受 7。现在注入更高任期 term=2 的陈旧节点（只它自己见过 term=2）：
+  节点 A 收到 term=2 value=8 → A：已接受 term=2 value=8（HTTP 200）
+  节点 A 现在 term=2；其余节点仍是 term=1：
+    A：term=2 value=8
+    B：term=1 value=7
+    C：term=1 value=7
+  再用 term=1 value=9 发给 A → A：陈旧任期 term=1 < 已见 term=2（HTTP 409）→ 陈旧任期被挡
+结论：更高任期一旦出现，旧任期的写入被挡，不会出现两个互相矛盾的决定。
+rc=0
+[进程退出码 rc=0]
+
+===== ./consensus211-prod -mode minority =====
+【21.1 生产版 · 三节点 HTTP 共识演示】
+场景=minority 端口基=58101 多数派=2/3
+三节点就绪：58101 58102 58103
+场景 minority：3 节点里只有 1 个可达（另两个模拟分区）
+  A：已接受 term=1 value=7
+  节点 B 不可达（模拟分区）
+  节点 C 不可达（模拟分区）
+成功接受 1/3，未达多数派 2 → 不决定
+安全性守住了（没有决定错），但终止性没达成——这正是 FLP 说的：异步+崩溃下无法保证一定终止。
+可达节点状态：
+  A：term=1 value=7
+rc=3
+[进程退出码 rc=3]
+
+===== ./consensus211-prod -dry-run =====
+【21.1 生产版 · 三节点 HTTP 共识演示】
+场景=normal 端口基=58101 多数派=2/3
+DRY-RUN：不监听端口、不发 HTTP 请求，随时可退。
+计划：起 3 节点 → 提议带 term → 多数派(2/3)接受才决定 → 逐个场景验三性质 → 关闭节点退出。
+rc=0
+[进程退出码 rc=0]

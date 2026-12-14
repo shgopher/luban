@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" role="img" aria-labelledby="t d">
+  <title id="t">源码依赖方向与跨层、反向、控制流对照</title>
+  <desc id="d">上半部分展示合法的 import 方向：4 到 3 到 2 到 1，以及跨层的 4 到 1、3 到 1。中间展示一律违规的反向 import：1 到 3、2 到 4。下半部分展示控制流：3 调用 2，2 通过端口调用 3 的实现，最后一跳控制流向外但依赖不倒转。</desc>
+  <rect width="900" height="440" fill="#fcfbf8"/>
+  <style>
+    .lbl{font:15px -apple-system,"PingFang SC",sans-serif;fill:#1f2937}
+    .small{font:12px -apple-system,"PingFang SC",sans-serif;fill:#4b5563}
+    .head{font:600 16px -apple-system,"PingFang SC",sans-serif;fill:#0f766e}
+    .bad{font:600 16px -apple-system,"PingFang SC",sans-serif;fill:#b45309}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .arrg{stroke:#0f766e;stroke-width:2.5;fill:none;marker-end:url(#ag)}
+    .arrb{stroke:#b45309;stroke-width:2.5;fill:none;marker-end:url(#ab)}
+    .arrd{stroke:#1d4ed8;stroke-width:2.5;fill:none;stroke-dasharray:6 4;marker-end:url(#ad)}
+  </style>
+  <defs>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+    <marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker>
+    <marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d4ed8"/></marker>
+  </defs>
+
+  <!-- 合法 -->
+  <text x="30" y="34" class="head">合法：import 由外向内，可以跨层</text>
+  <rect x="40" y="52" width="88" height="44" class="box"/><text x="84" y="80" class="lbl" text-anchor="middle">④ 驱动</text>
+  <rect x="180" y="52" width="88" height="44" class="box"/><text x="224" y="80" class="lbl" text-anchor="middle">③ 适配器</text>
+  <rect x="320" y="52" width="88" height="44" class="box"/><text x="364" y="80" class="lbl" text-anchor="middle">② 用例</text>
+  <rect x="460" y="52" width="88" height="44" class="box"/><text x="504" y="80" class="lbl" text-anchor="middle">① 实体</text>
+  <path d="M128 74 L176 74" class="arrg"/><path d="M268 74 L316 74" class="arrg"/><path d="M408 74 L456 74" class="arrg"/>
+  <text x="580" y="66" class="small">逐层向内：④→③→②→①</text>
+  <text x="580" y="88" class="small">跨层也合法：④→①、③→①</text>
+  <path d="M84 100 C84 132 300 132 496 100" class="arrg"/>
+  <text x="220" y="128" class="small" fill="#0f766e">跳过中间层，只看方向</text>
+
+  <line x1="30" y1="150" x2="870" y2="150" stroke="#d6d3d1"/>
+
+  <!-- 违规 -->
+  <text x="30" y="180" class="bad">违规：任何反向 import，无论跨不跨层</text>
+  <rect x="40" y="198" width="88" height="44" class="box" stroke="#b45309"/><text x="84" y="226" class="lbl" text-anchor="middle">① 实体</text>
+  <rect x="180" y="198" width="88" height="44" class="box" stroke="#b45309"/><text x="224" y="226" class="lbl" text-anchor="middle">③ 适配器</text>
+  <rect x="320" y="198" width="88" height="44" class="box" stroke="#b45309"/><text x="364" y="226" class="lbl" text-anchor="middle">④ 驱动</text>
+  <path d="M128 220 L176 220" class="arrb"/><path d="M224 246 C224 276 364 276 364 246" class="arrb"/>
+  <text x="440" y="210" class="small">① 里出现 gorm tag → 破了</text>
+  <text x="440" y="232" class="small">② 里出现 SQL 字符串 → 破了</text>
+  <text x="440" y="254" class="small">内层 import 外层：编译能过，架构已废</text>
+
+  <line x1="30" y1="292" x2="870" y2="292" stroke="#d6d3d1"/>
+
+  <!-- 控制流 -->
+  <text x="30" y="322" class="head">控制流：最后一跳向外，依赖箭头不倒转</text>
+  <rect x="40" y="344" width="120" height="48" class="box"/><text x="100" y="374" class="lbl" text-anchor="middle">③ HTTP handler</text>
+  <rect x="240" y="344" width="120" height="48" class="box"/><text x="300" y="374" class="lbl" text-anchor="middle">② PayOrder</text>
+  <rect x="440" y="344" width="130" height="48" class="box"/><text x="505" y="374" class="lbl" text-anchor="middle">② 端口 OrderRepo</text>
+  <rect x="660" y="344" width="160" height="48" class="box" stroke="#1d4ed8"/><text x="740" y="374" class="lbl" text-anchor="middle">③ GormOrderRepo</text>
+  <path d="M160 368 L236 368" class="arrg"/>
+  <path d="M360 368 L436 368" class="arrg"/>
+  <path d="M570 368 L656 368" class="arrd"/>
+  <text x="576" y="360" class="small" fill="#1d4ed8">注入实现</text>
+  <text x="40" y="420" class="small">实线：源码依赖（只向内）。虚线：运行期控制流（可以向外）——端口由②定义，实现由④在组装点注入。</text>
+</svg>

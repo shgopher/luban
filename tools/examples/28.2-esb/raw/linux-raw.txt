@@ -1,0 +1,35 @@
+=== principle ===
+ROUTE type=ORDER_CREATE handler=create id=1001 amount_cents=129900
+ROUTE type=REFUND       handler=refund id=1002 amount_cents=49900
+DLQ  type=UNKNOWN      reason=未知类型
+DLQ  type=ORDER_CREATE reason=amt 不是数字: "abc"
+结算：路由 2 条，死信 2 条
+=== bench ===
+round=1 n=20000 direct=1.236726ms xml_roundtrip=499.059344ms ratio=403.5 checksum=20418990000/20418990000
+round=2 n=20000 direct=1.206368ms xml_roundtrip=447.21846ms ratio=370.7 checksum=20418990000/20418990000
+round=3 n=20000 direct=2.184879ms xml_roundtrip=696.4973ms ratio=318.8 checksum=20418990000/20418990000
+round=4 n=20000 direct=1.171092ms xml_roundtrip=360.478455ms ratio=307.8 checksum=20418990000/20418990000
+round=5 n=20000 direct=1.211247ms xml_roundtrip=497.461439ms ratio=410.7 checksum=20418990000/20418990000
+median_ratio=370.7 min=307.8 max=410.7
+=== production first ===
+ROUTE id=1797146452701-0 type=ORDER_CREATE handler=create order_id=1001 amount_cents=129900
+ROUTE id=1797146452701-1 type=REFUND       handler=refund order_id=1002 amount_cents=49900
+DLQ  id=1797146452701-2 type=UNKNOWN      reason=未知类型
+DLQ  id=1797146452703-0 type=ORDER_CREATE reason=amt 不是数字: "abc"
+结算：路由 2 条，死信 2 条，dry=false
+=== replay ===
+REPLAY 1797146452703-0 -> luban282:in type=ORDER_CREATE body=order_id=1003;amt=1
+REPLAY 1797146452704-0 -> luban282:in type=ORDER_CREATE body=order_id=1004;amt=1299
+=== consume replayed ===
+ROUTE id=1797146452711-0 type=ORDER_CREATE handler=create order_id=1003 amount_cents=100
+ROUTE id=1797146452712-0 type=ORDER_CREATE handler=create order_id=1004 amount_cents=129900
+结算：路由 2 条，死信 0 条，dry=false
+=== dry run ===
+ROUTE id=1797146452764-0 type=ORDER_CREATE handler=create order_id=1001 amount_cents=129900
+ROUTE id=1797146452764-1 type=REFUND       handler=refund order_id=1002 amount_cents=49900
+DLQ  id=1797146452764-2 type=UNKNOWN      reason=未知类型
+DLQ  id=1797146452765-0 type=ORDER_CREATE reason=amt 不是数字: "abc"
+结算：路由 2 条，死信 2 条，dry=true
+=== bad addr ===
+连接失败：dial tcp 127.0.0.1:1: connect: connection refused
+bad_addr_rc=2

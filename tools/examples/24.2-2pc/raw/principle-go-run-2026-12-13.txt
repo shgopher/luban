@@ -1,0 +1,37 @@
+两阶段提交：participant 状态 idle → prepared → committed/aborted
+（prepared 表示已落盘、持锁、等最终决定）
+
+【场景一】无故障：全票 yes → commit
+   订单库 <- prepare
+   订单库 -> yes
+   账户库 <- prepare
+   账户库 -> yes
+  投票结果：true
+   订单库 <- decide
+   订单库 -> ack (committed)
+   账户库 <- decide
+   账户库 -> ack (committed)
+  最终状态：订单库=committed, 账户库=committed ｜ 消息数：8
+
+【场景二】协调者收齐 yes 后崩溃：决定没发出
+   订单库 <- prepare
+   订单库 -> yes
+   账户库 <- prepare
+   账户库 -> yes
+  协调者崩溃；最终状态：订单库=prepared, 账户库=prepared ｜ 消息数：4
+  参与者停在 prepared：既不敢自己提交，也不敢自己回滚，只能等
+
+【场景三】账户库投 no（余额不足）→ 全局 abort
+   订单库 <- prepare
+   订单库 -> yes
+   账户库 <- prepare
+   账户库 -> no
+  投票结果：false
+   订单库 <- decide
+   订单库 -> ack (aborted)
+   账户库 <- decide
+   账户库 -> ack (aborted)
+  最终状态：订单库=aborted, 账户库=aborted ｜ 消息数：8
+
+断言：三个场景都没有出现「一个 committed、另一个 aborted」——2PC 保住原子性，
+代价是场景二全员卡在 prepared（阻塞窗口）。

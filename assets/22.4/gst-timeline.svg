@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" width="820" height="360" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="820" height="360" fill="#fcfbf8"/>
+  <text x="40" y="44" font-size="21" font-weight="700" fill="#1c1917">GST 之前延迟无界；GST 之后才有可信的超时线</text>
+  <text x="40" y="72" font-size="13" fill="#57534e">横轴是时间，纵轴是一条消息从发出到送达的延迟；虚线是本地设定的超时阈值</text>
+
+  <rect x="40" y="100" width="330" height="190" fill="#b45309" opacity="0.07"/>
+  <rect x="370" y="100" width="410" height="190" fill="#0f766e" opacity="0.07"/>
+  <text x="56" y="126" font-size="15" font-weight="700" fill="#b45309">异步期（GST 之前）</text>
+  <text x="386" y="126" font-size="15" font-weight="700" fill="#0f766e">同步期（GST 之后，延迟 ≤ Δ）</text>
+
+  <line x1="40" y1="266" x2="780" y2="266" stroke="#78716c" stroke-width="1.5"/>
+  <line x1="40" y1="152" x2="780" y2="152" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="7 5"/>
+  <text x="786" y="148" font-size="12" fill="#1d4ed8" text-anchor="end">超时阈值 Δ̂</text>
+
+  <circle cx="80" cy="132" r="5" fill="#b45309"/><circle cx="112" cy="196" r="5" fill="#b45309"/>
+  <circle cx="146" cy="118" r="5" fill="#b45309"/><circle cx="180" cy="246" r="5" fill="#b45309"/>
+  <circle cx="214" cy="138" r="5" fill="#b45309"/><circle cx="248" cy="228" r="5" fill="#b45309"/>
+  <circle cx="282" cy="124" r="5" fill="#b45309"/><circle cx="316" cy="258" r="5" fill="#b45309"/>
+  <circle cx="348" cy="142" r="5" fill="#b45309"/>
+
+  <line x1="370" y1="100" x2="370" y2="290" stroke="#0f766e" stroke-width="2.5"/>
+  <text x="370" y="310" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">GST（不知道具体是哪一刻）</text>
+
+  <circle cx="404" cy="188" r="5" fill="#0f766e"/><circle cx="448" cy="204" r="5" fill="#0f766e"/>
+  <circle cx="492" cy="180" r="5" fill="#0f766e"/><circle cx="536" cy="212" r="5" fill="#0f766e"/>
+  <circle cx="580" cy="190" r="5" fill="#0f766e"/><circle cx="624" cy="206" r="5" fill="#0f766e"/>
+  <circle cx="668" cy="184" r="5" fill="#0f766e"/><circle cx="712" cy="200" r="5" fill="#0f766e"/>
+  <circle cx="756" cy="192" r="5" fill="#0f766e"/>
+
+  <text x="56" y="284" font-size="13" fill="#b45309">延迟忽高忽低：超时的节点可能在正常通信，判定不可信</text>
+  <text x="386" y="284" font-size="13" fill="#0f766e">所有点都压在虚线以下：超时才意味着「真出了问题」</text>
+  <text x="40" y="340" font-size="12" fill="#78716c">注意：GST 是理论上的分界点，运行中只能事后看出「网络已稳定」，无法提前知道它已到来</text>
+</svg>

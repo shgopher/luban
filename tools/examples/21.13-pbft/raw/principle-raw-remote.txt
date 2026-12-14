@@ -1,0 +1,26 @@
+=== 任意两个 quorum 的最小交集（穷举所有集合对）===
+n    q    最小交集       可不相交       场景
+4    3    2          false      任意两组必相交
+7    5    3          false      任意两组必相交
+4    2    0          true       反例 [0 1] 与 [2 3] 完全不相交
+3    2    1          false      任意两组必相交
+
+=== 每请求消息数（n 个副本，含主）===
+n    pre-prepare  prepare    commit     reply    合计      
+4    3            9          12         4        28      
+7    6            36         42         7        91      
+10   9            81         90         10       190     
+注：不含签名、重传、checkpoint 与 new-view；渐近为 2n²。
+
+=== 三阶段状态账（n=4, f=1, req=pay-7, d=fab5356d）===
+阶段        证据门槛                      推进后的状态
+pre-prepare  主给出 (v=1, seq=7, d)            assigned：序号 7 临时绑定 d
+prepare      自己 + 2f=2 份同 (v,seq,d)         prepared：本视图内不再是别的值
+commit       自己 + 2f=2 份同 (v,seq,d)         committed-local：可以执行并回复
+reply        client 收到 f+1=2 份相同回复          done：至少一份来自诚实副本
+反例           seq=8 收到 dA 与 dB 两个值           equivocation 已识别，不提交
+
+=== 视图切换：旧 commit 与新 view-change 的交集 ===
+n=4 f=1：commit quorum=[0 1 2]，view-change quorum=[1 2 3]，交集=[1 2]
+(2f+1)+(2f+1)-(3f+1)=2，其中至多 1 个作恶，至少 1 个诚实
+结论：新主必然看到 pay-7 的 commit 证据，new-view 重放它

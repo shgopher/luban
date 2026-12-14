@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" width="900" height="640" role="img" aria-label="第25章骨架图：同一行被两个写者覆盖开始，先按冲突率选悲观锁或乐观版本，再用MVCC让读写互不等待；撞上后经冲突检测与业务语义决定策略，重试重发交给幂等去重，最后分别用分布式快照拍全局账、用CRDT合并多副本">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:17px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:20px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#4b5563}
+      .ln{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect class="bg" width="900" height="640"/>
+  <text class="h" x="36" y="42">第 25 章骨架：先让冲突少发生，再让撞上与重发变得无害</text>
+
+  <rect class="amber" x="36" y="76" width="828" height="70"/>
+  <text class="t" x="56" y="105">典型场景：小陈和运营都读到 status=created、version=0，各自写回，先写的那次被盖掉</text>
+  <text class="s" x="56" y="131">同一根线还会长出：扣款回调重发两次、断网的两个副本各改一份购物车</text>
+
+  <rect class="box" x="36" y="182" width="248" height="92"/>
+  <text class="t" x="54" y="212">25.1 悲观 / 乐观并发</text>
+  <text class="s" x="54" y="238">先锁再改 ： 提交时验版本</text>
+  <text class="s" x="54" y="260">按冲突率选等待还是重试</text>
+
+  <rect class="box" x="326" y="182" width="248" height="92"/>
+  <text class="t" x="344" y="212">25.2 MVCC</text>
+  <text class="s" x="344" y="238">写留新版本 ， 读按快照挑</text>
+  <text class="s" x="344" y="260">旧版本要等长事务结束才清</text>
+
+  <rect class="amber" x="616" y="182" width="248" height="92"/>
+  <text class="t" x="634" y="212">第一道门：冲突率</text>
+  <text class="s" x="634" y="238">低冲突重试划算 ， 高冲突排队划算</text>
+  <text class="s" x="634" y="260">这是选型入口 ， 不是唯一答案</text>
+
+  <rect class="box" x="36" y="318" width="400" height="88"/>
+  <text class="t" x="54" y="348">25.3 冲突检测与解决</text>
+  <text class="s" x="54" y="374">先问业务语义 ， 再判并发与因果</text>
+  <text class="s" x="54" y="394">购物车合起来 ， 余额必须拒一笔</text>
+
+  <rect class="amber" x="476" y="318" width="388" height="88"/>
+  <text class="t" x="494" y="348">第二道门：业务语义</text>
+  <text class="s" x="494" y="374">检测只说撞没撞 ， 不替你决定留谁</text>
+  <text class="s" x="494" y="394">时间戳最大不等于业务上该赢</text>
+
+  <rect class="box" x="182" y="446" width="536" height="86"/>
+  <text class="t" x="200" y="476">25.4 幂等设计与去重</text>
+  <text class="s" x="200" y="502">稳定幂等键 → 唯一约束裁决 → 结果一起存；让重试不产生第二次副作用</text>
+
+  <rect class="blue" x="36" y="548" width="400" height="60"/>
+  <text class="t" x="54" y="575">25.5 分布式快照：拍一份全局账</text>
+  <text class="s" x="54" y="597">进程状态 + 在途消息 ， 少一项就不平</text>
+
+  <rect class="blue" x="464" y="548" width="400" height="60"/>
+  <text class="t" x="482" y="575">25.6 CRDT：让副本自己合</text>
+  <text class="s" x="482" y="597">乱序、重复合并同一结果 ， 拒绝型约束除外</text>
+
+  <path class="ln" d="M160 146 L160 178"/>
+  <path class="ln" d="M284 274 L284 314"/>
+  <path class="ln" d="M436 274 L436 314"/>
+  <path class="ln" d="M284 406 L284 442"/>
+  <path class="ln" d="M436 406 L436 442"/>
+  <path class="ln" d="M330 532 L236 544"/>
+  <path class="ln" d="M570 532 L664 544"/>
+
+  <text class="s" x="36" y="632">青色：机制与主场　橙色：问题与选型门　蓝色：多进程场景的两种收场方式</text>
+</svg>

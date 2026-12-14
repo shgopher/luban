@@ -1,0 +1,11 @@
+漂移周期 8s: epsilon=800us wait=1600us
+漂移周期 64s: epsilon=6400us wait=12800us
+漂移周期 300s: epsilon=30000us wait=60000us
+Lamport: a=1 b=2 c=3 d=4 e1=1 e2=2 e3=3
+Lamport 判定: b->c=true a||e1=true a/e3=no-cause d/e3=no-cause
+向量 [1 0 0] [2 0 0] [2 1 0] [2 2 0] [0 0 1]
+向量判定: b->c=true a||e=true d||e=true
+HLC: (100,0)->(100,1)->(101,0) 回拨后=(101,1)
+TrueTime A: [10:00:00.009200, 10:00:00.010800] 宽=1.600ms
+TrueTime B: [10:00:00.011200, 10:00:00.012800]（B 读数晚 2ms）
+TrueTime 判定: A.latest<B.earliest=true；只有此式成立才敢说 A 先于 B

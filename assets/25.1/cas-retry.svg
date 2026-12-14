@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" width="880" height="330" role="img" aria-label="生产版两个数据库会话的乐观锁时间线：A 读到版本 0，B 先以版本 0 更新成功，A 用旧版本更新影响行数为 0，重读到版本 1 后重试成功，最终版本 2">
+  <rect width="880" height="330" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700">生产版：一次乐观冲突，重读后成功</text>
+    <text x="24" y="56" font-size="13" fill="#6b7280">orders251 表，id=43210，初值 status=created、version=0</text>
+
+    <line x1="215" y1="74" x2="215" y2="300" stroke="#0f766e" stroke-width="2"/>
+    <line x1="520" y1="74" x2="520" y2="300" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="150" y="90" font-size="14" font-weight="700" fill="#0f766e">会话 A</text>
+    <text x="455" y="90" font-size="14" font-weight="700" fill="#1d4ed8">会话 B</text>
+
+    <rect x="24" y="100" width="180" height="46" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="36" y="120" font-size="12">读：v=0, created</text>
+    <text x="36" y="138" font-size="12">记下旧版本 0</text>
+    <path d="M204 123 L211 123" stroke="#0f766e" stroke-width="1.5" marker-end="url(#a-teal)"/>
+
+    <rect x="530" y="160" width="180" height="46" rx="6" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="542" y="180" font-size="12">CAS(v=0)：更新成功</text>
+    <text x="542" y="198" font-size="12">影响行数=1，v=1</text>
+    <path d="M530 183 L523 183" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#a-blue)"/>
+
+    <rect x="24" y="164" width="180" height="60" rx="6" fill="#fff7ed" stroke="#b45309"/>
+    <text x="36" y="184" font-size="12" fill="#b45309">仍用旧 v=0 提交</text>
+    <text x="36" y="202" font-size="12" fill="#b45309">影响行数=0</text>
+    <text x="36" y="218" font-size="11">→ 判定为冲突</text>
+
+    <rect x="24" y="240" width="180" height="46" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="36" y="260" font-size="12">重读：v=1</text>
+    <text x="36" y="278" font-size="12">CAS(v=1)：影响行数=1</text>
+    <path d="M204 263 L211 263" stroke="#0f766e" stroke-width="1.5" marker-end="url(#a-teal)"/>
+
+    <rect x="300" y="304" width="280" height="20" rx="4" fill="#ffffff" stroke="#6b7280"/>
+    <text x="312" y="318" font-size="11">最终：status=paid_by_A，version=2</text>
+
+    <text x="530" y="240" font-size="12" fill="#6b7280">SQL：</text>
+    <text x="530" y="260" font-size="11" fill="#6b7280">UPDATE ... WHERE id=? AND version=?</text>
+    <text x="530" y="278" font-size="11" fill="#6b7280">驱动返回 RowsAffected</text>
+  </g>
+  <defs>
+    <marker id="a-teal" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="a-blue" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

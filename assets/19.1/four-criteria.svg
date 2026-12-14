@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="分区键四个判据关系图：高基数决定分片数上限，负载均匀决定会不会单片过热，查询收敛决定一次查询打几片，热点可拆决定超级热点能否打散，四者常互相冲突需按业务排优先级">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:15px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:18px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#4b5563}
+      .red{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#b45309}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="430"/>
+  <text class="h" x="30" y="38">一把分区键，四把尺子——冲突时按业务排优先级</text>
+
+  <rect class="box" x="40" y="62" width="400" height="140"/>
+  <text class="h" x="58" y="92">① 高基数（可选值够多）</text>
+  <text class="t" x="58" y="120">问：这个字段有多少种取值？</text>
+  <text class="s" x="58" y="146">user_id 上百万 → 能撑很多片</text>
+  <text class="s" x="58" y="170">status 只有 2 种 → 最多 2 片有数据</text>
+  <text class="red" x="58" y="194">不满足 → 分片数被枚举值锁死</text>
+
+  <rect class="blue" x="480" y="62" width="400" height="140"/>
+  <text class="h" x="498" y="92">② 负载均匀（三样都匀）</text>
+  <text class="t" x="498" y="120">问：key 数、请求量、存储量都匀吗？</text>
+  <text class="s" x="498" y="146">哈希只匀 key 数，不管业务热度</text>
+  <text class="s" x="498" y="170">40% 请求砸一个用户 → 那片 8 倍</text>
+  <text class="red" x="498" y="194">不满足 → 单片过热，扩容也救不了</text>
+
+  <rect class="blue" x="40" y="222" width="400" height="140"/>
+  <text class="h" x="58" y="252">③ 查询收敛（主查询打几片）</text>
+  <text class="t" x="58" y="280">问：最高频的查询只打一片吗？</text>
+  <text class="s" x="58" y="306">按 user_id 查订单 → 1 片（收敛）</text>
+  <text class="s" x="58" y="330">按 amount 查 → 16 片（fan-out）</text>
+  <text class="red" x="58" y="354">不满足 → 每次查询扇出全片，尾延迟爆</text>
+
+  <rect class="amber" x="480" y="222" width="400" height="140"/>
+  <text class="h" x="498" y="252">④ 热点可拆（超级热点能否打散）</text>
+  <text class="t" x="498" y="280">问：爆款 / 大客户能拆子键吗？</text>
+  <text class="s" x="498" y="306">user-0 拆成 16 个加盐子键</text>
+  <text class="s" x="498" y="330">单片占比 51.4% → 13.8%</text>
+  <text class="red" x="498" y="354">代价 → 这个 key 的查询要 fan-out 16 片</text>
+
+  <text class="s" x="40" y="396">冲突无处不在：加盐拆热点（④）→ 查询从收敛（③）变 fan-out；换键求均匀（②）→ 主查询可能不再收敛。</text>
+  <text class="s" x="40" y="416">所以顺序是：先保主查询收敛，再看负载匀不匀，最后处理热点——没有一把键四条全满。</text>
+</svg>

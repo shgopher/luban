@@ -1,0 +1,43 @@
+########## 生产版真实回显 2026-12-13 远程 MySQL 8.0.46 ##########
+### 场景0 reset
+reset OK: cart:sku1 -> content={} v=[0 0 0]
+### 场景1 因果写 A [1 0 0]
+write content="{\"sku1\":\"A by p1\"}" dry=false
+  库内 v=[0 0 0] 请求 v=[1 0 0]
+  => 接受：因果后继，已覆盖 (rc=0)
+rc=0
+### 场景2 因果写 B [1 1 0]
+write content="{\"sku1\":\"B by p2\"}" dry=false
+  库内 v=[1 0 0] 请求 v=[1 1 0]
+  => 接受：因果后继，已覆盖 (rc=0)
+rc=0
+### 场景3 幂等
+write content="{\"sku1\":\"dup\"}" dry=false
+  库内 v=[1 1 0] 请求 v=[1 1 0]
+  => 幂等：向量相同，不重写 (rc=0)
+rc=0
+### 场景4 stale
+write content="{\"sku1\":\"stale p1\"}" dry=false
+  库内 v=[1 1 0] 请求 v=[1 0 0]
+  => 拒绝：stale 写（请求因果先于库内值） (rc=3)
+rc=3
+### 场景5 并发冲突
+write content="{\"sku1\":\"C by p3\"}" dry=false
+  库内 v=[1 1 0] 请求 v=[0 0 1]
+  => 拒绝：并发写冲突（向量不可比），请合并后重试 (rc=4)
+rc=4
+### 场景6 show
+show: cart:sku1 content="{\"sku1\":\"B by p2\"}" v=[1 1 0]
+### 场景7 dry-run
+write content="{\"sku1\":\"dryrun\"}" dry=true
+  库内 v=[1 1 0] 请求 v=[1 1 1]
+  => 演练：因果后继，dry-run 不落库 (rc=0)
+rc=0
+### 场景8 show
+show: cart:sku1 content="{\"sku1\":\"B by p2\"}" v=[1 1 0]
+### 失败路径 缺 DSN
+FATAL: VC_DSN 未设置（DSN 由环境变量注入，口令不入库）
+rc=2
+### 失败路径 拒连
+FATAL: db.Ping: dial tcp 127.0.0.1:1: connect: connection refused
+rc=2
