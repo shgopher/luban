@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" role="img" aria-label="收包时内核三个主体之间的队列交接与三级缓冲">
+  <rect width="960" height="480" fill="#fcfbf8"/>
+  <text x="36" y="40" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1d4ed8">一个包为什么要倒三次手</text>
+  <text x="36" y="66" font-family="sans-serif" font-size="14" fill="#333">软中断不能久等，进程不一定在读，协议栈得给包找个落脚处。</text>
+
+  <g font-family="sans-serif" font-size="14">
+    <rect x="36" y="100" width="180" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="52" y="124">软中断（不能久占 CPU）</text><text x="52" y="144">tcp_v4_rcv 跑在这里</text>
+
+    <rect x="300" y="100" width="180" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="316" y="124">内核协议栈</text><text x="316" y="144">进程没读时也要存包</text>
+
+    <rect x="564" y="100" width="180" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="580" y="124">用户态进程</text><text x="580" y="144">read() 时取数据</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M216 128 L300 128"/><path d="M480 128 L564 128"/>
+  </g>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+
+  <g font-family="sans-serif" font-size="13" fill="#111">
+    <rect x="36" y="200" width="708" height="44" rx="8" fill="#fff" stroke="#b45309"/>
+    <text x="52" y="228">sock_owned_by_user(sk) 为真 → tcp_add_backlog 放 sk_backlog，立刻退出软中断（失败即丢）</text>
+    <rect x="36" y="256" width="708" height="44" rx="8" fill="#fff" stroke="#b45309"/>
+    <text x="52" y="284">为假且 tcp_low_latency=0 → tcp_prequeue 放 prequeue，推迟到进程上下文（多一段时延）</text>
+    <rect x="36" y="312" width="708" height="44" rx="8" fill="#fff" stroke="#b45309"/>
+    <text x="52" y="340">其余 → tcp_v4_do_rcv → 按序入 sk_receive_queue；乱序留 out_of_order_queue 等缺口补上</text>
+  </g>
+
+  <text x="36" y="394" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f766e">三级缓冲，哪级先满就记在哪级</text>
+  <g font-family="sans-serif" font-size="13" fill="#111">
+    <rect x="36" y="408" width="240" height="48" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="52" y="430">驱动 ring</text><text x="52" y="448">ethtool -g / -S</text>
+    <rect x="300" y="408" width="240" height="48" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="316" y="430">每 CPU backlog</text><text x="316" y="448">netdev_max_backlog / softnet_stat</text>
+    <rect x="564" y="408" width="240" height="48" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="580" y="430">socket 接收队列</text><text x="580" y="448">sk_rmem_alloc / ss -tn Recv-Q</text>
+  </g>
+</svg>

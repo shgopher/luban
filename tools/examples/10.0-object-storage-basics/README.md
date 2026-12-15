@@ -13,9 +13,10 @@
 | `principle-raw.txt` | 原理版的原始输出（PUT 成功、方法/签名/过期三种 403） |
 | `raw.txt` | 生产版的原始输出（远程 Linux 服务器上的 MinIO + mc 全流程） |
 | `run.sh` | 一键跑生产版的脚本（在 Linux 机器上执行；含下载校验、起、连、验、退） |
-| `ilm.json` | 生命周期规则样例（正文用 `mc ilm rule add` 命令，留此文件供对照） |
+| `remote-principle-20261214.txt` | 2026-12-14 本机 Go 1.27 与远程 Go 1.24.5 复跑原理版的完整回显 |
+| `raw-rerun-20261214.txt` | 2026-12-14 远程 Ubuntu 上修正下载链接后复跑生产版的回显 |
 
-## 原理版怎么跑（本机 Go 1.27，无需装任何组件）
+## 原理版怎么跑（Go 1.22 及以上，无需装任何组件）
 
 ```bash
 cd src
@@ -31,11 +32,12 @@ curl -w '\nHTTP=%{http_code}\n' 'http://127.0.0.1:19100/photo-backup/note.txt?ex
 
 ```bash
 # 需要：Ubuntu 24.04、root、能访问 github.com、端口 9000/9001 空闲
-./run.sh                      # 约 1 分钟；下载两个固定版本二进制并校验，跑完自动清理
+WORK=/opt/minio-demo10 ./run.sh   # 约 1 分钟；下载固定版本并校验，跑完删自建桶、停服务，数据目录保留供检查
 ```
 
 正文里所有 `mc` 命令与回显都出自 `raw.txt`，可逐条对照。笔记：
 
+- `src/go.mod` 钉在 `go 1.22`：本机 Go 1.27.1 与远程 Go 1.24.5 都能直接 `go run`；原先写成 `1.27.1` 会让 1.24 远端拒绝编译，已在 2026-12-14 复核并修正。
 - `mc cp --part-size 5MiB` 在这个版本**不存在**（`raw.txt` 保留了原文报错）；分片由 `mc cp` 自动做，证据是 25 MiB 对象的 ETag 带 `-2` 后缀。
 - 预签名下载用 `mc share download` 生成 URL，再 `curl` 匿名 GET；改签名一位得到 `SignatureDoesNotMatch`，`--expire 1s` 等 3 秒得到 `Request has expired`。
 - 生命周期用 `mc ilm rule add --expire-days 7 --prefix tmp/`；`mc stat` 里 `ILM: Enabled` 是启用判据。

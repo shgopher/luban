@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="一次动态请求的耗时拆解：建连、请求上行、源站处理、响应下行四段，建连和往返是动态加速能压的部分">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="340" y="28" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1c1917">一次动态请求的耗时：动态加速只压得动前两段</text>
+
+  <text x="24" y="70" font-family="sans-serif" font-size="13" fill="#57534e">时间轴 →</text>
+  <line x1="24" y1="86" x2="656" y2="86" stroke="#78716c" stroke-width="1.5" marker-end="url(#a)"/>
+
+  <rect x="24" y="100" width="200" height="46" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="124" y="120" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">建连 DNS+TCP+TLS</text>
+  <text x="124" y="137" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">300–600ms · 3 RTT 起</text>
+
+  <rect x="232" y="100" width="150" height="46" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="307" y="120" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">请求上行</text>
+  <text x="307" y="137" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">100–200ms · 含重传</text>
+
+  <rect x="390" y="100" width="120" height="46" rx="7" fill="#e7e5e4" stroke="#78716c" stroke-width="2"/>
+  <text x="450" y="120" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#57534e">源站处理</text>
+  <text x="450" y="137" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#78716c">20–200ms</text>
+
+  <rect x="518" y="100" width="138" height="46" rx="7" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="587" y="120" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">响应下行</text>
+  <text x="587" y="137" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">100–200ms · 可压缩</text>
+
+  <path d="M24 172 Q124 190 382 172" fill="none" stroke="#b45309" stroke-width="2"/>
+  <text x="203" y="200" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">动态加速主战场：就近接入 + 连接复用 + 骨干回源</text>
+  <text x="474" y="200" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#78716c">CDN 压不动，要优化应用</text>
+
+  <rect x="24" y="228" width="632" height="52" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="250" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">结论：跨境访问的主要成本是「建连 + 往返次数」，不是带宽</text>
+  <text x="340" y="269" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">先量「建连占比」，再决定要不要买加速；源站占大头时加速帮不上忙</text>
+</svg>

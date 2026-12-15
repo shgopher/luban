@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="t d">
+<title id="t">VTEP 五步找到对方：先组播问，后单播答</title>
+<desc id="d">VM1 发 ARP 广播，VTEP1 封进 VXLAN 组播，VTEP2 收到后本地广播，VM2 应答走单播回 VTEP1，双方学到 MAC 与 VTEP 的对应后改为单播。</desc>
+<rect width="680" height="360" fill="#fcfbf8"/>
+<text x="24" y="30" font-size="17" font-weight="700" fill="#1f2937">VTEP 学习：第二条包为什么不用再问</text>
+<rect x="24" y="52" width="176" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="40" y="76" font-size="14" fill="#0f766e" font-weight="700">左边：VM1 / VTEP1</text>
+<text x="40" y="99" font-size="12" fill="#374151">已知自己，不知 VM2 的 MAC</text>
+<rect x="480" y="52" width="176" height="64" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="496" y="76" font-size="14" fill="#0f766e" font-weight="700">右边：VM2 / VTEP2</text>
+<text x="496" y="99" font-size="12" fill="#374151">IGMP 已加入同一组播组</text>
+<path d="M200 84 H480" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="248" y="76" font-size="12" fill="#b45309">① IGMP 入组</text>
+<path d="M200 130 H480" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+<text x="220" y="122" font-size="12" fill="#b45309">③ ARP 广播封进 VXLAN，组播 @all</text>
+<path d="M480 170 H200" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)"/>
+<text x="248" y="162" font-size="12" fill="#1d4ed8">⑤ 应答单播回源 VTEP1</text>
+<text x="240" y="202" font-size="12" fill="#374151">② VM1 先发本机 ARP：谁是 10.0.0.2？</text>
+<text x="240" y="226" font-size="12" fill="#374151">④ VTEP2 本地广播，VM2 回「我在这里」</text>
+<rect x="24" y="252" width="632" height="44" rx="8" fill="#fff8ec" stroke="#b45309" stroke-width="2"/>
+<text x="40" y="280" font-size="13" fill="#b45309"> learned：FDB 里记下「VM2 的 MAC → 172.19.0.2」，下一包直接单播封装</text>
+<rect x="24" y="310" width="632" height="38" rx="8" fill="#eef4ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="40" y="335" font-size="13" fill="#1d4ed8">静态替代：示例用 remote + FDB 手工指定对端，跳过组播发现，排障判据仍是 FDB 里有没有 dst</text>
+<defs>
+<marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker>
+<marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#1d4ed8"/></marker>
+</defs>
+</svg>

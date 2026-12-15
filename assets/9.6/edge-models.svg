@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-label="边缘计算模型：三种下沉形态（边缘函数、边缘 KV 配置、边缘容器）与四条硬约束，以及一次请求在边缘判定后是本地应答还是回源">
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a-teal" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#0f766e"/></marker>
+    <marker id="a-amber" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#1f2937">
+    <text x="28" y="34" font-size="20" font-weight="700">边缘计算模型：把「判定」放在离用户最近的地方</text>
+    <text x="28" y="58" font-size="13">左：三种下沉形态，能力从轻到重　右：一次请求的两条出口与四条硬约束</text>
+
+    <!-- 左：三种模型 -->
+    <text x="28" y="92" font-size="14" font-weight="700" fill="#0f766e">三种形态</text>
+    <rect x="28" y="104" width="360" height="82" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="44" y="128" font-size="14" font-weight="700">边缘函数（钩子）</text>
+    <text x="44" y="150" font-size="12">改请求 / 验签 / 分流 / 直接应答</text>
+    <text x="44" y="172" font-size="12">毫秒级，几十 MB，实例随时换</text>
+
+    <rect x="28" y="196" width="360" height="82" rx="8" fill="#fff5e6" stroke="#b45309" stroke-width="1.5"/>
+    <text x="44" y="220" font-size="14" font-weight="700">边缘 KV / 配置</text>
+    <text x="44" y="242" font-size="12">灰度名单 / 路由表 / 机器人名单</text>
+    <text x="44" y="264" font-size="12">读多写少，最终一致（秒级传播）</text>
+
+    <rect x="28" y="288" width="360" height="82" rx="8" fill="#eaf0fb" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="44" y="312" font-size="14" font-weight="700">边缘容器</text>
+    <text x="44" y="334" font-size="12">图片缩放 / 轻量 SSR / 边缘网关</text>
+    <text x="44" y="356" font-size="12">冷启动慢，成本与运维接近中心</text>
+
+    <text x="28" y="404" font-size="12">选择顺序：配置能解决就不写函数，函数能解决就不上容器</text>
+
+    <!-- 右：请求流程 -->
+    <text x="430" y="92" font-size="14" font-weight="700" fill="#0f766e">一次请求的两条出口</text>
+    <rect x="430" y="110" width="110" height="44" rx="8" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="485" y="138" font-size="13" text-anchor="middle">用户请求</text>
+
+    <rect x="600" y="104" width="230" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="715" y="126" font-size="13" font-weight="700" text-anchor="middle">边缘：几毫秒的判定</text>
+    <text x="715" y="148" font-size="12" text-anchor="middle">验签 · 灰度 · 重写 · 命中缓存</text>
+    <path d="M540 132 L596 132" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#a-teal)"/>
+
+    <rect x="600" y="196" width="230" height="50" rx="8" fill="#dcf5e6" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="715" y="227" font-size="13" font-weight="700" text-anchor="middle">本地应答：不回源</text>
+    <path d="M715 160 L715 192" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#a-teal)"/>
+
+    <rect x="600" y="282" width="230" height="50" rx="8" fill="#fff5e6" stroke="#b45309" stroke-width="1.5"/>
+    <text x="715" y="313" font-size="13" font-weight="700" text-anchor="middle">回源：中心做业务与数据</text>
+    <path d="M830 160 L866 160 L866 264" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a-amber)"/>
+
+    <text x="430" y="372" font-size="14" font-weight="700" fill="#b45309">四条硬约束（越界就放回中心）</text>
+    <g font-size="12">
+      <rect x="430" y="386" width="104" height="30" rx="6" fill="#fff5e6" stroke="#b45309"/><text x="482" y="406" text-anchor="middle">无状态</text>
+      <rect x="542" y="386" width="104" height="30" rx="6" fill="#fff5e6" stroke="#b45309"/><text x="594" y="406" text-anchor="middle">有时限</text>
+      <rect x="654" y="386" width="104" height="30" rx="6" fill="#fff5e6" stroke="#b45309"/><text x="706" y="406" text-anchor="middle">存储小</text>
+      <rect x="766" y="386" width="104" height="30" rx="6" fill="#fff5e6" stroke="#b45309"/><text x="818" y="406" text-anchor="middle">一致性弱</text>
+    </g>
+    <text x="430" y="444" font-size="12">边缘负责快，中心负责对；超出四条的逻辑不该下沉</text>
+  </g>
+</svg>

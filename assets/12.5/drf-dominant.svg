@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="DRF 主导份额图：A 的 CPU 份额 0.083 内存份额 0.167 主导是内存；B 的 CPU 0.250 内存 0.042 主导是 CPU；C 的 CPU 0.167 内存 0.083 主导是 CPU">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">DRF：把两维压成一个数 d = max(CPU 份额, 内存份额)</text>
+  <text x="24" y="56" font-family="sans-serif" font-size="13" fill="#555">集群 12 核 / 24 GiB；条越长份额越大，深色那根是主导资源。scale：300px = 100% 容量。</text>
+
+  <g font-family="sans-serif" font-size="13" fill="#333">
+    <text x="24" y="100">A (1核,4G)</text>
+    <rect x="150" y="82" width="25" height="16" fill="#93c5fd"/>
+    <rect x="150" y="104" width="50" height="16" fill="#b45309"/>
+    <text x="210" y="96" fill="#1d4ed8">CPU 0.083</text>
+    <text x="210" y="118" fill="#b45309">内存 0.167 ← 主导</text>
+    <text x="440" y="106" font-weight="bold" fill="#b45309">d=0.167</text>
+
+    <text x="24" y="178">B (3核,1G)</text>
+    <rect x="150" y="160" width="75" height="16" fill="#0f766e"/>
+    <rect x="150" y="182" width="13" height="16" fill="#fcd34d"/>
+    <text x="236" y="174" fill="#0f766e">CPU 0.250 ← 主导</text>
+    <text x="236" y="196" fill="#b45309">内存 0.042</text>
+    <text x="440" y="184" font-weight="bold" fill="#0f766e">d=0.250</text>
+
+    <text x="24" y="256">C (2核,2G)</text>
+    <rect x="150" y="238" width="50" height="16" fill="#0f766e"/>
+    <rect x="150" y="260" width="25" height="16" fill="#fcd34d"/>
+    <text x="210" y="252" fill="#0f766e">CPU 0.167 ← 主导</text>
+    <text x="210" y="274" fill="#b45309">内存 0.083</text>
+    <text x="440" y="262" font-weight="bold" fill="#0f766e">d=0.167</text>
+  </g>
+
+  <line x1="24" y1="292" x2="656" y2="292" stroke="#d9d3c7"/>
+  <text x="24" y="316" font-family="sans-serif" font-size="13" fill="#1d4ed8">每次把下一份资源给 d 最小且放得下的人；A 与 C 同为 0.167 时按固定顺序取 A。</text>
+</svg>

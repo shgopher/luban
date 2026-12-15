@@ -1,0 +1,23 @@
+Safe mode is OFF
+== 故障前 ==
+	Under replicated blocks: 0
+Live datanodes (3):
+The filesystem under path '/demo/demo.bin' is HEALTHY
+kill -9 2119890 （这是 /rack-c 的 DataNode，本脚本自己启动的进程）
+== 故障后：欠副本 ==
+Rack: /rack-a
+   10.99.0.11:50012 (10.99.0.11) In Service
+Rack: /rack-b
+   10.99.0.12:50013 (10.99.0.12) In Service
+Rack: /rack-c
+   10.99.0.13:50014 (10.99.0.13) In Service
+	Under replicated blocks: 6
+Live datanodes (2):
+Dead datanodes (1):
+
+The filesystem under path '/demo/demo.bin' is HEALTHY
+== 恢复后 ==
+	Under replicated blocks: 0
+Live datanodes (3):
+The filesystem under path '/demo/demo.bin' is HEALTHY
+done

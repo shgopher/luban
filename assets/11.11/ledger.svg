@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" role="img" aria-label="十个包的整数账：抓包可见八个，应用读到四个，各层丢包计数逐项对齐">
+  <rect width="960" height="420" fill="#fcfbf8"/>
+  <text x="36" y="40" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1d4ed8">十包的账：抓到 ≠ 收到</text>
+  <text x="36" y="66" font-family="sans-serif" font-size="14" fill="#333">输入是 10 个固定编号的包，每个包只停在一个位置；图中数字与 principle 版输出逐字一致。</text>
+
+  <g font-family="sans-serif" font-size="14" fill="#111">
+    <rect x="36" y="96" width="888" height="44" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="56" y="124">入网卡 10</text>
+    <text x="360" y="124">摄像头可见 8（过了 ring，才到 L2）</text>
+    <text x="720" y="124">应用读到 4</text>
+  </g>
+
+  <g font-family="sans-serif" font-size="13">
+    <rect x="36" y="164" width="168" height="64" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="52" y="188">① 链路丢 1</text><text x="52" y="210">包 2</text>
+    <rect x="220" y="164" width="168" height="64" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="236" y="188">② ring 丢 1</text><text x="236" y="210">包 4</text>
+    <rect x="404" y="164" width="168" height="64" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="420" y="188">④ netfilter 丢 2</text><text x="420" y="210">包 6、9</text>
+    <rect x="588" y="164" width="168" height="64" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="604" y="188">⑤ accept 队列丢 1</text><text x="604" y="210">包 7</text>
+    <rect x="772" y="164" width="152" height="64" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="788" y="188">⑥ 应用未读 1</text><text x="788" y="210">包 10（排队）</text>
+  </g>
+
+  <line x1="36" y1="254" x2="924" y2="254" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 5"/>
+  <text x="36" y="284" font-family="sans-serif" font-size="14" fill="#1d4ed8">摄像头上方可见 8 个：包 6、7、9、10 都被看到，但都没被应用读到。</text>
+
+  <g font-family="sans-serif" font-size="15" fill="#111">
+    <rect x="36" y="308" width="888" height="44" rx="8" fill="#fff" stroke="#0f766e"/>
+    <text x="56" y="337">全量对账：10 = 1 + 1 + 2 + 1 + 1 + 4　（链路、ring、netfilter、accept、未读、读到）</text>
+    <rect x="36" y="366" width="888" height="44" rx="8" fill="#fff" stroke="#0f766e"/>
+    <text x="56" y="395">可见对账：8 = 2 + 1 + 1 + 4　（netfilter、accept、未读、读到）</text>
+  </g>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-labelledby="t d">
+  <title id="t">同一批 12 个包：单路串行与四路分摊</title>
+  <desc id="d">左侧全部软中断落在 CPU0，由一根 ksoftirqd 线程串行处理 12 轮；右侧四个 CPU 各有 3 个包，3 轮做完。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="17" fill="#0f766e" font-weight="bold">分摊账：包数没变，排队轮数从 12 变成 3</text>
+
+  <rect x="24" y="56" width="290" height="218" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="40" y="82" font-family="sans-serif" font-size="14" fill="#b45309" font-weight="bold">单队列：全部压在 CPU0</text>
+  <rect x="40" y="98" width="258" height="34" rx="5" fill="#b45309" opacity="0.16"/>
+  <text x="52" y="121" font-family="monospace" font-size="12" fill="#b45309">NET_RX × 12 → ksoftirqd/0</text>
+  <g fill="#b45309">
+    <rect x="40" y="152" width="17" height="17" rx="3"/><rect x="63" y="152" width="17" height="17" rx="3"/>
+    <rect x="86" y="152" width="17" height="17" rx="3"/><rect x="109" y="152" width="17" height="17" rx="3"/>
+    <rect x="132" y="152" width="17" height="17" rx="3"/><rect x="155" y="152" width="17" height="17" rx="3"/>
+    <rect x="178" y="152" width="17" height="17" rx="3"/><rect x="201" y="152" width="17" height="17" rx="3"/>
+    <rect x="224" y="152" width="17" height="17" rx="3"/><rect x="247" y="152" width="17" height="17" rx="3"/>
+    <rect x="270" y="152" width="17" height="17" rx="3"/>
+  </g>
+  <text x="40" y="196" font-family="sans-serif" font-size="13" fill="#475569">一根线程一次只处理一个包</text>
+  <text x="40" y="232" font-family="sans-serif" font-size="15" fill="#b45309" font-weight="bold">12 轮才排完</text>
+
+  <rect x="366" y="56" width="290" height="218" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="382" y="82" font-family="sans-serif" font-size="14" fill="#0f766e" font-weight="bold">RPS / 多队列：摊到四个 CPU</text>
+  <g font-family="monospace" font-size="12" fill="#0f766e">
+    <text x="382" y="116">CPU0: ▮▮▮ → ksoftirqd/0</text>
+    <text x="382" y="140">CPU1: ▮▮▮ → ksoftirqd/1</text>
+    <text x="382" y="164">CPU2: ▮▮▮ → ksoftirqd/2</text>
+    <text x="382" y="188">CPU3: ▮▮▮ → ksoftirqd/3</text>
+  </g>
+  <text x="382" y="232" font-family="sans-serif" font-size="15" fill="#0f766e" font-weight="bold">3 轮排完，少等 9 轮</text>
+  <text x="382" y="256" font-family="sans-serif" font-size="12" fill="#475569">代价：跨 CPU 传包会打 cache</text>
+</svg>

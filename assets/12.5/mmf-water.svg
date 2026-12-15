@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" width="680" height="270" role="img" aria-label="MMF 三步分配示意：总容量 12 格，先满足 U1 的 2 格最小需求，再满足 U2 的 8 格，最后两者各加 1 格到 3 格和 9 格">
+  <rect width="680" height="270" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">MMF：先喂最小需求，再一起抬高</text>
+  <text x="24" y="56" font-family="sans-serif" font-size="13" fill="#555">总容量 12 格；U1 至少要 2 格，U2 至少要 8 格。一上来对半劈，U2 的最小需求就没满足。</text>
+
+  <g font-family="sans-serif" font-size="13" fill="#333">
+    <text x="42" y="88" text-anchor="middle">第 1 步</text>
+    <text x="262" y="88" text-anchor="middle">第 2 步</text>
+    <text x="482" y="88" text-anchor="middle">第 3 步</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="1.5">
+    <rect x="42" y="100" width="150" height="120" rx="6" fill="none"/>
+    <rect x="262" y="100" width="150" height="120" rx="6" fill="none"/>
+    <rect x="482" y="100" width="150" height="120" rx="6" fill="none"/>
+  </g>
+
+  <g font-family="sans-serif" font-size="12" fill="#333">
+    <rect x="56" y="200" width="38" height="12" fill="#0f766e"/>
+    <text x="106" y="210">U2 0</text>
+    <text x="56" y="190">U1 拿到 2，剩 10</text>
+
+    <rect x="276" y="140" width="38" height="72" fill="#0f766e"/>
+    <rect x="316" y="200" width="38" height="12" fill="#b45309"/>
+    <text x="276" y="130">U1 2；U2 拿到 8，剩 2</text>
+
+    <rect x="496" y="130" width="38" height="82" fill="#0f766e"/>
+    <rect x="536" y="130" width="38" height="82" fill="#b45309"/>
+    <text x="496" y="120">各加 1：U1=3，U2=9</text>
+  </g>
+
+  <text x="24" y="252" font-family="sans-serif" font-size="13" fill="#1d4ed8">判据：谁最小先喂谁；喂完再一起抬高。份额不相等是允许的，饿死才不行。</text>
+</svg>

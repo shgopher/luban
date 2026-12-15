@@ -1,0 +1,67 @@
+== 环境 ==
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+VERSION_ID="24.04"
+go version go1.24.5 linux/amd64
+reedsolomon pinned: require github.com/klauspost/reedsolomon v1.14.2
+
+== 0. 造一个 128MiB 的真实文件 ==
+$ sha256sum src.bin
+81884c2306045efab175fae273c033a220e27e4a4a824dcbda97d3ad44bc8a4e  /root/luban-10.7-verify-20261214/run-final/src.bin
+
+== 1. 编码 EC 8+3 ==
+$ ./ecdemo encode src.bin data 8 3
+encoded: src_bytes=134217728 k=8 m=3 shards=11 shard_bytes=16777216 stored_bytes=184549376 src_sha256=81884c2306045efab175fae273c033a220e27e4a4a824dcbda97d3ad44bc8a4e
+$ ls -lh data/
+-rw-r--r-- 1 root root  99 Dec 14 13:56 meta.txt
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_00.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_01.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_02.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_03.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_04.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_05.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_06.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_07.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_08.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_09.bin
+-rw-r--r-- 1 root root 16M Dec 14 13:56 shard_10.bin
+$ cp -a data/. backup/   # 留一份干净分片，供回滚
+
+== 2. 失败路径 A：坏 2 块（<= m=3），应能重建 ==
+$ ./ecdemo verify data 8 3
+verify: all_shards_verifiable=false missing=shard_03.bin,shard_07.bin err=shard sizes do not match
+exit=3
+$ ./ecdemo rebuild data rebuilt-2lost.bin 8 3
+rebuilt: available=9/11 missing=shard_03.bin,shard_07.bin out_bytes=134217728 out_sha256=81884c2306045efab175fae273c033a220e27e4a4a824dcbda97d3ad44bc8a4e src_sha256=81884c2306045efab175fae273c033a220e27e4a4a824dcbda97d3ad44bc8a4e identical=true
+exit=0
+$ sha256sum rebuilt-2lost.bin
+81884c2306045efab175fae273c033a220e27e4a4a824dcbda97d3ad44bc8a4e  /root/luban-10.7-verify-20261214/run-final/rebuilt-2lost.bin
+
+== 3. 回滚：从备份拷回全部分片 ==
+$ cp -a backup/. data/
+$ ./ecdemo verify data 8 3
+verify: all_shards_verifiable=true missing=none err=<nil>
+exit=0
+
+== 4. 失败路径 B：坏 4 块（> m=3），应失败 ==
+$ ./ecdemo rebuild data rebuilt-4lost.bin 8 3
+rebuild_failed: available=7/11 missing=shard_01.bin,shard_02.bin,shard_03.bin,shard_08.bin err=too few shards given
+exit=2
+
+== 5. 回滚后再制造 1 个静默坏块（内容被改但文件还在） ==
+$ ./ecdemo verify data 8 3
+verify: all_shards_verifiable=false missing= err=<nil>
+exit=3
+$ mv shard_04.bin shard_04.bin.corrupt   # 把坏块当缺失块处理
+$ ./ecdemo rebuild data rebuilt-corrupt.bin 8 3
+rebuilt: available=10/11 missing=shard_04.bin out_bytes=134217728 out_sha256=81884c2306045efab175fae273c033a220e27e4a4a824dcbda97d3ad44bc8a4e src_sha256=81884c2306045efab175fae273c033a220e27e4a4a824dcbda97d3ad44bc8a4e identical=true
+exit=0
+$ sha256sum rebuilt-corrupt.bin
+81884c2306045efab175fae273c033a220e27e4a4a824dcbda97d3ad44bc8a4e  /root/luban-10.7-verify-20261214/run-final/rebuilt-corrupt.bin
+
+== 6. 可退：恢复备份并复核 ==
+$ cp -a backup/. data/
+$ ./ecdemo verify data 8 3
+verify: all_shards_verifiable=true missing=none err=<nil>
+exit=0
+$ find data -name "*.lost" -o -name "*.corrupt" | wc -l
+6

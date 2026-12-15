@@ -1,0 +1,21 @@
+# 11.7 原理版双端回显（2026-12-14）
+# 命令：cd tools/examples/11.7-bpf-bpftrace/principle && go run .
+# 本机：go1.27.1 darwin/arm64；远程：Ubuntu 24.04.1 / go1.24.5 linux/amd64
+# 两端输出逐字一致，sha1 26ee3c6447355a3719cf9e2a512f76d19fb0f1ce
+
+$ go version
+go version go1.27.1 darwin/arm64
+$ go run .
+bad        REJECT: unbounded loop       delivered=0 dropped=0
+no-attach  LOADED, NO EVENT: not attached delivered=0 dropped=0
+bad-helper REJECT: helper not allowed   delivered=0 dropped=0
+execve     ATTACHED                     delivered=3 dropped=1
+
+-- 远程：root@189.24.91.75:/root/luban-11.7-recheck-20261214/principle --
+$ go version
+go version go1.24.5 linux/amd64
+$ go run .
+bad        REJECT: unbounded loop       delivered=0 dropped=0
+no-attach  LOADED, NO EVENT: not attached delivered=0 dropped=0
+bad-helper REJECT: helper not allowed   delivered=0 dropped=0
+execve     ATTACHED                     delivered=3 dropped=1

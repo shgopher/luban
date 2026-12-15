@@ -1,0 +1,12 @@
+{
+  admin off
+  auto_https off
+  servers {
+    protocols h1 h2
+  }
+}
+
+https://localhost:443 {
+  tls /etc/caddy/certs/cert.pem /etc/caddy/certs/key.pem
+  respond "hello from {http.request.proto}" 200
+}

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="传统 read 加 write 的四次数据搬运路径：磁盘到页缓存、页缓存到用户缓冲、用户缓冲到 socket 缓冲、socket 缓冲到网卡，其中中间两次由 CPU 拷贝">
+  <rect width="960" height="360" fill="#fcfbf8"/>
+  <text x="40" y="48" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="24" font-weight="700" fill="#1f2937">传统 read + write：一份数据搬四次</text>
+  <text x="40" y="76" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">蓝色箭头 = DMA（设备自己搬）；橙色箭头 = CPU 执行拷贝（零拷贝要消掉的就是这两次）</text>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="15" text-anchor="middle">
+    <rect x="30" y="130" width="150" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="105" y="160" fill="#1f2937" font-weight="700">磁盘</text>
+    <text x="105" y="184" fill="#6b7280" font-size="13">文件在盘上的块</text>
+
+    <rect x="240" y="130" width="150" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="315" y="160" fill="#1f2937" font-weight="700">页缓存</text>
+    <text x="315" y="184" fill="#6b7280" font-size="13">内核里的文件页</text>
+
+    <rect x="450" y="130" width="150" height="76" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="525" y="160" fill="#1f2937" font-weight="700">用户缓冲</text>
+    <text x="525" y="184" fill="#6b7280" font-size="13">Go 里的 []byte</text>
+
+    <rect x="660" y="130" width="150" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="735" y="160" fill="#1f2937" font-weight="700">socket 缓冲</text>
+    <text x="735" y="184" fill="#6b7280" font-size="13">内核发送队列</text>
+
+    <rect x="860" y="130" width="70" height="76" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="895" y="160" fill="#1f2937" font-weight="700">网卡</text>
+    <text x="895" y="184" fill="#6b7280" font-size="13">发出</text>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" text-anchor="middle">
+    <path d="M180 168 L236 168" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)"/>
+    <text x="208" y="120" fill="#1d4ed8" font-weight="700">① DMA</text>
+
+    <path d="M390 168 L446 168" stroke="#b45309" stroke-width="3" marker-end="url(#arrow-amber)"/>
+    <text x="418" y="120" fill="#b45309" font-weight="700">② CPU</text>
+    <text x="418" y="228" fill="#92400e" font-size="12">read 拷贝</text>
+
+    <path d="M600 168 L656 168" stroke="#b45309" stroke-width="3" marker-end="url(#arrow-amber)"/>
+    <text x="628" y="120" fill="#b45309" font-weight="700">③ CPU</text>
+    <text x="628" y="228" fill="#92400e" font-size="12">write 拷贝</text>
+
+    <path d="M810 168 L856 168" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)"/>
+    <text x="833" y="120" fill="#1d4ed8" font-weight="700">④ DMA</text>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14">
+    <text x="40" y="286" fill="#4b5563">两次系统调用：</text>
+    <text x="160" y="286" fill="#0f766e" font-family="ui-monospace, Menlo, monospace" font-weight="700">read()</text>
+    <text x="225" y="286" fill="#4b5563">把数据捞进用户态，</text>
+    <text x="355" y="286" fill="#0f766e" font-family="ui-monospace, Menlo, monospace" font-weight="700">write()</text>
+    <text x="420" y="286" fill="#4b5563">再交给内核发送。</text>
+    <text x="40" y="316" fill="#4b5563">同样的 12 MiB 数据被 CPU 逐字节搬了两遍，共 24 MiB 的内存带宽花在“搬运”而不是“处理”上。</text>
+  </g>
+
+  <defs>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

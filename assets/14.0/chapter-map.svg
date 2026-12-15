@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-labelledby="t d">
+  <title id="t">第 14 章骨架：隔离、代码化、配置一致三步闭环</title>
+  <desc id="d">从测试全绿上线就炸出发，先做五维环境隔离，再把基础设施写成代码并用 plan 评审，最后用配置单一来源和漂移巡检让声明等于现实。</desc>
+  <rect width="900" height="380" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="32" y="40" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="22" font-weight="700" fill="#1f2937">第 14 章骨架：三步把「测试好了」变成「生产也好了」</text>
+
+  <rect x="32" y="72" width="190" height="86" rx="12" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="52" y="102" font-family="sans-serif" font-size="16" font-weight="700" fill="#b45309">起点：上线就炸</text>
+  <text x="52" y="126" font-family="sans-serif" font-size="13" fill="#7c2d12">测试全绿，一发版</text>
+  <text x="52" y="146" font-family="sans-serif" font-size="13" fill="#7c2d12">就打到生产数据</text>
+
+  <rect x="278" y="72" width="190" height="86" rx="12" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="298" y="102" font-family="sans-serif" font-size="16" font-weight="700" fill="#0f766e">① 14.1 先分开</text>
+  <text x="298" y="126" font-family="sans-serif" font-size="13" fill="#134e4a">网络 · 数据 · 密钥</text>
+  <text x="298" y="146" font-family="sans-serif" font-size="13" fill="#134e4a">权限 · 配额 五道闸</text>
+
+  <rect x="524" y="72" width="190" height="86" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="544" y="102" font-family="sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">② 14.2 再写成代码</text>
+  <text x="544" y="126" font-family="sans-serif" font-size="13" fill="#1e3a8a">代码 + state 账本</text>
+  <text x="544" y="146" font-family="sans-serif" font-size="13" fill="#1e3a8a">plan 评审后 apply</text>
+
+  <rect x="32" y="226" width="250" height="86" rx="12" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="52" y="256" font-family="sans-serif" font-size="16" font-weight="700" fill="#0f766e">③ 14.3 最后对齐</text>
+  <text x="52" y="280" font-family="sans-serif" font-size="13" fill="#134e4a">配置一个来源，漂移即告警</text>
+  <text x="52" y="300" font-family="sans-serif" font-size="13" fill="#134e4a">改完回写，不许悄悄抹掉</text>
+
+  <rect x="338" y="226" width="250" height="86" rx="12" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="358" y="256" font-family="sans-serif" font-size="16" font-weight="700" fill="#b45309">三道检查口</text>
+  <text x="358" y="280" font-family="sans-serif" font-size="13" fill="#7c2d12">五维是否真分开</text>
+  <text x="358" y="300" font-family="sans-serif" font-size="13" fill="#7c2d12">plan 有没有评审 / 漂移是否归零</text>
+
+  <rect x="644" y="226" width="224" height="86" rx="12" fill="#f3f4f6" stroke="#4b5563" stroke-width="2"/>
+  <text x="664" y="256" font-family="sans-serif" font-size="16" font-weight="700" fill="#1f2937">终点：生产只收</text>
+  <text x="664" y="280" font-family="sans-serif" font-size="13" fill="#374151">评审过的 diff</text>
+  <text x="664" y="300" font-family="sans-serif" font-size="13" fill="#374151">漂移长期为空</text>
+
+  <path d="M222 115 H272" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M468 115 H518" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M619 158 V200 H157 V220" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M282 269 H332" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M588 269 H638" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="32" y="350" font-family="sans-serif" font-size="13" fill="#4b5563">顺序不能换：先划边界，才能按环境切 state；先有账本，才谈得上漂移。删掉图，上面三步的因果仍成立。</text>
+</svg>

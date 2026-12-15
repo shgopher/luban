@@ -1,0 +1,46 @@
+# 远程 Ubuntu 24.04.1 / Go 1.24.5 / 1 vCPU，2026-12-14 21:16 严格复核复跑
+# 在新建目录 /root/luban1113-strict-20261214-2116 内执行；未删除远程任何内容。
+===principle===
+pipe bytes=12289 copies=24578 roundtrips=3
+shm  bytes=12289 copies=0 roundtrips=3
+b76f4b1820e6574e8bcf7dd72640a53d5dc884a5  raw/strict-principle.txt
+===prod===
+run-sh-exit=0
+=== env ===
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+NAME="Ubuntu"
+VERSION="24.04.1 LTS (Noble Numbat)"
+go version go1.24.5 linux/amd64
+nproc=1
+pipe-max-size=1048576
+PIPE_BUF=4096
+unix_max_dgram_qlen=512
+=== latency 1B ===
+kind=pipe size=1 n=2000 mean=11.768µs p50=9.478µs p90=18.164µs p99=32.662µs
+kind=unix size=1 n=2000 mean=39.951µs p50=23.745µs p90=39.424µs p99=56.096µs
+kind=tcp size=1 n=2000 mean=42.653µs p50=28.405µs p90=46.998µs p99=60.253µs
+kind=shm size=1 n=400 mean=4.024362ms p50=1.99866ms p90=2.999893ms p99=57.951162ms
+=== throughput 64KiB ===
+kind=pipe size=65536 n=2000 bytes=131072000 elapsed=0.103s tput=1277.8 MB/s
+kind=unix size=65536 n=2000 bytes=131072000 elapsed=0.094s tput=1391.5 MB/s
+kind=tcp size=65536 n=2000 bytes=131072000 elapsed=0.097s tput=1357.8 MB/s
+kind=shm size=65536 n=200 bytes=13107200 elapsed=0.718s tput=18.3 MB/s
+=== pipe capacity ===
+pipe capacity = 65536 bytes (F_GETPIPE_SZ)
+pipe inode st_blksize = 4096
+=== dgram drop ===
+dgram attempted=20 sent=20 blocked=0 recv=20
+=== signal coalescing ===
+signal child=ready
+signal sent=3 delivered=1
+=== shm partner crash ===
+kind=shm mode=crash sent=1 ack=0 wait=timeout exit=2
+crash exit=2
+=== rollback to pipe ===
+kind=pipe size=1 n=2000 mean=27.582µs p50=11.482µs p90=61.627µs p99=162.356µs
+===dgram1200===
+dgram attempted=1200 sent=278 blocked=922 recv=278
+dgram-exit=0
+===rollback-exit===
+kind=pipe size=1 n=2000 mean=29.059µs p50=20.809µs p90=51.717µs p99=105.188µs
+rollback-exit=0

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520" role="img" aria-label="COW 与 ROW 的写路径：COW 把旧块复制到快照区，ROW 把新块写到新位置">
+  <rect width="920" height="520" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" fill="#1f2937">
+    <text x="40" y="46" font-size="25" font-weight="700">同一块数据要改写，COW 和 ROW 各走一步</text>
+    <text x="40" y="76" font-size="14" fill="#6b7280">块 = 块存储里一次读写的最小单位（常见 4 KiB）；指针表 = 记录「每块数据放在哪」的目录</text>
+
+    <rect x="40" y="100" width="404" height="356" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="62" y="132" font-size="18" font-weight="700" fill="#b45309">COW · 写时复制</text>
+    <text x="62" y="160" font-size="13">写之前先把旧块复制到快照区</text>
+    <rect x="62" y="178" width="150" height="48" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="76" y="208" font-size="14">源卷块 B</text>
+    <path d="M212 202 L268 202" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="274" y="178" width="150" height="48" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="286" y="208" font-size="14">快照区旧块 B</text>
+    <path d="M137 226 L137 272" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="62" y="278" width="362" height="54" rx="8" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="76" y="312" font-size="14">再把新数据写回源卷原位置 → 写放大 2×</text>
+    <text x="62" y="366" font-size="13" font-weight="700">代价：首次写旧块多一次复制</text>
+    <text x="62" y="394" font-size="13">快照留得越久，撞上旧块的机会越多</text>
+    <text x="62" y="422" font-size="13">适合：短周期、写少读多</text>
+
+    <rect x="476" y="100" width="404" height="356" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="498" y="132" font-size="18" font-weight="700" fill="#0f766e">ROW · 写时重定向</text>
+    <text x="498" y="160" font-size="13">新数据写到新位置，旧位置留给快照</text>
+    <rect x="498" y="178" width="150" height="48" rx="8" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="512" y="208" font-size="14">源卷块 B（旧）</text>
+    <path d="M648 202 L704 202" stroke="#0f766e" stroke-width="2" marker-end="url(#t)"/>
+    <rect x="710" y="178" width="150" height="48" rx="8" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="724" y="208" font-size="14">新位置 B′</text>
+    <path d="M573 226 L573 272" stroke="#0f766e" stroke-width="2" marker-end="url(#t)"/>
+    <rect x="498" y="278" width="362" height="54" rx="8" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="512" y="312" font-size="14">改指针表指向 B′，快照仍指向 B</text>
+    <text x="498" y="366" font-size="13" font-weight="700">代价：指针表要更新、要持久化</text>
+    <text x="498" y="394" font-size="13">正常写路径不额外搬旧块</text>
+    <text x="498" y="422" font-size="13">适合：长期快照、克隆</text>
+
+    <rect x="40" y="474" width="840" height="32" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="60" y="496" font-size="13" fill="#1d4ed8">元数据快照只记指针、不搬数据；云盘快照通常是「块级增量 + 元数据」。</text>
+    <defs>
+      <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+      <marker id="t" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+    </defs>
+  </g>
+</svg>

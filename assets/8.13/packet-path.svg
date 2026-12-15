@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-label="NAT 与 DR 两种负载均衡回包路径：NAT 改目的 IP 在 L3/L4，回包经 LB；DR 只改目的 MAC 在 L2，回包直返客户端">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="340" y="28" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1c1917">去程都改包，回程不一样：NAT 走 L3/L4 改 IP，DR 走 L2 只改 MAC</text>
+
+  <g font-family="sans-serif" font-size="12" fill="#1f2937">
+    <!-- NAT lane -->
+    <rect x="20" y="48" width="640" height="118" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="36" y="70" font-size="14" font-weight="bold" fill="#0f766e">NAT 模式（改 L3 目的 IP + L4 目的端口）</text>
+    <rect x="40" y="84" width="120" height="52" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="100" y="105" text-anchor="middle">客户端</text>
+    <text x="100" y="124" text-anchor="middle" font-size="11">1.2.3.4</text>
+    <rect x="270" y="84" width="130" height="52" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="335" y="105" text-anchor="middle">LB / NAT 网关</text>
+    <text x="335" y="124" text-anchor="middle" font-size="11">改目的 IP:port</text>
+    <rect x="500" y="84" width="120" height="52" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="560" y="105" text-anchor="middle">后端 RS</text>
+    <text x="560" y="124" text-anchor="middle" font-size="11">10.0.0.7:80</text>
+    <g stroke="#0f766e" stroke-width="1.5" fill="none" marker-end="url(#a)">
+      <path d="M160 100 L270 100"/>
+      <path d="M400 100 L500 100"/>
+    </g>
+    <g stroke="#b45309" stroke-width="1.5" fill="none" marker-end="url(#b)">
+      <path d="M500 136 C400 160 270 160 160 136"/>
+    </g>
+    <rect x="196" y="143" width="208" height="16" rx="3" fill="#ffffff" opacity="0.92"/>
+    <text x="300" y="155" text-anchor="middle" font-size="11" fill="#b45309">回包经 LB 改回源 IP（连线也吃 LB 容量）</text>
+
+    <!-- DR lane -->
+    <rect x="20" y="178" width="640" height="140" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="36" y="200" font-size="14" font-weight="bold" fill="#b45309">DR 模式（只改 L2 目的 MAC，IP 不变）</text>
+    <rect x="40" y="214" width="120" height="52" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="100" y="235" text-anchor="middle">客户端</text>
+    <text x="100" y="254" text-anchor="middle" font-size="11">VIP=203.0.113.9</text>
+    <rect x="270" y="214" width="130" height="52" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="335" y="235" text-anchor="middle">LVS（DR）</text>
+    <text x="335" y="254" text-anchor="middle" font-size="11">改目的 MAC</text>
+    <rect x="500" y="214" width="120" height="52" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="560" y="235" text-anchor="middle">后端 RS</text>
+    <text x="560" y="254" text-anchor="middle" font-size="11">lo 上配 VIP</text>
+    <g stroke="#b45309" stroke-width="1.5" fill="none" marker-end="url(#b)">
+      <path d="M160 230 L270 230"/>
+      <path d="M400 230 L500 230"/>
+    </g>
+    <g stroke="#1d4ed8" stroke-width="1.5" fill="none" marker-end="url(#a)">
+      <path d="M500 278 C380 316 220 316 100 278"/>
+    </g>
+    <rect x="184" y="296" width="232" height="16" rx="3" fill="#ffffff" opacity="0.92"/>
+    <text x="300" y="308" text-anchor="middle" font-size="11" fill="#1d4ed8">回包源 IP 仍是 VIP，直返客户端，不经过 LVS</text>
+  </g>
+</svg>

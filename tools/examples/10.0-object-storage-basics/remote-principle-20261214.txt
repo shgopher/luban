@@ -1,0 +1,27 @@
+环境：远程 Ubuntu 24.04.1 / Go 1.24.5 linux/amd64；目录 /root/luban-10.0-review-20261214/principle。
+命令：bash check.sh（check.sh 启动 main.go，逐步 curl 后停掉自己启动的进程）。
+说明：exp 与 sig 每次启动都随当前时间变化；这里保留 2026-12-14 复跑的完整回显。
+
+===== 服务启动输出 =====
+PUT /photo-backup/note.txt?exp=1797257855&sig=cda5ab18accfb37faaf5a7130f48886153deafcdb9d0fdefe1edb7fd5831ea5a
+listening on http://127.0.0.1:19100
+
+===== 1 带正确签名的 PUT =====
+PUT ok
+
+===== 2 同一个 URL 换 GET，会 403（签名绑方法） =====
+HTTP=403
+===== 3 改一个字符的签名 =====
+HTTP=403
+===== 4 用 GET 方法重新签一个 URL =====
+GET sig=05387a1dde45e02b52b2c03ce390e8c5db7537cc20e0607a441f33f160bbce47
+stored: hello
+
+===== 5 过期（exp=1）=====
+HTTP=403
+
+--- 本机复核：macOS / Go 1.27.1 / 同一份 main.go，五步结论逐项一致 ---
+===== 服务启动输出 =====
+PUT /photo-backup/note.txt?exp=1797257628&sig=191bcb9f9b256e4933be0f7862b806351a91e22c4925b48ee16504c12ea9529a
+listening on http://127.0.0.1:19100
+1 PUT=ok  2 GET(旧签名)=403  3 改签名=403  4 GET(新签名)=stored: hello  5 过期=403

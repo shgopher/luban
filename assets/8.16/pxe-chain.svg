@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">PXE 五步引导链：DHCP 当引路人</title>
+  <desc id="desc">空机器开机，BIOS 里的 PXE 客户端先用 DHCP 拿到 IP、next-server、filename 三样；再从 next-server 用 TFTP 下载 pxelinux.0；执行它并请求配置；配置告知内核和 initramfs 位置；最后启动内核进入正常引导。装机点只能插在 BIOS 之后、硬盘之前，因为没装系统时连 MBR 启动扇区都没有。</desc>
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">空机器没有系统，PXE 客户端只能放在 BIOS 固件里</text>
+  <text x="24" y="48" class="m">正常链：BIOS → 硬盘 MBR → GRUB → 内核。没装系统时连 MBR 启动扇区都没有，装机只能插在 BIOS 之后</text>
+
+  <!-- 五步 -->
+  <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif">
+    <rect x="24" y="72" width="118" height="70" rx="9" fill="#0f766e"/>
+    <text x="36" y="94" class="w">① DHCP</text>
+    <text x="34" y="112" class="w" style="font:10px sans-serif">拿 IP / next-server</text>
+    <text x="34" y="128" class="w" style="font:10px sans-serif">/ filename 三样</text>
+
+    <rect x="158" y="72" width="118" height="70" rx="9" fill="#1d4ed8"/>
+    <text x="170" y="94" class="w">② TFTP</text>
+    <text x="168" y="112" class="w" style="font:10px sans-serif">从 next-server</text>
+    <text x="168" y="128" class="w" style="font:10px sans-serif">下 pxelinux.0</text>
+
+    <rect x="292" y="72" width="118" height="70" rx="9" fill="#0f766e"/>
+    <text x="304" y="94" class="w">③ 执行</text>
+    <text x="302" y="112" class="w" style="font:10px sans-serif">pxelinux.0 再</text>
+    <text x="302" y="128" class="w" style="font:10px sans-serif">请求配置</text>
+
+    <rect x="426" y="72" width="118" height="70" rx="9" fill="#1d4ed8"/>
+    <text x="438" y="94" class="w">④ 配置</text>
+    <text x="436" y="112" class="w" style="font:10px sans-serif">告知内核与</text>
+    <text x="436" y="128" class="w" style="font:10px sans-serif">initramfs 位置</text>
+
+    <rect x="560" y="72" width="96" height="70" rx="9" fill="#0f766e"/>
+    <text x="572" y="94" class="w">⑤ 启动</text>
+    <text x="570" y="112" class="w" style="font:10px sans-serif">Linux 内核</text>
+    <text x="570" y="128" class="w" style="font:10px sans-serif">→ 1 号进程</text>
+  </g>
+  <line x1="142" y1="107" x2="158" y2="107" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="276" y1="107" x2="292" y2="107" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="410" y1="107" x2="426" y2="107" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="544" y1="107" x2="560" y2="107" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="24" y="166" width="632" height="56" rx="8" fill="#e8f5f2" stroke="#0f766e"/>
+  <text x="38" y="188" class="b">DHCP 在这里多给了什么？</text>
+  <text x="38" y="208" class="t">除了 IP/掩码/网关/租期，还多给 next-server（去哪台机器取文件）与 filename（取哪个文件）。这就是「既发地址又指路」：同一台服务器先发地址，再把空机器送进装机流程。</text>
+
+  <rect x="24" y="234" width="632" height="64" rx="8" fill="#fdf3e7" stroke="#b45309"/>
+  <text x="38" y="256" class="amber">为什么是 TFTP 而不是 HTTP？</text>
+  <text x="38" y="276" class="t">客户端此刻只有塞在固件里的极小协议栈，为下载几个文件维护 TCP 状态机不值得。TFTP 用 UDP、无连接，够用就好；代价是没有可靠传输和鉴权，只适合可信的机房内网。</text>
+</svg>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" role="img" aria-label="三层探活示意：TCP keepalive 默认两小时只探对端宕机，WebSocket ping pong 二十到三十秒保活并探半开，应用心跳三十到六十秒确认消息通路">
+  <rect width="680" height="290" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="18" fill="#0f766e" font-weight="700">三层探活：各管一段，谁也替不了谁</text>
+
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" fill="#1f2937">
+    <rect x="24" y="58" width="632" height="54" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+    <text x="42" y="80" fill="#64748b" font-weight="700">TCP 层 · SO_KEEPALIVE</text>
+    <text x="42" y="100">默认约 2 小时；只探测对端是否还在，探测不到 NAT / LB 的空闲断链</text>
+
+    <rect x="24" y="124" width="632" height="54" rx="10" fill="#eef7f5" stroke="#0f766e" stroke-width="2"/>
+    <text x="42" y="146" fill="#0f766e" font-weight="700">协议层 · WebSocket ping / pong</text>
+    <text x="42" y="166">20–30 秒一跳；既能保活，也能发现「连接还在、对端已不读」的半开状态</text>
+
+    <rect x="24" y="190" width="632" height="54" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="42" y="212" fill="#b45309" font-weight="700">应用层 · 带序号的业务心跳</text>
+    <text x="42" y="232">30–60 秒；确认「连接通、消息也通」，连续几次没有 ack 就主动重连</text>
+
+    <text x="24" y="270">中间设备空闲超时常见 60–300 秒，远短于 2 小时；只靠 TCP keepalive 就会出现「显示在线、收不到消息」。</text>
+  </g>
+</svg>

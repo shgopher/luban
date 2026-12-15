@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">热 / 温 / 冷：按访问频率分层，不按「重要性」</text>
+  <rect x="40" y="60" width="180" height="100" rx="8" fill="#0f766e"/>
+  <text x="130" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">热</text>
+  <text x="130" y="112" text-anchor="middle" font-size="11" fill="#e2f5f1">本地 NVMe / 云盘</text>
+  <text x="130" y="132" text-anchor="middle" font-size="11" fill="#e2f5f1">数据库 / 索引</text>
+  <text x="130" y="150" text-anchor="middle" font-size="10" fill="#a7f3d0">高 IOPS · 低延迟</text>
+  <rect x="250" y="60" width="180" height="100" rx="8" fill="#1d4ed8"/>
+  <text x="340" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">温</text>
+  <text x="340" y="112" text-anchor="middle" font-size="11" fill="#dbeafe">文件存储 / 标准对象</text>
+  <text x="340" y="132" text-anchor="middle" font-size="11" fill="#dbeafe">上传文件 / 近期日志</text>
+  <text x="340" y="150" text-anchor="middle" font-size="10" fill="#bfdbfe">生命周期 30–90 天</text>
+  <rect x="460" y="60" width="180" height="100" rx="8" fill="#b45309"/>
+  <text x="550" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#ffffff">冷</text>
+  <text x="550" y="112" text-anchor="middle" font-size="11" fill="#fef3c7">归档对象 / 磁带</text>
+  <text x="550" y="132" text-anchor="middle" font-size="11" fill="#fef3c7">备份 / 合规留存</text>
+  <text x="550" y="150" text-anchor="middle" font-size="10" fill="#fde68a">取回有延迟 · 成本最低</text>
+  <path d="M220 110 L250 110 M430 110 L460 110" stroke="#64748b" fill="none" marker-end="url(#b)"/>
+  <text x="235" y="102" text-anchor="middle" font-size="10" fill="#64748b">变冷</text>
+  <text x="445" y="102" text-anchor="middle" font-size="10" fill="#64748b">变冷</text>
+  <rect x="40" y="190" width="600" height="90" rx="8" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="60" y="215" font-size="12" font-weight="700" fill="#334155">判据是「访问频率 × 延迟要求」，不是「数据重要程度」</text>
+  <text x="60" y="238" font-size="11" fill="#475569">重要但不常读的数据 → 冷层 + 独立备份；不重要但每秒读 → 热层</text>
+  <text x="60" y="260" font-size="11" fill="#b45309">⚠ 归档层放进在线路径：取回费 + 解冻小时级，会打穿 RTO</text>
+  <defs><marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#64748b"/></marker></defs>
+</svg>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" role="img" aria-label="第9章CDN与边缘骨架图：用户请求先经调度层决定去哪个节点，再由边缘缓存决定是否命中，未命中走回源策略向源站取，缓存键与刷新横切全章，动态加速与边缘计算处理不进缓存的内容">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:14px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:17px;font-weight:700;fill:#0f766e}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:12px;fill:#4b5563}
+      .arrow{stroke:#0f766e;stroke-width:2;fill:none}
+      .dash{stroke:#b45309;stroke-width:2;fill:none;stroke-dasharray:6 4}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="470"/>
+  <text class="h" x="28" y="36">第 9 章骨架：一跳以内命中 → 命中不了怎么要 → 横切全章的两件事 → 不进缓存的两件事</text>
+
+  <rect class="box" x="360" y="52" width="200" height="46"/>
+  <text class="t" x="392" y="81">用户在广州点开一张图</text>
+  <path class="arrow" d="M460 98 L460 122"/>
+
+  <rect class="blue" x="300" y="122" width="320" height="54"/>
+  <text class="t" x="318" y="145">9.0 调度：DNS / GSLB / anycast</text>
+  <text class="s" x="318" y="165">决定去哪个 PoP，账 1 给出物理下限</text>
+  <path class="arrow" d="M460 176 L460 200"/>
+
+  <rect class="box" x="300" y="200" width="320" height="54"/>
+  <text class="t" x="318" y="223">9.1 边缘缓存：命中就返回</text>
+  <text class="s" x="318" y="243">命中率 = 缓存键 × 容量 × 请求分布</text>
+  <path class="arrow" d="M330 254 L180 300"/>
+  <text class="s" x="205" y="280">命中</text>
+  <path class="arrow" d="M590 254 L740 300"/>
+  <text class="s" x="672" y="280">未命中 / 过期</text>
+
+  <rect class="box" x="70" y="300" width="220" height="48"/>
+  <text class="t" x="92" y="329">20 ms 内返回用户</text>
+
+  <rect class="amber" x="630" y="300" width="220" height="48"/>
+  <text class="t" x="648" y="329">9.2 回源：向谁要 / 怎么要</text>
+  <path class="arrow" d="M740 348 L740 372"/>
+
+  <rect class="amber" x="630" y="372" width="220" height="42"/>
+  <text class="t" x="662" y="399">源站：账 5 数回源次数</text>
+
+  <rect class="blue" x="70" y="388" width="470" height="62"/>
+  <text class="t" x="88" y="411">横切：9.3 缓存键（归谁，账 4）· 9.4 预热与刷新（何时生效）</text>
+  <text class="s" x="88" y="433">9.00 上手节把这条链路在一台真机上先跑通，再看原理</text>
+
+  <rect class="box" x="70" y="122" width="200" height="54"/>
+  <text class="t" x="86" y="145">9.5 动态加速</text>
+  <text class="s" x="86" y="165">不能缓存：优化路径</text>
+
+  <rect class="box" x="70" y="184" width="200" height="54"/>
+  <text class="t" x="86" y="207">9.6 边缘计算</text>
+  <text class="s" x="86" y="227">无状态 / 有时限 / 存储小</text>
+
+  <path class="dash" d="M170 238 L170 300"/>
+  <text class="s" x="18" y="462">图例：实线 = 请求主路径；虚线 = 不进缓存时的另一条路。账 1–5 的算式在 tools/examples/9-overview/。</text>
+</svg>

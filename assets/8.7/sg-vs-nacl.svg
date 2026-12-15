@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="30" y="40" font-family="sans-serif" font-size="16" fill="#0f766e" font-weight="bold">同样一条 ICMP 请求：有状态自动放回包，无状态必须显式写回包</text>
+  <rect x="30" y="66" width="300" height="204" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="50" y="94" font-family="sans-serif" font-size="15" fill="#0f766e" font-weight="bold">安全组（有状态）</text>
+  <circle cx="90" cy="140" r="12" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="112" y="145" font-family="sans-serif" font-size="13" fill="#334155">请求进来：匹配「允许」即通过</text>
+  <circle cx="90" cy="182" r="12" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="112" y="187" font-family="sans-serif" font-size="13" fill="#334155">回包出去：连接表认得，自动放行</text>
+  <rect x="50" y="216" width="260" height="36" rx="8" fill="#e7f5f2"/>
+  <text x="64" y="240" font-family="sans-serif" font-size="13" fill="#0f766e">只写入站 443 → 双向通</text>
+  <rect x="350" y="66" width="300" height="204" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="370" y="94" font-family="sans-serif" font-size="15" fill="#b45309" font-weight="bold">NACL（无状态）</text>
+  <circle cx="410" cy="140" r="12" fill="#fff3e2" stroke="#b45309"/>
+  <text x="432" y="145" font-family="sans-serif" font-size="13" fill="#334155">请求进来：显式允许 echo-request</text>
+  <circle cx="410" cy="182" r="12" fill="#fff3e2" stroke="#b45309"/>
+  <text x="432" y="187" font-family="sans-serif" font-size="13" fill="#334155">回包出去：不写就丢，100% 丢包</text>
+  <rect x="370" y="216" width="260" height="36" rx="8" fill="#fff3e2"/>
+  <text x="384" y="240" font-family="sans-serif" font-size="13" fill="#b45309">入站 + 出站都要写，缺一不可</text>
+</svg>

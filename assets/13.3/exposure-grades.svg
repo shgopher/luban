@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <text x="40" y="40" font-size="23" font-weight="700" fill="#1f2937">最小暴露面：每条入口按四个字段定级</text>
+  <text x="40" y="68" font-size="14" fill="#6b7280">登记表里没有的入口不算「安全」，只算「没人知道」；先登记，再按同一把尺子定级</text>
+
+  <!-- 输入四字段 -->
+  <text x="40" y="108" font-size="15" font-weight="700" fill="#0f766e">① 每条入口登记四个字段</text>
+  <g font-size="14" fill="#1f2937" text-anchor="middle">
+    <rect x="40" y="122" width="180" height="64" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="130" y="148" font-weight="700" fill="#0f766e">入口</text>
+    <text x="130" y="172" font-size="12" fill="#6b7280">edge-lb / admin-console</text>
+
+    <rect x="234" y="122" width="180" height="64" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="324" y="148" font-weight="700" fill="#0f766e">端口 / 协议</text>
+    <text x="324" y="172" font-size="12" fill="#6b7280">443/tcp / 53/udp</text>
+
+    <rect x="428" y="122" width="180" height="64" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="518" y="148" font-weight="700" fill="#0f766e">可达范围</text>
+    <text x="518" y="172" font-size="12" fill="#6b7280">internet / bastion / private</text>
+
+    <rect x="622" y="122" width="238" height="64" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="741" y="148" font-weight="700" fill="#0f766e">认证 / 加密 / 类型</text>
+    <text x="741" y="172" font-size="12" fill="#6b7280">有无认证 / 是否 TLS / 业务或管理或数据</text>
+  </g>
+
+  <g stroke="#9ca3af" stroke-width="1.5" marker-end="url(#a)" fill="none">
+    <line x1="450" y1="210" x2="450" y2="240"/>
+  </g>
+
+  <text x="40" y="232" font-size="15" font-weight="700" fill="#1f2937">② 自上而下判级，先命中先定级</text>
+
+  <g font-size="13">
+    <rect x="40" y="256" width="820" height="52" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+    <text x="58" y="278" font-weight="700" fill="#dc2626">P0</text>
+    <text x="110" y="278" fill="#1f2937">互联网可达 且 无强制认证</text>
+    <text x="110" y="298" font-size="12" fill="#6b7280">dns-recursive 53/udp、legacy-ftp 21/tcp、smtp-relay 25/tcp → 24 小时内关闭或加认证</text>
+
+    <rect x="40" y="314" width="820" height="52" rx="8" fill="#fffbeb" stroke="#b45309"/>
+    <text x="58" y="336" font-weight="700" fill="#b45309">P1</text>
+    <text x="110" y="336" fill="#1f2937">管理面上公网 / 公网明文 / 数据面或管理面未认证</text>
+    <text x="110" y="356" font-size="12" fill="#6b7280">admin-console、ssh-prod、kube-apiserver、redis-cache、node-exporter → 本迭代内（≤7 天）</text>
+
+    <rect x="40" y="372" width="820" height="52" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="58" y="394" font-weight="700" fill="#1d4ed8">P2</text>
+    <text x="110" y="394" fill="#1f2937">受控公网业务入口 / 数据面有认证 / 内网管理面</text>
+    <text x="110" y="414" font-size="12" fill="#6b7280">edge-lb、mysql-primary、prometheus、backup-agent → 本季度内</text>
+  </g>
+
+  <text x="40" y="447" font-size="13" fill="#0f766e">P3：内网业务面且已认证（internal-api / job-worker）→ 登记，季度复核；关键不是零对外，而是每条对外都有主和到期日</text>
+</svg>

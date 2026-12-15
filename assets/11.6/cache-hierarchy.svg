@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="CPU 缓存层级：远程 Ubuntu 机器实测 L1d 32KiB、L2 512KiB、L3 192MiB、单节点内存 1968MB；CPU 每次按 64 字节缓存行取数据">
+  <rect width="960" height="420" fill="#fcfbf8"/>
+  <text x="40" y="48" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="24" font-weight="700" fill="#1f2937">CPU 不是直接读内存，而是逐级往下找</text>
+  <text x="40" y="76" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">图中容量来自远程 lscpu / numactl -H 实测；64B 行宽来自 getconf LEVEL1_DCACHE_LINESIZE</text>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif">
+    <rect x="60" y="110" width="300" height="62" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="84" y="138" font-size="17" font-weight="700" fill="#0f766e">L1d</text>
+    <text x="84" y="160" font-size="13" fill="#4b5563">32 KiB · 每核私有 · 命中最快</text>
+
+    <rect x="60" y="186" width="400" height="62" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="84" y="214" font-size="17" font-weight="700" fill="#0f766e">L2</text>
+    <text x="84" y="236" font-size="13" fill="#4b5563">512 KiB · 这台机器每核私有 · 比 L1 慢</text>
+
+    <rect x="60" y="262" width="520" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="84" y="290" font-size="17" font-weight="700" fill="#b45309">L3</text>
+    <text x="84" y="312" font-size="13" fill="#4b5563">192 MiB · 多核共享 ·  邻居负载也会占它</text>
+
+    <rect x="60" y="338" width="640" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="84" y="366" font-size="17" font-weight="700" fill="#1d4ed8">主存</text>
+    <text x="84" y="388" font-size="13" fill="#4b5563">node 0 = 1968 MB · 跨 NUMA 节点访问在这台机器上无法验证</text>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" text-anchor="middle">
+    <path d="M380 141 L380 180" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow-teal)"/>
+    <path d="M480 217 L480 256" stroke="#b45309" stroke-width="3" marker-end="url(#arrow-amber)"/>
+    <path d="M600 293 L600 332" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)"/>
+    <text x="792" y="140" fill="#0f766e" font-weight="700">命中：数据已在近处</text>
+    <text x="792" y="216" fill="#b45309" font-weight="700">未命中：继续往下找</text>
+    <text x="792" y="292" fill="#1d4ed8" font-weight="700">主存：这一趟最贵</text>
+    <text x="792" y="368" fill="#4b5563">CPU 取数单位</text>
+    <text x="792" y="390" fill="#b45309" font-weight="700">64B 缓存行</text>
+  </g>
+
+  <defs>
+    <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

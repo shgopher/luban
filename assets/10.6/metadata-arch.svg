@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" role="img" aria-label="两种元数据架构对比：左侧单 Master 把所有记录放内存，右侧分片 KV 把记录分散到多个元数据节点">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="17" font-weight="bold" fill="#1f2937">同一本账，两种放法</text>
+
+  <rect x="18" y="56" width="314" height="270" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="175" y="84" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="bold" fill="#b45309">集中式（单 Master）</text>
+  <rect x="112" y="104" width="126" height="62" rx="8" fill="#fdf3ea" stroke="#b45309" stroke-width="2"/>
+  <text x="175" y="130" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="bold" fill="#b45309">NameNode</text>
+  <text x="175" y="150" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#4b5563">全量记录放内存</text>
+  <text x="46" y="196" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">file-a → inode → 块列表</text>
+  <text x="46" y="219" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">file-b → inode → 块列表</text>
+  <text x="46" y="242" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">…每对象约 150B（经验量级）</text>
+  <text x="46" y="276" font-family="-apple-system, sans-serif" font-size="12" fill="#b45309">强一致、好实现；内存与单点靠 HA 补</text>
+  <text x="46" y="300" font-family="-apple-system, sans-serif" font-size="11" fill="#6b7280">1 亿对象 ≈ 13.97 GiB，还没算索引与缓存</text>
+
+  <rect x="348" y="56" width="314" height="270" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="505" y="84" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="bold" fill="#0f766e">分布式（分片 KV）</text>
+  <rect x="384" y="104" width="72" height="62" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="420" y="130" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">分片 0</text>
+  <text x="420" y="150" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#4b5563">hash%3=0</text>
+  <rect x="469" y="104" width="72" height="62" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="505" y="130" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">分片 1</text>
+  <text x="505" y="150" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#4b5563">hash%3=1</text>
+  <rect x="554" y="104" width="72" height="62" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="590" y="130" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">分片 2</text>
+  <text x="590" y="150" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#4b5563">hash%3=2</text>
+  <text x="376" y="196" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">key 先算哈希，再落到某个分片</text>
+  <text x="376" y="219" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">每个分片存一部分记录，可分别扩容</text>
+  <text x="376" y="242" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">同一 key 只有一个主副本负责写</text>
+  <text x="376" y="276" font-family="-apple-system, sans-serif" font-size="12" fill="#0f766e">水平扩展；路由与一致性更复杂</text>
+  <text x="376" y="300" font-family="-apple-system, sans-serif" font-size="11" fill="#6b7280">对象数到千亿级时的常见选择</text>
+
+  <text x="340" y="348" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6b7280">元数据只记「数据在哪、是什么」，不存数据本身</text>
+</svg>

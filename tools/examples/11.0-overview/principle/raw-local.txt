@@ -1,0 +1,5 @@
+[1] 调度：1000 次换人——16 worker 每次 2+2µs 合计 4000µs；1000 worker 每次 2+20µs 合计 22000µs
+[2] 内存：申请 400MiB 后 A 余 200MiB、B 余 0MiB，min=256MiB；A 回收 56MiB（缺 56MiB），不杀进程；B 回收 50MiB（缺 256MiB），仍差 206MiB，触发 OOM
+[3] IO：3×12MiB——read+write 搬运 12 次/CPU 拷 6 次/72MiB；sendfile 搬运 9 次/CPU 拷 3 次/36MiB；sendfile+SG 搬运 6 次/CPU 拷 0 次/0MiB
+[4] 中断：100 tick 中 us 40 / sy 10 / wa 10 / hi 2 / si 6 / st 2 / idle 30；si 6 指向 NET_RX
+[5] 网络：10 个包——链路丢 1、ring 丢 1、netfilter 丢 2、accept 丢 1、未读 1、读到 4；tcpdump 可见 8

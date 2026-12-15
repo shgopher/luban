@@ -1,0 +1,94 @@
+=== ENV ===
+Ubuntu 24.04.1 LTS
+6.8.0-48-generic
+tc utility, iproute2-6.1.0, libbpf 1.3.0
+iptables v1.8.10 (nf_tables)
+tcpdump version 4.99.4
+libpcap version 1.10.4 (with TPACKET_V3)
+go version go1.24.5 linux/amd64
+netns: luban111ns 
+=== BASE: listen queue (nc backlog=1) ===
+LISTEN 0      1            0.0.0.0:9098      0.0.0.0:*          
+=== BASE: softnet / nstat ===
+02be8e1d 00000004 00000399 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+#kernel
+UdpRcvbufErrors                 0                  0.0
+TcpExtListenOverflows           58                 0.0
+TcpExtListenDrops               58                 0.0
+TcpExtTCPBacklogDrop            0                  0.0
+=== PATH 1: qdisc netem loss ===
+qdisc noqueue 0: root refcnt 2 
+add_exit=0
+qdisc netem 8006: root refcnt 2 limit 1000 loss 30%
+--- 127.0.0.1 ping statistics ---
+20 packets transmitted, 6 received, 70% packet loss, time 968ms
+rtt min/avg/max/mdev = 0.026/0.044/0.076/0.015 ms
+qdisc netem 8006: root refcnt 2 limit 1000 loss 30%
+ Sent 1568 bytes 16 pkt (dropped 14, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+    RX:  bytes packets errors dropped  missed   mcast           
+        180112    3406      0       0       0       0 
+    TX:  bytes packets errors dropped carrier collsns           
+        180112    3406      0       0       0       0 
+-- bad config: add twice --
+dup_exit=2
+-- rollback --
+Error: Exclusivity flag on, cannot modify.
+del_exit=0
+qdisc noqueue 0: root refcnt 2 
+5 packets transmitted, 5 received, 0% packet loss, time 417ms
+rtt min/avg/max/mdev = 0.026/0.047/0.074/0.015 ms
+=== PATH 2: iptables DROP, tcpdump still sees it ===
+rule_exit=0
+--- 127.0.0.1 ping statistics ---
+5 packets transmitted, 0 received, 100% packet loss, time 612ms
+
+-- tcpdump --
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+13:16:24.548517 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 46190, seq 1, length 64
+13:16:24.704981 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 46190, seq 2, length 64
+13:16:24.856975 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 46190, seq 3, length 64
+13:16:25.009543 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 46190, seq 4, length 64
+13:16:25.161009 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 46190, seq 5, length 64
+5 packets captured
+10 packets received by filter
+0 packets dropped by kernel
+-- iptables counter --
+    5   420 DROP       1    --  lo     *       0.0.0.0/0            0.0.0.0/0            icmptype 8 /* luban111 */
+-- bad config: unknown protocol --
+bad_rule_exit=2
+-- rollback --
+iptables v1.8.10 (nf_tables): unknown protocol "bogus" specified
+Try `iptables -h' or 'iptables --help' for more information.
+del_rule_exit=0
+3 packets transmitted, 3 received, 0% packet loss, time 209ms
+rtt min/avg/max/mdev = 0.022/0.031/0.041/0.007 ms
+=== PATH 3: listen backlog=1 overflow ===
+#kernel
+TcpExtListenOverflows           58                 0.0
+TcpExtListenDrops               58                 0.0
+listening backlog=1
+LISTEN 0      1          127.0.0.1:9103      0.0.0.0:*          
+connect_ok 2 connect_fail 58
+#kernel
+TcpExtListenOverflows           113                0.0
+TcpExtListenDrops               113                0.0
+=== FINAL: host untouched ===
+netns still present: luban111ns 
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    RX:  bytes packets errors dropped  missed   mcast           
+    2158662513 3996558      0       0       0       0 
+=== SUPPLEMENT: bad sysctl value (host default ns, read-only write attempt) ===
+--- somaxconn before ---
+4096
+--- bad value ---
+sysctl: setting key "net.core.somaxconn": Invalid argument
+bad_exit=1
+--- somaxconn after ---
+4096
+--- vcpu ---
+1
+=== PRINCIPLE: go run main.go on remote, stdout sha1 ===
+adea376bec2fdb2300a937cdcd2870d98d45b5ac  -

@@ -1,0 +1,150 @@
+=== 环境 ===
+本机：macOS 15.6 / Apple M1 / Go 1.27.1 / Docker 29.9.2
+远程：Ubuntu 24.04.1 LTS / Linux 6.8.0-48-generic x86_64 / Go 1.24.5 / Docker 29.10.2
+远程目录：/tmp/luban135-verify-20261214/13.5-baseline-gate（仅新建，未改 /etc/ssh、sysctl 或线上服务）
+说明：所有 sshd 检查都指向临时配置与临时主机密钥；auditd 运行层未安装在远程主机，按“未验证 + 缺什么条件”记录。
+
+=== 远程真实默认值（只读检查） ===
+$ go version
+go version go1.24.5 linux/amd64
+
+$ docker version --format "{{.Server.Version}}"
+29.10.2
+
+$ sshd -T 2>&1 | grep -Ei '^(permitrootlogin|passwordauthentication|clientaliveinterval|clientalivecountmax) '
+clientaliveinterval 0
+clientalivecountmax 3
+permitrootlogin yes
+passwordauthentication yes
+
+$ sysctl -n net.ipv4.ip_forward net.ipv4.conf.all.accept_redirects kernel.randomize_va_space
+1
+0
+2
+
+$ systemctl is-active auditd
+inactive
+
+$ auditctl -l
+Command 'auditctl' not found, but can be installed with:
+apt install auditd
+
+$ docker run -d --rm --name luban135-before alpine:3.20 sleep 600
+53682857c94a0c502a5ce0ae22f9959428c1a9c6b7713749ff6f600bcecb06ea
+$ docker run -d --rm --user 1000:1000 --read-only --name luban135-after alpine:3.20 sleep 600
+6cac3e315a10061731d48f961fbd9c54bef1ee7cbb949d56c85d26a2b196175d
+$ docker inspect -f '{{.Config.User}}|{{.HostConfig.ReadonlyRootfs}}' luban135-before
+|false
+$ docker inspect -f '{{.Config.User}}|{{.HostConfig.ReadonlyRootfs}}' luban135-after
+1000:1000|true
+
+=== 原理版：本机 Go 1.27.1 ===
+$ STATE=before ROLE=gateway go run main.go
+输入：state=before role=gateway
+== 逐项判定 ==
+FAIL passwordauthentication     yes        -> no         [阻断项]
+FAIL permitrootlogin            yes        -> no         [阻断项]
+FAIL clientaliveinterval        0          -> <=300 且 >0
+EXEMPT net.ipv4.ip_forward        1          -> 0          (gateway 例外，出分母)
+PASS accept_redirects           0          -> 0
+PASS randomize_va_space         2          -> 2
+FAIL audit_rules                0/4        -> 4/4        [阻断项]
+PASS empty_password_accounts    0          -> 0
+PASS uid0_only_root             root       -> root
+FAIL container_user             0          -> 非 root     [阻断项]
+FAIL container_rootfs_ro        false      -> true
+== 统计 ==
+计分 4/10 = 40.0%；阻断项失败 4；门禁 FAIL
+
+$ STATE=after ROLE=gateway go run main.go
+输入：state=after role=gateway
+== 逐项判定 ==
+PASS passwordauthentication     no         -> no
+PASS permitrootlogin            no         -> no
+PASS clientaliveinterval        300        -> <=300 且 >0
+EXEMPT net.ipv4.ip_forward        1          -> 0          (gateway 例外，出分母)
+PASS accept_redirects           0          -> 0
+PASS randomize_va_space         2          -> 2
+PASS audit_rules                4/4        -> 4/4
+PASS empty_password_accounts    0          -> 0
+PASS uid0_only_root             root       -> root
+PASS container_user             1000       -> 非 root
+PASS container_rootfs_ro        true       -> true
+== 统计 ==
+计分 10/10 = 100.0%；阻断项失败 0；门禁 PASS
+
+=== 原理版：两端逐字一致 ===
+$ { STATE=before ROLE=gateway go run main.go; STATE=after ROLE=gateway go run main.go; } | shasum
+本机：3e638fb809ae221802fb09be1fcc94ba1536b04a  -
+远程：3e638fb809ae221802fb09be1fcc94ba1536b04a  -
+
+=== 生产版：远程真实组件 ===
+$ HOST=$(pwd)/host_key
+$ STATE=before ROLE=gateway SSHD_CONFIG="$(pwd)/fixtures/sshd_before.conf" HOST_KEY="$HOST" AUDIT_RULES=/dev/null CONTAINER=luban135-before bash ./check_baseline.sh
+输入：state=before role=gateway
+== 逐项判定 ==
+FAIL passwordauthentication     yes        -> no         [阻断项]
+FAIL permitrootlogin            yes        -> no         [阻断项]
+FAIL clientaliveinterval        0          -> <=300 且 >0
+EXEMPT net.ipv4.ip_forward        1          -> 0          (gateway 例外，出分母)
+PASS accept_redirects           0          -> 0
+PASS randomize_va_space         2          -> 2
+FAIL audit_rules                0/4        -> 4/4        [阻断项]
+PASS empty_password_accounts    0          -> 0
+PASS uid0_only_root             root       -> root
+FAIL container_user             0          -> 非 root     [阻断项]
+FAIL container_rootfs_ro        false      -> true
+== 统计 ==
+计分 4/10 = 40.0%；阻断项失败 4；门禁 FAIL
+exit=2
+
+$ STATE=after ROLE=gateway SSHD_CONFIG="$(pwd)/fixtures/sshd_after.conf" HOST_KEY="$HOST" AUDIT_RULES="$(pwd)/fixtures/audit.rules" CONTAINER=luban135-after bash ./check_baseline.sh
+输入：state=after role=gateway
+== 逐项判定 ==
+PASS passwordauthentication     no         -> no
+PASS permitrootlogin            no         -> no
+PASS clientaliveinterval        300        -> <=300 且 >0
+EXEMPT net.ipv4.ip_forward        1          -> 0          (gateway 例外，出分母)
+PASS accept_redirects           0          -> 0
+PASS randomize_va_space         2          -> 2
+PASS audit_rules                4/4        -> 4/4
+PASS empty_password_accounts    0          -> 0
+PASS uid0_only_root             root       -> root
+PASS container_user             1000       -> 非 root
+PASS container_rootfs_ro        true       -> true
+== 统计 ==
+计分 10/10 = 100.0%；阻断项失败 0；门禁 PASS
+exit=0
+
+=== 失败路径 1：配置写错，先停不告警 ===
+$ STATE=after ROLE=gateway SSHD_CONFIG="$(pwd)/fixtures/sshd_bad.conf" HOST_KEY="$HOST" AUDIT_RULES="$(pwd)/fixtures/audit.rules" CONTAINER=luban135-after bash ./check_baseline.sh
+ERROR: sshd -T 失败，未产生判定
+/tmp/luban135-verify-20261214/13.5-baseline-gate/fixtures/sshd_bad.conf line 1: unsupported option "maybe".
+exit=1
+
+=== 失败路径 2：角色写错，gate 例外被撤销 ===
+$ STATE=after ROLE=host SSHD_CONFIG="$(pwd)/fixtures/sshd_after.conf" HOST_KEY="$HOST" AUDIT_RULES="$(pwd)/fixtures/audit.rules" CONTAINER=luban135-after bash ./check_baseline.sh | tail -4
+PASS container_user             1000       -> 非 root
+PASS container_rootfs_ro        true       -> true
+== 统计 ==
+计分 10/11 = 90.9%；阻断项失败 1；门禁 FAIL
+exit=2
+
+=== 可退：切换配置指针，回到加固前再重新加固 ===
+$ ln -sfn "$(pwd)/fixtures/sshd_before.conf" current.conf
+$ readlink -f current.conf
+/tmp/luban135-verify-20261214/13.5-baseline-gate/fixtures/sshd_before.conf
+$ STATE=rollback ROLE=gateway SSHD_CONFIG="$(pwd)/current.conf" HOST_KEY="$HOST" AUDIT_RULES=/dev/null CONTAINER=luban135-before bash ./check_baseline.sh | tail -1
+计分 4/10 = 40.0%；阻断项失败 4；门禁 FAIL
+exit=2
+
+$ ln -sfn "$(pwd)/fixtures/sshd_after.conf" current.conf
+$ readlink -f current.conf
+/tmp/luban135-verify-20261214/13.5-baseline-gate/fixtures/sshd_after.conf
+$ STATE=reapply ROLE=gateway SSHD_CONFIG="$(pwd)/current.conf" HOST_KEY="$HOST" AUDIT_RULES="$(pwd)/fixtures/audit.rules" CONTAINER=luban135-after bash ./check_baseline.sh | tail -1
+计分 10/10 = 100.0%；阻断项失败 0；门禁 PASS
+exit=0
+
+=== 未验证项 ===
+auditd 运行层：远程主机 `systemctl is-active auditd` = inactive，`auditctl` = not found。
+要把它从“配置层已验证”升级为“运行层已验证”，需要：安装并启动 auditd、内核具备 CAP_AUDIT_CONTROL、规则写入 `/etc/audit/rules.d/` 并 `systemctl restart auditd` 后用 `auditctl -l` 读到四类规则。本文不把未跑通的运行层写成通过。

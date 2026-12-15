@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="虚拟地址经 TLB 命中或四级页表遍历变成物理地址，页表项缺失时转入缺页处理">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">地址转换：TLB 先查，页表后走</text>
+  <rect x="24" y="62" width="110" height="64" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="42" y="90" font-family="system-ui,sans-serif" font-size="14" fill="#1d4ed8">虚拟地址</text>
+  <text x="42" y="112" font-family="system-ui,sans-serif" font-size="12" fill="#334155">VA：程序看到的号</text>
+  <rect x="174" y="62" width="130" height="64" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="190" y="90" font-family="system-ui,sans-serif" font-size="14" fill="#0f766e">TLB 缓存</text>
+  <text x="190" y="112" font-family="system-ui,sans-serif" font-size="12" fill="#334155">上次翻译结果</text>
+  <rect x="346" y="52" width="210" height="84" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="362" y="78" font-family="system-ui,sans-serif" font-size="14" fill="#b45309" font-weight="bold">四级页表（每级 512 项）</text>
+  <text x="362" y="102" font-family="system-ui,sans-serif" font-size="12" fill="#334155">PGD → PUD → PMD → PTE</text>
+  <text x="362" y="122" font-family="system-ui,sans-serif" font-size="12" fill="#334155">9 位索引 × 4 级 = 36 位</text>
+  <rect x="598" y="62" width="58" height="64" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="610" y="90" font-family="system-ui,sans-serif" font-size="14" fill="#1d4ed8">PA</text>
+  <text x="606" y="112" font-family="system-ui,sans-serif" font-size="11" fill="#334155">物理页</text>
+  <path d="M134 94 L174 94" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M304 94 L346 94" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <path d="M556 94 L598 94" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M239 126 C268 176 268 176 306 96" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="194" y="176" font-family="system-ui,sans-serif" font-size="12" fill="#0f766e">命中：直接拿物理地址</text>
+  <rect x="346" y="168" width="210" height="60" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="362" y="194" font-family="system-ui,sans-serif" font-size="13" fill="#b45309">PTE 不存在或没权限</text>
+  <text x="362" y="216" font-family="system-ui,sans-serif" font-size="12" fill="#334155">交给缺页异常，不在本图完成</text>
+  <path d="M451 136 L451 168" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="24" y="272" font-family="system-ui,sans-serif" font-size="13" fill="#334155">每级 512 项来自 9 位索引；一张 4KB 页表放 512 项。级数越多，TLB 未命中时走的步数越多。</text>
+  <text x="24" y="296" font-family="system-ui,sans-serif" font-size="13" fill="#334155">类比边界：这不像查字典一次命中，而是先查“最近查过的那页”，没查过才逐级翻目录。</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+</svg>

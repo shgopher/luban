@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="三种调度架构的状态流向：单体串行、两层 offer、共享状态并发决策加冲突重试">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="15" fill="#1f2937">
+    <text x="30" y="38" font-size="22" font-weight="700" fill="#0f766e">三种架构：状态放在谁手里</text>
+
+    <rect x="30" y="62" width="250" height="320" rx="12" fill="#ffffff" stroke="#d6d3d1" stroke-width="2"/>
+    <text x="50" y="92" font-size="17" font-weight="700" fill="#1d4ed8">单体（Borg）</text>
+    <rect x="55" y="115" width="200" height="52" rx="8" fill="#e0f2fe" stroke="#1d4ed8"/>
+    <text x="78" y="146">一个调度器</text>
+    <rect x="55" y="197" width="200" height="52" rx="8" fill="#e0f2fe" stroke="#1d4ed8"/>
+    <text x="84" y="228">一份完整状态</text>
+    <rect x="55" y="279" width="200" height="52" rx="8" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="96" y="310">节点 / 槽位</text>
+    <path d="M155 167 L155 197 M155 249 L155 279" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="50" y="360" font-size="13" fill="#6b7280">决策串行 · 无冲突 · 吞吐受单次决策限制</text>
+
+    <rect x="320" y="62" width="250" height="320" rx="12" fill="#ffffff" stroke="#d6d3d1" stroke-width="2"/>
+    <text x="340" y="92" font-size="17" font-weight="700" fill="#b45309">两层（Mesos）</text>
+    <rect x="345" y="115" width="200" height="52" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="367" y="146">资源分配器</text>
+    <rect x="345" y="197" width="200" height="52" rx="8" fill="#fef3c7" stroke="#b45309"/>
+    <text x="368" y="228">offer（资源提议）</text>
+    <rect x="345" y="279" width="200" height="52" rx="8" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="386" y="310">框架并行决策</text>
+    <path d="M445 167 L445 197 M445 249 L445 279" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="340" y="360" font-size="13" fill="#6b7280">分配串行 · 无 CAS 冲突 · offer 会过期</text>
+
+    <rect x="610" y="62" width="260" height="320" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="630" y="92" font-size="17" font-weight="700" fill="#0f766e">共享状态（Omega）</text>
+    <rect x="636" y="115" width="86" height="42" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="652" y="142" font-size="13">调度器 A</text>
+    <rect x="758" y="115" width="86" height="42" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="774" y="142" font-size="13">调度器 B</text>
+    <rect x="636" y="190" width="208" height="58" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="669" y="217" font-size="14" font-weight="700">共享状态（带版本）</text>
+    <text x="693" y="238" font-size="12" fill="#92400e">快照读 · CAS 写</text>
+    <rect x="636" y="279" width="208" height="52" rx="8" fill="#f3f4f6" stroke="#9ca3af"/>
+    <text x="703" y="310">节点 / 槽位</text>
+    <path d="M679 157 L700 190 M801 157 L780 190" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M740 248 L740 279" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="630" y="360" font-size="13" fill="#6b7280">决策并行 · 提交冲突重试 · 吞吐高</text>
+
+    <text x="30" y="410" font-size="13" fill="#6b7280">关键取舍：偶发冲突重试 换掉 全局串行；冲突率与重试成本是代价。</text>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

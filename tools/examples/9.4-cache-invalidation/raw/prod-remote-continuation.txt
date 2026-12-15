@@ -1,0 +1,14 @@
+== 续跑前置：接上一轮场景二后的容器内状态 ==
+version=v1 failing=false
+origin_pulls=9 version=v1 failing=false
+
+== 场景三（续）：同 URL 刷新只清一个边缘节点 ==
+A 刷新后首次：MISS body=v5
+B 同时验证：  HIT body=v4
+
+== 场景四（续）：软刷新兜底与可退 ==
+先命中一次：HIT
+TTL 到期 + 源站 503：STALE HTTP=200
+源站恢复后再读：STALE body=v6
+回滚后重新预热：MISS body=v4
+origin_pulls=16 version=v4 failing=false

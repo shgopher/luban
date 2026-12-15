@@ -1,0 +1,39 @@
+### 0 环境和版本
+tc utility, iproute2-6.1.0, libbpf 1.3.0
+kernel 6.8.0-48-generic
+### 1 建两台对端（veth + netns），C 端在命名空间里
+2 packets transmitted, 2 received, 0% packet loss, time 1066ms
+rtt min/avg/max/mdev = 0.048/0.052/0.056/0.004 ms
+### 2 建 HTB 树：根 100kbit，三分支 rate 30/10/60，ceil 都 100
+Warning: sch_htb: quantum of class 10001 is small. Consider r2q change.
+Warning: sch_htb: quantum of class 10010 is small. Consider r2q change.
+Warning: sch_htb: quantum of class 10011 is small. Consider r2q change.
+Warning: sch_htb: quantum of class 10012 is small. Consider r2q change.
+-- 生成的树（rate/ceil 真实回显）--
+class htb 1:11 parent 1:1 prio 0 rate 10Kbit ceil 100Kbit 
+class htb 1:1 root rate 100Kbit ceil 100Kbit 
+class htb 1:10 parent 1:1 prio 0 rate 30Kbit ceil 100Kbit 
+class htb 1:12 parent 1:1 prio 0 rate 60Kbit ceil 100Kbit 
+### 3 验证分流：目的 IP 命中 filter → 进 1:10（30kbit），不是默认 1:12
+20 packets transmitted, 20 received, 0% packet loss, time 20040ms
+rtt min/avg/max/mdev = 0.033/0.053/0.074/0.011 ms
+-- 发 20 包后各分支 Sent 计数 --
+1:11 Sent 0 0
+1:1 Sent 2392 26
+1:10 Sent 1960 20
+1:12 Sent 432 6
+### 3b 失败路径一：单位写错——kbps 是千字节/秒，100kbps 实际变成 800Kbit（8 倍）
+class htb 1:13 parent 1:1 prio 0 rate 800Kbit ceil 800Kbit burst 1600b cburst 1600b 
+-- 对照：kbit 写法 100kbit 就是 100Kbit --
+class htb 1:1 root rate 100Kbit ceil 100Kbit burst 1600b cburst 1600b 
+### 4 失败路径二：入向只能丢——给命名空间端加入向 police，超速率直接丢
+-- 入向 police 规则（drop 动作）--
+ police 0x1 rate 8Kbit burst 200b mtu 2Kb action drop overhead 0b 
+ Sent 0 bytes 0 pkts (dropped 0, overlimits 0) 
+-- 从本机以 0.01s 间隔发 40 包（≈24kbit，超过 8kbit），命名空间侧统计丢包 --
+40 packets transmitted, 12 received, 70% packet loss, time 876ms
+rtt min/avg/max/mdev = 0.029/0.054/0.068/0.011 ms
+ police 0x1 rate 8Kbit burst 200b mtu 2Kb action drop overhead 0b 
+ Sent 3360 bytes 40 pkts (dropped 28, overlimits 28) 
+### 5 可退：拆掉全部自建 qdisc / netns / veth
+rollback done (trap 会在退出时清理 veth/netns/HTB)

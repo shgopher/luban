@@ -1,0 +1,82 @@
+== 环境 ==
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+6.8.0-48-generic
+go version go1.24.5 linux/amd64
+tcpdump version 4.99.4
+libpcap version 1.10.4 (with TPACKET_V3)
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7
+== 链路 ==
+luban80v0@if1490 UP             12:07:e8:7b:1f:30 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+luban80v1@if1491 UP             62:1c:0c:bd:0b:7e <BROADCAST,MULTICAST,UP,LOWER_UP> 
+luban80v0@if1490 UP             10.99.80.1/24 fe80::1007:e8ff:fe7b:1f30/64 
+luban80v1@if1491 UP             10.99.80.2/24 fe80::601c:cff:febd:b7e/64 
+10.99.80.1 dev luban80v1 src 10.99.80.2 uid 0 
+    cache 
+== 正常请求：在 luban80v0 上抓包（-A 打印载荷里的 HTTP 文本） ==
+curl_exit=0
+order=ok
+
+status=200
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on luban80v0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:05:01.109310 62:1c:0c:bd:0b:7e > 12:07:e8:7b:1f:30, ethertype IPv4 (0x0800), length 74: 10.99.80.2.60166 > 10.99.80.1.18080: Flags [S], seq 2687364253, win 64240, options [mss 1460,sackOK,TS val 2620272829 ecr 0,nop,wscale 7], length 0
+E..<.6@.@...
+cP.
+cP...F..-.....................
+..0.........
+15:05:01.109359 12:07:e8:7b:1f:30 > 62:1c:0c:bd:0b:7e, ethertype IPv4 (0x0800), length 74: 10.99.80.1.18080 > 10.99.80.2.60166: Flags [S.], seq 798954541, ack 2687364254, win 65160, options [mss 1460,sackOK,TS val 221458122 ecr 2620272829,nop,wscale 7], length 0
+E..<..@.@...
+cP.
+cP.F.../..-.-.................
+.3....0.....
+15:05:01.109373 62:1c:0c:bd:0b:7e > 12:07:e8:7b:1f:30, ethertype IPv4 (0x0800), length 66: 10.99.80.2.60166 > 10.99.80.1.18080: Flags [.], ack 1, win 502, options [nop,nop,TS val 2620272829 ecr 221458122], length 0
+E..4.7@.@...
+cP.
+cP...F..-../..............
+..0..3..
+15:05:01.109420 62:1c:0c:bd:0b:7e > 12:07:e8:7b:1f:30, ethertype IPv4 (0x0800), length 150: 10.99.80.2.60166 > 10.99.80.1.18080: Flags [P.], seq 1:85, ack 1, win 502, options [nop,nop,TS val 2620272829 ecr 221458122], length 84
+E....8@.@..n
+cP.
+cP...F..-../........C.....
+..0..3..GET /order HTTP/1.1
+Host: 10.99.80.1:18080
+User-Agent: curl/8.5.0
+Accept: */*
+
+
+15:05:01.109426 12:07:e8:7b:1f:30 > 62:1c:0c:bd:0b:7e, ethertype IPv4 (0x0800), length 66: 10.99.80.1.18080 > 10.99.80.2.60166: Flags [.], ack 85, win 509, options [nop,nop,TS val 221458122 ecr 2620272829], length 0
+E..4.s@.@...
+cP.
+cP.F.../....-.............
+.3....0.
+== 服务端日志 ==
+server: listening on 10.99.80.1:18080
+server: GET /order from 10.99.80.2:60166
+== 失败路径一：目的端口没有监听 ==
+curl_exit=7
+curl: (7) Failed to connect to 10.99.80.1 port 18081 after 0 ms: Couldn't connect to server
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on luban80v0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:05:02.468302 62:1c:0c:bd:0b:7e > 12:07:e8:7b:1f:30, ethertype IPv4 (0x0800), length 74: 10.99.80.2.33470 > 10.99.80.1.18081: Flags [S], seq 4055381346, win 64240, options [mss 1460,sackOK,TS val 2620274188 ecr 0,nop,wscale 7], length 0
+15:05:02.468343 12:07:e8:7b:1f:30 > 62:1c:0c:bd:0b:7e, ethertype IPv4 (0x0800), length 54: 10.99.80.1.18081 > 10.99.80.2.33470: Flags [R.], seq 0, ack 4055381347, win 0, length 0
+2 packets captured
+2 packets received by filter
+0 packets dropped by kernel
+== 失败路径二：目标 IP 不在同一二层域 ==
+curl_exit=28
+curl: (28) Failed to connect to 10.99.80.9 port 18080 after 2003 ms: Timeout was reached
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on luban80v0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+15:05:04.594064 62:1c:0c:bd:0b:7e > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.99.80.9 tell 10.99.80.2, length 28
+15:05:05.600915 62:1c:0c:bd:0b:7e > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 42: Request who-has 10.99.80.9 tell 10.99.80.2, length 28
+15:05:06.561078 12:07:e8:7b:1f:30 > 62:1c:0c:bd:0b:7e, ethertype ARP (0x0806), length 42: Request who-has 10.99.80.2 tell 10.99.80.1, length 28
+3 packets captured
+7 packets received by filter
+0 packets dropped by kernel
+== 可退：停掉自建服务，链路与命名空间保留 ==
+curl_exit=7
+curl: (7) Failed to connect to 10.99.80.1 port 18080 after 0 ms: Couldn't connect to server
+luban80ns (id: 15)
+luban80v0@if1490 UP             12:07:e8:7b:1f:30 <BROADCAST,MULTICAST,UP,LOWER_UP> 

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="零拷贝适用性判定流程：先问数据要不要在用户态改写，再问文件大不大，最后问链路是否加密，分别导向零拷贝主场、收益在噪声里、退回用户态和 kTLS 例外">
+  <rect width="960" height="430" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="24" font-weight="700" fill="#1f2937">三问定去留：这请求值不值得走零拷贝</text>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14">
+    <rect x="350" y="74" width="260" height="56" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="480" y="98" text-anchor="middle" fill="#1f2937" font-weight="700">数据要在用户态改写吗？</text>
+    <text x="480" y="118" text-anchor="middle" fill="#6b7280" font-size="12">压缩 / 加密 / 校验 / 分片</text>
+
+    <path d="M350 102 L200 102 L200 168" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="268" y="94" fill="#b45309" font-weight="700">要</text>
+    <path d="M610 102 L760 102 L760 168" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+    <text x="692" y="94" fill="#0f766e" font-weight="700">不要</text>
+
+    <rect x="70" y="176" width="260" height="64" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="200" y="200" text-anchor="middle" fill="#1f2937" font-weight="700">退回 read / mmap</text>
+    <text x="200" y="222" text-anchor="middle" fill="#92400e" font-size="12">预压缩可把改写挪到写入前</text>
+
+    <rect x="630" y="176" width="260" height="64" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="760" y="200" text-anchor="middle" fill="#1f2937" font-weight="700">文件够大吗？（至少几十 KiB）</text>
+    <text x="760" y="222" text-anchor="middle" fill="#6b7280" font-size="12">几 KB 时元数据成本盖过拷贝</text>
+
+    <path d="M760 240 L760 288" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+    <path d="M630 208 L470 208 L470 370" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="540" y="200" fill="#b45309" font-weight="700">小</text>
+
+    <rect x="630" y="296" width="260" height="64" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="760" y="320" text-anchor="middle" fill="#1f2937" font-weight="700">链路是明文吗？</text>
+    <text x="760" y="342" text-anchor="middle" fill="#6b7280" font-size="12">TLS 要加密，kTLS 除外</text>
+
+    <path d="M760 360 L760 396" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+    <text x="775" y="382" fill="#0f766e" font-weight="700">是</text>
+
+    <rect x="600" y="396" width="320" height="28" rx="8" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="760" y="415" text-anchor="middle" fill="#0f766e" font-weight="700">零拷贝主场：原样发大文件</text>
+
+    <rect x="300" y="376" width="300" height="48" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="450" y="397" text-anchor="middle" fill="#92400e" font-weight="700">分时结算：预压缩 / CDN 卸载 TLS</text>
+    <text x="450" y="416" text-anchor="middle" fill="#92400e" font-size="12">把改写挪出发送路径，再谈零拷贝</text>
+  </g>
+
+  <defs>
+    <marker id="arr-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="arr-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+  </defs>
+</svg>

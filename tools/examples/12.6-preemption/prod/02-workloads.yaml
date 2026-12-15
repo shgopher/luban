@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bulk
+  namespace: luban126
+spec:
+  replicas: 8
+  selector:
+    matchLabels:
+      app: bulk
+  template:
+    metadata:
+      labels:
+        app: bulk
+    spec:
+      priorityClassName: luban126-bulk
+      containers:
+        - name: sleeper
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "1000m"
+              memory: "32Mi"
+            limits:
+              cpu: "1000m"
+              memory: "64Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: critical
+  namespace: luban126
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: critical
+  template:
+    metadata:
+      labels:
+        app: critical
+    spec:
+      priorityClassName: luban126-critical
+      containers:
+        - name: sleeper
+          image: registry.k8s.io/pause:3.10
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests:
+              cpu: "1000m"
+              memory: "32Mi"
+            limits:
+              cpu: "1000m"
+              memory: "64Mi"

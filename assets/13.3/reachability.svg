@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect width="900" height="500" fill="#fcfbf8"/>
+  <text x="40" y="40" font-size="23" font-weight="700" fill="#1f2937">网络隔离：从 internet 出发，能到达什么</text>
+  <text x="40" y="68" font-size="14" fill="#6b7280">隔离不靠「有没有防火墙」判断，只看可达路径：一条绕过边就能把应用与数据面全暴露</text>
+
+  <!-- 上半区：全通 -->
+  <rect x="40" y="92" width="820" height="168" rx="10" fill="#fff" stroke="#e5e3da"/>
+  <text x="58" y="118" font-size="15" font-weight="700" fill="#dc2626">全通（默认允许）：可达目标 5 个 + 起点，共 6 节点</text>
+
+  <g stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)" fill="none">
+    <line x1="128" y1="168" x2="182" y2="168"/>
+    <line x1="286" y1="168" x2="340" y2="168"/>
+    <line x1="444" y1="168" x2="498" y2="168"/>
+    <line x1="602" y1="168" x2="656" y2="168"/>
+  </g>
+  <g stroke="#dc2626" stroke-width="3" marker-end="url(#arrowRed)" fill="none">
+    <path d="M 128 178 Q 200 230 340 218"/>
+    <path d="M 440 218 Q 600 230 700 180"/>
+  </g>
+
+  <g font-size="13" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="58" y="146" width="70" height="44" rx="8" fill="#b45309"/><text x="93" y="173">internet</text>
+    <rect x="182" y="146" width="104" height="44" rx="8" fill="#0f766e"/><text x="234" y="173">waf</text>
+    <rect x="340" y="146" width="104" height="44" rx="8" fill="#0f766e"/><text x="392" y="173">web</text>
+    <rect x="498" y="146" width="104" height="44" rx="8" fill="#0f766e"/><text x="550" y="173">app</text>
+    <rect x="656" y="146" width="104" height="44" rx="8" fill="#1d4ed8"/><text x="708" y="173">db</text>
+    <rect x="340" y="196" width="104" height="44" rx="8" fill="#b45309"/><text x="392" y="223">admin</text>
+  </g>
+  <text x="58" y="255" font-size="13" fill="#dc2626">危险边：internet → admin → db，绕过 waf / web / app 直插数据面</text>
+
+  <!-- 下半区：收敛 -->
+  <rect x="40" y="280" width="820" height="168" rx="10" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+  <text x="58" y="306" font-size="15" font-weight="700" fill="#0f766e">收敛（默认拒绝 + 白名单）：只到 waf / web / app / db 四个目标</text>
+
+  <g stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow)" fill="none">
+    <line x1="128" y1="356" x2="182" y2="356"/>
+    <line x1="286" y1="356" x2="340" y2="356"/>
+    <line x1="444" y1="356" x2="498" y2="356"/>
+    <line x1="602" y1="356" x2="656" y2="356"/>
+  </g>
+  <g fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 5">
+    <path d="M 128 366 Q 200 418 340 406"/>
+    <path d="M 440 406 Q 600 418 700 368"/>
+  </g>
+  <g font-size="13" font-weight="700" fill="#fff" text-anchor="middle">
+    <rect x="58" y="334" width="70" height="44" rx="8" fill="#b45309"/><text x="93" y="361">internet</text>
+    <rect x="182" y="334" width="104" height="44" rx="8" fill="#0f766e"/><text x="234" y="361">waf</text>
+    <rect x="340" y="334" width="104" height="44" rx="8" fill="#0f766e"/><text x="392" y="361">web</text>
+    <rect x="498" y="334" width="104" height="44" rx="8" fill="#0f766e"/><text x="550" y="361">app</text>
+    <rect x="656" y="334" width="104" height="44" rx="8" fill="#1d4ed8"/><text x="708" y="361">db</text>
+    <rect x="340" y="384" width="104" height="44" rx="8" fill="#e5e3da" stroke="#9ca3af" stroke-dasharray="5 4"/><text x="392" y="411" fill="#6b7280">admin</text>
+  </g>
+  <text x="58" y="443" font-size="13" fill="#0f766e">两条边不在白名单里：新服务默认不通，必须显式放行才通</text>
+
+  <line x1="40" y1="464" x2="860" y2="464" stroke="#d1cfc6" stroke-width="1"/>
+  <text x="40" y="488" font-size="13" fill="#6b7280">判据：从互联网出发做可达性遍历，而不是数防火墙规则条数</text>
+</svg>

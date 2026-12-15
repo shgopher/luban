@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">预热与切源顺序时间线</title>
+  <desc id="desc">上半部分显示错误顺序：先预热旧内容，再切源，用户拿到旧内容；下半部分显示正确顺序：先切源或换 URL，再预热新内容，用户拿到新内容。</desc>
+  <rect width="920" height="380" fill="#fcfbf8"/>
+  <text x="460" y="34" text-anchor="middle" font-family="sans-serif" font-size="19" fill="#1f2937" font-weight="700">同一 URL 改内容时，顺序决定用户拿到什么</text>
+
+  <rect x="28" y="58" width="864" height="126" rx="10" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="46" y="84" font-family="sans-serif" font-size="15" fill="#b45309" font-weight="700">错：先预热，后切源</text>
+  <g font-family="sans-serif" font-size="14" fill="#374151">
+    <rect x="46" y="100" width="170" height="58" rx="7" fill="#fff7ed" stroke="#b45309"/>
+    <text x="131" y="122" text-anchor="middle">① 源站是 v1</text>
+    <text x="131" y="143" text-anchor="middle">预热 /app.js → MISS</text>
+    <rect x="258" y="100" width="170" height="58" rx="7" fill="#fff7ed" stroke="#b45309"/>
+    <text x="343" y="122" text-anchor="middle">② 源站切到 v2</text>
+    <text x="343" y="143" text-anchor="middle">缓存里还是 v1</text>
+    <rect x="470" y="100" width="170" height="58" rx="7" fill="#fff7ed" stroke="#b45309"/>
+    <text x="555" y="122" text-anchor="middle">③ 用户请求</text>
+    <text x="555" y="143" text-anchor="middle">HIT v1（旧内容）</text>
+    <rect x="682" y="100" width="190" height="58" rx="7" fill="#fff7ed" stroke="#b45309"/>
+    <text x="777" y="122" text-anchor="middle">④ 只能等 TTL 或刷新</text>
+    <text x="777" y="143" text-anchor="middle">刷新后首批仍回源</text>
+  </g>
+  <g stroke="#b45309" stroke-width="1.5" fill="none">
+    <path d="M216 129 L258 129"/><path d="M428 129 L470 129"/><path d="M640 129 L682 129"/>
+  </g>
+
+  <rect x="28" y="205" width="864" height="126" rx="10" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="46" y="231" font-family="sans-serif" font-size="15" fill="#0f766e" font-weight="700">对：换 URL（版本化），先预热新内容，再切流</text>
+  <g font-family="sans-serif" font-size="14" fill="#374151">
+    <rect x="46" y="247" width="170" height="58" rx="7" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="131" y="269" text-anchor="middle">① 构建 app.9f2c.js</text>
+    <text x="131" y="290" text-anchor="middle">新 URL 天然 MISS</text>
+    <rect x="258" y="247" width="170" height="58" rx="7" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="343" y="269" text-anchor="middle">② 预热新 URL</text>
+    <text x="343" y="290" text-anchor="middle">每个边缘各回源一次</text>
+    <rect x="470" y="247" width="170" height="58" rx="7" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="555" y="269" text-anchor="middle">③ HTML 指向新 URL</text>
+    <text x="555" y="290" text-anchor="middle">旧 URL 继续服务</text>
+    <rect x="682" y="247" width="190" height="58" rx="7" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="777" y="269" text-anchor="middle">④ 用户 HIT 新内容</text>
+    <text x="777" y="290" text-anchor="middle">旧文件等 TTL 自然淘汰</text>
+  </g>
+  <g stroke="#0f766e" stroke-width="1.5" fill="none">
+    <path d="M216 276 L258 276"/><path d="M428 276 L470 276"/><path d="M640 276 L682 276"/>
+  </g>
+  <text x="460" y="360" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#1d4ed8">关键差别：刷新把「回源」留给不可控的第一波用户；预热把「回源」提前到自己控制的时间点。</text>
+</svg>

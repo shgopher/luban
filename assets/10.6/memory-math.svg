@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-label="元数据内存账手算：每条记录按 150 字节，对象数乘以 150 再除以 1024 的三次方，得到 0.14、1.40、13.97 GiB，随对象数线性增长">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="17" font-weight="bold" fill="#1f2937">估算公式：对象数 × 150B ÷ 1024³</text>
+
+  <rect x="34" y="58" width="612" height="52" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="89" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" fill="#0f766e">1 GiB = 1024³ B，所以 1 亿 × 150B = 15,000,000,000B ≈ 13.97 GiB</text>
+
+  <rect x="34" y="132" width="180" height="90" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="124" y="160" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" fill="#374151">100 万对象</text>
+  <text x="124" y="193" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="20" font-weight="bold" fill="#1d4ed8">0.14 GiB</text>
+  <rect x="34" y="232" width="16" height="14" rx="3" fill="#1d4ed8"/>
+
+  <rect x="250" y="132" width="180" height="90" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="340" y="160" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" fill="#374151">1000 万对象</text>
+  <text x="340" y="193" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="20" font-weight="bold" fill="#b45309">1.40 GiB</text>
+  <rect x="250" y="232" width="160" height="14" rx="3" fill="#b45309"/>
+
+  <rect x="466" y="132" width="180" height="90" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="556" y="160" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" fill="#374151">1 亿对象</text>
+  <text x="556" y="193" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">13.97 GiB</text>
+  <rect x="466" y="232" width="180" height="14" rx="3" fill="#0f766e"/>
+
+  <text x="340" y="284" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6b7280">150B 是经验量级；索引、缓存、HA 副本另算，估算要留余量</text>
+</svg>

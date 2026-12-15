@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350" role="img" aria-label="malloc 先拿到地址空间承诺，首次写入才兑现物理页；超过 cgroup 限额时进程被 OOM Kill，申请超大地址空间则直接 ENOMEM">
+  <rect width="680" height="350" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">超发：承诺 ≠ 兑现，失败发生在两个不同时刻</text>
+  <rect x="24" y="62" width="180" height="84" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="40" y="90" font-family="system-ui,sans-serif" font-size="14" fill="#1d4ed8">malloc 返回地址</text>
+  <text x="40" y="112" font-family="system-ui,sans-serif" font-size="12" fill="#334155">VSZ 涨，物理页未动</text>
+  <text x="40" y="132" font-family="system-ui,sans-serif" font-size="12" fill="#334155">这是“承诺”</text>
+  <rect x="250" y="62" width="180" height="84" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="266" y="90" font-family="system-ui,sans-serif" font-size="14" fill="#0f766e">首次写入</text>
+  <text x="266" y="112" font-family="system-ui,sans-serif" font-size="12" fill="#334155">minor fault 分配清零</text>
+  <text x="266" y="132" font-family="system-ui,sans-serif" font-size="12" fill="#334155">RSS 才涨：这是“兑现”</text>
+  <path d="M204 104 L250 104" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="476" y="62" width="180" height="84" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="492" y="90" font-family="system-ui,sans-serif" font-size="14" fill="#b45309">兑现失败：OOM Kill</text>
+  <text x="492" y="112" font-family="system-ui,sans-serif" font-size="12" fill="#334155">限额 64MiB，写 128MiB</text>
+  <text x="492" y="132" font-family="system-ui,sans-serif" font-size="12" fill="#334155">exit=137，oom_kill=1</text>
+  <path d="M430 104 L476 104" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="250" y="196" width="180" height="84" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="266" y="224" font-family="system-ui,sans-serif" font-size="14" fill="#b45309">申请就失败：ENOMEM</text>
+  <text x="266" y="246" font-family="system-ui,sans-serif" font-size="12" fill="#334155">超过地址空间上限</text>
+  <text x="266" y="266" font-family="system-ui,sans-serif" font-size="12" fill="#334155">2^62 字节直接被拒</text>
+  <path d="M340 146 L340 196" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="24" y="314" font-family="system-ui,sans-serif" font-size="13" fill="#334155">MemFree 少不等于没内存：page cache 的干净页可回收；buddy 碎片化时，连续大块也可能一块都没有。</text>
+  <text x="24" y="336" font-family="system-ui,sans-serif" font-size="12" fill="#334155">可退：去掉 --memory / --memory-swap 再跑同一探针，memory.max 回到 max，探针正常完成。</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+</svg>

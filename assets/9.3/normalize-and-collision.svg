@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 390" width="680" height="390" role="img" aria-label="五种链接经规范化后收拢成两把键；反过来丢掉会改变响应体的 v 维度，会把 v=2 的请求错送到 v=1 的缓存上">
+  <rect width="680" height="390" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1c1917">规范化收拢键；过度规范化制造串号</text>
+
+  <text x="118" y="60" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1c1917">五种链接，各 20 次</text>
+  <g font-family="monospace" font-size="10.5" fill="#57534e">
+    <rect x="20" y="72" width="196" height="32" rx="5" fill="#ffffff" stroke="#a8a29e"/><text x="118" y="92" text-anchor="middle">/static/app.js</text>
+    <rect x="20" y="110" width="196" height="32" rx="5" fill="#ffffff" stroke="#a8a29e"/><text x="118" y="130" text-anchor="middle">?utm_source=wechat</text>
+    <rect x="20" y="148" width="196" height="32" rx="5" fill="#ffffff" stroke="#a8a29e"/><text x="118" y="168" text-anchor="middle">?utm_source=xhs&amp;utm_medium=post</text>
+    <rect x="20" y="186" width="196" height="32" rx="5" fill="#ffffff" stroke="#a8a29e"/><text x="118" y="206" text-anchor="middle">?b=2&amp;a=1</text>
+    <rect x="20" y="224" width="196" height="32" rx="5" fill="#ffffff" stroke="#a8a29e"/><text x="118" y="244" text-anchor="middle">?a=1&amp;b=2</text>
+  </g>
+
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+    <marker id="warn" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker>
+  </defs>
+  <line x1="218" y1="160" x2="270" y2="160" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="244" y="150" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#0f766e">排序</text>
+  <text x="244" y="178" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#0f766e">去 utm</text>
+
+  <rect x="276" y="90" width="146" height="70" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="349" y="112" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#0f766e">键 1：/static/app.js</text>
+  <text x="349" y="132" text-anchor="middle" font-family="monospace" font-size="10" fill="#1c1917">60 次 → 1 MISS</text>
+  <text x="349" y="150" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57534e">59 HIT</text>
+
+  <rect x="276" y="188" width="146" height="70" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="349" y="210" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#0f766e">键 2：?a=1&amp;b=2</text>
+  <text x="349" y="230" text-anchor="middle" font-family="monospace" font-size="10" fill="#1c1917">40 次 → 1 MISS</text>
+  <text x="349" y="248" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57534e">39 HIT</text>
+
+  <line x1="424" y1="125" x2="470" y2="125" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="424" y1="223" x2="470" y2="223" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="476" y="128" width="174" height="92" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="563" y="152" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f766e">100 次请求 2 把键</text>
+  <text x="563" y="174" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">整串入键：5 把键 / 95% HIT</text>
+  <text x="563" y="194" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">规范化后：2 把键 / 98% HIT</text>
+  <text x="563" y="212" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#78716c">同一份内容，不该有两个名字</text>
+
+  <rect x="20" y="274" width="630" height="98" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="36" y="298" font-family="sans-serif" font-size="12" font-weight="bold" fill="#b45309">反方向：把会改变响应体的 v 也「规范化」掉</text>
+  <rect x="36" y="310" width="118" height="42" rx="6" fill="#ffffff" stroke="#a8a29e"/>
+  <text x="95" y="327" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#1c1917">50 次 ?v=1</text>
+  <text x="95" y="343" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57534e">先到，缓存 body=v1</text>
+  <line x1="158" y1="331" x2="212" y2="331" stroke="#b45309" stroke-width="2" marker-end="url(#warn)"/>
+  <rect x="218" y="310" width="122" height="42" rx="6" fill="#ffffff" stroke="#b45309"/>
+  <text x="279" y="327" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#1c1917">50 次 ?v=2</text>
+  <text x="279" y="343" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#b45309">后到，仍拿 v1</text>
+  <text x="360" y="330" font-family="sans-serif" font-size="11" fill="#1c1917">命中率看着升到 99%，其中 50 次拿错文件。</text>
+  <text x="360" y="348" font-family="sans-serif" font-size="11" fill="#b45309">判据不是命中率，是「变与不变」是否分清楚。</text>
+</svg>

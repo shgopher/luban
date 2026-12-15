@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 320" width="840" height="320" role="img" aria-label="按事件类型、稳定性与过滤维度选 eBPF 钩子的决策图">
+  <rect width="840" height="320" fill="#fcfbf8"/>
+  <text x="24" y="36" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">选钩子：先问看见什么，再问稳不稳</text>
+  <text x="24" y="60" font-family="sans-serif" font-size="12" fill="#334155">同一问题常有多个钩子可选；顺序错了，读到的字段会随内核升级失效</text>
+
+  <rect x="330" y="84" width="180" height="44" rx="22" fill="#0f766e"/>
+  <text x="420" y="112" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff">我要观测什么？</text>
+
+  <rect x="50" y="170" width="180" height="46" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="140" y="190" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">事件（谁做了什么）</text>
+  <text x="140" y="207" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">execve、重传、丢包</text>
+
+  <rect x="330" y="170" width="180" height="46" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="420" y="190" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">状态（现在是多少）</text>
+  <text x="420" y="207" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">计数、直方图、连接表</text>
+
+  <rect x="610" y="170" width="180" height="46" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="700" y="190" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">网络包（链路最前）</text>
+  <text x="700" y="207" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">收包早期、线速转发</text>
+
+  <path d="M380 128 L160 166" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ab)"/>
+  <path d="M420 128 L420 166" stroke="#b45309" stroke-width="2" marker-end="url(#ao)"/>
+  <path d="M460 128 L680 166" stroke="#0f766e" stroke-width="2" marker-end="url(#at)"/>
+
+  <rect x="30" y="250" width="220" height="48" rx="8" fill="#eef2ff" stroke="#1d4ed8"/>
+  <text x="140" y="270" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1d4ed8">有稳定 tracepoint？有 → 用它</text>
+  <text x="140" y="288" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#334155">没有 → kprobe / fentry，并接受升级风险</text>
+
+  <rect x="300" y="250" width="240" height="48" rx="8" fill="#fff7ed" stroke="#b45309"/>
+  <text x="420" y="270" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">只读 map / 直方图</text>
+  <text x="420" y="288" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#334155">需要明细才换 ringbuf</text>
+
+  <rect x="590" y="250" width="220" height="48" rx="8" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="700" y="270" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">驱动支持 → XDP</text>
+  <text x="700" y="288" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#334155">要看双向或 veth → TC</text>
+
+  <defs>
+    <marker id="ab" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="ao" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="at" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+  </defs>
+</svg>

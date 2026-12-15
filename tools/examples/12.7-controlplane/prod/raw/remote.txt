@@ -1,0 +1,18 @@
+=== 生产版：Redis 7.4.1 上的三种控制面 ===
+redis ready: central=16379 shard1=16380 shard2=16381 shard3=16382
+--- 路径1：集中式正常（一个 Redis 分配 100 个序号） ---
+central workers=4 per=25 acquired=100 unique=100 dup=0
+--- 路径2：非集中式正常（4 节点各自分配，nodeID 唯一） ---
+local workers=4 per=25 total=100 unique=100 dup=0
+--- 路径3：非集中式冲突（两个节点用了同一个 nodeID） ---
+local-collision nodes=4 per=25 total=100 unique=75 dup=25
+--- 路径4：混合分片正常（90 个 key 分到 3 个 Redis） ---
+sharded keys=90 shards=3 ok=90 fail=0
+--- 失败路径A：停掉集中式 Redis，集中式全灭 ---
+central workers=4 per=25 acquired=0 err=connection-refused
+exit=2
+--- 失败路径B：停掉一个分片，仅该片失败 ---
+sharded keys=90 shards=3 ok=60 fail=30
+--- 可退：重启 Redis，集中式与分片恢复 ---
+central workers=4 per=25 acquired=100 unique=100 dup=0
+sharded keys=90 shards=3 ok=90 fail=0

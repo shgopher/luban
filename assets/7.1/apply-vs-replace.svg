@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">PATCH 多写端合并与 PUT 整份覆盖</title>
+  <desc id="desc">alice 用 server-side apply 写 replicas，bob 用另一个 field manager 写 label，两个字段同时在对象上，managedFields 记下各自是谁写的。随后 kubectl replace 用 PUT 提交一份不含 label 也不含 replicas 的对象，结果 label 消失、replicas 回到默认值 1。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="al" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">真正分水岭：两个写端能不能各改各的字段</text>
+
+  <rect x="24" y="48" width="180" height="52" rx="8" fill="#0f766e"/>
+  <text x="42" y="70" class="w">alice 的清单</text>
+  <text x="42" y="88" class="code">spec.replicas = 3</text>
+  <rect x="24" y="112" width="180" height="52" rx="8" fill="#0f766e"/>
+  <text x="42" y="134" class="w">bob 的清单</text>
+  <text x="42" y="152" class="code">label.owner = bob</text>
+  <line x1="204" y1="74" x2="300" y2="106" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="204" y1="138" x2="300" y2="118" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="210" y="98" class="m">PATCH 增量合并</text>
+
+  <rect x="300" y="52" width="180" height="112" rx="10" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="318" y="78" class="b">对象（etcd）</text>
+  <text x="318" y="100" class="code">replicas: 3</text>
+  <text x="318" y="118" class="code">owner: bob</text>
+  <text x="318" y="142" class="m">managedFields:</text>
+  <text x="318" y="156" class="m">alice / bob 各记一笔</text>
+
+  <rect x="24" y="204" width="180" height="52" rx="8" fill="#b45309"/>
+  <text x="42" y="226" class="w">replace 的清单</text>
+  <text x="42" y="244" class="code">没有 label / replicas</text>
+  <line x1="204" y1="230" x2="300" y2="180" stroke="#b45309" stroke-width="2" marker-end="url(#al)"/>
+  <text x="210" y="216" class="amber">PUT 整份替换</text>
+
+  <rect x="300" y="180" width="180" height="112" rx="10" fill="#fdf3e7" stroke="#b45309"/>
+  <text x="318" y="206" class="amber">替换后的对象</text>
+  <text x="318" y="228" class="code">replicas: 1（默认）</text>
+  <text x="318" y="246" class="code">owner: 消失</text>
+  <text x="318" y="270" class="m">重复一次 replace 不会</text>
+  <text x="318" y="284" class="m">把别人字段「merge」回来</text>
+
+  <rect x="510" y="52" width="146" height="240" rx="10" fill="#f5f3ff" stroke="#1d4ed8"/>
+  <text x="526" y="78" class="b">现场证据</text>
+  <text x="526" y="104" class="m">apply 后：</text>
+  <text x="526" y="124" class="code">bob / 3</text>
+  <text x="526" y="150" class="m">managedFields：</text>
+  <text x="526" y="170" class="code">alice Apply</text>
+  <text x="526" y="188" class="code">bob Apply</text>
+  <text x="526" y="218" class="m">replace 后：</text>
+  <text x="526" y="238" class="code">owner=[]</text>
+  <text x="526" y="256" class="code">replicas=1</text>
+  <text x="526" y="282" class="m">字段是谁写的，</text>
+  <text x="526" y="284" class="m">要记在对象上才查得到</text>
+</svg>

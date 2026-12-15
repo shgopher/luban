@@ -1,0 +1,77 @@
+Safe mode is OFF
+== A. 环境与拓扑 ==
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+Hadoop 3.3.6
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+Rack: /rack-a
+   10.99.0.11:50012 (10.99.0.11) In Service
+
+Rack: /rack-b
+   10.99.0.12:50013 (10.99.0.12) In Service
+
+Rack: /rack-c
+   10.99.0.13:50014 (10.99.0.13) In Service
+
+== B. 元数据：3MiB 文件切成 3 块、每块 3 副本 ==
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+FSCK started by root (auth:SIMPLE) from /10.99.0.1 for path /demo/demo.bin at Mon Dec 14 14:16:23 UTC 2026
+
+/demo/demo.bin 3145728 bytes, replicated: replication=3, 3 block(s):  OK
+0. BP-1576538865-127.0.1.1-1797257596905:blk_1073741825_1001 len=1048576 Live_repl=3  [DatanodeInfoWithStorage[10.99.0.12:50013,DS-3f5f7d83-7c6a-4d43-8337-398cbddeccfa,DISK], DatanodeInfoWithStorage[10.99.0.13:50014,DS-01456f30-e19a-4e82-83a2-f1425ea1b496,DISK], DatanodeInfoWithStorage[10.99.0.11:50012,DS-c8b6124c-f2b4-4bc1-a38a-03f05670332c,DISK]]
+1. BP-1576538865-127.0.1.1-1797257596905:blk_1073741826_1002 len=1048576 Live_repl=3  [DatanodeInfoWithStorage[10.99.0.12:50013,DS-3f5f7d83-7c6a-4d43-8337-398cbddeccfa,DISK], DatanodeInfoWithStorage[10.99.0.11:50012,DS-c8b6124c-f2b4-4bc1-a38a-03f05670332c,DISK], DatanodeInfoWithStorage[10.99.0.13:50014,DS-01456f30-e19a-4e82-83a2-f1425ea1b496,DISK]]
+2. BP-1576538865-127.0.1.1-1797257596905:blk_1073741827_1003 len=1048576 Live_repl=3  [DatanodeInfoWithStorage[10.99.0.13:50014,DS-01456f30-e19a-4e82-83a2-f1425ea1b496,DISK], DatanodeInfoWithStorage[10.99.0.12:50013,DS-3f5f7d83-7c6a-4d43-8337-398cbddeccfa,DISK], DatanodeInfoWithStorage[10.99.0.11:50012,DS-c8b6124c-f2b4-4bc1-a38a-03f05670332c,DISK]]
+
+
+Status: HEALTHY
+ Number of data-nodes:	3
+ Number of racks:		3
+ Total dirs:			0
+ Total symlinks:		0
+
+== C. 副本 IP -> 机架（用 NameNode 的同一个拓扑脚本） ==
+副本节点 IP：10.99.0.11 10.99.0.12 10.99.0.13 
+/rack-a
+/rack-b
+/rack-c
+== D. 元数据账：120 个小文件与 NameNode 常驻内存 ==
+写之前 NameNode RSS = 166612 KiB
+Status: HEALTHY
+ Total size:	0 B
+ Total files:	120
+ Total blocks (validated):	0
+ Total size:	0 B
+ Total files:	0
+           1          120                  0 /demo2
+写之后 NameNode RSS = 176340 KiB；增量 = 9728 KiB
+== E. 失败路径 1：请求 5 副本，但只有 3 个 DataNode ==
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+FSCK ended at Mon Dec 14 14:17:32 UTC 2026 in 15 milliseconds
+
+
+The filesystem under path '/demo/over.bin' is HEALTHY
+	Under replicated blocks: 3
+	Blocks with corrupt replicas: 0
+	Missing blocks: 0
+回滚：把 over.bin 的副本数改回 3
+Replication 3 set: /demo/over.bin
+Waiting for /demo/over.bin ... done
+	Under replicated blocks: 0
+== F. 失败路径 2：文件不存在（元数据查不到） ==
+put: `/root/luban-10.6-verify-20261214/work/definitely-not-here.bin': No such file or directory
+exit=1
+== G. 故障与回退：停掉 /rack-c 的 DataNode，再恢复 ==
+
+Rack: /rack-c
+   10.99.0.13:50014 (10.99.0.13) In Service
+
+	Under replicated blocks: 0
+Live datanodes (3):
+
+The filesystem under path '/demo/demo.bin' is HEALTHY
+	Under replicated blocks: 0
+Live datanodes (3):
+The filesystem under path '/demo/demo.bin' is HEALTHY
+== H. 收尾：只停本脚本启动的 NameNode（数据目录保留） ==
+done

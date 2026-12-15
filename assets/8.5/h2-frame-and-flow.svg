@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">HTTP/2 九字节帧头与两级流控</title>
+  <desc id="desc">上方是九字节帧头的字段拆分，下方是连接窗口和每条流窗口两级流控的关系。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <g font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="34" font-size="18" font-weight="700">HTTP/2 的帧头：固定 9 字节，靠流 ID 归位</text>
+    <rect x="24" y="54" width="100" height="42" fill="#0f766e"/>
+    <text x="36" y="81" fill="#fff">长度 24 位</text>
+    <rect x="124" y="54" width="84" height="42" fill="#1d4ed8"/>
+    <text x="136" y="81" fill="#fff">类型 8 位</text>
+    <rect x="208" y="54" width="84" height="42" fill="#b45309"/>
+    <text x="220" y="81" fill="#fff">标志 8 位</text>
+    <rect x="292" y="54" width="124" height="42" fill="#0f766e"/>
+    <text x="304" y="81" fill="#fff">流 ID 31 位</text>
+    <text x="432" y="72">常见帧：HEADERS、DATA、SETTINGS</text>
+    <text x="432" y="90">WINDOW_UPDATE、RST_STREAM、GOAWAY</text>
+
+    <text x="24" y="140" font-size="18" font-weight="700">两级流控：两个闸门都开着，数据才走得动</text>
+    <rect x="24" y="164" width="220" height="92" rx="8" fill="#fff" stroke="#d1d5db"/>
+    <text x="38" y="190" font-weight="700" fill="#b45309">连接窗口</text>
+    <text x="38" y="214">整条连接还能发多少字节</text>
+    <text x="38" y="238">初始 65,535 B，靠 WINDOW_UPDATE 补充</text>
+    <rect x="292" y="164" width="220" height="92" rx="8" fill="#fff" stroke="#d1d5db"/>
+    <text x="306" y="190" font-weight="700" fill="#b45309">单流窗口</text>
+    <text x="306" y="214">这一条流还能发多少字节</text>
+    <text x="306" y="238">只调大连接窗口，大响应仍会卡住</text>
+    <path d="M244 210 L292 210" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="528" y="200" fill="#b45309">两道闸门</text>
+    <text x="528" y="220" fill="#b45309">缺一不可</text>
+    <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0f766e"/></marker></defs>
+  </g>
+</svg>

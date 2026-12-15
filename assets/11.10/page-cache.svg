@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-label="page cache 读写路径：读文件先进页缓存，命中就不用读盘；写文件先改页缓存里的脏页，再由回写线程写回磁盘，fsync 可强制立即写回">
+  <rect width="960" height="380" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="23" font-weight="700" fill="#1f2937">page cache：读是加速器，写是账期</text>
+  <text x="40" y="74" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">页缓存是内核把文件内容留在内存里的页；它不是进程堆，进程退出也不会带走</text>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" text-anchor="middle">
+    <rect x="40" y="140" width="130" height="70" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="105" y="168" fill="#1f2937" font-weight="700">磁盘文件</text>
+    <text x="105" y="191" fill="#6b7280" font-size="12">真正的持久数据</text>
+
+    <rect x="250" y="130" width="180" height="90" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="340" y="160" fill="#1f2937" font-weight="700">page cache</text>
+    <text x="340" y="183" fill="#6b7280" font-size="12">文件页 / 干净页 / 脏页</text>
+    <text x="340" y="205" fill="#065f46" font-size="12">free 里的 buff/cache</text>
+
+    <rect x="520" y="140" width="150" height="70" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="595" y="168" fill="#1f2937" font-weight="700">Go 进程</text>
+    <text x="595" y="191" fill="#6b7280" font-size="12">read / write 调用</text>
+
+    <rect x="760" y="140" width="160" height="70" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="840" y="168" fill="#1f2937" font-weight="700">回写线程</text>
+    <text x="840" y="191" fill="#6b7280" font-size="12">后台 / write 自己刷</text>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" text-anchor="middle">
+    <path d="M170 162 L246 162" stroke="#1d4ed8" stroke-width="2" marker-end="url(#p-blue)"/>
+    <text x="208" y="150" fill="#1d4ed8">读：装页</text>
+    <path d="M246 190 L170 190" stroke="#0f766e" stroke-width="2" marker-end="url(#p-teal)"/>
+    <text x="208" y="212" fill="#065f46">回写落盘</text>
+    <path d="M430 162 L516 162" stroke="#0f766e" stroke-width="2" marker-end="url(#p-teal)"/>
+    <text x="473" y="150" fill="#065f46">命中即零 IO</text>
+    <path d="M516 190 L430 190" stroke="#b45309" stroke-width="2" marker-end="url(#p-amber)"/>
+    <text x="473" y="212" fill="#92400e">write：改脏页</text>
+    <path d="M670 176 L756 176" stroke="#b45309" stroke-width="2" marker-end="url(#p-amber)"/>
+    <text x="713" y="164" fill="#92400e">脏页积累</text>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14">
+    <text x="40" y="290" fill="#4b5563">归档实测：同一份 512MB 文件冷读 16.05s、命中率 49.8%；热读 0.118s、命中率 100%。</text>
+    <text x="40" y="318" fill="#4b5563">write 返回只说明数据进了页缓存；要落盘得显式 fsync，否则掉电会丢。</text>
+    <text x="40" y="346" fill="#92400e">回收优先级：干净文件页可直接丢弃 → 脏页先回写再释放 → 匿名页只能写 swap。</text>
+  </g>
+
+  <defs>
+    <marker id="p-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="p-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="p-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="对比图：不复用时每个请求都新建一条到源站的 TCP 连接并各付一次握手；复用时边缘与源站保持长连接池，后续请求直接走已有连接">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <defs>
+    <marker id="g" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+    <marker id="r" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="340" y="26" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1c1917">连接复用：12 次请求，是建 12 条连接还是复用 1 条</text>
+
+  <text x="24" y="60" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">不复用（HTTP/1.0，用完即关）</text>
+  <rect x="24" y="72" width="92" height="40" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="70" y="97" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">边缘节点</text>
+  <text x="24" y="136" font-family="sans-serif" font-size="11" fill="#57534e">12 条新连接：</text>
+  <line x1="116" y1="92" x2="300" y2="92" stroke="#b45309" stroke-width="2" marker-end="url(#r)"/>
+  <line x1="116" y1="104" x2="300" y2="108" stroke="#b45309" stroke-width="2" marker-end="url(#r)"/>
+  <line x1="116" y1="116" x2="300" y2="124" stroke="#b45309" stroke-width="2" marker-end="url(#r)"/>
+  <text x="208" y="82" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#b45309">每次 TCP+TLS 握手</text>
+  <rect x="308" y="72" width="92" height="40" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="354" y="97" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">源站</text>
+  <text x="430" y="92" font-family="sans-serif" font-size="12" fill="#b45309">13 请求 → 13 条连接（实测）</text>
+
+  <line x1="24" y1="158" x2="656" y2="158" stroke="#e7e5e4" stroke-width="2"/>
+
+  <text x="24" y="188" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">复用（keepalive 16 + HTTP/1.1）</text>
+  <rect x="24" y="200" width="92" height="40" rx="7" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="70" y="225" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">边缘节点</text>
+  <rect x="150" y="204" width="120" height="32" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="210" y="225" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#0f766e">长连接池(≤16条)</text>
+  <line x1="116" y1="220" x2="148" y2="220" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="270" y1="220" x2="306" y2="220" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="308" y="200" width="92" height="40" rx="7" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="354" y="225" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">源站</text>
+  <text x="430" y="216" font-family="sans-serif" font-size="12" fill="#0f766e">13 请求 → 1 条连接（实测）</text>
+  <text x="430" y="234" font-family="sans-serif" font-size="11" fill="#57534e">第 2 次起不再握手</text>
+
+  <rect x="24" y="262" width="632" height="50" rx="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="340" y="283" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="bold" fill="#1d4ed8">判据：origin stats「新建TCP连接数 请求数」—— 复用 1/13，不复用 13/13</text>
+  <text x="340" y="301" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">本机 go1.27.1 与远程 go1.24.5 两端一致；源站主动 Connection: close 时复用失效</text>
+</svg>

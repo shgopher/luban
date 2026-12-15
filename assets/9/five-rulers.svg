@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 520" width="920" height="520" role="img" aria-label="第9章五笔尺子图：调度时延随距离线性增长，命中率90到99使回源量降十倍，95分位把两小时尖峰算进整月账单，缓存键规范化从5把降到2把提升命中，回源合并把12次回源压到1次">
+  <defs>
+    <style>
+      .bg{fill:#fcfbf8}
+      .panel{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+      .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+      .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+      .t{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:13px;fill:#1f2937}
+      .h{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:15px;font-weight:700;fill:#0f766e}
+      .big{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:19px;font-weight:700;fill:#b45309}
+      .s{font-family:-apple-system,'PingFang SC','Noto Sans CJK SC',sans-serif;font-size:12px;fill:#4b5563}
+      .bar{fill:#0f766e}
+      .bar2{fill:#b45309}
+    </style>
+  </defs>
+  <rect class="bg" width="920" height="520"/>
+  <text class="h" x="28" y="34">五笔尺子：每笔账回答全章一个问题，数字来自 tools/examples/9-overview（两端逐字一致）</text>
+
+  <rect class="panel" x="28" y="50" width="420" height="130"/>
+  <text class="h" x="44" y="74">账 1 · 调度：距离决定时延下限</text>
+  <text class="s" x="44" y="95">单程约 5 us/km，往返 = 2 × 距离 × 5 us</text>
+  <rect class="bar" x="44" y="106" width="30" height="12"/><text class="t" x="82" y="117">200 km → 往返 2 ms</text>
+  <rect class="bar" x="44" y="126" width="120" height="12"/><text class="t" x="172" y="137">2000 km → 往返 20 ms</text>
+  <rect class="bar" x="44" y="146" width="260" height="12"/><text class="t" x="312" y="157">15000 km → 往返 150 ms</text>
+
+  <rect class="amber" x="472" y="50" width="420" height="130"/>
+  <text class="h" x="488" y="74">账 2 · 命中率：省的是源站，不是账单</text>
+  <text class="s" x="488" y="95">100 TB/月，命中 90% → 99%</text>
+  <text class="big" x="488" y="124">回源 10 TB → 1 TB（10 倍）</text>
+  <text class="t" x="488" y="148">总费 2800 → 2080 元（仅降约 26%）</text>
+  <text class="s" x="488" y="170">源站带宽与稳定性才是大头</text>
+
+  <rect class="blue" x="28" y="196" width="420" height="130"/>
+  <text class="h" x="44" y="220">账 3 · 95 分位：两小时尖峰抬高整月</text>
+  <text class="s" x="44" y="241">20 小时：18×100 + 2×10000 Mbit/s</text>
+  <text class="big" x="44" y="270">p95 = 10000，均值 = 1090</text>
+  <text class="t" x="44" y="294">取排序后第 ceil(0.95×20)=19 个值</text>
+  <text class="s" x="44" y="314">计费口径，不是时延指标</text>
+
+  <rect class="panel" x="472" y="196" width="420" height="130"/>
+  <text class="h" x="488" y="220">账 4 · 缓存键：少放维度换命中</text>
+  <text class="s" x="488" y="241">5 种链接指向同一份 app.js，各 20 次</text>
+  <text class="t" x="488" y="266">整串入键：5 把键，HIT 95.0%</text>
+  <text class="t" x="488" y="288">规范化后：2 把键，HIT 98.0%</text>
+  <text class="s" x="488" y="312">丢掉会换文件的 v 参数 → 99% 但拿错 50 次</text>
+
+  <rect class="amber" x="28" y="342" width="864" height="130"/>
+  <text class="h" x="44" y="366">账 5 · 回源合并：12 个并发 MISS 打同一个 URL</text>
+  <rect class="bar2" x="44" y="382" width="600" height="20"/><text class="t" x="656" y="397">不合并：回源 12 次，回源率 100.0%</text>
+  <rect class="bar" x="44" y="412" width="50" height="20"/><text class="t" x="106" y="427">合并：回源 1 次，回源率 8.3%</text>
+  <text class="s" x="44" y="455">合并只减少重复劳动，不改变对错：源站返回错内容时，12 个人一起拿到错</text>
+</svg>

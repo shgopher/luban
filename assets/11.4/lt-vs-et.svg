@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect width="900" height="470" fill="#fcfbf8"/>
+  <text x="36" y="38" font-size="22" font-weight="700" fill="#1f2937">同一条连接发来 10000 B，LT 与 ET 的通知次数差别</text>
+  <text x="36" y="63" font-size="13.5" fill="#6b7280">缓冲区 4096 B；数据分三批到达：4096 + 4096 + 1808</text>
+
+  <!-- LT 行 -->
+  <rect x="36" y="92" width="828" height="160" rx="10" fill="#fff" stroke="#e5e3da"/>
+  <text x="56" y="120" font-size="16" font-weight="700" fill="#0f766e">LT 水平触发（默认）：只要缓冲区还有数据就通知</text>
+  <line x1="60" y1="150" x2="840" y2="150" stroke="#9ca3af" stroke-width="1.5"/>
+  <g font-size="12" fill="#374151" text-anchor="middle">
+    <rect x="70" y="160" width="150" height="42" rx="6" fill="#e7f2f0" stroke="#0f766e"/>
+    <text x="145" y="178" fill="#134e4a">通知① 4096 B</text><text x="145" y="194" fill="#0f766e">read 4096</text>
+    <rect x="270" y="160" width="150" height="42" rx="6" fill="#e7f2f0" stroke="#0f766e"/>
+    <text x="345" y="178" fill="#134e4a">通知② 4096 B</text><text x="345" y="194" fill="#0f766e">read 4096</text>
+    <rect x="470" y="160" width="150" height="42" rx="6" fill="#e7f2f0" stroke="#0f766e"/>
+    <text x="545" y="178" fill="#134e4a">通知③ 1808 B</text><text x="545" y="194" fill="#0f766e">read 1808</text>
+  </g>
+  <g stroke="#0f766e" stroke-width="2" marker-end="url(#a)" fill="none">
+    <line x1="220" y1="181" x2="270" y2="181"/><line x1="420" y1="181" x2="470" y2="181"/>
+  </g>
+  <text x="650" y="176" font-size="12.5" fill="#374151">只读一次就停？</text>
+  <text x="650" y="196" font-size="12.5" fill="#0f766e" font-weight="700">下次还会通知，最终能读完</text>
+  <text x="56" y="232" font-size="12.5" fill="#6b7280">编程简单：漏读一次不会挂死，代价是「只要没读干净」就反复通知。</text>
+
+  <!-- ET 正确 -->
+  <rect x="36" y="266" width="410" height="170" rx="10" fill="#fff" stroke="#e5e3da"/>
+  <text x="56" y="294" font-size="15" font-weight="700" fill="#1d4ed8">ET 边缘触发：只通知一次</text>
+  <rect x="56" y="308" width="370" height="52" rx="8" fill="#dbeafe"/>
+  <text x="241" y="330" font-size="13" fill="#1e3a8a" text-anchor="middle">通知①（不可读 → 可读，仅一次）</text>
+  <text x="241" y="348" font-size="11.5" fill="#1d4ed8" text-anchor="middle">read→4096 → read→4096 → read→1808 → EAGAIN</text>
+  <line x1="241" y1="360" x2="241" y2="384" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+  <text x="56" y="404" font-size="12.5" fill="#374151">正确骨架：一次事件里循环读到 EAGAIN，</text>
+  <text x="56" y="424" font-size="12.5" fill="#1d4ed8" font-weight="700">3 次 read 全读完 ✅（生产版路径2：10000 B 完整回显）</text>
+
+  <!-- ET 错误 -->
+  <rect x="458" y="266" width="406" height="170" rx="10" fill="#fff" stroke="#e5e3da"/>
+  <text x="478" y="294" font-size="15" font-weight="700" fill="#dc2626">ET + 只读一次：挂死</text>
+  <rect x="478" y="308" width="366" height="52" rx="8" fill="#fee2e2"/>
+  <text x="661" y="330" font-size="13" fill="#7f1d1d" text-anchor="middle">通知① → read 一次 4096 → 返回事件循环</text>
+  <text x="661" y="348" font-size="11.5" fill="#dc2626" text-anchor="middle">剩 5904 B 在缓冲区，状态没「变化」</text>
+  <line x1="661" y1="360" x2="661" y2="384" stroke="#dc2626" stroke-width="2" marker-end="url(#a)"/>
+  <text x="478" y="404" font-size="12.5" fill="#374151">内核不再通知，剩余数据没人读；</text>
+  <text x="478" y="424" font-size="12.5" fill="#dc2626" font-weight="700">连接挂死 ❌（生产版路径4：只回 4096 B）</text>
+</svg>

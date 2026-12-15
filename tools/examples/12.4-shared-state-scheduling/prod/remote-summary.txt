@@ -1,0 +1,11 @@
+快照：n0 ModRevision=2，n1 ModRevision=3（A/B 读到的是同一个版本）
+判定：A 事务 "succeeded":true
+判定：B 首次 JSON 里没有 succeeded 字段，即比较未通过；退出码仍是 0
+刷新后 n1 ModRevision=3（旧值是 3）
+判定：B 重试 "succeeded":true
+结果：A 一次成功；B 第一次冲突、刷新快照后重试成功。2 次提交 / 1 次冲突 / 1 次重试。
+(exit=1)
+(exit=3)
+判定："succeeded":true
+判定："succeeded":true
+串行退路实测：2 次提交、0 次冲突；代价是决策不再并行。

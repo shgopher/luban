@@ -1,0 +1,9 @@
+BEFORE: TcpExtListenOverflows           795                0.0
+listen: LISTEN 127.0.0.2:48014 backlog=1 accept=false pid=2153520
+ss: LISTEN 0      1          127.0.0.2:48014      0.0.0.0:*          
+server cpu: 2153520 00:00:00  0.0
+FLOOD addr=127.0.0.2:48014 n=40 ok=2 fail=38 elapsed=816ms
+  err x38: dial tcp 127.0.0.2:48014: i/o timeout
+ss after: LISTEN 2      1          127.0.0.2:48014      0.0.0.0:*          
+AFTER: TcpExtListenOverflows           833                0.0
+rollback holders on 48014: 0

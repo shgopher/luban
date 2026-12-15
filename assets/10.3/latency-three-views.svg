@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="延迟有空载单次、平均值、P99 三个口径，规格表给的是最小的那个，业务感知的是最大的那个">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">延迟：同一个 IO，三个口径能差 5–10 倍</text>
+
+  <rect x="24" y="50" width="200" height="200" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="124" y="76" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#1d4ed8">空载单次</text>
+  <text x="124" y="100" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#57534e">规格表写的 0.20ms</text>
+  <rect x="44" y="116" width="160" height="40" rx="5" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="124" y="141" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#1e3a8a">0.20ms</text>
+  <text x="44" y="180" font-family="sans-serif" font-size="11" fill="#57534e">队列空、无邻居、无排队</text>
+  <text x="44" y="200" font-family="sans-serif" font-size="11" fill="#57534e">最漂亮，也最不代表生产</text>
+  <text x="44" y="228" font-family="sans-serif" font-size="11" fill="#57534e">来源：厂商标称</text>
+
+  <rect x="240" y="50" width="200" height="200" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="340" y="76" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#b45309">平均值（Little 反推）</text>
+  <text x="340" y="100" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#57534e">QD=32 ÷ 20000 IOPS</text>
+  <rect x="260" y="116" width="160" height="40" rx="5" fill="#fef3c7" stroke="#b45309"/>
+  <text x="340" y="141" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#78350f">1.60ms</text>
+  <text x="260" y="180" font-family="sans-serif" font-size="11" fill="#57534e">排队后每个 IO 的平均停留</text>
+  <text x="260" y="200" font-family="sans-serif" font-size="11" fill="#57534e">随 QD 上涨，不是故障</text>
+  <text x="260" y="228" font-family="sans-serif" font-size="11" fill="#57534e">来源：QD÷IOPS 手算</text>
+
+  <rect x="456" y="50" width="200" height="200" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="556" y="76" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#0f766e">P99（尾部）</text>
+  <text x="556" y="100" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#57534e">99% 的请求不超过它</text>
+  <rect x="476" y="116" width="160" height="40" rx="5" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="556" y="141" font-family="sans-serif" font-size="14" font-weight="bold" text-anchor="middle" fill="#134e4a">业务感知</text>
+  <text x="476" y="180" font-family="sans-serif" font-size="11" fill="#57534e">受邻居、突发额度影响最大</text>
+  <text x="476" y="200" font-family="sans-serif" font-size="11" fill="#57534e">超时按最慢请求触发</text>
+  <text x="476" y="228" font-family="sans-serif" font-size="11" fill="#57534e">来源：真实压测 clat 分位</text>
+
+  <rect x="24" y="266" width="632" height="52" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="40" y="290" font-family="sans-serif" font-size="12" font-weight="bold" fill="#334155">远程 fio 真机：clat_p50=2.867ms、clat_p99=67.633ms —— 均值 8.644ms 夹在中间</text>
+  <text x="40" y="308" font-family="sans-serif" font-size="11" fill="#57534e">监控只画平均延迟，等于把 P99 的卡顿藏起来；数据库超时看的是尾部</text>
+</svg>

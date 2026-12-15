@@ -1,0 +1,25 @@
+net.ipv4.ip_local_port_range = 40000 40100
+net.ipv4.tcp_tw_reuse = 0
+net.ipv4.tcp_timestamps = 1
+### 隔离命名空间内的参数
+net.ipv4.ip_local_port_range = 40000	40100
+net.ipv4.tcp_tw_reuse = 0
+net.ipv4.tcp_timestamps = 1
+### 路径 A：短连接 + 只有 101 个临时端口
+progress 25/500
+progress 50/500
+progress 75/500
+progress 100/500
+mode=short-seq total=500 conc=1 fail=1 first_error="第 102 次请求失败：dial tcp 127.0.0.2:18080: connect: cannot assign requested address" elapsed=144ms
+client_exit=1
+$ ss -tan state time-wait "( dport = :18080 )" | wc -l
+101
+$ grep -c "^NEW " server-short.log
+101
+### 路径 B：同一小端口范围，改用连接池（换目的端口 18081，避免与上一段的 TIME_WAIT 混在一起）
+mode=pool total=500 conc=32 waves=0 fail=0 first_error="" elapsed=283ms
+client_exit=0
+$ ss -tan state time-wait "( dport = :18081 )" | wc -l
+32
+$ grep -c "^NEW " server-pool.log
+32

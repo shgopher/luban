@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="主导份额示意：A 用一核八G，B 用八核一G，按 CPU 比 A 更闲，按两维较大的主导份额两者相等">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1d4ed8">公平：形状不同，按什么比</text>
+  <text x="340" y="50" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534e">集群 10 核 10G；A 用 1 核 8G，B 用 8 核 1G；份额统一乘 10 取整数</text>
+
+  <g font-family="sans-serif">
+    <!-- 表格式对照，用图形块 -->
+    <text x="60" y="92" font-size="14" font-weight="bold" fill="#b45309">只看 CPU：误判 A 更闲</text>
+    <text x="60" y="120" font-size="13" fill="#57534e">A</text>
+    <rect x="90" y="108" width="20" height="18" fill="#1d4ed8"/><rect x="110" y="108" width="180" height="18" fill="#e7e5e4"/>
+    <text x="300" y="122" font-size="12" fill="#1d4ed8">1 / 10</text>
+    <text x="60" y="150" font-size="13" fill="#57534e">B</text>
+    <rect x="90" y="138" width="160" height="18" fill="#1d4ed8"/><rect x="250" y="138" width="40" height="18" fill="#e7e5e4"/>
+    <text x="300" y="152" font-size="12" fill="#1d4ed8">8 / 10</text>
+    <text x="360" y="128" font-size="12" fill="#b45309">A=1 &lt; B=8 → 仿佛该先给 A</text>
+
+    <line x1="40" y1="172" x2="640" y2="172" stroke="#e7e5e4" stroke-width="2"/>
+
+    <text x="60" y="202" font-size="14" font-weight="bold" fill="#0f766e">按主导份额：取两维份额里大的那个</text>
+    <g font-size="12">
+      <text x="60" y="230" fill="#57534e">A</text>
+      <text x="90" y="230" fill="#57534e">CPU 1，内存 8</text>
+      <text x="250" y="230" font-weight="bold" fill="#0f766e">主导 = max(1,8) = 8</text>
+      <text x="60" y="256" fill="#57534e">B</text>
+      <text x="90" y="256" fill="#57534e">CPU 8，内存 1</text>
+      <text x="250" y="256" font-weight="bold" fill="#0f766e">主导 = max(8,1) = 8</text>
+    </g>
+    <rect x="450" y="212" width="190" height="58" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="545" y="238" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f766e">A_dom = B_dom = 8</text>
+    <text x="545" y="258" text-anchor="middle" font-size="11" fill="#57534e">同等排队，谁先到谁先上</text>
+  </g>
+  <text x="340" y="302" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#78716c">主导份额解决「1 核 8G 和 8 核 1G 谁更占资源」：把二维压成一维再比，避免误判</text>
+</svg>

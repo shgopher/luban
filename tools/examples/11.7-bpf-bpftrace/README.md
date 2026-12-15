@@ -21,6 +21,8 @@ Ubuntu 24.04.1 LTS / Linux 6.8.0-48-generic / x86_64 / 1 vCPU / 1.9 GB（阿里�
 | `bad.bpf.c` | 故意写错的无限循环，用来取 verifier 的真实拒绝日志 |
 | `run.sh` | 一条命令复跑全部步骤 |
 | `raw.txt` | 上述全部命令的真实回显 |
+| `principle/main.go`、`principle/go.mod` | 原理版：四条判定 + ringbuf 上限的 38 行 Go，标准库可跑 |
+| `raw-principle.txt` | 原理版本机 Go 1.27.1 与远程 Go 1.24.5 双端回显（逐字一致） |
 
 ## 复跑
 
@@ -32,6 +34,8 @@ bash run.sh
 macOS 没有 Linux 内核，跑不了；Docker Desktop 的 LinuxKit 内核通常也没有 BTF。
 
 ## 读法
+
+原理版单独在 `principle/`：`cd principle && go run .`，不需要 root、不需要 BTF；四行输出说明「验证 / 挂载 / ringbuf 上限」这三件事的先后顺序，与生产版是另一组数据。
 
 `raw.txt` 按「装 → 起 → 连 → 验 → 退 → 三条失败路径」排列：
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="一次内存访问的三条分支：已映射无缺页、minor fault 建立映射、major fault 需要读盘后建立映射">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">缺页三条路：0 次 / minor / major</text>
+  <rect x="24" y="62" width="150" height="58" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="42" y="90" font-family="system-ui,sans-serif" font-size="14" fill="#1d4ed8">访问一页</text>
+  <text x="42" y="110" font-family="system-ui,sans-serif" font-size="12" fill="#334155">先看 PTE 有没有</text>
+  <rect x="238" y="50" width="190" height="58" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="254" y="76" font-family="system-ui,sans-serif" font-size="13" fill="#0f766e">已映射：0 次缺页</text>
+  <text x="254" y="96" font-family="system-ui,sans-serif" font-size="12" fill="#334155">重复访问同一页</text>
+  <rect x="238" y="136" width="190" height="58" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="254" y="162" font-family="system-ui,sans-serif" font-size="13" fill="#0f766e">minor fault</text>
+  <text x="254" y="182" font-family="system-ui,sans-serif" font-size="12" fill="#334155">匿名页首次写 / 文件页已缓存</text>
+  <rect x="238" y="222" width="190" height="58" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="254" y="248" font-family="system-ui,sans-serif" font-size="13" fill="#b45309">major fault</text>
+  <text x="254" y="268" font-family="system-ui,sans-serif" font-size="12" fill="#334155">页不在内存：读盘 / 网络存储</text>
+  <rect x="486" y="136" width="170" height="58" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="502" y="162" font-family="system-ui,sans-serif" font-size="13" fill="#1d4ed8">分配物理页 + 填 PTE</text>
+  <text x="502" y="182" font-family="system-ui,sans-serif" font-size="12" fill="#334155">不读盘，进程不停顿</text>
+  <rect x="486" y="222" width="170" height="58" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="502" y="248" font-family="system-ui,sans-serif" font-size="13" fill="#b45309">发起 IO + 睡眠等待</text>
+  <text x="502" y="268" font-family="system-ui,sans-serif" font-size="12" fill="#334155">返回后再填 PTE</text>
+  <path d="M174 91 L238 79" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M174 91 L238 165" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M174 91 L238 251" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M428 165 L486 165" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M428 251 L486 251" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="24" y="314" font-family="system-ui,sans-serif" font-size="13" fill="#334155">原理版十次访问：minor 5 次 / major 2 次 / 已映射 3 次；只有 major 走磁盘，才可能造成毫秒级尖刺。</text>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+</svg>

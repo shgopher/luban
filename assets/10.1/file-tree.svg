@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" role="img" aria-label="文件存储用目录树加路径定位文件，重命名只在同一个挂载点内成立">
+  <rect width="680" height="270" fill="#fcfbf8"/>
+  <text x="28" y="36" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">文件存储：路径是入口，目录树是索引</text>
+  <text x="28" y="64" font-family="sans-serif" font-size="14" fill="#333">NFS 挂到 /mnt/luban101-nfs 后，应用看到的就是一棵目录树</text>
+  <rect x="50" y="88" width="300" height="150" rx="8" fill="#ffffff" stroke="#c8d6d2"/>
+  <text x="70" y="116" font-family="monospace" font-size="14" fill="#1d4ed8">/mnt/luban101-nfs</text>
+  <path d="M84 126 L84 150 L112 150" stroke="#c8d6d2" fill="none"/>
+  <text x="120" y="155" font-family="monospace" font-size="14" fill="#333">uploads/</text>
+  <path d="M112 165 L112 188 L142 188" stroke="#c8d6d2" fill="none"/>
+  <text x="150" y="193" font-family="monospace" font-size="14" fill="#333">2026/</text>
+  <path d="M144 202 L144 220 L172 220" stroke="#c8d6d2" fill="none"/>
+  <text x="180" y="225" font-family="monospace" font-size="14" fill="#0f766e">a.txt  b.txt</text>
+  <rect x="385" y="88" width="255" height="68" rx="8" fill="#fff3d6" stroke="#b45309"/>
+  <text x="402" y="114" font-family="sans-serif" font-size="14" fill="#b45309">元数据先撑不住</text>
+  <text x="402" y="138" font-family="sans-serif" font-size="13" fill="#333">500 个空文件 → 500 次目录项查找</text>
+  <rect x="385" y="170" width="255" height="68" rx="8" fill="#eef4ff" stroke="#1d4ed8"/>
+  <text x="402" y="196" font-family="sans-serif" font-size="14" fill="#1d4ed8">rename 有边界</text>
+  <text x="402" y="220" font-family="monospace" font-size="12" fill="#333">invalid cross-device link</text>
+  <text x="50" y="259" font-family="sans-serif" font-size="13" fill="#555">open/read/write/rename 都按路径走；跨挂载点要复制再删，不是一次原子改名</text>
+</svg>

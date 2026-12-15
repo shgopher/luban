@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-label="优先级与排队：准入后进入候选队列，按优先级排序，能抢占就驱逐，不能抢占或形状不匹配就留在 Pending 队列">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" fill="#1f2937" font-size="13">
+    <text x="24" y="32" font-size="17" font-weight="700" fill="#0f766e">两把尺子：排序决定谁先被考虑，排队决定谁暂时没有位置</text>
+    <text x="24" y="52" fill="#6b7280">优先级是整数，数值越大越靠前；preemptionPolicy=Never 只影响「能不能踢别人」</text>
+    <rect x="24" y="80" width="126" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="38" y="103" font-weight="700" fill="#0f766e">Pod 创建</text>
+    <text x="38" y="123">priorityClassName</text>
+    <rect x="176" y="80" width="126" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="190" y="103" font-weight="700" fill="#1d4ed8">候选队列</text>
+    <text x="190" y="123">按 priority 降序</text>
+    <rect x="328" y="80" width="126" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="342" y="103" font-weight="700" fill="#1d4ed8">找节点</text>
+    <text x="342" y="123">过滤 + 打分</text>
+    <rect x="480" y="80" width="176" height="58" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="494" y="103" font-weight="700" fill="#b45309">有低优可让？</text>
+    <text x="494" y="123">且策略允许？</text>
+    <g stroke="#9ca3af" stroke-width="2" fill="none">
+      <path d="M150 109 H173 M173 105 l5 4 -5 4"/>
+      <path d="M302 109 H325 M325 105 l5 4 -5 4"/>
+      <path d="M454 109 H477 M477 105 l5 4 -5 4"/>
+    </g>
+    <rect x="480" y="164" width="176" height="48" rx="8" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="494" y="184" font-weight="700" fill="#0f766e">是 → 驱逐低优</text>
+    <text x="494" y="202">Preempted 事件 + 重排</text>
+    <rect x="480" y="228" width="176" height="48" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="494" y="248" font-weight="700" fill="#b45309">否 → 留在 Pending</text>
+    <text x="494" y="266">等释放、配额或扩容</text>
+    <g stroke="#6b7280" stroke-width="2" fill="none">
+      <path d="M568 138 V161 M568 161 l-5 -5 M568 161 l5 -5"/>
+      <path d="M568 138 V225 M568 225 l-5 -5 M568 225 l5 -5"/>
+    </g>
+    <rect x="24" y="164" width="428" height="112" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+    <text x="38" y="188" font-weight="700" fill="#1d4ed8">排队时还有三件事会让高优继续等</text>
+    <text x="38" y="210">· 没有比它更低、且删掉就够用的 Pod</text>
+    <text x="38" y="230">· 形状不匹配：要 GPU 的节点上没有 GPU</text>
+    <text x="38" y="250">· PDB 或 Gang 约束不允许拆开这一组副本</text>
+    <text x="38" y="268">排队不是失败，是把「立刻杀谁」换成「再等一会」</text>
+  </g>
+</svg>

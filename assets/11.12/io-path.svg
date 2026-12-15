@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="IO 路径变长：guest 应用经 virtio 环形队列和一次 notify 触发 VM exit，宿主后端再写 TAP 设备和物理网卡">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#1d4ed8">IO 损耗：路径变长 + 每包一次通知往返</text>
+  <g font-family="sans-serif" font-size="12" fill="#334155" text-anchor="middle">
+    <rect x="20" y="75" width="110" height="58" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="75" y="99" fill="#0f766e" font-weight="bold">guest 应用</text><text x="75" y="119">write / socket</text>
+    <rect x="168" y="75" width="110" height="58" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="223" y="99" fill="#0f766e" font-weight="bold">guest 驱动</text><text x="223" y="119">virtio 放 vring</text>
+    <rect x="316" y="75" width="110" height="58" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="371" y="99" fill="#b45309" font-weight="bold">notify 寄存器</text><text x="371" y="119">触发 VM exit</text>
+    <rect x="464" y="75" width="110" height="58" rx="8" fill="#e8effc" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="519" y="99" fill="#1d4ed8" font-weight="bold">宿主后端</text><text x="519" y="119">qemu / vhost</text>
+    <rect x="586" y="75" width="74" height="58" rx="8" fill="#e8effc" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="623" y="99" fill="#1d4ed8" font-weight="bold">TAP</text><text x="623" y="119">宿主栈</text>
+    <path d="M132 104 L164 104 M280 104 L312 104 M428 104 L460 104 M576 104 L582 104" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  </g>
+  <rect x="24" y="170" width="300" height="100" rx="10" fill="#fffdf8" stroke="#b45309" stroke-width="2"/>
+  <text x="174" y="198" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">每包固定成本惩罚 PPS</text>
+  <text x="174" y="226" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">1 Gbps：1470 B → 83,892 包/秒</text>
+  <text x="174" y="250" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">64 B → 1,488,095 包/秒（约 17 倍）</text>
+  <rect x="356" y="170" width="300" height="100" rx="10" fill="#f1f8f6" stroke="#0f766e" stroke-width="2"/>
+  <text x="506" y="198" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">批量与旁路的两种省法</text>
+  <text x="506" y="226" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">合并 notify：一次 exit 取一整批</text>
+  <text x="506" y="250" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#334155">直通 / SR-IOV：数据路径 0 次 exit</text>
+  <text x="340" y="302" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#475569">包数与倍数来自原理版整数账；这张图不声称测到 exit 次数</text>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+</svg>

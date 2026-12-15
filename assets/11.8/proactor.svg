@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350" role="img" aria-label="Proactor 内核做完再通知：应用提交缓冲区后立即返回，内核完成 read/write，再把完成事件放进队列通知应用">
+  <rect width="680" height="350" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="20" font-weight="700" fill="#0f766e">Proactor：内核做完再通知</text>
+  <text x="24" y="58" font-family="sans-serif" font-size="13" fill="#444">Reactor 是"就绪了通知你"，Proactor 是"我做完了通知你"</text>
+
+  <rect x="36" y="88" width="158" height="96" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="115" y="114" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#1d4ed8">应用</text>
+  <text x="115" y="138" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">提交缓冲区</text>
+  <text x="115" y="160" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">立刻返回做别的</text>
+
+  <rect x="262" y="88" width="158" height="96" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="341" y="114" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#0f766e">内核</text>
+  <text x="341" y="138" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">自己等 IO 完成</text>
+  <text x="341" y="160" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">自己搬完数据</text>
+
+  <rect x="488" y="88" width="156" height="96" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="566" y="114" font-family="sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#b45309">完成队列</text>
+  <text x="566" y="138" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">完成后通知</text>
+  <text x="566" y="160" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">应用处理结果</text>
+
+  <line x1="194" y1="136" x2="262" y2="136" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrowP1)"/>
+  <text x="202" y="126" font-family="sans-serif" font-size="11" fill="#1d4ed8">提交</text>
+  <line x1="420" y1="136" x2="488" y2="136" stroke="#0f766e" stroke-width="2" marker-end="url(#arrowP2)"/>
+  <text x="430" y="126" font-family="sans-serif" font-size="11" fill="#0f766e">完成事件</text>
+
+  <rect x="36" y="214" width="608" height="114" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="52" y="240" font-family="sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">两种回调时机的对照</text>
+  <text x="52" y="266" font-family="sans-serif" font-size="13" fill="#333">Reactor：回调时 fd 只是"可读"，read 还得自己调；fd 必须非阻塞，否则半个包就能卡死循环</text>
+  <text x="52" y="292" font-family="sans-serif" font-size="13" fill="#333">Proactor：回调时数据已经在你的缓冲区里；代价是平台支持——Windows IOCP 成熟，Linux io_uring 仍在演进</text>
+  <text x="52" y="316" font-family="sans-serif" font-size="12" fill="#0f766e">一句记住：谁等 IO、谁做 read/write，是两种模型的分界线</text>
+
+  <defs>
+    <marker id="arrowP1" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrowP2" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

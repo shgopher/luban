@@ -1,0 +1,128 @@
+go version go1.24.5 linux/amd64
+DiG 9.18.39-0ubuntu0.24.04.9-Ubuntu
+Linux 6.8.0-48-generic
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+=== 1. 真实委派链：dig +trace -4 www.qq.com A ===
+.			6633	IN	NS	g.root-servers.net.
+.			6633	IN	NS	j.root-servers.net.
+.			6633	IN	NS	e.root-servers.net.
+.			6633	IN	NS	l.root-servers.net.
+.			6633	IN	NS	i.root-servers.net.
+.			6633	IN	NS	f.root-servers.net.
+.			6633	IN	NS	a.root-servers.net.
+.			6633	IN	NS	c.root-servers.net.
+.			6633	IN	NS	d.root-servers.net.
+.			6633	IN	NS	b.root-servers.net.
+.			6633	IN	NS	k.root-servers.net.
+.			6633	IN	NS	h.root-servers.net.
+.			6633	IN	NS	m.root-servers.net.
+;; Received 239 bytes from 127.0.0.53#53(127.0.0.53) in 28 ms
+com.			172800	IN	NS	a.gtld-servers.net.
+com.			172800	IN	NS	b.gtld-servers.net.
+com.			172800	IN	NS	c.gtld-servers.net.
+com.			172800	IN	NS	d.gtld-servers.net.
+com.			172800	IN	NS	e.gtld-servers.net.
+com.			172800	IN	NS	f.gtld-servers.net.
+com.			172800	IN	NS	g.gtld-servers.net.
+com.			172800	IN	NS	h.gtld-servers.net.
+com.			172800	IN	NS	i.gtld-servers.net.
+com.			172800	IN	NS	j.gtld-servers.net.
+com.			172800	IN	NS	k.gtld-servers.net.
+com.			172800	IN	NS	l.gtld-servers.net.
+com.			172800	IN	NS	m.gtld-servers.net.
+com.			86400	IN	DS	19718 13 2 8ACBB0CD28F41250A80A491389424D341522D946B0DA0C0291F2D3D7 71D7805A
+com.			86400	IN	RRSIG	DS 8 1 86400 20261227050000 20261214040000 8763 . JiEB85ZAXKhNG2SnIPyjc4annqgCAODJY+rNxGZo5/8QsS4v3abs2s1O l4kl71Q1cRMWaN+ZszjvRMRwZLVbap29vtS5bkmooU2H5INXQnQbB9fu 0u2xUri4mvs/IrBuC5Ld2oL/LFGkYlO0iVAGmVrAF0CWSHD2/b5YaPMi T+6z4rtlXDilj2XNaBbjymeQwIZHNHCnABrtl9FJ9a5rveH1t8UkHiiq e1D5SNSy+rZMEIyh8U+EB0OwT1UXyIp6R2xemEKdSdHOZGzazomyP6Ka VW++l3LnjLzEiQ+pya/KRCBt4F5zNTn/e2PdGpMD/6XP/kvNnlQxPJ/K CCIlBw==
+;; Received 1170 bytes from 198.97.190.53#53(h.root-servers.net) in 4 ms
+qq.com.			172800	IN	NS	ns1.qq.com.
+qq.com.			172800	IN	NS	ns2.qq.com.
+qq.com.			172800	IN	NS	ns3.qq.com.
+qq.com.			172800	IN	NS	ns4.qq.com.
+;; Received 812 bytes from 192.26.92.30#53(c.gtld-servers.net) in 145 ms
+www.qq.com.		86400	IN	NS	ns-tel1.qq.com.
+www.qq.com.		86400	IN	NS	ns-cnc1.qq.com.
+www.qq.com.		86400	IN	NS	ns-os1.qq.com.
+www.qq.com.		86400	IN	NS	ns-cmn1.qq.com.
+;; Received 499 bytes from 183.60.116.5#53(ns4.qq.com) in 304 ms
+www.qq.com.		300	IN	CNAME	www.qq.com.eo.dnse2.com.
+;; Received 85 bytes from 14.116.238.220#53(ns-tel1.qq.com) in 252 ms
+=== 1b. 递归出口与 ECS 网段（8.8.8.8 的 o-o.myaddr 回显） ===
+"edns0-client-subnet 189.24.91.0/24"
+"172.253.1.222"
+=== 2. 权威改 IP，缓存按 TTL 逐步放行 ===
+--- t0
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 54201
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; ANSWER SECTION:
+www.luban.test.		30	IN	A	203.0.113.10
+
+--- t3
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 55347
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; ANSWER SECTION:
+www.luban.test.		26	IN	A	203.0.113.10
+
+--- t6-old
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 2337
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; ANSWER SECTION:
+www.luban.test.		23	IN	A	203.0.113.10
+
+--- t31-new
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 41372
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; ANSWER SECTION:
+www.luban.test.		30	IN	A	203.0.113.20
+
+=== 3. NXDOMAIN 负缓存 ===
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 29560
+;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0
+
+;; AUTHORITY SECTION:
+luban.test.		15	IN	SOA	ns1.luban.test. hostmaster.luban.test. 1 3600 600 86400 15
+
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 41982
+;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0
+
+;; AUTHORITY SECTION:
+luban.test.		12	IN	SOA	ns1.luban.test. hostmaster.luban.test. 1 3600 600 86400 15
+
+=== 4. 权威不可达 -> SERVFAIL ===
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 55874
+;; flags: qr rd; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 0
+;; WARNING: recursion requested but not available
+
+=== 5. 回滚：恢复 zone 文件并重启自建进程清缓存 ===
+--- rollback
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 12814
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 0
+
+;; ANSWER SECTION:
+www.luban.test.		30	IN	A	203.0.113.10
+
+=== 6. 服务端日志（HIT / MISS / FAIL） ===
+auth listening on 127.0.0.1:15353
+cache listening on 127.0.0.1:15354
+MISS www.luban.test./A ttl=30
+HIT  www.luban.test./A remaining=26s
+HIT  www.luban.test./A remaining=23s
+MISS www.luban.test./A ttl=30
+MISS missing.luban.test./A ttl=15
+HIT  missing.luban.test./A remaining=12s
+FAIL api.luban.test./A upstream=read udp 127.0.0.1:36300->127.0.0.1:15353: read: connection refused
+auth listening on 127.0.0.1:15353
+cache listening on 127.0.0.1:15354
+MISS www.luban.test./A ttl=30
+=== 7. 收尾：停自建进程并确认端口释放 ===
+15353/15354 free

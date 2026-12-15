@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 540" width="920" height="540" role="img" aria-label="同一账号里的快照与独立账号里的备份：前者与源共命运，后者能独立恢复">
+  <rect width="920" height="540" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" fill="#1f2937">
+    <text x="40" y="48" font-size="26" font-weight="700">一次误删之后，两条恢复路径</text>
+    <text x="40" y="78" font-size="15" fill="#6b7280">虚线框＝同一个失败域；实线框＝独立失败域</text>
+
+    <rect x="40" y="104" width="404" height="356" rx="14" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="8 6"/>
+    <text x="60" y="132" font-size="17" font-weight="700" fill="#b45309">同一账号 / 同一存储系统</text>
+    <rect x="64" y="156" width="356" height="72" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="80" y="184" font-size="16" font-weight="700">生产云盘（源）</text>
+    <text x="80" y="210" font-size="13" fill="#6b7280">误删一行、勒索加密、账号被盗都发生在这里</text>
+    <path d="M242 228 L242 268" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+    <rect x="64" y="276" width="356" height="72" rx="10" fill="#fff7ed" stroke="#b45309"/>
+    <text x="80" y="304" font-size="16" font-weight="700" fill="#b45309">快照：同一份数据的时间点视图</text>
+    <text x="80" y="330" font-size="13">挂载快，但删除权限和源一样 — 一起没</text>
+    <text x="64" y="388" font-size="14" font-weight="700" fill="#b45309">结论：快 ≠ 独立</text>
+    <text x="64" y="418" font-size="13">适合误删回滚、错误发布；不适合账号被盗</text>
+
+    <rect x="476" y="104" width="404" height="356" rx="14" fill="none" stroke="#0f766e" stroke-width="2"/>
+    <text x="496" y="132" font-size="17" font-weight="700" fill="#0f766e">独立账号 / 独立介质 / 异地</text>
+    <rect x="500" y="156" width="356" height="72" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="516" y="184" font-size="16" font-weight="700">生产云盘（源）</text>
+    <text x="516" y="210" font-size="13" fill="#6b7280">同一份业务数据，复制地址不同</text>
+    <path d="M678 228 L678 268" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+    <rect x="500" y="276" width="356" height="72" rx="10" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="516" y="304" font-size="16" font-weight="700" fill="#0f766e">备份：独立的一份副本</text>
+    <text x="516" y="330" font-size="13">不可变 + 独立凭证 — 源没了还能恢复</text>
+    <text x="500" y="388" font-size="14" font-weight="700" fill="#0f766e">结论：慢 ≠ 没用</text>
+    <text x="500" y="418" font-size="13">适合灾难恢复、勒索恢复、合规留存</text>
+
+    <rect x="40" y="480" width="840" height="40" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="60" y="506" font-size="14" fill="#1d4ed8">判断口径：源系统整体消失后，它还能独立恢复吗？能，才算备份。</text>
+    <defs>
+      <marker id="amber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+      <marker id="teal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+    </defs>
+  </g>
+</svg>

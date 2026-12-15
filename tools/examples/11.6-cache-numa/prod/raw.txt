@@ -1,0 +1,96 @@
+== environment ==
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+6.8.0-48-generic
+go version go1.24.5 linux/amd64
+perf version 6.8.12
+2.0.18
+== topology ==
+Architecture:                         x86_64
+CPU(s):                               1
+Thread(s) per core:                   1
+Core(s) per socket:                   1
+Socket(s):                            1
+L1d cache:                            32 KiB (1 instance)
+L1i cache:                            32 KiB (1 instance)
+L2 cache:                             512 KiB (1 instance)
+L3 cache:                             192 MiB (1 instance)
+NUMA node(s):                         1
+l1d_line_bytes=64
+== numa hardware ==
+available: 1 nodes (0)
+node 0 cpus: 0
+node 0 size: 1968 MB
+node 0 free: 110 MB
+node distances:
+node   0 
+  0:  10 
+== numastat self ==
+
+Per-node process memory usage (in MBs) for PID 2064939 (bash)
+                           Node 0           Total
+                  --------------- ---------------
+Huge                         0.00            0.00
+Heap                         0.09            0.09
+Stack                        0.02            0.02
+Private                      3.36            3.36
+== build ==
+go: warning: ignoring go.mod in system temp root /tmp
+build_exit=0
+== workload sanity (1MiB) ==
+mode=seq elements=1048576 bytes=8388608 loops=1 sum=34078720 ns=770700
+mode=shuffle elements=1048576 bytes=8388608 loops=1 sum=34078720 ns=6259762
+== perf: sequential 64MiB ==
+mode=seq elements=8388608 bytes=67108864 loops=1 sum=272629760 ns=8202856
+
+ Performance counter stats for './workload -mode seq -n 8388608':
+
+            929068      cache-misses                     #    8.32% of all cache refs         
+          11162097      cache-references                                                      
+         217557723      instructions                     #    1.64  insn per cycle            
+         132559374      cycles                                                                
+
+       0.168965252 seconds time elapsed
+
+       0.033147000 seconds user
+       0.088975000 seconds sys
+
+
+== perf: shuffled 64MiB ==
+mode=shuffle elements=8388608 bytes=67108864 loops=1 sum=272629760 ns=204277514
+
+ Performance counter stats for './workload -mode shuffle -n 8388608':
+
+          13061128      cache-misses                     #   41.80% of all cache refs         
+          31245601      cache-references                                                      
+         267632238      instructions                     #    0.52  insn per cycle            
+         515817706      cycles                                                                
+
+       0.300017923 seconds time elapsed
+
+       0.202539000 seconds user
+       0.073755000 seconds sys
+
+
+== numa bind: node0 ==
+mode=seq elements=1048576 bytes=8388608 loops=1 sum=34078720 ns=796377
+good_bind_exit=0
+== numa bind: missing node1 ==
+bad_node_exit=1
+libnuma: Warning: node argument 1 is out of range
+
+usage: numactl [--all | -a] [--balancing | -b] [--interleave= | -i <nodes>]
+		[--preferred= | -p <node>] [--preferred-many= | -P <nodes>]
+== unsupported counter: LLC-load-misses ==
+ Performance counter stats for './workload -mode seq -n 1048576':
+   <not supported>      LLC-load-misses                                                       
+== bad flag: mode=bogus ==
+bad_mode_exit=2
+bad mode="bogus" (want seq or shuffle)
+== rollback fallback ==
+trigger: good_bind_exit!=0 or visible NUMA nodes<2; run without numactl
+mode=seq elements=1048576 bytes=8388608 loops=1 sum=34078720 ns=957380
+fallback_exit=0
+== c2c boundary ==
+visible_cpus=1
+unverified: false sharing needs at least two physical cores writing different fields of one cache line

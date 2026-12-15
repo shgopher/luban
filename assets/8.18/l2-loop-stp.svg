@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <style>
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .block{fill:#f3f4f6;stroke:#9ca3af;stroke-width:2;stroke-dasharray:5 4;rx:8}
+    .warn{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;font-weight:700;fill:#0f766e}
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;fill:#1d4ed8}
+    .a{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow)}
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/></marker></defs>
+  <text x="24" y="28" class="h">两接入两汇聚：四条链路围成环，STP 剪成一棵树</text>
+
+  <!-- TOR -->
+  <rect x="60" y="70" width="150" height="46" class="box"/><text x="86" y="99" class="t">TOR-A</text>
+  <rect x="60" y="200" width="150" height="46" class="box"/><text x="86" y="229" class="t">TOR-B</text>
+  <!-- 汇聚 -->
+  <rect x="470" y="70" width="150" height="46" class="box"/><text x="496" y="99" class="t">汇聚-1</text>
+  <rect x="470" y="200" width="150" height="46" class="box"/><text x="496" y="229" class="t">汇聚-2</text>
+
+  <!-- 四条链路成环 -->
+  <line x1="210" y1="88" x2="470" y2="88" class="a"/>
+  <line x1="210" y1="218" x2="470" y2="218" class="a"/>
+  <line x1="135" y1="116" x2="135" y2="200" class="a"/>
+  <line x1="545" y1="116" x2="545" y2="200" class="a"/>
+
+  <text x="285" y="80" class="m">链路1 转发</text>
+  <text x="285" y="210" class="m">链路2 转发</text>
+
+  <!-- 被阻塞的一条：TOR-B → 汇聚-2 竖线改为阻塞 -->
+  <rect x="430" y="150" width="220" height="34" class="block"/>
+  <text x="440" y="172" class="m" style="fill:#9ca3af">STP 阻塞其中一条 → 一主一备</text>
+
+  <rect x="24" y="266" width="632" height="42" class="warn"/>
+  <text x="40" y="286" class="t">二层无 TTL：广播帧沿环永远转，同一源 MAC 从两个口交替到达，转发表反复推翻</text>
+  <text x="40" y="303" class="m">结果：冗余买到了，带宽只用一半</text>
+</svg>

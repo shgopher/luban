@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .idle{fill:#f3f4f6;stroke:#9ca3af;stroke-width:2;rx:8}
+    .borrow{fill:#eef7f4;stroke:#0f766e;stroke-width:2;rx:8}
+    .bad{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;font-weight:700;fill:#0f766e}
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;fill:#1d4ed8}
+    .a{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow)}
+    .dash{stroke:#9ca3af;stroke-width:2;stroke-dasharray:5,4}
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/></marker></defs>
+  <text x="24" y="30" class="h">HTB：先保 rate，空闲的带宽借给忙的分支，封顶 ceil</text>
+
+  <rect x="250" y="48" width="180" height="50" class="box"/>
+  <text x="270" y="70" class="h">根 1:1</text><text x="270" y="90" class="m">rate=ceil=100kbit</text>
+
+  <line x1="300" y1="98" x2="130" y2="150" class="a"/>
+  <line x1="340" y1="98" x2="340" y2="150" class="a"/>
+  <line x1="380" y1="98" x2="550" y2="150" class="a"/>
+
+  <rect x="40" y="152" width="180" height="56" class="borrow"/>
+  <text x="56" y="172" class="t">分支 A（忙）</text><text x="56" y="192" class="m">rate 30 · ceil 100</text>
+
+  <rect x="250" y="152" width="180" height="56" class="idle"/>
+  <text x="266" y="172" class="t">分支 B（空闲）</text><text x="266" y="192" class="m">rate 10 · 让出 10</text>
+
+  <rect x="460" y="152" width="180" height="56" class="borrow"/>
+  <text x="476" y="172" class="t">分支 C（忙，rate 最大）</text><text x="476" y="192" class="m">rate 60 · ceil 100</text>
+
+  <line x1="430" y1="180" x2="460" y2="180" class="a"/>
+  <text x="350" y="232" class="m">B 的 10 借给 rate 最大的 C</text>
+
+  <rect x="40" y="252" width="600" height="44" class="borrow"/>
+  <text x="56" y="272" class="t">B 空闲时：A=30，B=0，C=60+10=70（B 的份额被借走）</text>
+  <text x="56" y="290" class="m">A、B 都空闲时：C=60+40=100，到 ceil 封顶，不能再借</text>
+
+  <rect x="40" y="308" width="600" height="40" class="bad"/>
+  <text x="56" y="333" class="t">先建根 class 1:1 再建子 class；否则三者不是一棵树，子类之间不能互借。</text>
+</svg>

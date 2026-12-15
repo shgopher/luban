@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 500" width="920" height="500" role="img" aria-label="PITR 恢复链：一致性快照做基线，WAL 或 binlog 归档做增量，重放到指定时间点">
+  <rect width="920" height="500" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" fill="#1f2937">
+    <text x="40" y="46" font-size="25" font-weight="700">恢复到任意时间点：基线快照 + 连续日志</text>
+    <text x="40" y="76" font-size="14" fill="#6b7280">WAL / binlog = 数据库把「改了什么」按顺序记下来的日志；重放 = 从头照着日志再做一遍</text>
+
+    <line x1="80" y1="180" x2="840" y2="180" stroke="#9ca3af" stroke-width="2" marker-end="url(#gray)"/>
+    <text x="80" y="164" font-size="13" fill="#6b7280">时间 →</text>
+    <circle cx="180" cy="180" r="9" fill="#0f766e"/>
+    <text x="150" y="220" font-size="13" fill="#0f766e">01:00 快照</text>
+    <circle cx="420" cy="180" r="6" fill="#1d4ed8"/>
+    <text x="392" y="220" font-size="13" fill="#1d4ed8">02:10 误删</text>
+    <circle cx="660" cy="180" r="6" fill="#b45309"/>
+    <text x="628" y="220" font-size="13" fill="#b45309">03:20 发现</text>
+    <circle cx="780" cy="180" r="9" fill="#0f766e"/>
+    <text x="748" y="220" font-size="13" fill="#0f766e">恢复目标点</text>
+
+    <rect x="80" y="252" width="300" height="72" rx="10" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="98" y="280" font-size="15" font-weight="700" fill="#0f766e">一致性快照（基线）</text>
+    <text x="98" y="306" font-size="13">先把整份数据定格在 01:00</text>
+    <path d="M380 288 L470 288" stroke="#0f766e" stroke-width="2" marker-end="url(#t)"/>
+    <text x="388" y="276" font-size="12" fill="#0f766e">+</text>
+    <rect x="476" y="252" width="364" height="72" rx="10" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="494" y="280" font-size="15" font-weight="700" fill="#1d4ed8">WAL / binlog 连续归档（增量）</text>
+    <text x="494" y="306" font-size="13">逐条重放到 02:09:59，跳过那条误删</text>
+
+    <path d="M658 324 L658 366" stroke="#0f766e" stroke-width="2" marker-end="url(#t)"/>
+    <rect x="430" y="374" width="460" height="92" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="450" y="404" font-size="15" font-weight="700">RPO 决定「最多丢多久」</text>
+    <text x="450" y="430" font-size="13">RTO 决定「多久能恢复」：检测 + 决策 + 准备环境 + 恢复数据 + 校验 + 切流</text>
+    <text x="450" y="454" font-size="13" fill="#b45309">只优化「恢复数据」这一段，演练仍会超时。</text>
+    <defs>
+      <marker id="t" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+      <marker id="gray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#9ca3af"/></marker>
+    </defs>
+  </g>
+</svg>

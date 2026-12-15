@@ -1,0 +1,24 @@
+== 失败路径：坏配置必须拒绝启动 ==
+STARTUP ERROR: BASELINE FAIL: bind must be loopback (127.0.0.1:), got 0.0.0.0:18096
+wild exit=2
+STARTUP ERROR: BASELINE FAIL: mode must be strict, got observe
+observe exit=2
+STARTUP ERROR: BASELINE FAIL: config mode must be 0600, got 0644
+loose exit=2
+== 好路径：五个判定 ==
+{"service":"kernel-overview","mode":"strict"}
+{"workers":16,"cost_us":4,"total_us":4000,"verdict":"warm"}
+{"workers":1000,"cost_us":22,"total_us":22000,"verdict":"cold"}
+{"free":600,"after":200,"short":56,"reclaim":56,"gap":0,"oom":false}
+{"free":400,"after":0,"short":256,"reclaim":50,"gap":206,"oom":true}
+{"moves":12,"cpu_copy":6,"calls":6,"cpu_mib":72,"path":"read+write"}
+{"moves":9,"cpu_copy":3,"calls":3,"cpu_mib":36,"path":"sendfile"}
+{"moves":6,"cpu_copy":0,"calls":3,"cpu_mib":0,"path":"sendfile+SG"}
+{"us":40,"wa":10,"si":6,"hint":"NET_RX"}
+{"total":10,"link":1,"ring":1,"netfilter":2,"accept":1,"unread":1,"read":4,"tcpdump_visible":8}
+== 失败路径：查询参数非法 ==
+{"error":"bad-param","param":"workers"}
+status=400
+== 回退：停掉自己启动的服务 ==
+{"shutdown":"ok"}
+curl after stop exit=7

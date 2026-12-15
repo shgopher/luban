@@ -1,0 +1,114 @@
+# 11.10 归档实测回显（来源：11.10 原稿中已标注的原案例机器与 Docker Desktop LinuxKit 容器实测）
+#
+# 本次改写尝试连接远程 Ubuntu 服务器与启动本机容器，均被环境安全审批拦截（超时），
+# 因此没有新跑 Linux 实验。下面每一段都是原稿已有的真实回显，逐字抄录，未重新生成。
+# 原稿中「格式示意」「行尾被截断」的部分没有抄进来，正文里单独标注未验证。
+
+=== 原案例机器（2 CPU / 8GB）free ===
+              total        used        free      shared  buff/cache   available
+Mem:        8169348      263524     6875352         668     1030472     7611064
+Swap:             0           0           0
+
+=== 原案例机器 /proc/zoneinfo（Normal）水位 ===
+Node 0, zone   Normal
+  pages free     227894
+        min      14896
+        low      18620
+        high     22344
+     nr_free_pages 227894
+     nr_zone_inactive_anon 11082
+     nr_zone_active_anon 14024
+     nr_zone_inactive_file 539024
+     nr_zone_active_file 923986
+
+=== Docker Desktop LinuxKit 容器（Alpine 3.20，内核 7.0.14-linuxkit，8 vCPU / 4GB / 1GB swap）free -m ===
+               total        used        free      shared  buff/cache   available
+Mem:            3916         485        3203           0         360        3430
+Swap:           1023           0        1023
+
+=== 同容器 /proc/meminfo 关键行 ===
+MemTotal:        4010356 kB
+MemFree:         3280564 kB
+MemAvailable:    3512892 kB
+Cached:           348384 kB
+SwapTotal:       1048572 kB
+Dirty:              6404 kB
+
+=== 同容器 sysctl ===
+vm.swappiness = 60
+vm.dirty_ratio = 20
+vm.dirty_background_ratio = 10
+vm.min_free_kbytes = 45056
+vm.overcommit_memory = 1
+
+=== 同容器 vmstat 1 ===
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 1  0      0 3280648  10384 358236    0    0  2002   275  727    1  0  0 99  0  0  0
+
+=== 同容器水位与脏页阈值 ===
+        min      6336
+        low      7920
+      high     9504
+
+nr_dirty 1601
+nr_dirty_threshold 178168
+nr_dirty_background_threshold 88975
+
+=== 同容器脏页实验（/dev/ram0 上建 ext4，写 8MB）===
+写 8MB 后 nr_dirty 立刻涨到 1909 页（约 7.5MB），sync 后回到 0。
+
+=== 原案例机器同一份 512MB 文件读两次 ===
+第一次（先 echo 3 > /proc/sys/vm/drop_caches）：16.05s，命中率 49.8%，33.4 MB/s
+第二次（缓存已热）：0.118s，命中率 100%，4.5 GB/s
+pcstat file 的 Cached/Percent：0 / 000.000 -> 131072 / 100.000（512MB / 4KB = 131072 页）
+
+=== bcc 工具 cachestat 1 3 输出 ===
+   TOTAL   MISSES     HITS  DIRTIES   BUFFERS_MB  CACHED_MB
+       2        0        2        1           17        279
+
+=== 原案例机器 O_DIRECT 观测失败（cachetop 不统计直接 IO）===
+程序每秒读 32MB，cachetop 只显示 1024 次命中（1024 x 4KB / 5s = 0.8MB/s，差约 40 倍）。
+strace 看到 openat(..., O_RDONLY|O_DIRECT) 定性。
+去掉 O_DIRECT 后单次 32MB 读取从 0.9 秒降到 0.03 秒，HITS 变成 40960（40960 x 4KB / 5s = 32MB/s）。
+
+=== 原案例机器 sar -r -S 1（dd 读盘前后）===
+04:39:56    kbmemfree   kbavail kbmemused  %memused kbbuffers  kbcached  kbcommit   %com
+04:39:57      6249676   6839824   1919632     23.50    740512     67316   1691736     10
+
+04:39:56    kbswpfree kbswpused  %swpused  kbswpcad   %swpcad
+04:39:57      8388604         0      0.00         0      0.00
+
+04:44:06    kbmemfree   kbavail kbmemused  %memused kbbuffers  kbcached  kbcommit   %com
+04:44:07       152780   6525716   8016528     98.13   6530440     51316   1691736     10
+
+04:44:06    kbswpfree kbswpused  %swpused  kbswpcad   %swpcad
+04:44:07      8384508      4096      0.05        52      1.27
+
+=== 原案例机器按 VmSwap 排序的进程 ===
+$ for file in /proc/*/status ; do awk '/VmSwap|Name|^Pid/{printf $2 " " $3}END{ print ""}' $file; done | sort -k 3 -n -r | head
+dockerd 2226 10728 kB
+docker-containe 2251 8516 kB
+snapd 936 4020 kB
+networkd-dispat 911 836 kB
+polkitd 1004 44 kB
+
+=== cgroup v2 OOM 实测（--memory=64m --memory-swap=64m，挂 256MB tmpfs 再 dd 写 200MB）===
+$ cat /sys/fs/cgroup/memory.max
+67108864          # 64MiB
+$ dd if=/dev/zero of=/mnt/hog/f bs=1M count=200
+Killed            # dd 被 cgroup OOM 杀掉
+
+$ cat /sys/fs/cgroup/memory.events
+low 0
+high 0
+max 128          # 触顶次数
+oom 1
+oom_kill 1       # 真的杀了一个进程
+
+dmesg 铁证：
+oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),oom_memcg=/docker/7ca3a575...,task=dd,pid=1135
+Memory cgroup out of memory: Killed process 1135 (dd) total-vm:2740kB, anon-rss:1068kB,
+file-rss:940kB, shmem-rss:0kB, UID:0 pgtables:44kB oom_score_adj:0
+
+细节：memory.peak 顶到 67108864；被杀的是 dd 而不是占内存最多的进程；oom_group_kill 0 表示只杀单进程。

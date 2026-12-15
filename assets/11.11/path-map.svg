@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-label="网络包发送与接收路径、六个丢包位置和两个抓包摄像头位置">
+  <rect width="960" height="560" fill="#fcfbf8"/>
+  <text x="36" y="40" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1d4ed8">包走过的路，以及摄像头装在哪</text>
+  <text x="36" y="66" font-family="sans-serif" font-size="14" fill="#333">上行：应用 → 网卡；下行：网卡 → 应用。红色标签是丢包位置，蓝色虚线是抓包点。</text>
+
+  <text x="36" y="104" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f766e">发送方向</text>
+  <g font-family="sans-serif" font-size="13" fill="#111">
+    <rect x="36" y="118" width="128" height="52" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="52" y="139">应用 send()</text><text x="52" y="157">GORM 调用止于 fd</text>
+    <rect x="188" y="118" width="128" height="52" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="204" y="139">socket / sock</text><text x="204" y="157">sk_write_queue</text>
+    <rect x="340" y="118" width="128" height="52" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="356" y="139">TCP → IP</text><text x="356" y="157">滑动窗口 / 路由</text>
+    <rect x="492" y="118" width="128" height="52" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="508" y="139">netfilter</text><text x="508" y="157">OUTPUT / POSTROUTING</text>
+    <rect x="644" y="118" width="128" height="52" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="660" y="139">qdisc</text><text x="660" y="157">排队 / netem</text>
+    <rect x="796" y="118" width="128" height="52" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="812" y="139">驱动 ring</text><text x="812" y="157">DMA 上线</text>
+  </g>
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M164 144 L188 144"/><path d="M316 144 L340 144"/><path d="M468 144 L492 144"/>
+    <path d="M620 144 L644 144"/><path d="M772 144 L796 144"/>
+  </g>
+  <text x="648" y="192" font-family="sans-serif" font-size="13" fill="#b45309">④ 发方向 DROP：tcpdump 在 qdisc 之前，看不到</text>
+  <text x="640" y="212" font-family="sans-serif" font-size="13" fill="#1d4ed8">蓝虚线摄像头：dev_queue_xmit_nit（qdisc 之后、驱动之前）</text>
+  <line x1="638" y1="176" x2="638" y2="216" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+
+  <line x1="36" y1="248" x2="924" y2="248" stroke="#ddd" stroke-width="1"/>
+
+  <text x="36" y="284" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f766e">接收方向</text>
+  <g font-family="sans-serif" font-size="13" fill="#111">
+    <rect x="796" y="300" width="128" height="52" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="812" y="321">① 链路 / ② ring</text><text x="812" y="339">errors / overruns</text>
+    <rect x="644" y="300" width="128" height="52" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="660" y="321">NAPI 软中断</text><text x="660" y="339">③ backlog / budget</text>
+    <rect x="492" y="300" width="128" height="52" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="508" y="321">L2 摄像头</text><text x="508" y="339">ptype_all</text>
+    <rect x="340" y="300" width="128" height="52" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="356" y="321">netfilter</text><text x="356" y="339">PREROUTING / INPUT</text>
+    <rect x="188" y="300" width="128" height="52" rx="8" fill="#fdf1e3" stroke="#b45309"/>
+    <text x="204" y="321">⑤ accept 队列</text><text x="204" y="339">⑥ socket 接收队列</text>
+    <rect x="36" y="300" width="128" height="52" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="52" y="321">应用 read()</text><text x="52" y="339">accept()</text>
+  </g>
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M796 326 L772 326"/><path d="M644 326 L620 326"/><path d="M492 326 L468 326"/>
+    <path d="M340 326 L316 326"/><path d="M188 326 L164 326"/>
+  </g>
+  <line x1="556" y1="288" x2="556" y2="364" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="448" y="380" font-family="sans-serif" font-size="13" fill="#1d4ed8">蓝虚线摄像头：__netif_receive_skb_core（L2 之后、netfilter 之前）</text>
+  <text x="500" y="404" font-family="sans-serif" font-size="13" fill="#b45309">④ 收方向 DROP：摄像头抓得到，但应用收不到</text>
+
+  <rect x="36" y="438" width="888" height="96" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="56" y="466" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0f766e">定位顺序</text>
+  <text x="56" y="494" font-family="sans-serif" font-size="14" fill="#111">① ip -s link / netstat -i　② ethtool -S　③ /proc/net/softnet_stat</text>
+  <text x="56" y="518" font-family="sans-serif" font-size="14" fill="#111">④ nstat -az / iptables -nvL　⑤ ss -lnt　⑥ ss -tn state established</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 380" width="960" height="380" role="img" aria-label="内存回收总图：节点下的 zone 按水位决定快速分配、kswapd 异步回收、直接回收与 OOM，回收统一落到 shrink_node 处理文件页和匿名页">
+  <rect width="960" height="380" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="23" font-weight="700" fill="#1f2937">内存回收是一台按 zone 分区的水泵</text>
+  <text x="40" y="74" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">水位是每 zone 的页数，不是整机百分比；三条分配路径最后都落到同一套回收算法</text>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" text-anchor="middle">
+    <rect x="40" y="110" width="170" height="66" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="125" y="136" fill="#1f2937" font-weight="700">节点 / zone</text>
+    <text x="125" y="158" fill="#6b7280" font-size="12">Normal 等，不是整机</text>
+
+    <rect x="270" y="100" width="170" height="52" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="355" y="124" fill="#1f2937" font-weight="700">高于 low</text>
+    <text x="355" y="143" fill="#6b7280" font-size="12">快速分配</text>
+
+    <rect x="270" y="166" width="170" height="52" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="355" y="190" fill="#1f2937" font-weight="700">min ~ low</text>
+    <text x="355" y="209" fill="#6b7280" font-size="12">kswapd 异步抽水</text>
+
+    <rect x="270" y="232" width="170" height="52" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="355" y="256" fill="#1f2937" font-weight="700">低于 min</text>
+    <text x="355" y="275" fill="#6b7280" font-size="12">直接回收，进程自己等</text>
+
+    <rect x="270" y="298" width="170" height="52" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="355" y="322" fill="#1f2937" font-weight="700">回收后仍不够</text>
+    <text x="355" y="341" fill="#6b7280" font-size="12">OOM killer</text>
+
+    <rect x="530" y="166" width="180" height="66" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="620" y="192" fill="#1f2937" font-weight="700">shrink_node</text>
+    <text x="620" y="214" fill="#6b7280" font-size="12">扫 LRU 链表，挑不活跃的页</text>
+
+    <rect x="770" y="130" width="160" height="54" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="850" y="153" fill="#1f2937" font-weight="700">文件页</text>
+    <text x="850" y="173" fill="#6b7280" font-size="12">干净可丢，脏页回写</text>
+
+    <rect x="770" y="208" width="160" height="54" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="850" y="231" fill="#1f2937" font-weight="700">匿名页</text>
+    <text x="850" y="251" fill="#6b7280" font-size="12">只能写进 swap</text>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13">
+    <path d="M210 143 L266 126" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a-blue)"/>
+    <path d="M210 149 L266 190" stroke="#b45309" stroke-width="2" marker-end="url(#a-amber)"/>
+    <path d="M210 155 L266 256" stroke="#b45309" stroke-width="2" marker-end="url(#a-amber)"/>
+    <path d="M210 161 L266 322" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a-blue)"/>
+    <path d="M440 192 L526 192" stroke="#b45309" stroke-width="2" marker-end="url(#a-amber)"/>
+    <path d="M440 258 L526 208" stroke="#b45309" stroke-width="2" marker-end="url(#a-amber)"/>
+    <path d="M710 192 L766 157" stroke="#0f766e" stroke-width="2" marker-end="url(#a-teal)"/>
+    <path d="M710 208 L766 235" stroke="#0f766e" stroke-width="2" marker-end="url(#a-teal)"/>
+    <text x="458" y="184" fill="#92400e">两条回收链都落到这里</text>
+    <text x="40" y="370" fill="#4b5563">图只给「谁去回收、回收哪类页」；具体页数由 /proc/zoneinfo 的水位与采样决定。</text>
+  </g>
+
+  <defs>
+    <marker id="a-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="a-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="a-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+  </defs>
+</svg>

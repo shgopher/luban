@@ -1,0 +1,53 @@
+== 版本与容量 ==
+docker=29.10.2
+cgroup_driver=systemd
+cgroup_fs=cgroup2fs
+go version go1.24.5 linux/amd64
+capacity cpu=1000m mem=1968MiB
+reserved cpu=100m mem=168MiB
+allocatable cpu=900m mem=1800MiB
+== 请求与上限落到 cgroup ==
+request(memory.low)=134217728 limit(memory.max)=268435456 quota(nanoCpus)=500000000
+cgroup cpu.max=50000 100000
+cgroup memory.max=268435456
+cgroup memory.low=134217728
+== 失败路径一：请求超过可分配量 ==
+ADMISSION_DENY req_cpu=1200m alloc_cpu=900m reason=request-exceeds-allocatable
+guard_exit=2
+== 失败路径二：约束不满足（宿主机只有 cpu0） ==
+docker: Error response from daemon: Requested CPUs are not available - requested 1, available: 0
+
+Run 'docker run --help' for more information
+constraint_exit=125
+== 失败路径三：上限太小导致 OOM Kill ==
+oom_exit=137
+alloc chunk=1 size=16MiB total=16MiB
+alloc chunk=2 size=16MiB total=32MiB
+alloc chunk=3 size=16MiB total=48MiB
+== CPU 限流：cpu.stat 真实计数 ==
+cgroup cpu.max=50000 100000
+cgroup cpu.stat:
+usage_usec 2267843
+user_usec 2236395
+system_usec 31448
+core_sched.force_idle_usec 0
+nr_periods 46
+nr_throttled 43
+throttled_usec 2070429
+nr_bursts 0
+burst_usec 0
+== 可退：停止实验容器，保留现场 ==
+luban121_cpu2_20261214
+luban121_node2_20261214
+luban121_cpu2_20261214 Exited (2) 10 seconds ago
+luban121_oom6_20261214 Exited (137) 15 seconds ago
+luban121_node2_20261214 Exited (137) Less than a second ago
+luban121_oom5_20261214 Exited (137) 42 seconds ago
+luban121_memcheck_20261214 Exited (137) About a minute ago
+luban121_oom4_20261214 Exited (0) About a minute ago
+luban121_oom3_20261214 Exited (0) About a minute ago
+luban121_oom2_20261214 Exited (0) About a minute ago
+luban121_cpu_20261214 Exited (2) 2 minutes ago
+luban121_oom_20261214 Exited (0) 2 minutes ago
+luban121_node_20261214 Exited (137) About a minute ago
+luban121_badgpu_20261214 Created

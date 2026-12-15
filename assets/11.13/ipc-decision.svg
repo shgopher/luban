@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 372" width="680" height="372" role="img" aria-label="进程间通信四问决策图：跨机、边界、CPU 核数、传递文件描述符或鉴权">
+  <rect width="680" height="372" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">先问四句，再谈速度</text>
+
+  <rect x="250" y="48" width="180" height="42" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="75" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#134e4a">要跨这台机器吗？</text>
+
+  <path d="M340 92 L340 116 M180 116 L500 116 M180 116 L180 136 M500 116 L500 136" stroke="#0f766e" stroke-width="1.5" fill="none"/>
+  <text x="254" y="110" font-family="sans-serif" font-size="11" fill="#b45309">是</text>
+  <text x="428" y="110" font-family="sans-serif" font-size="11" fill="#0f766e">否</text>
+
+  <rect x="90" y="138" width="180" height="46" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="180" y="158" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#78350f">TCP + 长度前缀</text>
+  <text x="180" y="175" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#78350f">跨机只剩它，迁移成本最低</text>
+
+  <rect x="410" y="138" width="180" height="46" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="500" y="158" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#134e4a">要保消息边界 / 传 fd？</text>
+  <text x="500" y="175" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#134e4a">是 → unix seqpacket 或 stream</text>
+
+  <path d="M500 186 L500 212 M500 212 L300 212 L300 234 M500 212 L580 212 L580 234" stroke="#0f766e" stroke-width="1.5" fill="none"/>
+  <text x="380" y="206" font-family="sans-serif" font-size="11" fill="#0f766e">否：继续问</text>
+
+  <rect x="196" y="236" width="208" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="300" y="256" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#1e3a8a">同机至少两个核可同时跑？</text>
+  <text x="300" y="274" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#1e3a8a">核数决定自旋通知是否划算</text>
+
+  <rect x="480" y="236" width="180" height="50" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="570" y="256" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#78350f">只是通知一下？</text>
+  <text x="570" y="274" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#78350f">eventfd / 管道写 1 字节</text>
+
+  <path d="M300 288 L300 312 M170 312 L430 312 M170 312 L170 330 M430 312 L430 330" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+  <text x="212" y="306" font-family="sans-serif" font-size="11" fill="#b45309">是 + 大块数据</text>
+  <text x="354" y="306" font-family="sans-serif" font-size="11" fill="#0f766e">否</text>
+
+  <rect x="70" y="332" width="200" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="170" y="352" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#1e3a8a">共享内存 + 阻塞唤醒</text>
+  <rect x="330" y="332" width="200" height="30" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="430" y="352" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#1e3a8a">管道：自带背压，代码最短</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">声明式系统的最小回路</title>
+  <desc id="desc">你把期望状态写进清单，kubectl 用 HTTPS 提交给 apiserver，apiserver 存进 etcd；控制器 watch 到变化后从缓存重读对象，对比现实与期望，不一致就写回 apiserver；kubelet 再让容器运行时起停容器。事件只是提醒，状态才是依据。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="al" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">你写的是「要什么」，不是「怎么做」</text>
+
+  <rect x="24" y="52" width="140" height="58" rx="10" fill="#0f766e"/>
+  <text x="44" y="76" class="w">你的清单</text>
+  <text x="44" y="96" class="code">replicas: 3</text>
+
+  <rect x="244" y="52" width="160" height="58" rx="10" fill="#1d4ed8"/>
+  <text x="264" y="76" class="w">apiserver</text>
+  <text x="264" y="96" class="m">HTTP + 鉴权 + 校验</text>
+
+  <rect x="484" y="52" width="172" height="58" rx="10" fill="#0f766e"/>
+  <text x="504" y="76" class="w">etcd（键值库）</text>
+  <text x="504" y="96" class="m">spec / status 持久化</text>
+
+  <line x1="164" y1="80" x2="244" y2="80" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="168" y="70" class="m">kubectl apply</text>
+  <line x1="404" y1="80" x2="484" y2="80" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="410" y="70" class="m">写入</text>
+
+  <rect x="244" y="168" width="160" height="66" rx="10" fill="#b45309"/>
+  <text x="264" y="192" class="w">控制器</text>
+  <text x="264" y="212" class="w">观察 → 对比 → 行动</text>
+  <text x="264" y="228" class="m">失败就退避重试</text>
+
+  <rect x="484" y="168" width="172" height="66" rx="10" fill="#1d4ed8"/>
+  <text x="504" y="192" class="w">informer 缓存</text>
+  <text x="504" y="212" class="m">list-watch 同步</text>
+  <text x="504" y="228" class="m">事件只塞一个 key</text>
+
+  <line x1="570" y1="110" x2="570" y2="168" stroke="#b45309" stroke-width="2" marker-end="url(#al)"/>
+  <text x="578" y="146" class="amber">watch</text>
+  <line x1="484" y1="201" x2="404" y2="201" stroke="#b45309" stroke-width="2" marker-end="url(#al)"/>
+  <text x="416" y="192" class="amber">从缓存重读最新</text>
+  <line x1="324" y1="168" x2="324" y2="110" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="332" y="146" class="m">写回 Pod / status</text>
+
+  <rect x="244" y="286" width="412" height="54" rx="10" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="262" y="308" class="t">kubelet watch 到 Pod 属于自己 → 让 containerd 起容器；容器挂了也重启。</text>
+  <text x="262" y="328" class="m">副本数少了？控制器下一次调谐会再建一个，不需要你盯着。</text>
+</svg>

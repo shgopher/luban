@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-bad
+  namespace: d71-demo
+spec:
+  replicas: -1
+  selector:
+    matchLabels:
+      app: d71-bad
+  template:
+    metadata:
+      labels:
+        app: d71-bad
+    spec:
+      containers:
+      - name: pause
+        image: registry.k8s.io/pause:3.10

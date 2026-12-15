@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" width="680" height="290" role="img" aria-labelledby="title desc">
+  <title id="title">EC 8+3 的条带切块</title>
+  <desc id="desc">一个 128MiB 条带切成 8 个 16MiB 数据块，再算出 3 个 16MiB 校验块，共 11 块，空间开销 11/8。</desc>
+  <rect width="680" height="290" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">一个条带 128MiB 怎么切成 EC 8+3 的 11 块</text>
+  <rect x="24" y="52" width="632" height="42" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="79" font-family="sans-serif" font-size="14" fill="#1d4ed8">原始数据 128MiB（8 × 16MiB）</text>
+  <g font-family="sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">
+    <rect x="24" y="116" width="70" height="40" rx="4" fill="#0f766e"/><text x="59" y="141">D0</text>
+    <rect x="102" y="116" width="70" height="40" rx="4" fill="#0f766e"/><text x="137" y="141">D1</text>
+    <rect x="180" y="116" width="70" height="40" rx="4" fill="#0f766e"/><text x="215" y="141">D2</text>
+    <rect x="258" y="116" width="70" height="40" rx="4" fill="#0f766e"/><text x="293" y="141">D3</text>
+    <rect x="336" y="116" width="70" height="40" rx="4" fill="#0f766e"/><text x="371" y="141">D4</text>
+    <rect x="414" y="116" width="70" height="40" rx="4" fill="#0f766e"/><text x="449" y="141">D5</text>
+    <rect x="492" y="116" width="70" height="40" rx="4" fill="#0f766e"/><text x="527" y="141">D6</text>
+    <rect x="570" y="116" width="70" height="40" rx="4" fill="#0f766e"/><text x="605" y="141">D7</text>
+  </g>
+  <g font-family="sans-serif" font-size="11" fill="#ffffff" text-anchor="middle">
+    <rect x="180" y="180" width="70" height="40" rx="4" fill="#b45309"/><text x="215" y="205">P0</text>
+    <rect x="258" y="180" width="70" height="40" rx="4" fill="#b45309"/><text x="293" y="205">P1</text>
+    <rect x="336" y="180" width="70" height="40" rx="4" fill="#b45309"/><text x="371" y="205">P2</text>
+  </g>
+  <path d="M59 156 L200 178 M605 156 L390 178" stroke="#b45309" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+  <text x="24" y="246" font-family="sans-serif" font-size="13" fill="#1d4ed8">每块 128 ÷ 8 = 16MiB；存 8 数据 + 3 校验 = 11 块</text>
+  <text x="24" y="270" font-family="sans-serif" font-size="13" fill="#b45309">空间开销 = 11 / 8 = 1.375×　·　可同时坏 3 块</text>
+</svg>

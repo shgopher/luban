@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="单体调度闭环：所有任务进同一个队列，唯一调度器独占全局状态，依次做可行性过滤、打分、绑定，结果写回机器">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">单体调度：一个大脑，一条队列</text>
+  <rect x="24" y="64" width="120" height="72" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="38" y="92" font-family="system-ui,sans-serif" font-size="14" fill="#1d4ed8">任务队列</text>
+  <text x="38" y="116" font-family="system-ui,sans-serif" font-size="12" fill="#334155">t1, t2, t3 …</text>
+  <rect x="188" y="54" width="250" height="180" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="206" y="82" font-family="system-ui,sans-serif" font-size="15" fill="#0f766e" font-weight="bold">唯一调度器（leader）</text>
+  <rect x="206" y="98" width="214" height="32" rx="6" fill="#e6f4f1"/>
+  <text x="216" y="119" font-family="system-ui,sans-serif" font-size="13" fill="#0f766e">1 可行性过滤：放得下 + 满足约束</text>
+  <rect x="206" y="138" width="214" height="32" rx="6" fill="#e6f4f1"/>
+  <text x="216" y="159" font-family="system-ui,sans-serif" font-size="13" fill="#0f766e">2 打分：剩余最少者胜出</text>
+  <rect x="206" y="178" width="214" height="32" rx="6" fill="#e6f4f1"/>
+  <text x="216" y="199" font-family="system-ui,sans-serif" font-size="13" fill="#0f766e">3 绑定：立即占座，写回状态</text>
+  <rect x="482" y="64" width="174" height="72" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="498" y="92" font-family="system-ui,sans-serif" font-size="14" fill="#b45309">全局状态</text>
+  <text x="498" y="116" font-family="system-ui,sans-serif" font-size="12" fill="#334155">所有机器、所有 alloc</text>
+  <rect x="482" y="162" width="174" height="72" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="498" y="190" font-family="system-ui,sans-serif" font-size="14" fill="#1d4ed8">机器 n1 / n2 / n3</text>
+  <text x="498" y="214" font-family="system-ui,sans-serif" font-size="12" fill="#334155"> binding 后资源减少</text>
+  <path d="M144 100 L188 100" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M438 100 L482 100" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M569 136 L569 162" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M482 198 C420 286 300 286 240 234" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+  <text x="286" y="278" font-family="system-ui,sans-serif" font-size="12" fill="#b45309">状态回读：下一步基于最新余量</text>
+  <text x="24" y="312" font-family="system-ui,sans-serif" font-size="13" fill="#334155">同一时刻只有一个决策者 → 不需要版本号、不会互相抢 → 零冲突；代价：并发度 = 1</text>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#475569"/></marker></defs>
+</svg>

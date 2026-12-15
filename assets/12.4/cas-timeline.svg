@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="CAS 提交时间线：A 和 B 同时读到 n0 的版本 2，A 提交成功把版本改成 3，B 用版本 2 提交失败，刷新后落到 n1 成功">
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif" font-size="14" fill="#1f2937">
+    <text x="30" y="38" font-size="22" font-weight="700" fill="#0f766e">CAS 提交：同一份快照，两次不同结局</text>
+    <text x="30" y="66" font-size="13" fill="#6b7280">输入：n0 与 n1 都空着；快照里 n0 的 ModRevision = 2；A、B 同时拿它做决策。</text>
+
+    <rect x="30" y="92" width="840" height="66" rx="10" fill="#e0f2fe" stroke="#1d4ed8"/>
+    <text x="52" y="120" font-weight="700" fill="#1d4ed8">① 读快照</text>
+    <text x="190" y="120">A：n0 空 → 选 n0</text>
+    <text x="520" y="120">B：n0 空 → 也选 n0</text>
+    <text x="52" y="146" fill="#374151">两边都记下：mod(n0)=2，谁也没占这个槽。</text>
+
+    <rect x="30" y="172" width="840" height="66" rx="10" fill="#ccfbf1" stroke="#0f766e"/>
+    <text x="52" y="200" font-weight="700" fill="#0f766e">② A 提交</text>
+    <text x="190" y="200">比较 mod(n0)=2 → 成立</text>
+    <text x="520" y="200">写入 used=1，版本变 3</text>
+    <text x="52" y="226" fill="#374151">短临界区只做比较和写入，打分已在快照上做完。</text>
+
+    <rect x="30" y="252" width="840" height="66" rx="10" fill="#fef3c7" stroke="#b45309"/>
+    <text x="52" y="280" font-weight="700" fill="#b45309">③ B 提交</text>
+    <text x="190" y="280">仍比较 mod(n0)=2 → 不成立</text>
+    <text x="520" y="280">succeeded 字段消失，退出码 0</text>
+    <text x="52" y="306" fill="#374151">冲突不是命令报错；必须读 JSON 判定，不能只看 $?。</text>
+
+    <rect x="30" y="332" width="840" height="66" rx="10" fill="#ffffff" stroke="#9ca3af"/>
+    <text x="52" y="360" font-weight="700">④ B 重试</text>
+    <text x="190" y="360">重新 get：mod(n1)=3</text>
+    <text x="520" y="360">带新版本提交 n1 → succeeded:true</text>
+    <text x="52" y="386" fill="#374151">重试用上限 + 退避兜底；拿不到新快照就把任务退回队列。</text>
+  </g>
+</svg>

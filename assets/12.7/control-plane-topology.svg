@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="三种控制面拓扑：集中式一个决策点、非集中式每个节点本地决定、混合分片多主">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#1f2937">控制面放在哪：三种拓扑</text>
+  <text x="340" y="48" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#6b7280">方块＝持有全局状态的决策点；圆＝只做本地决定的工作节点</text>
+
+  <!-- 集中式 -->
+  <rect x="16" y="62" width="206" height="278" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+  <text x="119" y="86" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#0f766e">集中式</text>
+  <rect x="79" y="100" width="80" height="34" rx="6" fill="#0f766e"/>
+  <text x="119" y="122" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#ffffff">master</text>
+  <g stroke="#0f766e" stroke-width="1.5">
+    <line x1="119" y1="134" x2="50" y2="250"/><line x1="119" y1="134" x2="98" y2="250"/>
+    <line x1="119" y1="134" x2="144" y2="250"/><line x1="119" y1="134" x2="190" y2="250"/>
+  </g>
+  <g fill="#fcfbf8" stroke="#0f766e" stroke-width="1.5">
+    <circle cx="50" cy="262" r="12"/><circle cx="98" cy="262" r="12"/>
+    <circle cx="144" cy="262" r="12"/><circle cx="190" cy="262" r="12"/>
+  </g>
+  <text x="119" y="300" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">全局视图 1 份 · 写只走 master</text>
+  <text x="119" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#6b7280">无冲突，单点即故障域</text>
+
+  <!-- 非集中式 -->
+  <rect x="237" y="62" width="206" height="278" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+  <text x="340" y="86" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">非集中式</text>
+  <g stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="4 3">
+    <line x1="271" y1="160" x2="409" y2="160"/><line x1="271" y1="224" x2="409" y2="224"/>
+    <line x1="271" y1="288" x2="409" y2="288"/><line x1="305" y1="140" x2="305" y2="308"/>
+    <line x1="375" y1="140" x2="375" y2="308"/>
+  </g>
+  <g fill="#ffffff" stroke="#1d4ed8" stroke-width="2">
+    <circle cx="271" cy="160" r="16"/><circle cx="409" cy="160" r="16"/>
+    <circle cx="271" cy="224" r="16"/><circle cx="409" cy="224" r="16"/>
+    <circle cx="271" cy="288" r="16"/><circle cx="409" cy="288" r="16"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="10" fill="#1d4ed8" text-anchor="middle">
+    <text x="271" y="164">本地</text><text x="409" y="164">本地</text>
+    <text x="271" y="228">本地</text><text x="409" y="228">本地</text>
+    <text x="271" y="292">本地</text><text x="409" y="292">本地</text>
+  </g>
+  <text x="340" y="300" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">没有单点 · 靠 gossip 收敛</text>
+  <text x="340" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#6b7280">每个节点都可能持有不同视图</text>
+
+  <!-- 混合 -->
+  <rect x="458" y="62" width="206" height="278" rx="10" fill="#ffffff" stroke="#d1d5db"/>
+  <text x="561" y="86" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#b45309">混合 / 分片多主</text>
+  <g fill="#fcfbf8" stroke="#b45309" stroke-width="1.5">
+    <rect x="478" y="104" width="72" height="30" rx="5"/><rect x="572" y="104" width="72" height="30" rx="5"/>
+    <rect x="478" y="182" width="72" height="30" rx="5"/><rect x="572" y="182" width="72" height="30" rx="5"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#b45309" text-anchor="middle">
+    <text x="514" y="124">片 1 master</text><text x="608" y="124">片 2 master</text>
+    <text x="514" y="202">片 3 master</text><text x="608" y="202">片 4 master</text>
+  </g>
+  <g stroke="#b45309" stroke-width="1.2" stroke-dasharray="3 3">
+    <line x1="514" y1="134" x2="514" y2="182"/><line x1="608" y1="134" x2="608" y2="182"/>
+    <line x1="514" y1="134" x2="608" y2="182"/>
+  </g>
+  <text x="561" y="248" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#374151">每片内部集中 · 跨片靠协调</text>
+  <text x="119" y="258" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" fill="#6b7280">故障域＝单片</text>
+  <text x="561" y="300" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">规模能扩 · 跨片事务比例同步涨</text>
+  <text x="561" y="320" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" fill="#6b7280">两套模型并存，复杂度上移</text>
+</svg>

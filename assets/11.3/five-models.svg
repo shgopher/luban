@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">五种 IO 模型：等待数据与拷贝到用户态，哪一段在阻塞</text>
+  <g font-family="sans-serif" font-size="12" fill="#1d4ed8">
+    <text x="180" y="62">阶段一：等数据就绪</text>
+    <text x="440" y="62">阶段二：内核 → 用户态拷贝</text>
+  </g>
+  <line x1="410" y1="72" x2="410" y2="390" stroke="#1d4ed8" stroke-dasharray="5 4"/>
+  <g font-family="sans-serif" font-size="13">
+    <text x="20" y="100" fill="#0f766e">阻塞</text>
+    <rect x="100" y="86" width="290" height="22" rx="4" fill="#b45309" fill-opacity="0.28"/>
+    <text x="110" y="102" fill="#b45309">睡在 read 里</text>
+    <rect x="420" y="86" width="220" height="22" rx="4" fill="#b45309" fill-opacity="0.28"/>
+    <text x="430" y="102" fill="#b45309">同步拷贝</text>
+
+    <text x="20" y="150" fill="#0f766e">非阻塞</text>
+    <rect x="100" y="136" width="290" height="22" rx="4" fill="#1d4ed8" fill-opacity="0.18"/>
+    <text x="110" y="152" fill="#1d4ed8">反复轮询，不睡但占 CPU</text>
+    <rect x="420" y="136" width="220" height="22" rx="4" fill="#b45309" fill-opacity="0.28"/>
+    <text x="430" y="152" fill="#b45309">同步拷贝</text>
+
+    <text x="20" y="200" fill="#0f766e">多路复用</text>
+    <rect x="100" y="186" width="290" height="22" rx="4" fill="#0f766e" fill-opacity="0.18"/>
+    <text x="110" y="202" fill="#0f766e">睡在 epoll_wait 上，一个线程管多连接</text>
+    <rect x="420" y="186" width="220" height="22" rx="4" fill="#b45309" fill-opacity="0.28"/>
+    <text x="430" y="202" fill="#b45309">同步拷贝</text>
+
+    <text x="20" y="250" fill="#0f766e">信号驱动</text>
+    <rect x="100" y="236" width="290" height="22" rx="4" fill="#0f766e" fill-opacity="0.18"/>
+    <text x="110" y="252" fill="#0f766e">睡着，等 SIGIO 来敲门</text>
+    <rect x="420" y="236" width="220" height="22" rx="4" fill="#b45309" fill-opacity="0.28"/>
+    <text x="430" y="252" fill="#b45309">同步拷贝</text>
+
+    <text x="20" y="300" fill="#0f766e">异步</text>
+    <rect x="100" y="286" width="540" height="22" rx="4" fill="#1d4ed8" fill-opacity="0.18"/>
+    <text x="110" y="302" fill="#1d4ed8">内核把两段都做完，完成时投递通知（io_uring）</text>
+  </g>
+  <text x="20" y="360" font-family="sans-serif" font-size="12" fill="#b45309">判据：前四种在阶段二仍要线程自己搬数据；只有异步把阶段二也交给内核。</text>
+  <text x="20" y="388" font-family="sans-serif" font-size="12" fill="#1d4ed8">并发差距来自阶段一：阻塞模型一个连接一个执行单元，多路复用一个线程等一批 fd。</text>
+</svg>

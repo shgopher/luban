@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 392" width="680" height="392" role="img" aria-label="三次握手时序图：SYN seq=x，SYN+ACK seq=y ack=x+1，ACK ack=y+1，客户端与服务端都确认双向可达，总共一个 RTT">
+  <rect width="680" height="392" fill="#fcfbf8"/>
+  <defs>
+    <marker id="teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="340" y="28" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1c1917">三个包确认四件事，只花一个 RTT</text>
+
+  <rect x="40" y="48" width="140" height="40" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="110" y="73" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">客户端 CLOSED</text>
+  <rect x="500" y="48" width="140" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="570" y="73" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">服务端 LISTEN</text>
+  <line x1="110" y1="88" x2="110" y2="330" stroke="#78716c" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="570" y1="88" x2="570" y2="330" stroke="#78716c" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <line x1="110" y1="118" x2="570" y2="118" stroke="#0f766e" stroke-width="2.5" marker-end="url(#teal)"/>
+  <text x="340" y="109" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">① SYN · seq=x · 带 MSS / 窗口选项</text>
+  <text x="340" y="138" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">客户端：我能发；状态 SYN_SENT → 服务端 SYN_RCVD</text>
+
+  <line x1="570" y1="182" x2="110" y2="182" stroke="#b45309" stroke-width="2.5" marker-end="url(#amber)"/>
+  <text x="340" y="173" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">② SYN+ACK · seq=y, ack=x+1</text>
+  <text x="340" y="202" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">服务端：我收到了 x，我也能发 y</text>
+
+  <line x1="110" y1="246" x2="570" y2="246" stroke="#0f766e" stroke-width="2.5" marker-end="url(#teal)"/>
+  <text x="340" y="237" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">③ ACK · ack=y+1（可捎带第一份数据）</text>
+  <text x="340" y="266" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">客户端：我收到了 y；服务端至此确认双向都通</text>
+
+  <rect x="40" y="292" width="600" height="52" rx="9" fill="#e0f2fe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="56" y="314" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1d4ed8">序号账：SYN 占一个序号 → ack 是「期望收到的下一个字节」</text>
+  <text x="56" y="335" font-family="sans-serif" font-size="11" fill="#1d4ed8">x=1000、y=5000 时：x+1=1001、y+1=5001；第一个数据字节 seq=1001</text>
+
+  <text x="40" y="372" font-family="sans-serif" font-size="10.5" fill="#78716c">第 ③ 个包发出后双方进入 ESTABLISHED；应用此时尚未 accept，连接先排在内核队列里</text>
+</svg>

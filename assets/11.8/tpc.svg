@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="TPC 一连接一线程：同一进程内多个线程共享 fd 表与堆，代价是锁与一次崩溃带走全部连接">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="20" font-weight="700" fill="#0f766e">TPC：一连接一线程</text>
+  <text x="24" y="58" font-family="sans-serif" font-size="13" fill="#444">把 fork 换成 pthread_create；地址空间与 fd 表共享</text>
+
+  <rect x="36" y="84" width="608" height="110" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="52" y="108" font-family="sans-serif" font-size="13" font-weight="700" fill="#0f766e">同一个进程</text>
+  <rect x="52" y="120" width="150" height="52" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="127" y="141" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">共享 fd 表</text>
+  <text x="127" y="159" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">一次 close 就够</text>
+  <rect x="218" y="120" width="150" height="52" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="293" y="141" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">共享堆</text>
+  <text x="293" y="159" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">计数器 / 连接池</text>
+  <rect x="384" y="120" width="244" height="52" rx="6" fill="#fef3c7" stroke="#b45309"/>
+  <text x="506" y="141" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">互斥锁：共享状态的代价</text>
+  <text x="506" y="159" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">粒度与顺序靠人保证</text>
+
+  <rect x="52" y="212" width="180" height="40" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="142" y="237" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#1d4ed8">线程 A · read 阻塞</text>
+  <rect x="248" y="212" width="180" height="40" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="338" y="237" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#1d4ed8">线程 B · read 阻塞</text>
+  <rect x="444" y="212" width="184" height="40" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="536" y="237" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#1d4ed8">线程 C · read 阻塞</text>
+
+  <rect x="36" y="274" width="608" height="70" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="52" y="298" font-family="sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">收益与代价</text>
+  <text x="52" y="322" font-family="sans-serif" font-size="13" fill="#333">起线程 ≈ 41 µs（远程实测），比进程便宜约 22 倍；但一个线程越界，整个进程退出，所有连接一起没</text>
+</svg>

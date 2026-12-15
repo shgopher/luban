@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" role="img" aria-labelledby="t d">
+  <title id="t">用不分片探测二分出路径 MTU</title>
+  <desc id="d">探测包总长不超过 1500 字节时通过，超过时被丢，二分过程依次探测 1066、1297、1413、1471、1500、1514、1507、1503、1501，最后收敛到 1500。</desc>
+  <rect width="680" height="270" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1d4ed8">MTU 探测：带 DF 位的大小二分，找“能过的最宽包”</text>
+  <text x="24" y="54" font-family="sans-serif" font-size="12" fill="#334155">总长 = ICMP 数据 + 8 字节 ICMP 头 + 20 字节 IP 头；IP 头里的 DF=1 表示“不许拆成小车”。</text>
+
+  <line x1="40" y1="130" x2="640" y2="130" stroke="#cbd5e1" stroke-width="2"/>
+  <g font-family="monospace" font-size="11" text-anchor="middle">
+    <circle cx="86" cy="130" r="7" fill="#0f766e"/><text x="86" y="112" fill="#0f766e">1066 ok</text>
+    <circle cx="196" cy="130" r="7" fill="#0f766e"/><text x="196" y="112" fill="#0f766e">1297 ok</text>
+    <circle cx="306" cy="130" r="7" fill="#0f766e"/><text x="306" y="112" fill="#0f766e">1413 ok</text>
+    <circle cx="380" cy="130" r="7" fill="#0f766e"/><text x="380" y="112" fill="#0f766e">1471 ok</text>
+    <circle cx="420" cy="130" r="9" fill="#b45309" stroke="#fcfbf8" stroke-width="2"/><text x="420" y="100" fill="#b45309">1500 ✓</text>
+    <circle cx="470" cy="130" r="7" fill="#dc2626"/><text x="470" y="112" fill="#dc2626">1514 ✗</text>
+    <circle cx="530" cy="130" r="7" fill="#dc2626"/><text x="530" y="112" fill="#dc2626">1507 ✗</text>
+    <circle cx="580" cy="130" r="7" fill="#dc2626"/><text x="580" y="112" fill="#dc2626">1503 ✗</text>
+    <circle cx="620" cy="130" r="7" fill="#dc2626"/><text x="620" y="112" fill="#dc2626">1501 ✗</text>
+  </g>
+  <line x1="420" y1="86" x2="420" y2="186" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="420" y="206" font-family="sans-serif" font-size="13" font-weight="bold" text-anchor="middle" fill="#b45309">路径 MTU = 1500 B</text>
+  <rect x="40" y="222" width="600" height="30" rx="5" fill="#e6f4f1"/>
+  <text x="340" y="242" font-family="monospace" font-size="12" text-anchor="middle" fill="#0f766e">对应 ping 数据长度 = 1500 − 20 − 8 = 1472 B</text>
+</svg>

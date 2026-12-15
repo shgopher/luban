@@ -1,0 +1,7 @@
+new backend share: 10 old x 100 conns + 2 new backends
+round_robin churn= 2%/min  t= 5: 1.7% t=10: 2.8% t=30: 8.2% t=60:10.5% | should=16.7%, half_at=32min
+least_conn churn= 2%/min  t= 5:11.1% t=10:16.4% t=30:16.6% t=60:16.6% | should=16.7%, half_at=4min
+round_robin churn= 5%/min  t= 5: 4.1% t=10: 6.5% t=30:13.2% t=60:16.0% | should=16.7%, half_at=14min
+least_conn churn= 5%/min  t= 5:16.6% t=10:16.6% t=30:16.6% t=60:16.6% | should=16.7%, half_at=2min
+round_robin churn=20%/min  t= 5:10.7% t=10:14.1% t=30:17.6% t=60:16.3% | should=16.7%, half_at=4min
+least_conn churn=20%/min  t= 5:16.6% t=10:16.6% t=30:16.6% t=60:16.6% | should=16.7%, half_at=1min

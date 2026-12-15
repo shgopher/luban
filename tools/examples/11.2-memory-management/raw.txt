@@ -1,0 +1,47 @@
+== principle ==
+model=x86-64 page=4KiB levels=4 entries_per_table=512
+region=8MiB pages=2048 pte_tables=4 small_entries=2054
+huge=2MiB huge_pages=4 huge_entries=6 saved=2048
+touches=10 minor=5 major=2 mapped=3
+
+== production ==
+== baseline ==
+ubuntu=24.04 page=4096 overcommit=1
+smaps_fields=Rss: Pss: Private_Dirty: Anonymous: 
+map_pages=2048 map_ok=yes
+rss_delta_ge_pages=yes
+minor_fault_delta_ge_pages=yes
+bad_mmap_err=ENOMEM
+bad_exit=0
+== limited ==
+memory_max=67108864 swap_max=0
+oom_child_exit=137
+oom_kill=1
+== rollback ==
+rollback_memory_max=max rollback_swap_max=max
+map_pages=2048 map_ok=yes
+rss_delta_ge_pages=yes
+minor_fault_delta_ge_pages=yes
+
+== env-local ==
+kernel=7.0.14-linuxkit
+thp=[always] madvise never
+meminfo_available=3494512
+buddy_node0=Node 0, zone DMA 2 2 2 2 3 3 3 4 4 3 547
+
+== env-remote ==
+kernel=6.8.0-48-generic
+thp=always [madvise] never
+meminfo_available=1428904
+buddy_node0=Node 0, zone DMA 22 10 3 22 6 2 3 1 1 2 0
+
+== proc-remote ==
+SLABINFO
+slabinfo - version: 2.1
+# name            <active_objs> <num_objs> <objsize> <objperslab> <pagesperslab> : tunables <limit> <batchcount> <sharedfactor> : slabdata <active_slabs> <num_slabs> <sharedavail>
+nf_conntrack_expect      0      0    208   19    1 : tunables    0    0    0 : slabdata      0      0      0
+BUDDY
+Node 0, zone      DMA     22     10      3     22      6      2      3      1      1      2      0 
+VMSTAT
+pgpgin 971301573
+pgmajfault 11989593

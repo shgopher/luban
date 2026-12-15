@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" role="img" aria-labelledby="title desc">
+  <title id="title">对象存储的三层分工</title>
+  <desc id="desc">客户端把桶名和扁平 key 交给接入层；接入层只读元数据层拿到对象位置，数据层的字节按块分散保存。</desc>
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <text x="40" y="48" font-family="sans-serif" font-size="24" font-weight="bold" fill="#0f766e">名字和字节分开管：三层各守一件事</text>
+
+  <rect x="40" y="90" width="150" height="70" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="115" y="118" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#1d4ed8">客户端</text>
+  <text x="115" y="139" text-anchor="middle" font-family="monospace" font-size="12" fill="#333">PUT /bucket/key</text>
+
+  <rect x="245" y="80" width="210" rx="10" height="90" fill="#eef6f5" stroke="#0f766e" stroke-width="2"/>
+  <text x="350" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0f766e">接入层（无状态）</text>
+  <text x="350" y="130" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333">鉴权 · 限流 · 算 key 的哈希</text>
+  <text x="350" y="152" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333">分片上传在这里拆、在这里收</text>
+
+  <rect x="515" y="80" width="210" rx="10" height="90" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="620" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#b45309">元数据层（索引）</text>
+  <text x="620" y="130" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333">桶名 + key → 对象 ID、大小</text>
+  <text x="620" y="152" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#333">提交成功，对象才「可见」</text>
+
+  <rect x="245" y="240" width="480" rx="10" height="120" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="485" y="268" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1d4ed8">数据层（只存字节，不懂业务）</text>
+  <g font-family="monospace" font-size="12" fill="#333">
+    <rect x="275" y="290" width="120" height="46" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="335" y="318" text-anchor="middle">chunk-0</text>
+    <rect x="415" y="290" width="120" height="46" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="475" y="318" text-anchor="middle">chunk-1</text>
+    <rect x="555" y="290" width="120" height="46" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="615" y="318" text-anchor="middle">chunk-2</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M190 125 L245 125"/>
+    <path d="M455 125 L515 125"/>
+    <path d="M350 170 L350 240"/>
+    <path d="M620 170 C620 205 485 205 485 240"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="250" y="116" font-family="sans-serif" font-size="12" fill="#333">HTTP PUT / GET</text>
+  <text x="516" y="116" font-family="sans-serif" font-size="12" fill="#333">查 key 落在哪个分片</text>
+  <text x="360" y="218" font-family="sans-serif" font-size="12" fill="#333">字节先写到数据层</text>
+  <text x="627" y="205" font-family="sans-serif" font-size="12" fill="#333">最后提交元数据</text>
+  <text x="32" y="392" font-family="sans-serif" font-size="13" fill="#555">桶是命名空间，key 是扁平字符串；「目录」只是 key 里的斜杠，不是真的文件夹。</text>
+</svg>

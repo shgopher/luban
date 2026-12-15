@@ -1,0 +1,63 @@
+$ docker --version
+Docker version 29.9.2, build a82e528
+$ curl --version | head -1
+curl 8.7.1 (x86_64-apple-darwin24.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.64.0
+$ docker run -d --name luban810-nginx-20261214 -p ... nginx:1.27.5-alpine
+$ docker cp "$BASE/nginx.conf" luban810-nginx-20261214:/etc/nginx/nginx.conf
+$ docker exec luban810-nginx-20261214 nginx -s reload
+2026/12/14 15:47:52 [notice] 38#38: signal process started
+$ docker exec luban810-nginx-20261214 nginx -v
+nginx version: nginx/1.27.5
+
+=== proxy port 18081 ===
+$ curl -sS -H 'X-Forwarded-For: 8.8.8.8' -H 'Connection: X-Debug' -H 'X-Debug: 1' -i http://127.0.0.1:18081/api/users/1
+HTTP/1.1 200 OK
+svc=users path=/users/1 xff=8.8.8.8 debug=1
+
+$ curl -sS -H 'X-Forwarded-For: 8.8.8.8' -H 'Connection: X-Debug' -H 'X-Debug: 1' -i http://127.0.0.1:18081/api-internal/debug
+HTTP/1.1 404 Not Found
+svc=users not_found path=/-internal/debug
+
+$ curl -sS -H 'X-Forwarded-For: 8.8.8.8' -H 'Connection: X-Debug' -H 'X-Debug: 1' -i http://127.0.0.1:18081/apix
+HTTP/1.1 404 Not Found
+svc=users not_found path=/x
+
+$ curl -sS -H 'X-Forwarded-For: 8.8.8.8' -H 'Connection: X-Debug' -H 'X-Debug: 1' -i http://127.0.0.1:18081/api/login
+HTTP/1.1 302 Moved Temporarily
+Location: http://users.internal:9101/login?next=/
+
+=== proxy port 18080 ===
+$ curl -sS -H 'X-Forwarded-For: 8.8.8.8' -H 'Connection: X-Debug' -H 'X-Debug: 1' -i http://127.0.0.1:18080/api/users/1
+HTTP/1.1 200 OK
+svc=users path=/users/1 xff=8.8.8.8, 192.168.65.1 debug=
+
+$ curl -sS -H 'X-Forwarded-For: 8.8.8.8' -H 'Connection: X-Debug' -H 'X-Debug: 1' -i http://127.0.0.1:18080/api-internal/debug
+HTTP/1.1 200 OK
+svc=admin path=/debug
+
+$ curl -sS -H 'X-Forwarded-For: 8.8.8.8' -H 'Connection: X-Debug' -H 'X-Debug: 1' -i http://127.0.0.1:18080/apix
+HTTP/1.1 404 Not Found
+
+$ curl -sS -H 'X-Forwarded-For: 8.8.8.8' -H 'Connection: X-Debug' -H 'X-Debug: 1' -i http://127.0.0.1:18080/api/login
+HTTP/1.1 302 Moved Temporarily
+Location: http://127.0.0.1:8080/login?next=/
+
+=== 失败路径 1：配置语法错误被 nginx -t 挡下 ===
+$ docker run --rm -v "$BASE:/etc/nginx:ro" nginx:1.27.5-alpine nginx -t -c /etc/nginx/nginx-broken.conf
+nginx: [emerg] unexpected "}" in /etc/nginx/nginx-broken.conf:9
+nginx: configuration file /etc/nginx/nginx-broken.conf test failed
+exit=1
+
+=== 失败路径 2：把坏配置加载进运行中的容器，reload 失败、旧配置继续服务 ===
+$ docker cp "$BASE/nginx-broken.conf" luban810-nginx-20261214:/etc/nginx/nginx.conf && docker exec luban810-nginx-20261214 nginx -s reload
+2026/12/14 15:47:53 [emerg] 51#51: unexpected "}" in /etc/nginx/nginx.conf:9
+nginx: [emerg] unexpected "}" in /etc/nginx/nginx.conf:9
+$ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:18080/api/users/1
+200
+
+=== 回滚演练：把仓库里的固定配置拷回容器并 reload ===
+$ docker cp "$BASE/nginx.conf" luban810-nginx-20261214:/etc/nginx/nginx.conf
+$ docker exec luban810-nginx-20261214 nginx -s reload
+2026/12/14 15:47:53 [notice] 57#57: signal process started
+$ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:18080/api/users/1
+200

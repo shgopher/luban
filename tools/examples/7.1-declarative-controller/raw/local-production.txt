@@ -1,0 +1,116 @@
+
+### 0 环境与前置：kind v0.26.0 + kindest/node:v1.31.0，kubectl v1.36.1
+$ kubectl --context kind-d71 version
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+Server Version: v1.31.0
+Warning: version difference between client (1.36) and server (1.31) exceeds the supported minor version skew of +/-1
+$ kubectl --context kind-d71 get nodes
+NAME                STATUS   ROLES           AGE     VERSION
+d71-control-plane   Ready    control-plane   5m17s   v1.31.0
+
+### 1 重建本示例自己的命名空间
+$ kubectl --context kind-d71 delete ns d71-demo --ignore-not-found --wait=true
+$ kubectl --context kind-d71 create ns d71-demo
+namespace/d71-demo created
+
+### 2 两个写端各管各的字段：alice 写 replicas，bob 写 label
+$ kubectl --context kind-d71 apply --server-side -f /Users/shgopher/Desktop/family/luban/tools/examples/7.1-declarative-controller/production/../manifests/deploy-alice.yaml --field-manager=alice
+deployment.apps/api serverside-applied
+$ kubectl --context kind-d71 apply --server-side -f /Users/shgopher/Desktop/family/luban/tools/examples/7.1-declarative-controller/production/../manifests/deploy-bob.yaml --field-manager=bob
+deployment.apps/api serverside-applied
+$ kubectl --context kind-d71 -n d71-demo get deploy api -o jsonpath={.metadata.labels.owner}{"\n"}{.spec.replicas}{"\n"}
+bob
+3
+
+$ kubectl --context kind-d71 -n d71-demo get deploy api -o jsonpath={range .metadata.managedFields[*]}{.manager}{" "}{.operation}{"\n"}{end}
+alice Apply
+bob Apply
+kube-controller-manager Update
+
+
+### 3 replace（PUT）整份覆盖：bob 的 label 消失、replicas 回到默认 1
+$ kubectl --context kind-d71 -n d71-demo replace -f /Users/shgopher/Desktop/family/luban/tools/examples/7.1-declarative-controller/production/../manifests/replace-bob.yaml
+deployment.apps/api replaced
+$ kubectl --context kind-d71 -n d71-demo get deploy api -o jsonpath=owner=[{.metadata.labels.owner}] replicas={.spec.replicas}{"\n"}
+owner=[] replicas=1
+
+### 4 冲突与恢复：alice 再 apply 会撞上 kubectl-replace；--force-conflicts 收回字段
+$ kubectl --context kind-d71 apply --server-side -f /Users/shgopher/Desktop/family/luban/tools/examples/7.1-declarative-controller/production/../manifests/deploy-alice.yaml --field-manager=alice
+error: Apply failed with 1 conflict: conflict with "kubectl-replace" using apps/v1: .spec.replicas
+Please review the fields above--they currently have other managers. Here
+are the ways you can resolve this warning:
+* If you intend to manage all of these fields, please re-run the apply
+  command with the `--force-conflicts` flag.
+* If you do not intend to manage all of the fields, please edit your
+  manifest to remove references to the fields that should keep their
+  current managers.
+* You may co-own fields by updating your manifest to match the existing
+  value; in this case, you'll become the manager if the other manager(s)
+  stop managing the field (remove it from their configuration).
+See https://kubernetes.io/docs/reference/using-api/server-side-apply/#conflicts
+$ kubectl --context kind-d71 apply --server-side -f /Users/shgopher/Desktop/family/luban/tools/examples/7.1-declarative-controller/production/../manifests/deploy-alice.yaml --field-manager=alice --force-conflicts
+deployment.apps/api serverside-applied
+$ kubectl --context kind-d71 -n d71-demo wait --for=condition=Available deploy/api --timeout=90s
+deployment.apps/api condition met
+$ kubectl --context kind-d71 -n d71-demo wait --for=jsonpath={.status.replicas}=3 deploy/api --timeout=60s
+deployment.apps/api condition met
+
+### 5 控制器自愈：删掉一个 Pod，ReplicaSet 控制器立刻补一个
+$ kubectl --context kind-d71 -n d71-demo get pods -l app=d71 -o jsonpath={range .items[*]}{.metadata.name}{" "}{.status.phase}{"\n"}{end}
+api-5699459f65-29vjz Running
+api-5699459f65-8trzm Running
+api-5699459f65-pfq5c Running
+DELETE api-5699459f65-29vjz
+$ kubectl --context kind-d71 -n d71-demo delete pod api-5699459f65-29vjz
+pod "api-5699459f65-29vjz" deleted from d71-demo namespace
+$ kubectl --context kind-d71 -n d71-demo get pods -l app=d71 -o jsonpath={range .items[*]}{.metadata.name}{" "}{.status.phase}{"\n"}{end}
+api-5699459f65-8trzm Running
+api-5699459f65-pfq5c Running
+api-5699459f65-v9lt2 Running
+$ kubectl --context kind-d71 -n d71-demo wait --for=condition=Ready pod -l app=d71 --timeout=90s
+pod/api-5699459f65-8trzm condition met
+pod/api-5699459f65-pfq5c condition met
+pod/api-5699459f65-v9lt2 condition met
+$ kubectl --context kind-d71 -n d71-demo get pods -l app=d71 -o jsonpath={range .items[*]}{.metadata.name}{" "}{.status.phase}{"\n"}{end}
+api-5699459f65-8trzm Running
+api-5699459f65-pfq5c Running
+api-5699459f65-v9lt2 Running
+
+### 6 失败路径一：校验在写 etcd 之前拒绝了 replicas=-1
+$ kubectl --context kind-d71 apply -f /Users/shgopher/Desktop/family/luban/tools/examples/7.1-declarative-controller/production/../manifests/invalid.yaml
+The Deployment "api-bad" is invalid: spec.replicas: Invalid value: -1: must be greater than or equal to 0
+
+### 7 失败路径二：apply 成功不等于可用，坏镜像让 rollout 超时
+$ kubectl --context kind-d71 apply -f /Users/shgopher/Desktop/family/luban/tools/examples/7.1-declarative-controller/production/../manifests/bad-image.yaml
+Warning: resource deployments/api is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+deployment.apps/api configured
+$ kubectl --context kind-d71 -n d71-demo rollout status deploy/api --timeout=12s
+Waiting for deployment "api" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+$ kubectl --context kind-d71 -n d71-demo get pods -l app=d71 -o custom-columns=NAME:.metadata.name,READY:.status.containerStatuses[0].ready,REASON:.status.containerStatuses[0].state.waiting.reason
+NAME                   READY   REASON
+api-5699459f65-8trzm   true    <none>
+api-5699459f65-pfq5c   true    <none>
+api-d75db4595-7wsbs    false   ErrImagePull
+
+### 8 可退：重新 apply 上一版 spec，等 rollout status 才收工
+$ kubectl --context kind-d71 apply --server-side -f /Users/shgopher/Desktop/family/luban/tools/examples/7.1-declarative-controller/production/../manifests/deploy-alice.yaml --field-manager=alice --force-conflicts
+deployment.apps/api serverside-applied
+$ kubectl --context kind-d71 -n d71-demo rollout status deploy/api --timeout=90s
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "api" rollout to finish: 1 old replicas are pending termination...
+deployment "api" successfully rolled out
+$ kubectl --context kind-d71 -n d71-demo get deploy api -o jsonpath=replicas={.spec.replicas} image={.spec.template.spec.containers[0].image}{"\n"}
+replicas=3 image=registry.k8s.io/pause:3.10
+
+### 9 准入默认值：清单里没写 restartPolicy，apiserver 落盘前补成 Always
+$ kubectl --context kind-d71 apply -f /Users/shgopher/Desktop/family/luban/tools/examples/7.1-declarative-controller/production/../manifests/pod-default.yaml
+pod/d71-default created
+$ kubectl --context kind-d71 -n d71-demo get pod d71-default -o jsonpath=restartPolicy={.spec.restartPolicy} serviceAccountName={.spec.serviceAccountName}{"\n"}
+restartPolicy=Always serviceAccountName=default
+
+### 10 收尾：本示例只删自己创建的命名空间
+$ kubectl --context kind-d71 delete ns d71-demo --ignore-not-found --wait=true
+namespace "d71-demo" deleted

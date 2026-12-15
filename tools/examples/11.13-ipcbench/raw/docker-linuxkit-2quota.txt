@@ -1,0 +1,30 @@
+=== env ===
+Linux 6d21260078c5 7.0.14-linuxkit #1 SMP PREEMPT Fri Oct 16 11:55:50 UTC 2026 aarch64 Linux
+NAME="Alpine Linux"
+nproc=8
+pipe-max-size=1048576
+PIPE_BUF=4096
+unix_max_dgram_qlen=10
+=== latency 1B ===
+kind=pipe size=1 n=2000 mean=10.438µs p50=2.5µs p90=2.708µs p99=13.5µs
+kind=unix size=1 n=2000 mean=9.436µs p50=6.75µs p90=11.75µs p99=60.958µs
+kind=tcp size=1 n=2000 mean=8.712µs p50=7.125µs p90=9µs p99=37.959µs
+kind=shm size=1 n=4000 mean=461ns p50=167ns p90=333ns p99=500ns
+=== throughput 64KiB ===
+kind=pipe size=65536 n=2000 bytes=131072000 elapsed=0.055s tput=2401.3 MB/s
+kind=unix size=65536 n=2000 bytes=131072000 elapsed=0.111s tput=1176.0 MB/s
+kind=tcp size=65536 n=2000 bytes=131072000 elapsed=0.068s tput=1931.6 MB/s
+kind=shm size=65536 n=400 bytes=26214400 elapsed=0.004s tput=6551.6 MB/s
+=== pipe capacity ===
+pipe capacity = 65536 bytes (F_GETPIPE_SZ)
+pipe inode st_blksize = 4096
+=== dgram drop 20 ===
+dgram attempted=20 sent=11 blocked=9 recv=11
+=== dgram drop 1200 ===
+dgram attempted=1200 sent=11 blocked=1189 recv=11
+=== signal coalescing ===
+signal child=ready
+signal sent=3 delivered=1
+=== shm partner crash ===
+kind=shm mode=crash sent=1 ack=0 wait=timeout exit=2
+crash exit=2

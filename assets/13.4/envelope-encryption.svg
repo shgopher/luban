@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 340" role="img" aria-labelledby="title desc">
+  <rect width="900" height="340" fill="#fcfbf8"/>
+  <title id="title">信封加密的两层密钥</title>
+  <desc id="desc">数据用 DEK 加密，DEK 用 KMS 中的 KEK 包裹后随密文保存</desc>
+  <g font-family="system-ui, sans-serif" font-size="15" fill="#292524">
+    <text x="28" y="36" font-size="20" font-weight="700">信封加密：大量数据用本地 DEK，只有 DEK 需要 KMS 包裹</text>
+    <rect x="40" y="80" width="160" height="80" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="120" y="110" text-anchor="middle" font-weight="700" fill="#0f766e">明文数据</text>
+    <text x="120" y="136" text-anchor="middle">一份订单备份</text>
+    <rect x="300" y="80" width="160" height="80" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="380" y="110" text-anchor="middle" font-weight="700" fill="#1d4ed8">随机 DEK</text>
+    <text x="380" y="136" text-anchor="middle">每条数据单独生成</text>
+    <path d="M200 120 L300 120" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M380 160 L380 196" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="240" y="196" width="280" height="66" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="380" y="222" text-anchor="middle" font-weight="700">本地 AES-GCM 加密</text>
+    <text x="380" y="246" text-anchor="middle">输出：密文 + 被包裹的 DEK</text>
+    <rect x="600" y="80" width="240" height="80" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="720" y="110" text-anchor="middle" font-weight="700" fill="#b45309">KMS 里的 KEK</text>
+    <text x="720" y="136" text-anchor="middle">主密钥不出 KMS</text>
+    <path d="M460 120 L600 120" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M720 160 L720 196 L520 196" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <text x="450" y="298" text-anchor="middle">解密反过来：KMS 解开 DEK，DEK 解开数据；KEK 泄露面小，数据加密不必每次调 KMS</text>
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

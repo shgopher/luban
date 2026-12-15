@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" role="img" aria-label="同一进程中的三个线程共享地址空间和文件表，但各有自己的栈和寄存器">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">线程：共享账单，各带自己的执行现场</text>
+  <text x="340" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">同一个 tgid=101，三个 pid=101 / 102 / 103</text>
+
+  <rect x="48" y="84" width="584" height="232" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <rect x="66" y="102" width="548" height="52" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+  <text x="340" y="124" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f766e">共享：mm 地址空间 · files fd 表 · signal 处理 · cred 权限</text>
+  <text x="340" y="143" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#57534e">所以线程之间不需要 IPC 就能读写同一块内存</text>
+
+  <g font-family="system-ui, sans-serif">
+    <rect x="66" y="176" width="170" height="118" rx="10" fill="#fffbeb" stroke="#b45309"/>
+    <text x="151" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">线程 T1 · pid=101</text>
+    <text x="84" y="226" font-size="12" fill="#292524">私有：栈</text>
+    <text x="84" y="248" font-size="12" fill="#292524">私有：寄存器</text>
+    <text x="84" y="270" font-size="12" fill="#292524">私有：状态 / 调度实体</text>
+
+    <rect x="255" y="176" width="170" height="118" rx="10" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="340" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">线程 T2 · pid=102</text>
+    <text x="273" y="226" font-size="12" fill="#292524">私有：栈</text>
+    <text x="273" y="248" font-size="12" fill="#292524">私有：寄存器</text>
+    <text x="273" y="270" font-size="12" fill="#292524">私有：状态 / 调度实体</text>
+
+    <rect x="444" y="176" width="170" height="118" rx="10" fill="#f5f5f4" stroke="#57534e"/>
+    <text x="529" y="200" text-anchor="middle" font-size="14" font-weight="700" fill="#44403c">线程 T3 · pid=103</text>
+    <text x="462" y="226" font-size="12" fill="#292524">私有：栈</text>
+    <text x="462" y="248" font-size="12" fill="#292524">私有：寄存器</text>
+    <text x="462" y="270" font-size="12" fill="#292524">私有：状态 / 调度实体</text>
+  </g>
+
+  <text x="340" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#b45309">一个线程写坏共享内存，整个进程一起崩；这不是隔离边界</text>
+</svg>

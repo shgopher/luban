@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" role="img" aria-labelledby="title desc">
+  <title id="title">CDN 三层结构：调度层、边缘层、控制面</title>
+  <desc id="desc">一个用户请求先经调度层选节点，再由边缘层命中或回源，控制面负责配置、刷新、日志和计费。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="19" fill="#0f766e" font-weight="bold">一次请求要穿过三层</text>
+
+  <rect x="24" y="50" width="632" height="88" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="75" font-family="sans-serif" font-size="16" fill="#0f766e" font-weight="bold">调度层 · 决定去哪个节点</text>
+  <rect x="40" y="88" width="120" height="34" rx="6" fill="#e6f3f0" stroke="#0f766e"/>
+  <text x="66" y="110" font-family="sans-serif" font-size="14" fill="#0f766e">DNS 域名解析</text>
+  <rect x="172" y="88" width="120" height="34" rx="6" fill="#e6f3f0" stroke="#0f766e"/>
+  <text x="192" y="110" font-family="sans-serif" font-size="14" fill="#0f766e">GSLB 全局调度</text>
+  <rect x="304" y="88" width="120" height="34" rx="6" fill="#e6f3f0" stroke="#0f766e"/>
+  <text x="326" y="110" font-family="sans-serif" font-size="14" fill="#0f766e">anycast 任播</text>
+  <text x="444" y="101" font-family="sans-serif" font-size="13" fill="#334155">输出：一个离用户近的</text>
+  <text x="444" y="119" font-family="sans-serif" font-size="13" fill="#334155">边缘节点地址</text>
+
+  <rect x="24" y="154" width="632" height="100" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="40" y="179" font-family="sans-serif" font-size="16" fill="#b45309" font-weight="bold">边缘层 · 决定内容怎么出去</text>
+  <rect x="40" y="192" width="140" height="44" rx="6" fill="#fbf1e5" stroke="#b45309"/>
+  <text x="55" y="219" font-family="sans-serif" font-size="14" fill="#b45309">PoP 机房 + 缓存</text>
+  <rect x="196" y="192" width="120" height="44" rx="6" fill="#fbf1e5" stroke="#b45309"/>
+  <text x="214" y="219" font-family="sans-serif" font-size="14" fill="#b45309">TLS 终结</text>
+  <rect x="332" y="192" width="120" height="44" rx="6" fill="#fbf1e5" stroke="#b45309"/>
+  <text x="351" y="219" font-family="sans-serif" font-size="14" fill="#b45309">命中 / 未命中</text>
+  <path d="M470 214 L560 214" stroke="#b45309" stroke-width="2" marker-end="url(#arrowAmber)"/>
+  <text x="566" y="211" font-family="sans-serif" font-size="13" fill="#334155">未命中才</text>
+  <text x="566" y="229" font-family="sans-serif" font-size="13" fill="#334155">回源站</text>
+  <defs>
+    <marker id="arrowAmber" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect x="24" y="270" width="632" height="100" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="40" y="295" font-family="sans-serif" font-size="16" fill="#1d4ed8" font-weight="bold">控制面 · 决定谁能改、改完多久生效</text>
+  <rect x="40" y="308" width="126" height="42" rx="6" fill="#e8eefc" stroke="#1d4ed8"/>
+  <text x="58" y="334" font-family="sans-serif" font-size="14" fill="#1d4ed8">配置下发</text>
+  <rect x="180" y="308" width="126" height="42" rx="6" fill="#e8eefc" stroke="#1d4ed8"/>
+  <text x="198" y="334" font-family="sans-serif" font-size="14" fill="#1d4ed8">预热 / 刷新</text>
+  <rect x="320" y="308" width="126" height="42" rx="6" fill="#e8eefc" stroke="#1d4ed8"/>
+  <text x="338" y="334" font-family="sans-serif" font-size="14" fill="#1d4ed8">日志 / 观测</text>
+  <rect x="460" y="308" width="126" height="42" rx="6" fill="#e8eefc" stroke="#1d4ed8"/>
+  <text x="478" y="334" font-family="sans-serif" font-size="14" fill="#1d4ed8">证书 / 计费</text>
+
+  <text x="24" y="388" font-family="sans-serif" font-size="13" fill="#475569">读法：先问「被分到哪个节点」（调度），再问「那个节点有没有副本」（边缘），最后问「谁改了规则、什么时候生效」（控制面）。</text>
+</svg>

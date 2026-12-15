@@ -1,0 +1,180 @@
+# 环境：Linux 6.8.0-48-generic x86_64
+# Docker: 29.10.2
+# 镜像：quay.io/coreos/etcd:v3.5.16（两端钉死同一 tag，单节点，客户端只绑 127.0.0.1）
+# 客户端端口：宿主机 12382 → 容器 2379；键前缀 /luban124/
+
+$ docker run -d --name luban124-etcd-124 -p 127.0.0.1:12382:2379 quay.io/coreos/etcd:v3.5.16 etcd --name luban124-etcd-124 --advertise-client-urls http://127.0.0.1:2379 --listen-client-urls http://0.0.0.0:2379
+76c55ad6fe319cad79b3a08bfc7b68b5ff8ee4a85cac8a51c9fdecc35e624ea6
+(exit=0)
+
+$ docker logs luban124-etcd-124 2>&1 | grep "ready to serve client requests"
+{"level":"info","ts":"2026-12-14T09:45:42.286730Z","caller":"embed/serve.go:103","msg":"ready to serve client requests"}
+(exit=0)
+
+$ docker exec luban124-etcd-124 etcdctl --endpoints=127.0.0.1:2379 version
+etcdctl version: 3.5.16
+API version: 3.5
+(exit=0)
+
+$ docker exec luban124-etcd-124 etcdctl --endpoints=127.0.0.1:2379 endpoint health
+127.0.0.1:2379 is healthy: successfully committed proposal: took = 14.8229ms
+(exit=0)
+
+$ etcdctl put /luban124/nodes/n0..n3 used=0
+OK
+(exit=0)
+OK
+(exit=0)
+OK
+(exit=0)
+OK
+(exit=0)
+
+$ etcdctl get --prefix /luban124/nodes/ -w fields
+"ClusterID" : 14841639068965178418
+"MemberID" : 10276657743932975437
+"Revision" : 5
+"RaftTerm" : 2
+"Key" : "/luban124/nodes/n0"
+"CreateRevision" : 2
+"ModRevision" : 2
+"Version" : 1
+"Value" : "used=0"
+"Lease" : 0
+"Key" : "/luban124/nodes/n1"
+"CreateRevision" : 3
+"ModRevision" : 3
+"Version" : 1
+"Value" : "used=0"
+"Lease" : 0
+"Key" : "/luban124/nodes/n2"
+"CreateRevision" : 4
+"ModRevision" : 4
+"Version" : 1
+"Value" : "used=0"
+"Lease" : 0
+"Key" : "/luban124/nodes/n3"
+"CreateRevision" : 5
+"ModRevision" : 5
+"Version" : 1
+"Value" : "used=0"
+"Lease" : 0
+"More" : false
+"Count" : 4
+(exit=0)
+快照：n0 ModRevision=2，n1 ModRevision=3（A/B 读到的是同一个版本）
+
+$ docker exec -i luban124-etcd-124 etcdctl --endpoints=127.0.0.1:2379 txn -w json   # 调度器 A：比较 n0 的 mod 版本
+mod("/luban124/nodes/n0") = "2"
+
+put /luban124/nodes/n0 used=1
+
+put /luban124/result/A ok
+
+{"header":{"cluster_id":14841639068965178418,"member_id":10276657743932975437,"revision":6,"raft_term":2},"succeeded":true,"responses":[{"Response":{"response_put":{"header":{"revision":6}}}}]}
+(exit=0)
+判定：A 事务 "succeeded":true
+
+$ docker exec -i luban124-etcd-124 etcdctl --endpoints=127.0.0.1:2379 txn -w json   # 调度器 B：仍用旧快照，冲 n0
+mod("/luban124/nodes/n0") = "2"
+
+put /luban124/nodes/n0 used=2
+
+put /luban124/result/B conflicted
+
+{"header":{"cluster_id":14841639068965178418,"member_id":10276657743932975437,"revision":7,"raft_term":2},"responses":[{"Response":{"response_put":{"header":{"revision":7}}}}]}
+(exit=0)   # 注意：比较失败不是命令失败，退出码仍是 0
+判定：B 首次 JSON 里没有 succeeded 字段，即比较未通过；退出码仍是 0
+刷新后 n1 ModRevision=3（旧值是 3）
+
+$ docker exec -i luban124-etcd-124 etcdctl --endpoints=127.0.0.1:2379 txn -w json   # 调度器 B 重试：带最新版本号
+mod("/luban124/nodes/n1") = "3"
+
+put /luban124/nodes/n1 used=1
+
+put /luban124/result/B ok_after_retry
+
+{"header":{"cluster_id":14841639068965178418,"member_id":10276657743932975437,"revision":8,"raft_term":2},"succeeded":true,"responses":[{"Response":{"response_put":{"header":{"revision":8}}}}]}
+(exit=0)
+判定：B 重试 "succeeded":true
+
+$ etcdctl get --prefix /luban124/ -w fields
+"ClusterID" : 14841639068965178418
+"MemberID" : 10276657743932975437
+"Revision" : 8
+"RaftTerm" : 2
+"Key" : "/luban124/nodes/n0"
+"CreateRevision" : 2
+"ModRevision" : 6
+"Version" : 2
+"Value" : "used=1"
+"Lease" : 0
+"Key" : "/luban124/nodes/n1"
+"CreateRevision" : 3
+"ModRevision" : 8
+"Version" : 2
+"Value" : "used=1"
+"Lease" : 0
+"Key" : "/luban124/nodes/n2"
+"CreateRevision" : 4
+"ModRevision" : 4
+"Version" : 1
+"Value" : "used=0"
+"Lease" : 0
+"Key" : "/luban124/nodes/n3"
+"CreateRevision" : 5
+"ModRevision" : 5
+"Version" : 1
+"Value" : "used=0"
+"Lease" : 0
+"Key" : "/luban124/result/B"
+"CreateRevision" : 7
+"ModRevision" : 7
+"Version" : 1
+"Value" : "conflicted"
+"Lease" : 0
+"More" : false
+"Count" : 5
+(exit=0)
+结果：A 一次成功；B 第一次冲突、刷新快照后重试成功。2 次提交 / 1 次冲突 / 1 次重试。
+
+$ docker exec luban124-etcd-124 etcdctl --endpoints=127.0.0.1:12399 endpoint health --command-timeout=2s
+{"level":"warn","ts":"2026-12-14T09:45:51.503960Z","logger":"client","caller":"v3@v3.5.16/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0002665a0/127.0.0.1:12399","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = latest balancer error: last connection error: connection error: desc = \"transport: Error while dialing: dial tcp 127.0.0.1:12399: connect: connection refused\""}
+127.0.0.1:12399 is unhealthy: failed to commit proposal: context deadline exceeded
+Error: unhealthy cluster
+(exit=1)
+连错端口是环境错误，不是冲突：先查 endpoint，不要当成 CAS 失败去重试。
+
+$ docker exec luban124-etcd-124 etcdctl --endpoints=127.0.0.1:2379 txn -w json <<EOF   # 故意不带 -i
+mod("/luban124/nodes/n2") = "1"
+
+put /luban124/nodes/n2 used=1
+
+EOF
+Error: EOF
+(exit=3)
+这是 stdin 没送进去（Error: EOF），不是版本冲突；docker exec 喂 heredoc 必须带 -i。
+
+$ for i in 1 2 3; do  # 固定拿旧版本号 n0=$REV_N0，每次 sleep 0.1 后退避，超过 2 次就停
+attempt=1 rev=2
+attempt=2 rev=2
+RETRY_LIMIT 停手，把任务退回队列
+有限重试 + 退避避免重试风暴：拿不到新快照就退回队列，而不是死循环打 etcd。
+
+$ SCHED_MODE=serial：拿最新快照再提交，冲突 0
+退路 A（锁）：SCHED_MODE=serial，每次提交前重新 get 最新版本，等价于给整个决策加独占锁；冲突 0，吞吐回到单调度器。
+
+$ 串行重取快照，A 落 n2、B 落 n3（两次事务都先 get 最新 ModRevision）
+mod("/luban124/nodes/n2") = "4" → put used=1（调度器 S）
+{"header":{"cluster_id":14841639068965178418,"member_id":10276657743932975437,"revision":9,"raft_term":2},"succeeded":true,"responses":[{"Response":{"response_put":{"header":{"revision":9}}}}]}
+(exit=0)
+判定："succeeded":true
+mod("/luban124/nodes/n3") = "5" → put used=1（调度器 T）
+{"header":{"cluster_id":14841639068965178418,"member_id":10276657743932975437,"revision":10,"raft_term":2},"succeeded":true,"responses":[{"Response":{"response_put":{"header":{"revision":10}}}}]}
+(exit=0)
+判定："succeeded":true
+串行退路实测：2 次提交、0 次冲突；代价是决策不再并行。
+退路 B（停容器，仅打印命令，未执行）：docker stop luban124-etcd-124
+退路 C（清实验键，仅打印命令，未执行）：docker exec luban124-etcd-124 etcdctl --endpoints=127.0.0.1:2379 del --prefix /luban124/
+
+# 结束：本脚本未删除本机或远程任何容器、镜像、网络、目录、数据。

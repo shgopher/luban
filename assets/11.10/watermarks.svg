@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="水位示意：min 6336、low 7920、high 9504 三条线把剩余页数分成四个区间，分别对应快速分配、kswapd 回收、直接回收和 OOM">
+  <rect width="960" height="360" fill="#fcfbf8"/>
+  <text x="40" y="44" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="23" font-weight="700" fill="#1f2937">三条水位线：剩余页数落在哪一段，决定谁去回收</text>
+  <text x="40" y="72" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">归档容器实测：min=6336，low=6336×5/4=7920，high=6336×3/2=9504（单位：页，每页 4KiB）</text>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif">
+    <rect x="60" y="110" width="840" height="46" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="76" y="139" font-size="15" fill="#065f46" font-weight="700">高于 high：没人回收</text>
+
+    <rect x="60" y="156" width="840" height="46" rx="6" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="76" y="185" font-size="15" fill="#065f46">low ~ high：快速分配，kswapd 睡觉</text>
+
+    <rect x="60" y="202" width="840" height="46" rx="6" fill="#fff7ed" stroke="#b45309"/>
+    <text x="76" y="231" font-size="15" fill="#92400e" font-weight="700">min ~ low：kswapd 异步回收，回到 high 才停</text>
+
+    <rect x="60" y="248" width="840" height="46" rx="6" fill="#fff7ed" stroke="#b45309"/>
+    <text x="76" y="277" font-size="15" fill="#92400e" font-weight="700">低于 min：直接回收，发起分配的进程自己扫页</text>
+
+    <rect x="60" y="294" width="840" height="40" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="76" y="320" font-size="15" fill="#1d4ed8" font-weight="700">回收后仍不够：OOM killer 选一个进程杀掉</text>
+
+    <text x="900" y="139" font-size="13" fill="#065f46" text-anchor="end">9504 页</text>
+    <text x="900" y="185" font-size="13" fill="#065f46" text-anchor="end">7920 页</text>
+    <text x="900" y="231" font-size="13" fill="#92400e" text-anchor="end">6336 页</text>
+    <text x="900" y="277" font-size="13" fill="#92400e" text-anchor="end">0 页</text>
+  </g>
+
+  <text x="40" y="352" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" fill="#4b5563">⚠️ 判据是「所在 zone 的 pages free 与三条线的距离」，不是整机 free 命令的第三列。</text>
+</svg>

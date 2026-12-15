@@ -1,0 +1,10 @@
+ 1 PUT alpha 数据落盘 d-a           alpha=NOT_FOUND        blobs=1 meta=0
+ 2 提交前 GET alpha                alpha=NOT_FOUND        blobs=1 meta=0
+ 3 COMMIT alpha -> d-a          alpha=hello (5 bytes)  blobs=1 meta=1
+ 4 PUT beta 后崩溃，未提交             alpha=hello (5 bytes)  blobs=2 meta=1
+ 5 覆盖前 GET alpha                alpha=hello (5 bytes)  blobs=2 meta=1
+ 6 新版本 d-a2 落盘，未提交              alpha=hello (5 bytes)  blobs=3 meta=1
+ 7 新版本提交前 GET alpha             alpha=hello (5 bytes)  blobs=3 meta=1
+ 8 COMMIT alpha -> d-a2         alpha=world (5 bytes)  blobs=3 meta=1
+ 9 GC 回收孤儿 2 块（d-a 和 d-b）
+10 GC 之后 GET alpha              alpha=world (5 bytes)  blobs=1 meta=1

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360">
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="15" fill="#1f2937">
+    <text x="28" y="38" font-size="22" font-weight="700" fill="#0f766e">VLAN：在以太网头前插四字节 TAG</text>
+    <text x="28" y="62" fill="#6b7280">802.1Q 的 TAG 是 TPID（2 字节）+ TCI（2 字节）；TCI 低 12 位是 VLAN ID。</text>
+
+    <g>
+      <rect x="40" y="110" width="120" height="64" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+      <text x="58" y="138" font-size="13">目标 MAC</text><text x="58" y="158" font-size="12" fill="#6b7280">6 字节</text>
+      <rect x="168" y="110" width="120" height="64" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+      <text x="186" y="138" font-size="13">源 MAC</text><text x="186" y="158" font-size="12" fill="#6b7280">6 字节</text>
+      <rect x="296" y="110" width="110" height="64" rx="6" fill="#e6f5f2" stroke="#0f766e" stroke-width="3"/>
+      <text x="314" y="138" font-size="13" fill="#0f766e">TPID 0x8100</text><text x="314" y="158" font-size="12">2 字节</text>
+      <rect x="414" y="110" width="110" height="64" rx="6" fill="#fff7ed" stroke="#b45309" stroke-width="3"/>
+      <text x="432" y="138" font-size="13" fill="#b45309">TCI 0x000a</text><text x="432" y="158" font-size="12">2 字节</text>
+      <rect x="532" y="110" width="110" height="64" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+      <text x="550" y="138" font-size="13">类型</text><text x="550" y="158" font-size="12" fill="#6b7280">2 字节</text>
+      <rect x="650" y="110" width="150" height="64" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+      <text x="668" y="138" font-size="13">载荷（IP 包）</text><text x="668" y="158" font-size="12" fill="#6b7280">N 字节</text>
+      <rect x="808" y="110" width="56" height="64" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+      <text x="820" y="138" font-size="13">FCS</text><text x="820" y="158" font-size="12">4</text>
+    </g>
+    <text x="300" y="198" font-size="14" fill="#0f766e">↑ 新加的 4 字节</text>
+    <text x="414" y="220" font-size="13" fill="#b45309">0x000a &amp; 0x0fff = 10 → VLAN 10</text>
+
+    <rect x="60" y="260" width="340" height="62" rx="10" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+    <text x="82" y="288" font-weight="700" fill="#0f766e">VLAN 10 · 程序员</text>
+    <text x="82" y="310" font-size="13">只和同样带 10 的端口转发</text>
+    <rect x="500" y="260" width="340" height="62" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="522" y="288" font-weight="700" fill="#b45309">VLAN 20 · 人事</text>
+    <text x="522" y="310" font-size="13">看不到 VLAN 10 的帧</text>
+    <text x="300" y="345" font-size="13" fill="#6b7280">12 位 → 2¹² = 4096 个编号（0 和 4095 通常保留）</text>
+  </g>
+</svg>

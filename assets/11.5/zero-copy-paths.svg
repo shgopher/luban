@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="四条数据路径的搬运次数对照：read 加 write 四次搬运两次 CPU 拷贝，mmap 加 write 三次搬运一次 CPU 拷贝，sendfile 三次搬运一次 CPU 拷贝，sendfile 加 SG-DMA 两次搬运零次 CPU 拷贝">
+  <rect width="960" height="420" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="24" font-weight="700" fill="#1f2937">同一份文件，四条路：省的是哪一步</text>
+  <text x="40" y="74" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">橙色块 = CPU 拷贝；蓝色块 = DMA 搬运。数块数，不数“零拷贝”这个名字。</text>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14">
+    <!-- row 1 -->
+    <text x="40" y="126" fill="#1f2937" font-weight="700">read + write</text>
+    <rect x="230" y="106" width="120" height="32" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="290" y="128" text-anchor="middle" fill="#1e3a8a">① DMA</text>
+    <rect x="360" y="106" width="120" height="32" rx="6" fill="#ffedd5" stroke="#b45309"/><text x="420" y="128" text-anchor="middle" fill="#92400e">② CPU</text>
+    <rect x="490" y="106" width="120" height="32" rx="6" fill="#ffedd5" stroke="#b45309"/><text x="550" y="128" text-anchor="middle" fill="#92400e">③ CPU</text>
+    <rect x="620" y="106" width="120" height="32" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="680" y="128" text-anchor="middle" fill="#1e3a8a">④ DMA</text>
+    <text x="770" y="128" fill="#b45309" font-weight="700">4 搬 / 2 CPU</text>
+
+    <!-- row 2 -->
+    <text x="40" y="196" fill="#1f2937" font-weight="700">mmap + write</text>
+    <rect x="230" y="176" width="120" height="32" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="290" y="198" text-anchor="middle" fill="#1e3a8a">① DMA</text>
+    <rect x="360" y="176" width="120" height="32" rx="6" fill="#e7f5f2" stroke="#0f766e" stroke-dasharray="4 3"/><text x="420" y="198" text-anchor="middle" fill="#0f766e">映射，不拷</text>
+    <rect x="490" y="176" width="120" height="32" rx="6" fill="#ffedd5" stroke="#b45309"/><text x="550" y="198" text-anchor="middle" fill="#92400e">② CPU</text>
+    <rect x="620" y="176" width="120" height="32" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="680" y="198" text-anchor="middle" fill="#1e3a8a">③ DMA</text>
+    <text x="770" y="198" fill="#b45309" font-weight="700">3 搬 / 1 CPU</text>
+
+    <!-- row 3 -->
+    <text x="40" y="266" fill="#1f2937" font-weight="700">sendfile</text>
+    <rect x="230" y="246" width="120" height="32" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="290" y="268" text-anchor="middle" fill="#1e3a8a">① DMA</text>
+    <rect x="360" y="246" width="250" height="32" rx="6" fill="#ffedd5" stroke="#b45309"/><text x="485" y="268" text-anchor="middle" fill="#92400e">② CPU：页缓存 → socket 缓冲（内核内）</text>
+    <rect x="620" y="246" width="120" height="32" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="680" y="268" text-anchor="middle" fill="#1e3a8a">③ DMA</text>
+    <text x="770" y="268" fill="#b45309" font-weight="700">3 搬 / 1 CPU</text>
+
+    <!-- row 4 -->
+    <text x="40" y="336" fill="#1f2937" font-weight="700">sendfile + SG-DMA</text>
+    <rect x="230" y="316" width="120" height="32" rx="6" fill="#dbeafe" stroke="#1d4ed8"/><text x="290" y="338" text-anchor="middle" fill="#1e3a8a">① DMA</text>
+    <rect x="360" y="316" width="250" height="32" rx="6" fill="#e7f5f2" stroke="#0f766e" stroke-dasharray="4 3"/><text x="485" y="338" text-anchor="middle" fill="#0f766e">网卡按描述符直接读页缓存，不搬</text>
+    <rect x="620" y="316" width="120" height="32" rx="6" fill="#e7f5f2" stroke="#0f766e" stroke-dasharray="4 3"/><text x="680" y="338" text-anchor="middle" fill="#0f766e">已省</text>
+    <text x="770" y="338" fill="#0f766e" font-weight="700">2 搬 / 0 CPU</text>
+  </g>
+
+  <line x1="40" y1="366" x2="920" y2="366" stroke="#d1d5db"/>
+  <text x="40" y="394" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">“零拷贝”说的是 CPU 拷贝次数降到 0；磁盘到内存那一次 DMA 从来没有消失。</text>
+</svg>

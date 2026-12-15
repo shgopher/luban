@@ -1,0 +1,41 @@
+== 镜像与版本 ==
+nginx:1.27-alpine digest=sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+version=v1 failing=false
+
+== 场景一：先预热新 URL，再切流（正确顺序） ==
+预热 A：MISS body=9f2c
+预热 B：MISS body=9f2c
+切流后首页：<html><script src="/static/app.9f2c.js"></script></html>
+用户 A：HIT body=9f2c
+用户 B：HIT body=9f2c
+origin_pulls=2 version=v2 failing=false
+
+== 场景二：先预热、后切源（反例：预热到旧内容） ==
+源站还是 v4 时预热：MISS body=v4
+源站切到 v5 后用户：HIT body=v4
+用户仍拿到旧内容，直到 TTL 到期或被刷新；count=origin_pulls=3 version=v5 failing=false
+
+== 场景三：同 URL 刷新只清一个边缘节点 ==
+只清 edgeA 的缓存文件
+A 刷新后首次：MISS body=v5
+B 同时验证：  HIT body=v4
+这就是「刷新接口返回成功，但一个区域仍是旧内容」的现场
+
+== 场景四：软刷新兜底与可退 ==
+先命中一次：HIT
+TTL 到期 + 源站 503：STALE HTTP=200
+源站恢复后再读：STALE body=v6
+回滚时先清旧副本：
+回滚后重新预热：MISS body=v4
+origin_pulls=9 version=v4 failing=false
+
+== 源站日志（ORIGIN 行即回源次数） ==
+ORIGIN /static/app.9f2c.js v1 #1
+ORIGIN /static/app.9f2c.js v1 #2
+ORIGIN /static/app.js v4 #3
+ORIGIN /static/app.js v4 #4
+ORIGIN /static/app.js v5 #5
+ORIGIN /static/app.js v6 #6
+ORIGIN /static/app.js v6 #7
+ORIGIN /static/app.js v6 #8
+ORIGIN /static/app.js v4 #9

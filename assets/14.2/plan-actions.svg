@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" role="img" aria-labelledby="title desc">
+  <rect width="920" height="430" fill="#fcfbf8"/>
+  <title id="title">plan 四类动作判定树</title>
+  <desc id="desc">从期望态与实际态的比对出发，按资源是否存在、字段是否 ForceNew 分成 no-op、update、replace、create、destroy 五类动作</desc>
+  <g font-family="system-ui, sans-serif" font-size="14" fill="#292524">
+    <text x="28" y="36" font-size="19" font-weight="700">plan 的四类动作：先问资源在不在，再问字段能不能原地改</text>
+
+    <!-- 根节点 -->
+    <rect x="350" y="62" width="220" height="60" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="460" y="86" text-anchor="middle" font-weight="700" fill="#0f766e">逐资源比对</text>
+    <text x="460" y="108" text-anchor="middle">期望态 vs state 实际态</text>
+
+    <!-- 中间两问 -->
+    <path d="M420 122 L300 168" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <text x="340" y="150" font-size="13">资源在 state 里吗</text>
+    <path d="M500 122 L620 168" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="180" y="168" width="240" height="56" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="300" y="190" text-anchor="middle" font-weight="700" fill="#1d4ed8">不在 → + create</text>
+    <text x="300" y="211" text-anchor="middle">期望有、实际无，新建</text>
+
+    <rect x="500" y="168" width="240" height="56" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="620" y="190" text-anchor="middle" font-weight="700" fill="#0f766e">在 → 逐字段比</text>
+    <text x="620" y="211" text-anchor="middle">值一样就 no-op</text>
+
+    <!-- 字段层三分支 -->
+    <path d="M560 224 L420 278" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <text x="450" y="258" font-size="13">值不同</text>
+    <path d="M620 224 L620 278" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="290" y="278" width="230" height="56" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="405" y="300" text-anchor="middle" font-weight="700" fill="#1d4ed8">~ update</text>
+    <text x="405" y="321" text-anchor="middle">可原地改：备份 retention 7→14</text>
+
+    <rect x="540" y="278" width="280" height="56" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="680" y="300" text-anchor="middle" font-weight="700" fill="#b45309">-/+ replace</text>
+    <text x="680" y="321" text-anchor="middle">ForceNew：multi_az false→true</text>
+
+    <!-- 独立 destroy -->
+    <rect x="180" y="278" width="100" height="56" rx="10" fill="#fef2f2" stroke="#991b1b" stroke-width="2"/>
+    <text x="230" y="300" text-anchor="middle" font-weight="700" fill="#991b1b">- destroy</text>
+    <text x="230" y="321" text-anchor="middle">代码删了</text>
+    <text x="230" y="356" text-anchor="middle" font-size="12" fill="#991b1b">风险最高：先确认 retain</text>
+
+    <!-- 底部风险条 -->
+    <rect x="40" y="378" width="840" height="34" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+    <text x="460" y="400" text-anchor="middle" fill="#b45309" font-weight="700">replace / destroy 必须逐条人工确认——plan 里明写出来了，不看就 apply 等于盲改生产</text>
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

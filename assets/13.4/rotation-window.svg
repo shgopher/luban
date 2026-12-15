@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" role="img" aria-labelledby="title desc">
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <title id="title">新旧密钥过渡窗口</title>
+  <desc id="desc">10 个客户端剩余 TTL 为 1 到 10 秒，每秒各请求一次；单密钥切升级 55 次失败，双密钥过渡为 0 次</desc>
+  <g font-family="system-ui, sans-serif" font-size="14" fill="#292524">
+    <text x="28" y="36" font-size="20" font-weight="700">轮换瞬间不是「100% 失败」，而是「还没刷新缓存的那部分请求失败」</text>
+    <text x="28" y="66">输入固定：10 个客户端，剩余 TTL 分别为 1 到 10 秒；每秒各请求 1 次；窗口 20 秒</text>
+    <line x1="120" y1="110" x2="820" y2="110" stroke="#0f766e" stroke-width="2"/>
+    <line x1="120" y1="104" x2="120" y2="116" stroke="#0f766e" stroke-width="2"/>
+    <line x1="470" y1="104" x2="470" y2="116" stroke="#0f766e" stroke-width="2"/>
+    <line x1="820" y1="104" x2="820" y2="116" stroke="#0f766e" stroke-width="2"/>
+    <text x="120" y="96" text-anchor="middle" fill="#b45309">t=0 切换</text>
+    <text x="470" y="96" text-anchor="middle">t=10</text>
+    <text x="820" y="96" text-anchor="middle">t=20</text>
+    <rect x="120" y="126" width="60" height="18" fill="#fcd34d"/>
+    <rect x="120" y="150" width="120" height="18" fill="#fcd34d"/>
+    <rect x="120" y="174" width="180" height="18" fill="#fcd34d"/>
+    <rect x="120" y="198" width="240" height="18" fill="#fcd34d"/>
+    <rect x="120" y="222" width="300" height="18" fill="#fcd34d"/>
+    <text x="392" y="141">TTL=1：失败 1 次</text>
+    <text x="452" y="165">TTL=2：失败 2 次</text>
+    <text x="512" y="189">TTL=3：失败 3 次</text>
+    <text x="572" y="213">TTL=4：失败 4 次</text>
+    <text x="632" y="237">TTL=5：失败 5 次</text>
+    <text x="300" y="272">另外 5 个客户端剩余 TTL 为 6 到 10 秒，失败 6 到 10 次</text>
+    <rect x="60" y="292" width="370" height="50" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="245" y="316" text-anchor="middle" font-weight="700" fill="#b45309">单密钥：1+2+…+10 = 55 次失败</text>
+    <text x="245" y="335" text-anchor="middle">占总请求 55/200</text>
+    <rect x="470" y="292" width="370" height="50" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="655" y="316" text-anchor="middle" font-weight="700" fill="#1d4ed8">双密钥：旧 key 留到 t=20，0 次失败</text>
+    <text x="655" y="335" text-anchor="middle">旧凭证按缓存周期自然退场</text>
+  </g>
+</svg>

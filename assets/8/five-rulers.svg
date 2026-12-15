@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="t d">
+<title id="t">第 8 章五笔整数账：固定成本、吞吐、端口、缓存、租户</title>
+<desc id="d">五组定死输入的整数结果：连接复用省 3600 毫秒、窗口受限吞吐 2.92 Mbit/s、TIME_WAIT 60000 超端口表、四层缓存最坏 240 秒、VNI 比 VLAN 多 4096 倍。</desc>
+<rect width="680" height="400" fill="#fcfbf8"/>
+<g font-family="system-ui,-apple-system,sans-serif" font-size="13" fill="#1f2937">
+<text x="340" y="27" text-anchor="middle" font-size="18" font-weight="600" fill="#0f766e">五笔账：把「慢」拆成五个可算的量</text>
+<rect x="34" y="44" width="612" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="48" y="64" font-weight="600" fill="#0f766e">① 固定成本</text>
+<text x="48" y="86">100 请求全新建 8000ms → 10 连接复用 4400ms，省 <tspan fill="#b45309" font-weight="600">3600ms</tspan></text>
+<rect x="34" y="112" width="612" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="48" y="132" font-weight="600" fill="#0f766e">② 吞吐上限</text>
+<text x="48" y="154">min(14600, 65535) = 14600 字节 ÷ 40ms = <tspan fill="#b45309" font-weight="600">2.92 Mbit/s</tspan>，带宽再大也填不满</text>
+<rect x="34" y="180" width="612" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="48" y="200" font-weight="600" fill="#1d4ed8">③ 端口账</text>
+<text x="48" y="222">1000 连接/秒 × 60 秒 = <tspan fill="#b45309" font-weight="600">60000</tspan> &gt; 临时端口 28232 个</text>
+<rect x="34" y="248" width="612" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="48" y="268" font-weight="600" fill="#1d4ed8">④ 缓存账</text>
+<text x="48" y="290">TTL 60 秒 × 4 层串行 = 最坏 <tspan fill="#b45309" font-weight="600">240 秒</tspan> 才看到新 IP</text>
+<rect x="34" y="316" width="612" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="48" y="336" font-weight="600" fill="#0f766e">⑤ 租户账</text>
+<text x="48" y="358">VNI 2²⁴ 是 VLAN 2¹² 的 <tspan fill="#b45309" font-weight="600">4096 倍</tspan>；10 个网络两两 GRE 要 45 条</text>
+</g>
+</svg>

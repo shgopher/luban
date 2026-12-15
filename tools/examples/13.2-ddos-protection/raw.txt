@@ -1,0 +1,78 @@
+=== 原理版 · 本机 macOS 15.6 / Go 1.27.1 ===
+输入: 1000 请求 = 800 攻击(200 IP x 4) + 200 正常(200 IP x 1)
+策略	攻击放行	正常放行	误杀	攻击放行率
+不设防	800	200	0	100.00%
+按IP限流(阈值5)	800	200	0	100.00%
+接口配额950+人机校验	7	189	11	0.88%
+手算: 前950个=190轮x(4攻+1正)=760攻+190正; 攻击序号100..700共7个过校验; 正常序号100误杀1; 配额外误杀10
+
+=== 原理版 · 远程 Ubuntu 24.04.1 LTS / Go 1.24.5（与本机 diff 无差异）===
+输入: 1000 请求 = 800 攻击(200 IP x 4) + 200 正常(200 IP x 1)
+策略	攻击放行	正常放行	误杀	攻击放行率
+不设防	800	200	0	100.00%
+按IP限流(阈值5)	800	200	0	100.00%
+接口配额950+人机校验	7	189	11	0.88%
+手算: 前950个=190轮x(4攻+1正)=760攻+190正; 攻击序号100..700共7个过校验; 正常序号100误杀1; 配额外误杀10
+
+=== 生产版 · 远程 Ubuntu 24.04.1 LTS / kernel 6.8.0-48-generic / Go 1.24.5 / curl 8.5.0 ===
+===ENV===
+OS: Ubuntu 24.04.1 LTS
+kernel: 6.8.0-48-generic
+go version go1.24.5 linux/amd64
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7
+===KERNEL_KNOBS===
+net.ipv4.tcp_syncookies = 1
+net.core.somaxconn = 4096
+net.ipv4.tcp_max_syn_backlog = 128
+===NSTAT===
+TcpExtSyncookiesSent            0                  0.0
+TcpExtSyncookiesRecv            0                  0.0
+TcpExtSyncookiesFailed          0                  0.0
+TcpExtListenOverflows           676                0.0
+TcpExtListenDrops               681                0.0
+===START===
+health=200
+pid=2026316
+===A_PER_IP_ROTATION（5 个不同 IP 打到按 IP 限流的接口）===
+      5 200
+===B_PER_IP_SAME（同一个 IP 连打 5 次）===
+      2 200
+      3 429
+===C_INTERFACE_QUOTA（25 次轮换 IP 打到接口配额）===
+     20 200
+      5 429
+===D_WHITELIST_RECOVERY（配额耗尽后带白名单键）===
+      3 200
+===E_429_HEADERS===
+HTTP/1.1 429 Too Many Requests
+Content-Type: text/plain; charset=utf-8
+Retry-After: 60
+X-Block-Reason: interface
+X-Content-Type-Options: nosniff
+Date: Mon, 14 Dec 2026 09:07:43 GMT
+Content-Length: 18
+
+===F_STATS===
+{"ip_limit":2,"per_ip":{"198.51.100.1":1,"198.51.100.2":1,"198.51.100.3":1,"198.51.100.4":1,"198.51.100.5":1,"203.0.113.7":5},"quota":20,"search_used":26,"window_sec":60}
+===G_SERVER_LOG_TAIL===
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.18 allow=true reason=ok
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.19 allow=true reason=ok
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.20 allow=true reason=ok
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.21 allow=false reason=interface
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.22 allow=false reason=interface
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.23 allow=false reason=interface
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.24 allow=false reason=interface
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.25 allow=false reason=interface
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.100 allow=true reason=whitelist
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.100 allow=true reason=whitelist
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.100 allow=true reason=whitelist
+2026/12/14 09:07:43 path=/api/search ip=198.51.100.200 allow=false reason=interface
+===H_STOP===
+stopped pid=2026316
+===I_CONNECTION_REFUSED（服务停止后再请求）===
+curl: (7) Failed to connect to 127.0.0.1 port 18080 after 0 ms: Couldn't connect to server
+http_code=000
+curl_exit=7
+===J_BAD_CONFIG===
+config error: DDOS_QUOTA must be a positive integer
+exit=2

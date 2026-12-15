@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="64 个 uint64 元素在 8 条 64 字节缓存行上的三种访问顺序：顺序访问只碰 8 行，64 字节步长访问碰 64 行，链表式跳转也按最坏情况碰 64 行">
+  <rect width="960" height="420" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="24" font-weight="700" fill="#1f2937">同一份 512B 数据，访问顺序决定碰几行</text>
+  <text x="40" y="74" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">每行装 8 个 uint64；黄色 = 本次要取的缓存行，蓝色 = 已经取过</text>
+
+  <g font-family="ui-monospace, Menlo, monospace" font-size="12" text-anchor="middle">
+    <text x="242" y="110" fill="#1f2937" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="15" font-weight="700">顺序：碰 8 行</text>
+    <text x="600" y="110" fill="#1f2937" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="15" font-weight="700">步长 64B：碰 64 行</text>
+
+    <g transform="translate(60,130)">
+      <rect x="0" y="0" width="364" height="210" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+      <g fill="#fff7ed" stroke="#b45309" stroke-width="1">
+        <rect x="10" y="10" width="82" height="22" rx="3"/><rect x="10" y="38" width="82" height="22" rx="3"/>
+        <rect x="10" y="66" width="82" height="22" rx="3"/><rect x="10" y="94" width="82" height="22" rx="3"/>
+        <rect x="10" y="122" width="82" height="22" rx="3"/><rect x="10" y="150" width="82" height="22" rx="3"/>
+        <rect x="10" y="178" width="82" height="22" rx="3"/>
+      </g>
+      <rect x="102" y="10" width="82" height="22" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1"/>
+      <rect x="194" y="10" width="82" height="22" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1"/>
+      <rect x="286" y="10" width="82" height="22" rx="3" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1"/>
+      <text x="182" y="207" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" fill="#4b5563">8 个 uint64 / 行 → 64 个元素 = 8 行</text>
+    </g>
+
+    <g transform="translate(450,130)">
+      <rect x="0" y="0" width="450" height="210" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <g fill="#fff7ed" stroke="#b45309" stroke-width="1">
+        <rect x="10" y="10" width="52" height="22" rx="3"/><rect x="68" y="10" width="52" height="22" rx="3"/>
+        <rect x="126" y="10" width="52" height="22" rx="3"/><rect x="184" y="10" width="52" height="22" rx="3"/>
+        <rect x="242" y="10" width="52" height="22" rx="3"/><rect x="300" y="10" width="52" height="22" rx="3"/>
+        <rect x="358" y="10" width="52" height="22" rx="3"/>
+      </g>
+      <text x="225" y="64" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" fill="#92400e">第 1 次：行 0</text>
+      <text x="225" y="92" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" fill="#92400e">第 2 次：行 1</text>
+      <text x="225" y="120" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" fill="#92400e">第 3 次：行 2 … 每次都换行</text>
+      <text x="225" y="166" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" fill="#4b5563">64 次访问 → 最多 64 行；预取器帮不上</text>
+      <text x="225" y="192" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13" fill="#0f766e">链表跳转按最坏情况也是一节点一行</text>
+    </g>
+  </g>
+
+  <text x="40" y="382" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">这不是时序动画：只比较「同一批元素，第一次访问要碰几条不同的行」。</text>
+  <text x="40" y="406" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">原理版把这三条数成 8 / 64 / 64；生产版用真实 perf 看 miss 比例。</text>
+</svg>

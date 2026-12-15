@@ -1,0 +1,44 @@
+=== 本机环境 ===
+Linux 6.8.0-48-generic
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+
+=== ① LACP bond：2 slave，802.3ad ===
+Bonding Mode: IEEE 802.3ad Dynamic link aggregation
+Transmit Hash Policy: layer3+4 (1)
+MII Status: up
+LACP active: on
+Slave Interface: s818a
+MII Status: up
+Slave Interface: s818b
+MII Status: up
+
+--- 断开 slave s818b：MII 应转 down，Link Failure Count 自增 ---
+Slave Interface: s818b
+MII Status: down
+Speed: 10000 Mbps
+Duplex: full
+Link Failure Count: 1
+--- 恢复 s818b：---
+Slave Interface: s818b
+MII Status: up
+Speed: 10000 Mbps
+
+=== ② 三层 ECMP：默认路由两条 nexthop ===
+default 
+	nexthop via 10.81.0.1 dev e818a weight 1 
+	nexthop via 10.81.1.1 dev e818b weight 1 
+10.81.0.0/24 dev e818a proto kernel scope link src 10.81.0.2 
+10.81.1.0/24 dev e818b proto kernel scope link src 10.81.1.2 
+
+--- 同目的 8.8.8.8，换源地址：ECMP 走不同 nexthop ---
+8.8.8.8 from 10.81.0.2 via 10.81.0.1 dev e818a uid 0 
+    cache 
+8.8.8.8 from 10.81.1.2 via 10.81.1.1 dev e818b uid 0 
+    cache 
+
+--- 断掉 e818b 这条 nexthop：流量回退到另一条 ---
+8.8.8.8 from 10.81.1.2 via 10.81.0.1 dev e818a uid 0 
+    cache 
+
+=== 回退：清理本次自建 netns ===
+已清理，lns818fabric 不存在

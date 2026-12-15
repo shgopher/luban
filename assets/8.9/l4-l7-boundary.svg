@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420">
+  <rect width="960" height="420" fill="#fcfbf8"/>
+  <style>
+    .box { fill:#ffffff; stroke:#0f766e; stroke-width:2; rx:12; }
+    .l7 { stroke:#1d4ed8; }
+    .amber { stroke:#b45309; }
+    .t { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:20px; fill:#1f2937; }
+    .small { font-size:16px; fill:#4b5563; }
+    .head { font-size:24px; font-weight:700; fill:#0f766e; }
+    .arrow { stroke:#0f766e; stroke-width:2.5; fill:none; marker-end:url(#a); }
+    .arrow7 { stroke:#1d4ed8; stroke-width:2.5; fill:none; marker-end:url(#b); }
+  </style>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="40" y="45" class="head">同一条请求，转发器能看到什么？</text>
+
+  <rect x="40" y="90" width="220" height="250" class="box amber"/>
+  <text x="62" y="125" class="t">客户端发来的字节</text>
+  <text x="62" y="165" class="small">源 IP：203.0.113.8</text>
+  <text x="62" y="195" class="small">源端口：52144</text>
+  <text x="62" y="225" class="small">目的 IP：10.0.0.100</text>
+  <text x="62" y="255" class="small">目的端口：443</text>
+  <text x="62" y="285" class="small">协议：TCP</text>
+  <text x="62" y="320" class="small">GET /api/order HTTP/1.1</text>
+
+  <line x1="260" y1="205" x2="350" y2="205" class="arrow"/>
+  <rect x="350" y="90" width="230" height="250" class="box"/>
+  <text x="372" y="125" class="t">四层转发器</text>
+  <text x="372" y="165" class="small">只看五元组</text>
+  <text x="372" y="195" class="small">按连接或 UDP 包分发</text>
+  <text x="372" y="230" class="small">不知道路径是 /api</text>
+  <text x="372" y="260" class="small">不知道 Host / Header</text>
+  <text x="372" y="300" class="small">快，但决策粗糙</text>
+
+  <line x1="580" y1="205" x2="650" y2="205" class="arrow7"/>
+  <rect x="650" y="90" width="270" height="250" class="box l7"/>
+  <text x="672" y="125" class="t">七层转发器</text>
+  <text x="672" y="165" class="small">先终结 TCP / TLS，再解析 HTTP</text>
+  <text x="672" y="195" class="small">方法：GET</text>
+  <text x="672" y="225" class="small">路径：/api/order</text>
+  <text x="672" y="255" class="small">Host / Header / Cookie</text>
+  <text x="672" y="285" class="small">按请求分发、改写、鉴权</text>
+  <text x="672" y="320" class="small">更慢，但能做业务决策</text>
+
+  <text x="40" y="385" class="small">判据：需要看请求内容才能做的决策放七层；只要把连接送到一台机器，四层更便宜。</text>
+</svg>

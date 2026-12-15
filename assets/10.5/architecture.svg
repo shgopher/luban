@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" role="img" aria-label="HDFS 元数据与数据分离架构：客户端先问 NameNode 拿块位置，再直连 DataNode 读写数据">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="17" font-weight="bold" fill="#1f2937">一个大脑管账，多条腿搬砖</text>
+
+  <rect x="24" y="70" width="126" height="72" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="87" y="98" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="bold" fill="#0f766e">Client</text>
+  <text x="87" y="120" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#4b5563">先问位置，再发数据</text>
+
+  <rect x="255" y="62" width="170" height="92" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="88" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="bold" fill="#0f766e">NameNode（元数据）</text>
+  <text x="340" y="110" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#374151">sales.log → b00,b01,b02</text>
+  <text x="340" y="128" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#374151">b00 → A,B,C ｜ b01 → B,C,A</text>
+  <text x="340" y="146" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#374151">只记「在哪」，不存数据</text>
+
+  <rect x="64" y="230" width="150" height="74" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="139" y="256" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="bold" fill="#b45309">DataNode A</text>
+  <text x="139" y="278" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#4b5563">b00 ｜ b02 ｜ b01</text>
+  <rect x="266" y="230" width="150" height="74" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="341" y="256" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="bold" fill="#b45309">DataNode B</text>
+  <text x="341" y="278" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#4b5563">b00 ｜ b01 ｜ b02</text>
+  <rect x="468" y="230" width="150" height="74" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="543" y="256" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="bold" fill="#b45309">DataNode C</text>
+  <text x="543" y="278" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#4b5563">b00 ｜ b01 ｜ b02</text>
+
+  <path d="M150 106 C200 106 210 106 255 106" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowBlue)"/>
+  <text x="202" y="96" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#1d4ed8">① 问：写到哪</text>
+  <path d="M425 140 C430 190 370 190 345 230" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrowBlue)"/>
+  <text x="438" y="185" font-family="-apple-system, sans-serif" font-size="11" fill="#1d4ed8">② 答：节点列表</text>
+
+  <path d="M100 142 C100 190 120 205 139 230" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+  <path d="M115 142 C200 190 280 205 341 230" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+  <path d="M130 142 C300 190 470 205 543 230" fill="none" stroke="#b45309" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+  <text x="200" y="205" font-family="-apple-system, sans-serif" font-size="11" fill="#b45309">③ 数据直连 DataNode（不经过 NameNode）</text>
+
+  <text x="340" y="340" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6b7280">虚线＝控制消息（少量）　实线＝数据块（大量）　三份副本写在不同节点</text>
+
+  <defs>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

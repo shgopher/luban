@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340">
+  <rect width="900" height="340" fill="#fcfbf8"/>
+  <text x="450" y="34" text-anchor="middle" font-family="sans-serif" font-size="19" fill="#0f766e" font-weight="bold">内存：同样申请 400MiB，能不能回收决定杀不杀进程</text>
+  <rect x="60" y="70" width="780" height="48" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <rect x="60" y="70" width="248" height="48" fill="#b45309" opacity="0.28"/>
+  <text x="184" y="100" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#b45309">低于 min：直接回收</text>
+  <text x="490" y="100" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1d4ed8">高于 min：快速分配</text>
+  <line x1="308" y1="66" x2="308" y2="126" stroke="#b45309" stroke-width="3"/>
+  <text x="308" y="142" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#b45309">min = 256MiB</text>
+  <rect x="60" y="166" width="780" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="80" y="192" font-family="sans-serif" font-size="15" fill="#0f766e" font-weight="bold">A：free 600MiB</text>
+  <text x="80" y="216" font-family="sans-serif" font-size="15" fill="#555555">申请后余 200MiB，离 min 差 56MiB；page cache 可回收 900MiB</text>
+  <rect x="640" y="180" width="180" height="34" rx="8" fill="#1d4ed8"/>
+  <text x="730" y="202" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#ffffff">收 56MiB，不杀进程</text>
+  <rect x="60" y="248" width="780" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="80" y="274" font-family="sans-serif" font-size="15" fill="#b45309" font-weight="bold">B：free 400MiB</text>
+  <text x="80" y="298" font-family="sans-serif" font-size="15" fill="#555555">申请后余 0MiB，离 min 差 256MiB；page cache 只可回收 50MiB</text>
+  <rect x="640" y="262" width="180" height="34" rx="8" fill="#b45309"/>
+  <text x="730" y="284" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#ffffff">差 206MiB，触发 OOM</text>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350">
+  <rect width="680" height="350" fill="#fcfbf8"/>
+  <style>
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .hit{fill:#eef7f4;stroke:#0f766e;stroke-width:2;rx:8}
+    .bad{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;font-weight:700;fill:#0f766e}
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;fill:#1d4ed8}
+    .a{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow)}
+    .dash{stroke:#b45309;stroke-width:2;stroke-dasharray:5,4;marker-end:url(#arrow2)}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/></marker>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="30" class="h">流表匹配：从高优先级往下找，命中第一条就执行，都不中默认丢弃</text>
+
+  <rect x="24" y="52" width="150" height="46" class="box"/><text x="42" y="80" class="m">包 10.0.0.5:80</text>
+
+  <rect x="220" y="48" width="250" height="44" class="hit"/>
+  <text x="236" y="66" class="m">prio 10 · 10.0.0.*:80</text><text x="236" y="84" class="t">命中 → enqueue:1:10</text>
+  <line x1="174" y1="75" x2="220" y2="70" class="a"/>
+
+  <rect x="220" y="104" width="250" height="44" class="box"/>
+  <text x="236" y="122" class="m">prio 5 · 10.0.0.*:any</text><text x="236" y="140" class="t">命中 → enqueue:1:11</text>
+
+  <rect x="220" y="160" width="250" height="44" class="bad"/>
+  <text x="236" y="178" class="m">default · 都不匹配</text><text x="236" y="196" class="t">丢弃 → drop</text>
+
+  <text x="520" y="76" class="t">第一条就命中，</text>
+  <text x="520" y="96" class="t">不再往下看。</text>
+  <line x1="470" y1="70" x2="516" y2="76" class="a"/>
+
+  <text x="40" y="240" class="h">同一个包换目的地址，命中就变：</text>
+  <rect x="24" y="256" width="150" height="40" class="box"/><text x="42" y="282" class="m">10.0.0.9:443</text>
+  <line x1="174" y1="276" x2="220" y2="126" class="a"/>
+  <text x="196" y="230" class="m">端口不是 80 → 落到 prio 5</text>
+
+  <rect x="24" y="306" width="150" height="36" class="box"/><text x="42" y="330" class="m">8.8.8.8:53</text>
+  <line x1="174" y1="324" x2="220" y2="182" class="dash"/>
+  <text x="400" y="330" class="t">网段不匹配 → 默认 drop，隔离才成立</text>
+</svg>

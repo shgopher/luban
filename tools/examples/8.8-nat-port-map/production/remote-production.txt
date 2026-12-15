@@ -1,0 +1,40 @@
+=== 0 环境 ===
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+6.8.0-48-generic
+go version go1.24.5 linux/amd64
+=== 1 建网（三个自建 netns + 两对 veth） ===
+内网默认路由：default via 10.88.0.1 dev v88i0 
+外侧路由：198.51.100.0/24 dev v88o0 proto kernel scope link src 198.51.100.2 ;
+=== 2 起两个真实 HTTP 后端 ===
+后端健康：200
+=== 3 场景 A：有 MASQUERADE，出向源 IP 被改写 ===
+规则：-A POSTROUTING -s 10.88.0.0/24 -o v88r1 -p tcp -m tcp --dport 19093 -j MASQUERADE
+tag=external remote=198.51.100.1:48534 xff=- reqtag=-
+外侧服务端记录：tag=external remote=198.51.100.1:48534 xff=- reqtag=-
+=== 4 场景 B：撤掉 MASQUERADE，回包无路可走 ===
+curl: (28) Connection timed out after 2002 milliseconds
+curl 退出码=28
+外侧服务端日志：撤规则前 3 行，撤规则后 3 行（握手未完成，无新请求）
+规则数（撤后）：0
+回滚后规则数：1
+回滚后再试：tag=external remote=198.51.100.1:48560 xff=- reqtag=-
+=== 5 场景 C：DNAT 把公网端口转进内网 ===
+规则：-A PREROUTING -i v88r1 -p tcp -m tcp --dport 19088 -j DNAT --to-destination 10.88.0.2:19080
+外侧客户端收到：tag=internal remote=198.51.100.2:45596 xff=- reqtag=-
+内侧服务端记录：tag=internal remote=198.51.100.2:45596 xff=- reqtag=-
+=== 6 场景 D：撤掉 DNAT，端口上没有监听者 ===
+curl: (7) Failed to connect to 198.51.100.1 port 19088 after 0 ms: Couldn't connect to server
+curl 退出码=7
+回滚后再试：tag=internal remote=198.51.100.2:45604 xff=- reqtag=-
+=== 7 场景 E：两个内网 IP 同本地端口 19090，PAT 分配不同外部端口 ===
+本地 10.88.0.2:19090 -> tag=external remote=198.51.100.1:19090 xff=- reqtag=pat1
+本地 10.88.0.3:19090 -> tag=external remote=198.51.100.1:63244 xff=- reqtag=pat2
+外侧服务端看到：tag=external remote=198.51.100.1:19090 xff=- reqtag=pat1;tag=external remote=198.51.100.1:63244 xff=- reqtag=pat2;
+=== 8 场景 F：NAT 规则计数器证明改写发生过 ===
+/proc/net/nf_conntrack：ls: cannot access '/proc/net/nf_conntrack': No such file or directory
+    3   180 MASQUERADE  6    --  *      v88r1   10.88.0.0/24         0.0.0.0/0            tcp dpt:19093
+    1    60 DNAT       6    --  v88r1  *       0.0.0.0/0            0.0.0.0/0            tcp dpt:19088 to:10.88.0.2:19080
+=== 9 场景 G：NAT 不改应用层 XFF ===
+tag=internal remote=198.51.100.2:45614 xff=1.2.3.4 reqtag=-
+内侧服务端记录：tag=internal remote=198.51.100.2:45614 xff=1.2.3.4 reqtag=-
+=== 完成：只停自建进程，netns/规则保留供核查 ===

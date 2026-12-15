@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">一个 API 请求在写 etcd 之前经过的五道关</title>
+  <desc id="desc">kubectl 提交清单后，apiserver 先鉴权和超时控制，再按组版本资源找到类型，解码并转成内部版本，然后由准入控制器补默认值或拒绝，最后校验合法性才写进 etcd。准入和校验都发生在持久化之前，所以 webhook 注入的 sidecar 是 Pod 生下来就带着的。</desc>
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">清单落盘前，apiserver 有五次机会改它或拦下它</text>
+
+  <rect x="24" y="58" width="104" height="46" rx="8" fill="#0f766e"/>
+  <text x="40" y="86" class="w">你的清单</text>
+  <rect x="158" y="58" width="104" height="46" rx="8" fill="#1d4ed8"/>
+  <text x="174" y="86" class="w">鉴权 / 限流</text>
+  <rect x="292" y="58" width="104" height="46" rx="8" fill="#1d4ed8"/>
+  <text x="308" y="86" class="w">路由 / 解码</text>
+  <rect x="426" y="58" width="104" height="46" rx="8" fill="#b45309"/>
+  <text x="442" y="86" class="w">准入 Admission</text>
+  <rect x="560" y="58" width="96" height="46" rx="8" fill="#b45309"/>
+  <text x="576" y="86" class="w">校验 Validation</text>
+
+  <line x1="128" y1="81" x2="158" y2="81" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="262" y1="81" x2="292" y2="81" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="396" y1="81" x2="426" y2="81" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="530" y1="81" x2="560" y2="81" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <text x="158" y="126" class="m">401 / 403 在这里返回</text>
+  <text x="292" y="126" class="m">404 不认识资源；400 字段不认识</text>
+  <text x="426" y="126" class="amber">补默认值、注入 sidecar、或拒绝</text>
+  <text x="560" y="126" class="m">422 字段不合法</text>
+
+  <line x1="608" y1="104" x2="608" y2="172" stroke="#b45309" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="500" y="172" width="156" height="52" rx="10" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="518" y="194" class="b">写进 etcd</text>
+  <text x="518" y="214" class="m">此刻 Pod 对象才存在</text>
+
+  <rect x="24" y="172" width="446" height="122" rx="10" fill="#fdf3e7" stroke="#b45309"/>
+  <text x="42" y="198" class="amber">为什么「生下来就带着」是关键词</text>
+  <text x="42" y="222" class="t">清单没写 restartPolicy，落盘后读出来是 Always：这是准入阶段补的默认值。</text>
+  <text x="42" y="244" class="t">mutating webhook 也在这个位置改对象——sidecar 在 Pod 创建时就被合并进去。</text>
+  <text x="42" y="266" class="m">已存在的 Pod 不会被补注入：那要删了重建，不是「上线后再补一次」。</text>
+  <text x="42" y="284" class="m">校验通过后对象不再改动，所以排障要看「落盘后的对象」，不是只看原清单。</text>
+</svg>

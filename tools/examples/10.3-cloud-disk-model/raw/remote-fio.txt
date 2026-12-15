@@ -1,0 +1,23 @@
+=== ENV ===
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+6.8.0-48-generic
+fio-3.36
+nproc=1
+testfile=/root/luban-10.3-verify-20261214/fio.test
+=== A 4K 随机读 QD=1（队列深度墙） ===
+fio_exit=0
+IOPS=2999.13 吞吐=11.7MB/s 延迟均值=0.331ms clat_p50=0.002ms clat_p99=0.004ms QD=1
+=== B 4K 随机读 QD=32（IOPS 墙） ===
+fio_exit=0
+IOPS=3690.79 吞吐=14.4MB/s 延迟均值=8.644ms clat_p50=2.867ms clat_p99=67.633ms QD=32
+=== C 1M 顺序读 QD=32（带宽墙） ===
+fio_exit=0
+IOPS=290.84 吞吐=290.8MB/s 延迟均值=108.575ms clat_p50=94.896ms clat_p99=312.476ms QD=32
+=== FAIL 1 非法 rw ===
+exit=1  fio: failed parsing rw=notarealmode
+=== FAIL 2 非法 ioengine ===
+exit=1  fio: engine no_such_engine not loadable
+=== FAIL 3 默认 sync 引擎吞掉 QD ===
+warning=note: both iodepth >= 1 and synchronous I/O engine are selected, queue depth will be capped at 1
+=== DRY RUN 回退：只解析不跑 ===
+exit=0

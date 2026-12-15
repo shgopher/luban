@@ -1,0 +1,46 @@
+=== ENV ===
+OS=Ubuntu 24.04.1 LTS KERNEL=6.8.0-48-generic GO=go1.24.5
+CONG_ORIG=cubic AVAIL=reno cubic
+=== BUILD ===
+BUILD_OK sha1=5532dcd5f8b3dad6baa4557157c9eafe9720e5f1
+=== NET TOPOLOGY ===
+RTT_PING=59.5 ms
+=== SERVER (只收不回 -> 无数据可捎带 ACK) ===
+SERVER_READY 10.99.82.2:18082
+=== CASE A: 暖场后两次写 + Nagle (故障) ===
+WARM_DONE packets= 20
+MODE=warm NODELAY=false SECOND_WRITE_COST=0ms
+--- 服务端观测（A） ---
+SERVER_GAP_A_B=91ms (第21、22字节到达间隔)
+=== CASE B: 暖场后两次写 + 关 Nagle (修法) ===
+WARM_DONE packets= 20
+MODE=warm-nodelay NODELAY=true SECOND_WRITE_COST=0ms
+--- 服务端观测（A+B） ---
+SERVER_GAP_A_B=91ms (第21、22字节到达间隔)
+SERVER_GAP_A_B=0ms (第21、22字节到达间隔)
+=== TCPDUMP 证据（暖场后 a/b 两段与 ACK） ===
+   00:00:00.099036 IP 10.99.82.1.55976 > 10.99.82.2.18082: Flags [P.], seq 21:22, ack 1, win 502, options [nop,nop,TS val 2342670009 ecr 579512920], length 1
+   00:00:00.040959 IP 10.99.82.2.18082 > 10.99.82.1.55976: Flags [.], ack 22, win 510, options [nop,nop,TS val 579513039 ecr 2342670009], length 0
+   00:00:00.000015 IP 10.99.82.1.55976 > 10.99.82.2.18082: Flags [P.], seq 22:23, ack 1, win 502, options [nop,nop,TS val 2342670050 ecr 579513039], length 1
+   00:00:00.060992 IP 10.99.82.2.18082 > 10.99.82.1.55976: Flags [.], ack 23, win 510, options [nop,nop,TS val 579513121 ecr 2342670050], length 0
+=== REPEAT x3: Nagle GAP 有值, 关 Nagle 归零（绝对值随延迟确认定时器相位漂移） ===
+  R1: Nagle=SERVER_GAP_A_B=20 | NoDelay=SERVER_GAP_A_B=0
+  R2: Nagle=SERVER_GAP_A_B=95 | NoDelay=SERVER_GAP_A_B=0
+  R3: Nagle=SERVER_GAP_A_B=21 | NoDelay=SERVER_GAP_A_B=0
+=== FAILURE PATHS ===
+--- F1: 连接被拒 ---
+CLIENT_DIAL_ERR dial tcp 127.0.0.1:19999: connect: connection refused
+F1_EXIT=2
+--- F2: 非法 mode ---
+WARM_DONE packets= 20
+UNKNOWN_MODE bogus
+F2_EXIT=4
+--- F3: 参数不足 ---
+USAGE: nagle.go server <addr> | client <addr> <mode>
+F3_EXIT=64
+=== CONGESTION CONTROL: cubic -> reno -> 还原 ===
+BEFORE=cubic
+SWITCH_TO=reno
+RESTORED=cubic
+REQ_CWND_INIT=10MSS(RFC6928); cwnd 每条连接独立, ss -ti 可读活跃连接瞬时值
+=== DONE TAG=luban82-1797260983 ===

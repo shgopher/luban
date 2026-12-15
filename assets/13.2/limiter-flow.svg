@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="限流判定流程：请求先看白名单，再按接口配额或按 IP 计数，超限时返回 429 并带 Retry-After，否则返回 200">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="700" fill="#0f766e">一次请求怎么被判：配额、IP 计数、白名单</text>
+  <text x="340" y="54" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#57534e">图上数字来自远程演练：配额 20 / 60 秒，单 IP 上限 2 / 60 秒</text>
+
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <rect x="24" y="92" width="112" height="54" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="80" y="115" text-anchor="middle" font-weight="700" fill="#9a3412">请求到达</text>
+    <text x="80" y="134" text-anchor="middle" fill="#9a3412">带 XFF / 凭证</text>
+
+    <rect x="166" y="92" width="132" height="54" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="232" y="115" text-anchor="middle" font-weight="700" fill="#0f766e">白名单键命中？</text>
+    <text x="232" y="134" text-anchor="middle" fill="#134e4a">是 → 直接放行</text>
+
+    <rect x="328" y="80" width="146" height="40" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="401" y="105" text-anchor="middle" fill="#1e3a8a">/api/search</text>
+    <text x="401" y="118" text-anchor="middle" font-size="10" fill="#1e3a8a">接口配额 20</text>
+
+    <rect x="328" y="144" width="146" height="40" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="401" y="169" text-anchor="middle" fill="#1e3a8a">/api/search-perip</text>
+    <text x="401" y="182" text-anchor="middle" font-size="10" fill="#1e3a8a">单 IP 上限 2</text>
+
+    <rect x="328" y="228" width="146" height="48" rx="8" fill="#fef2f2" stroke="#b45309" stroke-width="2"/>
+    <text x="401" y="249" text-anchor="middle" font-weight="700" fill="#9a3412">超限</text>
+    <text x="401" y="266" text-anchor="middle" fill="#9a3412">429 + Retry-After</text>
+
+    <rect x="514" y="228" width="142" height="48" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="585" y="249" text-anchor="middle" font-weight="700" fill="#0f766e">未超限</text>
+    <text x="585" y="266" text-anchor="middle" fill="#134e4a">200 + 正常响应</text>
+
+    <rect x="514" y="94" width="142" height="42" rx="8" fill="#f5f5f4" stroke="#78716c" stroke-width="2"/>
+    <text x="585" y="120" text-anchor="middle" fill="#57534e">白名单：3 次 200</text>
+  </g>
+
+  <g stroke="#57534e" stroke-width="2" fill="none" marker-end="url(#a2)">
+    <path d="M138 119 L162 119"/>
+    <path d="M300 119 L324 99"/>
+    <path d="M300 119 L324 163"/>
+    <path d="M476 100 L498 100 L498 246 L510 246"/>
+    <path d="M476 164 L492 164 L492 246 L510 246"/>
+    <path d="M300 128 L400 128 L400 94 L510 115"/>
+    <path d="M476 252 L510 252"/>
+  </g>
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#57534e"/>
+    </marker>
+  </defs>
+
+  <text x="340" y="324" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b45309">轮换 IP 时：每个 IP 都只来 1 次 → 单 IP 计数器永远不超 2 → 5 个请求全 200</text>
+  <text x="340" y="350" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f766e">同一 IP 连打 5 次 → 前 2 个 200、后 3 个 429；接口配额 25 次 → 20 个 200、5 个 429</text>
+  <text x="340" y="380" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">白名单是演练与事故的退路，不是常态出口；真实部署要限制谁能带这个键</text>
+</svg>

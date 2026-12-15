@@ -1,0 +1,81 @@
+=== reload current config ===
+2026/12/14 15:48:18 [notice] 77#77: signal process started
+=== nginx -t ===
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+=== L4: four requests carrying the same path ===
+backend=A remote_addr=192.168.128.4
+backend=B remote_addr=192.168.128.4
+backend=A remote_addr=192.168.128.4
+backend=B remote_addr=192.168.128.4
+=== L7: one keep-alive connection, two different paths ===
+backend=A remote_addr=192.168.128.4
+backend=B remote_addr=192.168.128.4
+=== L7: verbose output proving connection reuse ===
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0*   Trying 127.0.0.1:41081...
+* Connected to 127.0.0.1 (127.0.0.1) port 41081
+> GET /api/ping HTTP/1.1
+> Host: 127.0.0.1:41081
+> User-Agent: curl/8.5.0
+> Accept: */*
+> Connection: keep-alive
+> 
+< HTTP/1.1 200 OK
+< Server: nginx/1.27.5
+< Date: Mon, 14 Dec 2026 15:48:19 GMT
+< Content-Type: text/plain
+< Content-Length: 36
+< Connection: keep-alive
+< 
+{ [36 bytes data]
+100    36  100    36    0     0    576      0 --:--:-- --:--:-- --:--:--   580
+* Connection #0 to host 127.0.0.1 left intact
+backend=A remote_addr=192.168.128.4
+* Found bundle for host: 0x5d928134fb60 [serially]
+* Re-using existing connection with host 127.0.0.1
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0> GET /admin/ping HTTP/1.1
+> Host: 127.0.0.1:41081
+> User-Agent: curl/8.5.0
+> Accept: */*
+> Connection: keep-alive
+> 
+< HTTP/1.1 200 OK
+< Server: nginx/1.27.5
+< Date: Mon, 14 Dec 2026 15:48:19 GMT
+< Content-Type: text/plain
+< Content-Length: 36
+< Connection: keep-alive
+< 
+{ [36 bytes data]
+100    36  100    36    0     0  10582      0 --:--:-- --:--:-- --:--:-- 12000
+* Connection #0 to host 127.0.0.1 left intact
+backend=B remote_addr=192.168.128.4
+=== failure path: stop backend A ===
+first /api request:
+HTTP 200
+second /api request:
+backend=B remote_addr=192.168.128.4
+L4 request after A stopped:
+backend=B remote_addr=192.168.128.4
+=== failure evidence from nginx log ===
+2026/12/14 15:48:18 [notice] 1#1: worker process 64 exited with code 0
+2026/12/14 15:48:18 [notice] 1#1: signal 29 (SIGIO) received
+192.168.128.1 - - [14/Dec/2026:15:48:19 +0000] "GET /api/ping HTTP/1.1" 200 36 "-" "curl/8.5.0"
+192.168.128.1 - - [14/Dec/2026:15:48:19 +0000] "GET /admin/ping HTTP/1.1" 200 36 "-" "curl/8.5.0"
+192.168.128.1 - - [14/Dec/2026:15:48:19 +0000] "GET /api/ping HTTP/1.1" 200 36 "-" "curl/8.5.0"
+192.168.128.1 - - [14/Dec/2026:15:48:19 +0000] "GET /admin/ping HTTP/1.1" 200 36 "-" "curl/8.5.0"
+2026/12/14 15:48:22 [warn] 83#83: *63 upstream server temporarily disabled while connecting to upstream, client: 192.168.128.1, server: , request: "GET /api/ping HTTP/1.1", upstream: "http://192.168.128.2:80/api/ping", host: "127.0.0.1:41081"
+2026/12/14 15:48:22 [error] 83#83: *63 upstream timed out (110: Operation timed out) while connecting to upstream, client: 192.168.128.1, server: , request: "GET /api/ping HTTP/1.1", upstream: "http://192.168.128.2:80/api/ping", host: "127.0.0.1:41081"
+192.168.128.1 - - [14/Dec/2026:15:48:22 +0000] "GET /api/ping HTTP/1.1" 200 36 "-" "curl/8.5.0"
+192.168.128.1 - - [14/Dec/2026:15:48:22 +0000] "GET /api/ping HTTP/1.1" 200 36 "-" "curl/8.5.0"
+2026/12/14 15:48:24 [error] 83#83: *68 upstream timed out (110: Operation timed out) while connecting to upstream, client: 192.168.128.1, server: 0.0.0.0:41080, upstream: "192.168.128.2:80", bytes from/to client:0/0, bytes from/to upstream:0/0
+2026/12/14 15:48:24 [warn] 83#83: *68 upstream server temporarily disabled while connecting to upstream, client: 192.168.128.1, server: 0.0.0.0:41080, upstream: "192.168.128.2:80", bytes from/to client:0/0, bytes from/to upstream:0/0
+=== recover backend A ===
+backend=B remote_addr=192.168.128.4
+=== rollback drill: restore host config and reload ===
+2026/12/14 15:48:27 [notice] 90#90: signal process started
+reload ok

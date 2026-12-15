@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: d71-demo
+spec:
+  selector:
+    matchLabels:
+      app: d71
+  template:
+    metadata:
+      labels:
+        app: d71
+    spec:
+      containers:
+      - name: pause
+        image: registry.k8s.io/pause:3.10

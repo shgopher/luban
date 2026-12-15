@@ -1,0 +1,72 @@
+===== principle : local Go 1.27.1 darwin/arm64 =====
+step picked delta_vruntime_ns vruntime_A vruntime_B vruntime_C
+1 A 1000000 1000000 0 0
+2 B 500000 1000000 500000 0
+3 C 2000000 1000000 500000 2000000
+4 B 500000 1000000 1000000 2000000
+5 A 1000000 2000000 1000000 2000000
+6 B 500000 2000000 1500000 2000000
+
+===== principle : remote Go 1.24.5 linux/amd64 =====
+step picked delta_vruntime_ns vruntime_A vruntime_B vruntime_C
+1 A 1000000 1000000 0 0
+2 B 500000 1000000 500000 0
+3 C 2000000 1000000 500000 2000000
+4 B 500000 1000000 1000000 2000000
+5 A 1000000 2000000 1000000 2000000
+6 B 500000 2000000 1500000 2000000
+
+===== principle sha1 (both files) =====
+7d04fbc90ce2d5e24b10e5800c0dba939859c10f
+
+===== prod : remote Ubuntu 24.04.1 / kernel 6.8.0-48-generic =====
+== ENV ==
+Linux 6.8.0-48-generic
+PRETTY_NAME=Ubuntu 24.04.1 LTS
+go version go1.24.5 linux/amd64
+sysstat version 12.6.1
+cgroup_fs=cgroup2fs
+nproc=1
+== SETUP ==
+cpu.max=10000 100000
+== cpu.stat before ==
+usage_usec 0
+user_usec 0
+system_usec 0
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+== SPIN ==
+pid=2056760 workers=4
+threads=8
+== cpu.stat after ==
+usage_usec 110144
+user_usec 110144
+system_usec 0
+core_sched.force_idle_usec 0
+nr_periods 10
+nr_throttled 10
+throttled_usec 823405
+nr_bursts 0
+burst_usec 0
+== pidstat -w -p 2056760 1 2 ==
+Linux 6.8.0-48-generic (decn2JoL49VcE) 	12/14/26 	_x86_64_	(1 CPU)
+
+10:25:07      UID       PID   cswch/s nvcswch/s  Command
+10:25:08        0   2056760      5.00     31.00  spin
+10:25:09        0   2056760      5.00     34.00  spin
+Average:        0   2056760      5.00     32.50  spin
+== FAIL 1: old CFS knob ==
+cat: /proc/sys/kernel/sched_min_granularity_ns: No such file or directory
+exit=1
+== FAIL 2: taskset to CPU 3 on a 1-CPU machine ==
+taskset: failed to set pid 2056981's affinity: Invalid argument
+exit=1
+== ROLLBACK ==
+cpu.max=max 100000
+
+===== prod raw sha1 =====
+7c93f8892353fb7a57ecc9413aa0a37ed3776372

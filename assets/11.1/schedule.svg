@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" role="img" aria-label="六个调度步骤的vruntime手算表，每步取虚拟运行时间最小的任务">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <text x="340" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">调度手算：每次取 vruntime 最小的任务</text>
+  <text x="340" y="60" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">输入：A=1024，B=2048，C=512；每次运行 1ms；数字与示例输出逐行一致</text>
+
+  <g font-family="system-ui, sans-serif" font-size="12">
+    <rect x="28" y="84" width="624" height="36" rx="6" fill="#0f766e"/>
+    <text x="62" y="107" fill="#ffffff">步骤</text>
+    <text x="132" y="107" fill="#ffffff">选中</text>
+    <text x="205" y="107" fill="#ffffff">增量</text>
+    <text x="300" y="107" fill="#ffffff">A vruntime</text>
+    <text x="415" y="107" fill="#ffffff">B vruntime</text>
+    <text x="535" y="107" fill="#ffffff">C vruntime</text>
+
+    <g fill="#292524">
+      <rect x="28" y="126" width="624" height="36" fill="#ffffff" stroke="#e7e5e4"/>
+      <text x="62" y="149">1</text><text x="132" y="149" fill="#b45309" font-weight="700">A</text><text x="205" y="149">1,000,000</text><text x="300" y="149" fill="#b45309">1,000,000</text><text x="415" y="149">0</text><text x="535" y="149">0</text>
+
+      <rect x="28" y="164" width="624" height="36" fill="#f8fafc" stroke="#e7e5e4"/>
+      <text x="62" y="187">2</text><text x="132" y="187" fill="#1d4ed8" font-weight="700">B</text><text x="205" y="187">500,000</text><text x="300" y="187">1,000,000</text><text x="415" y="187" fill="#1d4ed8">500,000</text><text x="535" y="187">0</text>
+
+      <rect x="28" y="202" width="624" height="36" fill="#ffffff" stroke="#e7e5e4"/>
+      <text x="62" y="225">3</text><text x="132" y="225" fill="#0f766e" font-weight="700">C</text><text x="205" y="225">2,000,000</text><text x="300" y="225">1,000,000</text><text x="415" y="225">500,000</text><text x="535" y="225" fill="#0f766e">2,000,000</text>
+
+      <rect x="28" y="240" width="624" height="36" fill="#f8fafc" stroke="#e7e5e4"/>
+      <text x="62" y="263">4</text><text x="132" y="263" fill="#1d4ed8" font-weight="700">B</text><text x="205" y="263">500,000</text><text x="300" y="263">1,000,000</text><text x="415" y="263" fill="#1d4ed8">1,000,000</text><text x="535" y="263">2,000,000</text>
+
+      <rect x="28" y="278" width="624" height="36" fill="#ffffff" stroke="#e7e5e4"/>
+      <text x="62" y="301">5</text><text x="132" y="301" fill="#b45309" font-weight="700">A</text><text x="205" y="301">1,000,000</text><text x="300" y="301" fill="#b45309">2,000,000</text><text x="415" y="301">1,000,000</text><text x="535" y="301">2,000,000</text>
+
+      <rect x="28" y="316" width="624" height="36" fill="#f8fafc" stroke="#e7e5e4"/>
+      <text x="62" y="339">6</text><text x="132" y="339" fill="#1d4ed8" font-weight="700">B</text><text x="205" y="339">500,000</text><text x="300" y="339">2,000,000</text><text x="415" y="339" fill="#1d4ed8">1,500,000</text><text x="535" y="339">2,000,000</text>
+    </g>
+  </g>
+
+  <rect x="28" y="368" width="624" height="34" rx="8" fill="#fffbeb" stroke="#b45309"/>
+  <text x="340" y="390" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#92400e">权重越大，增量越小 → 同样的 1ms 之后更可能被再次选中；这不是绝对优先级</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="吞吐等于 IOPS 乘块大小，同一块盘在小块时撞 IOPS 墙，大块时撞带宽墙">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">吞吐：同一块盘，块大小决定先撞哪堵墙</text>
+
+  <rect x="24" y="50" width="632" height="52" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="340" y="84" font-family="sans-serif" font-size="16" font-weight="bold" text-anchor="middle" fill="#1d4ed8">吞吐(MB/s) = IOPS × 块大小(KB) ÷ 1024</text>
+
+  <rect x="24" y="116" width="308" height="200" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="40" y="142" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">块 &lt; B*：撞 IOPS 墙</text>
+  <text x="40" y="164" font-family="sans-serif" font-size="12" fill="#57534e">4KB × 20000 IOPS = 78MB/s</text>
+  <text x="40" y="184" font-family="sans-serif" font-size="12" fill="#57534e">盘还能搬更多字节，但操作数用满了</text>
+  <rect x="40" y="198" width="276" height="30" rx="5" fill="#fef3c7" stroke="#b45309"/>
+  <text x="178" y="218" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#78350f">现象：吞吐远低于 500MB/s 标称</text>
+  <text x="40" y="250" font-family="sans-serif" font-size="12" fill="#57534e">解法：合并小 IO / 加缓存 / 换高 IOPS 盘</text>
+  <text x="40" y="278" font-family="sans-serif" font-size="12" fill="#57534e">判断：IOPS 先到上限，带宽还有余量</text>
+  <text x="40" y="302" font-family="sans-serif" font-size="11" fill="#57534e">数据库 4–16KB 随机读写常落在这一侧</text>
+
+  <rect x="348" y="116" width="308" height="200" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="364" y="142" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">块 &gt; B*：撞带宽墙</text>
+  <text x="364" y="164" font-family="sans-serif" font-size="12" fill="#57534e">64KB × 8000 IOPS = 500MB/s</text>
+  <text x="364" y="184" font-family="sans-serif" font-size="12" fill="#57534e">操作数只用 8000，字节已经搬不动了</text>
+  <rect x="364" y="198" width="276" height="30" rx="5" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="502" y="218" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#134e4a">现象：IOPS 只到规格的四成</text>
+  <text x="364" y="250" font-family="sans-serif" font-size="12" fill="#57534e">解法：换高吞吐盘 / 多盘条带并行</text>
+  <text x="364" y="278" font-family="sans-serif" font-size="12" fill="#57534e">判断：带宽先到上限，IOPS 还有余量</text>
+  <text x="364" y="302" font-family="sans-serif" font-size="11" fill="#57534e">日志、备份、大扫描常落在这一侧</text>
+</svg>

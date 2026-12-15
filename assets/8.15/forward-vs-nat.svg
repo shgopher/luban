@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">转发网关与 NAT 网关：IP 头是否改写</title>
+  <desc id="desc">上半部分是转发网关，源和目的 IP 全程不变，像持同一签证走多国；下半部分是 NAT 网关，两侧地址撞车，网关改写源 IP 并维护映射表。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+  </style>
+  <!-- 转发网关 -->
+  <text x="24" y="30" class="b">转发网关：IP 全程不变（欧洲十国游，一个签证走多国）</text>
+  <g>
+    <rect x="30" y="44" width="150" height="48" rx="8" fill="#0f766e"/>
+    <text x="46" y="64" class="w">源 192.168.1.101</text><text x="46" y="82" class="w" style="font:11px sans-serif">目的 192.168.4.101</text>
+    <rect x="260" y="44" width="150" height="48" rx="8" fill="#1d4ed8"/>
+    <text x="284" y="68" class="w">转发网关</text>
+    <rect x="490" y="44" width="150" height="48" rx="8" fill="#0f766e"/>
+    <text x="506" y="64" class="w">源 192.168.1.101</text><text x="506" y="82" class="w" style="font:11px sans-serif">目的 192.168.4.101</text>
+    <path d="M182 68 H256" stroke="#0f766e" stroke-width="2"/><path d="M412 68 H486" stroke="#0f766e" stroke-width="2"/>
+  </g>
+  <text x="30" y="118" class="m">两端地址不能冲突：网关只是逐段换 MAC，IP 一字节没动。</text>
+  <line x1="24" y1="136" x2="656" y2="136" stroke="#e5e7eb" stroke-width="2"/>
+  <!-- NAT 网关 -->
+  <text x="24" y="166" class="b">NAT 网关：源 IP 被改写（玄奘西行，两侧都用私网撞车）</text>
+  <g class="t">
+    <rect x="30" y="182" width="170" height="54" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="42" y="202">大唐侧</text><text x="42" y="222" class="m">192.168.1.101</text>
+    <rect x="256" y="182" width="168" height="54" rx="8" fill="#b45309"/>
+    <text x="270" y="202" class="w" style="font:13px sans-serif">NAT 网关</text>
+    <text x="268" y="222" class="w" style="font:11px sans-serif">映射表：56.1:62001 ⇄ 1.101:5566</text>
+    <rect x="480" y="182" width="170" height="54" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="492" y="202">印度侧</text><text x="492" y="222" class="m">192.168.1.101（撞车）</text>
+  </g>
+  <text x="30" y="266" class="t">去程源 IP 改成 192.168.56.1，回程按映射改回；网关要有状态。</text>
+  <text x="30" y="290" class="m">代价：有状态映射、公网地址太贵；转发网关无此开销但要求两端地址不冲突。</text>
+  <text x="30" y="318" class="m">共同点：两者 MAC 头都是每过一段换一次，因为已经换了局域网。</text>
+</svg>

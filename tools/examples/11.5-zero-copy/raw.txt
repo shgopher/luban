@@ -1,0 +1,74 @@
+=== 本机原理版（go1.27.1 darwin/arm64）===
+file=12MiB requests=3
+read+write    moves=12 cpu_copy=6 syscalls=6 cpu_bytes=72MiB
+mmap+write    moves= 9 cpu_copy=3 syscalls=6 cpu_bytes=36MiB
+sendfile      moves= 9 cpu_copy=3 syscalls=3 cpu_bytes=36MiB
+sendfile+SG   moves= 6 cpu_copy=0 syscalls=3 cpu_bytes=0MiB
+=== 远程原理版（go1.24.5 linux/amd64）===
+file=12MiB requests=3
+read+write    moves=12 cpu_copy=6 syscalls=6 cpu_bytes=72MiB
+mmap+write    moves= 9 cpu_copy=3 syscalls=6 cpu_bytes=36MiB
+sendfile      moves= 9 cpu_copy=3 syscalls=3 cpu_bytes=36MiB
+sendfile+SG   moves= 6 cpu_copy=0 syscalls=3 cpu_bytes=0MiB
+=== 两端 diff ===
+IDENTICAL
+=== 远程生产版原始回显 ===
+== 环境 ==
+Linux 6.8.0-48-generic
+go version go1.24.5 linux/amd64
+strace -- version 6.8
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7
+== 载荷 ==
+bytes=12582912
+sha1=9f3604a423f97d93ed5f0f4d60bab9f57d540c79
+== 网卡 scatter-gather（SG-DMA 的前提）==
+default_if=ens17
+scatter-gather: on
+	tx-scatter-gather: on
+	tx-scatter-gather-fraglist: off [fixed]
+== 路径一：原样发送 ==
+HTTP=200 bytes=12582912
+plain sendfile=7 payload_fd=7 payload_read=2 socket_fd=4 socket_write=2
+== 路径二：gzip 改写，数据必须进用户态 ==
+HTTP=200 bytes=12256
+gzip sendfile=0 payload_fd=7 payload_read=2 socket_fd=4 socket_write=5
+== 路径三：强制关闭 io.ReaderFrom，退回缓冲拷贝 ==
+HTTP=200 bytes=12582912
+nowrap sendfile=0 payload_fd=7 payload_read=385 socket_fd=4 socket_write=386
+== 路径四：单段 Range 请求（仍是 ServeFile）==
+HTTP=206 bytes=1024
+range sendfile=1 payload_fd=7 payload_read=2 socket_fd=4 socket_write=2
+== 进程清理核查 ==
+no zcserver left
+=== 远程 strace 关键摘录 ===
+===TRACE_PLAIN===
+2061844 read(7, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 512) = 512
+2061844 read(7, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 512) = 512
+2061844 sendfile(4, 7, NULL, 12582400)  = 2686464
+2061844 sendfile(4, 7, NULL, 9895936)   = 4453268
+2061844 sendfile(4, 7, NULL, 5442668)   = -1 EAGAIN (Resource temporarily unavailable)
+2061844 sendfile(4, 7, NULL, 5442668)   = -1 EAGAIN (Resource temporarily unavailable)
+2061847 sendfile(4, 7, NULL, 5442668)   = 2226422
+2061847 sendfile(4, 7, NULL, 3216246)   = -1 EAGAIN (Resource temporarily unavailable)
+2061847 sendfile(4, 7, NULL, 3216246)   = 3216246
+===TRACE_GZIP===
+2061870 write(4, "HTTP/1.1 200 OK\r\nDate: Mon, 14 D"..., 118) = 118
+2061874 read(7,  <unfinished ...>
+2061874 read(7, "", 1)                  = 0
+2061874 write(4, "HTTP/1.1 200 OK\r\nContent-Encodin"..., 4096) = 4096
+2061874 write(4, "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 4096) = 4096
+2061874 write(4, "\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252\252"..., 4096) = 4096
+2061874 write(4, "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"..., 163) = 163
+===TRACE_NOWRAP===
+2061900 write(4, "HTTP/1.1 200 OK\r\nDate: Mon, 14 D"..., 118) = 118
+2061900 read(7, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 512) = 512
+2061900 read(7, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 32768) = 32768
+2061900 write(4, "HTTP/1.1 200 OK\r\nAccept-Ranges: "..., 4096) = 4096
+2061900 write(4, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 28863) = 28863
+2061900 read(7, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 32768) = 32768
+2061900 write(4, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 32768) = 32768
+2061900 read(7, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 32768) = 32768
+===TRACE_RANGE===
+2061930 read(7, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 512) = 512
+2061930 read(7, "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"..., 512) = 512
+2061930 sendfile(4, 7, NULL, 512)       = 512

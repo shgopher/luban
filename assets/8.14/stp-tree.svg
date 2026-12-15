@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360">
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="15" fill="#1f2937">
+    <text x="28" y="38" font-size="22" font-weight="700" fill="#0f766e">STP：把有环的图剪成树</text>
+    <text x="28" y="62" fill="#6b7280">所有交换机先互相报 Bridge ID，选出根桥；再到根的路径开销最小的链路留下，多余链路阻塞。</text>
+
+    <rect x="70" y="120" width="170" height="76" rx="12" fill="#e6f5f2" stroke="#0f766e" stroke-width="3"/>
+    <text x="94" y="150" font-weight="700" fill="#0f766e">根桥 SW1</text>
+    <text x="94" y="174" font-size="13">Bridge ID 8000.00:01</text>
+
+    <rect x="360" y="105" width="170" height="70" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="384" y="134" font-weight="700" fill="#1d4ed8">SW2</text>
+    <text x="384" y="156" font-size="13">cost 0 → 根</text>
+
+    <rect x="360" y="235" width="170" height="70" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="384" y="264" font-weight="700" fill="#1d4ed8">SW3</text>
+    <text x="384" y="286" font-size="13">cost 0 → 根</text>
+
+    <rect x="670" y="170" width="170" height="76" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="694" y="200" font-weight="700" fill="#1d4ed8">SW4</text>
+    <text x="694" y="222" font-size="13">经 SW2 到根</text>
+
+    <path d="M240 146 L360 138" fill="none" stroke="#0f766e" stroke-width="4" marker-end="url(#teal)"/>
+    <path d="M240 172 L360 268" fill="none" stroke="#0f766e" stroke-width="4" marker-end="url(#teal)"/>
+    <path d="M530 140 C600 140 620 200 670 205" fill="none" stroke="#0f766e" stroke-width="4" marker-end="url(#teal)"/>
+    <path d="M530 268 C600 268 620 220 670 213" fill="none" stroke="#b45309" stroke-width="4" stroke-dasharray="10 6" marker-end="url(#amber)"/>
+    <text x="566" y="250" font-size="14" fill="#b45309">阻塞：再连一条会成环</text>
+
+    <rect x="70" y="300" width="770" height="36" rx="8" fill="#fff7ed" stroke="#b45309"/>
+    <text x="86" y="324" font-size="13" fill="#b45309">比较顺序：[Root Bridge ID, Root Path Cost, Bridge ID, Port ID]，逐项比小；冗余链路平时不转发。</text>
+
+    <defs>
+      <marker id="teal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+      <marker id="amber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+    </defs>
+  </g>
+</svg>

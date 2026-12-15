@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">一次域名查询的六跳：每一跳都可能把答案留住</text>
+
+  <g font-family="sans-serif" font-size="13" fill="#1f2937">
+    <rect x="22" y="60" width="96" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="70" y="84" text-anchor="middle" font-weight="bold">浏览器</text>
+    <text x="70" y="104" text-anchor="middle">自己缓存一份</text>
+
+    <rect x="138" y="60" width="96" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="186" y="84" text-anchor="middle" font-weight="bold">OS stub</text>
+    <text x="186" y="104" text-anchor="middle">替应用发查询</text>
+
+    <rect x="254" y="60" width="112" height="62" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="310" y="84" text-anchor="middle" font-weight="bold">递归解析器</text>
+    <text x="310" y="104" text-anchor="middle">跑完整条链并缓存</text>
+
+    <rect x="386" y="60" width="84" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="428" y="84" text-anchor="middle" font-weight="bold">根</text>
+    <text x="428" y="104" text-anchor="middle">指路 .com</text>
+
+    <rect x="490" y="60" width="84" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="532" y="84" text-anchor="middle" font-weight="bold">TLD</text>
+    <text x="532" y="104" text-anchor="middle">指路权威</text>
+
+    <rect x="594" y="60" width="64" height="62" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="626" y="84" text-anchor="middle" font-weight="bold">权威</text>
+    <text x="626" y="104" text-anchor="middle">给 A 记录</text>
+  </g>
+
+  <g stroke="#64748b" stroke-width="1.6" fill="none">
+    <path d="M118 91 H136 M234 91 H252 M366 91 H384 M470 91 H488 M574 91 H592" marker-end="url(#arrow)"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <g font-family="sans-serif" font-size="12.5" fill="#475569">
+    <text x="24" y="158">① 问：www.example.com 的 IP 是什么？</text>
+    <text x="24" y="182">② 递归替客户端依次问根、TLD、权威；每一层只回答「下一步问谁」或最终记录。</text>
+    <text x="24" y="206">③ 递归把 A 记录连同 TTL 存下来；下一次同样的问题不必再跑后三跳。</text>
+  </g>
+
+  <rect x="22" y="232" width="636" height="96" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+  <text x="40" y="258" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">关键读写位置</text>
+  <text x="40" y="282" font-family="sans-serif" font-size="13" fill="#1f2937">权威：记录 TTL 由你设定（演示为 30 秒）；根 / TLD：NS 委派 TTL 通常远大于业务记录。</text>
+  <text x="40" y="306" font-family="sans-serif" font-size="13" fill="#1f2937">递归：按 TTL 缓存成功答案和 NXDOMAIN；浏览器 / OS：实现各异，能用 dig @resolver 与本机查询对比定位。</text>
+</svg>

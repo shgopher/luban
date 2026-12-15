@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-labelledby="t d">
+  <title id="t">ping 用请求与应答算往返时延</title>
+  <desc id="d">源主机在发送时刻 t0 把时间塞进 ICMP 数据区，目的主机回显 type=0、序号照抄；源主机在 t2 收到后用 t2 减 t0 得到往返时延。</desc>
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">ping：时间戳跟着包走，RTT 只用本机两个时刻</text>
+
+  <line x1="90" y1="96" x2="90" y2="198" stroke="#0f766e" stroke-width="3"/>
+  <line x1="590" y1="96" x2="590" y2="198" stroke="#0f766e" stroke-width="3"/>
+  <text x="90" y="220" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#0f766e">源主机 A</text>
+  <text x="590" y="220" font-family="sans-serif" font-size="13" text-anchor="middle" fill="#0f766e">目的主机 B</text>
+
+  <path d="M96 116 L584 116" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#b)"/>
+  <text x="340" y="106" font-family="monospace" font-size="12" text-anchor="middle" fill="#1d4ed8">type=8 seq=1 数据区=t0</text>
+  <path d="M584 162 L96 162" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#c)"/>
+  <text x="340" y="182" font-family="monospace" font-size="12" text-anchor="middle" fill="#b45309">type=0 seq=1 数据区照抄 t0</text>
+
+  <circle cx="96" cy="116" r="6" fill="#1d4ed8"/>
+  <circle cx="584" cy="116" r="6" fill="#1d4ed8"/>
+  <circle cx="584" cy="162" r="6" fill="#b45309"/>
+  <circle cx="96" cy="162" r="6" fill="#b45309"/>
+  <text x="60" y="108" font-family="monospace" font-size="12" fill="#334155">t0 发送</text>
+  <text x="602" y="108" font-family="monospace" font-size="11" fill="#334155">t1 收到</text>
+  <text x="60" y="180" font-family="monospace" font-size="12" fill="#334155">t2 收到</text>
+
+  <rect x="196" y="228" width="288" height="26" rx="5" fill="#e6f4f1"/>
+  <text x="340" y="246" font-family="monospace" font-size="13" text-anchor="middle" fill="#0f766e">RTT = t2 − t0（不需要 B 的时钟）</text>
+  <defs>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#1d4ed8"/></marker>
+    <marker id="c" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

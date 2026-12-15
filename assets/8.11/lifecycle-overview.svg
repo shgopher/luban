@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 240" role="img" aria-label="长连接生命周期总览：握手建立连接，空闲期间靠心跳维持，发现半开后带退避抖动重连，再用序号续传增量消息">
+  <rect width="680" height="240" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="18" fill="#0f766e" font-weight="700">长连接生命周期：三件事管住一条连接</text>
+
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" fill="#1f2937">
+    <rect x="24" y="60" width="140" height="72" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="42" y="86" fill="#0f766e" font-weight="700">① 握手</text>
+    <text x="42" y="108">HTTP 升级到 101</text>
+    <text x="42" y="126">鉴权只在这一刻</text>
+
+    <rect x="196" y="60" width="140" height="72" rx="10" fill="#eef7f5" stroke="#0f766e" stroke-width="2"/>
+    <text x="214" y="86" fill="#0f766e" font-weight="700">② 维持</text>
+    <text x="214" y="108">ping/pong + 应用心跳</text>
+    <text x="214" y="126">别让映射表过期</text>
+
+    <rect x="368" y="60" width="140" height="72" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="386" y="86" fill="#b45309" font-weight="700">③ 重连</text>
+    <text x="386" y="108">退避 + 抖动</text>
+    <text x="386" y="126">别把服务再打挂</text>
+
+    <rect x="540" y="60" width="116" height="72" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="556" y="86" fill="#1d4ed8" font-weight="700">④ 续传</text>
+    <text x="556" y="108">带 last 补增量</text>
+    <text x="556" y="126">序号去重</text>
+
+    <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M164 96 L196 96"/><path d="M336 96 L368 96"/><path d="M508 96 L540 96"/>
+    </g>
+    <text x="24" y="172">空闲期没有包 → NAT / LB 静默回收 → 两端都以为连接还在（半开）</text>
+    <text x="24" y="202">所以维持靠心跳，发现靠超时，恢复靠退避，正确性靠序号 —— 四步缺一不可。</text>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+</svg>

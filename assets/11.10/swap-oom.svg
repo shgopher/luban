@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="swap 与 OOM 判定路径：回收时先丢干净文件页、回写脏页，匿名页写进 swap；回收后仍无法满足分配才触发 OOM，整机 OOM 与 cgroup OOM 的证据不同">
+  <rect width="960" height="360" fill="#fcfbf8"/>
+  <text x="40" y="44" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="23" font-weight="700" fill="#1f2937">swap 是延迟换容量，OOM 是回收失败后的最后现场</text>
+  <text x="40" y="72" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">同一个「内存不够」，先走回收，再谈杀进程；记账单位决定了看哪份证据</text>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" text-anchor="middle">
+    <rect x="40" y="120" width="160" height="66" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="120" y="146" fill="#1f2937" font-weight="700">内存有压力</text>
+    <text x="120" y="168" fill="#6b7280" font-size="12">低于 low / min</text>
+
+    <rect x="250" y="105" width="180" height="54" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="340" y="128" fill="#1f2937" font-weight="700">干净文件页</text>
+    <text x="340" y="149" fill="#6b7280" font-size="12">直接丢，下次再读</text>
+
+    <rect x="250" y="171" width="180" height="54" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="340" y="194" fill="#1f2937" font-weight="700">脏文件页</text>
+    <text x="340" y="215" fill="#6b7280" font-size="12">先写回，再释放</text>
+
+    <rect x="250" y="237" width="180" height="54" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="340" y="260" fill="#1f2937" font-weight="700">匿名页</text>
+    <text x="340" y="281" fill="#6b7280" font-size="12">写 swap，major fault 付账</text>
+
+    <rect x="500" y="160" width="160" height="66" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="580" y="186" fill="#1f2937" font-weight="700">仍无法满足分配</text>
+    <text x="580" y="208" fill="#6b7280" font-size="12">OOM killer 出场</text>
+
+    <rect x="740" y="105" width="180" height="66" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="830" y="131" fill="#1f2937" font-weight="700">整机 OOM</text>
+    <text x="830" y="153" fill="#6b7280" font-size="12">dmesg: Out of memory</text>
+
+    <rect x="740" y="200" width="180" height="66" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="830" y="226" fill="#1f2937" font-weight="700">cgroup OOM</text>
+    <text x="830" y="248" fill="#6b7280" font-size="12">memory.events 的 oom_kill</text>
+  </g>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="13">
+    <path d="M200 153 L246 132" stroke="#0f766e" stroke-width="2" marker-end="url(#s-teal)"/>
+    <path d="M200 159 L246 198" stroke="#0f766e" stroke-width="2" marker-end="url(#s-teal)"/>
+    <path d="M200 165 L246 264" stroke="#b45309" stroke-width="2" marker-end="url(#s-amber)"/>
+    <path d="M430 132 L496 180" stroke="#0f766e" stroke-width="2" marker-end="url(#s-teal)"/>
+    <path d="M430 198 L496 193" stroke="#0f766e" stroke-width="2" marker-end="url(#s-teal)"/>
+    <path d="M430 264 L496 206" stroke="#b45309" stroke-width="2" marker-end="url(#s-amber)"/>
+    <path d="M660 180 L736 138" stroke="#1d4ed8" stroke-width="2" marker-end="url(#s-blue)"/>
+    <path d="M660 206 L736 233" stroke="#1d4ed8" stroke-width="2" marker-end="url(#s-blue)"/>
+    <text x="40" y="330" fill="#4b5563">swappiness 调的是「回收匿名页 vs 文件页」的权重，不是 swap 开关；设成 0 仍可能换出。</text>
+  </g>
+
+  <defs>
+    <marker id="s-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="s-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="s-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+  </defs>
+</svg>

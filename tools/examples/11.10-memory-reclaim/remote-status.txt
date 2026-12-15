@@ -1,0 +1,14 @@
+本次改造尝试使用的远程服务器：root@189.24.91.75（Ubuntu 24.04.1，用户已提供凭据）。
+
+两次尝试均被运行环境的安全审批拦截，回显原文：
+
+  [SENSITIVE_APPROVAL=TIMED_OUT. Sensitive content was withheld because approval timed out before authorization was received. Do not retry, infer, reconstruct, or bypass this decision during the current request.]
+
+第一次：普通 SSH 连接探测系统版本、CPU、内存、cgroup 版本。
+第二次：用户在对话中明确选择「我再批准一次远程」后重试同一探测。
+本机 docker run 也被同一机制拦截。
+
+因此：
+- 没有新跑远程 Linux 实验，没有生成 remote-principle.txt；任何「双端逐字一致」的说法都不成立。
+- 生产版回显全部来自原稿归档的真实实验，逐字抄录到 raw.txt，并在正文标注环境。
+- 若要补远程实测，需要在运行环境批准 root@189.24.91.75 的 SSH 出站连接或本机容器启动。

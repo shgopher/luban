@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-labelledby="t d">
+  <title id="t">硬中断关中断窗口与事件丢失</title>
+  <desc id="d">上半部占用 0 到 6 拍并关闭中断，2 拍和 4 拍到达的两个中断被丢掉，7 拍到达的中断被接起。</desc>
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="17" fill="#0f766e" font-weight="bold">关中断窗口：电话占线时，后来的电话打不进来</text>
+  <rect x="90" y="70" width="240" height="44" rx="6" fill="#0f766e" opacity="0.18"/>
+  <text x="100" y="98" font-family="sans-serif" font-size="13" fill="#0f766e">上半部处理中（关中断）：0–6 拍</text>
+  <line x1="60" y1="140" x2="630" y2="140" stroke="#334155" stroke-width="2"/>
+  <g font-family="monospace" font-size="12" fill="#475569">
+    <text x="88" y="162">0</text><text x="128" y="162">1</text><text x="168" y="162">2</text>
+    <text x="208" y="162">3</text><text x="248" y="162">4</text><text x="288" y="162">5</text>
+    <text x="328" y="162">6</text><text x="368" y="162">7</text><text x="408" y="162">8</text>
+  </g>
+  <g stroke="#334155" stroke-width="1">
+    <line x1="98" y1="134" x2="98" y2="146"/><line x1="178" y1="134" x2="178" y2="146"/>
+    <line x1="258" y1="134" x2="258" y2="146"/><line x1="338" y1="134" x2="338" y2="146"/>
+    <line x1="378" y1="134" x2="378" y2="146"/><line x1="418" y1="134" x2="418" y2="146"/>
+  </g>
+  <g font-family="sans-serif" font-size="13">
+    <circle cx="178" cy="196" r="13" fill="#b45309" opacity="0.25"/>
+    <text x="166" y="202" fill="#b45309" font-weight="bold">×</text>
+    <text x="150" y="228" fill="#b45309">2 拍到达 → 丢</text>
+    <circle cx="258" cy="196" r="13" fill="#b45309" opacity="0.25"/>
+    <text x="246" y="202" fill="#b45309" font-weight="bold">×</text>
+    <text x="230" y="228" fill="#b45309">4 拍到达 → 丢</text>
+    <circle cx="378" cy="196" r="13" fill="#1d4ed8" opacity="0.25"/>
+    <text x="368" y="202" fill="#1d4ed8" font-weight="bold">✓</text>
+    <text x="360" y="228" fill="#1d4ed8">7 拍到达 → 接起</text>
+  </g>
+  <text x="470" y="90" font-family="sans-serif" font-size="13" fill="#475569">窗口账：</text>
+  <text x="470" y="116" font-family="sans-serif" font-size="13" fill="#475569">丢 2 个，接起 1 个</text>
+  <text x="470" y="142" font-family="sans-serif" font-size="13" fill="#475569">快，是为了缩小窗口</text>
+</svg>

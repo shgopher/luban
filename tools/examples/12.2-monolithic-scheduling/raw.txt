@@ -1,0 +1,77 @@
+=== 本机 Go (go1.27.1 darwin/arm64) ===
+t1 need(2,4,*) feasible=n1,n2,n3 bind=n3 free=n3(2,4)
+t2 need(4,8,a) feasible=n1 bind=n1 free=n1(4,8)
+t3 need(3,6,*) feasible=n1,n2 bind=n1 free=n1(1,2)
+t4 need(2,4,b) feasible=n2 bind=n2 free=n2(6,12)
+t5 need(1,2,a) feasible=n1,n3 bind=n1 free=n1(0,0)
+t6 need(1,2,*) feasible=n2,n3 bind=n3 free=n3(1,2)
+placed=6 rejected=0 conflicts=0
+--- scheduler stopped after t4 ---
+t1 need(2,4,*) feasible=n1,n2,n3 bind=n3 free=n3(2,4)
+t2 need(4,8,a) feasible=n1 bind=n1 free=n1(4,8)
+t3 need(3,6,*) feasible=n1,n2 bind=n1 free=n1(1,2)
+t4 need(2,4,b) feasible=n2 bind=n2 free=n2(6,12)
+t5 pending (scheduler stopped)
+t6 pending (scheduler stopped)
+placed=4 rejected=0 conflicts=0
+
+=== 远程 Go (go1.24.5 linux/amd64) ===
+t1 need(2,4,*) feasible=n1,n2,n3 bind=n3 free=n3(2,4)
+t2 need(4,8,a) feasible=n1 bind=n1 free=n1(4,8)
+t3 need(3,6,*) feasible=n1,n2 bind=n1 free=n1(1,2)
+t4 need(2,4,b) feasible=n2 bind=n2 free=n2(6,12)
+t5 need(1,2,a) feasible=n1,n3 bind=n1 free=n1(0,0)
+t6 need(1,2,*) feasible=n2,n3 bind=n3 free=n3(1,2)
+placed=6 rejected=0 conflicts=0
+--- scheduler stopped after t4 ---
+t1 need(2,4,*) feasible=n1,n2,n3 bind=n3 free=n3(2,4)
+t2 need(4,8,a) feasible=n1 bind=n1 free=n1(4,8)
+t3 need(3,6,*) feasible=n1,n2 bind=n1 free=n1(1,2)
+t4 need(2,4,b) feasible=n2 bind=n2 free=n2(6,12)
+t5 pending (scheduler stopped)
+t6 pending (scheduler stopped)
+placed=4 rejected=0 conflicts=0
+
+=== 本机 Docker (29.9.2) ===
+== 起点 ==
+Docker 29.9.2
+SWARM=active NODES=1
+== 正常放置 ==
+Running=3
+replicas=3 reserve_cpu=200000000 limit_cpu=500000000
+== 失败一：约束无解 ==
+Pending=2
+"no suitable node (scheduling constraints not satisfied on 1 node)"
+== 失败二：唯一节点被排空 ==
+Pending=2
+"no suitable node (1 node not available for new tasks)"
+== 恢复节点 ==
+Running=2
+== 可退：删除本次服务 ==
+AFTER=inactive
+
+=== 远程 Docker (29.10.2) ===
+== 起点 ==
+Docker 29.10.2
+SWARM=active NODES=1
+== 正常放置 ==
+Running=3
+replicas=3 reserve_cpu=200000000 limit_cpu=500000000
+== 失败一：约束无解 ==
+Pending=2
+"no suitable node (scheduling constraints not satisfied on 1 node)"
+== 失败二：唯一节点被排空 ==
+Pending=2
+"no suitable node (1 node not available for new tasks)"
+== 恢复节点 ==
+Running=2
+== 可退：删除本次服务 ==
+AFTER=inactive
+
+=== 校验 ===
+原理版两端 sha1:
+56d6d652cde720efb343e1488de41bfbb2bc77a6  /Users/shgopher/Desktop/family/luban/tools/examples/12.2-monolithic-scheduling/local-principle.txt
+56d6d652cde720efb343e1488de41bfbb2bc77a6  /Users/shgopher/Desktop/family/luban/tools/examples/12.2-monolithic-scheduling/remote-principle.txt
+生产版去版本行两端 sha1:
+c271f75cfc3d2e3b0b5fff36070b7ca7d8ec0134  /tmp/lp2
+c271f75cfc3d2e3b0b5fff36070b7ca7d8ec0134  /tmp/rp3

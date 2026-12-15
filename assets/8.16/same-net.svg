@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-labelledby="title desc">
+  <title id="title">同网段直投、跨网段交网关</title>
+  <desc id="desc">本机 192.168.1.6 掩码 /24，目标 192.168.1.200 与掩码相与结果相同所以直投 ARP 问目标，目标 16.158.23.6 相与结果不同所以交网关；没配网关时包发不出去且不报错。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:12px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">发包前只做一道判断：目标和我在同一个网段吗？</text>
+  <text x="24" y="52" class="m">本机 192.168.1.6 / 掩码 255.255.255.0（/24）；目标与掩码按位与，结果相同即同网段</text>
+
+  <!-- 本机 -->
+  <rect x="24" y="120" width="120" height="54" rx="10" fill="#0f766e"/>
+  <text x="40" y="143" class="w">本机</text>
+  <text x="34" y="163" class="w" style="font:11px sans-serif">192.168.1.6</text>
+
+  <!-- 上路：同网段 -->
+  <line x1="144" y1="140" x2="300" y2="140" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="300" y="112" width="220" height="56" rx="10" fill="#e8f5f2" stroke="#0f766e"/>
+  <text x="312" y="136" class="b" style="font-size:13px">同网段 → 直投</text>
+  <text x="312" y="156" class="code">.200 &amp; /24 = 192.168.1.0</text>
+  <text x="300" y="190" class="m">ARP 问目标的 MAC，帧直接发过去</text>
+
+  <!-- 下路：跨网段 -->
+  <line x1="144" y1="168" x2="300" y2="168" stroke="#b45309" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#ar)"/>
+  <rect x="300" y="222" width="356" height="62" rx="10" fill="#fdf3e7" stroke="#b45309"/>
+  <text x="312" y="244" class="amber">跨网段 → 交网关</text>
+  <text x="312" y="262" class="code">16.158.23.6 &amp; /24 ≠ 192.168.1.0</text>
+  <text x="312" y="278" class="m">ARP 问网关的 MAC；没配网关 → 包发不出去（不报错）</text>
+</svg>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-label="对象存储只有整对象 PUT 与 GET，PATCH 被拒绝，回滚靠再 PUT 旧值">
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <text x="28" y="36" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">对象存储：没有“改”，只有“换”</text>
+  <rect x="40" y="72" width="180" height="120" rx="10" fill="#ffffff" stroke="#c8d6d2"/>
+  <text x="58" y="100" font-family="sans-serif" font-size="14" fill="#333">bucket101</text>
+  <text x="58" y="128" font-family="monospace" font-size="15" fill="#1d4ed8">key = a.txt</text>
+  <text x="58" y="154" font-family="monospace" font-size="15" fill="#0f766e">value = 5B</text>
+  <text x="58" y="178" font-family="sans-serif" font-size="12" fill="#777">扁平命名空间，没有目录</text>
+  <path d="M235 120 C 285 90, 320 90, 365 120" stroke="#0f766e" stroke-width="2.5" fill="none" marker-end="url(#arrowG)"/>
+  <text x="258" y="94" font-family="sans-serif" font-size="14" fill="#0f766e">PUT 整个值</text>
+  <rect x="380" y="72" width="250" height="120" rx="10" fill="#fff3d6" stroke="#b45309" stroke-width="2"/>
+  <text x="398" y="100" font-family="sans-serif" font-size="14" fill="#333">GET a.txt → hellX</text>
+  <text x="398" y="128" font-family="sans-serif" font-size="13" fill="#333">改 1 字节，也要传完整 5B</text>
+  <text x="398" y="154" font-family="sans-serif" font-size="13" fill="#b45309">PATCH → 405 Method Not Allowed</text>
+  <text x="398" y="178" font-family="sans-serif" font-size="13" fill="#333">回滚 = 再 PUT 一次 hello</text>
+  <defs>
+    <marker id="arrowG" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="40" y="226" font-family="sans-serif" font-size="13" fill="#555">S3 兼容 API 的最小面：PUT(key, value) / GET(key) / DELETE(key) / LIST(prefix)</text>
+</svg>

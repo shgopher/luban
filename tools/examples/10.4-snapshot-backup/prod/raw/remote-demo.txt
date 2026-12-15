@@ -1,0 +1,134 @@
+
+### 0. 环境（版本钉死）
+$ uname -a
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+[rc=0]
+$ sh -c . /etc/os-release; echo "PRETTY_NAME=$PRETTY_NAME"
+PRETTY_NAME=Ubuntu 24.04.1 LTS
+[rc=0]
+$ sh -c tar --version | head -1
+tar (GNU tar) 1.35
+[rc=0]
+$ sh -c rsync --version | head -1
+rsync  version 3.2.8  protocol version 31
+[rc=0]
+$ sh -c sha256sum --version | head -1
+sha256sum (GNU coreutils) 9.4
+[rc=0]
+$ sh -c stat -f -c %T /
+ext2/ext3
+[rc=0]
+
+### 1. 造数据：三份 1 MiB 文件（内容各异且确定，可重跑）
+$ sh -c for n in 1 2 3; do head -c 1048576 /dev/zero | tr '\0' "$n" > /root/luban104-verify-20261214-v2/data/f$n.bin; done
+[rc=0]
+$ sh -c printf 'orders:1000\n' > /root/luban104-verify-20261214-v2/data/meta.txt
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2/data && sha256sum *.bin meta.txt
+23ccc6e0f80ca67dcd84e70c1411aebb94cf45ad6c1abd232f19199440f36dc0  f1.bin
+3dcc1581bfc723a608c1585782c50c98f145f1d935c8013f9520a672c6eeef9b  f2.bin
+89eaf5ade1228d8896590f72b12a18fd07d4b2aa8dbe949b1d4d0065b9167af1  f3.bin
+f597ffa6a0f95a50018174a2396a8c9be3a716a9f33e0a4e61d0ece538cb601c  meta.txt
+[rc=0]
+
+### 2. 时间点视图：硬链接树不是快照（写入会同时改到「视图」）
+$ sh -c cp -al /root/luban104-verify-20261214-v2/data /root/luban104-verify-20261214-v2/hardlink-view
+[rc=0]
+$ sh -c printf 'ORDER-NEW\n' >> /root/luban104-verify-20261214-v2/data/f2.bin
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && stat -c '%n inode=%i links=%h' data/f2.bin hardlink-view/f2.bin && sha256sum data/f2.bin hardlink-view/f2.bin
+data/f2.bin inode=72814 links=2
+hardlink-view/f2.bin inode=72814 links=2
+361bf021814d02b80b3a4864e400c77a2f0eb04025994f085cea9a79a2408b94  data/f2.bin
+361bf021814d02b80b3a4864e400c77a2f0eb04025994f085cea9a79a2408b94  hardlink-view/f2.bin
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && echo '硬链接视图里的 f1 仍是初始值：' && sha256sum data/f1.bin hardlink-view/f1.bin
+硬链接视图里的 f1 仍是初始值：
+23ccc6e0f80ca67dcd84e70c1411aebb94cf45ad6c1abd232f19199440f36dc0  data/f1.bin
+23ccc6e0f80ca67dcd84e70c1411aebb94cf45ad6c1abd232f19199440f36dc0  hardlink-view/f1.bin
+[rc=0]
+
+### 3. 真备份：GNU tar 全量 + 增量快照文件
+$ sh -c cd /root/luban104-verify-20261214-v2 && tar --listed-incremental=/root/luban104-verify-20261214-v2/snap.snar -czf /root/luban104-verify-20261214-v2/full.tgz -C /root/luban104-verify-20261214-v2/data .
+[rc=0]
+$ sh -c ls -l /root/luban104-verify-20261214-v2/full.tgz /root/luban104-verify-20261214-v2/snap.snar
+-rw-r--r-- 1 root root 3439 Dec 14 13:36 /root/luban104-verify-20261214-v2/full.tgz
+-rw-r--r-- 1 root root  109 Dec 14 13:36 /root/luban104-verify-20261214-v2/snap.snar
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && tar -tzf /root/luban104-verify-20261214-v2/full.tgz
+./
+./f1.bin
+./f2.bin
+./f3.bin
+./meta.txt
+[rc=0]
+
+### 4. 数据变更后再打增量
+$ sh -c printf 'orders:1001\n' >> /root/luban104-verify-20261214-v2/data/meta.txt
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && tar --listed-incremental=/root/luban104-verify-20261214-v2/snap.snar -czf /root/luban104-verify-20261214-v2/inc1.tgz -C /root/luban104-verify-20261214-v2/data .
+[rc=0]
+$ sh -c ls -l /root/luban104-verify-20261214-v2/inc1.tgz
+-rw-r--r-- 1 root root 188 Dec 14 13:36 /root/luban104-verify-20261214-v2/inc1.tgz
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && tar -tzf /root/luban104-verify-20261214-v2/inc1.tgz
+./
+./meta.txt
+[rc=0]
+
+### 5. 恢复：全量 + 增量，落到独立新目录
+$ sh -c cd /root/luban104-verify-20261214-v2 && tar -xzf /root/luban104-verify-20261214-v2/full.tgz -C /root/luban104-verify-20261214-v2/restore && tar -xzf /root/luban104-verify-20261214-v2/inc1.tgz -C /root/luban104-verify-20261214-v2/restore
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && sha256sum data/meta.txt restore/meta.txt && cmp data/meta.txt restore/meta.txt
+d5050a706f1748216cd8986a206207b791d8ac69abae7b4b17aff0508753fd90  data/meta.txt
+d5050a706f1748216cd8986a206207b791d8ac69abae7b4b17aff0508753fd90  restore/meta.txt
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && sha256sum data/f1.bin restore/f1.bin && cmp data/f1.bin restore/f1.bin
+23ccc6e0f80ca67dcd84e70c1411aebb94cf45ad6c1abd232f19199440f36dc0  data/f1.bin
+23ccc6e0f80ca67dcd84e70c1411aebb94cf45ad6c1abd232f19199440f36dc0  restore/f1.bin
+[rc=0]
+
+### 6. 失败路径 A：目标目录不存在，tar 直接报错退出
+$ sh -c tar -xzf /root/luban104-verify-20261214-v2/inc1.tgz -C /root/luban104-verify-20261214-v2/no-such-dir
+tar: /root/luban104-verify-20261214-v2/no-such-dir: Cannot open: No such file or directory
+tar: Error is not recoverable: exiting now
+[rc=2]
+
+### 7. 失败路径 B：只解增量、没有全量基线，得到半份数据
+$ sh -c cd /root/luban104-verify-20261214-v2 && tar -xzf /root/luban104-verify-20261214-v2/inc1.tgz -C /root/luban104-verify-20261214-v2/restore-inc-only
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && ls -la restore-inc-only && printf 'f1.bin 是否落到只解增量的目录：'; test -f restore-inc-only/f1.bin && echo YES || echo NO
+total 12
+drwxr-xr-x 2 root root 4096 Dec 14 13:36 .
+drwxr-xr-x 6 root root 4096 Dec 14 13:36 ..
+-rw-r--r-- 1 root root   24 Dec 14 13:36 meta.txt
+f1.bin 是否落到只解增量的目录：NO
+[rc=0]
+
+### 8. 失败路径 C：ext4 上请求 reflink 快照
+$ cp --reflink=always /root/luban104-verify-20261214-v2/data/f1.bin /root/luban104-verify-20261214-v2/reflink.bin
+cp: failed to clone '/root/luban104-verify-20261214-v2/reflink.bin' from '/root/luban104-verify-20261214-v2/data/f1.bin': Operation not supported
+[rc=1]
+
+### 9. 可退：恢复目录是独立副本，不覆盖生产数据；dry-run 先看清单
+$ sh -c cd /root/luban104-verify-20261214-v2 && tar -tzf /root/luban104-verify-20261214-v2/full.tgz | head -5 && sha256sum data/meta.txt
+./
+./f1.bin
+./f2.bin
+./f3.bin
+./meta.txt
+d5050a706f1748216cd8986a206207b791d8ac69abae7b4b17aff0508753fd90  data/meta.txt
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && mv restore restore-verified && echo '已把恢复目录改名为 restore-verified，原 data/ 未被覆盖'
+已把恢复目录改名为 restore-verified，原 data/ 未被覆盖
+[rc=0]
+$ sh -c cd /root/luban104-verify-20261214-v2 && sha256sum data/meta.txt
+d5050a706f1748216cd8986a206207b791d8ac69abae7b4b17aff0508753fd90  data/meta.txt
+[rc=0]
+
+### 10. 生成物指纹
+$ sh -c cd /root/luban104-verify-20261214-v2 && sha256sum full.tgz inc1.tgz snap.snar
+e0b5a2c9b7201f0f2a198fb447e98b71e768803588dfdff1587513e8758a632f  full.tgz
+db962e2a3ddcdae254bd911dae7a5deeb69a161507e48313029e468058f22888  inc1.tgz
+1793e7ee2a2c1e5477a94c42c80b5f05af54e1668df0f25c333a4ea4905201f9  snap.snar
+[rc=0]

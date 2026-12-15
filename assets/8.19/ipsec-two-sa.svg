@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-labelledby="t d">
+<title id="t">IPsec 两阶段：先建 IKE SA，再建 IPsec SA</title>
+<desc id="d">阶段一用 DH 交换材料算出 K，K 只保护协商通道；阶段二在 K 保护下下发业务密钥 M，M 加密真正的数据并定期更新。</desc>
+<rect width="680" height="330" fill="#fcfbf8"/>
+<text x="24" y="30" font-size="17" font-weight="700" fill="#1f2937">两把钥匙，寿命不同</text>
+<rect x="24" y="52" width="304" height="106" rx="8" fill="#fff8ec" stroke="#b45309" stroke-width="2"/>
+<text x="40" y="76" font-size="14" fill="#b45309" font-weight="700">阶段一：IKE SA</text>
+<text x="40" y="100" font-size="12" fill="#374151">公开约定 p、q；各有私钥 a、b</text>
+<text x="40" y="122" font-size="12" fill="#374151">交换 A、B → 两端各自算出同一个 K</text>
+<text x="40" y="144" font-size="12" fill="#374151">K 从未在通道上传输，只传了生成材料</text>
+<rect x="352" y="52" width="304" height="106" rx="8" fill="#eef4ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="368" y="76" font-size="14" fill="#1d4ed8" font-weight="700">阶段二：IPsec SA</text>
+<text x="368" y="100" font-size="12" fill="#374151">在 K 保护的通道里下发随机密钥 M</text>
+<text x="368" y="122" font-size="12" fill="#374151">M 加密业务数据，带生存周期可定期重生</text>
+<text x="368" y="144" font-size="12" fill="#374151">SA 记 SPI、算法、封装模式、生存周期</text>
+<path d="M330 105 H350" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+<rect x="24" y="182" width="632" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="40" y="206" font-size="13" fill="#0f766e" font-weight="700">封装后的样子</text>
+<text x="40" y="228" font-size="12" fill="#374151">外层 IP ｜ ESP 头（SPI + 序列号）｜ 加密的内层 TCP/UDP + 数据 ｜ 摘要　—　AH 只摘要不加密，防窃听必须 ESP</text>
+<rect x="24" y="258" width="632" height="56" rx="8" fill="#f8fafc" stroke="#9ca3af" stroke-width="1.5"/>
+<text x="40" y="282" font-size="13" fill="#374151">四个安全机制：对称加密（私密性）｜ hash 摘要（完整性）｜ 预共享密钥 / 数字签名（真实性）｜ IKE（密钥交换）</text>
+<text x="40" y="304" font-size="12" fill="#6b7280">非对称只用来交换密钥与验签；隧道建好后传大量数据，非对称扛不住。</text>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#6b7280"/></marker></defs>
+</svg>

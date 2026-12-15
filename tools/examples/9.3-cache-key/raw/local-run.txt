@@ -1,0 +1,37 @@
+== env ==
+go: go version go1.27.1 darwin/arm64
+nginx image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+port=18090 container=luban93-key-18090-223924 binary=/Users/shgopher/Desktop/family/luban/tools/examples/9.3-cache-key/production/origin-arm64
+
+== A 整串 query 入键（/raw/）：同一份文件五种链接 ==
+round1  MISS=5 HIT=0
+round2  MISS=0 HIT=5
+status=HIT   key=/raw/static/app.js?utm_source=wechat                 body=body=v1 enc=identity
+status=HIT   key=/raw/static/app.js?b=2&a=1                           body=body=v1 enc=identity
+
+== B 规范化后入键（/norm/）：同样五种链接 ==
+round1  MISS=2 HIT=3
+round2  MISS=0 HIT=5
+status=HIT   key=/norm/static/app.js?                                 body=body=v1 enc=identity
+status=HIT   key=/norm/static/app.js?a=1&b=2                          body=body=v1 enc=identity
+
+== C 键少一个维度（/nover/）：v=1 先到，v=2 后到 ==
+v=1  status=MISS  key=/nover/static/app.js                                 body=body=v1 enc=identity
+v=2  status=HIT   key=/nover/static/app.js                                 body=body=v1 enc=identity
+
+== D 键不含压缩能力（/novary/）：gzip 先到，br 后到 ==
+gzip  status=MISS  key=/novary/static/app.js?                               body=body=v1 enc=gzip
+br    status=HIT   key=/novary/static/app.js?                               body=body=v1 enc=gzip
+
+== E 正例（/vary/）：把 Accept-Encoding 入键 ==
+gzip  status=MISS  key=/vary/static/app.js?|gzip                            body=body=v1 enc=gzip
+br    status=MISS  key=/vary/static/app.js?|br                              body=body=v1 enc=br
+
+== F 回退到正确的键（/norm/）：保留 v，v=2 重新取到正确内容 ==
+v=2   status=MISS  key=/norm/static/app.js?v=2                              body=body=v2 enc=identity
+
+== G 因人而异的响应（/private/）：private 不进公共缓存 ==
+alice status=MISS  key=/private/order                                       body=user=alice
+bob   status=MISS  key=/private/order                                       body=user=bob
+
+cleanup: removed local container luban93-key-18090-223924

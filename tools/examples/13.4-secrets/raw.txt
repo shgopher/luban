@@ -1,0 +1,100 @@
+13.4 密钥与凭证管理：原始回显
+================================
+
+本机：go version go1.27.1 darwin/arm64
+远程：Ubuntu 24.04.1 / go version go1.24.5 linux/amd64 / Vault v1.18.3
+
+--- 原理版：本机 go run . ---
+缓存旧凭证的剩余 TTL 之和：55 秒
+单密钥：旧 key 立即下线：55/200 次鉴权失败
+双密钥：旧 key 保留 20 秒：0/200 次鉴权失败
+
+--- 原理版：远程 go run . ---
+缓存旧凭证的剩余 TTL 之和：55 秒
+单密钥：旧 key 立即下线：55/200 次鉴权失败
+双密钥：旧 key 保留 20 秒：0/200 次鉴权失败
+
+两端逐字一致 sha1：be86d5895fb2c1259fd4c61a3841dcb34ca3dabd
+
+--- 生产版：远程 Vault 版本 ---
+Vault v1.18.3 (7ae4eca5403bf574f142cd8f987b8d83bafcd1de), built 2024-12-16T14:00:53Z
+
+--- 生产版：vault status（节选） ---
+Key             Value
+---             -----
+Version         1.18.3
+Storage Type    inmem
+Sealed          false
+Initialized     true
+
+--- 生产版：写策略与密钥 ---
+Success! Enabled the file audit device at: file/
+Success! Uploaded policy: app-read
+Success! Uploaded policy: other-only
+===== Secret Path =====
+secret/data/app/config
+======= Metadata =======
+Key                Value
+---                -----
+created_time       2026-12-14T09:07:46.496225629Z
+version            1
+
+--- 生产版：短期令牌属性（token 打码） ---
+policies=app-read,default ttl=300 token=hvs.CAESIIbB...
+另一个实验令牌 ttl=2
+
+--- 生产版：有效令牌读取 ---
+===== Secret Path =====
+secret/data/app/config
+======= Data =======
+Key            Value
+---            -----
+db_password    S3cr!t-2026-12-14
+owner          orders
+exit=0
+
+--- 生产版：审计日志请求路径计数 ---
+      6 auth/token/create
+      4 sys/internal/ui/mounts/secret
+      4 secret/data/app/config
+      2 sys/policies/acl/other-only
+      2 sys/policies/acl/app-read
+      1 sys/audit/test
+
+--- 生产版失败路径一：ttl=2s 的令牌过期后读取 ---
+utc_before=09:07:56
+Error making API request.
+
+URL: GET http://127.0.0.1:18234/v1/sys/internal/ui/mounts/secret
+Code: 403. Errors:
+
+* 2 errors occurred:
+	* permission denied
+	* invalid token
+
+exit=2
+utc_after=09:08:00
+
+--- 生产版失败路径二：策略不匹配 ---
+Error reading secret/data/app/config: Error making API request.
+
+URL: GET http://127.0.0.1:18234/v1/secret/data/app/config
+Code: 403. Errors:
+
+* 1 error occurred:
+	* permission denied
+
+exit=2
+
+--- 生产版可退：切回有效令牌 ---
+===== Secret Path =====
+secret/data/app/config
+======= Metadata =======
+Key                Value
+---                -----
+created_time       2026-12-14T09:07:46.496225629Z
+custom_metadata    <nil>
+deletion_time      n/a
+destroyed          false
+version            1
+exit=0

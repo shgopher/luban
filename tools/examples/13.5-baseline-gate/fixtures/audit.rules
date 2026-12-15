@@ -1,0 +1,5 @@
+-a always,exit -F arch=b64 -S execve -k exec
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+-w /usr/bin/sudo -p x -k privilege
+-w /etc/ssh/sshd_config -p wa -k sshd_config

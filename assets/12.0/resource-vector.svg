@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="资源向量与碎片示意：十台机器每台剩三核，总量三十核，但八核任务一台都放不下；整理后三台全空可放">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">总量够，不等于放得下</text>
+  <text x="340" y="50" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534e">任务要 8 核连续；每台机器的空闲核是独立的，不能跨机器拼</text>
+
+  <g font-family="sans-serif" font-size="11">
+    <text x="40" y="82" font-size="13" font-weight="bold" fill="#b45309">整理前：10 台各剩 3 核</text>
+    <!-- 10 个小条：每个 10 格里 7 用 3 空 -->
+    <g>
+      <g id="row1">
+        <rect x="40" y="92" width="60" height="16" fill="#0f766e"/><rect x="100" y="92" width="26" height="16" fill="#fef3c7" stroke="#b45309"/>
+        <rect x="140" y="92" width="60" height="16" fill="#0f766e"/><rect x="200" y="92" width="26" height="16" fill="#fef3c7" stroke="#b45309"/>
+        <rect x="240" y="92" width="60" height="16" fill="#0f766e"/><rect x="300" y="92" width="26" height="16" fill="#fef3c7" stroke="#b45309"/>
+        <rect x="340" y="92" width="60" height="16" fill="#0f766e"/><rect x="400" y="92" width="26" height="16" fill="#fef3c7" stroke="#b45309"/>
+        <rect x="440" y="92" width="60" height="16" fill="#0f766e"/><rect x="500" y="92" width="26" height="16" fill="#fef3c7" stroke="#b45309"/>
+        <rect x="540" y="92" width="60" height="16" fill="#0f766e"/><rect x="600" y="92" width="26" height="16" fill="#fef3c7" stroke="#b45309"/>
+      </g>
+    </g>
+    <text x="40" y="132" font-size="12" fill="#57534e">空闲总量 = 10 × 3 = 30 核（占 100 核的 30%）；单机最大连续空闲 = 3 核 &lt; 8 核 → 放得下 0 台</text>
+
+    <text x="40" y="176" font-size="13" font-weight="bold" fill="#1d4ed8">整理后：30 个空闲核集中到 3 台空机器</text>
+    <rect x="40" y="188" width="130" height="18" fill="#dbeafe" stroke="#1d4ed8"/><text x="105" y="202" text-anchor="middle" fill="#1d4ed8">a 10 核全空</text>
+    <rect x="182" y="188" width="130" height="18" fill="#dbeafe" stroke="#1d4ed8"/><text x="247" y="202" text-anchor="middle" fill="#1d4ed8">b 10 核全空</text>
+    <rect x="324" y="188" width="130" height="18" fill="#dbeafe" stroke="#1d4ed8"/><text x="389" y="202" text-anchor="middle" fill="#1d4ed8">c 10 核全空</text>
+    <text x="480" y="202" fill="#57534e">其余 7 台塞满</text>
+    <text x="40" y="228" font-size="12" fill="#57534e">同样 30 核空闲，连续块最大 10 核 ≥ 8 核 → 放得下 3 台。碎片本身就是一种浪费。</text>
+
+    <!-- 图例 -->
+    <rect x="40" y="256" width="16" height="16" fill="#0f766e"/><text x="62" y="268" fill="#57534e">已分配</text>
+    <rect x="140" y="256" width="16" height="16" fill="#fef3c7" stroke="#b45309"/><text x="162" y="268" fill="#57534e">零散空闲（拼不成整块）</text>
+    <rect x="350" y="256" width="16" height="16" fill="#dbeafe" stroke="#1d4ed8"/><text x="372" y="268" fill="#57534e">整理后的连续空闲</text>
+  </g>
+  <text x="340" y="306" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#78716c">资源向量把「CPU、内存」写成一组数；约束过滤先看每台机器能否单独放下这个向量</text>
+</svg>

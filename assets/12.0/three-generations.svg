@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="三代调度架构对比：单体一个大脑串行决策，两层由上层报价下层挑，共享状态多调度器读同一份状态提交时校验冲突">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">三代决策架构：同一批 12 个任务，各做多少次动作</text>
+  <text x="340" y="50" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534e">决策点越多，吞吐越高；付出的代价从「慢」换成「浪费」再换成「冲突」</text>
+
+  <g font-family="sans-serif">
+    <!-- 单体 -->
+    <rect x="30" y="72" width="200" height="256" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="130" y="98" text-anchor="middle" font-size="15" font-weight="bold" fill="#0f766e">单体调度</text>
+    <text x="130" y="116" text-anchor="middle" font-size="11" fill="#78716c">Borg 式 · 一个大脑</text>
+    <rect x="78" y="134" width="104" height="34" rx="6" fill="#0f766e"/>
+    <text x="130" y="156" text-anchor="middle" font-size="12" fill="#ffffff">唯一决策点</text>
+    <g stroke="#0f766e" stroke-width="1.4" fill="none">
+      <line x1="100" y1="168" x2="64" y2="206"/><line x1="115" y1="168" x2="104" y2="206"/>
+      <line x1="130" y1="168" x2="144" y2="206"/><line x1="145" y1="168" x2="184" y2="206"/>
+    </g>
+    <g fill="#fef3c7" stroke="#b45309">
+      <rect x="48" y="206" width="32" height="24" rx="4"/><rect x="88" y="206" width="32" height="24" rx="4"/>
+      <rect x="128" y="206" width="32" height="24" rx="4"/><rect x="168" y="206" width="32" height="24" rx="4"/>
+    </g>
+    <text x="130" y="256" text-anchor="middle" font-size="11" fill="#57534e">任务排队，一次只拍一个</text>
+    <text x="130" y="278" text-anchor="middle" font-size="12" fill="#0f766e">12 次决策 · 0 冲突</text>
+    <text x="130" y="300" text-anchor="middle" font-size="11" fill="#b45309">代价：吞吐上限 + 单点</text>
+
+    <!-- 两层 -->
+    <rect x="240" y="72" width="200" height="256" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="340" y="98" text-anchor="middle" font-size="15" font-weight="bold" fill="#b45309">两层调度</text>
+    <text x="340" y="116" text-anchor="middle" font-size="11" fill="#78716c">Mesos 式 · 上层报价</text>
+    <rect x="278" y="134" width="124" height="30" rx="6" fill="#b45309"/>
+    <text x="340" y="154" text-anchor="middle" font-size="12" fill="#ffffff">资源 offer（会过期）</text>
+    <g stroke="#b45309" stroke-width="1.4" fill="none">
+      <line x1="320" y1="164" x2="286" y2="200"/><line x1="360" y1="164" x2="394" y2="200"/>
+    </g>
+    <g>
+      <rect x="262" y="200" width="56" height="28" rx="6" fill="#fff7ed" stroke="#b45309"/>
+      <text x="290" y="219" text-anchor="middle" font-size="10" fill="#b45309">框架 A</text>
+      <rect x="366" y="200" width="56" height="28" rx="6" fill="#fff7ed" stroke="#b45309"/>
+      <text x="394" y="219" text-anchor="middle" font-size="10" fill="#b45309">框架 B</text>
+    </g>
+    <text x="340" y="256" text-anchor="middle" font-size="11" fill="#57534e">犹豫就过期，资源要重报</text>
+    <text x="340" y="278" text-anchor="middle" font-size="12" fill="#b45309">15 次 offer（过期 3）</text>
+    <text x="340" y="300" text-anchor="middle" font-size="11" fill="#b45309">代价：过期窗口的浪费</text>
+
+    <!-- 共享状态 -->
+    <rect x="450" y="72" width="200" height="256" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="550" y="98" text-anchor="middle" font-size="15" font-weight="bold" fill="#1d4ed8">共享状态</text>
+    <text x="550" y="116" text-anchor="middle" font-size="11" fill="#78716c">Omega 式 · 并发提交</text>
+    <g fill="#dbeafe" stroke="#1d4ed8">
+      <rect x="474" y="134" width="60" height="26" rx="6"/><rect x="566" y="134" width="60" height="26" rx="6"/>
+    </g>
+    <text x="504" y="152" text-anchor="middle" font-size="10" fill="#1d4ed8">调度器 1</text>
+    <text x="596" y="152" text-anchor="middle" font-size="10" fill="#1d4ed8">调度器 2</text>
+    <rect x="486" y="180" width="128" height="30" rx="6" fill="#1d4ed8"/>
+    <text x="550" y="200" text-anchor="middle" font-size="11" fill="#ffffff">同一份状态 + 校验</text>
+    <g stroke="#1d4ed8" stroke-width="1.4" fill="none">
+      <line x1="504" y1="160" x2="524" y2="179"/><line x1="596" y1="160" x2="576" y2="179"/>
+    </g>
+    <text x="550" y="232" text-anchor="middle" font-size="11" fill="#57534e">都读快照，提交时比对版本</text>
+    <text x="550" y="256" text-anchor="middle" font-size="12" fill="#1d4ed8">16 次提交（冲突 4）</text>
+    <text x="550" y="278" text-anchor="middle" font-size="11" fill="#b45309">撞车就重试，靠版本号判</text>
+    <text x="550" y="300" text-anchor="middle" font-size="11" fill="#b45309">代价：冲突重试的开销</text>
+  </g>
+  <text x="340" y="348" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#78716c">三代不是「谁替代谁」，而是把同一个取舍往不同方向推：串行简单、报价会浪费、并发会冲突</text>
+</svg>

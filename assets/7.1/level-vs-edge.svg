@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">水平触发与边沿触发在丢事件时的差别</title>
+  <desc id="desc">期望三个副本，现实从零开始。水平触发每轮都看当前实际与期望的差，第三个 tick 收敛；边沿触发靠事件推动，第二个事件在 watch 断线时丢了，没有后续提醒，状态永久停在一个副本。图中横轴是 tick，纵轴是实际副本数。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="28" class="b">期望 replicas=3：事件会丢，状态不会骗人</text>
+
+  <line x1="70" y1="286" x2="640" y2="286" stroke="#9ca3af"/>
+  <line x1="70" y1="80" x2="70" y2="286" stroke="#9ca3af"/>
+  <text x="40" y="92" class="m">副本数</text>
+  <text x="280" y="308" class="m">tick（每轮调谐）</text>
+  <text x="52" y="290" class="m">0</text>
+  <text x="46" y="236" class="m">1</text>
+  <text x="46" y="186" class="m">2</text>
+  <text x="46" y="136" class="m">3</text>
+  <text x="102" y="302" class="m">1</text>
+  <text x="202" y="302" class="m">2</text>
+  <text x="302" y="302" class="m">3</text>
+  <text x="402" y="302" class="m">4</text>
+  <text x="502" y="302" class="m">5</text>
+
+  <line x1="70" y1="136" x2="610" y2="136" stroke="#0f766e" stroke-dasharray="5 4"/>
+  <text x="614" y="140" class="m">期望 3</text>
+
+  <polyline points="110,236 210,186 310,136 410,136 510,136" fill="none" stroke="#0f766e" stroke-width="3"/>
+  <circle cx="110" cy="236" r="4" fill="#0f766e"/>
+  <circle cx="210" cy="186" r="4" fill="#0f766e"/>
+  <circle cx="310" cy="136" r="5" fill="#0f766e"/>
+  <text x="224" y="170" class="b">水平触发：tick 3 收敛</text>
+
+  <polyline points="110,236 210,236 310,236 410,236 510,236" fill="none" stroke="#b45309" stroke-width="3"/>
+  <circle cx="210" cy="236" r="5" fill="#b45309"/>
+  <text x="228" y="258" class="amber">边沿触发：第 2 个事件丢了，永远停在 1</text>
+
+  <line x1="210" y1="110" x2="210" y2="226" stroke="#b45309" stroke-dasharray="3 3"/>
+  <text x="158" y="104" class="amber">watch 断线，事件丢失</text>
+
+  <rect x="24" y="322" width="632" height="28" rx="6" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="38" y="340" class="t">水平触发：事件只负责喊「看一眼」；边沿触发：事件本身就是全部依据，丢了就没人再告诉你少了谁。</text>
+</svg>

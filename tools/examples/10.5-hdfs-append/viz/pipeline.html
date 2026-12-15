@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>10.5 写一个 HDFS 块：单步流水线</title>
+<style>
+  body { background: #fcfbf8; color: #1f2937; font-family: -apple-system, "PingFang SC", sans-serif; margin: 32px; }
+  h1 { font-size: 20px; color: #0f766e; }
+  #stage { display: flex; align-items: center; gap: 18px; margin: 28px 0; }
+  .node { border: 2px solid #0f766e; border-radius: 10px; padding: 14px 18px; background: #fff; min-width: 92px; text-align: center; }
+  .dn { border-color: #b45309; }
+  .active { box-shadow: 0 0 0 5px rgba(180,83,9,.18); }
+  .arrow { color: #6b7280; font-size: 22px; }
+  .flow { color: #b45309; font-weight: bold; }
+  .ack { color: #0f766e; font-weight: bold; }
+  #note { border-left: 4px solid #1d4ed8; background: #eff6ff; padding: 12px 16px; min-height: 60px; }
+  button { background: #0f766e; color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; margin-right: 8px; cursor: pointer; }
+  button:disabled { background: #9ca3af; }
+  #counter { color: #6b7280; margin-left: 12px; }
+</style>
+</head>
+<body>
+<h1>写一个 128MB 块：client → A → B → C，ack 反向回来</h1>
+<p>数据与静态关键帧同源：<code>assets/10.5/write-pipeline.svg</code>；对应程序输出：<code>tools/examples/10.5-hdfs-append/raw.txt</code>。</p>
+<div id="stage">
+  <div class="node" id="n-client">Client</div><div class="arrow">⇄</div>
+  <div class="node" id="n-nn">NameNode</div><div class="arrow">⇄</div>
+  <div class="node dn" id="n-a">A</div><div class="arrow">→</div>
+  <div class="node dn" id="n-b">B</div><div class="arrow">→</div>
+  <div class="node dn" id="n-c">C</div>
+</div>
+<div id="note"></div>
+<p>
+  <button id="prev">上一步</button><button id="next">下一步</button><button id="reset">重置</button>
+  <span id="counter"></span>
+</p>
+<p style="font-size:13px;color:#6b7280">键盘：空格 / → 下一步，← 上一步，R 重置。</p>
+<script>
+const steps = [
+  { ids: ["n-client"], note: "① Client 要写 sales.log-b00，先问 NameNode：这一块写到哪几个节点？此时磁盘上一个字节都还没发。", cls: "" },
+  { ids: ["n-nn"], note: "② NameNode 查内存账本，只回一行节点表：A,B,C（按这个顺序写）。数据不经过 NameNode。", cls: "" },
+  { ids: ["n-client", "n-a"], note: "③ 数据开跑：client → A。A 一边落盘一边把同一份字节转发给 B；客户端只发一份数据流。", cls: "flow" },
+  { ids: ["n-a", "n-b"], note: "③ A → B：流水线第二跳。A 不需要等 C 写完再转发，边收边转发，所以三份副本的写入时间接近一份。", cls: "flow" },
+  { ids: ["n-b", "n-c"], note: "③ B → C：C 是流水线最后一站，把块写盘。此时 A、B、C 各有一份。", cls: "flow" },
+  { ids: ["n-c", "n-b", "n-a"], note: "④ ack 反向：C ← B ← A ← client。只有 ack 回到客户端，这一次追加才算成功；中途任一段失败，客户端重试这一块。", cls: "ack" },
+];
+let i = 0;
+function render() {
+  document.querySelectorAll(".node").forEach(n => n.classList.remove("active"));
+  steps[i].ids.forEach(id => document.getElementById(id).classList.add("active"));
+  document.getElementById("note").textContent = steps[i].note;
+  document.getElementById("counter").textContent = (i + 1) + " / " + steps.length;
+  document.getElementById("prev").disabled = i === 0;
+  document.getElementById("next").disabled = i === steps.length - 1;
+  const all = document.querySelectorAll(".arrow");
+  all.forEach(a => { a.className = "arrow " + steps[i].cls; });
+}
+document.getElementById("next").onclick = () => { if (i < steps.length - 1) { i++; render(); } };
+document.getElementById("prev").onclick = () => { if (i > 0) { i--; render(); } };
+document.getElementById("reset").onclick = () => { i = 0; render(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); document.getElementById("next").click(); }
+  if (e.key === "ArrowLeft") { document.getElementById("prev").click(); }
+  if (e.key.toLowerCase() === "r") { document.getElementById("reset").click(); }
+});
+render();
+</script>
+</body>
+</html>

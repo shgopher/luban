@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260" role="img" aria-labelledby="title desc">
+  <title id="title">租期与续租的 50% 线</title>
+  <desc id="desc">租期从 0 到 21600 秒，50% 即 10800 秒处客户端单播向原服务器续租，成功则按新租期刷新；7/8 即 18900 秒处广播找任一服务器；100% 即 21600 秒还没续上则地址失效，从 Discover 重来。提前到一半是留出重试预算。</desc>
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .blue{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1d4ed8}
+  </style>
+  <text x="24" y="28" class="b">租期 21600 秒（6 小时）—— 为什么提前到一半就续租？</text>
+
+  <!-- 时间轴 -->
+  <line x1="60" y1="120" x2="620" y2="120" stroke="#9ca3af" stroke-width="3"/>
+  <polygon points="620,120 610,115 610,125" fill="#9ca3af"/>
+  <!-- 阶段色块 -->
+  <rect x="60" y="112" width="280" height="16" fill="#0f766e" opacity="0.75"/>
+  <rect x="340" y="112" width="168" height="16" fill="#1d4ed8" opacity="0.7"/>
+  <rect x="508" y="112" width="112" height="16" fill="#b45309" opacity="0.75"/>
+
+  <!-- 0 -->
+  <circle cx="60" cy="120" r="5" fill="#374151"/>
+  <text x="44" y="150" class="m">0</text>
+  <text x="30" y="166" class="t">拿到地址</text>
+  <!-- T1 -->
+  <circle cx="340" cy="120" r="7" fill="#0f766e"/>
+  <line x1="340" y1="120" x2="340" y2="88" stroke="#0f766e" stroke-dasharray="4,3"/>
+  <text x="250" y="80" class="b">T1 = 50% = 10800 秒（3 小时）</text>
+  <text x="268" y="100" class="m">单播直达原服务器续租</text>
+  <!-- T2 -->
+  <circle cx="508" cy="120" r="6" fill="#1d4ed8"/>
+  <line x1="508" y1="120" x2="508" y2="88" stroke="#1d4ed8" stroke-dasharray="4,3"/>
+  <text x="440" y="80" class="blue">T2 = 7/8 = 18900 秒</text>
+  <text x="430" y="100" class="m">广播找任一服务器</text>
+  <!-- 100% -->
+  <circle cx="620" cy="120" r="6" fill="#b45309"/>
+  <text x="548" y="150" class="amber">100% = 21600 秒</text>
+
+  <rect x="60" y="186" width="560" height="56" rx="8" fill="#fdf3e7" stroke="#b45309"/>
+  <text x="74" y="208" class="amber">关键：提前到一半是留出重试预算</text>
+  <text x="74" y="228" class="t">原服务器不响应时，客户端还有半个租期去找别的服务器；若等到 100% 才续，地址一过期，正在跑的连接全部作废，只能从 Discover 重来。</text>
+</svg>

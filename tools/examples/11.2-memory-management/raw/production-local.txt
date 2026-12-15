@@ -1,0 +1,17 @@
+== baseline ==
+ubuntu=24.04 page=4096 overcommit=1
+smaps_fields=Rss: Pss: Private_Dirty: Anonymous: 
+map_pages=2048 map_ok=yes
+rss_delta_ge_pages=yes
+minor_fault_delta_ge_pages=yes
+bad_mmap_err=ENOMEM
+bad_exit=0
+== limited ==
+memory_max=67108864 swap_max=0
+oom_child_exit=137
+oom_kill=1
+== rollback ==
+rollback_memory_max=max rollback_swap_max=max
+map_pages=2048 map_ok=yes
+rss_delta_ge_pages=yes
+minor_fault_delta_ge_pages=yes

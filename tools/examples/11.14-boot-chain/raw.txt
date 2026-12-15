@@ -1,0 +1,139 @@
+=== PRINCIPLE_LOCAL (Go 1.27.1 darwin/arm64) ===
+A grub=1 linux=0 dracut=0 target=0 -> 引导器
+B grub=0 linux=0 dracut=0 target=0 -> 固件或内核解压
+C grub=0 linux=1 dracut=1 target=0 -> initramfs 与根切换
+D grub=0 linux=1 dracut=0 target=1 -> 1 号进程与 target
+E grub=0 linux=1 dracut=0 target=0 -> 内核初始化
+
+SHA1_PRINCIPLE_LOCAL=2bd036dd6a5584c2c0426f9251bd64e63f12824f
+
+=== PRINCIPLE_REMOTE (Ubuntu 24.04.1 / Go 1.24.5 linux/amd64) ===
+A grub=1 linux=0 dracut=0 target=0 -> 引导器
+B grub=0 linux=0 dracut=0 target=0 -> 固件或内核解压
+C grub=0 linux=1 dracut=1 target=0 -> initramfs 与根切换
+D grub=0 linux=1 dracut=0 target=1 -> 1 号进程与 target
+E grub=0 linux=1 dracut=0 target=0 -> 内核初始化
+
+SHA1_PRINCIPLE_REMOTE=2bd036dd6a5584c2c0426f9251bd64e63f12824f
+
+=== PRODUCTION_REMOTE (root@189.24.91.75, Ubuntu 24.04.1 / kernel 6.8.0-48) ===
+
+=== ENV ===
+2026-12-14T13:16:33Z
+decn2JoL49VcE
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.1 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+/usr/local/bin/go
+go version go1.24.5 linux/amd64
+
+=== TOOLS ===
+systemd-analyze -> /usr/bin/systemd-analyze
+grub-mkconfig -> /usr/sbin/grub-mkconfig
+grub2-mkconfig -> MISSING
+dracut -> MISSING
+lsinitrd -> MISSING
+efibootmgr -> /usr/bin/efibootmgr
+strace -> /usr/bin/strace
+
+=== BOOT_FACTS ===
+cmdline: BOOT_IMAGE=/boot/vmlinuz-6.8.0-48-generic root=UUID=2a6b8daa-1d70-43b6-84e1-8d987d9f1411 ro console=tty1 console=ttyS0
+pid1: systemd
+uptime: 2002417.88 1886728.93
+dmesg_head: [1924015.232509] br-4ae2a475fec4: port 7(vethbe26a61) entered disabled state
+journal_linux_version: NOT_IN_BUFFER
+ls: cannot access '/sys/firmware/efi': No such file or directory
+EFI variables are not supported on this system.
+
+=== KERNEL_VERSION ===
+Linux version 6.8.0-48-generic (buildd@lcy02-amd64-010) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.2.0-23ubuntu4) 13.2.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024
+
+=== SYSTEMD ===
+Startup finished in 3.547s (kernel) + 2min 35.639s (userspace) = 2min 39.187s
+graphical.target reached after 16.790s in userspace.
+--- blame top 5 ---
+3w 1d 2h 33min 19.581s snapd.service
+      20h 15min 4.471s dev-loop3.device
+          2min 18.841s cloud-final.service
+               27.046s apt-daily.service
+                7.141s apt-daily-upgrade.service
+--- is-system-running ---
+running
+
+=== SNAPD_TIMESTAMPS ===
+LoadState=loaded
+ActiveState=active
+SubState=running
+ActiveEnterTimestamp=Sun 2026-12-13 11:58:26 UTC
+ActiveEnterTimestampMonotonic=1911331735875
+InactiveEnterTimestamp=Sat 2026-11-21 09:25:07 UTC
+
+=== CGROUP ===
+cgroup2 on /sys/fs/cgroup type cgroup2 (rw,nosuid,nodev,noexec,relatime,nsdelegate,memory_recursiveprot)
+controllers: cpuset cpu io memory hugetlb pids rdma misc
+
+=== KERNEL_STATE ===
+THP: always [madvise] never
+panic: 10
+panic_on_oops: 1
+kexec_crash_loaded: 0
+consoles: ttyS0                -W- (EC p a)    4:64
+tty1                 -WU (E  p  )    4:1
+default_grub_cmdline: GRUB_CMDLINE_LINUX=""
+strace_openat:
+2078021 openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+2078021 openat(AT_FDCWD, "/lib/x86_64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3
+2078021 openat(AT_FDCWD, "/proc/cmdline", O_RDONLY) = 3
+
+=== GRUB_DRY_RUN ===
+Sourcing file `/etc/default/grub'
+Sourcing file `/etc/default/grub.d/50-cloudimg-settings.cfg'
+Generating grub configuration file ...
+Found linux image: /boot/vmlinuz-6.8.0-155-generic
+Found initrd image: /boot/initrd.img-6.8.0-155-generic
+Found linux image: /boot/vmlinuz-6.8.0-48-generic
+Found initrd image: /boot/initrd.img-6.8.0-48-generic
+Warning: os-prober will not be executed to detect other bootable partitions.
+Systems on them will not be added to the GRUB boot configuration.
+Check GRUB_DISABLE_OS_PROBER documentation entry.
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+GRUB_EXIT=0
+258 /tmp/luban-11.14-grub.cfg
+57ab284a4c570f84843e4bf0c541ec079648c70b  /tmp/luban-11.14-grub.cfg
+generated_entries:
+	linux	/boot/vmlinuz-6.8.0-155-generic root=UUID=2a6b8daa-1d70-43b6-84e1-8d987d9f1411 ro  console=tty1 console=ttyS0
+	initrd	/boot/initrd.img-6.8.0-155-generic
+		linux	/boot/vmlinuz-6.8.0-155-generic root=UUID=2a6b8daa-1d70-43b6-84e1-8d987d9f1411 ro  console=tty1 console=ttyS0
+		initrd	/boot/initrd.img-6.8.0-155-generic
+
+=== FAIL_BAD_OUTPUT_PATH ===
+Sourcing file `/etc/default/grub'
+Sourcing file `/etc/default/grub.d/50-cloudimg-settings.cfg'
+/usr/sbin/grub-mkconfig: 279: cannot create /proc/1/grub.cfg.new: Directory nonexistent
+BAD_EXIT=2
+
+=== FAIL_MISSING_DRACUT ===
+bash: line 65: dracut: command not found
+DRACUT_EXIT=127
+
+=== ROLLBACK_REHEARSAL ===
+dirty_lines=259
+ROLLBACK_CMP_EXIT=0
+57ab284a4c570f84843e4bf0c541ec079648c70b  /tmp/luban-11.14-rollback/grub.cfg.bak
+57ab284a4c570f84843e4bf0c541ec079648c70b  /tmp/luban-11.14-rollback/grub.cfg.work
+
+=== DONE ===
+
+=== CONTAINER_LOCAL (alpine:3.20 / Docker Desktop LinuxKit host) ===
+===CONTAINER===
+7.0.14-linuxkit
+PID1=sh
+ls: /boot: No such file or directory
+CMD=init=/initd loglevel=1 root=/dev/vdb rootfstype=erofs ro vsyscall=emulate panic=0 eth0.dhcp eth1.dhcp linuxkit.unified_cgroup_hierarchy=1 console=hvc0 virtio_net.disable_csum=1 slub_min_order=2 page_reporting.page_reporting_order=2 vpnkit.connect=connect://2/1999 com.docker.VMID=c59f4b33-04e9-4150-83de-ea395e84ab84
+UPTIME=2.31 13.72
+systemd-analyze: not found
+0::/

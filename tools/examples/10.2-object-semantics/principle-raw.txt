@@ -1,0 +1,21 @@
+===== 1 PUT 整份替换 =====
+PUT#1 HTTP=200 PUT ok ETag="5d41402abc4b2a76b9719d911017c592"
+GET#1 HTTP=200 body=hello ETag="5d41402abc4b2a76b9719d911017c592"
+PUT#2 HTTP=200 PUT ok ETag="7d793037a0760186574b0282f2f435e7"
+GET#2 HTTP=200 body=world ETag="7d793037a0760186574b0282f2f435e7"
+===== 2 条件写 =====
+PUT if-none-match=* 已存在 HTTP=412 PreconditionFailed ETag=
+PUT if-none-match=* 新key HTTP=200 PUT ok ETag="460eac581b973f909093f57362197e47"
+===== 3 ETag：整份 vs 分片 =====
+part aaa md5 = 47bce5c74f589f4867dbd57e9ca9f808
+part bbb md5 = 08f8e0260c64418510cefb2b06eee5cd
+whole aaabbb md5 = 6547436690a26a399603a7096e876a2d
+multipart ETag = 77416637edc333cd5c84aa63710aff30-2
+===== 4 list 分页 max-keys=2 =====
+page1 HTTP=200 keys=[p/a1 p/a2] truncated=true next=p/a3
+page2 HTTP=200 keys=[p/a3 p/a4] truncated=true next=p/a5
+page3 HTTP=200 keys=[p/a5] truncated=false next=
+===== 5 DELETE 幂等 =====
+delete#1 HTTP=204
+delete#2 HTTP=204
+GET after delete HTTP=404 body=NotFound ETag=

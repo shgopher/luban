@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">四问决策树：先按访问语义排除，再谈价格</text>
+  <rect x="250" y="48" width="180" height="40" rx="6" fill="#0f766e"/>
+  <text x="340" y="73" text-anchor="middle" font-size="13" fill="#ffffff">数据要原地随机写吗？</text>
+  <path d="M340 88 L340 106 L150 106 L150 126" stroke="#64748b" fill="none" marker-end="url(#a)"/>
+  <path d="M340 88 L340 106 L530 106 L530 126" stroke="#64748b" fill="none" marker-end="url(#a)"/>
+  <text x="200" y="102" font-size="11" fill="#b45309">是</text>
+  <text x="470" y="102" font-size="11" fill="#1d4ed8">否</text>
+  <rect x="70" y="126" width="160" height="46" rx="6" fill="#0f766e"/>
+  <text x="150" y="145" text-anchor="middle" font-size="13" fill="#ffffff">块存储</text>
+  <text x="150" y="162" text-anchor="middle" font-size="11" fill="#e2f5f1">数据库 / WAL / 系统盘</text>
+  <rect x="450" y="126" width="160" height="46" rx="6" fill="#1d4ed8"/>
+  <text x="530" y="145" text-anchor="middle" font-size="13" fill="#ffffff">多机共享目录？</text>
+  <text x="530" y="162" text-anchor="middle" font-size="11" fill="#dbeafe">是 → 文件存储</text>
+  <path d="M530 172 L530 190 L340 190 L340 210" stroke="#64748b" fill="none" marker-end="url(#a)"/>
+  <text x="365" y="186" font-size="11" fill="#1d4ed8">否</text>
+  <rect x="250" y="210" width="180" height="46" rx="6" fill="#1d4ed8"/>
+  <text x="340" y="229" text-anchor="middle" font-size="13" fill="#ffffff">一次写多次读、按 URL 取？</text>
+  <text x="340" y="246" text-anchor="middle" font-size="11" fill="#dbeafe">是 → 对象存储</text>
+  <path d="M340 256 L340 276" stroke="#64748b" fill="none" marker-end="url(#a)"/>
+  <rect x="250" y="276" width="180" height="40" rx="6" fill="#b45309"/>
+  <text x="340" y="301" text-anchor="middle" font-size="12" fill="#ffffff">规模 PB 级？→ 对象（近乎无限扩展）</text>
+  <rect x="70" y="340" width="540" height="42" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="340" y="358" text-anchor="middle" font-size="12" fill="#334155">语义不匹配的方案，性能再好也用不了</text>
+  <text x="340" y="374" text-anchor="middle" font-size="11" fill="#64748b">块与库在「图片」负载上不是慢，而是用法不成立</text>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#64748b"/></marker></defs>
+</svg>

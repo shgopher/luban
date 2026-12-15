@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 370" width="1100" height="370" role="img" aria-label="从复位向量到 start_kernel 的早期启动链">
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="370" fill="#fcfbf8"/>
+  <text x="36" y="48" font-size="24" font-weight="700" fill="#1f2937" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">内核接管之前：模式切换是引导器的活</text>
+  <text x="36" y="78" font-size="14" fill="#4b5563" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">实模式只有 1MB；压缩内核与解压后的映像都放不下，所以先切实模式到保护模式</text>
+
+  <g font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+    <rect x="36" y="120" width="180" height="92" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+    <text x="126" y="151" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">复位向量</text>
+    <text x="126" y="178" text-anchor="middle" font-size="13" fill="#374151" font-family="monospace">CS=FFFF IP=0000</text>
+    <text x="126" y="199" text-anchor="middle" font-size="13" fill="#374151" font-family="monospace">→ 0xFFFF0</text>
+
+    <rect x="266" y="120" width="180" height="92" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+    <text x="356" y="151" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">固件</text>
+    <text x="356" y="178" text-anchor="middle" font-size="13" fill="#374151">BIOS 中断 或 UEFI 服务</text>
+    <text x="356" y="199" text-anchor="middle" font-size="13" fill="#6b7280">找启动设备</text>
+
+    <rect x="496" y="120" width="180" height="92" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+    <text x="586" y="151" text-anchor="middle" font-size="17" font-weight="700" fill="#b45309">GRUB 分段</text>
+    <text x="586" y="178" text-anchor="middle" font-size="13" fill="#374151" font-family="monospace">boot.img → core.img</text>
+    <text x="586" y="199" text-anchor="middle" font-size="13" fill="#374151" font-family="monospace">real_to_prot</text>
+
+    <rect x="726" y="120" width="180" height="92" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+    <text x="816" y="151" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">保护模式</text>
+    <text x="816" y="178" text-anchor="middle" font-size="13" fill="#374151">开 Gate A20 与分页</text>
+    <text x="816" y="199" text-anchor="middle" font-size="13" fill="#374151">段基址来自 GDT</text>
+
+    <rect x="946" y="120" width="118" height="92" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5"/>
+    <text x="1005" y="151" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">内核</text>
+    <text x="1005" y="178" text-anchor="middle" font-size="13" fill="#374151">自解压</text>
+    <text x="1005" y="199" text-anchor="middle" font-size="13" fill="#374151">start_kernel</text>
+  </g>
+
+  <g stroke="#b45309" stroke-width="2" marker-end="url(#arrow2)">
+    <line x1="218" y1="166" x2="262" y2="166"/>
+    <line x1="448" y1="166" x2="492" y2="166"/>
+    <line x1="678" y1="166" x2="722" y2="166"/>
+    <line x1="908" y1="166" x2="942" y2="166"/>
+  </g>
+
+  <g font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#4b5563">
+    <text x="36" y="265">地址算法：段基址 ×16 + 偏移 = 0xFFFF×16 + 0x0000 = 0xFFFF0，落在 1MB 顶端的 ROM 里。</text>
+    <text x="36" y="295">不开 Gate A20 时，超过 1MB 的访问会绕回低端；这不叫“内存坏了”，是第 21 根地址线没生效。</text>
+    <text x="36" y="325">64 位还要再进 long mode：PAE + EFER.LME + 开分页；这一步没做完，就没有每个进程独立的地址空间。</text>
+  </g>
+</svg>

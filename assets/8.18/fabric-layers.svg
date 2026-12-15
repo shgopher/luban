@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .core{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .warn{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;font-weight:700;fill:#0f766e}
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;fill:#1d4ed8}
+    .a{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow)}
+    .d{stroke:#b45309;stroke-width:2;stroke-dasharray:5 4}
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/></marker></defs>
+  <text x="24" y="28" class="h">传统三层数据中心：从国境口岸到机架，逐段买冗余</text>
+
+  <rect x="24" y="46" width="632" height="46" class="warn"/>
+  <text x="40" y="66" class="t">运营商出口 · 边界路由器（多台 / 多运营商，跑 BGP）</text>
+  <text x="40" y="84" class="m">单点：只接一家 → 这家抖动全站断</text>
+
+  <line x1="340" y1="92" x2="340" y2="108" class="a"/>
+  <rect x="24" y="108" width="632" height="40" class="box"/>
+  <text x="40" y="133" class="t">安全与分发 · 入侵检测 / DDoS 防护 / 负载均衡</text>
+
+  <line x1="340" y1="148" x2="340" y2="164" class="a"/>
+  <rect x="24" y="164" width="632" height="40" class="core"/>
+  <text x="40" y="189" class="t">核心层 · 多组核心交换机，与汇聚全互连（互联可用区）</text>
+
+  <line x1="340" y1="204" x2="340" y2="220" class="a"/>
+  <rect x="24" y="220" width="632" height="40" class="box"/>
+  <text x="40" y="245" class="t">汇聚层 · 成对部署，把多个机架汇成一个 POD（二层域边界）</text>
+
+  <line x1="170" y1="260" x2="170" y2="276" class="a"/>
+  <line x1="510" y1="260" x2="510" y2="276" class="a"/>
+  <rect x="80" y="276" width="180" height="40" class="box"/>
+  <text x="96" y="301" class="t">接入层 · TOR（机架顶）</text>
+  <rect x="420" y="276" width="180" height="40" class="box"/>
+  <text x="436" y="301" class="t">接入层 · TOR（机架顶）</text>
+
+  <line x1="170" y1="316" x2="170" y2="330" class="a"/>
+  <line x1="510" y1="316" x2="510" y2="330" class="a"/>
+  <rect x="80" y="330" width="180" height="26" class="warn"/>
+  <text x="92" y="348" class="m">服务器：双网卡 bond</text>
+  <rect x="420" y="330" width="180" height="26" class="warn"/>
+  <text x="432" y="348" class="m">服务器：双网卡 bond</text>
+
+  <text x="300" y="305" class="m" style="fill:#b45309">每加一层冗余 = 多一个环</text>
+</svg>

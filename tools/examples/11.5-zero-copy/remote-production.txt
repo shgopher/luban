@@ -1,0 +1,27 @@
+== 环境 ==
+Linux 6.8.0-48-generic
+go version go1.24.5 linux/amd64
+strace -- version 6.8
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.7
+== 载荷 ==
+bytes=12582912
+sha1=9f3604a423f97d93ed5f0f4d60bab9f57d540c79
+== 网卡 scatter-gather（SG-DMA 的前提）==
+default_if=ens17
+scatter-gather: on
+	tx-scatter-gather: on
+	tx-scatter-gather-fraglist: off [fixed]
+== 路径一：原样发送 ==
+HTTP=200 bytes=12582912
+plain sendfile=7 payload_fd=7 payload_read=2 socket_fd=4 socket_write=2
+== 路径二：gzip 改写，数据必须进用户态 ==
+HTTP=200 bytes=12256
+gzip sendfile=0 payload_fd=7 payload_read=2 socket_fd=4 socket_write=5
+== 路径三：强制关闭 io.ReaderFrom，退回缓冲拷贝 ==
+HTTP=200 bytes=12582912
+nowrap sendfile=0 payload_fd=7 payload_read=385 socket_fd=4 socket_write=386
+== 路径四：单段 Range 请求（仍是 ServeFile）==
+HTTP=206 bytes=1024
+range sendfile=1 payload_fd=7 payload_read=2 socket_fd=4 socket_write=2
+== 进程清理核查 ==
+no zcserver left

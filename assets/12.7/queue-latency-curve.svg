@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="M/M/1 排队延迟随利用率上升曲线，0.5 倍到 0.99 倍对应 2 倍到 100 倍服务时间">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#1f2937">集中式的账：利用率越高，延迟越爆</text>
+  <text x="340" y="48" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="#6b7280">纵轴＝平均响应时间 / 服务时间（M/M/1 的 1/(1-ρ)）</text>
+
+  <!-- axes -->
+  <line x1="70" y1="300" x2="640" y2="300" stroke="#374151" stroke-width="1.5"/>
+  <line x1="70" y1="300" x2="70" y2="70" stroke="#374151" stroke-width="1.5"/>
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">
+    <text x="70" y="318">0.5</text><text x="212" y="318">0.8</text><text x="284" y="318">0.9</text>
+    <text x="355" y="318">0.95</text><text x="498" y="318">0.99</text>
+    <text x="390" y="338">利用率 ρ</text>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#6b7280" text-anchor="end">
+    <text x="62" y="294">1</text><text x="62" y="222">10</text><text x="62" y="150">50</text><text x="62" y="80">100</text>
+  </g>
+  <g stroke="#e5e7eb" stroke-width="1">
+    <line x1="70" y1="224" x2="640" y2="224"/><line x1="70" y1="150" x2="640" y2="150"/><line x1="70" y1="76" x2="640" y2="76"/>
+  </g>
+
+  <!-- curve: x = 70 + (rho-0.5)/0.5*570 ; y = 300 - (val-1)/99*224 approx -->
+  <polyline points="70,292 212,259 284,224 355,155 498,76" fill="none" stroke="#b45309" stroke-width="2.5"/>
+  <g fill="#b45309">
+    <circle cx="70" cy="292" r="4"/><circle cx="212" cy="259" r="4"/>
+    <circle cx="284" cy="224" r="4"/><circle cx="355" cy="155" r="4"/>
+    <circle cx="498" cy="76" r="5"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#b45309" text-anchor="middle">
+    <text x="70" y="284">2×</text><text x="212" y="250">5×</text><text x="284" y="215">10×</text>
+    <text x="355" y="146">20×</text><text x="498" y="66">100×</text>
+  </g>
+  <rect x="380" y="96" width="250" height="60" rx="6" fill="#ffffff" stroke="#b45309"/>
+  <text x="392" y="118" font-family="system-ui,sans-serif" font-size="11" fill="#374151">ρ=0.9 时延迟已 10×；</text>
+  <text x="392" y="138" font-family="system-ui,sans-serif" font-size="11" fill="#374151">超时→重试→利用率更高→雪崩</text>
+</svg>

@@ -1,0 +1,45 @@
+### 1 装：下载固定版本 + SHA256 校验
+minio published: 7c5bd8512c6e966455b1d198209358b2d191c77a83ab377c4073281065fb855f
+minio actual:    7c5bd8512c6e966455b1d198209358b2d191c77a83ab377c4073281065fb855f
+minio checksum: PASS
+mc published: 01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891
+mc actual:    01f866e9c5f9b87c2b09116fa5d7c06695b106242d829a8bb32990c00312e891
+mc checksum: PASS
+minio version RELEASE.2025-09-07T16-13-09Z (commit-id=07c3a429bfed433e49018cb0f78a52145d4bedeb)
+mc version RELEASE.2025-08-13T08-35-41Z (commit-id=7394ce0dd2a80935aded936b09fa12cbb3cb8096)
+### 2 起：防止用默认弱口令
+health HTTP=200
+### 3 连 + 建桶
+Added `local` successfully.
+Bucket created successfully `local/photo-backup`.
+[2026-12-14 14:20:50 UTC]     0B photo-backup/
+### 3b 三条失败路径：看报错原文
+mc: <ERROR> Unable to initialize new alias from the provided credentials. The request signature we calculated does not match the signature you provided. Check your key and signing method.
+mc: <ERROR> Unable to make bucket `local/BadBucketName`. Bucket name contains invalid characters
+mc: <ERROR> Unable to initialize new alias from the provided credentials. Get "http://127.0.0.1:9999/probe-bsign-9dry1suqz2e3xch0kcci3chxdglo52/?location=": dial tcp 127.0.0.1:9999: connect: connection refused.
+### 4 验：上传下载 / 分片 / 预签名 / 生命周期
+`/root/luban-10.0-review-20261214/prod-work/note.txt` -> `local/photo-backup/demo-note.txt`
+┌───────┬─────────────┬──────────┬─────────┐
+│ Total │ Transferred │ Duration │ Speed   │
+│ 30 B  │ 30 B        │ 00m00s   │ 802 B/s │
+└───────┴─────────────┴──────────┴─────────┘
+[2026-12-14 14:20:51 UTC]    30B STANDARD demo-note.txt
+hello minio from remote linux
+`/root/luban-10.0-review-20261214/prod-work/big.bin` -> `local/photo-backup/big.bin`
+┌───────────┬─────────────┬──────────┬─────────────┐
+│ Total     │ Transferred │ Duration │ Speed       │
+│ 25.00 MiB │ 25.00 MiB   │ 00m00s   │ 42.40 MiB/s │
+└───────────┴─────────────┴──────────┴─────────────┘
+ETag      : 4807168443b1e6a526412d35def00479-2 
+hello minio from remote linux
+
+tampered HTTP=403
+Lifecycle configuration rule added with ID `dcfvmh0ingeli7o0c22g` to local/photo-backup.
+├──────────────────────┼─────────┼────────┼──────┼────────────────┼─────────────────────┤
+│ dcfvmh0ingeli7o0c22g │ Enabled │ tmp/   │ -    │              7 │ false               │
+└──────────────────────┴─────────┴────────┴──────┴────────────────┴─────────────────────┘
+### 5 退：删桶停服务
+Removed `local/photo-backup` successfully.
+curl: (7) Failed to connect to 127.0.0.1 port 9000 after 0 ms: Couldn't connect to server
+after-stop HTTP=000
+DONE

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360">
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="15" fill="#1f2937">
+    <text x="28" y="38" font-size="22" font-weight="700" fill="#0f766e">交换机：学源 MAC，按目标 MAC 查表</text>
+    <text x="28" y="62" fill="#6b7280">第一次不知道目标在哪 → 泛洪；同时记住每个帧从哪个口进来 → 下次只从那个口出去。</text>
+
+    <rect x="330" y="110" width="240" height="170" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="405" y="144" font-weight="700" fill="#1d4ed8">交换机转发表</text>
+    <line x1="350" y1="158" x2="550" y2="158" stroke="#d1d5db"/>
+    <text x="352" y="184" font-size="13">目标 MAC</text>
+    <text x="490" y="184" font-size="13">端口</text>
+    <text x="352" y="212" font-size="13">02:00:00:00:00:01</text>
+    <text x="510" y="212" font-size="13">1</text>
+    <text x="352" y="240" font-size="13">02:00:00:00:00:02</text>
+    <text x="510" y="240" font-size="13">2</text>
+    <text x="352" y="266" font-size="13" fill="#b45309">每条带老化时间（例 30000 ms）</text>
+
+    <rect x="50" y="140" width="150" height="70" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="68" y="170" font-weight="700">A · port 1</text>
+    <text x="68" y="192" font-size="13">MAC ...:01</text>
+    <rect x="700" y="140" width="150" height="70" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="718" y="170" font-weight="700">B · port 2</text>
+    <text x="718" y="192" font-size="13">MAC ...:02</text>
+    <rect x="700" y="248" width="150" height="70" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+    <text x="718" y="278">C · port 3</text>
+    <text x="718" y="300" font-size="13">第一次也泛洪到它</text>
+
+    <path d="M200 166 C260 166 280 166 330 166" fill="none" stroke="#0f766e" stroke-width="3" marker-end="url(#teal)"/>
+    <text x="224" y="154" font-size="13" fill="#0f766e">源 MAC ...:01 从口 1 进来 → 记住</text>
+
+    <path d="M570 166 C620 166 640 166 700 166" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#amber)"/>
+    <path d="M570 190 C620 250 640 282 700 282" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#gray)"/>
+    <text x="576" y="136" font-size="13" fill="#b45309">第二次命中 port 2 → 只发这里</text>
+    <text x="576" y="282" font-size="13" fill="#6b7280">泛洪时才到 port 3</text>
+
+    <defs>
+      <marker id="teal" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+      <marker id="amber" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+      <marker id="gray" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#9ca3af"/></marker>
+    </defs>
+  </g>
+</svg>

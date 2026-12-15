@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <style>
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .warn{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;font-weight:700;fill:#0f766e}
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;fill:#1d4ed8}
+    .a{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow)}
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/></marker></defs>
+  <text x="24" y="30" class="h">代理链的 XFF：每一跳只在最右端追加一段</text>
+
+  <rect x="24" y="52" width="120" height="52" class="warn"/>
+  <text x="38" y="74" class="t">客户端</text><text x="38" y="94" class="m">自称 8.8.8.8</text>
+  <line x1="144" y1="78" x2="200" y2="78" class="a"/>
+
+  <rect x="200" y="52" width="120" height="52" class="box"/>
+  <text x="214" y="74" class="t">CDN</text><text x="214" y="94" class="m">追加 1.2.3.4</text>
+  <line x1="320" y1="78" x2="376" y2="78" class="a"/>
+
+  <rect x="376" y="52" width="120" height="52" class="box"/>
+  <text x="390" y="74" class="t">LB</text><text x="390" y="94" class="m">追加 203.0.113.9</text>
+  <line x1="496" y1="78" x2="552" y2="78" class="a"/>
+
+  <rect x="552" y="52" width="104" height="52" class="box"/>
+  <text x="566" y="74" class="t">应用</text><text x="566" y="94" class="m">解析 XFF</text>
+
+  <text x="24" y="140" class="h">应用收到的X-Forwarded-For（从左到右）</text>
+  <rect x="24" y="154" width="160" height="38" class="warn"/><text x="38" y="178" class="m">8.8.8.8 客户端自称</text>
+  <rect x="190" y="154" width="180" height="38" class="box"/><text x="204" y="178" class="m">1.2.3.4 CDN追加</text>
+  <rect x="376" y="154" width="200" height="38" class="box"/><text x="390" y="178" class="m">203.0.113.9 LB追加</text>
+
+  <text x="24" y="224" class="h">从右往左数，跳过你信任的代理数</text>
+  <text x="24" y="252" class="m">信 1 跳（只信 LB）→ 1.2.3.4（真实客户端）</text>
+  <text x="24" y="276" class="m">信 2 跳（CDN+LB）→ 8.8.8.8（落入伪造值）</text>
+</svg>

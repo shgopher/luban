@@ -1,0 +1,12 @@
+    越界：staging / 数据 = pg-prod
+    越界：staging / 密钥 = vault:dev
+[1] 五维隔离：合规 13/15 格，越界 2 格
+[2] 爆炸半径（网络可达 ∪ 凭证可达）： 共享账号+共享VPC=3 独立账号(同VPC)=3 独立VPC(共享账号)=3 独立集群+独立账号=1
+    vpc             -> no-op
+    db.size         -> update
+    db.az           -> replace
+    legacy.bucket   -> destroy
+    app.config      -> create
+[3] plan 动作：no-op=1 create=1 update=1 replace=1 destroy=1
+[4] 漂移闭环：期望=info 手改=debug -> 差异 1 项，巡检 exit=2；回写后差异 0 项，巡检 exit=0
+[5] state 切分：单本账锁 18 个资源，按环境切锁 6 个，放大 3 倍

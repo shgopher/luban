@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="offer 生命周期状态机：OFFERED 生成后，框架在 TTL 内接受则锁定启动任务，拒绝则立即归还，超时则过期回收再分配">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">offer 生命周期：一份限时报价的三种结局</text>
+  <text x="340" y="54" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#57534e">同样拿到 offer，快决策与慢决策的结局完全不同</text>
+
+  <!-- 生成 -->
+  <rect x="34" y="150" width="120" height="64" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="94" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#134e4a">OFFERED</text>
+  <text x="94" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">生成并发出</text>
+
+  <line x1="154" y1="182" x2="224" y2="182" stroke="#0f766e" stroke-width="2" marker-end="url(#ag)"/>
+  <text x="189" y="172" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">框架决策</text>
+
+  <!-- 决策菱形的三条分支，用三个结果框表示 -->
+  <rect x="226" y="96" width="150" height="60" rx="10" fill="#d1fae5" stroke="#0f766e" stroke-width="2"/>
+  <text x="301" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#134e4a">ACCEPTED</text>
+  <text x="301" y="140" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">TTL 内接受 → 锁定资源</text>
+
+  <rect x="226" y="152" width="150" height="60" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="301" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">DECLINED</text>
+  <text x="301" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">用不上 → 立即归还</text>
+
+  <rect x="226" y="208" width="150" height="60" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="301" y="232" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#7c2d12">EXPIRED</text>
+  <text x="301" y="252" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#7c2d12">超时 → 过期回收</text>
+
+  <g stroke="#57534e" stroke-width="1.6" fill="none" marker-end="url(#ag)">
+    <path d="M154 182 Q190 182 226 126"/>
+    <path d="M154 182 Q190 182 226 182"/>
+    <path d="M154 182 Q190 182 226 238"/>
+  </g>
+
+  <!-- 结果去向 -->
+  <rect x="436" y="96" width="210" height="60" rx="10" fill="#ffffff" stroke="#0f766e"/>
+  <text x="541" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#134e4a">启动任务 · 资源被占用</text>
+  <text x="541" y="140" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">计入利用率</text>
+
+  <rect x="226" y="286" width="420" height="52" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="436" y="310" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#7c2d12">归还 / 过期回收 → 回到资源池，下一轮重新分配给别的框架</text>
+  <text x="436" y="328" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#7c2d12">这两条路径的资源空窗，就是 offer 模型的固有成本</text>
+
+  <g stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#ao2)">
+    <path d="M376 182 Q410 182 436 182 Q436 286 436 286"/>
+  </g>
+
+  <defs>
+    <marker id="ag" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#57534e"/></marker>
+    <marker id="ao2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

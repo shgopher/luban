@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" role="img" aria-labelledby="title desc">
+  <title id="title">三副本与纠删码的空间开销</title>
+  <desc id="desc">保存同样 4 份有效数据：三副本要 12 份空间，EC 4+2 要 6 份，EC 8+3 约 5.5 份；省空间的代价是重建时要多读几块。</desc>
+  <rect width="820" height="300" fill="#fcfbf8"/>
+  <text x="34" y="42" font-family="sans-serif" font-size="21" font-weight="bold" fill="#0f766e">存同样多的数据，三种方案各占多少盘？</text>
+  <g font-family="sans-serif" font-size="13" fill="#333">
+    <text x="34" y="92">3 副本</text>
+    <rect x="150" y="78" width="360" height="22" fill="#1d4ed8"/>
+    <text x="522" y="94" font-family="monospace" fill="#1d4ed8">3×（12 份 / 4 份数据）</text>
+
+    <text x="34" y="142">EC 4+2</text>
+    <rect x="150" y="128" width="180" height="22" fill="#0f766e"/>
+    <text x="342" y="144" font-family="monospace" fill="#0f766e">1.5×（6 份 / 4 份数据）</text>
+
+    <text x="34" y="192">EC 8+3</text>
+    <rect x="150" y="178" width="165" height="22" fill="#b45309"/>
+    <text x="327" y="194" font-family="monospace" fill="#b45309">1.375×（11 份 / 8 份数据）</text>
+  </g>
+  <line x1="150" y1="212" x2="510" y2="212" stroke="#999"/>
+  <g font-family="monospace" font-size="11" fill="#666" text-anchor="middle">
+    <text x="150" y="228">0</text><text x="270" y="228">1×</text><text x="390" y="228">2×</text><text x="510" y="228">3×</text>
+  </g>
+  <rect x="34" y="246" width="752" height="40" rx="8" fill="#fff7ed" stroke="#b45309"/>
+  <text x="50" y="271" font-family="sans-serif" font-size="13" fill="#333">省下来的盘不是白来的：坏 1 块要读 4 块（EC 4+2）或 8 块（EC 8+3）才能重建，重建流量会跟前台读抢带宽。</text>
+</svg>

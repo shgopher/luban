@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-label="重连时间线对比：固定一秒重连时十个客户端在第一秒同时握手十次；退避加抖动后第一秒只有六次，并按最后序号只补发增量消息">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="18" fill="#0f766e" font-weight="700">重连：把尖峰摊开，再从续传点接着走</text>
+
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="70" fill="#b45309" font-weight="700">固定 1 秒重连</text>
+    <text x="24" y="94">10 个客户端</text>
+    <g fill="#b45309">
+      <rect x="150" y="78" width="14" height="20"/><rect x="168" y="78" width="14" height="20"/>
+      <rect x="186" y="78" width="14" height="20"/><rect x="204" y="78" width="14" height="20"/>
+      <rect x="222" y="78" width="14" height="20"/><rect x="240" y="78" width="14" height="20"/>
+      <rect x="258" y="78" width="14" height="20"/><rect x="276" y="78" width="14" height="20"/>
+      <rect x="294" y="78" width="14" height="20"/><rect x="312" y="78" width="14" height="20"/>
+    </g>
+    <text x="340" y="94">→ 第 1 秒 10 次握手，刚恢复的服务再次被打满</text>
+
+    <text x="24" y="146" fill="#0f766e" font-weight="700">退避 + 抖动</text>
+    <text x="24" y="170">10 个客户端</text>
+    <g fill="#0f766e">
+      <rect x="150" y="154" width="14" height="20"/><rect x="192" y="154" width="14" height="20"/>
+      <rect x="234" y="154" width="14" height="20"/><rect x="276" y="154" width="14" height="20"/>
+      <rect x="318" y="154" width="14" height="20"/><rect x="360" y="154" width="14" height="20"/>
+    </g>
+    <text x="390" y="170">→ 第 1 秒 6 次，其余散到后面几秒</text>
+
+    <rect x="24" y="196" width="632" height="76" rx="10" fill="#eef7f5" stroke="#0f766e"/>
+    <text x="42" y="220" fill="#0f766e" font-weight="700">续传点：客户端记住最后交付的序号</text>
+    <text x="42" y="242">已收到 seq:1–4 → 重连带 last=3（故意回退一格验证去重）→ 服务端补发 4..8</text>
+    <text x="42" y="262">客户端丢弃重复的 4，按序交付 5..8；不重放全部历史消息</text>
+  </g>
+</svg>

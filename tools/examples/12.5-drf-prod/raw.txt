@@ -1,0 +1,80 @@
+### 0 环境
+Linux 6.8.0-48-generic
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+go version go1.24.5 linux/amd64
+1
+### 1 父 cgroup 配额
+100000 100000
+536870912
+cpu memory
+### 2 失败路径一：父 cgroup 未钉死内存上限
+读取容量失败：cpu.max="max 100000" 未钉死配额：无法计算份额，请先写 quota period
+exit=2
+### 3 失败路径二：配置越界
+配置越界：B 单任务 1200 毫核 / 48 MiB 超过可分配 1000 毫核 / 512 MiB
+exit=2
+### 4 正常分配：算份额、写 cgroup、worker 进入 cgroup
+== 容量（读自 /sys/fs/cgroup/luban125.slice）==
+cpu.max=100000 100000 → 1000 毫核；memory.max=536870912 → 512 MiB
+  配置 A：100 毫核/96 MiB，backlog=6
+  配置 B：300 毫核/48 MiB，backlog=6
+  配置 C：200 毫核/64 MiB，backlog=6
+== DRF 分配（每步只给放得下且主导份额最小者）==
+  第 1 步 选中 A  d 0.0000→0.1875  累计 100 毫核/96 MiB
+  第 2 步 选中 B  d 0.0000→0.3000  累计 300 毫核/48 MiB
+  第 3 步 选中 C  d 0.0000→0.2000  累计 200 毫核/64 MiB
+  第 4 步 选中 A  d 0.1875→0.3750  累计 200 毫核/192 MiB
+  第 5 步 选中 C  d 0.2000→0.4000  累计 400 毫核/128 MiB
+  第 6 步 选中 A  d 0.3750→0.5625  累计 300 毫核/288 MiB（B 放不下，跳过）
+  停止：没有任何候选放得下（首个放不下的是 A）
+== 终局份额 ==
+  A 3 个  300 毫核/288 MiB  d=0.5625
+  B 1 个  300 毫核/48 MiB  d=0.3000
+  C 2 个  400 毫核/128 MiB  d=0.4000
+  合计 1000/1000 毫核，464/512 MiB（剩余 48 MiB 空闲）
+  写入 A：cpu.max=30000 100000，memory.max=301989888 → 回读 cpu.max=30000 100000，memory.max=301989888
+  写入 B：cpu.max=30000 100000，memory.max=50331648 → 回读 cpu.max=30000 100000，memory.max=50331648
+  写入 C：cpu.max=40000 100000，memory.max=134217728 → 回读 cpu.max=40000 100000，memory.max=134217728
+== 真实 worker 进入 cgroup ==
+  worker A 已移入 /sys/fs/cgroup/luban125.slice/A，memory.current=4497408，usage_usec 11005
+  worker B 已移入 /sys/fs/cgroup/luban125.slice/B，memory.current=4292608，usage_usec 9037
+  worker C 已移入 /sys/fs/cgroup/luban125.slice/C，memory.current=4272128，usage_usec 7955
+exit=0
+### 5 失败路径三：32 MiB 硬限 + swap=0 下申请 48 MiB
+  OOM 前 memory.events：low 0 | high 0 | max 170 | oom 1 | oom_kill 1 | oom_group_kill 0
+bash: line 27: 2046130 Killed                  ./drf-prod -config config.json -oom
+exit=137
+oom after: low 0|high 0|max 205|oom 2|oom_kill 2|oom_group_kill 0|
+### 6 回退：把配额写回 max，不删 cgroup 目录
+== 容量（读自 /sys/fs/cgroup/luban125.slice）==
+cpu.max=100000 100000 → 1000 毫核；memory.max=536870912 → 512 MiB
+  配置 A：100 毫核/96 MiB，backlog=6
+  配置 B：300 毫核/48 MiB，backlog=6
+  配置 C：200 毫核/64 MiB，backlog=6
+== DRF 分配（每步只给放得下且主导份额最小者）==
+  第 1 步 选中 A  d 0.0000→0.1875  累计 100 毫核/96 MiB
+  第 2 步 选中 B  d 0.0000→0.3000  累计 300 毫核/48 MiB
+  第 3 步 选中 C  d 0.0000→0.2000  累计 200 毫核/64 MiB
+  第 4 步 选中 A  d 0.1875→0.3750  累计 200 毫核/192 MiB
+  第 5 步 选中 C  d 0.2000→0.4000  累计 400 毫核/128 MiB
+  第 6 步 选中 A  d 0.3750→0.5625  累计 300 毫核/288 MiB（B 放不下，跳过）
+  停止：没有任何候选放得下（首个放不下的是 A）
+== 终局份额 ==
+  A 3 个  300 毫核/288 MiB  d=0.5625
+  B 1 个  300 毫核/48 MiB  d=0.3000
+  C 2 个  400 毫核/128 MiB  d=0.4000
+  合计 1000/1000 毫核，464/512 MiB（剩余 48 MiB 空闲）
+  写入 A：cpu.max=30000 100000，memory.max=301989888 → 回读 cpu.max=30000 100000，memory.max=301989888
+  写入 B：cpu.max=30000 100000，memory.max=50331648 → 回读 cpu.max=30000 100000，memory.max=50331648
+  写入 C：cpu.max=40000 100000，memory.max=134217728 → 回读 cpu.max=40000 100000，memory.max=134217728
+== 真实 worker 进入 cgroup ==
+  worker A 已移入 /sys/fs/cgroup/luban125.slice/A，memory.current=4460544，usage_usec 13242
+  worker B 已移入 /sys/fs/cgroup/luban125.slice/B，memory.current=4460544，usage_usec 11047
+  worker C 已移入 /sys/fs/cgroup/luban125.slice/C，memory.current=4472832，usage_usec 10218
+== 回退（写回 max，不删目录）==
+  回退 A：cpu.max=max 100000，memory.max=max
+  回退 B：cpu.max=max 100000，memory.max=max
+  回退 C：cpu.max=max 100000，memory.max=max
+  回退 oom-demo：cpu.max=max 100000，memory.max=max
+  已停 worker（进程随命令退出），cgroup 目录保留作审计
+exit=0

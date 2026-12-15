@@ -1,0 +1,74 @@
+XFF 原始 = 8.8.8.8, 1.2.3.4, 203.0.113.9
+取第一段（错） = 8.8.8.8
+信 1 跳 → 真实客户端 = 1.2.3.4
+信 2 跳 → 真实客户端 = 8.8.8.8
+CORS 白名单 + 凭证 = 放行：ACAO=https://app.example.test，ACAC=true
+CORS 反射 + 凭证 = 放行：ACAO=https://evil.test，ACAC=true
+CORS 通配 + 凭证 = 拒绝：* 不能和 Allow-Credentials: true 共存
+POST 经 301 → 落地方法 GET
+POST 经 302 → 落地方法 GET
+POST 经 303 → 落地方法 GET
+POST 经 307 → 落地方法 POST
+POST 经 308 → 落地方法 POST
+--- PRODUCTION ---
+
+[1] 直连后端：没有入口终结，XFP 为空，绝对 URL 按 http 生成
+path=/who remote=127.0.0.1:53872 raw-xff=[] client=(没有可信任的下一段) trust-hops=1
+path=/who host=127.0.0.1:38093 xfp=(空) via= hop-header=(空) self-url=http://127.0.0.1:38093/who
+
+[2] 走两级代理：信 1 跳；客户端伪造 XFF，逐跳头带 secret
+path=/who remote=127.0.0.1:53864 raw-xff=[8.8.8.8, 127.0.0.1, 127.0.0.1] client=127.0.0.1 trust-hops=1
+path=/who host=127.0.0.1:38091 xfp=https via=1.1 127.0.0.1:38091 hop-header=(空) self-url=https://127.0.0.1:38091/who
+
+[3] 把 TRUST_HOPS 改成 2（错误配置）：同一请求解析到伪造 IP
+path=/who remote=127.0.0.1:53878 raw-xff=[8.8.8.8, 127.0.0.1, 127.0.0.1] client=8.8.8.8 trust-hops=2
+path=/who host=127.0.0.1:38091 xfp=https via=1.1 127.0.0.1:38091 hop-header=(空) self-url=https://127.0.0.1:38091/who
+
+[4] 回滚 TRUST_HOPS=1：再次解析回真实客户端
+path=/who remote=127.0.0.1:53890 raw-xff=[8.8.8.8, 127.0.0.1, 127.0.0.1] client=127.0.0.1 trust-hops=1
+path=/who host=127.0.0.1:38091 xfp=https via=1.1 127.0.0.1:38091 hop-header=(空) self-url=https://127.0.0.1:38091/who
+
+[5] CORS 白名单命中：带凭证的具体 Origin
+HTTP/1.1 200 OK
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Headers: Content-Type, X-Token
+Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS
+Access-Control-Allow-Origin: https://app.example.test
+Vary: Origin
+path=/cors mode=safe origin=https://app.example.test
+
+[6] CORS 白名单未命中：响应里没有 Allow-Origin
+HTTP/1.1 200 OK
+path=/cors mode=safe origin=https://evil.test
+
+[7] CORS 预检：PUT + X-Token 命中白名单
+HTTP/1.1 204 No Content
+Access-Control-Allow-Credentials: true
+Access-Control-Allow-Headers: Content-Type, X-Token
+Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS
+Access-Control-Allow-Origin: https://app.example.test
+Vary: Origin
+
+[8] 通配 + 凭证：浏览器判定拒绝
+path=/cors-check mode=wildcard origin=https://app.example.test cred=true decision=拒绝 reason=Allow-Origin=* 与 Allow-Credentials=true 不能共存
+
+[9] 反射任意 Origin：浏览器放行，但服务端没有鉴权
+path=/cors-check mode=reflect origin=https://evil.test cred=true decision=放行 reason=浏览器放行，但服务端反射任意 Origin：CORS 不是鉴权
+
+[10] 302 应答头：POST 请求临时跳转
+HTTP/1.1 302 Found
+Location: /landed
+
+[11] POST 经 302 落地：方法变成 GET
+path=/landed method=GET body=
+
+[12] POST 经 307 落地：方法保持 POST
+path=/landed method=POST body=k=v
+
+[13] 两段跳转链 302 → 307：最终方法变成 GET
+path=/landed method=GET body=
+
+[14] 其余状态码方法账
+path=/landed method=GET body=
+path=/landed method=GET body=
+path=/landed method=POST body=k=308

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" width="900" height="620" role="img" aria-label="第13章基础设施安全骨架图：五类攻击依次经过减面、抗量、检查、凭证、基线五道闸，最后落到各自压到可接受的损失">
+  <rect width="900" height="620" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#0f766e">第 13 章骨架：五道闸，不是一层墙</text>
+  <text x="450" y="62" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#1d4ed8">按因果顺序读；排障时从下往上查哪一道闸漏了</text>
+
+  <g font-family="sans-serif" font-size="13" fill="#fcfbf8">
+    <rect x="40" y="90" width="160" height="34" rx="8" fill="#b45309"/>
+    <text x="120" y="112" text-anchor="middle">扫端口 / 找入口</text>
+    <rect x="215" y="90" width="160" height="34" rx="8" fill="#b45309"/>
+    <text x="295" y="112" text-anchor="middle">灌流量 / 打满带宽</text>
+    <rect x="390" y="90" width="160" height="34" rx="8" fill="#b45309"/>
+    <text x="470" y="112" text-anchor="middle">注入 / 穿越载荷</text>
+    <rect x="565" y="90" width="160" height="34" rx="8" fill="#b45309"/>
+    <text x="645" y="112" text-anchor="middle">钓鱼 / 偷长期凭证</text>
+    <rect x="740" y="90" width="120" height="34" rx="8" fill="#b45309"/>
+    <text x="800" y="112" text-anchor="middle">打未加固主机</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M120 128 L120 160 M295 128 L295 160 M470 128 L470 160 M645 128 L645 160 M800 128 L800 160"/>
+    <path d="M450 160 L450 182" marker-end="url(#arrow)"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <g font-family="sans-serif">
+    <rect x="90" y="186" width="720" height="58" rx="10" fill="#0f766e"/>
+    <text x="112" y="210" font-size="17" font-weight="bold" fill="#fcfbf8">13.3 减面</text>
+    <text x="112" y="232" font-size="13" fill="#fcfbf8">默认拒绝 + 白名单：能不通就不通，20 条路径砍到 5 条</text>
+    <rect x="90" y="264" width="720" height="58" rx="10" fill="#0f766e"/>
+    <text x="112" y="288" font-size="17" font-weight="bold" fill="#fcfbf8">13.2 抗量</text>
+    <text x="112" y="310" font-size="13" fill="#fcfbf8">分层清洗 + 限流：带宽打满时，内容检查根本没机会工作</text>
+    <rect x="90" y="342" width="720" height="58" rx="10" fill="#0f766e"/>
+    <text x="112" y="366" font-size="17" font-weight="bold" fill="#fcfbf8">13.1 检查</text>
+    <text x="112" y="388" font-size="13" fill="#fcfbf8">先观察后阻断：真攻击拦下、正常请求尽量不误杀</text>
+    <rect x="90" y="420" width="720" height="58" rx="10" fill="#0f766e"/>
+    <text x="112" y="444" font-size="17" font-weight="bold" fill="#fcfbf8">13.4 凭证</text>
+    <text x="112" y="466" font-size="13" fill="#fcfbf8">短期、可轮换、可吊销：泄露的长期密钥等于永久后门</text>
+    <rect x="90" y="498" width="720" height="58" rx="10" fill="#0f766e"/>
+    <text x="112" y="522" font-size="17" font-weight="bold" fill="#fcfbf8">13.5 基线</text>
+    <text x="112" y="544" font-size="13" fill="#fcfbf8">关服务、收权限、留审计：默认值固化进脚本，并持续查</text>
+  </g>
+
+  <g stroke="#b45309" stroke-width="1.6" fill="none">
+    <path d="M450 244 L450 264 M450 322 L450 342 M450 400 L450 420 M450 478 L450 498"/>
+  </g>
+  <text x="450" y="590" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#1d4ed8">每层只把「最坏损失」压到可接受；没有哪一层能全挡</text>
+</svg>

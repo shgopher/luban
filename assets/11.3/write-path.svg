@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <text x="24" y="34" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">一次 write 在文件系统里走过多远</text>
+  <g font-family="sans-serif" font-size="14" fill="#1d4ed8">
+    <rect x="40" y="60" width="180" height="46" rx="8" fill="#fcfbf8" stroke="#1d4ed8"/>
+    <text x="58" y="89">路径 /path/log.txt</text>
+    <rect x="40" y="130" width="180" height="46" rx="8" fill="#fcfbf8" stroke="#0f766e"/>
+    <text x="58" y="159">VFS（统一接口）</text>
+    <rect x="40" y="200" width="180" height="46" rx="8" fill="#fcfbf8" stroke="#0f766e"/>
+    <text x="58" y="229">ext4 / xfs（inode）</text>
+    <rect x="40" y="270" width="180" height="46" rx="8" fill="#b45309" fill-opacity="0.10" stroke="#b45309"/>
+    <text x="58" y="299" fill="#b45309">page cache（内存页）</text>
+    <rect x="40" y="340" width="180" height="46" rx="8" fill="#fcfbf8" stroke="#0f766e"/>
+    <text x="58" y="369">bio → 块层 → 设备</text>
+  </g>
+  <path d="M130 106 L130 128" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M130 176 L130 198" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M130 246 L130 268" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M130 316 L130 338" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#arrowA)"/>
+  <path d="M230 293 C310 293 310 370 226 370" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arrowA)"/>
+  <text x="240" y="277" font-family="sans-serif" font-size="13" fill="#b45309">write 到此就返回：虚线异步回写</text>
+  <text x="240" y="392" font-family="sans-serif" font-size="13" fill="#b45309">fsync：强制把这一段的脏页推到设备</text>
+  <g font-family="sans-serif" font-size="12" fill="#1d4ed8">
+    <text x="300" y="90">dentry 缓存路径解析结果；inode 存文件的元信息</text>
+    <text x="300" y="160">块分配、日志（journal）在这一层决定写放大</text>
+    <text x="300" y="230">调度器在块层合并 bio、排序、下发</text>
+  </g>
+</svg>

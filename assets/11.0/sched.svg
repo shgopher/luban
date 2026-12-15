@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320">
+  <rect width="900" height="320" fill="#fcfbf8"/>
+  <text x="450" y="34" text-anchor="middle" font-family="sans-serif" font-size="19" fill="#0f766e" font-weight="bold">调度：直接换人成本一样，工作集留不留住在放大差别</text>
+  <rect x="40" y="62" width="820" height="88" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="60" y="88" font-family="sans-serif" font-size="15" fill="#0f766e" font-weight="bold">16 个 worker</text>
+  <g fill="#1d4ed8">
+    <rect x="200" y="76" width="64" height="28" rx="6"/><rect x="276" y="76" width="64" height="28" rx="6"/><rect x="352" y="76" width="64" height="28" rx="6"/>
+  </g>
+  <text x="560" y="96" font-family="sans-serif" font-size="15" fill="#0f766e">64 MiB 工作集 ≤ 128 MiB 缓存</text>
+  <text x="60" y="132" font-family="sans-serif" font-size="15" fill="#b45309">每次 2µs 换人 + 2µs 热命中 = 4µs；1000 次合计 4000µs</text>
+  <rect x="40" y="170" width="820" height="88" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="60" y="196" font-family="sans-serif" font-size="15" fill="#b45309" font-weight="bold">1000 个 worker</text>
+  <g fill="#b45309">
+    <rect x="210" y="184" width="34" height="28" rx="5"/><rect x="252" y="184" width="34" height="28" rx="5"/><rect x="294" y="184" width="34" height="28" rx="5"/><rect x="336" y="184" width="34" height="28" rx="5"/><rect x="378" y="184" width="34" height="28" rx="5"/>
+  </g>
+  <text x="560" y="204" font-family="sans-serif" font-size="15" fill="#b45309">4000 MiB 工作集 &gt; 128 MiB 缓存</text>
+  <text x="60" y="240" font-family="sans-serif" font-size="15" fill="#b45309">每次 2µs 换人 + 20µs 重新取数 = 22µs；1000 次合计 22000µs</text>
+  <text x="450" y="290" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#555555">教学模型：µs 是微秒；工作集与缓存预算是写死的假设，不是实测</text>
+</svg>

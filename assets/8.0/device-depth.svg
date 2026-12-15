@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">设备处理深度：从信号到网址</title>
+  <desc id="desc">五类设备沿同一条完整帧向右排开：集线器看信号，交换机看 MAC，路由器看 IP，四层负载均衡看端口，七层负载均衡看网址与请求头。</desc>
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+  </style>
+  <text x="28" y="34" class="b">判据：它摘到第几层头做决定</text>
+  <text x="28" y="58" class="m">所有设备收到的都是同一串完整字节 [MAC][IP][TCP][HTTP]；越往右看得越深，处理代价越高</text>
+  <rect x="28" y="78" width="624" height="38" rx="6" fill="#0f766e"/>
+  <text x="44" y="102" class="w">MAC 14 B</text><text x="196" y="102" class="w">IP 20 B</text><text x="342" y="102" class="w">TCP / UDP</text><text x="480" y="102" class="w">HTTP / URL / Header</text>
+  <g>
+    <rect x="28" y="138" width="112" height="118" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="44" y="164" class="b">一层</text><text x="44" y="190" class="t">Hub</text><text x="44" y="214" class="m">不摘头</text><text x="44" y="238" class="m">看电信号</text>
+    <rect x="150" y="138" width="112" height="118" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="166" y="164" class="b">二层</text><text x="166" y="190" class="t">交换机</text><text x="166" y="214" class="m">摘 MAC</text><text x="166" y="238" class="m">看目标 MAC</text>
+    <rect x="272" y="138" width="112" height="118" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="288" y="164" class="b">三层</text><text x="288" y="190" class="t">路由器</text><text x="288" y="214" class="m">再摘 IP</text><text x="288" y="238" class="m">看目标 IP</text>
+    <rect x="394" y="138" width="124" height="118" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="410" y="164" class="b">四层 LB</text><text x="410" y="190" class="t">LVS</text><text x="410" y="214" class="m">再摘 TCP</text><text x="410" y="238" class="m">看端口 / 连接</text>
+    <rect x="528" y="138" width="124" height="118" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+    <text x="544" y="164" class="b">七层 LB</text><text x="544" y="190" class="t">Nginx / Envoy</text><text x="544" y="214" class="m">解开应用</text><text x="544" y="238" class="m">看 URL / Header</text>
+  </g>
+  <line x1="40" y1="276" x2="646" y2="276" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="40" y="300" class="m">处理深度增加：可见信息更多，代价更高</text>
+  <rect x="28" y="326" width="624" height="62" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+  <text x="46" y="352" class="b">别把「几层」读成「只能承载哪层流量」</text>
+  <text x="46" y="377" class="t">二层交换机转发 HTTP 时，帧里仍有 IP、TCP 与 HTTP；它只是不用这些字段做决定。</text>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

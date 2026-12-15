@@ -1,0 +1,32 @@
+
+=== 0. 环境 ===
+nginx: nginx version: nginx/1.27.5
+njs:   0.8.10
+
+=== 1. 健康检查：边缘本地直接应答 ===
+EDGE-OK
+
+=== 2. 失败路径 A：签名错误，边缘 401，不回源 ===
+status: 401
+EDGE-DENY bad signature uid=u123
+
+=== 3. 签名正确 + 灰度命中（uid 末位偶数）：边缘本地应答，不回源 ===
+EDGE-GRAY uid=u124 (no origin)
+
+=== 4. 签名正确 + 未命中灰度（uid 末位奇数）：边缘判定后回源 ===
+CENTER-OK uid=u125 (order created)
+
+=== 5. 未知路径：边缘本地 404 ===
+status: 404
+EDGE-404 uri=/nope
+
+=== 6. 失败路径 B：错误规则被 nginx -t 挡住（规则版本化 + 先测后推） ===
+2026/12/14 14:45:38 [notice] 47#47: js vm init njs: 00007A0362402A80
+2026/12/14 14:45:38 [emerg] 47#47: SyntaxError: export statement is required in /etc/nginx/conf.d/edge-broken.js:5
+nginx: [emerg] SyntaxError: export statement is required in /etc/nginx/conf.d/edge-broken.js:5
+nginx: configuration file /etc/nginx/nginx.bad.conf test failed
+线上仍在跑旧规则：EDGE-OK
+
+=== 7. 回滚演练：配置错误时切回上一版，restart 后恢复 ===
+EDGE-OK
+CENTER-OK uid=u125 (order created)

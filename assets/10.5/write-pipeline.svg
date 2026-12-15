@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-label="写一个块的四步时序：客户端申请块、NameNode 返回 A B C 节点列表、数据 client 到 A 到 B 到 C、确认 ack 从 C 经 B A 回到客户端">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="17" font-weight="bold" fill="#1f2937">写一个 128MB 块：四步里有两条完全相反的路</text>
+
+  <line x1="40" y1="70" x2="640" y2="70" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="40" y1="126" x2="640" y2="126" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="40" y1="182" x2="640" y2="182" stroke="#e5e7eb" stroke-width="1"/>
+  <line x1="40" y1="238" x2="640" y2="238" stroke="#e5e7eb" stroke-width="1"/>
+
+  <text x="46" y="60" font-family="-apple-system, sans-serif" font-size="11" fill="#6b7280">时刻</text>
+  <text x="150" y="60" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">Client</text>
+  <text x="340" y="60" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="bold" fill="#0f766e">NameNode</text>
+  <text x="540" y="60" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="bold" fill="#b45309">A → B → C</text>
+
+  <text x="46" y="94" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">①</text>
+  <rect x="110" y="80" width="80" height="26" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="150" y="98" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#0f766e">要写 b00</text>
+  <path d="M190 93 L290 93" stroke="#1d4ed8" stroke-width="2" marker-end="url(#aBlue)"/>
+  <text x="240" y="87" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#1d4ed8">控制消息</text>
+
+  <text x="46" y="150" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">②</text>
+  <path d="M290 149 L190 149" stroke="#1d4ed8" stroke-width="2" marker-end="url(#aBlue)"/>
+  <rect x="105" y="136" width="90" height="26" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="150" y="154" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#0f766e">节点表 A,B,C</text>
+  <text x="250" y="144" font-family="-apple-system, sans-serif" font-size="10" fill="#1d4ed8">只回「在哪」，不传数据</text>
+
+  <text x="46" y="206" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">③</text>
+  <path d="M190 206 L440 206" stroke="#b45309" stroke-width="3" marker-end="url(#aAmber)"/>
+  <rect x="450" y="192" width="150" height="28" rx="6" fill="#fff7ed" stroke="#b45309"/>
+  <text x="525" y="211" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#b45309">client→A→B→C</text>
+  <text x="300" y="199" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#b45309">数据流水线（C 写盘后逐级回 ack）</text>
+
+  <text x="46" y="262" font-family="-apple-system, sans-serif" font-size="12" fill="#374151">④</text>
+  <path d="M440 262 L190 262" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="5 3" marker-end="url(#aTeal)"/>
+  <text x="315" y="255" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#0f766e">ack：C←B←A←client（全收到才算这一块写完）</text>
+
+  <text x="340" y="288" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6b7280">静态关键帧：完整单步播放见 tools/examples/10.5-hdfs-append/viz/pipeline.html</text>
+
+  <defs>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="aAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+    <marker id="aTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

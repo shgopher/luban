@@ -1,0 +1,41 @@
+=== nginx -t ===
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+=== 主进程 ===
+1
+    1 root      0:00 nginx: master process nginx -g daemon off;
+   22 nginx     0:00 nginx: worker process
+   23 nginx     0:00 nginx: cache manager process
+   24 nginx     0:00 nginx: cache loader process
+=== 跑测试 ===
+=== 步骤 1：反例，整串 query 入键。6 个不同 utm，预期全 MISS ===
+raw  utm=a1 -> MISS
+raw  utm=a2 -> MISS
+raw  utm=a3 -> MISS
+raw  utm=a4 -> MISS
+raw  utm=a5 -> MISS
+raw  utm=a6 -> MISS
+
+=== 步骤 2：正例，只保留 id。6 个不同 utm，预期第一次 MISS、其余 HIT ===
+norm utm=a1 -> MISS
+norm utm=a2 -> HIT
+norm utm=a3 -> HIT
+norm utm=a4 -> HIT
+norm utm=a5 -> HIT
+norm utm=a6 -> HIT
+
+=== 步骤 3：id 真正入键。同 id 第二次 HIT，换 id 再 MISS ===
+norm id=7&utm_source=a        -> MISS
+norm id=7&utm_source=b        -> HIT
+norm id=8&utm_source=a        -> MISS
+norm id=7&utm_source=c        -> HIT
+
+=== 步骤 4：失败路径，源站 private，两次都 MISS ===
+private #1 -> MISS
+private #2 -> MISS
+
+=== 步骤 5：可退演练，把键换回全参数再换回归一化 ===
+rollback-to-raw #1 -> MISS
+rollback-to-raw #2 -> MISS
+restored #3      -> HIT
+restored #4      -> HIT

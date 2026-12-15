@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-labelledby="t d">
+  <title id="t">/proc/stat 一次做差后的 CPU 时间去向</title>
+  <desc id="d">总增量 500 拍：user 100、nice 10、system 20、idle 310、iowait 5、irq 5、softirq 50、steal 0。忙等于 500 减 310 再减 5，得 185 拍。</desc>
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="17" fill="#0f766e" font-weight="bold">500 拍里，哪块钱被谁花掉了</text>
+
+  <rect x="60" y="70" width="110" height="38" fill="#0f766e"/>
+  <rect x="170" y="70" width="11" height="38" fill="#5eead4"/>
+  <rect x="181" y="70" width="22" height="38" fill="#1d4ed8"/>
+  <rect x="203" y="70" width="341" height="38" fill="#e2e8f0"/>
+  <rect x="544" y="70" width="6" height="38" fill="#b45309"/>
+  <rect x="550" y="70" width="6" height="38" fill="#fbbf24"/>
+  <rect x="556" y="70" width="54" height="38" fill="#b45309" opacity="0.75"/>
+
+  <g font-family="sans-serif" font-size="12" fill="#475569">
+    <circle cx="66" cy="128" r="5" fill="#0f766e"/><text x="76" y="132">user 100</text>
+    <circle cx="166" cy="128" r="5" fill="#5eead4"/><text x="176" y="132">nice 10</text>
+    <circle cx="246" cy="128" r="5" fill="#1d4ed8"/><text x="256" y="132">system 20</text>
+    <circle cx="346" cy="128" r="5" fill="#e2e8f0"/><text x="356" y="132">idle 310</text>
+    <circle cx="436" cy="128" r="5" fill="#b45309"/><text x="446" y="132">iowait 5</text>
+    <circle cx="526" cy="128" r="5" fill="#fbbf24"/><text x="536" y="132">irq 5</text>
+    <circle cx="606" cy="128" r="5" fill="#b45309" opacity="0.75"/><text x="616" y="132">si 50</text>
+  </g>
+
+  <rect x="60" y="166" width="550" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="76" y="192" font-family="monospace" font-size="14" fill="#0f766e">忙 = 总增量 500 − idle 310 − iowait 5 = 185 拍</text>
+  <text x="76" y="216" font-family="sans-serif" font-size="13" fill="#475569">使用率 370‰；softirq 占 100‰；iowait 占 10‰（‰ 是每一千份里的份数）</text>
+</svg>

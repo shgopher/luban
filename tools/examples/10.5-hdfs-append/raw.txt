@@ -1,0 +1,12 @@
+写 sales.log-b00: client->A->B->C  ack C<-B<-A<-client
+写 sales.log-b01: client->B->C->A  ack A<-C<-B<-client
+写 sales.log-b02: client->C->A->B  ack B<-A<-C<-client
+账本 files: map[sales.log:[sales.log-b00 sales.log-b01 sales.log-b02]]
+账本 blocks: map[sales.log-b00:[A B C] sales.log-b01:[B C A] sales.log-b02:[C A B]]
+远程复核（Ubuntu 24.04.1 / go1.24.5 linux/amd64，同一 main.go）：
+go version go1.24.5 linux/amd64
+写 sales.log-b00: client->A->B->C  ack C<-B<-A<-client
+写 sales.log-b01: client->B->C->A  ack A<-C<-B<-client
+写 sales.log-b02: client->C->A->B  ack B<-A<-C<-client
+账本 files: map[sales.log:[sales.log-b00 sales.log-b01 sales.log-b02]]
+账本 blocks: map[sales.log-b00:[A B C] sales.log-b01:[B C A] sales.log-b02:[C A B]]

@@ -1,0 +1,51 @@
+== 版本与镜像 ==
+nginx version: nginx/1.27.5
+nginx-ports good=28081 bad=28083
+
+== 场景一：原始握手报文（固定 Sec-WebSocket-Key） ==
+RAW HTTP/1.1 101 Switching Protocols
+RAW Connection: upgrade
+RAW Upgrade: websocket
+RAW Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+
+== 场景二：正常生命周期 + 半开检测 + 续传去重 ==
+HANDSHAKE status=101
+PING probe
+RECV seq:1
+RECV seq:2
+RECV seq:3
+RECV seq:4
+SILENT_CLOSE 模拟中间设备静默断链
+RECONNECT status=101 last=3
+DROP_DUP seq=4
+RESUME seq:5
+RESUME seq:6
+RESUME seq:7
+RESUME seq:8
+HEARTBEAT hb=9 ack=9
+DONE
+
+== 失败路径一：七层代理没转发 Upgrade ==
+HANDSHAKE_FAIL status=400
+
+== 失败路径二：握手 token 无效 ==
+HANDSHAKE_FAIL status=401
+
+== 可退：换回正确端口与有效 token ==
+ROLLBACK status=101
+
+== 服务端日志（证据） ==
+HANDSHAKE 101
+REPLAY from=9 to=8
+HALF_OPEN_DETECTED
+HANDSHAKE 101
+REPLAY from=1 to=8
+HALF_OPEN_DETECTED
+WRITE_FAIL 半开连接被检出
+HANDSHAKE 101
+REPLAY from=4 to=8
+HALF_OPEN_DETECTED
+UPGRADE_FAIL 代理没把 Upgrade 转上来
+HANDSHAKE 101
+REPLAY from=9 to=8
+HALF_OPEN_DETECTED

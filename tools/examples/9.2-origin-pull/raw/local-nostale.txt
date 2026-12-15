@@ -1,0 +1,22 @@
+== env ==
+go: go version go1.27.1 darwin/arm64
+nginx image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+mode=nostale port=18083 container=luban92-nostale-18083-221742 binary=/Users/shgopher/Desktop/family/luban/tools/examples/9.2-origin-pull/production/origin-arm64 delay_ms=200
+== phase 1: 12 个并发请求 ==
+  12 200
+follow-up cache=HIT origin_count=1 origin_rate=8.3%
+== phase 2: TTL 过期后源站返回 503，发 1 个请求 ==
+fail=true count=1
+HTTP/1.1 503 Service Unavailable
+X-Cache-Status: EXPIRED
+origin_count_delta=1
+== rollback: 源站恢复，再发 1 个请求 ==
+fail=false count=2
+HTTP/1.1 200 OK
+X-Cache-Status: EXPIRED
+origin_count_final=3
+== origin log (last 15) ==
+ORIGIN 1 200 /asset.js
+ORIGIN 2 503 /asset.js
+ORIGIN 3 200 /asset.js
+cleanup: removed local container luban92-nostale-18083-221742

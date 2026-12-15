@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="生产版 cgroup 硬限图：父 cgroup 钉死 1 核和 512MiB，DRF 算出 A 300 毫核 288MiB、B 300 毫核 48MiB、C 400 毫核 128MiB，分别写入三个子 cgroup 的 cpu.max 和 memory.max">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">生产版：把算出来的份额写成 cgroup v2 硬限</text>
+
+  <rect x="40" y="56" width="600" height="66" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="60" y="82" font-family="sans-serif" font-size="14" fill="#333">父 cgroup /sys/fs/cgroup/luban125.slice（可分配总量）</text>
+  <text x="60" y="106" font-family="monospace" font-size="13" fill="#0f766e">cpu.max=100000 100000 → 1000 毫核　memory.max=536870912 → 512 MiB</text>
+
+  <g stroke="#b45309" stroke-width="1.6" fill="none">
+    <path d="M200 122 L140 168"/>
+    <path d="M340 122 L340 168"/>
+    <path d="M480 122 L540 168"/>
+  </g>
+
+  <g font-family="sans-serif" font-size="12">
+    <rect x="40" y="172" width="190" height="112" rx="8" fill="#fff" stroke="#0f766e"/>
+    <text x="56" y="196" font-size="15" font-weight="bold" fill="#0f766e">A</text>
+    <text x="56" y="218" fill="#333">3 个任务 · d=0.5625</text>
+    <text x="56" y="242" font-family="monospace" fill="#b45309">cpu.max=30000 100000</text>
+    <text x="56" y="264" font-family="monospace" fill="#b45309">memory.max=301989888</text>
+    <text x="56" y="278" fill="#666">worker 已进 cgroup</text>
+
+    <rect x="246" y="172" width="190" height="112" rx="8" fill="#fff" stroke="#0f766e"/>
+    <text x="262" y="196" font-size="15" font-weight="bold" fill="#0f766e">B</text>
+    <text x="262" y="218" fill="#333">1 个任务 · d=0.3000</text>
+    <text x="262" y="242" font-family="monospace" fill="#b45309">cpu.max=30000 100000</text>
+    <text x="262" y="264" font-family="monospace" fill="#b45309">memory.max=50331648</text>
+    <text x="262" y="278" fill="#666">worker 已进 cgroup</text>
+
+    <rect x="452" y="172" width="190" height="112" rx="8" fill="#fff" stroke="#0f766e"/>
+    <text x="468" y="196" font-size="15" font-weight="bold" fill="#0f766e">C</text>
+    <text x="468" y="218" fill="#333">2 个任务 · d=0.4000</text>
+    <text x="468" y="242" font-family="monospace" fill="#b45309">cpu.max=40000 100000</text>
+    <text x="468" y="264" font-family="monospace" fill="#b45309">memory.max=134217728</text>
+    <text x="468" y="278" fill="#666">worker 已进 cgroup</text>
+  </g>
+
+  <text x="24" y="312" font-family="sans-serif" font-size="13" fill="#1d4ed8">写入后回读文件确认；回退把三个限额写回 max，目录留作审计，不删除。</text>
+</svg>

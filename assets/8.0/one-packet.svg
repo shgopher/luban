@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">一个包的一生：逐层封装与逐层摘头</title>
+  <desc id="desc">发方向从应用报文依次套上 TCP、IP、以太网头；收方向按相反顺序摘头，最后按端口交给应用。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font:14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+  </style>
+  <text x="28" y="36" class="b">发送：每一层把上一层整个装进载荷</text>
+  <rect x="28" y="56" width="624" height="44" rx="8" fill="#0f766e"/>
+  <text x="46" y="83" class="w">以太网头 14 B</text><text x="210" y="83" class="w">IP 头 20 B</text><text x="354" y="83" class="w">TCP 头 20 B</text><text x="498" y="83" class="w">HTTP 38 B</text>
+  <text x="46" y="112" class="m">目标 / 源 MAC · 类型 0x0800</text><text x="210" y="112" class="m">目标 / 源 IP · 协议号 6</text><text x="354" y="112" class="m">源 / 目的端口</text><text x="498" y="112" class="m">GET / HTTP/1.1</text>
+  <path d="M100 132 v-12" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M250 132 v-12" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M400 132 v-12" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="28" y="168" class="m">帧长 = 14 + 20 + 20 + 38 = 92 B；接收时按相反方向摘头</text>
+  <line x1="340" y1="184" x2="340" y2="208" stroke="#1d4ed8" stroke-width="2" marker-end="url(#blue)"/>
+  <text x="28" y="240" class="b">接收：每层只摘自己的头，不改写里面装的东西</text>
+  <g class="t">
+    <rect x="28" y="258" width="120" height="46" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="44" y="286">网卡收到 92 B</text>
+    <path d="M150 281 h24" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="178" y="258" width="132" height="46" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="192" y="286">摘 MAC → 78 B</text>
+    <path d="M312 281 h24" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="340" y="258" width="124" height="46" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="352" y="286">摘 IP → 58 B</text>
+    <path d="M466 281 h24" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="494" y="258" width="158" height="46" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+    <text x="506" y="286">摘 TCP → 38 B</text>
+  </g>
+  <line x1="573" y1="306" x2="573" y2="326" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="392" y="330" width="260" height="44" rx="8" fill="#b45309"/>
+  <text x="410" y="358" class="w">按目的端口 80 交给应用；内核不解析 HTTP</text>
+  <text x="28" y="375" class="m">图例：teal 二层/三层 · blue 传输层 · amber 应用与端口分派</text>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+    <marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

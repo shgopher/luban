@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="四个调度目标的取舍图：利用率、公平、延迟、碎片围绕同一次落点决策，每条边标出提升一个目标会压低另一个目标">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="30" y="36" font-family="sans-serif" font-size="20" font-weight="700" fill="#1d4ed8">四个目标共用同一块资源，调高一个往往压低另一个</text>
+
+  <rect x="260" y="160" width="160" height="78" rx="14" fill="#0f766e"/>
+  <text x="340" y="192" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="#ffffff">一次落点决策</text>
+  <text x="340" y="216" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#e6f4f1">过滤 → 打分 → 占位</text>
+
+  <rect x="34" y="76" width="150" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="52" y="102" font-family="sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">利用率</text>
+  <text x="52" y="124" font-family="sans-serif" font-size="12" fill="#333">少留空闲cpu/内存</text>
+
+  <rect x="496" y="76" width="150" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="514" y="102" font-family="sans-serif" font-size="15" font-weight="700" fill="#b45309">公平</text>
+  <text x="514" y="124" font-family="sans-serif" font-size="12" fill="#333">租户按份额拿资源</text>
+
+  <rect x="34" y="272" width="150" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="52" y="298" font-family="sans-serif" font-size="15" font-weight="700" fill="#b45309">延迟</text>
+  <text x="52" y="320" font-family="sans-serif" font-size="12" fill="#333">任务尽快被调度</text>
+
+  <rect x="496" y="272" width="150" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="514" y="298" font-family="sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">碎片</text>
+  <text x="514" y="320" font-family="sans-serif" font-size="12" fill="#333">剩余还能拼成大块</text>
+
+  <path d="M184 108 C220 108 230 160 260 178" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+  <path d="M496 108 C460 108 450 160 420 178" fill="none" stroke="#b45309" stroke-width="2"/>
+  <path d="M184 304 C220 304 230 220 260 214" fill="none" stroke="#b45309" stroke-width="2"/>
+  <path d="M496 304 C460 304 450 220 420 214" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+
+  <text x="188" y="154" font-family="sans-serif" font-size="12" fill="#1d4ed8">压低预留：利用率升</text>
+  <text x="448" y="154" font-family="sans-serif" font-size="12" fill="#b45309">租户轮转：公平升</text>
+  <text x="178" y="258" font-family="sans-serif" font-size="12" fill="#b45309">先到先得：延迟降</text>
+  <text x="440" y="258" font-family="sans-serif" font-size="12" fill="#1d4ed8">按形状放：碎片降</text>
+
+  <text x="30" y="372" font-family="sans-serif" font-size="13" fill="#333">三种策略的实测数字见正文：arrival 延迟最低但有约束违规；shape 利用率最高但等待位最大；fair 份额最均但大任务 Pending。</text>
+</svg>

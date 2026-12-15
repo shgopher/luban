@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 440" width="1100" height="440" role="img" aria-label="节点启动链与容器启动步骤的对照">
+  <defs>
+    <marker id="arrow3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect width="1100" height="440" fill="#fcfbf8"/>
+  <text x="36" y="48" font-size="24" font-weight="700" fill="#1f2937" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">节点有五段启动链，容器没有</text>
+  <text x="36" y="78" font-size="14" fill="#4b5563" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">容器共享节点内核：/proc/cmdline 与 /sys/kernel/* 读到的是节点的值，改也要回节点改</text>
+
+  <g font-family="PingFang SC, Noto Sans CJK SC, sans-serif">
+    <rect x="36" y="110" width="480" height="230" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+    <text x="276" y="142" text-anchor="middle" font-size="18" font-weight="700" fill="#0f766e">物理节点 / 虚拟机</text>
+    <g font-size="14" fill="#374151">
+      <rect x="60" y="160" width="120" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+      <text x="120" y="188" text-anchor="middle">固件</text>
+      <rect x="205" y="160" width="120" height="44" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+      <text x="265" y="188" text-anchor="middle">引导器</text>
+      <rect x="350" y="160" width="140" height="44" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+      <text x="420" y="188" text-anchor="middle">内核解压</text>
+      <rect x="60" y="226" width="120" height="44" rx="8" fill="#fffbeb" stroke="#b45309"/>
+      <text x="120" y="254" text-anchor="middle">内核初始化</text>
+      <rect x="205" y="226" width="120" height="44" rx="8" fill="#fffbeb" stroke="#b45309"/>
+      <text x="265" y="254" text-anchor="middle">initramfs</text>
+      <rect x="350" y="226" width="140" height="44" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+      <text x="420" y="254" text-anchor="middle">systemd / PID 1</text>
+    </g>
+    <text x="276" y="310" text-anchor="middle" font-size="13" fill="#6b7280">证据：dmesg、grub&gt;、dracut:/#、systemctl --failed</text>
+
+    <rect x="584" y="110" width="480" height="230" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+    <text x="824" y="142" text-anchor="middle" font-size="18" font-weight="700" fill="#b45309">容器</text>
+    <g font-size="14" fill="#374151">
+      <rect x="608" y="170" width="180" height="50" rx="8" fill="#fffbeb" stroke="#b45309"/>
+      <text x="698" y="200" text-anchor="middle">解镜像层 + overlay 挂根</text>
+      <rect x="814" y="170" width="220" height="50" rx="8" fill="#fffbeb" stroke="#b45309"/>
+      <text x="924" y="200" text-anchor="middle">clone 出 namespace</text>
+      <rect x="608" y="240" width="426" height="50" rx="8" fill="#fffbeb" stroke="#b45309"/>
+      <text x="821" y="270" text-anchor="middle">exec entrypoint（本机实测 PID 1 = sh）</text>
+    </g>
+    <text x="824" y="310" text-anchor="middle" font-size="13" fill="#6b7280">没有：固件自检、MBR/GPT、解压、switch_root</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" marker-end="url(#arrow3)">
+    <line x1="518" y1="225" x2="578" y2="225"/>
+  </g>
+
+  <rect x="36" y="370" width="1028" height="46" rx="10" fill="#0f766e"/>
+  <text x="550" y="400" text-anchor="middle" font-size="17" font-weight="700" fill="#ffffff" font-family="PingFang SC, Noto Sans CJK SC, sans-serif">共享的内核：/proc/cmdline · /proc/uptime · /sys/kernel/mm/* · cgroup</text>
+</svg>

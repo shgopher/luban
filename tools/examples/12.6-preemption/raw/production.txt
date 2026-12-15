@@ -1,0 +1,60 @@
+=== versions ===
+kind v0.24.0 go1.27.1 darwin/arm64
+  gitVersion: v1.36.1
+docker 29.9.2
+=== reset to 8 bulk, no critical, no queue-only ===
+namespace/luban126 unchanged
+priorityclass.scheduling.k8s.io/luban126-critical configured
+priorityclass.scheduling.k8s.io/luban126-bulk configured
+priorityclass.scheduling.k8s.io/luban126-queue-only configured
+deployment.apps/bulk configured
+deployment.apps/critical configured
+Waiting for deployment "bulk" rollout to finish: 7 of 8 updated replicas are available...
+deployment "bulk" successfully rolled out
+allocatable cpu=8
+bulk-587b7cbcfb-5mrss Running
+bulk-587b7cbcfb-hkpvj Running
+bulk-587b7cbcfb-jf5kz Running
+bulk-587b7cbcfb-n7464 Running
+bulk-587b7cbcfb-nmvpt Running
+bulk-587b7cbcfb-p7v5n Running
+bulk-587b7cbcfb-x8tsz Running
+bulk-587b7cbcfb-xbdjl Running
+=== critical requests 1000m: scheduler preempts one bulk ===
+deployment.apps/critical scaled
+42s         Normal   Preempted   pod/bulk-587b7cbcfb-qtfgw   Preempted by pod 37dc4fdd-dd9c-4c89-ad8b-372062845b31 on node luban126-worker
+8s          Normal   Preempted   pod/bulk-587b7cbcfb-p7v5n   Preempted by pod 91c332da-bd60-4669-9152-50e4498ad20a on node luban126-worker
+bulk-587b7cbcfb-5mrss Running
+bulk-587b7cbcfb-hkpvj Running
+bulk-587b7cbcfb-jf5kz Running
+bulk-587b7cbcfb-n7464 Running
+bulk-587b7cbcfb-nmvpt Running
+bulk-587b7cbcfb-x8tsz Running
+bulk-587b7cbcfb-xbdjl Running
+bulk-587b7cbcfb-zsr89 Pending
+critical-57cffd448-42bql Running
+=== queue-only: high rank but preemptionPolicy=Never ===
+pod/queue-only created
+NAME         READY   STATUS    RESTARTS   AGE   IP       NODE     NOMINATED NODE   READINESS GATES
+queue-only   0/1     Pending   0          6s    <none>   <none>   <none>           <none>
+32s         Normal    Scheduled          pod/queue-only   Successfully assigned luban126/queue-only to luban126-worker
+6s          Warning   FailedScheduling   pod/queue-only   0/2 nodes are available: 1 Insufficient cpu, 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: not eligible due to preemptionPolicy=Never.
+=== bad PriorityClass: value must be int32 ===
+Error from server (BadRequest): error when creating "/Users/shgopher/Desktop/family/luban/tools/examples/12.6-preemption/prod/04-bad-priority.yaml": PriorityClass in version "v1" cannot be handled as a PriorityClass: json: cannot unmarshal string into Go struct field PriorityClass.value of type int32
+exit=1
+=== rollback: scale critical to 0 ===
+deployment.apps/critical scaled
+NAME         READY   STATUS    RESTARTS   AGE   IP            NODE              NOMINATED NODE   READINESS GATES
+queue-only   1/1     Running   0          15s   10.244.1.28   luban126-worker   <none>           <none>
+bulk-587b7cbcfb-5mrss Running
+bulk-587b7cbcfb-hkpvj Running
+bulk-587b7cbcfb-jf5kz Running
+bulk-587b7cbcfb-n7464 Running
+bulk-587b7cbcfb-nmvpt Running
+bulk-587b7cbcfb-x8tsz Running
+bulk-587b7cbcfb-xbdjl Running
+bulk-587b7cbcfb-zsr89 Pending
+queue-only Running
+=== cumulative counters after repeated runs ===
+preempt events total: 4
+pending pods: 1

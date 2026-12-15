@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">DHCP 四包：Discover、Offer、Request、ACK</title>
+  <desc id="desc">客户端没有 IP，用 0.0.0.0 向 255.255.255.255 广播 Discover；服务器广播 Offer 携带可用 IP 并保留；客户端广播 Request 声明选了谁；服务器广播 ACK，客户端此刻才真正拿到地址。四次都是广播，因为过程中客户端一直没有可用 IP。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="al" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">客户端没有 IP、也不知道服务器在哪 —— 四次都靠广播喊话</text>
+
+  <!-- 泳道头 -->
+  <rect x="24" y="44" width="150" height="36" rx="8" fill="#0f766e"/>
+  <text x="44" y="67" class="w">客户端（无 IP）</text>
+  <rect x="506" y="44" width="150" height="36" rx="8" fill="#1d4ed8"/>
+  <text x="526" y="67" class="w">DHCP 服务器</text>
+
+  <!-- Discover -->
+  <line x1="174" y1="98" x2="506" y2="98" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="230" y="80" width="220" height="16" fill="#fcfbf8"/>
+  <text x="250" y="93" class="code">① Discover  0.0.0.0→255.255.255.255</text>
+  <text x="180" y="116" class="m">带 MAC：「我还没有 IP，谁给我一个？」</text>
+
+  <!-- Offer -->
+  <line x1="506" y1="150" x2="174" y2="150" stroke="#b45309" stroke-width="2" marker-end="url(#al)"/>
+  <rect x="230" y="132" width="230" height="16" fill="#fcfbf8"/>
+  <text x="250" y="145" class="code">② Offer  广播，携带可用 IP</text>
+  <text x="180" y="168" class="m">给 IP/掩码/网关/租期，并先保留该地址，免得被别人要走</text>
+
+  <!-- Request -->
+  <line x1="174" y1="202" x2="506" y2="202" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="230" y="184" width="230" height="16" fill="#fcfbf8"/>
+  <text x="250" y="197" class="code">③ Request  广播，声明选了谁</text>
+  <text x="180" y="220" class="m">让所有服务器都听见，没被选中的撤回各自的 Offer</text>
+
+  <!-- ACK -->
+  <line x1="506" y1="254" x2="174" y2="254" stroke="#b45309" stroke-width="2" marker-end="url(#al)"/>
+  <rect x="230" y="236" width="230" height="16" fill="#fcfbf8"/>
+  <text x="250" y="249" class="code">④ ACK  广播，确认租约</text>
+  <text x="180" y="272" class="m">到这一刻客户端才真正拿到地址；广播让同链路服务器同步</text>
+
+  <rect x="24" y="296" width="632" height="46" rx="8" fill="#fdf3e7" stroke="#b45309"/>
+  <text x="38" y="316" class="amber">为什么 Offer / ACK 不单播？</text>
+  <text x="38" y="334" class="t">客户端此时配置里仍是 0.0.0.0，单播包没有可用 IP 作目的，送不到；只有续租时它已有地址，才单播直达。</text>
+</svg>

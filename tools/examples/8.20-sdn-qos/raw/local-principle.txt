@@ -1,0 +1,8 @@
+pkt=10.0.0.5:80          action=enqueue:1:10
+pkt=10.0.0.9:443         action=enqueue:1:11
+pkt=8.8.8.8:53           action=drop
+
+三流都满             root=100 → A= 30 B= 10 C= 60 
+B 空闲             root=100 → A= 30 B=  0 C= 70 
+A、B 空闲           root=100 → A=  0 B=  0 C=100 
+root80超卖         root= 80 → A= 24 B=  8 C= 48 

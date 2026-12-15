@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 370" width="680" height="370" role="img" aria-label="缓存键的组成：scheme host path 默认入键，query 要规范化，Accept-Encoding 按需入键，Cookie 默认不入键；每多一个维度键空间按取值数相乘">
+  <rect width="680" height="370" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1c1917">一把缓存键：哪些维度放进去，哪些挡在外面</text>
+
+  <rect x="34" y="54" width="612" height="238" rx="12" fill="#ffffff" stroke="#78716c" stroke-width="1.5"/>
+  <text x="52" y="78" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1c1917">请求进来</text>
+  <rect x="52" y="90" width="150" height="52" rx="7" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="127" y="110" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">scheme + host</text>
+  <text x="127" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57534e">https://cdn.example.com</text>
+
+  <rect x="214" y="90" width="106" height="52" rx="7" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="267" y="110" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">path</text>
+  <text x="267" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57534e">/static/app.js</text>
+
+  <rect x="332" y="90" width="150" height="52" rx="7" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="407" y="110" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">query（先规范化）</text>
+  <text x="407" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57534e">排序 · 去 utm_* · 留 v</text>
+
+  <rect x="494" y="90" width="130" height="52" rx="7" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="559" y="110" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1d4ed8">Accept-Encoding</text>
+  <text x="559" y="129" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#57534e">gzip / br 分开存</text>
+
+  <text x="52" y="176" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1c1917">挡在外面</text>
+  <rect x="52" y="188" width="272" height="46" rx="7" fill="#f5f5f4" stroke="#a8a29e"/>
+  <text x="188" y="207" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534e">Cookie / Authorization</text>
+  <text x="188" y="224" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#78716c">因人而异 → private / no-store，不进公共缓存</text>
+
+  <rect x="336" y="188" width="288" height="46" rx="7" fill="#f5f5f4" stroke="#a8a29e"/>
+  <text x="480" y="207" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#57534e">UA 全串 / _t / 请求 ID</text>
+  <text x="480" y="224" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#78716c">取值太多 → 命中率被摊薄</text>
+
+  <line x1="52" y1="254" x2="626" y2="254" stroke="#d6d3d1"/>
+  <text x="52" y="276" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f766e">拼成一把键</text>
+  <rect x="52" y="286" width="574" height="0" fill="none"/>
+  <text x="52" y="304" font-family="monospace" font-size="12" fill="#1c1917">cdn.example.com/static/app.js?v=2|br</text>
+  <text x="410" y="304" font-family="sans-serif" font-size="11" fill="#78716c">← 同一份内容同一把键</text>
+
+  <rect x="34" y="316" width="612" height="40" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="340" y="334" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#b45309">键空间按维度相乘：3 个维度 × 各 10 个取值 = 1000 把键；10 万 QPS 平摊后每把键只剩 100 QPS</text>
+  <text x="340" y="350" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#78716c">每加一个维度，先问它的取值会不会改变响应体</text>
+</svg>

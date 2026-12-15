@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="规模对照：一个巨型 cell 只有一个调度器，串行吞吐受单次耗时限制；拆成三个 cell 后各有调度器，吞吐约三倍且故障域缩小到三分之一">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">规模上去：拆 cell，而不是把大脑跑得更快</text>
+  <rect x="24" y="56" width="632" height="84" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="40" y="82" font-family="system-ui,sans-serif" font-size="14" fill="#b45309" font-weight="bold">一个巨型 cell</text>
+  <rect x="40" y="96" width="96" height="28" rx="5" fill="#fff7ed" stroke="#b45309"/>
+  <text x="52" y="115" font-family="system-ui,sans-serif" font-size="12" fill="#b45309">1 个调度器</text>
+  <text x="160" y="115" font-family="system-ui,sans-serif" font-size="13" fill="#334155">节点越多，过滤/打分越慢 → 单次决策 10ms → 约 100 任务/秒</text>
+  <text x="40" y="132" font-family="system-ui,sans-serif" font-size="12" fill="#b45309">故障域：整个集群的调度都停</text>
+  <rect x="24" y="164" width="196" height="108" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="38" y="190" font-family="system-ui,sans-serif" font-size="14" fill="#0f766e" font-weight="bold">cell A</text>
+  <rect x="38" y="202" width="76" height="24" rx="5" fill="#e6f4f1"/>
+  <text x="48" y="219" font-family="system-ui,sans-serif" font-size="11" fill="#0f766e">调度器 ×1</text>
+  <text x="38" y="247" font-family="system-ui,sans-serif" font-size="12" fill="#334155">约 100 任务/秒</text>
+  <text x="38" y="264" font-family="system-ui,sans-serif" font-size="11" fill="#334155">故障域 ≈ 1/3</text>
+  <rect x="242" y="164" width="196" height="108" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="256" y="190" font-family="system-ui,sans-serif" font-size="14" fill="#0f766e" font-weight="bold">cell B</text>
+  <rect x="256" y="202" width="76" height="24" rx="5" fill="#e6f4f1"/>
+  <text x="266" y="219" font-family="system-ui,sans-serif" font-size="11" fill="#0f766e">调度器 ×1</text>
+  <text x="256" y="247" font-family="system-ui,sans-serif" font-size="12" fill="#334155">约 100 任务/秒</text>
+  <text x="256" y="264" font-family="system-ui,sans-serif" font-size="11" fill="#334155">故障域 ≈ 1/3</text>
+  <rect x="460" y="164" width="196" height="108" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="474" y="190" font-family="system-ui,sans-serif" font-size="14" fill="#0f766e" font-weight="bold">cell C</text>
+  <rect x="474" y="202" width="76" height="24" rx="5" fill="#e6f4f1"/>
+  <text x="484" y="219" font-family="system-ui,sans-serif" font-size="11" fill="#0f766e">调度器 ×1</text>
+  <text x="474" y="247" font-family="system-ui,sans-serif" font-size="12" fill="#334155">约 100 任务/秒</text>
+  <text x="474" y="264" font-family="system-ui,sans-serif" font-size="11" fill="#334155">故障域 ≈ 1/3</text>
+  <text x="24" y="292" font-family="system-ui,sans-serif" font-size="12" fill="#1d4ed8">三个 cell 合计约 300 任务/秒；跨 cell 不共享状态，也就不能把一个超大任务塞进别的 cell。</text>
+</svg>

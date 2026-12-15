@@ -1,0 +1,12 @@
+XFF 原始 = 8.8.8.8, 1.2.3.4, 203.0.113.9
+取第一段（错） = 8.8.8.8
+信 1 跳 → 真实客户端 = 1.2.3.4
+信 2 跳 → 真实客户端 = 8.8.8.8
+CORS 白名单 + 凭证 = 放行：ACAO=https://app.example.test，ACAC=true
+CORS 反射 + 凭证 = 放行：ACAO=https://evil.test，ACAC=true
+CORS 通配 + 凭证 = 拒绝：* 不能和 Allow-Credentials: true 共存
+POST 经 301 → 落地方法 GET
+POST 经 302 → 落地方法 GET
+POST 经 303 → 落地方法 GET
+POST 经 307 → 落地方法 POST
+POST 经 308 → 落地方法 POST

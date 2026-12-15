@@ -1,0 +1,17 @@
+== 0 基线：好配置启动 ==
+startup: listening 127.0.0.1:18090, mode=strict, nodes=2
+== 1 放置：资源向量过滤（a、b 各 4 核 8192M）==
+{"node":"a","preempted":"","task":"t1"}
+{"allocs":1,"nodes":[{"node":"a","free":"1/4 cpu,7168/8192 mem"},{"node":"b","free":"4/4 cpu,8192/8192 mem"}]}
+== 2 放不下：总量够、单机不够则 409 ==
+{"error":"no-fit","task":"big"}
+status=409
+== 3 公平：主导份额把二维压成一维 ==
+{"A_cpu":1,"A_dom":8,"A_mem":8,"B_cpu":8,"B_dom":8,"B_mem":1}
+== 4 抢占：高优放不下时只杀低优 ==
+{"allocs":2,"nodes":[{"node":"a","free":"1/4 cpu,7168/8192 mem"},{"node":"b","free":"0/4 cpu,7168/8192 mem"}]}
+{"node":"a","preempted":"t1","task":"hi"}
+== 5 回退：释放高优，资源归位 ==
+{"released":"hi"}
+{"allocs":1,"nodes":[{"node":"a","free":"4/4 cpu,8192/8192 mem"},{"node":"b","free":"0/4 cpu,7168/8192 mem"}]}
+stopped

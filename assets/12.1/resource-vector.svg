@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="资源抽象示意图：物理容量扣掉系统预留得到可分配向量，任务请求向量再经过约束过滤得到落点">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="32" y="38" font-family="sans-serif" font-size="20" font-weight="700" fill="#1d4ed8">一台机器先变成向量，任务才能被比较</text>
+
+  <rect x="30" y="80" width="150" height="92" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="45" y="106" font-family="sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">物理容量</text>
+  <text x="45" y="132" font-family="sans-serif" font-size="13" fill="#333">cpu 5000m</text>
+  <text x="45" y="152" font-family="sans-serif" font-size="13" fill="#333">mem 10240MiB</text>
+
+  <rect x="30" y="210" width="150" height="92" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="45" y="236" font-family="sans-serif" font-size="14" font-weight="700" fill="#b45309">系统预留</text>
+  <text x="45" y="262" font-family="sans-serif" font-size="13" fill="#333">运行时 / kubelet</text>
+  <text x="45" y="282" font-family="sans-serif" font-size="13" fill="#333">1000m / 2048MiB</text>
+
+  <path d="M180 126 C230 126 230 170 270 170" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M180 256 C230 256 230 214 270 214" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="195" y="190" font-family="sans-serif" font-size="13" fill="#0f766e">减去</text>
+
+  <rect x="272" y="120" width="190" height="144" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="3"/>
+  <text x="288" y="146" font-family="sans-serif" font-size="15" font-weight="700" fill="#0f766e">可分配向量 N1</text>
+  <text x="288" y="174" font-family="sans-serif" font-size="13" fill="#333">cpu = 4000m</text>
+  <text x="288" y="196" font-family="sans-serif" font-size="13" fill="#333">mem = 8192MiB</text>
+  <text x="288" y="218" font-family="sans-serif" font-size="13" fill="#333">gpu = 0</text>
+  <text x="288" y="240" font-family="sans-serif" font-size="13" fill="#333">labels = general</text>
+
+  <path d="M462 192 L508 192" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="510" y="84" width="140" height="80" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="524" y="110" font-family="sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">任务请求</text>
+  <text x="524" y="134" font-family="sans-serif" font-size="12" fill="#333">1000m / 2048MiB</text>
+  <text x="524" y="152" font-family="sans-serif" font-size="12" fill="#333">need = gpu</text>
+
+  <rect x="510" y="214" width="140" height="86" rx="10" fill="#fff7e8" stroke="#b45309" stroke-width="2"/>
+  <text x="524" y="240" font-family="sans-serif" font-size="14" font-weight="700" fill="#b45309">约束过滤</text>
+  <text x="524" y="264" font-family="sans-serif" font-size="12" fill="#333">放得下？</text>
+  <text x="524" y="282" font-family="sans-serif" font-size="12" fill="#333">标签 / 污点满足？</text>
+
+  <text x="272" y="318" font-family="sans-serif" font-size="13" fill="#0f766e">调度器比较的不是机器名字，而是这几个数字和约束。</text>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

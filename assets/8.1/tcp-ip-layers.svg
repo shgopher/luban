@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 372" width="680" height="372" role="img" aria-label="TCP/IP 四层分工图：应用、传输、网络、链路四层，TCP 位于传输层，IP 位于网络层，可靠性由两端 TCP 补出">
+  <rect width="680" height="372" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1c1917">四层是分工，不是四个协议：每层只解决一个问题</text>
+
+  <rect x="36" y="52" width="440" height="64" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="52" y="76" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">应用层 · HTTP / DNS / gRPC / MQTT</text>
+  <text x="52" y="99" font-family="sans-serif" font-size="11" fill="#57534e">管业务语义与报文格式，不管丢包、乱序、重传</text>
+
+  <rect x="36" y="126" width="440" height="64" rx="9" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="52" y="150" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">传输层 · TCP / UDP / QUIC</text>
+  <text x="52" y="173" font-family="sans-serif" font-size="11" fill="#57534e">管进程到进程：TCP 补可靠、有序、流量控制；不走哪条路</text>
+
+  <rect x="36" y="200" width="440" height="64" rx="9" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="52" y="224" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">网络层 · IP / ICMP / 路由协议</text>
+  <text x="52" y="247" font-family="sans-serif" font-size="11" fill="#57534e">管主机到主机、尽力转发；不保证可靠、有序、不重</text>
+
+  <rect x="36" y="274" width="440" height="64" rx="9" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="52" y="298" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">链路层 · 以太网 / ARP / Wi-Fi</text>
+  <text x="52" y="321" font-family="sans-serif" font-size="11" fill="#57534e">管一跳之内把帧送到下一跳，不管跨网段</text>
+
+  <line x1="476" y1="158" x2="536" y2="158" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="592" y="146" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1d4ed8">发送端 TCP</text>
+  <text x="592" y="166" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">编号、确认、重传</text>
+  <line x1="536" y1="232" x2="596" y2="232" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="596" y="258" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1d4ed8">接收端 TCP</text>
+  <text x="596" y="277" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#57534e">按序拼回字节流</text>
+
+  <text x="36" y="362" font-family="sans-serif" font-size="10.5" fill="#78716c">中间路由器只看 IP 头转发，不会替你重传；可靠性是两端在端到端补出来的</text>
+</svg>

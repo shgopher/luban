@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-labelledby="t d">
+<title id="t">第 8 章网络骨架：七步走完一次请求</title>
+<desc id="d">从域名解析、三次握手、TLS、准入、负载均衡、HTTP 协议到回程代理，七步依次串联；每步标注对应小节与固定成本或可变成本。</desc>
+<rect width="680" height="420" fill="#fcfbf8"/>
+<g font-family="system-ui,-apple-system,sans-serif" font-size="14" fill="#1f2937">
+<text x="340" y="28" text-anchor="middle" font-size="18" font-weight="600" fill="#0f766e">一次 https 请求的七步与归属小节</text>
+<rect x="40" y="48" width="600" height="42" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="56" y="68" font-weight="600">① 域名换 IP</text><text x="230" y="68">8.4 DNS 缓存</text><text x="500" y="68" fill="#b45309">TTL 决定生效</text>
+<path d="M340 90 L340 104" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="106" width="600" height="42" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="56" y="126" font-weight="600">② 三次握手</text><text x="230" y="126">8.1 TCP / IP</text><text x="500" y="126" fill="#b45309">固定 1 RTT</text>
+<path d="M340 148 L340 162" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="164" width="600" height="42" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="56" y="184" font-weight="600">③ 验身份协商密钥</text><text x="230" y="184">8.6 TLS 与证书</text><text x="500" y="184" fill="#b45309">慢多因链不全</text>
+<path d="M340 206 L340 220" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="222" width="600" height="42" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="56" y="242" font-weight="600">④ 能不能进来</text><text x="230" y="242">8.7 VPC → 8.8 NAT</text><text x="500" y="242" fill="#b45309">最薄那层决定</text>
+<path d="M340 264 L340 278" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="280" width="600" height="42" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="56" y="300" font-weight="600">⑤ 交给谁处理</text><text x="230" y="300">8.9 负载均衡 → 8.13 入口</text><text x="500" y="300" fill="#b45309">看不看请求内容</text>
+<path d="M340 322 L340 336" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="338" width="600" height="42" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="56" y="358" font-weight="600">⑥ 用什么协议</text><text x="230" y="358">8.5 HTTP 三代 → 8.11 推送</text><text x="500" y="358" fill="#b45309">能并跑几个请求</text>
+<path d="M340 380 L340 392" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+<text x="340" y="410" text-anchor="middle" font-size="13" fill="#4b5563">⑦ 回程穿过 8.12 代理链、跨域与重定向；②③ 的固定成本由 8.3 连接复用摊薄</text>
+</g>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#0f766e"/></marker></defs>
+</svg>

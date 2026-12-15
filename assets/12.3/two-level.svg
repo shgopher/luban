@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="Mesos 两层调度分工图：Agent 上报资源给 Master，Allocator 按策略生成 offer 发给各框架调度器，框架决定跑哪些任务并启动 Executor">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="340" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">两层分工：谁决定给谁，谁决定跑什么</text>
+  <text x="340" y="54" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#57534e">资源分配与任务放置分离，中间只传 offer，不共享集群状态</text>
+
+  <!-- 第一层：资源层 -->
+  <rect x="24" y="82" width="632" height="120" rx="12" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="44" y="108" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f766e">第一层 · 资源层（全局）</text>
+
+  <rect x="44" y="122" width="120" height="62" rx="10" fill="#ffffff" stroke="#0f766e"/>
+  <text x="104" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#134e4a">Agent</text>
+  <text x="104" y="166" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">上报 CPU/内存</text>
+
+  <rect x="196" y="122" width="140" height="62" rx="10" fill="#ffffff" stroke="#0f766e"/>
+  <text x="266" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#134e4a">Master</text>
+  <text x="266" y="166" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">汇总资源池</text>
+
+  <rect x="368" y="122" width="150" height="62" rx="10" fill="#d1fae5" stroke="#0f766e" stroke-width="2"/>
+  <text x="443" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#134e4a">Allocator</text>
+  <text x="443" y="166" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">DRF / 公平策略</text>
+
+  <rect x="550" y="122" width="88" height="62" rx="10" fill="#ffffff" stroke="#0f766e"/>
+  <text x="594" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="700" fill="#134e4a">offer</text>
+  <text x="594" y="166" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">限时报价</text>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#ar)">
+    <line x1="164" y1="153" x2="194" y2="153"/>
+    <line x1="336" y1="153" x2="366" y2="153"/>
+    <line x1="518" y1="153" x2="548" y2="153"/>
+  </g>
+
+  <!-- offer 下投箭头 -->
+  <g stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#ao)">
+    <line x1="594" y1="184" x2="594" y2="222"/>
+  </g>
+  <text x="606" y="206" font-family="system-ui, sans-serif" font-size="11" fill="#b45309">发 offer</text>
+
+  <!-- 第二层：框架层 -->
+  <rect x="24" y="222" width="632" height="120" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="44" y="248" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">第二层 · 框架层（各自决策）</text>
+
+  <rect x="44" y="262" width="170" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="129" y="286" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Spark Scheduler</text>
+  <text x="129" y="306" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">接受 → 跑 Executor</text>
+
+  <rect x="238" y="262" width="170" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="323" y="286" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Marathon Scheduler</text>
+  <text x="323" y="306" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#57534e">拒绝 → 立即归还</text>
+
+  <rect x="432" y="262" width="206" height="62" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="535" y="286" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#7c2d12">框架犹豫 / 超时</text>
+  <text x="535" y="306" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#7c2d12">offer 过期 → 资源闲置</text>
+
+  <text x="340" y="368" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#57534e">关键：框架不直接访问 Agent，只收到 offer；分配器不决定具体任务，只决定 offer 给谁</text>
+
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="ao" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

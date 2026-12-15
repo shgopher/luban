@@ -1,0 +1,16 @@
+== 起点 ==
+Docker 29.9.2
+SWARM=active NODES=1
+== 正常放置 ==
+Running=3
+replicas=3 reserve_cpu=200000000 limit_cpu=500000000
+== 失败一：约束无解 ==
+Pending=2
+"no suitable node (scheduling constraints not satisfied on 1 node)"
+== 失败二：唯一节点被排空 ==
+Pending=2
+"no suitable node (1 node not available for new tasks)"
+== 恢复节点 ==
+Running=2
+== 可退：删除本次服务 ==
+AFTER=inactive

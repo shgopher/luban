@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" role="img" aria-label="副本放置对比：上排随机放置时三个副本可能都在 rack-a，机架断电即丢；下排机架感知放置时三个副本分属 rack-a、rack-b、rack-c，断一个机架仍剩两份">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="17" font-weight="bold" fill="#1f2937">副本数相同，故障域不同</text>
+
+  <text x="20" y="76" font-family="-apple-system, sans-serif" font-size="14" font-weight="bold" fill="#b45309">随机放置：3 份可能挤在一个机架</text>
+  <rect x="20" y="90" width="200" height="106" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="120" y="114" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="bold" fill="#b45309">rack-a</text>
+  <rect x="38" y="132" width="44" height="44" rx="6" fill="#fdf3ea" stroke="#b45309"/>
+  <rect x="98" y="132" width="44" height="44" rx="6" fill="#fdf3ea" stroke="#b45309"/>
+  <rect x="158" y="132" width="44" height="44" rx="6" fill="#fdf3ea" stroke="#b45309"/>
+  <text x="120" y="212" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#b45309">断电 → 3 份一起没</text>
+
+  <rect x="248" y="90" width="200" height="106" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+  <text x="348" y="114" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" fill="#6b7280">rack-b</text>
+  <text x="348" y="156" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#9ca3af">无副本</text>
+  <rect x="476" y="90" width="200" height="106" rx="10" fill="#ffffff" stroke="#9ca3af" stroke-width="2"/>
+  <text x="576" y="114" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" fill="#6b7280">rack-c</text>
+  <text x="576" y="156" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#9ca3af">无副本</text>
+
+  <line x1="20" y1="228" x2="660" y2="228" stroke="#d1d5db" stroke-width="2" stroke-dasharray="6 4"/>
+
+  <text x="20" y="262" font-family="-apple-system, sans-serif" font-size="14" font-weight="bold" fill="#0f766e">机架感知：每个机架最多 1 份</text>
+  <rect x="20" y="276" width="200" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="120" y="300" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="bold" fill="#0f766e">rack-a</text>
+  <rect x="98" y="312" width="44" height="30" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <rect x="248" y="276" width="200" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="348" y="300" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="bold" fill="#0f766e">rack-b</text>
+  <rect x="326" y="312" width="44" height="30" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <rect x="476" y="276" width="200" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="576" y="300" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="bold" fill="#0f766e">rack-c</text>
+  <rect x="554" y="312" width="44" height="30" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="340" y="370" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#6b7280">断掉 rack-a → 仍剩 2 份；这就是「跨故障域」的全部意思</text>
+</svg>

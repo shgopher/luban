@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="320" viewBox="0 0 900 320">
+  <rect width="900" height="320" fill="#fcfbf8"/>
+  <text x="450" y="34" text-anchor="middle" font-family="sans-serif" font-size="19" fill="#0f766e" font-weight="bold">中断：100 个时间片里，us 不高也可能有事发生</text>
+  <text x="60" y="76" font-family="sans-serif" font-size="15" fill="#555555">把 CPU 的 100 个等长片段拆开，教学模型如下（tick 是内核计时的一拍）</text>
+  <rect x="60" y="100" width="400" height="48" fill="#0f766e"/>
+  <rect x="460" y="100" width="100" height="48" fill="#1d4ed8"/>
+  <rect x="560" y="100" width="100" height="48" fill="#b45309"/>
+  <rect x="660" y="100" width="20" height="48" fill="#0f766e" opacity="0.55"/>
+  <rect x="680" y="100" width="60" height="48" fill="#b45309" opacity="0.75"/>
+  <rect x="740" y="100" width="20" height="48" fill="#1d4ed8" opacity="0.6"/>
+  <rect x="760" y="100" width="300" height="48" fill="#dddddd"/>
+  <g font-family="sans-serif" font-size="13" fill="#ffffff" text-anchor="middle">
+    <text x="260" y="130">us 40</text><text x="510" y="130">sy 10</text><text x="610" y="130">wa 10</text><text x="710" y="130">si 6</text>
+  </g>
+  <g font-family="sans-serif" font-size="14" fill="#555555">
+    <text x="60" y="184">hi 2：硬中断</text>
+    <text x="240" y="184">st 2：被虚拟机偷走</text>
+    <text x="470" y="184">idle 30：确实空着</text>
+    <text x="700" y="184">wa 10：等 I/O</text>
+  </g>
+  <rect x="60" y="214" width="780" height="66" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="80" y="242" font-family="sans-serif" font-size="15" fill="#b45309" font-weight="bold">si = 6 时，只看 us 会误判「机器很闲」</text>
+  <text x="80" y="268" font-family="sans-serif" font-size="15" fill="#555555">到 /proc/softirqs 看 NET_RX 的增量；累计值要取两次快照之差</text>
+</svg>

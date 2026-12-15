@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-labelledby="t d">
+<title id="t">隧道三层角色：乘客、隧道、承载</title>
+<desc id="d">内层 IP 包端到端不变，GRE 或 VXLAN 头只在两端加上和摘掉，外层 IP 与 MAC 在公网逐跳改写。</desc>
+<rect width="680" height="330" fill="#fcfbf8"/>
+<text x="24" y="34" font-size="17" font-weight="700" fill="#1f2937">一辆车过海：内层不变，外层换规矩</text>
+<rect x="24" y="58" width="632" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+<text x="40" y="82" font-size="14" fill="#0f766e" font-weight="700">乘客协议（端到端不变）</text>
+<text x="40" y="104" font-size="13" fill="#374151">内层 MAC ｜ 内层 IP ｜ TCP/UDP ｜ 数据　—— VM 发出来什么，对端就收到什么</text>
+<rect x="24" y="130" width="632" height="56" rx="8" fill="#fff8ec" stroke="#b45309" stroke-width="2"/>
+<text x="40" y="154" font-size="14" fill="#b45309" font-weight="700">隧道协议（只在两端加 / 摘）</text>
+<text x="40" y="176" font-size="13" fill="#374151">GRE 头（key 32 位）或 VXLAN 头（VNI 24 位）：这包归哪个租户</text>
+<rect x="24" y="202" width="632" height="56" rx="8" fill="#eef4ff" stroke="#1d4ed8" stroke-width="2"/>
+<text x="40" y="226" font-size="14" fill="#1d4ed8" font-weight="700">承载协议（公网逐跳改写）</text>
+<text x="40" y="248" font-size="13" fill="#374151">外层 IP ｜ 外层 MAC（VXLAN 还有 UDP 4789）：中间设备只认这一层</text>
+<path d="M50 285 H630" stroke="#9ca3af" stroke-width="2" marker-end="url(#a)"/>
+<text x="50" y="310" font-size="12" fill="#6b7280">发送端封装 → 承载网只按外层转发 → 接收端解封装，内层原样交出</text>
+<defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9ca3af"/></marker></defs>
+</svg>

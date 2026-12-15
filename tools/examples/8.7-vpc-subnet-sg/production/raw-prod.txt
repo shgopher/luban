@@ -1,0 +1,83 @@
+===== 1. 基线：客户端能跨子网 ping 通服务 =====
+PING 10.87.2.10 (10.87.2.10) 56(84) bytes of data.
+64 bytes from 10.87.2.10: icmp_seq=1 ttl=63 time=0.055 ms
+64 bytes from 10.87.2.10: icmp_seq=2 ttl=63 time=0.027 ms
+
+--- 10.87.2.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1053ms
+rtt min/avg/max/mdev = 0.027/0.041/0.055/0.014 ms
+
+===== 2. 失败路径一：无状态 NACL 只放行入站 ICMP，回包被丢 =====
+-- 服务端已装规则（注意：output 默认 drop，没有 echo-reply 放行）--
+table ip nacl87 {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		icmp type echo-request accept
+		ct state established,related accept
+	}
+
+	chain output {
+		type filter hook output priority filter; policy drop;
+	}
+}
+-- 客户端 ping：请求到了、回包出不来 --
+PING 10.87.2.10 (10.87.2.10) 56(84) bytes of data.
+
+--- 10.87.2.10 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1026ms
+
+
+===== 3. 回滚：显式放行出站回包，立即恢复 =====
+PING 10.87.2.10 (10.87.2.10) 56(84) bytes of data.
+64 bytes from 10.87.2.10: icmp_seq=1 ttl=63 time=0.043 ms
+64 bytes from 10.87.2.10: icmp_seq=2 ttl=63 time=0.060 ms
+
+--- 10.87.2.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1099ms
+rtt min/avg/max/mdev = 0.043/0.051/0.060/0.008 ms
+
+===== 4. 有状态安全组：只写入站允许，回包自动放行 =====
+-- 服务 2 的规则（入站只写 echo-request，出站靠 established）--
+table ip sg87 {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		icmp type echo-request ct state new accept
+	}
+
+	chain output {
+		type filter hook output priority filter; policy drop;
+		ct state established,related accept
+	}
+}
+-- 客户端 ping 服务 2：通 --
+PING 10.87.3.10 (10.87.3.10) 56(84) bytes of data.
+64 bytes from 10.87.3.10: icmp_seq=1 ttl=63 time=0.067 ms
+64 bytes from 10.87.3.10: icmp_seq=2 ttl=63 time=0.063 ms
+
+--- 10.87.3.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1060ms
+rtt min/avg/max/mdev = 0.063/0.065/0.067/0.002 ms
+
+===== 5. 失败路径二：拿错默认网关，跨子网不通 =====
+PING 10.87.3.10 (10.87.3.10) 56(84) bytes of data.
+
+--- 10.87.3.10 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1094ms
+
+-- 恢复正确网关 --
+PING 10.87.3.10 (10.87.3.10) 56(84) bytes of data.
+64 bytes from 10.87.3.10: icmp_seq=1 ttl=63 time=0.044 ms
+64 bytes from 10.87.3.10: icmp_seq=2 ttl=63 time=0.039 ms
+
+--- 10.87.3.10 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1001ms
+rtt min/avg/max/mdev = 0.039/0.041/0.044/0.002 ms
+
+===== 6. 跨命名空间地址表（核对网段规划）=====
+-- luban87c-c --
+veth-c@if2       UP             10.87.1.10/24 fe80::c4b0:e0ff:fe4f:d2de/64 
+-- luban87c-s --
+veth-s@if4       UP             10.87.2.10/24 fe80::20b8:74ff:fed2:3052/64 
+-- luban87c-s2 --
+veth-s2@if6      UP             10.87.3.10/24 fe80::3882:d2ff:fe2c:545/64 

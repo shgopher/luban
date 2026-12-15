@@ -1,0 +1,25 @@
+== 0 基线闸门：坏配置必须拒绝启动 ==
+BASELINE FAIL: config mode must be 0600
+loose exit=2
+BASELINE FAIL: bind must be loopback (127.0.0.1)
+wild exit=2
+== 1 减面：只绑回环，公网地址不可达 ==
+startup: listening 127.0.0.1:18080
+socket:  127.0.0.1:18080
+public:  code=000 exit=7
+loopback: code=200
+== 2 抗量：同一凭证第 4 次被限流 ==
+rate: 200 200 200 429 
+== 3 检查与凭证：内容载荷、缺凭证、新凭证 ==
+waf:     code=403
+X-Block-Reason: waf
+no-key:  code=401
+X-Block-Reason: credential
+new-key: code=200
+== 4 凭证轮换：同一客户端换钥匙，配置不同结果相反 ==
+overlap: code=200
+rotated: code=401
+== 5 可退：修回权限与配置，先做启动前自检 ==
+BASELINE OK: mode=0600 bind=loopback key_len=27 strict
+rollback exit=0
+final: code=200

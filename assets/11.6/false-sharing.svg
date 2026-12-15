@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-label="伪共享示意：两个核写同一 64 字节缓存行里的不同字段时所有权来回转移；填充或按核分片后，两边各写自己的缓存行，没有转移">
+  <rect width="960" height="430" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="24" font-weight="700" fill="#1f2937">伪共享：两个核改不同字段，却在同一行上打架</text>
+  <text x="40" y="74" font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" font-size="14" fill="#4b5563">缓存行是「独占权」的最小单位；不是「一个变量」的单位</text>
+
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif">
+    <text x="60" y="122" font-size="16" font-weight="700" fill="#b45309">同一行：每次写都要重新拿所有权</text>
+    <rect x="60" y="140" width="340" height="76" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <rect x="76" y="156" width="140" height="44" rx="4" fill="#ffffff" stroke="#b45309"/>
+    <text x="146" y="184" font-size="14" text-anchor="middle" fill="#1f2937">core 0 写 A</text>
+    <rect x="228" y="156" width="140" height="44" rx="4" fill="#ffffff" stroke="#b45309"/>
+    <text x="298" y="184" font-size="14" text-anchor="middle" fill="#1f2937">core 1 写 B</text>
+    <text x="230" y="238" font-size="13" fill="#92400e" text-anchor="middle">一行 64B · A 和 B 都在这里</text>
+
+    <path d="M150 258 C150 292, 300 292, 300 258" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#arrow-amber)"/>
+    <path d="M300 274 C300 308, 150 308, 150 274" fill="none" stroke="#b45309" stroke-width="3" marker-end="url(#arrow-amber)"/>
+    <text x="225" y="330" font-size="13" fill="#92400e" text-anchor="middle">失效 → 重取 → 再失效</text>
+    <text x="225" y="356" font-size="13" fill="#4b5563" text-anchor="middle">200 万次交替写 = 1999999 次转移（原理版账）</text>
+
+    <text x="520" y="122" font-size="16" font-weight="700" fill="#0f766e">填充 / 分片：各写各的行</text>
+    <rect x="520" y="140" width="170" height="76" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="605" y="168" font-size="14" text-anchor="middle" fill="#1f2937">core 0 写 A</text>
+    <text x="605" y="192" font-size="12" text-anchor="middle" fill="#4b5563">line 0 · 64B</text>
+    <rect x="720" y="140" width="170" height="76" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="805" y="168" font-size="14" text-anchor="middle" fill="#1f2937">core 1 写 B</text>
+    <text x="805" y="192" font-size="12" text-anchor="middle" fill="#4b5563">line 1 · 64B</text>
+    <text x="705" y="238" font-size="13" fill="#0f766e" text-anchor="middle">两行互不失效 · 转移 0 次</text>
+    <text x="705" y="330" font-size="13" fill="#4b5563" text-anchor="middle">真实跨核收益要在 ≥2 物理核上测</text>
+    <text x="705" y="356" font-size="13" fill="#b45309" text-anchor="middle">本次远程机器只有 1 个可见 CPU，标未验证</text>
+  </g>
+
+  <defs>
+    <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

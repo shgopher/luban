@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" role="img" aria-labelledby="title desc">
+  <title id="title">分片上传的可见性时间线</title>
+  <desc id="desc">同一把 key：上传分片后对象仍不可见，错误 ETag 完成后仍不可见，正确完成后 GET 才返回 200。</desc>
+  <rect width="920" height="380" fill="#fcfbf8"/>
+  <text x="36" y="46" font-family="sans-serif" font-size="23" font-weight="bold" fill="#0f766e">同一把 key，四次请求：对象什么时候才算存在？</text>
+  <line x1="70" y1="180" x2="850" y2="180" stroke="#0f766e" stroke-width="3" marker-end="url(#arrow2)"/>
+
+  <g font-family="sans-serif" text-anchor="middle">
+    <circle cx="150" cy="180" r="10" fill="#1d4ed8"/>
+    <text x="150" y="120" font-size="14" font-weight="bold" fill="#1d4ed8">① 写分片</text>
+    <text x="150" y="145" font-size="12" fill="#333">UploadPart 成功</text>
+    <text x="150" y="215" font-size="12" fill="#333">分片 ETag 已返回</text>
+    <text x="150" y="238" font-size="13" font-weight="bold" fill="#b45309">对象仍不可见</text>
+
+    <circle cx="370" cy="180" r="10" fill="#b45309"/>
+    <text x="370" y="120" font-size="14" font-weight="bold" fill="#b45309">② GET</text>
+    <text x="370" y="145" font-size="12" fill="#333">元数据没有这一项</text>
+    <text x="370" y="215" font-size="13" font-family="monospace" fill="#333">404 NoSuchKey</text>
+    <text x="370" y="238" font-size="12" fill="#333">数据写了，也读不到</text>
+
+    <circle cx="590" cy="180" r="10" fill="#b45309"/>
+    <text x="590" y="120" font-size="14" font-weight="bold" fill="#b45309">③ 错 ETag 完成</text>
+    <text x="590" y="145" font-size="12" fill="#333">服务端拒收</text>
+    <text x="590" y="215" font-size="13" font-family="monospace" fill="#333">400 InvalidPart</text>
+    <text x="590" y="238" font-size="12" fill="#333">再 GET 仍是 404</text>
+
+    <circle cx="810" cy="180" r="10" fill="#0f766e"/>
+    <text x="810" y="120" font-size="14" font-weight="bold" fill="#0f766e">④ 正确完成</text>
+    <text x="810" y="145" font-size="12" fill="#333">提交元数据</text>
+    <text x="810" y="215" font-size="13" font-family="monospace" fill="#333">200 · hello␠</text>
+    <text x="810" y="238" font-size="12" fill="#333">到此才算写入成功</text>
+  </g>
+  <defs>
+    <marker id="arrow2" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="70" y="285" width="780" height="58" rx="8" fill="#eef2ff" stroke="#1d4ed8"/>
+  <text x="90" y="310" font-family="sans-serif" font-size="13" fill="#333">取消这一节里第 ④ 步，桶里没有对象，只有占空间的未完成分片；业务代码必须把「Complete 成功」当成写入成功的唯一标志。</text>
+  <text x="90" y="331" font-family="sans-serif" font-size="12" fill="#555">真实回显见 tools/examples/10.8-object-store-design/raw/raw.txt，图中三个状态码逐字对应。</text>
+</svg>

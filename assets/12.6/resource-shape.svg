@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" role="img" aria-label="资源向量与碎片：节点剩余 CPU 8 核、内存 12GiB、GPU 0；训练任务要 1 块 GPU，CPU 再空也排不上">
+  <rect width="680" height="280" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" fill="#1f2937" font-size="13">
+    <text x="24" y="32" font-size="17" font-weight="700" fill="#0f766e">形状不匹配：CPU 很空，GPU 为零，训练任务照样 Pending</text>
+    <text x="24" y="52" fill="#6b7280">资源是向量，不是单个数字；三个维度必须同时满足</text>
+    <g>
+      <rect x="24" y="80" width="300" height="164" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+      <text x="40" y="106" font-weight="700" fill="#0f766e">节点 A 剩余</text>
+      <rect x="40" y="124" width="210" height="16" rx="4" fill="#ecfdf5" stroke="#0f766e"/>
+      <rect x="40" y="124" width="168" height="16" rx="4" fill="#0f766e"/>
+      <text x="258" y="138" fill="#0f766e">cpu 8/10</text>
+      <rect x="40" y="156" width="210" height="16" rx="4" fill="#ecfdf5" stroke="#0f766e"/>
+      <rect x="40" y="156" width="126" height="16" rx="4" fill="#0f766e"/>
+      <text x="258" y="170" fill="#0f766e">mem 12/20Gi</text>
+      <rect x="40" y="188" width="210" height="16" rx="4" fill="#fff7ed" stroke="#b45309"/>
+      <text x="48" y="200" fill="#b45309">gpu 0/1（已满）</text>
+      <text x="258" y="202" fill="#b45309">0/1</text>
+      <text x="40" y="230">只看 CPU 会说「机器很空」</text>
+    </g>
+    <g>
+      <rect x="356" y="80" width="300" height="164" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="372" y="106" font-weight="700" fill="#1d4ed8">训练任务需要</text>
+      <text x="372" y="136">cpu = 4</text>
+      <text x="372" y="162">mem = 8Gi</text>
+      <text x="372" y="188" fill="#b45309" font-weight="700">gpu = 1</text>
+      <text x="372" y="222">少一块 GPU：三个条件有一个不满足</text>
+    </g>
+    <text x="24" y="266" fill="#6b7280">抢占解的是「谁让路」，解不了「这台机器根本没有那种资源」</text>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+=== env ===
+NAME="Ubuntu" VERSION_ID="24.04" 
+6.8.0-48-generic
+1
+go version go1.24.5 linux/amd64
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+docker=29.10.2
+=== 1) 真机创建/注册成本 ===
+process n=200 total_ns=180621931 per_ns=903109
+thread  n=200 total_ns=8208088 per_ns=41040
+epoll_add n=200 total_ns=117391 per_ns=586
+epoll_wait n=200 total_ns=37841 per_ns=189
+=== 2) Redis 7.4.1 单 Reactor 阻塞与连接上限 ===
+redis_version:7.4.1
+os:Linux 6.8.0-48-generic x86_64
+ping n=50 min_us=71 avg_us=104 max_us=557
+slow_script reply=":30000000" total_ms=491
+blocked_ping reply="+PONG" wait_ms=436 err=<nil>
+config maxclients=10
+clients_opened=12 accepted=9 rejected=3 first_error="-ERR max number of clients reached"
+rollback reply="+OK" err=<nil>
+=== 3) Nginx 1.27-alpine 多 Reactor 配置与坏配置 ===
+nginx version: nginx/1.27.5
+--- good config ---
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+--- bad config ---
+nginx: the configuration file /etc/nginx/bad.conf syntax is ok
+2026/12/14 10:51:01 [emerg] 142#142: 0 worker_connections are not enough for 0 listening sockets
+nginx: [emerg] 0 worker_connections are not enough for 0 listening sockets
+nginx: configuration file /etc/nginx/bad.conf test failed
+--- rollback to good config ---
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+--- master and workers ---
+    1 root      0:00 nginx: master process nginx -g daemon off;
+   30 nginx     0:00 nginx: worker process
+  154 root      0:00 sh -c ps -o pid,ppid,comm -C nginx 2>/dev/null || ps aux | grep '[n]ginx'
+--- host sockets ---
+Total: 279
+TCP:   114 (estab 18, closed 84, orphaned 0, timewait 79)
+
+=== done; 未删除任何容器、镜像、目录或文件 ===

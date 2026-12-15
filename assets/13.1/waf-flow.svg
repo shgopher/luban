@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">WAF 请求处理流程</title>
+  <desc id="desc">请求先经过 TLS 终结，再由 WAF 做规范化、规则匹配和分级动作，最后到达后端；误报和绕过分别标出。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <style>
+    .box { fill: #ffffff; stroke: #0f766e; stroke-width: 2; rx: 10; }
+    .warn { fill: #fff7ed; stroke: #b45309; stroke-width: 2; rx: 10; }
+    .info { fill: #eff6ff; stroke: #1d4ed8; stroke-width: 2; rx: 10; }
+    .t { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 16px; fill: #1f2937; }
+    .small { font-size: 13px; fill: #4b5563; }
+    .head { font-size: 18px; font-weight: 700; fill: #0f766e; }
+    .amber { fill: #b45309; }
+    .blue { fill: #1d4ed8; }
+    .line { stroke: #0f766e; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    .dash { stroke: #b45309; stroke-width: 2; stroke-dasharray: 6 5; fill: none; marker-end: url(#arrowAmber); }
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <text x="36" y="44" class="head">WAF 只检查「能到达应用的请求」</text>
+
+  <rect x="36" y="84" width="130" height="76" class="box"/>
+  <text x="58" y="114" class="t">客户端请求</text>
+  <text x="58" y="139" class="small">参数里可能有攻击载荷</text>
+
+  <rect x="202" y="84" width="130" height="76" class="info"/>
+  <text x="220" y="114" class="t">TLS 终结</text>
+  <text x="220" y="139" class="small">先解密，WAF 才看得见内容</text>
+
+  <rect x="368" y="70" width="164" height="104" class="box"/>
+  <text x="388" y="98" class="t">规范化</text>
+  <text x="388" y="122" class="small">%3C → &lt;</text>
+  <text x="388" y="144" class="small">&amp;lt; → &lt;，统一小写</text>
+  <text x="388" y="164" class="small">先解码，再匹配</text>
+
+  <rect x="568" y="70" width="150" height="104" class="box"/>
+  <text x="588" y="98" class="t">规则与评分</text>
+  <text x="588" y="122" class="small">SQLi / XSS / 路径穿越</text>
+  <text x="588" y="144" class="small">命中打分，不是单条定性</text>
+  <text x="588" y="164" class="small">支持白名单豁免</text>
+
+  <rect x="754" y="70" width="110" height="104" class="box"/>
+  <text x="774" y="98" class="t">动作</text>
+  <text x="774" y="122" class="small">记录 / 403</text>
+  <text x="774" y="144" class="small">观察 → 阻断</text>
+
+  <path d="M166 122 H200" class="line"/>
+  <path d="M332 122 H366" class="line"/>
+  <path d="M532 122 H566" class="line"/>
+  <path d="M718 122 H752" class="line"/>
+  <path d="M864 122 H890 V232 H700" class="line"/>
+
+  <rect x="500" y="220" width="200" height="76" class="box"/>
+  <text x="522" y="250" class="t">后端应用</text>
+  <text x="522" y="275" class="small">GORM 参数化查询仍是最后一关</text>
+
+  <rect x="58" y="238" width="252" height="84" class="warn"/>
+  <text x="76" y="266" class="t amber">误报：O'Reilly</text>
+  <text x="76" y="290" class="small">朴素规则见到单引号就拦</text>
+  <text x="76" y="311" class="small">治理：观察后下线这条规则</text>
+  <path d="M184 238 V196 H450 V176" class="dash"/>
+
+  <rect x="340" y="330" width="270" height="62" class="info"/>
+  <text x="358" y="355" class="t blue">漏报：大小写 / 编码绕过</text>
+  <text x="358" y="378" class="small">只做字符串匹配就会漏，规范化后重查</text>
+  <path d="M450 330 V290 H450 V176" class="dash"/>
+
+  <text x="36" y="404" class="small">带宽被打满时请求到不了 WAF；业务逻辑漏洞请求语法合法，也不归 WAF 管。</text>
+</svg>

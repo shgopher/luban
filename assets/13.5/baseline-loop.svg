@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-labelledby="t d">
+  <title id="t">系统基线加固闭环：留退路、先审计、统计、灰度加固、复测、回滚</title>
+  <desc id="d">六个步骤按顺时针排列，最后从回滚回到留退路，形成闭环；中间标注每步留下的证据。</desc>
+  <rect width="900" height="380" fill="#fcfbf8"/>
+  <style>
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:12}
+    .warn{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:12}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:12}
+    .txt{font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#1f2937}
+    .sm{font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#4b5563}
+    .hd{font:bold 18px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;fill:#0f766e}
+    .arw{fill:none;stroke:#0f766e;stroke-width:2;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker></defs>
+
+  <rect class="box" x="40" y="40" width="180" height="92"/>
+  <text class="hd" x="58" y="68">1 留退路</text>
+  <text class="sm" x="58" y="94">备份配置 · 控制台</text>
+  <text class="sm" x="58" y="116">另一条登录路径</text>
+
+  <rect class="box" x="360" y="40" width="180" height="92"/>
+  <text class="hd" x="378" y="68">2 先审计</text>
+  <text class="sm" x="378" y="94">命令 / 账号 / 提权</text>
+  <text class="sm" x="378" y="116">SSH 四类规则</text>
+
+  <rect class="box" x="680" y="40" width="180" height="92"/>
+  <text class="hd" x="698" y="68">3 统计谁在用</text>
+  <text class="sm" x="698" y="94">近 7–30 天登录</text>
+  <text class="sm" x="698" y="116">来源 · 账号 · 方式</text>
+
+  <rect class="warn" x="680" y="240" width="180" height="92"/>
+  <text class="hd" x="698" y="268" fill="#b45309">4 灰度加固</text>
+  <text class="sm" x="698" y="294">先关密码登录</text>
+  <text class="sm" x="698" y="316">观察，再禁 root</text>
+
+  <rect class="blue" x="360" y="240" width="180" height="92"/>
+  <text class="hd" x="378" y="268" fill="#1d4ed8">5 复测门禁</text>
+  <text class="sm" x="378" y="294">计分 ≥ 90%</text>
+  <text class="sm" x="378" y="316">阻断项 = 0</text>
+
+  <rect class="warn" x="40" y="240" width="180" height="92"/>
+  <text class="hd" x="58" y="268" fill="#b45309">6 回滚演练</text>
+  <text class="sm" x="58" y="294">切回备份 · 新会话</text>
+  <text class="sm" x="58" y="316">确认还能登录</text>
+
+  <path class="arw" d="M220 86 H350"/>
+  <path class="arw" d="M540 86 H670"/>
+  <path class="arw" d="M770 132 V230"/>
+  <path class="arw" d="M670 286 H550"/>
+  <path class="arw" d="M350 286 H230"/>
+  <path class="arw" d="M130 240 V140"/>
+  <text class="sm" x="450" y="196">每一圈都留下可复跑的命令与回显；例外必须写进变更单</text>
+</svg>

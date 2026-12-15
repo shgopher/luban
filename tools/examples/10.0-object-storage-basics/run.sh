@@ -4,17 +4,17 @@
 set -euo pipefail
 MINIO_VER=RELEASE.2025-09-07T16-13-09Z
 MC_VER=RELEASE.2025-08-13T08-35-41Z
-WORK=/opt/minio-demo10
+WORK=${WORK:-/opt/minio-demo10}
 mkdir -p "$WORK"
 cd "$WORK"
 
 echo '### 1 装：下载固定版本 + SHA256 校验'
 for spec in \
-  "minio|https://github.com/minio/minio/releases/download/$MINIO_VER/minio.linux-amd64.RELEASE.$MINIO_VER" \
-  "mc|https://github.com/minio/mc/releases/download/$MC_VER/mc.linux-amd64.RELEASE.$MC_VER"; do
+  "minio|https://github.com/minio/minio/releases/download/$MINIO_VER/minio.linux-amd64.$MINIO_VER" \
+  "mc|https://github.com/minio/mc/releases/download/$MC_VER/mc.linux-amd64.$MC_VER"; do
   name="${spec%%|*}"; url="${spec#*|}"
-  [ -x "$name" ] || curl -fsSL -o "$name" "$url"
-  curl -fsSL -o "$name.sha256sum" "$url.sha256sum"
+  [ -x "$name" ] || curl -fsSL --noproxy '*' -o "$name" "$url"
+  curl -fsSL --noproxy '*' -o "$name.sha256sum" "$url.sha256sum"
   pub=$(awk '{print $1}' "$name.sha256sum"); act=$(sha256sum "$name" | awk '{print $1}')
   echo "$name published: $pub"; echo "$name actual:    $act"
   [ "$pub" = "$act" ] || { echo "$name checksum: FAIL"; exit 1; }
@@ -35,6 +35,11 @@ echo '### 3 连 + 建桶'
 ./mc mb local/photo-backup
 ./mc ls local
 
+echo '### 3b 三条失败路径：看报错原文'
+./mc alias set badalias http://127.0.0.1:9000 demo1user 'WrongPass!2026' 2>&1 | head -1 || true
+./mc mb local/BadBucketName 2>&1 | head -1 || true
+./mc alias set offline http://127.0.0.1:9999 demo1user "$MINIO_ROOT_PASSWORD" 2>&1 | head -1 || true
+
 echo '### 4 验：上传下载 / 分片 / 预签名 / 生命周期'
 printf 'hello minio from remote linux\n' > note.txt
 ./mc cp note.txt local/photo-backup/demo-note.txt
@@ -54,4 +59,6 @@ curl -sS --noproxy '*' -o /dev/null -w 'tampered HTTP=%{http_code}\n' "$bad"
 echo '### 5 退：删桶停服务'
 ./mc rb --force local/photo-backup
 kill "$(cat log/pid)" 2>/dev/null || true
+sleep 1
+curl -sS --noproxy '*' -o /dev/null -w 'after-stop HTTP=%{http_code}\n' http://127.0.0.1:9000/minio/health/live || true
 echo DONE

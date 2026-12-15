@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .leaf{fill:#f0fdfa;stroke:#0f766e;stroke-width:2;rx:8}
+    .spine{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .srv{fill:#ffffff;stroke:#b45309;stroke-width:2;rx:6}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;fill:#1f2937}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;font-weight:700;fill:#0f766e}
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;fill:#1d4ed8}
+    .a{stroke:#94a3b8;stroke-width:1.5}
+    .hi{stroke:#0f766e;stroke-width:2.5;marker-end:url(#arrow)}
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/></marker></defs>
+  <text x="24" y="28" class="h">叶脊：leaf 接服务器（L2/L3 边界），spine 只做三层，之间 ECMP</text>
+
+  <!-- spines -->
+  <rect x="180" y="52" width="130" height="42" class="spine"/><text x="200" y="78" class="m">spine-1</text>
+  <rect x="370" y="52" width="130" height="42" class="spine"/><text x="390" y="78" class="m">spine-2</text>
+  <text x="540" y="70" class="t">加一台 spine</text><text x="540" y="86" class="m">= 多一组等价路径</text>
+
+  <!-- leafs -->
+  <rect x="120" y="180" width="130" height="42" class="leaf"/><text x="140" y="206" class="m">leaf-A</text>
+  <rect x="430" y="180" width="130" height="42" class="leaf"/><text x="450" y="206" class="m">leaf-B</text>
+
+  <!-- full mesh leaf<->spine -->
+  <line x1="185" y1="180" x2="245" y2="94" class="a"/>
+  <line x1="185" y1="180" x2="435" y2="94" class="a"/>
+  <line x1="495" y1="180" x2="435" y2="94" class="a"/>
+  <line x1="495" y1="180" x2="245" y2="94" class="a"/>
+  <text x="300" y="140" class="m">ECMP 四 path</text>
+
+  <!-- east-west highlighted -->
+  <path d="M185,180 L245,94 L435,94 L495,180" fill="none" class="hi"/>
+  <text x="300" y="168" class="m" style="fill:#0f766e">东西流：A→spine→B，任意两点等距</text>
+
+  <!-- servers -->
+  <rect x="100" y="270" width="70" height="36" class="srv"/><text x="112" y="293" class="t">服务器</text>
+  <rect x="200" y="270" width="70" height="36" class="srv"/><text x="212" y="293" class="t">服务器</text>
+  <rect x="410" y="270" width="70" height="36" class="srv"/><text x="422" y="293" class="t">服务器</text>
+  <rect x="510" y="270" width="70" height="36" class="srv"/><text x="522" y="293" class="t">服务器</text>
+  <line x1="135" y1="270" x2="185" y2="222" class="a"/>
+  <line x1="235" y1="270" x2="185" y2="222" class="a"/>
+  <line x1="445" y1="270" x2="495" y2="222" class="a"/>
+  <line x1="545" y1="270" x2="495" y2="222" class="a"/>
+
+  <text x="24" y="330" class="m" style="fill:#b45309">L2 边界止步于 leaf → 广播域最小；spine 坏一台换一台，不影响接入</text>
+  <text x="24" y="348" class="t">收敛比 = 下行带宽 / 上行带宽；加 spine 把上行加上去，比值逼近 1:1</text>
+</svg>

@@ -1,0 +1,50 @@
+===== 环境 =====
+go version go1.27.1 darwin/arm64
+端口 19482，日期 2026-12-14 15:33 UTC
+
+===== 场景 1：完整链 + TLS 1.3（叶+中间一起下发）====
+握手成功 version=TLS1.3 resumed=false peerCerts=2 校验通过=是
+响应: HTTP/1.0 200 OK
+Date: Mon, 14 Dec 2026 15:33:32 GMT
+Content-Le
+===== 场景 2：TLS 1.2 完整握手 =====
+握手成功 version=TLS1.2 resumed=false peerCerts=2 校验通过=是
+响应: HTTP/1.0 200 OK
+Date: Mon, 14 Dec 2026 15:33:33 GMT
+Content-Le
+===== 场景 3：会话复用（两次连接共用缓存）====
+第一次（完整握手）：
+version=TLS1.3 resumed=false peerCerts=2
+第二次（复用同一进程缓存）：
+version=TLS1.3 resumed=true peerCerts=2
+
+===== 场景 4：中间证书缺失（只下发叶）====
+握手失败: tls: failed to verify certificate: x509: certificate signed by unknown authority
+客户端退出码：
+1
+
+===== 场景 5：证书过期 =====
+握手失败: tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-12-14T23:33:36+08:00 is after 2021-01-01T00:00:00Z
+
+===== 场景 6：SNI 不匹配（servername=wrong.example.test）====
+握手失败: tls: failed to verify certificate: x509: certificate is valid for api.example.test, not wrong.example.test
+
+===== 场景 7：关掉校验（InsecureSkipVerify）的风险演示 =====
+握手成功 version=TLS1.3 resumed=false peerCerts=2 校验通过=否
+响应: HTTP/1.0 200 OK
+
+===== 场景 8：mTLS——不带客户端证书 =====
+握手成功 version=TLS1.3 resumed=false peerCerts=2 校验通过=是
+读响应失败: remote error: tls: certificate required
+
+===== 场景 9：mTLS——带正确客户端证书 =====
+握手成功 version=TLS1.3 resumed=false peerCerts=2 校验通过=是
+响应: HTTP/1.0 200 OK
+Date: Mon, 14 Dec 2026 15:33:38 GMT
+Content-Le
+===== 场景 10：回滚（去掉 -mtls，恢复单向 TLS）====
+握手成功 version=TLS1.3 resumed=false peerCerts=2 校验通过=是
+响应: HTTP/1.0 200 OK
+Date: Mon, 14 Dec 2026 15:33:39 GMT
+Content-Le
+===== 完成：所有场景均为真实回显，证书日期固定 =====

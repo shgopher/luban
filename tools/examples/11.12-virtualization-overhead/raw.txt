@@ -1,0 +1,93 @@
+=== A. 环境与虚拟化判定 ===
+2026-12-14 11:08:40 UTC
+6.8.0-48-generic
+Ubuntu 24.04.1 LTS
+1
+kvm
+CPU(s):                               1
+On-line CPU(s) list:                  0
+Model name:                           AMD EPYC 7K62 48-Core Processor
+BIOS Model name:                      pc-i440fx-10.0  CPU @ 2.0GHz
+Virtualization:                       AMD-V
+Hypervisor vendor:                    KVM
+Virtualization type:                  full
+NUMA node0 CPU(s):                    0
+svm
+no /sys/hypervisor/type
+=== B. st 与 CPU 时间去向 ===
+cpu  4272828 68139 2941762 187937902 197864 0 52778 1230711 0 0
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 2  0  82144 204048  40688 1369196   15   31   487   145  695   14  2  2 96  0  1  0
+ 0  0  82144 204048  40688 1369204    0    0     0  1032  739 1395  5  3 92  0  0  0
+ 0  0  82144 204048  40688 1369208    0    0     0    20  671 1332  1  1 98  0  0  0
+11:08:44       0    2.97    0.00    1.98    3.96    0.00    0.00    0.99    0.00    0.00   90.10
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest  %gnice   %idle
+Average:     all    2.51    0.00    1.51    2.01    0.00    0.00    0.50    0.00    0.00   93.47
+Average:       0    2.51    0.00    1.51    2.01    0.00    0.00    0.50    0.00    0.00   93.47
+=== C. vCPU 拓扑 ===
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+0
+=== D. virtio 队列与中断 ===
+ 24:          0  PCI-MSIX-0000:00:06.0   0-edge      virtio3-config
+ 25:     199473  PCI-MSIX-0000:00:06.0   1-edge      virtio3-virtqueues
+ 26:          0  PCI-MSIX-0000:00:04.0   0-edge      virtio1-config
+ 27:         32  PCI-MSIX-0000:00:04.0   1-edge      virtio1-virtqueues
+ 28:          0  PCI-MSIX-0000:00:05.0   0-edge      virtio2-config
+ 29:   22367569  PCI-MSIX-0000:00:05.0   1-edge      virtio2-req.0
+ 30:          0  PCI-MSIX-0000:00:03.0   0-edge      virtio0-config
+ 31:          0  PCI-MSIX-0000:00:03.0   1-edge      virtio0-control
+ 32:          0  PCI-MSIX-0000:00:03.0   2-edge      virtio0-event
+ 33:     974853  PCI-MSIX-0000:00:03.0   3-edge      virtio0-request
+ 34:          0  PCI-MSIX-0000:00:11.0   0-edge      virtio4-config
+ 35:   18669159  PCI-MSIX-0000:00:11.0   1-edge      virtio4-input.0
+ 36:   21072447  PCI-MSIX-0000:00:11.0   2-edge      virtio4-output.0
+vda_mq_queues=1
+vda_nr_requests=256
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000\    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+2: ens17: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000\    link/ether 76:92:b7:00:04:a9 brd ff:ff:ff:ff:ff:ff\    altname enp0s17
+1287: br-d4cfe293be5b: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN mode DEFAULT group default \    link/ether 6a:f1:c9:1d:ae:10 brd ff:ff:ff:ff:ff:ff
+Channel parameters for ens17:
+Pre-set maximums:
+RX:		n/a
+TX:		n/a
+Other:		n/a
+Combined:	1
+Current hardware settings:
+RX:		n/a
+TX:		n/a
+Other:		n/a
+Combined:	1
+=== E. KSM 与失败路径 1（错误设备名） ===
+ksm_run=0
+cat: /sys/block/sda/mq: No such file or directory
+=== F. 失败路径 2（没有 libvirt） ===
+/root/luban-virt-20261214/capture.sh: 38: virsh: not found
+=== G. cgroup v2 配额：0.1 核 ===
+10000 100000
+usage_usec 729326
+user_usec 685541
+system_usec 43784
+core_sched.force_idle_usec 0
+nr_periods 68
+nr_throttled 68
+throttled_usec 5854523
+nr_bursts 0
+burst_usec 0
+=== H. 对照组：1 核 ===
+100000 100000
+usage_usec 3342420
+user_usec 3280784
+system_usec 61636
+core_sched.force_idle_usec 0
+nr_periods 36
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+=== I. 失败路径 3（64 MiB 限额写 200 MiB） ===
+aa441a775f128cbeafb9fd476ef8663559bf31085e47b10d517a1cbd804f7673
+{"Status":"exited","Running":false,"Paused":false,"Restarting":false,"OOMKilled":true,"Dead":false,"Pid":0,"ExitCode":137,"Error":"","StartedAt":"2026-12-14T11:08:56.788846511Z","FinishedAt":"2026-12-14T11:08:57.484865161Z"}
+=== END ===

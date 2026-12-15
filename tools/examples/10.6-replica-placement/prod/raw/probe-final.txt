@@ -1,0 +1,35 @@
+== 版本 ==
+openjdk version "17.0.21.1" 2026-11-17
+OpenJDK Runtime Environment (build 17.0.21.1+2-1-24.04.1-Ubuntu)
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+Hadoop 3.3.6
+== 拓扑脚本自驾 ==
+/rack-a
+/rack-b
+/rack-c
+== 格式化 NameNode（只格式化自建目录） ==
+2026-12-14 14:13:17,993 INFO  [shutdown-hook-0] namenode.NameNode (LogAdapter.java:info(51)) - SHUTDOWN_MSG: 
+/************************************************************
+SHUTDOWN_MSG: Shutting down NameNode at decn2JoL49VcE/127.0.1.1
+************************************************************/
+== 启动进程 ==
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+2110746 -Dhadoop.policy.file=hadoop-policy.xml org.apache.hadoop.hdfs.server.namenode.NameNode
+2110924 -Dhadoop.policy.file=hadoop-policy.xml org.apache.hadoop.hdfs.server.datanode.DataNode
+2111088 -Dhadoop.policy.file=hadoop-policy.xml org.apache.hadoop.hdfs.server.datanode.DataNode
+2111311 -Dhadoop.policy.file=hadoop-policy.xml org.apache.hadoop.hdfs.server.datanode.DataNode
+== 机架拓扑 ==
+WARNING: log4j.properties is not found. HADOOP_CONF_DIR may be incomplete.
+== 节点上报 ==
+Name: 10.99.0.11:50012 (10.99.0.11)
+Rack: /rack-a
+Decommission Status : Normal
+Name: 10.99.0.12:50013 (10.99.0.12)
+Rack: /rack-b
+Decommission Status : Normal
+Name: 10.99.0.13:50014 (10.99.0.13)
+Rack: /rack-c
+Decommission Status : Normal

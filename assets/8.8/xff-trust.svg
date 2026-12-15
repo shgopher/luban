@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260">
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">XFF：NAT 不碰应用层头，信任只能给最近一跳</text>
+  <rect x="28" y="64" width="160" height="56" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+  <text x="44" y="86" font-family="sans-serif" font-size="13" fill="#b45309">攻击者</text>
+  <text x="44" y="106" font-family="sans-serif" font-size="12" fill="#333">XFF: 1.2.3.4</text>
+  <rect x="250" y="64" width="170" height="56" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="266" y="86" font-family="sans-serif" font-size="13" fill="#0f766e" font-weight="bold">你控制的代理</text>
+  <text x="266" y="106" font-family="sans-serif" font-size="12" fill="#333">追加 198.51.100.1</text>
+  <rect x="480" y="64" width="170" height="56" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="496" y="86" font-family="sans-serif" font-size="13" fill="#1d4ed8">后端应用</text>
+  <text x="496" y="106" font-family="sans-serif" font-size="12" fill="#333">取最后一段</text>
+  <path d="M188 92 L248 92" stroke="#b45309" stroke-width="2" marker-end="url(#u)"/>
+  <path d="M420 92 L478 92" stroke="#0f766e" stroke-width="2" marker-end="url(#v)"/>
+  <rect x="28" y="156" width="622" height="62" rx="8" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="44" y="180" font-family="sans-serif" font-size="13" fill="#333">到达后端：X-Forwarded-For: 1.2.3.4, 198.51.100.1</text>
+  <text x="44" y="204" font-family="sans-serif" font-size="13" fill="#b45309">取第一段 = 攻击者可控；取最后一段 = 自己那跳写入，可信</text>
+  <defs>
+    <marker id="u" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+    <marker id="v" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+  </defs>
+</svg>

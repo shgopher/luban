@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 372" width="680" height="372" role="img" aria-label="四次挥手时序图：主动关闭方发 FIN，被动方 ACK 后进入半关闭，被动方再发 FIN，主动方 ACK 后进入 TIME_WAIT 等待两倍 MSL">
+  <rect width="680" height="372" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="340" y="28" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1c1917">四次挥手：谁先关，谁进 TIME_WAIT</text>
+
+  <rect x="40" y="48" width="160" height="38" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="120" y="72" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">主动关闭方（客户端）</text>
+  <rect x="480" y="48" width="160" height="38" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="560" y="72" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">被动关闭方（服务端）</text>
+  <line x1="120" y1="86" x2="120" y2="300" stroke="#78716c" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="560" y1="86" x2="560" y2="300" stroke="#78716c" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <line x1="120" y1="114" x2="560" y2="114" stroke="#0f766e" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="340" y="107" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">① FIN seq=u　（shutdown(SHUT_WR) 只关发送方向）</text>
+
+  <line x1="560" y1="160" x2="120" y2="160" stroke="#b45309" stroke-width="2.5" marker-end="url(#b)"/>
+  <text x="340" y="153" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">② ACK ack=u+1　服务端进入 CLOSE_WAIT（半关闭，还能发数据）</text>
+
+  <line x1="560" y1="206" x2="120" y2="206" stroke="#b45309" stroke-width="2.5" marker-end="url(#b)"/>
+  <text x="340" y="199" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#b45309">③ FIN seq=w　服务端也发完了，进入 LAST_ACK</text>
+
+  <line x1="120" y1="252" x2="560" y2="252" stroke="#0f766e" stroke-width="2.5" marker-end="url(#a)"/>
+  <text x="340" y="245" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">④ ACK ack=w+1　服务端 CLOSED</text>
+
+  <rect x="40" y="286" width="290" height="48" rx="9" fill="#e0f2fe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="56" y="307" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#1d4ed8">主动方 TIME_WAIT：等 2×MSL</text>
+  <text x="56" y="326" font-family="sans-serif" font-size="10.5" fill="#1d4ed8">防止旧连接的迟到报文串进新连接</text>
+
+  <rect x="348" y="286" width="292" height="48" rx="9" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="364" y="307" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#b45309">CLOSE_WAIT 堆积 = 本端没调 close()</text>
+  <text x="364" y="326" font-family="sans-serif" font-size="10.5" fill="#b45309">这是应用 bug，不是网络故障</text>
+
+  <text x="40" y="360" font-family="sans-serif" font-size="10.5" fill="#78716c">TIME_WAIT 的端口占用与调优放在 8.3；这里只认清它属于正常协议行为。</text>
+</svg>

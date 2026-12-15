@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440">
+  <rect width="960" height="440" fill="#fcfbf8"/>
+  <style>
+    .box { fill:#ffffff; stroke:#0f766e; stroke-width:2; rx:12; }
+    .blue { stroke:#1d4ed8; }
+    .amber { stroke:#b45309; }
+    .t { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-size:20px; fill:#1f2937; }
+    .small { font-size:16px; fill:#4b5563; }
+    .head { font-size:24px; font-weight:700; fill:#0f766e; }
+    .arrow { stroke:#0f766e; stroke-width:2.5; fill:none; marker-end:url(#a); }
+    .dash { stroke:#b45309; stroke-width:2.5; stroke-dasharray:6 5; fill:none; marker-end:url(#c); }
+  </style>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+    <marker id="c" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="40" y="45" class="head">远程 Ubuntu 上的真实拓扑</text>
+
+  <rect x="40" y="90" width="180" height="90" class="box amber"/>
+  <text x="62" y="125" class="t">curl 客户端</text>
+  <text x="62" y="155" class="small">127.0.0.1</text>
+
+  <line x1="220" y1="120" x2="300" y2="120" class="arrow"/>
+  <text x="232" y="110" class="small">:41080 L4</text>
+  <line x1="220" y1="160" x2="300" y2="220" class="arrow"/>
+  <text x="224" y="205" class="small">:41081 L7</text>
+
+  <rect x="300" y="80" width="300" height="230" class="box"/>
+  <text x="322" y="115" class="t">nginx:1.27.5-alpine（lb89-front）</text>
+  <text x="322" y="155" class="small">stream 模块：l4_pool</text>
+  <text x="344" y="182" class="small">A + B 轮询，不读路径</text>
+  <text x="322" y="220" class="small">http 模块：location /api/</text>
+  <text x="344" y="247" class="small">A 主，B backup</text>
+  <text x="322" y="285" class="small">http 模块：location /admin/ → B</text>
+
+  <line x1="600" y1="150" x2="690" y2="130" class="arrow"/>
+  <line x1="600" y1="240" x2="690" y2="240" class="arrow"/>
+  <line x1="600" y1="285" x2="690" y2="330" class="arrow"/>
+  <path d="M600 180 C650 180 650 330 690 330" class="dash"/>
+
+  <rect x="690" y="90" width="230" height="80" class="box blue"/>
+  <text x="712" y="122" class="t">lb89-backend-a</text>
+  <text x="712" y="152" class="small">返回 backend=A</text>
+
+  <rect x="690" y="290" width="230" height="80" class="box blue"/>
+  <text x="712" y="322" class="t">lb89-backend-b</text>
+  <text x="712" y="352" class="small">返回 backend=B</text>
+
+  <text x="40" y="370" class="small">实测：L4 四条同一路径请求 A/B 交替；L7 一条 keep-alive 连接上的 /api 与 /admin 分别落到 A、B。</text>
+  <text x="40" y="400" class="small">停掉 A 后，Nginx 日志先报 upstream timed out，随后 backup 接住请求，客户端仍看到 200。</text>
+</svg>

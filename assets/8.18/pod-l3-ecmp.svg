@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .pod{fill:#f0fdfa;stroke:#0f766e;stroke-width:2;rx:10}
+    .core{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:16px;font-weight:700;fill:#0f766e}
+    .m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;fill:#1d4ed8}
+    .a{stroke:#0f766e;stroke-width:2;marker-end:url(#arrow)}
+  </style>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#0f766e"/></marker></defs>
+  <text x="24" y="28" class="h">三层下沉：二层止步于 POD，核心用 OSPF + ECMP 选路</text>
+
+  <rect x="40" y="50" width="600" height="100" class="core"/>
+  <text x="56" y="72" class="t">核心层（三层，只做 IP 转发，跑 OSPF）</text>
+  <rect x="120" y="84" width="130" height="46" class="box"/><text x="140" y="112" class="m">核心-1</text>
+  <rect x="430" y="84" width="130" height="46" class="box"/><text x="450" y="112" class="m">核心-2</text>
+  <text x="270" y="100" class="m">ECMP：</text>
+  <text x="270" y="118" class="m">两路都转发</text>
+  <line x1="250" y1="107" x2="430" y2="107" class="a"/>
+
+  <rect x="40" y="182" width="285" height="120" class="pod"/>
+  <text x="56" y="204" class="t">POD-1（网段 10.0.1.0/24，二层域）</text>
+  <rect x="60" y="216" width="110" height="40" class="box"/><text x="76" y="242" class="m">汇聚对</text>
+  <rect x="60" y="266" width="110" height="28" class="box"/><text x="72" y="285" class="m">TOR</text>
+  <text x="185" y="240" class="t">ARP 广播</text><text x="185" y="258" class="t">止步于此</text>
+
+  <rect x="355" y="182" width="285" height="120" class="pod"/>
+  <text x="371" y="204" class="t">POD-2（网段 10.0.2.0/24，二层域）</text>
+  <rect x="375" y="216" width="110" height="40" class="box"/><text x="391" y="242" class="m">汇聚对</text>
+  <rect x="375" y="266" width="110" height="28" class="box"/><text x="387" y="285" class="m">TOR</text>
+  <text x="500" y="240" class="t">广播风暴</text><text x="500" y="258" class="t">打不到隔壁</text>
+
+  <line x1="115" y1="182" x2="185" y2="130" class="a"/>
+  <line x1="185" y1="182" x2="495" y2="130" class="a"/>
+  <line x1="430" y1="182" x2="495" y2="130" class="a"/>
+  <line x1="430" y1="182" x2="185" y2="130" class="a"/>
+
+  <text x="24" y="325" class="m" style="fill:#b45309">同样两条线：二层只能留一条（STP），三层可以两条都用（TTL + ECMP）</text>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" role="img" aria-labelledby="title desc">
+  <rect width="920" height="380" fill="#fcfbf8"/>
+  <title id="title">Terraform 声明式收敛闭环</title>
+  <desc id="desc">代码期望态与 state 记录的实际态经 plan 产生差异，apply 改变现实并回写 state，定期 plan 检测漂移</desc>
+  <g font-family="system-ui, sans-serif" font-size="15" fill="#292524">
+    <text x="28" y="36" font-size="19" font-weight="700">声明式收敛闭环：写代码 → plan 看差异 → apply 改现实 → state 记账</text>
+
+    <!-- 三个核心对象 -->
+    <rect x="40" y="70" width="200" height="96" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="140" y="98" text-anchor="middle" font-weight="700" fill="#0f766e">① 代码 .tf</text>
+    <text x="140" y="122" text-anchor="middle">期望状态：我要什么</text>
+    <text x="140" y="146" text-anchor="middle">multi_az = true</text>
+
+    <rect x="360" y="70" width="200" height="96" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="460" y="98" text-anchor="middle" font-weight="700" fill="#1d4ed8">② plan</text>
+    <text x="460" y="122" text-anchor="middle">差异预览（可评审）</text>
+    <text x="460" y="146" text-anchor="middle">-/+ replace 一行</text>
+
+    <rect x="680" y="70" width="200" height="96" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="780" y="98" text-anchor="middle" font-weight="700" fill="#b45309">③ 现实（云资源）</text>
+    <text x="780" y="122" text-anchor="middle">控制台 / API 里的</text>
+    <text x="780" y="146" text-anchor="middle">真实数据库实例</text>
+
+    <path d="M240 118 L360 118" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <text x="300" y="108" text-anchor="middle" font-size="13">算 diff</text>
+    <path d="M560 118 L680 118" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <text x="620" y="108" text-anchor="middle" font-size="13">apply 执行</text>
+
+    <!-- state 在中间下方 -->
+    <rect x="360" y="230" width="200" height="80" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="460" y="258" text-anchor="middle" font-weight="700" fill="#1d4ed8">④ state（账本）</text>
+    <text x="460" y="282" text-anchor="middle">代码 ↔ 真实资源映射</text>
+    <text x="460" y="302" text-anchor="middle">必须远端 + 加锁</text>
+
+    <path d="M460 166 L460 230" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a)"/>
+    <text x="475" y="200" font-size="13">apply 后回写</text>
+    <path d="M360 270 L240 270 L240 166" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+    <text x="250" y="255" font-size="13">plan 读它比对</text>
+
+    <!-- 漂移回路 -->
+    <rect x="680" y="230" width="200" height="80" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="780" y="258" text-anchor="middle" font-weight="700" fill="#b45309">漂移：手改控制台</text>
+    <text x="780" y="282" text-anchor="middle">现实偏离账本</text>
+    <text x="780" y="302" text-anchor="middle">定期 plan 应为空</text>
+    <path d="M780 166 L780 230" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#a)"/>
+    <text x="795" y="200" font-size="13">刷新时发现</text>
+
+    <text x="460" y="348" text-anchor="middle" font-size="14">plan 不为空 = 要么代码 ahead（待发布），要么现实漂移（待查）——两种都要人工确认</text>
+    <defs>
+      <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

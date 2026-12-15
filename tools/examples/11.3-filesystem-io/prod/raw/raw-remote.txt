@@ -1,0 +1,34 @@
+$ uname -r
+6.8.0-48-generic
+$ go version
+go version go1.24.5 linux/amd64
+$ docker version --format ... (if present)
+29.10.2
+$ ./io-prog buffered "$WORKDIR"
+mode=buffered writes=12 bytes=49152 fsync=0 file-size=49152 exit=0
+exit=0
+$ ./io-prog synced "$WORKDIR"
+mode=synced-batch5 writes=12 bytes=49152 fsync=3 file-size=49152 exit=0
+exit=0
+$ ./io-prog direct "$WORKDIR"
+mode=direct-unaligned errno=EINVAL msg=invalid argument exit=3
+exit=3
+$ ./io-prog full
+mode=dev-full errno=ENOSPC msg=no space left on device exit=3
+exit=3
+$ strace -e trace=fsync,fdatasync ./io-prog buffered/synced
+fsync-calls buffered=0 synced=3
+$ strace -e trace=write ./io-prog buffered | 统计 4096 字节写
+write4096-calls=12
+$ cat /sys/block/loop0/queue/scheduler
+[none] mq-deadline 
+$ iostat -x 1 1 (样本，数值会漂)
+Linux 6.8.0-48-generic (decn2JoL49VcE) 	12/14/26 	_x86_64_	(1 CPU)
+
+avg-cpu:  %user   %nice %system %iowait  %steal   %idle
+           2.17    0.03    1.52    0.10    0.63   95.55
+
+Device            r/s     rkB/s   rrqm/s  %rrqm r_await rareq-sz     w/s     wkB/s   wrqm/s  %wrqm w_await wareq-sz     d/s     dkB/s   drqm/s  %drqm d_await dareq-sz     f/s f_await  aqu-sz  %util
+loop0            0.00      0.00     0.00   0.00    0.40     4.52    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+loop1            0.00      0.00     0.00   0.00    0.23     4.22    0.00      0.00     0.00   0.00    0.00     0.00    0.00      0.00     0.00   0.00    0.00     0.00    0.00    0.00    0.00   0.00
+rollback: no system setting changed; all artifacts stay in WORKDIR; processes exit by themselves

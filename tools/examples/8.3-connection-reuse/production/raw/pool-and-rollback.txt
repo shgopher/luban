@@ -1,0 +1,13 @@
+### 路径 C：突发流量下，池仍用默认每 host 2 条空闲连接（宿主网络，端口充足）
+mode=bad-pool total=640 conc=32 waves=20 fail=0 first_error="" elapsed=2.942s
+client_exit=0
+$ grep -c "^NEW " server-bad.log
+602
+### 路径 D：同样突发流量，显式把每 host 空闲连接放到 32
+mode=pool-burst total=640 conc=32 waves=20 fail=0 first_error="" elapsed=2.257s
+client_exit=0
+$ grep -c "^NEW " server-burst.log
+32
+### 可退：确认本次在 127.0.0.2 上启动的监听已关闭（127.0.0.1 上的同端口属于其它实验，不算本次）
+$ ss -lnt | grep "127.0.0.2:1808[23]" | wc -l
+0

@@ -1,0 +1,39 @@
+===== ENV =====
+OS=Ubuntu 24.04.1 LTS kernel=6.8.0-48-generic arch=x86_64
+fio=fio-3.36 sysstat=version
+go=go1.24.5 nproc=1
+date=2026-12-14T13:57:20Z
+===== 1. iostat 量真实访问模式（块设备层） =====
+[rc=0] 采集 2 次，取最后一次 r/s w/s await %util：
+device=vda r/s=40.0 w/s=1.0 r_await_ms=0.93 w_await_ms=0.0 util%=3.6
+===== 2. fio 对比：原地随机写（块擅长） vs 顺序大块读（对象/文件擅长） =====
+[randwrite rc=0]
+randwrite: IOPS=6341 bw=24.8MB/s clat_p99.99=181.404ms
+[seqread rc=0]
+seqread:  IOPS=727 bw=727.3MB/s clat_p99.99=44.302ms
+===== 3. 真实对象服务：按 URL 读（一次写多次读） =====
+PUT（自建路径 luban109/obj.txt）：
+{"name":"obj.txt","size":34}http_code=201 size=34
+第一次 GET：
+http_code=200 size=34 time=0.003182s
+内容：storage-selection-demo-1797256648
+第二次 GET（多次读，命中同一 URL）：
+http_code=200 size=34 time=0.003848s
+两次内容一致：YES
+HEAD 元数据：
+HTTP/1.1 200 OK
+Content-Length: 34
+Etag: "9f95d9de22662b44276cb73498c98805"
+===== 4. 失败路径（真实报错，不删既有内容） =====
+-- A. 不存在的对象 key --
+http_code=404 [curl_rc=0]
+-- B. 对象服务端口未监听 --
+http_code=000
+[curl_rc=7]
+-- C. fio 对目录直接写 --
+[rc=1] fio: pid=0, err=21/file:filesetup.c:150, func=unlink, error=Is a directory
+===== 5. 可退：改自建对象内容并验证 URL 不变，保留远端对象供复核 =====
+{"name":"obj.txt","size":27}put-v2 http_code=201
+回读 v2：rollback-marker-1797256649
+原 v1 文件本地保留在 /root/luban-109-verify-20261214/prod/data/obj.txt（未删除远端任何对象）
+===== DONE =====

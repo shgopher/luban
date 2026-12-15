@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" role="img" aria-labelledby="t d">
+  <title id="t">ICMP 两类报文：主动查询与差错回报</title>
+  <desc id="d">ICMP 报文封装在 IP 包内，分为查询报文类型 8 请求与 0 应答，以及差错报文类型 3、4、11、5；类型 3 再按代码细分五种原因。</desc>
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">ICMP 报文封装在 IP 包里，只报情况，不运业务数据</text>
+  <rect x="24" y="52" width="632" height="30" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="36" y="73" font-family="sans-serif" font-size="14" fill="#0f766e">IP 头（源 IP / 目的 IP）</text>
+  <text x="560" y="73" font-family="sans-serif" font-size="14" fill="#0f766e">ICMP 报文 →</text>
+
+  <rect x="24" y="104" width="300" height="196" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="130" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f766e">查询报文：主帅主动派人</text>
+  <text x="40" y="156" font-family="sans-serif" font-size="13" fill="#334155">type=8 ECHO REQUEST → 问“在吗、来回多久”</text>
+  <text x="40" y="180" font-family="sans-serif" font-size="13" fill="#334155">type=0 ECHO REPLY　 ← 目标原样带回序号</text>
+  <rect x="40" y="196" width="268" height="34" rx="5" fill="#e6f4f1"/>
+  <text x="52" y="218" font-family="monospace" font-size="12" fill="#0f766e">head = 08 00 csum id seq | 时间戳</text>
+  <text x="40" y="256" font-family="sans-serif" font-size="13" fill="#334155">标识符区分“哪一路侦察兵”</text>
+  <text x="40" y="278" font-family="sans-serif" font-size="13" fill="#334155">序号区分“派出去的第几个”</text>
+
+  <rect x="356" y="104" width="300" height="196" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="372" y="130" font-family="sans-serif" font-size="16" font-weight="bold" fill="#b45309">差错报文：出事的设备报信</text>
+  <text x="372" y="156" font-family="monospace" font-size="13" fill="#b45309">type=3 不可达 / 4 源站抑制</text>
+  <text x="372" y="178" font-family="monospace" font-size="13" fill="#b45309">type=11 TTL 耗尽 / 5 重定向</text>
+  <rect x="372" y="194" width="268" height="76" rx="5" fill="#fdf3e7"/>
+  <text x="384" y="215" font-family="sans-serif" font-size="12" fill="#b45309">type=3 的五个代码：</text>
+  <text x="384" y="235" font-family="monospace" font-size="11" fill="#7c2d12">0 网络 / 1 主机 / 2 协议</text>
+  <text x="384" y="253" font-family="monospace" font-size="11" fill="#7c2d12">3 端口 / 4 需要分片却禁分片</text>
+  <text x="372" y="290" font-family="sans-serif" font-size="12" fill="#b45309">还带回出错包的“证物”（见下一张图）</text>
+</svg>

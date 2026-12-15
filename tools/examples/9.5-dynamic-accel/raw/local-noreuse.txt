@@ -1,0 +1,30 @@
+== env ==
+go: go version go1.27.1 darwin/arm64
+nginx image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+mode=noreuse port=18095 container=luban95-noreuse-18095-224046 binary=/Users/shgopher/Desktop/family/luban/tools/examples/9.5-dynamic-accel/production/origin-arm64
+== phase 1: 12 次顺序请求 /api ==
+  12 200
+origin stats (新建TCP连接数 请求数): 13 13
+== nginx access log (ct= 到源站建连耗时, '-' 表示复用未新建) ==
+502 ct=- req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.001 req=GET /api HTTP/1.1
+200 ct=0.001 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+200 ct=0.000 req=GET /api HTTP/1.1
+== failure 1: 源站返回 503 ==
+HTTP/1.1 503 Service Unavailable
+X-Origin: down
+== failure 2: 源站处理超过 read_timeout 5s -> 504 ==
+http_code=504 total=5.014560s
+== rollback: 源站恢复，再发 1 个请求 ==
+http_code=200
+cleanup: removed local container luban95-noreuse-18095-224046

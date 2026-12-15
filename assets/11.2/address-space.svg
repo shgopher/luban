@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="进程用户地址空间自低到高为 text、data、bss、heap、mmap 区与 stack，内核另有直接映射区、vmalloc 区和 kmap 区">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">谁在抢物理页：用户地址空间 + 内核映射</text>
+  <rect x="24" y="58" width="300" height="268" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="40" y="82" font-family="system-ui,sans-serif" font-size="14" fill="#1d4ed8" font-weight="bold">用户态（每个进程一套）</text>
+  <rect x="40" y="94" width="268" height="32" rx="6" fill="#e6f4f1"/>
+  <text x="52" y="116" font-family="system-ui,sans-serif" font-size="12" fill="#0f766e">stack：局部变量与调用帧，向低地址长</text>
+  <rect x="40" y="132" width="268" height="32" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <text x="52" y="154" font-family="system-ui,sans-serif" font-size="12" fill="#334155">mmap 区：共享库、大块分配、文件映射，向低地址长</text>
+  <rect x="40" y="170" width="268" height="32" rx="6" fill="#e6f4f1"/>
+  <text x="52" y="192" font-family="system-ui,sans-serif" font-size="12" fill="#0f766e">heap：小对象，brk 向高地址长</text>
+  <rect x="40" y="208" width="268" height="28" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <text x="52" y="228" font-family="system-ui,sans-serif" font-size="12" fill="#334155">bss：未初始化全局变量，不占文件</text>
+  <rect x="40" y="242" width="268" height="28" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <text x="52" y="262" font-family="system-ui,sans-serif" font-size="12" fill="#334155">data：已初始化全局变量</text>
+  <rect x="40" y="276" width="268" height="28" rx="6" fill="#e6f4f1"/>
+  <text x="52" y="296" font-family="system-ui,sans-serif" font-size="12" fill="#0f766e">text：只读指令，可被多个进程共享</text>
+  <rect x="356" y="58" width="300" height="268" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="372" y="82" font-family="system-ui,sans-serif" font-size="14" fill="#b45309" font-weight="bold">内核态（全系统共享）</text>
+  <rect x="372" y="98" width="268" height="52" rx="6" fill="#fff7ed"/>
+  <text x="384" y="120" font-family="system-ui,sans-serif" font-size="12" fill="#b45309">直接映射区：virt = phys + 固定偏移</text>
+  <text x="384" y="140" font-family="system-ui,sans-serif" font-size="12" fill="#334155">物理内存线性映射，访问最快</text>
+  <rect x="372" y="158" width="268" height="52" rx="6" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="384" y="180" font-family="system-ui,sans-serif" font-size="12" fill="#1d4ed8">vmalloc 区：虚拟连续，物理可不连续</text>
+  <text x="384" y="200" font-family="system-ui,sans-serif" font-size="12" fill="#334155">大块内核缓冲，代价是多走页表</text>
+  <rect x="372" y="218" width="268" height="44" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <text x="384" y="240" font-family="system-ui,sans-serif" font-size="12" fill="#0f766e">临时映射区 kmap：32 位时代遗留</text>
+  <text x="384" y="258" font-family="system-ui,sans-serif" font-size="12" fill="#334155">内核线程无用户空间：mm 为空，借页表</text>
+  <rect x="372" y="272" width="268" height="38" rx="6" fill="#e6f4f1"/>
+  <text x="384" y="296" font-family="system-ui,sans-serif" font-size="12" fill="#0f766e">分配器：用户 brk/mmap + 内核 buddy/slab</text>
+  <text x="24" y="346" font-family="system-ui,sans-serif" font-size="12" fill="#334155">buddy 只给 2 的幂个连续页（外部碎片）；slab/slub 复用 task_struct、inode、dentry 这类小对象。</text>
+</svg>

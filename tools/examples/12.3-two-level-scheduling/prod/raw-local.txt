@@ -1,0 +1,18 @@
+=== 1) allocator 生成 offer#1（8 核，TTL=10），框架在 TTL 内接受 ===
+ALLOC id=1 cores=8 expire_tick=10 state=OFFERED
+ACCEPT id=1 cores=8 state=ACCEPTED
+=== 2) 重复接受 offer#1 → 409 状态冲突 ===
+ERR 409 offer already accepted
+HTTP 409
+=== 3) offer#2 用不上，框架立即 decline 归还 ===
+ALLOC id=2 cores=4 expire_tick=10 state=OFFERED
+DECLINE id=2 cores=4 state=DECLINED
+=== 4) offer#3 过期后框架才来接受 → 410 ===
+ALLOC id=3 cores=4 expire_tick=2 state=OFFERED
+ERR 410 offer expired
+HTTP 410
+=== 5) 接受不存在的 offer#99 → 404 ===
+ERR 404 offer not found
+HTTP 404
+=== 6) 账本 ===
+LEDGER allocated=3 accepted=1 declined=1 expired=1 offered=0 tick=3

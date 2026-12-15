@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">conntrack：同一张表，出站写进去，回包查出来</text>
+  <rect x="28" y="66" width="170" height="56" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="44" y="88" font-family="sans-serif" font-size="13" fill="#1d4ed8">出站包</text>
+  <text x="44" y="108" font-family="sans-serif" font-size="12" fill="#333">源 10.0.1.5:53124</text>
+  <rect x="255" y="60" width="170" height="68" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+  <text x="272" y="84" font-family="sans-serif" font-size="13" fill="#0f766e" font-weight="bold">映射记录</text>
+  <text x="272" y="104" font-family="sans-serif" font-size="12" fill="#333">10.0.1.5:53124</text>
+  <text x="272" y="120" font-family="sans-serif" font-size="12" fill="#333">↔ 203.0.113.7:40001</text>
+  <rect x="482" y="66" width="170" height="56" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+  <text x="498" y="88" font-family="sans-serif" font-size="13" fill="#b45309">改写后出站</text>
+  <text x="498" y="108" font-family="sans-serif" font-size="12" fill="#333">源 203.0.113.7:40001</text>
+  <path d="M198 94 L253 94" stroke="#0f766e" stroke-width="2" marker-end="url(#x)"/>
+  <path d="M427 94 L480 94" stroke="#0f766e" stroke-width="2" marker-end="url(#x)"/>
+  <rect x="28" y="188" width="170" height="56" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+  <text x="44" y="210" font-family="sans-serif" font-size="13" fill="#b45309">回包</text>
+  <text x="44" y="230" font-family="sans-serif" font-size="12" fill="#333">目的 .7:40001</text>
+  <path d="M198 216 L253 216" stroke="#b45309" stroke-width="2" marker-end="url(#y)"/>
+  <path d="M427 216 L480 216" stroke="#b45309" stroke-width="2" marker-end="url(#y)"/>
+  <text x="500" y="210" font-family="sans-serif" font-size="13" fill="#1d4ed8">反查命中</text>
+  <text x="500" y="230" font-family="sans-serif" font-size="12" fill="#333">目的 10.0.1.5:53124</text>
+  <text x="28" y="274" font-family="sans-serif" font-size="13" fill="#555">表满或超时：查不到记录 → 新连接失败或回包被丢；这就是 NAT 有状态的代价</text>
+  <defs>
+    <marker id="x" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker>
+    <marker id="y" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

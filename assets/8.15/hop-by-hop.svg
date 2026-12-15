@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">逐跳路径：IP 头全程不变，MAC 头每段换</title>
+  <desc id="desc">主机经网关 A、网关 B 三段到达目标，每段的源 IP 都是 192.168.1.101、目的 IP 都是 192.168.4.101，而目的 MAC 依次是网关 A、网关 B、目标主机。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 15px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="32" class="b">目的 IP 始终不变；每过一台网关，MAC 头换一次</text>
+  <!-- 四台设备 -->
+  <g>
+    <rect x="24" y="70" width="120" height="52" rx="10" fill="#0f766e"/>
+    <text x="42" y="92" class="w">源主机</text><text x="34" y="112" class="w" style="font:11px sans-serif">192.168.1.101</text>
+    <rect x="220" y="70" width="110" height="52" rx="10" fill="#1d4ed8"/>
+    <text x="238" y="92" class="w">网关 A</text><text x="230" y="112" class="w" style="font:11px sans-serif">192.168.56.1</text>
+    <rect x="400" y="70" width="110" height="52" rx="10" fill="#1d4ed8"/>
+    <text x="418" y="92" class="w">网关 B</text><text x="410" y="112" class="w" style="font:11px sans-serif">192.168.4.1</text>
+    <rect x="556" y="70" width="100" height="52" rx="10" fill="#0f766e"/>
+    <text x="574" y="92" class="w">目标主机</text><text x="566" y="112" class="w" style="font:11px sans-serif">192.168.4.101</text>
+  </g>
+  <!-- 箭头 -->
+  <path d="M146 96 H216" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <path d="M332 96 H396" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <path d="M512 96 H552" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <!-- 三段标签 -->
+  <text x="150" y="60" class="amber">段1</text><text x="330" y="60" class="amber">段2</text><text x="505" y="60" class="amber">段3</text>
+  <!-- IP 头行 -->
+  <text x="24" y="164" class="b">IP 头（三段相同）</text>
+  <g class="t">
+    <rect x="24" y="176" width="200" height="46" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="36" y="195">段1: 1.101 → 4.101</text><text x="36" y="213" class="m">src/dst IP 不变</text>
+    <rect x="240" y="176" width="200" height="46" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="252" y="195">段2: 1.101 → 4.101</text><text x="252" y="213" class="m">src/dst IP 不变</text>
+    <rect x="456" y="176" width="200" height="46" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="468" y="195">段3: 1.101 → 4.101</text><text x="468" y="213" class="m">src/dst IP 不变</text>
+  </g>
+  <!-- MAC 头行 -->
+  <text x="24" y="256" class="b">MAC 头（每段都换，因为换了局域网）</text>
+  <g class="t">
+    <rect x="24" y="268" width="200" height="46" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+    <text x="36" y="287">目的 MAC = 网关A</text><text x="36" y="305" class="m">ARP 问网关 A</text>
+    <rect x="240" y="268" width="200" height="46" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+    <text x="252" y="287">目的 MAC = 网关B</text><text x="252" y="305" class="m">网关 A ARP 下一跳</text>
+    <rect x="456" y="268" width="200" height="46" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+    <text x="468" y="287">目的 MAC = 目标主机</text><text x="468" y="305" class="m">网关 B ARP 目标</text>
+  </g>
+  <text x="24" y="342" class="m">IP 头里没有任何网关地址；"下一跳"是把网关 IP 换成 MAC 放进 MAC 头。</text>
+</svg>

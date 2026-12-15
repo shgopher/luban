@@ -1,0 +1,20 @@
+# 输入：8 节点 × 2 槽 = 16 个 1 核槽；4 调度器 × 3 任务 = 12 个任务
+# 并行决策，提交按 worker 0..3 依次进入短临界区；第二组让奇数 worker 用旧快照
+单体串行：成功 12/12，冲突 0，最终版本和 12
+共享状态/快照都新：成功 12/12，CAS 冲突 4 次，最终版本和 12
+共享状态/半数旧快照：成功 12/12，CAS 冲突 5 次，发生重试的任务 5 个，最终版本和 12
+节点占用： n0=2/v2 n1=2/v2 n2=2/v2 n3=2/v2 n4=2/v2 n5=0/v0 n6=2/v2 n7=0/v0
+逐任务：
+ worker=0 task=00 首选 n0 → 落地 n0 冲突=0 OK
+ worker=1 task=03 首选 n6 → 落地 n6 冲突=0 OK
+ worker=2 task=06 首选 n4 → 落地 n4 冲突=0 OK
+ worker=3 task=09 首选 n2 → 落地 n2 冲突=0 OK
+ worker=0 task=01 首选 n2 → 落地 n2 冲突=0 OK
+ worker=1 task=04 首选 n0 → 落地 n0 冲突=1 OK
+ worker=2 task=07 首选 n6 → 落地 n6 冲突=0 OK
+ worker=3 task=10 首选 n4 → 落地 n1 冲突=1 OK
+ worker=0 task=02 首选 n4 → 落地 n4 冲突=0 OK
+ worker=1 task=05 首选 n2 → 落地 n1 冲突=1 OK
+ worker=2 task=08 首选 n0 → 落地 n3 冲突=1 OK
+ worker=3 task=11 首选 n6 → 落地 n3 冲突=1 OK
+账本校验：版本和 = 成功次数 = 占用和 = 12 ，与单体最终占用一致

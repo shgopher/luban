@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" role="img" aria-label="两个进程各自持有地址空间、文件描述符表、信号表和凭证，内核用 task_struct 记录它们">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">进程：一份资源与隔离的账单</text>
+  <text x="340" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">两个程序各有一份 mm / files / signal / cred，互不共用</text>
+
+  <rect x="48" y="88" width="266" height="218" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="181" y="116" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#0f766e">进程 A · tgid=101</text>
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#292524">
+    <rect x="70" y="136" width="222" height="30" rx="6" fill="#f0fdfa"/>
+    <text x="82" y="156">mm：地址空间与页表（私有）</text>
+    <rect x="70" y="176" width="222" height="30" rx="6" fill="#f0fdfa"/>
+    <text x="82" y="196">files：fd 表（打开的 socket / 文件）</text>
+    <rect x="70" y="216" width="222" height="30" rx="6" fill="#f0fdfa"/>
+    <text x="82" y="236">signal / sighand：信号队列与处理函数</text>
+    <rect x="70" y="256" width="222" height="30" rx="6" fill="#f0fdfa"/>
+    <text x="82" y="276">cred：uid / gid / capabilities</text>
+  </g>
+
+  <rect x="366" y="88" width="266" height="218" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="499" y="116" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="700" fill="#1d4ed8">进程 B · tgid=208</text>
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#292524">
+    <rect x="388" y="136" width="222" height="30" rx="6" fill="#eff6ff"/>
+    <text x="400" y="156">mm：另一份地址空间与页表</text>
+    <rect x="388" y="176" width="222" height="30" rx="6" fill="#eff6ff"/>
+    <text x="400" y="196">files：另一张 fd 表</text>
+    <rect x="388" y="216" width="222" height="30" rx="6" fill="#eff6ff"/>
+    <text x="400" y="236">signal / sighand：另一套信号处理</text>
+    <rect x="388" y="256" width="222" height="30" rx="6" fill="#eff6ff"/>
+    <text x="400" y="276">cred：另一份权限身份</text>
+  </g>
+
+  <rect x="170" y="322" width="340" height="26" rx="13" fill="#fffbeb" stroke="#b45309"/>
+  <text x="340" y="340" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#92400e">内核用 task_struct 记录两者；隔离的是资源，不是物理机</text>
+</svg>

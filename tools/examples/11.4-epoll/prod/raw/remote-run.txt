@@ -1,0 +1,25 @@
+== 环境 ==
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+go version go1.24.5 linux/amd64
+port=18084 (echo) port_et=18085 (et_once)
+
+== 编译 ==
+epoll_echo: OK
+et_once: OK
+epperm: OK
+
+== 路径1-3：正确 ET 骨架的 echo 服务器 ==
+路径1 小包回声: 发=ping-11.4 收=ping-11.4 一致=true
+路径2 大包回声: 发=10000 B 收=10000 B 完整=true
+路径3 并发连接: 成功=50 失败=0（共 50 条，单个 epoll 实例）
+
+== 路径4：ET 只 read 一次 → 大包挂死（客户端 3 秒超时） ==
+路径1 小包回声: 发=ping-11.4 收=ping-11.4 一致=true
+路径2 大包回声: 发=10000 B 收=4096 B 完整=false
+
+== 路径5：普通文件加入 epoll → EPERM ==
+epoll_ctl(ADD, 普通文件) rc=-1 errno=1(Operation not permitted)
+
+== 可退：进程已按 PID 停止 ==
+echo PID=2059321 已停止
+et_once PID=2059349 已停止

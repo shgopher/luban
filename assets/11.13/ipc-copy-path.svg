@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="管道与共享内存的数据路径对照：管道两次拷贝，共享内存零拷贝但需自己同步">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="sans-serif" font-size="19" font-weight="bold" fill="#0f766e">同一批数据，两种路径</text>
+  <text x="24" y="58" font-family="sans-serif" font-size="12" fill="#57534e">输入：1 + 4096 + 8192 = 12289 字节；数字来自原理版固定账本</text>
+
+  <rect x="24" y="78" width="632" height="120" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="40" y="102" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1d4ed8">管道 / unix stream / TCP loopback：两次拷贝</text>
+  <rect x="40" y="118" width="130" height="52" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="105" y="140" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#1e3a8a">进程 A 用户缓冲</text>
+  <text x="105" y="158" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#1e3a8a">12289 B</text>
+  <line x1="172" y1="144" x2="252" y2="144" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="212" y="136" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#b45309">拷贝 1</text>
+  <rect x="254" y="118" width="150" height="52" rx="6" fill="#fef3c7" stroke="#b45309"/>
+  <text x="329" y="140" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#78350f">内核环形缓冲 / socket</text>
+  <text x="329" y="158" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#78350f">容量：管道 65536 B</text>
+  <line x1="406" y1="144" x2="486" y2="144" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="446" y="136" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#b45309">拷贝 2</text>
+  <rect x="488" y="118" width="152" height="52" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="564" y="140" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#1e3a8a">进程 B 用户缓冲</text>
+  <text x="564" y="158" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#1e3a8a">12289 B</text>
+  <text x="40" y="188" font-family="sans-serif" font-size="12" fill="#57534e">合计搬运 12289 × 2 = 24578 字节；内核负责排队、唤醒与背压</text>
+
+  <rect x="24" y="214" width="632" height="122" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="40" y="238" font-family="sans-serif" font-size="14" font-weight="bold" fill="#0f766e">共享内存：零拷贝，同步归使用者</text>
+  <rect x="70" y="254" width="120" height="46" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="130" y="282" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#1e3a8a">进程 A</text>
+  <rect x="490" y="254" width="120" height="46" rx="6" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="550" y="282" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#1e3a8a">进程 B</text>
+  <rect x="250" y="248" width="180" height="58" rx="6" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="340" y="271" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#134e4a">同一页：data + seq + ack</text>
+  <text x="340" y="290" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#134e4a">两边映射，拷贝 0 字节</text>
+  <line x1="192" y1="270" x2="248" y2="270" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="432" y1="290" x2="488" y2="290" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="40" y="324" font-family="sans-serif" font-size="12" fill="#57534e">写数据 → 发布 seq → 对方读到 seq → 回 ack；顺序、超时、崩溃检测都得自己写</text>
+
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker></defs>
+</svg>

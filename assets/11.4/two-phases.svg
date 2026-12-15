@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 460" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect width="900" height="460" fill="#fcfbf8"/>
+  <text x="36" y="38" font-size="22" font-weight="700" fill="#1f2937">一次网络读 = 两段，五种模型的差别只在「谁在等」</text>
+  <text x="36" y="64" font-size="13.5" fill="#6b7280">阶段①等数据到内核缓冲区　阶段②把数据从内核拷到用户态　横条=线程/进程在等</text>
+
+  <!-- 阶段标尺 -->
+  <rect x="300" y="86" width="270" height="26" rx="6" fill="#e7f2f0"/>
+  <text x="435" y="104" font-size="13" font-weight="700" fill="#0f766e" text-anchor="middle">阶段① 等数据就绪</text>
+  <rect x="576" y="86" width="270" height="26" rx="6" fill="#fbf0e2"/>
+  <text x="711" y="104" font-size="13" font-weight="700" fill="#b45309" text-anchor="middle">阶段② 拷贝内核→用户</text>
+
+  <g font-size="13.5" fill="#374151">
+    <text x="36" y="140" font-weight="700">阻塞 IO</text>
+    <text x="36" y="182" font-weight="700">非阻塞轮询</text>
+    <text x="36" y="224" font-weight="700" color="#1d4ed8">IO 多路复用</text>
+    <text x="36" y="266" font-weight="700">信号驱动</text>
+    <text x="36" y="308" font-weight="700">异步 IO</text>
+  </g>
+
+  <!-- 阻塞：两段都等 -->
+  <rect x="300" y="128" width="546" height="18" rx="5" fill="#dc2626" opacity="0.82"/>
+  <text x="573" y="142" font-size="12" fill="#fff" text-anchor="middle">线程卡住，两段都不能干别的</text>
+
+  <!-- 非阻塞轮询：阶段①反复问（用虚线小块），阶段②等 -->
+  <g fill="#b45309" opacity="0.85">
+    <rect x="302" y="170" width="16" height="18"/><rect x="326" y="170" width="16" height="18"/>
+    <rect x="350" y="170" width="16" height="18"/><rect x="374" y="170" width="16" height="18"/>
+    <rect x="398" y="170" width="16" height="18"/><rect x="422" y="170" width="16" height="18"/>
+  </g>
+  <text x="455" y="184" font-size="12" fill="#b45309">反复 read→EAGAIN…</text>
+  <rect x="576" y="170" width="270" height="18" rx="5" fill="#dc2626" opacity="0.82"/>
+  <text x="711" y="184" font-size="12" fill="#fff" text-anchor="middle">就绪后 read 仍阻塞拷贝</text>
+
+  <!-- 多路复用：阶段①阻塞在 epoll_wait，阶段②自己 read -->
+  <rect x="300" y="212" width="276" height="18" rx="5" fill="#1d4ed8" opacity="0.85"/>
+  <text x="438" y="226" font-size="12" fill="#fff" text-anchor="middle">阻塞在 epoll_wait（一个线程守多 fd）</text>
+  <rect x="576" y="212" width="270" height="18" rx="5" fill="#dc2626" opacity="0.82"/>
+  <text x="711" y="226" font-size="12" fill="#fff" text-anchor="middle">自己调 read，同步拷贝</text>
+
+  <!-- 信号驱动：阶段①不等（信号来），阶段②等 -->
+  <rect x="300" y="254" width="276" height="18" rx="5" fill="#e7f2f0" stroke="#0f766e" stroke-dasharray="4 3"/>
+  <text x="438" y="268" font-size="12" fill="#0f766e" text-anchor="middle">SIGIO 信号通知，期间不阻塞</text>
+  <rect x="576" y="254" width="270" height="18" rx="5" fill="#dc2626" opacity="0.82"/>
+
+  <!-- 异步 IO：两段都不等 -->
+  <rect x="300" y="296" width="546" height="18" rx="5" fill="#0f766e" opacity="0.85"/>
+  <text x="573" y="310" font-size="12" fill="#fff" text-anchor="middle">提交后内核把两段都干完，再通知（io_uring）</text>
+
+  <rect x="36" y="348" width="828" height="88" rx="10" fill="#fff" stroke="#e5e3da"/>
+  <text x="56" y="374" font-size="14" font-weight="700" fill="#b45309">🔑 分界线在阶段②</text>
+  <text x="56" y="398" font-size="13.5" fill="#374151">前四种（阻塞、非阻塞、多路复用、信号驱动）的拷贝都由你自己调 read 完成，都算同步 IO。</text>
+  <text x="56" y="420" font-size="13.5" fill="#374151">只有异步 IO 连拷贝都交给内核；epoll 只解决阶段①「怎么高效知道谁就绪」，不解决阶段②。</text>
+</svg>

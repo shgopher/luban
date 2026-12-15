@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" role="img" aria-label="一条请求经过代理的五个改动点：匹配、改写请求、选择上游、兜底、改写响应">
+  <rect width="680" height="250" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="34" font-size="18" font-weight="700" fill="#0f766e">一条请求在代理里被改了五次</text>
+    <text x="24" y="56" fill="#6b7280">左侧是客户端输入，右侧是上游/客户端看到的结果；每一步都可能改错。</text>
+
+    <g>
+      <rect x="24" y="76" width="116" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+      <text x="82" y="100" text-anchor="middle" font-weight="700" fill="#0f766e">① 匹配</text>
+      <text x="82" y="120" text-anchor="middle" font-size="12">方法 / Host / 路径</text>
+    </g>
+    <path d="M140 105 H164" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <g>
+      <rect x="170" y="76" width="116" height="58" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="228" y="100" text-anchor="middle" font-weight="700" fill="#b45309">② 改写请求</text>
+      <text x="228" y="120" text-anchor="middle" font-size="12">路径 / Host / 头</text>
+    </g>
+    <path d="M286 105 H310" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <g>
+      <rect x="316" y="76" width="116" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="374" y="100" text-anchor="middle" font-weight="700" fill="#1d4ed8">③ 选择上游</text>
+      <text x="374" y="120" text-anchor="middle" font-size="12">users / admin</text>
+    </g>
+    <path d="M432 105 H456" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <g>
+      <rect x="462" y="76" width="90" height="58" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+      <text x="507" y="100" text-anchor="middle" font-weight="700" fill="#b45309">④ 兜底</text>
+      <text x="507" y="120" text-anchor="middle" font-size="12">超时 / 重试</text>
+    </g>
+    <path d="M552 105 H576" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <g>
+      <rect x="582" y="76" width="74" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+      <text x="619" y="100" text-anchor="middle" font-weight="700" fill="#0f766e">⑤ 回程</text>
+      <text x="619" y="120" text-anchor="middle" font-size="12">Location</text>
+    </g>
+
+    <rect x="24" y="156" width="632" height="66" rx="8" fill="#eef7f5" stroke="#0f766e"/>
+    <text x="40" y="180" font-weight="700" fill="#0f766e">信任边界</text>
+    <text x="40" y="204">客户端来的路径、Host、XFF、Cookie 不能直接当事实；上游来的 Location、错误详情不能直接透给客户端。</text>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+</svg>

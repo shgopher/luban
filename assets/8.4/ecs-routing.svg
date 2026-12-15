@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="18" font-weight="bold" fill="#0f766e">ECS 缺失时，权威看到的是解析器在哪，不是用户在哪</text>
+
+  <g font-family="sans-serif" font-size="13" fill="#1f2937">
+    <rect x="34" y="70" width="110" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="89" y="92" text-anchor="middle" font-weight="bold">用户 A</text>
+    <text x="89" y="112" text-anchor="middle">在华南</text>
+
+    <rect x="34" y="180" width="110" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="89" y="202" text-anchor="middle" font-weight="bold">用户 B</text>
+    <text x="89" y="222" text-anchor="middle">在华北</text>
+
+    <rect x="224" y="118" width="150" height="70" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="299" y="145" text-anchor="middle" font-weight="bold">递归解析器</text>
+    <text x="299" y="167" text-anchor="middle">出口在某省会机房</text>
+
+    <rect x="460" y="118" width="180" height="70" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="550" y="145" text-anchor="middle" font-weight="bold">权威 / CDN 调度</text>
+    <text x="550" y="167" text-anchor="middle">按看到的来源选节点</text>
+  </g>
+
+  <g stroke="#64748b" stroke-width="1.6" fill="none">
+    <path d="M144 98 C190 98 190 142 222 142" marker-end="url(#a2)"/>
+    <path d="M144 208 C190 208 190 164 222 164" marker-end="url(#a2)"/>
+    <path d="M374 152 H458" marker-end="url(#a2)"/>
+  </g>
+  <defs>
+    <marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="224" y="224" width="416" height="66" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="242" y="248" font-family="sans-serif" font-size="13" fill="#1f2937">无 ECS：两个用户都按「解析器所在地」得到同一个远端节点。</text>
+  <text x="242" y="272" font-family="sans-serif" font-size="13" fill="#1f2937">有 ECS：递归把 /24 或 /32 客户端网段告诉权威，调度才按用户位置走。</text>
+</svg>

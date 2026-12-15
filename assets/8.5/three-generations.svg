@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">HTTP 三代并发模型</title>
+  <desc id="desc">三条泳道对比 HTTP/1.1 的多连接串行、HTTP/2 在一条 TCP 连接上的多流交错、HTTP/3 在 QUIC 与 UDP 上的多流独立交付。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <g font-family="system-ui,-apple-system,sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="34" font-size="19" font-weight="700">同一组请求，三代 HTTP 的三条路</text>
+    <text x="24" y="58" fill="#4b5563">请求：A、B、C；每个框是一段在途数据，灰框表示被前面请求挡住</text>
+
+    <rect x="24" y="78" width="632" height="78" rx="8" fill="#fff" stroke="#d1d5db"/>
+    <text x="38" y="102" font-weight="700" fill="#b45309">HTTP/1.1</text>
+    <text x="120" y="102" fill="#6b7280">一条连接一次一个在途请求</text>
+    <rect x="38" y="116" width="86" height="26" rx="5" fill="#0f766e"/>
+    <text x="47" y="134" fill="#fff">连接1: A</text>
+    <rect x="136" y="116" width="86" height="26" rx="5" fill="#d1d5db"/>
+    <text x="145" y="134" fill="#374151">B 等待</text>
+    <rect x="234" y="116" width="86" height="26" rx="5" fill="#d1d5db"/>
+    <text x="243" y="134" fill="#374151">C 等待</text>
+    <text x="344" y="134" fill="#b45309">⇒ 浏览器通常开 6 条连接绕过</text>
+
+    <rect x="24" y="168" width="632" height="78" rx="8" fill="#fff" stroke="#d1d5db"/>
+    <text x="38" y="192" font-weight="700" fill="#b45309">HTTP/2</text>
+    <text x="116" y="192" fill="#6b7280">一条 TCP 连接，帧带流 ID 交错</text>
+    <rect x="38" y="206" width="72" height="26" rx="5" fill="#0f766e"/>
+    <text x="46" y="224" fill="#fff">A:HEAD</text>
+    <rect x="116" y="206" width="72" height="26" rx="5" fill="#1d4ed8"/>
+    <text x="124" y="224" fill="#fff">B:HEAD</text>
+    <rect x="194" y="206" width="72" height="26" rx="5" fill="#0f766e"/>
+    <text x="202" y="224" fill="#fff">A:DATA</text>
+    <rect x="272" y="206" width="72" height="26" rx="5" fill="#1d4ed8"/>
+    <text x="280" y="224" fill="#fff">B:DATA</text>
+    <text x="366" y="224" fill="#b45309">⇒ 丢一个 TCP 段，全体等重传</text>
+
+    <rect x="24" y="258" width="632" height="78" rx="8" fill="#fff" stroke="#d1d5db"/>
+    <text x="38" y="282" font-weight="700" fill="#b45309">HTTP/3</text>
+    <text x="116" y="282" fill="#6b7280">QUIC 在 UDP 上给每条流独立交付</text>
+    <rect x="38" y="296" width="150" height="26" rx="5" fill="#0f766e"/>
+    <text x="49" y="314" fill="#fff">流A：丢了这一段</text>
+    <rect x="198" y="296" width="150" height="26" rx="5" fill="#1d4ed8"/>
+    <text x="209" y="314" fill="#fff">流B：继续送达</text>
+    <rect x="358" y="296" width="150" height="26" rx="5" fill="#1d4ed8"/>
+    <text x="369" y="314" fill="#fff">流C：继续送达</text>
+    <text x="524" y="314" fill="#b45309">⇒ 拥塞窗仍共享</text>
+  </g>
+</svg>

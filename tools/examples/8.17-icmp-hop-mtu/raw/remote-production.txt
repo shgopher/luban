@@ -1,0 +1,88 @@
+=== ENV ===
+utc=2026-12-15T03:54:46Z
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+go version go1.24.5 linux/amd64
+    inet 189.24.91.75/24 brd 189.24.91.255 scope global ens17
+2: ens17: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
+=== A. ECHO REQUEST/REPLY (loopback) ===
+PING 127.0.0.1 (127.0.0.1) 56(84) bytes of data.
+64 bytes from 127.0.0.1: icmp_seq=1 ttl=64 time=0.047 ms
+64 bytes from 127.0.0.1: icmp_seq=2 ttl=64 time=0.036 ms
+
+--- 127.0.0.1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1003ms
+rtt min/avg/max/mdev = 0.036/0.041/0.047/0.005 ms
+=== B. ECHO REQUEST/REPLY (remote, real RTT) ===
+PING 223.5.5.5 (223.5.5.5) 56(84) bytes of data.
+64 bytes from 223.5.5.5: icmp_seq=1 ttl=47 time=144 ms
+
+--- 223.5.5.5 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 143.777/143.777/143.777/0.000 ms
+=== C. TTL walk by mtr ===
+Start: 2026-12-15T03:54:48+0000
+HOST: decn2JoL49VcE  Loss%   Snt   Last   Avg  Best  Wrst StDev
+  1.|-- 189.24.91.254   0.0%     1   10.9  10.9  10.9  10.9   0.0
+  2.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+  3.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+  4.|-- 223.120.175.69  0.0%     1    5.9   5.9   5.9   5.9   0.0
+  5.|-- 223.120.170.21  0.0%     1  160.9 160.9 160.9 160.9   0.0
+  6.|-- 223.120.180.42  0.0%     1  118.9 118.9 118.9 118.9   0.0
+  7.|-- 221.183.92.141  0.0%     1  117.9 117.9 117.9 117.9   0.0
+  8.|-- 221.183.89.93   0.0%     1  120.5 120.5 120.5 120.5   0.0
+  9.|-- 221.183.68.189  0.0%     1  120.9 120.9 120.9 120.9   0.0
+ 10.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+ 11.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+ 12.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+ 13.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+ 14.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+ 15.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+ 16.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+ 17.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+ 18.|-- ???            100.0     1    0.0   0.0   0.0   0.0   0.0
+ 19.|-- 223.5.5.5       0.0%     1  144.0 144.0 144.0 144.0   0.0
+=== C2. TTL walk by tracepath ===
+ 1?: [LOCALHOST]                      pmtu 1500
+ 1:  no reply
+ 2:  10.80.2.1                                             1.971ms 
+ 3:  no reply
+ 4:  223.120.175.69                                       10.824ms 
+ 5:  223.120.170.21                                      195.989ms asymm  8 
+     Too many hops: pmtu 1500
+     Resume: pmtu 1500 
+=== D. DF probe: payload 1472 (total 1500) ===
+PING 223.5.5.5 (223.5.5.5) 1472(1500) bytes of data.
+1480 bytes from 223.5.5.5: icmp_seq=1 ttl=47 time=143 ms
+
+--- 223.5.5.5 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 143.460/143.460/143.460/0.000 ms
+=== D2. DF probe: payload 1473 (total 1501) ===
+PING 223.5.5.5 (223.5.5.5) 1473(1501) bytes of data.
+ping: local error: message too long, mtu=1500
+
+--- 223.5.5.5 ping statistics ---
+1 packets transmitted, 0 received, +1 errors, 100% packet loss, time 0ms
+
+=== E. tcpdump on lo ===
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on lo, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+03:55:05.127804 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 2562, seq 1, length 64
+03:55:05.127819 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 2562, seq 1, length 64
+03:55:06.176971 IP 127.0.0.1 > 127.0.0.1: ICMP echo request, id 2562, seq 2, length 64
+03:55:06.176988 IP 127.0.0.1 > 127.0.0.1: ICMP echo reply, id 2562, seq 2, length 64
+4 packets captured
+8 packets received by filter
+0 packets dropped by kernel
+=== F. no ICMP reply (TEST-NET-1) ===
+PING 192.0.2.1 (192.0.2.1) 56(84) bytes of data.
+
+--- 192.0.2.1 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+=== F2. TCP probe on a real service port ===
+Connection to 189.24.91.75 22 port [tcp/ssh] succeeded!
+=== G. rollback check: configuration untouched ===
+2: ens17: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
+-P INPUT ACCEPT
+=== DONE ===

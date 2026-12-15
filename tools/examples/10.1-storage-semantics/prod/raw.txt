@@ -1,0 +1,50 @@
+## ENV
+Linux 6.8.0-48-generic
+OS: Ubuntu 24.04.1 LTS
+nfs-kernel-server: 1:2.6.4-3ubuntu5.1
+fio: fio-3.36
+mc: mc version RELEASE.2025-08-13T08-35-41Z (commit-id=7394ce0dd2a80935aded936b09fa12cbb3cb8096)
+
+For enterprise users, please visit https://seaweedfs.com for the SeaweedFS Enterprise Edition,
+which has advanced features, including data recovery, self-healing storage, customizable erasure coding, EC vacuum and repair, etc.
+weed: version 30GB 4.57 7ccf7edddc94ae5a5a86ba8fa34acefbb8a706e1 linux amd64
+go version go1.24.5 linux/amd64
+## BLOCK: setup
+loop device: /dev/loop9
+/dev/loop9      974M   24K  907M   1% /mnt/luban101-block
+## BLOCK: in-place 4 bytes
+before:  61 62 63 64 65 66 67 68 69 6a 6b 6c 6d 6e 6f 70
+after :  61 62 63 64 57 58 59 5a 69 6a 6b 6c 6d 6e 6f 70
+## BLOCK: fio 4K randread
+  read: IOPS=81.2k, BW=317MiB/s (333MB/s)(1587MiB/5001msec)
+    clat (usec): min=5, max=33489, avg=11.68, stdev=308.36
+## BLOCK: bad config
+mount: /mnt/luban101-raw: wrong fs type, bad option, bad superblock on /dev/loop10, missing codepage or helper program, or other error.
+       dmesg(1) may have more information after failed mount system call.
+mount exit: 32
+## FILE: NFS tree
+-- ls -R --
+/mnt/luban101-nfs/uploads/2026:
+a.txt
+b.txt
+-- stat --
+/mnt/luban101-nfs/uploads/2026/a.txt 5 bytes
+/mnt/luban101-nfs/uploads/2026/b.txt 5 bytes
+## FILE: metadata 500 files
+create 500 empty files: 131 ms
+find 500 files: 9 ms (floating)
+## FILE: cross-device rename (Go os.Rename)
+os.Rename error: rename /mnt/luban101-nfs/uploads/2026/b.txt /tmp/luban101-b.txt: invalid cross-device link
+## OBJECT: S3 setup
+Added `luban` successfully.
+Bucket created successfully `luban/bucket101`.
+## OBJECT: PUT / GET / replace / rollback
+GET after PUT v1: hello
+GET after PUT v2: hellX
+GET after rollback(PUT v1): hello
+[2026-12-14 13:41:19 UTC]     5B STANDARD a.txt
+## OBJECT: failures
+PATCH /bucket101/a.txt -> 405
+mc: <ERROR> Unable to read from `luban/bucket101/missing.txt`. Object does not exist.
+mc cat missing exit: 1
+## DONE

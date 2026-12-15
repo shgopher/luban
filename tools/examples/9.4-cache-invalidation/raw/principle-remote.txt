@@ -1,0 +1,6 @@
+go version go1.24.5 linux/amd64
+A 先预热后切源： MISS v1 → 源站改成 v2 后用户拿到 HIT v1 回源 1
+B 先切源后预热： MISS v2
+  两个用户：     HIT v2 HIT v2 回源 1
+C 全站刷新后三人： MISS v2 MISS v2 MISS v2 ← 三把键各回源一次，回源 6
+D 版本化+TTL到期： MISS v2 回源 2

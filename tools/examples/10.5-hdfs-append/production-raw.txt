@@ -1,0 +1,84 @@
+环境：Ubuntu 24.04.1 LTS（内核 6.8.0-48-generic，x86_64），OpenJDK 17.0.21.1，Hadoop 3.3.6（官方二进制包），单机伪分布：1 NameNode + 1 DataNode + 1 SecondaryNameNode，1 个机架，DataNode 127.0.0.1:9866。采集时间 2026-12-14 13:37–13:40 UTC。所有命令均在实际服务器上执行；下面只删减了 WARN 行与日志时间戳，保留命令与回显原文。
+
+$ hdfs version
+Hadoop 3.3.6
+Source code repository https://github.com/apache/hadoop.git -r 1be78238728da9266a4f88195058f08fd012bf9c
+Compiled by ubuntu on 2023-06-18T08:22Z
+Compiled on platform linux-x86_64
+This command was run using /opt/luban-hadoop/hadoop-3.3.6/share/hadoop/common/hadoop-common-3.3.6.jar
+
+$ dd if=/dev/zero of=/tmp/sales.log bs=1M count=300 status=none
+$ hdfs dfs -mkdir -p /data/sales
+$ hdfs dfs -put /tmp/sales.log /data/sales/sales.log
+$ hdfs dfs -ls -h /data/sales
+Found 1 items
+-rw-r--r--   3 root supergroup      300 M 2026-12-14 13:37 /data/sales/sales.log
+
+$ hdfs fsck /data/sales/sales.log -files -blocks -locations
+FSCK started by root (auth:SIMPLE) from /127.0.0.1 for path /data/sales/sales.log at Mon Dec 14 13:37:30 UTC 2026
+
+/data/sales/sales.log 314572800 bytes, replicated: replication=3, 3 block(s):  Under replicated BP-831843601-127.0.1.1-1797255330787:blk_1073741825_1001. Target Replicas is 3 but found 1 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-831843601-127.0.1.1-1797255330787:blk_1073741826_1002. Target Replicas is 3 but found 1 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Under replicated BP-831843601-127.0.1.1-1797255330787:blk_1073741827_1003. Target Replicas is 3 but found 1 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+0. BP-831843601-127.0.1.1-1797255330787:blk_1073741825_1001 len=134217728 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-fe212bad-6225-428d-ac86-718ba707b8b6,DISK]]
+1. BP-831843601-127.0.1.1-1797255330787:blk_1073741826_1002 len=134217728 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-fe212bad-6225-428d-ac86-718ba707b8b6,DISK]]
+2. BP-831843601-127.0.1.1-1797255330787:blk_1073741827_1003 len=46137344 Live_repl=1  [DatanodeInfoWithStorage[127.0.0.1:9866,DS-fe212bad-6225-428d-ac86-718ba707b8b6,DISK]]
+
+Status: HEALTHY
+ Number of data-nodes:	1
+ Number of racks:		1
+ Total files:	1
+ Total blocks (validated):	3 (avg. block size 104857600 B)
+ Under-replicated blocks:	3 (100.0 %)
+ Default replication factor:	3
+ Average block replication:	1.0
+ Missing blocks:		0
+ Corrupt blocks:		0
+ Missing replicas:		6 (66.666664 %)
+FSCK ended at Mon Dec 14 13:37:30 UTC 2026 in 84 milliseconds
+
+$ hdfs dfs -setrep -w 1 /data/sales/sales.log
+Replication 1 set: /data/sales/sales.log
+Waiting for /data/sales/sales.log ... done
+$ hdfs fsck /data/sales/sales.log | grep -E 'Under-replicated|Average block replication|Status|Missing blocks'
+Status: HEALTHY
+ Under-replicated blocks:	0 (0.0 %)
+ Average block replication:	1.0
+ Missing blocks:		0
+
+$ hdfs dfs -put /tmp/sales.log /data/sales/sales.log
+put: `/data/sales/sales.log': File exists
+
+$ printf '%s\n' '2026-12-14 close batch' > /tmp/tail.txt
+$ hdfs dfs -appendToFile /tmp/tail.txt /data/sales/sales.log
+$ hdfs dfs -cat /data/sales/sales.log | tail -c 24
+ 2026-12-14 close batch
+$ hdfs dfs -count /data/sales
+           1            1          314572823 /data/sales
+
+$ mkdir -p /tmp/small-10.5
+$ for i in $(seq 1 200); do head -c 1024 /dev/zero > /tmp/small-10.5/part-$(printf "%03d" $i).log; done
+$ ls /tmp/small-10.5 | wc -l
+200
+$ hdfs dfs -mkdir -p /data/small
+$ hdfs dfs -put /tmp/small-10.5 /data/small/
+$ hdfs dfs -count /data/small
+           2          200             204800 /data/small
+$ hdfs fsck /data/small -files -blocks | grep -E 'Total files|Total blocks|Total size'
+ Total size:	204800 B
+ Total files:	200
+ Total blocks (validated):	200 (avg. block size 1024 B)
+
+$ hdfs dfs -getmerge /data/small/small-10.5 /tmp/merged.log
+$ hdfs dfs -put /tmp/merged.log /data/merged.log
+$ hdfs dfs -count /data/merged.log
+           0            1             204800 /data/merged.log
+$ hdfs fsck /data/merged.log -files -blocks | grep -E 'bytes, replicated|Total blocks|Number of data-nodes'
+/data/merged.log 204800 bytes, replicated: replication=3, 1 block(s):  Under replicated BP-831843601-127.0.1.1-1797255330787:blk_1073742028_1205. Target Replicas is 3 but found 1 live replica(s), 0 decommissioned replica(s), 0 decommissioning replica(s).
+ Number of data-nodes:	1
+ Total blocks (validated):	1 (avg. block size 204800 B)
+
+$ stop-dfs.sh
+Stopping namenodes on [localhost]
+Stopping datanodes
+Stopping secondary namenodes [decn2JoL49VcE]

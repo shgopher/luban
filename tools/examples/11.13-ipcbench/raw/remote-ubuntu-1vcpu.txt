@@ -1,0 +1,32 @@
+=== env ===
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+NAME="Ubuntu"
+VERSION="24.04.1 LTS (Noble Numbat)"
+go version go1.24.5 linux/amd64
+nproc=1
+pipe-max-size=1048576
+PIPE_BUF=4096
+unix_max_dgram_qlen=512
+=== latency 1B ===
+kind=pipe size=1 n=2000 mean=31.08µs p50=9.518µs p90=23.805µs p99=85.882µs
+kind=unix size=1 n=2000 mean=88.804µs p50=26.239µs p90=82.816µs p99=939.849µs
+kind=tcp size=1 n=2000 mean=75.151µs p50=33.012µs p90=74.32µs p99=854.017µs
+kind=shm size=1 n=400 mean=6.121619ms p50=2.241108ms p90=5.194716ms p99=128.769091ms
+=== throughput 64KiB ===
+kind=pipe size=65536 n=2000 bytes=131072000 elapsed=0.157s tput=833.7 MB/s
+kind=unix size=65536 n=2000 bytes=131072000 elapsed=0.198s tput=661.1 MB/s
+kind=tcp size=65536 n=2000 bytes=131072000 elapsed=0.133s tput=987.7 MB/s
+kind=shm size=65536 n=200 bytes=13107200 elapsed=1.197s tput=10.9 MB/s
+=== pipe capacity ===
+pipe capacity = 65536 bytes (F_GETPIPE_SZ)
+pipe inode st_blksize = 4096
+=== dgram drop ===
+dgram attempted=20 sent=20 blocked=0 recv=20
+=== signal coalescing ===
+signal child=ready
+signal sent=3 delivered=1
+=== shm partner crash ===
+kind=shm mode=crash sent=1 ack=0 wait=timeout exit=2
+crash exit=2
+=== rollback to pipe ===
+kind=pipe size=1 n=2000 mean=26.872µs p50=20.017µs p90=50.625µs p99=91.062µs
