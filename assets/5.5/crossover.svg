@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="成本拐点图：节点数到 6 时自建与托管年成本都是 50 万，超过 6 个节点自建更省">
+  <title id="title">成本拐点：小规模托管便宜，过 6 个节点自建反超</title>
+  <desc id="desc">横轴节点数 1 到 12，纵轴年成本万元。托管线从 15 万涨到 92 万，自建线从 35 万涨到 68 万，两条线在节点数等于 6、成本等于 50 万处相交。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <text x="450" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="700" fill="#1f2937">拐点就在两条线相交的地方：6 个节点、50 万/年</text>
+  <text x="450" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">托管每多一节点涨 7 万，自建只涨 3 万——斜率差决定了谁笑到最后</text>
+
+  <!-- 坐标系 -->
+  <line x1="90" y1="100" x2="90" y2="350" stroke="#6b7280" stroke-width="2"/>
+  <line x1="90" y1="350" x2="860" y2="350" stroke="#6b7280" stroke-width="2"/>
+  <!-- y 刻度：0..100万 映射到 y=350..110 (每万 2.4px) -->
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#6b7280">
+    <text x="82" y="352" text-anchor="end">0</text>
+    <text x="82" y="304" text-anchor="end">20万</text>
+    <text x="82" y="256" text-anchor="end">40万</text>
+    <text x="82" y="208" text-anchor="end">60万</text>
+    <text x="82" y="160" text-anchor="end">80万</text>
+    <text x="82" y="112" text-anchor="end">100万</text>
+  </g>
+  <!-- x 刻度 1..12 -->
+  <g font-family="system-ui, sans-serif" font-size="11" fill="#6b7280" text-anchor="middle">
+    <text x="150" y="368">1</text><text x="210" y="368">2</text><text x="270" y="368">3</text>
+    <text x="330" y="368">4</text><text x="390" y="368">5</text><text x="450" y="368">6</text>
+    <text x="510" y="368">7</text><text x="570" y="368">8</text><text x="630" y="368">9</text>
+    <text x="690" y="368">10</text><text x="750" y="368">11</text><text x="810" y="368">12</text>
+  </g>
+  <text x="475" y="392" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#374151">节点数 N（8C32G）</text>
+
+  <!-- 托管线：y = 350 - 万元*2.4；托管(1)=15万→y=314, 托管(12)=92万→y=129.2 -->
+  <line x1="150" y1="314" x2="810" y2="129.2" stroke="#b45309" stroke-width="3"/>
+  <!-- 自建线：自建(1)=35万→y=266, 自建(12)=68万→y=186.8 -->
+  <line x1="150" y1="266" x2="810" y2="186.8" stroke="#0f766e" stroke-width="3"/>
+
+  <!-- 交点 N=6 cost=50万 → x=450, y=230 -->
+  <circle cx="450" cy="230" r="7" fill="#1d4ed8"/>
+  <line x1="450" y1="230" x2="450" y2="350" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <text x="460" y="222" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">拐点 (6, 50万)</text>
+
+  <!-- 图例 -->
+  <rect x="640" y="86" width="18" height="4" fill="#b45309"/>
+  <text x="664" y="92" font-family="system-ui, sans-serif" font-size="13" fill="#374151">托管 7万/节点</text>
+  <rect x="640" y="104" width="18" height="4" fill="#0f766e"/>
+  <text x="664" y="110" font-family="system-ui, sans-serif" font-size="13" fill="#374151">自建 3万/节点</text>
+
+  <text x="240" y="332" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b45309">N&lt;6 托管更省</text>
+  <text x="600" y="332" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#0f766e">N&gt;6 自建更省</text>
+</svg>

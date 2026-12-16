@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="PaaS 闭环图：构建到资产库到 DevOps 到控制器到集群正向流动，集群运行数据经应用监控、监控事件、生命周期管理回到控制器">
+  <title id="title">闭环：监控事件不是直接调 K8s，而是送进生命周期管理</title>
+  <desc id="desc">正向链路把代码变成集群里的服务；回环把服务运行数据变成事件，由生命周期管理判断目标状态，再由控制器一步步拟合。</desc>
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">平台真正在跑的是一条闭环，不是一张静态架构图</text>
+  <text x="450" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">断在任意一段，平台就退化成「发布工具 + 监控面板」</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="13">
+    <rect x="40" y="100" width="130" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="105" y="132" text-anchor="middle" fill="#0f766e" font-weight="700">软件构建</text>
+    <rect x="200" y="100" width="130" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="265" y="126" text-anchor="middle" fill="#0f766e" font-weight="700">资产库</text>
+    <text x="265" y="146" text-anchor="middle" fill="#6b7280">镜像 + 软件定义</text>
+    <rect x="360" y="100" width="130" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="425" y="132" text-anchor="middle" fill="#0f766e" font-weight="700">DevOps</text>
+    <rect x="520" y="100" width="130" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="585" y="126" text-anchor="middle" fill="#0f766e" font-weight="700">控制器</text>
+    <text x="585" y="146" text-anchor="middle" fill="#6b7280">目标状态 → 一步步下发</text>
+    <rect x="680" y="100" width="170" height="56" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="765" y="132" text-anchor="middle" fill="#0f766e" font-weight="700">Docker / K8s 集群</text>
+
+    <rect x="680" y="230" width="170" height="56" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="765" y="262" text-anchor="middle" fill="#1d4ed8" font-weight="700">应用监控</text>
+    <rect x="480" y="230" width="150" height="56" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="555" y="256" text-anchor="middle" fill="#1d4ed8" font-weight="700">监控事件</text>
+    <text x="555" y="276" text-anchor="middle" fill="#6b7280">流量变化 / 实例掉线</text>
+    <rect x="270" y="230" width="160" height="56" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="350" y="256" text-anchor="middle" fill="#b45309" font-weight="700">生命周期管理</text>
+    <text x="350" y="276" text-anchor="middle" fill="#78350f">状态 → 往哪拟合</text>
+
+    <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#a1)">
+      <path d="M170 128 L198 128"/><path d="M330 128 L358 128"/>
+      <path d="M490 128 L518 128"/><path d="M650 128 L678 128"/>
+    </g>
+    <g stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#a2)">
+      <path d="M765 156 L765 228"/>
+      <path d="M680 258 L632 258"/>
+    </g>
+    <g stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#a3)" stroke-dasharray="5 4">
+      <path d="M480 258 L432 258"/>
+      <path d="M350 230 C350 190 430 166 520 156"/>
+    </g>
+    <text x="450" y="354" text-anchor="middle" font-size="13" fill="#b45309">回环决定「要不要伸缩、要不要回滚」；控制器决定「怎么一步步做到」</text>
+    <defs>
+      <marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0f766e"/></marker>
+      <marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1d4ed8"/></marker>
+      <marker id="a3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b45309"/></marker>
+    </defs>
+  </g>
+</svg>

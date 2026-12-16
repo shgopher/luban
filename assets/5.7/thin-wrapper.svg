@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-label="薄封装边界：业务代码只依赖一个 vendor 目录，两家云的差异集中在这一层">
+  <title id="title">专有能力集中隔离：把锁定面关进一个目录</title>
+  <desc id="desc">业务代码调用自建的薄封装接口，薄封装内部才去调云厂商 SDK；换厂商时只改 vendor 目录，业务代码不动，锁定面一眼可见。</desc>
+  <rect width="900" height="380" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">薄封装：不是消灭锁定，是把锁定面关进一个目录</text>
+  <text x="450" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">打开 vendor/ 就知道自己欠了多少债；抽象层过厚会变成没人维护的自造 PaaS</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <rect x="50" y="100" width="220" height="190" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="160" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">业务代码</text>
+    <text x="70" y="166" font-size="13" fill="#374151">订单服务 / 结算服务</text>
+    <text x="70" y="192" font-size="13" fill="#374151">只认标准协议：SQL、</text>
+    <text x="70" y="212" font-size="13" fill="#374151">S3 API、OTLP</text>
+    <text x="70" y="252" font-size="12" fill="#b45309">换云时这里不改</text>
+
+    <rect x="330" y="100" width="240" height="190" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="3" stroke-dasharray="7 4"/>
+    <text x="450" y="132" text-anchor="middle" font-size="16" font-weight="700" fill="#b45309">vendor/ 薄封装</text>
+    <text x="350" y="166" font-size="13" fill="#374151">Put(ctx, key, data)</text>
+    <text x="350" y="192" font-size="13" fill="#374151">Get(ctx, key)</text>
+    <text x="350" y="222" font-size="12" fill="#6b7280">差异只在这里抹平</text>
+    <text x="350" y="250" font-size="12" fill="#6b7280">20 个调用 = 20 个债点</text>
+
+    <rect x="630" y="112" width="220" height="76" rx="10" fill="#f5f3ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="740" y="142" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">云 A 的 SDK</text>
+    <text x="740" y="166" text-anchor="middle" font-size="12" fill="#374151">专有对象存储 / 消息语义</text>
+
+    <rect x="630" y="204" width="220" height="76" rx="10" fill="#f5f3ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="740" y="234" text-anchor="middle" font-size="15" font-weight="700" fill="#1d4ed8">云 B 的 SDK</text>
+    <text x="740" y="258" text-anchor="middle" font-size="12" fill="#374151">换厂商只换这一块</text>
+
+    <line x1="272" y1="195" x2="326" y2="195" stroke="#0f766e" stroke-width="2" marker-end="url(#a1)"/>
+    <line x1="572" y1="150" x2="626" y2="150" stroke="#b45309" stroke-width="2" marker-end="url(#a1)"/>
+    <line x1="572" y1="242" x2="626" y2="242" stroke="#b45309" stroke-width="2" marker-end="url(#a1)"/>
+    <defs>
+      <marker id="a1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/>
+      </marker>
+    </defs>
+  </g>
+  <text x="450" y="340" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#b45309">验证方式：换一个实现，业务代码不改；而不是「我加了一层抽象」</text>
+  <text x="450" y="364" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">反例：把 N 家差异全抹平，功能取交集、bug 自己修、升级自己跟 = 更差的 PaaS</text>
+</svg>

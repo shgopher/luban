@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-key
+  namespace: luban53
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: bad-key
+  template:
+    metadata:
+      labels:
+        app: bad-key
+    spec:
+      containers:
+      - name: worker
+        image: busybox:1.36
+        command: ["/bin/sh", "-c", "sleep 3600"]
+      topologySpreadConstraints:
+      - maxSkew: 1
+        topologyKey: luban53/az
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app: bad-key

@@ -1,0 +1,10 @@
+### 实验3：优雅下线——docker stop 发 SIGTERM，进程做完在途任务再退
+--- 场景A：正常（GRACE_SEC=3，docker stop 默认等 10s）---
+container=341ebc8dbb1845e25fa5c2d9100589fa7f87d76fa166f756e0c9974d635d07ec
+grace: 服务已就绪，有一个在途请求要处理 3 秒
+341ebc8dbb1845e25fa5c2d9100589fa7f87d76fa166f756e0c9974d635d07ec
+stop_wait=11s
+grace: 服务已就绪，有一个在途请求要处理 3 秒
+grace: 收到 SIGTERM，开始优雅下线，等在途请求完成
+grace: 在途请求完成，主动退出 exit=0
+exit_code=0

@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bad-skew
+  namespace: luban53
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: bad-skew
+  template:
+    metadata:
+      labels:
+        app: bad-skew
+    spec:
+      containers:
+      - name: worker
+        image: busybox:1.36
+        command: ["/bin/sh", "-c", "sleep 3600"]
+      topologySpreadConstraints:
+      - maxSkew: 0
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: DoNotSchedule
+        labelSelector:
+          matchLabels:
+            app: bad-skew

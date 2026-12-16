@@ -1,0 +1,16 @@
+=== STOP ONE TARGET AT 6s ===
+l345-svc
+=== START IT BACK AT 12s ===
+l345-svc
+CHAOS_EXIT=0
+MODE=chaos targets=[http://l345-svc:8080 http://l345-svc2:8080] users=1 rate=100 duration=18s
+window=1 planned=300 sent=300 done=300 bad=0 qps=100.0 p50=7.621251ms p99=69.632709ms err_rate=0.0000
+window=2 planned=300 sent=300 done=285 bad=15 qps=58.5 p50=7.589709ms p99=57.940168ms err_rate=0.0500
+CHAOS window=2 degraded errors=0.0500
+window=3 planned=300 sent=300 done=150 bad=150 qps=50.0 p50=6.64096ms p99=16.22496ms err_rate=0.5000
+CHAOS window=3 degraded errors=0.5000
+window=4 planned=300 sent=300 done=231 bad=69 qps=77.0 p50=6.794833ms p99=17.713958ms err_rate=0.2300
+CHAOS window=4 degraded errors=0.2300
+window=5 planned=300 sent=300 done=300 bad=0 qps=100.0 p50=7.510958ms p99=13.364001ms err_rate=0.0000
+window=6 planned=300 sent=300 done=300 bad=0 qps=100.0 p50=7.721417ms p99=11.595917ms err_rate=0.0000
+EXIT_CODE=0

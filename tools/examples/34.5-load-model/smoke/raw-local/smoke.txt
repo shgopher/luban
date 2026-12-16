@@ -1,0 +1,46 @@
+MODE=smoke targets=[http://l345-svc:8080] users=5 rate=200 duration=20s
+setup reset code=200 err=<nil> body={"status":"reset"}
+user=4 step=health PASS 200
+user=1 step=health PASS 200
+user=2 step=health PASS 200
+user=3 step=health PASS 200
+user=5 step=health PASS 200
+user=1 step=ready PASS stock=100000
+user=4 step=ready PASS stock=100000
+user=3 step=ready PASS stock=100000
+user=5 step=ready PASS stock=100000
+user=2 step=ready PASS stock=100000
+user=5 step=items PASS sku=sku-1 stock=100000
+user=3 step=items PASS sku=sku-1 stock=100000
+user=4 step=items PASS sku=sku-1 stock=100000
+user=2 step=items PASS sku=sku-1 stock=100000
+user=1 step=items PASS sku=sku-1 stock=100000
+user=4 step=create PASS id=1 total=1000
+user=3 step=create PASS id=5 total=1000
+user=2 step=create PASS id=4 total=1000
+user=1 step=create PASS id=2 total=1000
+user=5 step=create PASS id=3 total=1000
+user=2 step=verify PASS id=4 sku=sku-1 total=1000
+user=1 step=verify PASS id=2 sku=sku-1 total=1000
+user=5 step=verify PASS id=3 sku=sku-1 total=1000
+user=3 step=verify PASS id=5 sku=sku-1 total=1000
+user=4 step=verify PASS id=1 sku=sku-1 total=1000
+teardown reset code=200 err=<nil> body={"status":"reset"}
+SUMMARY pass=5 fail=0
+EXIT_CODE=0
+SMOKE_NORMAL_EXIT=0
+MODE=smoke targets=[http://127.0.0.1:9] users=1 rate=200 duration=20s
+setup reset code=0 err=Post "http://127.0.0.1:9/reset": dial tcp 127.0.0.1:9: connect: connection refused body=
+user=1 step=health FAIL code=0 err=Get "http://127.0.0.1:9/healthz": dial tcp 127.0.0.1:9: connect: connection refused
+teardown reset code=0 err=Post "http://127.0.0.1:9/reset": dial tcp 127.0.0.1:9: connect: connection refused body=
+SUMMARY pass=0 fail=1
+EXIT_CODE=1
+SMOKE_WRONG_EXIT=1
+MODE=smoke targets=[http://l345-empty:8080] users=1 rate=200 duration=20s
+setup reset code=200 err=<nil> body={"status":"reset"}
+user=1 step=health PASS 200
+user=1 step=ready FAIL code=200 ready=false stock=0 err=<nil>
+teardown reset code=200 err=<nil> body={"status":"reset"}
+SUMMARY pass=0 fail=1
+EXIT_CODE=1
+SMOKE_EMPTY_EXIT=1

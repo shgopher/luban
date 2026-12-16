@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" width="900" height="520" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="520" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="450" y="36" text-anchor="middle" font-size="22" font-weight="700" fill="#0f766e">三个副本放在哪里：故障域决定一次断电带走几个</text>
+
+  <!-- layout 1 -->
+  <rect x="30" y="64" width="260" height="300" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="160" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">布局 A：同一个可用区</text>
+  <rect x="52" y="106" width="216" height="184" rx="8" fill="#f3f7f8" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="160" y="126" text-anchor="middle" font-size="11" fill="#333">一个机房群：电与网络共用</text>
+  <rect x="70" y="142" width="52" height="36" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <rect x="134" y="142" width="52" height="36" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <rect x="198" y="142" width="52" height="36" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <text x="96" y="165" text-anchor="middle" font-size="11" fill="#333">副本1</text>
+  <text x="160" y="165" text-anchor="middle" font-size="11" fill="#333">副本2</text>
+  <text x="224" y="165" text-anchor="middle" font-size="11" fill="#333">副本3</text>
+  <text x="160" y="214" text-anchor="middle" font-size="12" fill="#b45309">一次可用区故障：三个全挂</text>
+  <text x="160" y="238" text-anchor="middle" font-size="12" fill="#333">损失 3/3，副本数救不了你</text>
+  <text x="160" y="280" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">可用性约 99.9%</text>
+  <text x="160" y="320" text-anchor="middle" font-size="11" fill="#666">（示意：单节点 0.999，未算共享依赖）</text>
+
+  <!-- layout 2 -->
+  <rect x="320" y="64" width="260" height="300" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="450" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">布局 B：跨两个可用区</text>
+  <rect x="342" y="106" width="100" height="184" rx="8" fill="#f3f7f8" stroke="#0f766e" stroke-width="1.6"/>
+  <rect x="458" y="106" width="100" height="184" rx="8" fill="#f3f7f8" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="392" y="126" text-anchor="middle" font-size="11" fill="#333">AZ 甲</text>
+  <text x="508" y="126" text-anchor="middle" font-size="11" fill="#333">AZ 乙</text>
+  <rect x="358" y="142" width="68" height="36" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <rect x="358" y="190" width="68" height="36" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <rect x="474" y="142" width="68" height="36" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <text x="392" y="165" text-anchor="middle" font-size="11" fill="#333">副本1</text>
+  <text x="392" y="213" text-anchor="middle" font-size="11" fill="#333">副本2</text>
+  <text x="508" y="165" text-anchor="middle" font-size="11" fill="#333">副本3</text>
+  <text x="450" y="250" text-anchor="middle" font-size="12" fill="#b45309">甲区断电：损失 2/3，还剩一个</text>
+  <text x="450" y="280" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">独立时 99.999900%</text>
+  <text x="450" y="320" text-anchor="middle" font-size="11" fill="#666">共享单主库后掉到 99.8999%</text>
+
+  <!-- layout 3 -->
+  <rect x="610" y="64" width="260" height="300" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="740" y="90" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">布局 C：跨三个可用区</text>
+  <rect x="630" y="106" width="68" height="184" rx="8" fill="#f3f7f8" stroke="#0f766e" stroke-width="1.6"/>
+  <rect x="706" y="106" width="68" height="184" rx="8" fill="#f3f7f8" stroke="#0f766e" stroke-width="1.6"/>
+  <rect x="782" y="106" width="68" height="184" rx="8" fill="#f3f7f8" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="664" y="126" text-anchor="middle" font-size="11" fill="#333">AZ 甲</text>
+  <text x="740" y="126" text-anchor="middle" font-size="11" fill="#333">AZ 乙</text>
+  <text x="816" y="126" text-anchor="middle" font-size="11" fill="#333">AZ 丙</text>
+  <rect x="642" y="142" width="44" height="36" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <rect x="718" y="142" width="44" height="36" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <rect x="794" y="142" width="44" height="36" rx="6" fill="#ffffff" stroke="#0f766e"/>
+  <text x="664" y="165" text-anchor="middle" font-size="11" fill="#333">副本1</text>
+  <text x="740" y="165" text-anchor="middle" font-size="11" fill="#333">副本2</text>
+  <text x="816" y="165" text-anchor="middle" font-size="11" fill="#333">副本3</text>
+  <text x="740" y="250" text-anchor="middle" font-size="12" fill="#b45309">任一区断电：损失 1/3，还剩两个</text>
+  <text x="740" y="280" text-anchor="middle" font-size="12" font-weight="600" fill="#0f766e">多数派仍在，服务可继续写</text>
+  <text x="740" y="320" text-anchor="middle" font-size="11" fill="#666">跨区调用变多，延迟和账单都会涨</text>
+
+  <path d="M290 214 L315 214" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M580 214 L605 214" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="180" y="390" width="540" height="62" rx="8" fill="#eef6f5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="450" y="415" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">读图结论：副本数量不等于故障域数量</text>
+  <text x="450" y="438" text-anchor="middle" font-size="12" fill="#333">先数电与网络独立了几组，再数副本；共享数据库会把多可用区的收益乘回去</text>
+  <text x="450" y="490" text-anchor="middle" font-size="12" fill="#b45309">算例见 5.3，五个概念的完整尺子见 tools/examples/5-overview/</text>
+</svg>

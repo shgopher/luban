@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" role="img" aria-labelledby="title desc">
+  <title id="title">第二篇 L0 运行时底座骨架图</title>
+  <desc id="desc">三把尺子从左到右：能装、能等、能扛。能装对应账一虚机 5 份对容器 16 份，挂第 5、6、11、15 章；能等对应账二 10 到 10000 公里往返 0.10 到 100.00 毫秒，挂第 8、9 章；能扛对应账三 1 到 10 实例影响 100% 到 10%，挂第 7、10、12、13、14 章。底部是主线：先把代码装进盒子，再把它送近用户，最后让它挂了也能自愈。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="820" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#0f766e">第二篇 · 先把代码装进盒子，再送近用户，最后让它挂了也能自愈</text>
+  <text x="40" y="74" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#6b7280">这一层回答「跑在哪」——三把尺子量的是底座，不是代码内部怎么组织</text>
+
+  <!-- 第一列：能装 -->
+  <rect x="40" y="96" width="360" height="72" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="220" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">① 能装 · 一台机器塞几份</text>
+  <text x="220" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">共用内核省掉 guest OS，密度就翻倍</text>
+
+  <rect x="40" y="186" width="360" height="86" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="220" y="216" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="bold" fill="#b45309">账一 · 装得下几份</text>
+  <text x="220" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">16 核 64GiB，每份 1 核 2GiB</text>
+  <text x="220" y="262" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#5b431f">虚机 5 份 → 容器 16 份</text>
+
+  <rect x="40" y="292" width="360" height="48" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="323" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">5 云计算 · 租哪种算力、责任切在哪</text>
+  <rect x="40" y="348" width="360" height="48" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="379" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">6 容器技术 · namespace 视野 / cgroups 额度</text>
+  <rect x="40" y="404" width="360" height="48" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="435" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">11 内核基础 · 单机为什么慢、为什么挂</text>
+  <rect x="40" y="460" width="360" height="48" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="491" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">15 语言运行时 · 你写的 goroutine 怎么上 CPU</text>
+
+  <!-- 第二列：能等 -->
+  <rect x="440" y="96" width="360" height="72" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="620" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#1d4ed8">② 能等 · 一次请求走多远</text>
+  <text x="620" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#1e3a8a">光速是硬天花板，缓存把它绕过去</text>
+
+  <rect x="440" y="186" width="360" height="86" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="620" y="216" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="bold" fill="#b45309">账二 · 等得起吗</text>
+  <text x="620" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">10 / 1000 / 10000 km 单程</text>
+  <text x="620" y="262" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#5b431f">往返 0.10 / 10.00 / 100.00 ms</text>
+
+  <rect x="440" y="292" width="360" height="48" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="323" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">8 网络 · 建连、寻址、加密、入口</text>
+  <rect x="440" y="348" width="360" height="48" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="379" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">9 CDN 与边缘 · 把内容放近、命中就回</text>
+  <rect x="440" y="404" width="360" height="48" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="435" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">（网络路径的终点，接回第 5 章地域）</text>
+
+  <!-- 第三列：能扛 -->
+  <rect x="840" y="96" width="360" height="72" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="1020" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#b45309">③ 能扛 · 一处挂了炸多大</text>
+  <text x="1020" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">多副本 + 跨故障域，才是真冗余</text>
+
+  <rect x="840" y="186" width="360" height="86" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="1020" y="216" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="bold" fill="#0f766e">账三 · 扛得住吗</text>
+  <text x="1020" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">1 / 2 / 4 / 10 实例均摊</text>
+  <text x="1020" y="262" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#134e4a">挂 1 个影响 100 / 50 / 25 / 10%</text>
+
+  <rect x="840" y="292" width="360" height="48" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="323" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">7 容器编排 · 期望状态 + 控制器对账</text>
+  <rect x="840" y="348" width="360" height="48" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="379" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">10 存储 · 数据怎么不随容器一起没</text>
+  <rect x="840" y="404" width="360" height="48" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="435" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">12 资源调度 · 一堆任务抢一堆机器</text>
+  <rect x="840" y="460" width="360" height="48" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="491" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">13 安全 · 先把不该通的路砍掉</text>
+  <rect x="840" y="516" width="360" height="48" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="547" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">14 IaC · 测试好的，生产也能一样</text>
+
+  <!-- 决策链箭头 -->
+  <line x1="402" y1="229" x2="436" y2="229" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="802" y1="229" x2="836" y2="229" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 底部主线 -->
+  <rect x="40" y="600" width="1160" height="60" rx="12" fill="#0f766e"/>
+  <text x="620" y="636" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#ffffff">主线：先装进去（能装）→ 再送过去（能等）→ 最后挂了能自愈（能扛）</text>
+
+  <text x="40" y="694" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#6b7280">第 5 章的云是这一切的起点：租算力、划故障域、算账单、留退路；第 11、15 章是两端——机器内核与 Go 运行时。</text>
+  <text x="40" y="722" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#6b7280">同一台机器的密度、同一条链路的延迟、同一个故障域的爆炸半径，三把尺子量的是同一件事：你为「跑在哪」付了什么。</text>
+  <text x="40" y="770" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#9ca3af">教学模型：规格与距离为设定值，判据与算法可复跑；真实数字按各章生产版实测。</text>
+</svg>

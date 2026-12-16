@@ -1,0 +1,27 @@
+q                                                  
+---------------------------------------------------
+=== 失败路径A: 没打标签的行按服务归因时凭空消失 ===
+attributed_usd
+--------------
+561.8         
+total_minus_attributed
+----------------------
+91.28                 
+q                                                      
+-------------------------------------------------------
+=== 失败路径B: 只盯总账单, 把业务增长误读成成本失控 ===
+period   bill_usd  bill_growth_pct
+-------  --------  ---------------
+2026-11  263.9     0.0            
+2026-12  653.08    147.5          
+period   order_growth_pct
+-------  ----------------
+2026-11  0.0             
+2026-12  10.0            
+q                                                  
+---------------------------------------------------
+=== 失败路径C(真报错): 列名写错 -> Binder Error ===
+Binder Error: Referenced column "amount" not found in FROM clause!
+Candidate bindings: "bill.amount_usd", "bill.resource_tag", "bill.category", "bill.usage_qty"
+LINE 1: SELECT amount FROM bill LIMIT 1;
+               ^

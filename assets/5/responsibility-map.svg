@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="560" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#333"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L7,3 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="450" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0f766e">第 5 章地图：同一件事，责任切在不同深度</text>
+
+  <rect x="50" y="62" width="800" height="54" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="450" y="85" text-anchor="middle" font-size="15" font-weight="600" fill="#1d4ed8">小林的订单服务：补丁、扩容、备份、账单，到底谁负责？</text>
+  <text x="450" y="104" text-anchor="middle" font-size="12" fill="#333">问法永远是三句：谁干、坏了谁修、多少钱</text>
+
+  <line x1="450" y1="116" x2="450" y2="140" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="130" y1="140" x2="770" y2="140" stroke="#333" stroke-width="1.6"/>
+  <line x1="130" y1="140" x2="130" y2="162" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="340" y1="140" x2="340" y2="162" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="560" y1="140" x2="560" y2="162" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+  <line x1="770" y1="140" x2="770" y2="162" stroke="#333" stroke-width="1.6" marker-end="url(#a)"/>
+
+  <rect x="40" y="164" width="180" height="104" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="130" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">责任边界</text>
+  <text x="130" y="209" text-anchor="middle" font-size="11" fill="#333">IaaS 切在虚拟硬件</text>
+  <text x="130" y="226" text-anchor="middle" font-size="11" fill="#333">PaaS 切在运行时</text>
+  <text x="130" y="243" text-anchor="middle" font-size="11" fill="#333">FaaS 切到单次调用</text>
+  <text x="130" y="260" text-anchor="middle" font-size="11" fill="#b45309">5.1 / 5.2 / 5.5 / 5.8</text>
+
+  <rect x="250" y="164" width="180" height="104" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="340" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">故障域</text>
+  <text x="340" y="209" text-anchor="middle" font-size="11" fill="#333">副本放几个机房群</text>
+  <text x="340" y="226" text-anchor="middle" font-size="11" fill="#333">合规边界也要先划</text>
+  <text x="340" y="243" text-anchor="middle" font-size="11" fill="#333">电与网络一起断才算独立</text>
+  <text x="340" y="260" text-anchor="middle" font-size="11" fill="#b45309">5.3</text>
+
+  <rect x="470" y="164" width="180" height="104" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="560" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">弹性</text>
+  <text x="560" y="209" text-anchor="middle" font-size="11" fill="#333">容量追赶负载要时间</text>
+  <text x="560" y="226" text-anchor="middle" font-size="11" fill="#333">配额是另一个天花板</text>
+  <text x="560" y="243" text-anchor="middle" font-size="11" fill="#333">预留打底加弹性补峰</text>
+  <text x="560" y="260" text-anchor="middle" font-size="11" fill="#b45309">5.4</text>
+
+  <rect x="680" y="164" width="180" height="104" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="770" y="188" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">成本与锁定</text>
+  <text x="770" y="209" text-anchor="middle" font-size="11" fill="#333">账单先除单量再判断</text>
+  <text x="770" y="226" text-anchor="middle" font-size="11" fill="#333">没贴标签的钱会蒸发</text>
+  <text x="770" y="243" text-anchor="middle" font-size="11" fill="#333">六层锁定逐层定价</text>
+  <text x="770" y="260" text-anchor="middle" font-size="11" fill="#b45309">5.6 / 5.7</text>
+
+  <path d="M130 268 Q130 320 450 320 Q770 320 770 268" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#b)"/>
+  <text x="450" y="312" text-anchor="middle" font-size="12" fill="#b45309">任何一刀切下去，都要重新算：少管什么、多付什么、能不能搬走</text>
+
+  <rect x="190" y="358" width="520" height="64" rx="8" fill="#eef6f5" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="450" y="383" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">尺子：本书把五类判断各算成一笔固定的账</text>
+  <text x="450" y="405" text-anchor="middle" font-size="12" fill="#333">责任看峰均比 · 故障域看可用性 · 弹性看延迟与配额 · 成本看单位成本 · 锁定看回本年限</text>
+
+  <text x="450" y="470" text-anchor="middle" font-size="13" fill="#333">读法：第一次读顺着五类判断走；做决策时直接看你那一类的同名 H2 和算例</text>
+  <text x="450" y="500" text-anchor="middle" font-size="12" fill="#b45309">边界：概论只给地图和尺子，真实云账号上的配置与回显在 5.1 至 5.8 各节</text>
+  <text x="450" y="532" text-anchor="middle" font-size="11" fill="#666">图中节号对应书稿目录；数字口径见 tools/examples/5-overview/</text>
+</svg>

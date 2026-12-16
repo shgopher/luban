@@ -1,0 +1,30 @@
+=== ENV ===
+2026-12-16T07:13:51Z
+Linux 6.8.0-48-generic
+go version go1.24.5 linux/amd64
+Docker version 29.10.2, build 57d3ebd
+driver=overlayfs
+=== BUILD STATIC BINARIES ===
+package server/main.go is not in std (/usr/local/go/src/server/main.go)
+=== NETWORK ===
+package runner/main.go is not in std (/usr/local/go/src/runner/main.go)
+ls: cannot access 'smoke-server': No such file or directory
+ls: cannot access 'smoke-runner': No such file or directory
+e1b1360a30d91d45cc108f4ebd2d9267df149464b2dfd61ec8a31b8af6be4638
+luban345-net 172.31.55.0/24
+=== NORMAL SERVER (stock=10) ===
+f15e19f41291b6cbd32e276c50fb0c532b881d54b78f902d147461609b2aa77c
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/smoke-server": is a directory: permission denied
+
+Run 'docker run --help' for more information
+=== EMPTY SERVER (stock=0) ===
+79e590a6d8f0291b51d919571c6bf9180c6b512115d1a993bc977351b0cccfa4
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/smoke-server": is a directory: permission denied
+
+Run 'docker run --help' for more information
+=== CASE 1: NORMAL 5 USERS ===
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/smoke-runner": is a directory: permission denied
+
+Run 'docker run --help' for more information
+CASE1_EXIT=126
+=== CASE 2: WRONG TARGET ===

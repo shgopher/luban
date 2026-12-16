@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-label="配额天花板：峰值需要 9 台，但子网只有 4 个可用 IP，扩到 4 台就撞墙，缺口 5 台">
+  <title id="title">配额是弹性的天花板</title>
+  <desc id="desc">峰值按 60% 目标需要 9 台实例，但地域 vCPU 配额只够 6 台、子网只剩 4 个可用 IP，实际扩到 4 台就停下，缺口 5 台，且云控制台不报提额。</desc>
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <text x="450" y="40" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">撞上配额时，弹性不会报「你该提额」，只会「扩不出来」</text>
+  <text x="450" y="66" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">数字来自 principle/main.go 的账二，固定输入可复跑</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <!-- 需求条 -->
+    <text x="70" y="108" font-size="15" font-weight="700" fill="#374151">需求：ceil(500 ÷ (100×0.60)) = 9 台</text>
+    <rect x="70" y="120" width="720" height="40" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <g fill="#0f766e">
+      <rect x="74" y="124" width="76" height="32" rx="3"/><rect x="154" y="124" width="76" height="32" rx="3"/>
+      <rect x="234" y="124" width="76" height="32" rx="3"/><rect x="314" y="124" width="76" height="32" rx="3"/>
+      <rect x="394" y="124" width="76" height="32" rx="3"/><rect x="474" y="124" width="76" height="32" rx="3"/>
+      <rect x="554" y="124" width="76" height="32" rx="3" fill="#fca5a5"/><rect x="634" y="124" width="76" height="32" rx="3" fill="#fca5a5"/>
+      <rect x="714" y="124" width="72" height="32" rx="3" fill="#fca5a5"/>
+    </g>
+    <text x="450" y="146" text-anchor="middle" font-size="13" fill="#ffffff">绿=配额能给的 4 台　红=想扩但扩不出的 5 台</text>
+
+    <!-- 两道天花板 -->
+    <text x="70" y="206" font-size="14" font-weight="700" fill="#b45309">两道天花板，先撞哪个就卡在哪：</text>
+    <rect x="70" y="220" width="420" height="56" rx="8" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="90" y="244" font-size="14" fill="#1f2937">vCPU 配额 12 ÷ 每台 2 = 6 台</text>
+    <text x="90" y="266" font-size="13" fill="#6b7280">地域级资源，申请要审批周期</text>
+
+    <rect x="510" y="220" width="360" height="56" rx="8" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+    <text x="530" y="244" font-size="14" font-weight="700" fill="#b45309">子网可用 IP 只有 4 个 ← 撞这道</text>
+    <text x="530" y="266" font-size="13" fill="#6b7280">Pod 起不来、节点 NotReady</text>
+
+    <rect x="70" y="298" width="800" height="44" rx="8" fill="#f3f4f6" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="90" y="325" font-size="14" fill="#1f2937">提前动作：按峰值 ×1.5 提额（vCPU / IP / EIP / 连接数），当成上线检查项，别等出事申请。</text>
+  </g>
+</svg>

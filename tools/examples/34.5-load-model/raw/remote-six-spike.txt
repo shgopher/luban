@@ -1,0 +1,9 @@
+MODE=spike targets=[http://luban345-svc5:8080] users=1 rate=100 duration=30s
+SPIKE baseline
+baseline planned=100 sent=100 done=80 bad=20 qps=8.0 p50=692.376928ms p99=2.399752896s err_rate=0.2000
+SPIKE spike
+spike planned=948 sent=948 done=33 bad=915 qps=2.6 p50=2.184776414s p99=3.581263115s err_rate=0.9652
+SPIKE recovery
+recovery planned=99 sent=99 done=0 bad=99 qps=0.0 p50=2.166075597s p99=2.688643017s err_rate=1.0000
+EXIT_CODE=0
+SPIKE_EXIT=0

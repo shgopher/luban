@@ -81,3 +81,37 @@ go run -race .    # 顺手验数据竞争
 1. **`go run` 默认不开 race 检测**：② 里多个 goroutine 往同一个切片追加，忘加锁就会得到随机结果或崩溃。示例里用互斥锁保护。
 2. **不要用 macOS 的 `localhost` 走 IPv6 再测**：`httptest` 起在 `127.0.0.1`，避免 `::1` 与 `127.0.0.1` 各建一份连接，导致吞吐测量不准。
 3. **③ 的每档时长不能太短**：少于 2 秒时，建连、热身、GC 都会混进 p99；示例用 0.1 秒热身 + 3 秒测量。
+
+## 六、六种压测的生产级 Docker 实验
+
+`smoke/` 目录把冒烟、负载、压力、尖峰、浸泡、破坏六种类型接到同一个 Go 靶子和同一个 Go runner 上；它们不是伪代码，全部在 Docker 里真跑过。
+
+```bash
+cd tools/examples/34.5-load-model/smoke
+bash verify-local.sh setup
+for s in smoke load stress spike soak chaos; do bash verify-local.sh "$s"; done
+```
+
+- `server/main.go`：32 并发位 + 可调延迟 + 一条最小下单主链路（`/healthz`、`/readyz`、`/items`、`/orders`、`/reset`）。
+- `runner/main.go`：`-mode smoke|load|stress|spike|soak|chaos`，开环按计划时间记账；smoke 还断言业务内容。
+- `verify-local.sh`：本地 Docker 29.9.2 的分段执行脚本；`verify-remote.sh` / `verify-remote-v2.sh`：远程 Ubuntu 24.04.1 / Docker 29.10.2 的执行脚本。
+- `raw-local/*.txt`：本地六种模式的真实回显；`../raw/remote-six-*.txt`：远程验证回显。
+
+关键结果（正文摘的是这些行）：
+
+| 模式 | 真实回显 | 位置 |
+|---|---|---|
+| 冒烟 | 正常 `SUMMARY pass=5 fail=0`；地址错与库存空均 `fail=1` | `raw-local/smoke.txt` L29、L36、L44 |
+| 负载 | 800 QPS `p99=12.83ms` 通过；8000 QPS `err_rate=0.6884` 失败 | `raw-local/load.txt` L2、L6 |
+| 压力 | 64 并发相对 32 并发 QPS −2%、P99 +171%，自动判为拐点 | `raw-local/stress.txt` L9 |
+| 尖峰 | 300/3000/300 QPS 三段错误率 0，P99 40.39/37.49/12.85ms | `raw-local/spike.txt` L3、L5、L7 |
+| 浸泡 | 280 QPS × 60s，堆 0.19→1.34MB，goroutine 1→5 | `raw-local/soak.txt` L2–L3 |
+| 破坏 | 停一个实例后窗口错误率 0→0.50→0，恢复 | `raw-local/chaos.txt` L7、L10、L14 |
+
+## 七、验证边界
+
+- 远程机 `load average` 长期 50+，20 QPS 都能出现 1.52 秒 P99；冒烟门禁在远程真跑，其余五种退本地 Docker，避免把环境噪声当结论。
+- 浸泡只跑 60 秒短版，不能替代 8 小时结论；缺的是独占 8 小时的预发环境和逐小时采样。
+- 尖峰在 3000 QPS 下未触发排队，说明靶子有余量；失败形状由负载实验 8000 QPS 给出。
+- `k6` / `wrk2` 本机未安装，正文中的配置是按文档写的示例，标「未验证 + 缺安装条件」。
+- 远程只建 `/root/luban345-20261216/` 与 `luban345*` 网络/容器；被新版本替代的自建容器只停不删，远程既有内容未动。

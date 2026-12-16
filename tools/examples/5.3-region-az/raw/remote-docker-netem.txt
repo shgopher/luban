@@ -1,0 +1,12 @@
+=== 远程 Docker：基线 ping -c 20 ===
+
+--- 172.21.0.1 ping statistics ---
+20 packets transmitted, 20 packets received, 0% packet loss
+round-trip min/avg/max = 0.060/0.131/0.938 ms
+=== 注入 1.5ms 出方向时延 ===
+qdisc netem 8011: root refcnt 2 limit 1000 delay 1.5ms seed 13413812558167439993
+=== 注入后 ping -c 20 ===
+
+--- 172.21.0.1 ping statistics ---
+20 packets transmitted, 20 packets received, 0% packet loss
+round-trip min/avg/max = 1.586/48.265/576.118 ms

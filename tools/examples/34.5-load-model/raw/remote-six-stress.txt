@@ -1,0 +1,12 @@
+MODE=stress targets=[http://luban345-svc5:8080] users=1 rate=200 duration=20s
+stress steps=[1 2 4 8 16 32 64 128] stage=3s
+stage=1 concurrency=1 qps=18.9 p50=9.187861ms p99=261.311422ms phase=线性
+stage=2 concurrency=2 qps=30.5 p50=9.364813ms p99=405.357106ms phase=线性
+stage=3 concurrency=4 qps=131.8 p50=7.371775ms p99=291.806657ms phase=线性
+stage=4 concurrency=8 qps=185.0 p50=8.159547ms p99=430.711534ms phase=线性
+stage=5 concurrency=16 qps=222.2 p50=13.751094ms p99=418.409089ms phase=线性
+stage=6 concurrency=32 qps=486.5 p50=11.32413ms p99=584.261878ms phase=线性
+stage=7 concurrency=64 qps=434.9 p50=95.242566ms p99=620.355127ms phase=线性
+stage=8 concurrency=128 qps=614.6 p50=156.604755ms p99=674.870553ms phase=线性
+EXIT_CODE=0
+STRESS_EXIT=0

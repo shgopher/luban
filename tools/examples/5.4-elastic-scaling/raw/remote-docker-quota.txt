@@ -1,0 +1,9 @@
+### 实验1：CPU 配额怎么写成 cgroup 数字（--cpus 参数）
+--cpus=0.1 -> cpu.max=10000 100000
+--cpus=0.5 -> cpu.max=50000 100000
+--cpus=2 -> cpu.max=docker: Error response from daemon: range of CPUs is from 0.01 to 1.00, as there are only 1 CPUs available
+
+Run 'docker run --help' for more information
+
+### 实验2：同样 2000 万次运算，不同配额下的耗时
+--cpus=0.1 : 

@@ -1,0 +1,8 @@
+local docker Docker version 29.9.2, build a82e528 gateway=172.19.0.1
+=== baseline ping -c 20 ===
+
+--- 172.19.0.1 ping statistics ---
+20 packets transmitted, 20 packets received, 0% packet loss
+round-trip min/avg/max = 0.118/0.184/0.393 ms
+=== tc qdisc netem delay 1.5ms ===
+OCI runtime exec failed: exec failed: unable to start container process: exec: "tc": executable file not found in $PATH

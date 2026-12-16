@@ -1,0 +1,58 @@
+=== ENV 2026-12-16T06:23:03Z ===
+$ hostname; uname -r; docker version --format {{.Server.Version}}
+decn2JoL49VcE
+6.8.0-48-generic
+29.10.2
+$ docker image inspect alpine:3.20 --format {{index .RepoDigests 0}}
+alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+=== IaaS VIEW: 一台你负责内核与补丁的机器 ===
+$ nproc
+1
+$ free -m | head -2
+               total        used        free      shared  buff/cache   available
+Mem:            1968        1440          88           2         605         527
+$ systemctl is-active ssh
+active
+$ sysctl kernel.hostname vm.swappiness
+kernel.hostname = decn2JoL49VcE
+vm.swappiness = 60
+=== PaaS VIEW: 平台拉起进程，扩几个由你决定 ===
+e63e331d58789302d5e55000688a226be2418c8cf4e6ba26042c235291206732
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint luban51-paas (6a08774d50027ead12bb46c1f8a2bbbe50992ccbfbaba758ae342875e5cab7b6): Bind for 127.0.0.1:18081 failed: port is already allocated
+
+Run 'docker run --help' for more information
+$ docker ps --filter name=luban51-paas
+$ docker inspect
+
+$ curl --noproxy '*' http://127.0.0.1:18081/
+template parsing error: template: :1:15: executing "" at <.State.Health.Status>: map has no entry for key "Health"
+app=ok
+$ curl --noproxy '*' http://127.0.0.1:18081/healthz
+ok
+--- 进程自己崩（curl /crash），平台按 restart 策略拉起 ---
+$ curl --noproxy '*' http://127.0.0.1:18081/crash
+app=ok
+
+$ docker inspect
+
+template parsing error: template: :1:15: executing "" at <.State.Health.Status>: map has no entry for key "Health"
+$ curl --noproxy '*' http://127.0.0.1:18081/
+app=ok
+--- 扩容：实例数仍是你说了算 ---
+$ docker ps --filter name=luban51-paas --format {{.Names}} | wc -l
+1
+--- 失败路径 1：端口被占，平台拒绝起实例 ---
+$ timeout 8 docker run --rm -p 127.0.0.1:18081:8080 ... alpine:3.20
+
+rc=124
+--- 可退：删掉自建实例 ---
+$ docker ps -a --filter name=luban51-paas | wc -l
+0
+=== FaaS VIEW: 一次调用一个进程，闲置不占实例 ===
+--- 冷调用一 ---
+event=hello state_seen=no wrote_marker=yes
+rc=0 cold_ms=60730
+--- 冷调用二（上一次写的文件不在了）---
+event=hello state_seen=no wrote_marker=yes
+rc=0 cold_ms=52416
+--- 热进程：复用同一实例，第二次看见上次写的文件 ---

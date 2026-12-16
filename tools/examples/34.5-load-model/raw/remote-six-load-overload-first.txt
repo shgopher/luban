@@ -1,0 +1,10 @@
+=== LOAD PASS CASE 50 QPS ===
+MODE=load targets=[http://luban345-svc3:8080] users=1 rate=50 duration=20s
+LOAD planned=1000 sent=1000 done=0 bad=1000 qps=0.0 p50=2.1002414s p99=2.566152413s err_rate=1.0000
+EXIT_CODE=1
+LOAD_PASS_EXIT=1
+=== LOAD FAIL CASE 200 QPS (overload) ===
+MODE=load targets=[http://luban345-svc3:8080] users=1 rate=200 duration=20s
+LOAD planned=4000 sent=4000 done=2 bad=3998 qps=0.1 p50=2.188793867s p99=2.786747703s err_rate=0.9995
+EXIT_CODE=1
+LOAD_FAIL_EXIT=1

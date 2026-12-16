@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="迁移成本构成与回本决策：25.6 万总账里流量费只占一成，回本 2.21 年大于 2 年时选议价">
+  <title id="title">迁移成本账：流量费是零头，人力才是大头</title>
+  <desc id="desc">左侧按出口费 2.56 万、人力 18 万、双跑 6 万拆开 26.56 万总成本；右侧用总成本除以年节省 12 万得到 2.21 年，超过 2 年阈值时选择议价加解耦，不整体搬迁。</desc>
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">总账 26.56 万元：流量费只占 9.6%</text>
+  <text x="450" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">只算出口流量费的退出方案，会低估一个数量级</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <!-- 左侧成本条 -->
+    <rect x="56" y="100" width="360" height="250" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="76" y="130" font-size="16" font-weight="700" fill="#0f766e">成本构成（元）</text>
+    <rect x="76" y="150" width="316" height="30" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="86" y="171" font-size="13" fill="#374151">出口流量 25,600 · 9.6%</text>
+    <rect x="76" y="194" width="316" height="46" fill="#dbeafe" stroke="#1d4ed8"/>
+    <text x="86" y="216" font-size="13" fill="#374151">人力改造 180,000 · 67.8%</text>
+    <text x="86" y="233" font-size="12" fill="#6b7280">6 人月 × 3 万元 / 人月</text>
+    <rect x="76" y="254" width="316" height="34" fill="#fef3c7" stroke="#b45309"/>
+    <text x="86" y="276" font-size="13" fill="#374151">双跑期 60,000 · 22.6%</text>
+    <text x="76" y="320" font-size="16" font-weight="700" fill="#1f2937">合计 265,600 元</text>
+    <text x="76" y="342" font-size="12" fill="#6b7280">搬 50 TB 用 4.74 天，时间不是瓶颈</text>
+
+    <!-- 右侧决策 -->
+    <rect x="450" y="100" width="394" height="250" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="470" y="130" font-size="16" font-weight="700" fill="#1d4ed8">同一笔账换一个问法</text>
+    <text x="470" y="166" font-size="15" fill="#374151">迁移成本 ÷ 年节省</text>
+    <text x="470" y="200" font-size="22" font-weight="700" fill="#b45309">265,600 ÷ 120,000 = 2.21 年</text>
+    <line x1="470" y1="220" x2="820" y2="220" stroke="#6b7280" stroke-width="2"/>
+    <circle cx="744" cy="220" r="7" fill="#b45309"/>
+    <text x="470" y="244" font-size="13" fill="#374151">0 年</text>
+    <text x="748" y="244" font-size="13" fill="#b45309">2 年阈值</text>
+    <text x="790" y="244" font-size="13" fill="#374151">3 年</text>
+    <text x="470" y="282" font-size="14" fill="#b45309">2.21 ≥ 2 → 不整体迁移</text>
+    <text x="470" y="312" font-size="14" fill="#1d4ed8">改走议价 + 局部解耦 + 先 Retire</text>
+    <text x="470" y="336" font-size="12" fill="#6b7280">换供应商的年收益通常只有 10%–20% 单价差</text>
+  </g>
+  <text x="450" y="380" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1d4ed8">公式、人月与单价都是示例输入；把它们换成你自己的数字，程序在 tools/examples/5.7-vendor-lockin/</text>
+</svg>

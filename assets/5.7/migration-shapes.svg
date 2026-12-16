@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-label="四种迁移形态：Retire 下线、Rehost 原样搬、Replatform 换托管、Refactor 重构，代价从左到右递增">
+  <title id="title">迁移四形态：先 Retire，再 Rehost，最后少数核心才重构</title>
+  <desc id="desc">Retire 直接下线不需要的系统，工作量是负的；Rehost 原样搬虚拟机或容器最快；Replatform 换托管形态省运维但有参数差异；Refactor 按目标平台重构代价最大。顺序错了会把该下线的系统也搬过去。</desc>
+  <rect width="900" height="380" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">先删、再搬、再优化——顺序错了，钱就白花</text>
+  <text x="450" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">横轴是工作量与风险，从左到右递增；Retire 是负成本</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <rect x="40" y="100" width="192" height="200" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="136" y="132" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">Retire</text>
+    <text x="136" y="156" text-anchor="middle" font-size="12" fill="#6b7280">先下线</text>
+    <text x="56" y="186" font-size="13" fill="#374151">能删的先删掉</text>
+    <text x="56" y="212" font-size="13" fill="#374151">工作量：负</text>
+    <text x="56" y="238" font-size="13" fill="#374151">风险：低</text>
+    <text x="56" y="272" font-size="12" fill="#b45309">跳过这步 = 背走包袱</text>
+
+    <rect x="246" y="100" width="192" height="200" rx="10" fill="#f5f3ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="342" y="132" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">Rehost</text>
+    <text x="342" y="156" text-anchor="middle" font-size="12" fill="#6b7280">lift &amp; shift</text>
+    <text x="262" y="186" font-size="13" fill="#374151">原样搬 VM / 容器</text>
+    <text x="262" y="212" font-size="13" fill="#374151">工作量：最小</text>
+    <text x="262" y="238" font-size="13" fill="#374151">风险：中，隐含依赖暴露</text>
+    <text x="262" y="272" font-size="12" fill="#b45309">时间紧就先搬再说</text>
+
+    <rect x="452" y="100" width="192" height="200" rx="10" fill="#f5f3ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="548" y="132" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">Replatform</text>
+    <text x="548" y="156" text-anchor="middle" font-size="12" fill="#6b7280">换托管形态</text>
+    <text x="468" y="186" font-size="13" fill="#374151">自建 MySQL → 托管</text>
+    <text x="468" y="212" font-size="13" fill="#374151">工作量：中</text>
+    <text x="468" y="238" font-size="13" fill="#374151">风险：中，参数行为差异</text>
+    <text x="468" y="272" font-size="12" fill="#b45309">顺手降运维成本</text>
+
+    <rect x="658" y="100" width="202" height="200" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="759" y="132" text-anchor="middle" font-size="17" font-weight="700" fill="#b45309">Refactor</text>
+    <text x="759" y="156" text-anchor="middle" font-size="12" fill="#6b7280">按目标平台重构</text>
+    <text x="674" y="186" font-size="13" fill="#374151">改成 Serverless 等</text>
+    <text x="674" y="212" font-size="13" fill="#374151">工作量：最大</text>
+    <text x="674" y="238" font-size="13" fill="#374151">风险：高</text>
+    <text x="674" y="272" font-size="12" fill="#b45309">架构本来就要改才做</text>
+
+    <line x1="40" y1="326" x2="860" y2="326" stroke="#6b7280" stroke-width="2" marker-end="url(#a2)"/>
+    <text x="450" y="352" text-anchor="middle" font-size="14" fill="#b45309">工作量 / 风险 递增</text>
+    <defs>
+      <marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#6b7280"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

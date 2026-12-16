@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-label="状态拟合时间线：目标副本数始终为3，实际副本数先因流量上涨从1逐步补到3，又因实例掉线从3掉到2再补回3">
+  <title id="title">拟合：目标不变，实际状态被一步步拉回去</title>
+  <desc id="desc">横轴是控制器的动作次序，纵轴是副本数。第一次从 1 补到 3 用两步；第二次实例掉线使实际数掉到 2，再用一步补回 3。</desc>
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">拟合不是一次命令：每次只走一步，直到实际等于目标</text>
+  <text x="450" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">输入：traffic_up（1→3）与 instance_down（3→2→3）；输出：最终 observed=3</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <line x1="80" y1="100" x2="860" y2="100" stroke="#b45309" stroke-width="2" stroke-dasharray="6 5"/>
+    <text x="866" y="104" font-size="12" fill="#b45309">target=3</text>
+    <line x1="80" y1="170" x2="860" y2="170" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="80" y1="240" x2="860" y2="240" stroke="#e5e7eb" stroke-width="1"/>
+    <line x1="80" y1="300" x2="860" y2="300" stroke="#9ca3af" stroke-width="1"/>
+    <text x="40" y="104" font-size="12" fill="#374151">3</text>
+    <text x="40" y="174" font-size="12" fill="#374151">2</text>
+    <text x="40" y="244" font-size="12" fill="#374151">1</text>
+
+    <polyline points="140,240 300,170 460,100 620,170 780,100" fill="none" stroke="#0f766e" stroke-width="3"/>
+    <g fill="#0f766e">
+      <circle cx="140" cy="240" r="6"/><circle cx="300" cy="170" r="6"/>
+      <circle cx="460" cy="100" r="6"/><circle cx="620" cy="170" r="6"/>
+      <circle cx="780" cy="100" r="6"/>
+    </g>
+    <g font-size="12" fill="#374151" text-anchor="middle">
+      <text x="140" y="322">起点 observed=1</text>
+      <text x="300" y="322">step 1 → 2</text>
+      <text x="460" y="322">step 2 → 3</text>
+      <text x="620" y="322">漂移 → 2</text>
+      <text x="780" y="322">step 3 → 3</text>
+    </g>
+    <g font-size="12" fill="#1d4ed8">
+      <text x="150" y="226">traffic_up</text>
+      <text x="515" y="196">instance_down</text>
+      <text x="700" y="86">converged</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,39 @@
+=== ENV ===
+Docker version 29.9.2, build a82e528
+IMAGE_ID=sha256:74da1b01945a2d0fa0970e7fdcb172e5b8efc45f87d0ead19be6f95f0c0e663d CREATED=2026-12-16T02:25:10.144737275Z
+=== STEP 1 起自建库（只有你负责：设密码、选镜像版本、挂目录）===
+/run/postgresql:5432 - accepting connections
+16.16
+=== STEP 2控制权：自建能改任何参数（托管只能在参数组允许的范围内改）===
+before: 128MB
+ALTER SYSTEM 已写入配置；需重启才生效（自建要自己安排重启窗口）
+after restart: 64MB
+=== STEP 3 建数据（业务表；GORM 的 db.Create(&Order{}) 落到这样的表）===
+ id |   note    
+----+-----------
+  1 | paid-1001
+  2 | paid-1002
+(2 rows)
+
+=== STEP 4 备份：自建要自己写定时与落盘（托管厂商替你做这一步）===
+-rw-r--r-- 1 shgopher wheel 2822 2026-12-16 15:22 /tmp/luban55-pg/backup.dump
+=== STEP 5 误删：模拟线上删表 ===
+ERROR:  relation "orders" does not exist
+LINE 1: SELECT * FROM orders;
+                      ^
+=== STEP 6 恢复演练：这一步永远是你的（托管也替不了）===
+ id |   note    
+----+-----------
+  1 | paid-1001
+  2 | paid-1002
+(2 rows)
+
+=== FAIL 1 备份文件损坏 → 恢复失败（要能认出这个错）===
+pg_restore: error: did not find magic string in file header
+=== FAIL 2 口令错误 → 连不上（控制权在你，责任也在你）===
+注：镜像对 127.0.0.1 默认 trust；走容器桥接 IP 才触发 scram-sha-256 口令校验
+connecting to 172.17.0.2
+psql: error: connection to server at "172.17.0.2", port 5432 failed: FATAL:  password authentication failed for user "postgres"
+=== ROLLBACK 可退：只删本脚本自建的容器与临时目录 ===
+container luban55-pg removed
+WORK dir kept at /tmp/luban55-pg (手工确认后再删；本脚本不删任何既有数据)

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 380" width="900" height="380" role="img" aria-label="共享责任模型：托管把运维动作搬走，数据与容量责任仍在你这边">
+  <title id="title">那条线划在哪：托管搬走动作，搬不走责任</title>
+  <desc id="desc">一条竖线分左右：左边是厂商接管的运维动作（装补丁、做主从、按备份按钮），右边是永远留在你身上的三件事（数据、容量、访问控制）。备份厂商做，恢复演练是你的。</desc>
+  <rect width="900" height="380" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="700" fill="#1f2937">托管搬走的是「动作」，搬不走的是「责任」</text>
+  <text x="450" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">中间那条线，决定了事故复盘时谁坐在这里</text>
+
+  <!-- 左侧：厂商 -->
+  <rect x="40" y="88" width="360" height="230" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="220" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#0f766e">厂商管（运维动作）</text>
+  <text x="64" y="156" font-family="system-ui, sans-serif" font-size="14" fill="#374151">· 装补丁、打小版本</text>
+  <text x="64" y="186" font-family="system-ui, sans-serif" font-size="14" fill="#374151">· 搭主从、切主备</text>
+  <text x="64" y="216" font-family="system-ui, sans-serif" font-size="14" fill="#374151">· 按一下「备份」按钮</text>
+  <text x="64" y="246" font-family="system-ui, sans-serif" font-size="14" fill="#374151">· 硬件、机房、虚拟化</text>
+  <text x="220" y="292" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#0f766e">上了托管，这些不用你做了</text>
+
+  <!-- 中间分界 -->
+  <line x1="450" y1="88" x2="450" y2="318" stroke="#b45309" stroke-width="3" stroke-dasharray="7 5"/>
+  <text x="450" y="82" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#b45309">责任边界</text>
+
+  <!-- 右侧：你 -->
+  <rect x="500" y="88" width="360" height="230" rx="12" fill="#fdf3e7" stroke="#b45309" stroke-width="2"/>
+  <text x="680" y="120" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#b45309">你仍管（躲不掉）</text>
+  <text x="524" y="156" font-family="system-ui, sans-serif" font-size="14" fill="#374151">· 数据正确性（误删、索引、慢查询）</text>
+  <text x="524" y="186" font-family="system-ui, sans-serif" font-size="14" fill="#374151">· 容量（配额、增长、连接数）</text>
+  <text x="524" y="216" font-family="system-ui, sans-serif" font-size="14" fill="#374151">· 访问控制（谁能读、审计留痕）</text>
+  <text x="524" y="246" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#b45309">· 恢复演练：备份厂商做，验是你验</text>
+  <text x="680" y="292" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#b45309">出了事，第一责任人还是你</text>
+
+  <text x="450" y="344" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1d4ed8">「上托管就不用管备份了」——备份是厂商做的，恢复演练是你的</text>
+  <text x="450" y="368" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">IaaS 搬走的少，FaaS 搬走的多；但右边三列一列都不会消失</text>
+</svg>

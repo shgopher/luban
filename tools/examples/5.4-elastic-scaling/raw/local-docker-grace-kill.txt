@@ -1,0 +1,6 @@
+### 实验3b：docker stop --time=1，在途任务要 3 秒——优雅窗口不够就被强杀
+grace: 服务已就绪，有一个在途请求要处理 3 秒
+stop_wait=1s
+exit_code=137 (137=128+9 即 SIGKILL)
+grace: 服务已就绪，有一个在途请求要处理 3 秒
+grace: 收到 SIGTERM，开始优雅下线，等在途请求完成

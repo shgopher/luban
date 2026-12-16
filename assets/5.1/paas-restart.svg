@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" width="680" height="280">
+  <rect width="680" height="280" fill="#fcfbf8"/>
+  <text x="24" y="36" font-size="19" fill="#0f766e" font-weight="bold">PaaS：进程归平台拉起，实例数归你决定</text>
+  <line x1="60" y1="180" x2="620" y2="180" stroke="#0f766e" stroke-width="2"/>
+  <circle cx="110" cy="180" r="10" fill="#0f766e"/>
+  <circle cx="330" cy="180" r="10" fill="#b45309"/>
+  <circle cx="550" cy="180" r="10" fill="#0f766e"/>
+  <text x="70" y="158" font-size="14" fill="#0f766e">上线</text>
+  <text x="70" y="210" font-size="13" fill="#555">healthy</text>
+  <text x="300" y="158" font-size="14" fill="#b45309">进程自己 exit 1</text>
+  <text x="300" y="210" font-size="13" fill="#555">restarts=0</text>
+  <text x="520" y="158" font-size="14" fill="#0f766e">平台拉起</text>
+  <text x="520" y="210" font-size="13" fill="#555">restarts=1, healthy</text>
+  <rect x="60" y="232" width="560" height="34" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="74" y="255" font-size="14" fill="#0f766e">实测：curl /crash → docker inspect restarts=1 → curl / 再得 app=ok</text>
+  <text x="60" y="100" font-size="13" fill="#1d4ed8">你交制品，不写 systemd unit；但「开两个实例」仍是你执行 docker run 第二次。</text>
+</svg>

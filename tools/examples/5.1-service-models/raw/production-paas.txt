@@ -1,0 +1,33 @@
+=== PaaS VIEW 2026-12-16T06:35:51Z ===
+55e3a9fbb4fcc6241206453748ed09608f9e1a0557b1482a89ba12b5ff5ed0a8
+$ docker ps --filter name=luban51-paas
+luban51-paas Up 14 seconds (healthy) 127.0.0.1:19081->8080/tcp
+$ docker inspect
+health=healthy restarts=0
+$ curl --noproxy '*' http://127.0.0.1:19081/
+app=ok
+$ curl --noproxy '*' http://127.0.0.1:19081/healthz
+ok
+--- 进程自己崩（curl /crash），平台按 restart 策略拉起 ---
+$ curl --noproxy '*' http://127.0.0.1:19081/crash
+crashing
+
+$ docker inspect
+health=healthy restarts=1 running=true
+$ curl --noproxy '*' http://127.0.0.1:19081/
+app=ok
+$ docker inspect (health AFTER recovery)
+health=healthy restarts=1
+--- 扩容：实例数仍是你说了算 ---
+$ docker ps --filter name=luban51-paas | wc -l
+2
+--- 失败路径：端口被占，平台拒绝起新实例 ---
+$ timeout 25 docker run --rm -p 127.0.0.1:19081:8080 ... alpine:3.20
+docker: Error response from daemon: failed to set up container networking: driver failed programming external connectivity on endpoint distracted_borg (2b29c2bfb1a49644d4b36dad9f6fa0f3a9b59c7ae329fe469a8763f3d3647e1f): Bind for 127.0.0.1:19081 failed: port is already allocated
+
+Run 'docker run --help' for more information
+rc=124
+--- 可退：删掉自建实例 ---
+$ docker ps -a --filter name=luban51-paas | wc -l
+0
+PAAS_DONE

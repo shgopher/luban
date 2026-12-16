@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="迁移沙盘：云 A 与云 B 两张隔离网络，全量导出恢复成功，只导数据失败，跨网未打通时连不上">
+  <title id="title">生产版沙盘：两张网络模拟两家云，真导真恢复</title>
+  <desc id="desc">云 A 网络里是装了订单表和 app_reader 角色的 PostgreSQL，云 B 网络里是空库；全量 dump 先建角色再恢复后校验和一致；只导数据的文件恢复时报关系不存在；两网未打通时 B 连不上 A，打通后 select 1 返回 1。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">两张隔离网络 = 两家云；两个真实 PostgreSQL = 一次可复跑的迁移</text>
+  <text x="450" y="64" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">导出、失败、修复、校验、跨网，每一步都有真实回显</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <rect x="40" y="96" width="330" height="230" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="205" y="126" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">云 A · 网络 luban57-a</text>
+    <rect x="62" y="146" width="286" height="150" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="80" y="174" font-size="14" font-weight="700" fill="#374151">postgres:16-alpine</text>
+    <text x="80" y="200" font-size="13" fill="#374151">orders：1000 行</text>
+    <text x="80" y="224" font-size="13" fill="#374151">view：order_summary</text>
+    <text x="80" y="248" font-size="13" fill="#374151">role：app_reader</text>
+    <text x="80" y="278" font-size="12" fill="#b45309">只在 A 存在的身份 = 身份层锁定</text>
+
+    <rect x="530" y="96" width="330" height="230" rx="10" fill="#f5f3ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="695" y="126" text-anchor="middle" font-size="17" font-weight="700" fill="#1d4ed8">云 B · 网络 luban57-b</text>
+    <rect x="552" y="146" width="286" height="150" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+    <text x="570" y="174" font-size="14" font-weight="700" fill="#374151">postgres:16-alpine</text>
+    <text x="570" y="200" font-size="13" fill="#374151">起始：空库</text>
+    <text x="570" y="224" font-size="13" fill="#374151">只导数据 → 关系不存在</text>
+    <text x="570" y="248" font-size="13" fill="#374151">全量 + 先建角色 → 成功</text>
+    <text x="570" y="278" font-size="12" fill="#b45309">校验和必须与 A 逐字一致</text>
+
+    <line x1="372" y1="180" x2="528" y2="180" stroke="#0f766e" stroke-width="2" marker-end="url(#a3)"/>
+    <text x="450" y="170" text-anchor="middle" font-size="12" fill="#0f766e">pg_dump -Fc</text>
+    <line x1="528" y1="240" x2="372" y2="240" stroke="#1d4ed8" stroke-width="2" marker-end="url(#a4)"/>
+    <text x="450" y="258" text-anchor="middle" font-size="12" fill="#1d4ed8">pg_restore 校验</text>
+
+    <rect x="40" y="348" width="820" height="52" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="60" y="372" font-size="13" fill="#374151">网络层：none 探针连目标 exit=1；Docker Desktop 两张 bridge 互通 exit=0，跨 VPC 隔离未验证</text>
+    <text x="60" y="392" font-size="12" fill="#b45309">双跑期：两个实例 docker stats 同时在跑 —— 两套都按生产级付钱，这才是真实成本</text>
+
+    <defs>
+      <marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#0f766e"/>
+      </marker>
+      <marker id="a4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M8,0 L0,4 L8,8 Z" fill="#1d4ed8"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

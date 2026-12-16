@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="混合云两套环境共用 CI、IAM、DNS 和制品库，共用层故障时两边同时受影响">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">混合云：环境分开了，共用层还在中间</text>
+
+    <rect x="196" y="56" width="288" height="52" rx="8" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+    <text x="212" y="78" font-size="15" font-weight="700" fill="#b45309">共用控制面（控制面 = 决定建什么、怎么改的那层）</text>
+    <text x="212" y="98" font-size="12">CI 持续集成 · IAM 身份与访问管理 · DNS 域名系统 · 制品库</text>
+
+    <rect x="40" y="170" width="252" height="112" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="56" y="198" font-size="16" font-weight="700" fill="#0f766e">私有环境</text>
+    <text x="56" y="224" font-size="12">核心数据 · 受监管写入</text>
+    <text x="56" y="248" font-size="12">扩容要先拿到共用层的配置</text>
+    <text x="56" y="270" font-size="12" fill="#b45309">共用层挂 → 扩不出来</text>
+
+    <rect x="388" y="170" width="252" height="112" rx="10" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="404" y="198" font-size="16" font-weight="700" fill="#1d4ed8">公有环境</text>
+    <text x="404" y="224" font-size="12">弹性前端 · 只读副本</text>
+    <text x="404" y="248" font-size="12">扩容也要拿到共用层的配置</text>
+    <text x="404" y="270" font-size="12" fill="#b45309">共用层挂 → 同样扩不出来</text>
+
+    <path d="M274 108 C274 140 166 140 166 166" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <path d="M406 108 C406 140 514 140 514 166" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <text x="24" y="326" font-size="12" fill="#b45309">数据面（真正跑业务的流量）分开了，控制面（发号施令的那层）没分开：故障照样同时到达。</text>
+    <text x="24" y="348" font-size="12">所以混合云的验收项不是「两边都能起」，而是「共用层挂掉时，两边各能降级到什么」。</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

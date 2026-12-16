@@ -1,0 +1,29 @@
+=== ENV ===
+2026-12-16T06:10:48Z
+Linux 6.8.0-48-generic
+Docker version 29.10.2, build 57d3ebd
+server=29.10.2 driver=overlayfs
+=== NETWORK CREATE ===
+1cadef6bfb3ad2fd39f03f63f147da15c8091531d8c87584bde99699dbe76fb5
+fc1bcbfcc88d4571fe1d82bbdbebf94dbb24e1b520b16163961320736709ba39
+13ebce88166e4af27d6c9e4a13eefb214dc7a8edc20e2f8a4f0642c092edb673
+luban52-priv 172.31.52.0/24
+luban52-pub 172.31.53.0/24
+luban52-isolated 172.31.54.0/24
+=== SHARED CONFIG SERVICE ===
+cf6919e96e07d4de36c62d86e0ccb43d932bee2401c12d73695c34601752a24a
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "httpd": executable file not found in $PATH
+
+Run 'docker run --help' for more information
+luban52-priv=invalid IP luban52-pub=invalid IP 
+cfg via priv: 
+=== TWO ENVS BOOT ===
+Error response from daemon: container cf6919e96e07d4de36c62d86e0ccb43d932bee2401c12d73695c34601752a24a is not running
+45312a2c9a6e25dcae9cffdae44efa26da5dab1e5dcc244e9ff6432bcaf1afde
+dca33468b13eb9f62733d65902428d855a80dc079f15b00a099a80f993ff5bab
+Error response from daemon: container 45312a2c9a6e25dcae9cffdae44efa26da5dab1e5dcc244e9ff6432bcaf1afde is not running
+Error response from daemon: container dca33468b13eb9f62733d65902428d855a80dc079f15b00a099a80f993ff5bab is not running
+=== FAIL 1: WRONG CONFIG ADDRESS ===
+exit=1
+Connecting to 127.0.0.1 (127.0.0.1:80)
+wget: can't connect to remote host (127.0.0.1): Connection refused

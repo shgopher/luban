@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-label="三种伸缩单元：实例级、容器级、请求级，谁扩、粒度、生效速度、代价各不同">
+  <title id="title">三种伸缩单元：先选扩什么</title>
+  <desc id="desc">实例级由云平台扩一台 VM，容器级由编排器扩一个 Pod，请求级由平台完全托管一次调用；粒度越细生效越快，单价越高。</desc>
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <text x="450" y="40" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">弹性第一步：先选「扩什么」——三种单元不是一个东西</text>
+  <text x="450" y="66" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">粒度越细，生效越快、单价越高；它们分工，不互相替代</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <!-- 实例级 -->
+    <rect x="40" y="96" width="260" height="220" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="170" y="126" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">实例级 · ASG / 实例组</text>
+    <text x="60" y="160" font-size="14" fill="#374151">谁扩：云平台</text>
+    <text x="60" y="188" font-size="14" fill="#374151">粒度：一整台 VM（1–64 核）</text>
+    <text x="60" y="216" font-size="14" fill="#374151">生效：1–3 分钟</text>
+    <text x="60" y="244" font-size="14" fill="#374151">管什么：容量底座</text>
+    <text x="60" y="284" font-size="13" fill="#b45309">代价：粒度粗，缩容整台释放</text>
+
+    <!-- 容器级 -->
+    <rect x="320" y="96" width="260" height="220" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="450" y="126" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">容器级 · 节点池 + HPA</text>
+    <text x="340" y="160" font-size="14" fill="#374151">谁扩：编排器 + 云平台</text>
+    <text x="340" y="188" font-size="14" fill="#374151">粒度：一个 Pod（0.1–4 核）</text>
+    <text x="340" y="216" font-size="14" fill="#374151">生效：30 秒–2 分钟</text>
+    <text x="340" y="244" font-size="14" fill="#374151">管什么：服务副本数</text>
+    <text x="340" y="284" font-size="13" fill="#b45309">前提：节点池要有余量</text>
+
+    <!-- 请求级 -->
+    <rect x="600" y="96" width="260" height="220" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="730" y="126" text-anchor="middle" font-size="17" font-weight="700" fill="#0f766e">请求级 · FaaS / Serverless</text>
+    <text x="620" y="160" font-size="14" fill="#374151">谁扩：平台完全托管</text>
+    <text x="620" y="188" font-size="14" fill="#374151">粒度：一次调用</text>
+    <text x="620" y="216" font-size="14" fill="#374151">生效：毫秒–秒级</text>
+    <text x="620" y="244" font-size="14" fill="#374151">管什么：脉冲</text>
+    <text x="620" y="284" font-size="13" fill="#b45309">代价：单价高、无长连接、状态受限</text>
+  </g>
+  <text x="450" y="345" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#1d4ed8">常见错误：拿容器级去扛 10 倍瞬时脉冲——节点池扩容本身要 2–3 分钟，脉冲早过去了</text>
+</svg>

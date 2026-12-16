@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="PaaS 分层图：流量调度接入在最上，中间是 iPaaS 调度层与 aPaaS 能力层，两侧是运营与运维，底下是 Docker 与 Kubernetes 技术缓冲层">
+  <title id="title">PaaS 分层：两层 PaaS 加一个入口，站在缓冲层上</title>
+  <desc id="desc">流量调度接入负责流控路由灰度；iPaaS 负责自动化与高可用，aPaaS 提供业务能力；运营对外、运维对内；Docker 与 K8s 把调度发布自愈隔离沉淀成通用底座。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">PaaS 不是一堆中间件：五块各有职责，底下有缓冲层</text>
+  <text x="450" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">缺调度层，能力层没人管；缺能力层，平台没有业务价值；缺入口，流量问题堆在网关</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <rect x="230" y="86" width="440" height="58" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="450" y="112" text-anchor="middle" font-size="16" font-weight="700" fill="#b45309">流量调度接入（靠近用户部署，像 CDN）</text>
+    <text x="450" y="133" text-anchor="middle" font-size="13" fill="#78350f">流控 · 路由 · 降级 · 灰度 · 聚合 · 串联</text>
+
+    <rect x="150" y="180" width="290" height="88" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="295" y="208" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">iPaaS · 调度层</text>
+    <text x="295" y="233" text-anchor="middle" font-size="13" fill="#374151">自动化 · 高可用 · 高性能管理</text>
+    <text x="295" y="254" text-anchor="middle" font-size="12" fill="#6b7280">没有它：服务上得去、下不来</text>
+
+    <rect x="460" y="180" width="290" height="88" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="605" y="208" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">aPaaS · 能力层</text>
+    <text x="605" y="233" text-anchor="middle" font-size="13" fill="#374151">真正提供给用户的服务与能力</text>
+    <text x="605" y="254" text-anchor="middle" font-size="12" fill="#6b7280">没有它：只剩一个空调度器</text>
+
+    <rect x="30" y="188" width="100" height="72" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="80" y="216" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">运营</text>
+    <text x="80" y="238" text-anchor="middle" font-size="11" fill="#374151">对外资源库</text>
+    <text x="80" y="252" text-anchor="middle" font-size="11" fill="#374151">开放平台</text>
+
+    <rect x="770" y="188" width="100" height="72" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="820" y="216" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">运维</text>
+    <text x="820" y="238" text-anchor="middle" font-size="11" fill="#374151">对内 DevOps</text>
+    <text x="820" y="252" text-anchor="middle" font-size="11" fill="#374151">流水线</text>
+
+    <rect x="150" y="310" width="600" height="72" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
+    <text x="450" y="338" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2937">技术缓冲层：Docker + Kubernetes</text>
+    <text x="450" y="364" text-anchor="middle" font-size="13" fill="#374151">调度 · 发布 · 回滚 · 自愈 · 隔离 · 标准 API —— 通用件不自己造</text>
+
+    <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M450 144 L450 178"/>
+      <path d="M295 268 L295 308"/>
+      <path d="M605 268 L605 308"/>
+      <path d="M132 224 L148 224"/>
+      <path d="M752 224 L768 224"/>
+    </g>
+    <defs>
+      <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#0f766e"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="36" font-size="19" fill="#0f766e" font-weight="bold">IaaS：责任线切在虚拟硬件</text>
+  <rect x="40" y="60" width="600" height="46" rx="6" fill="#e6f4f1" stroke="#0f766e"/>
+  <text x="56" y="89" font-size="15" fill="#0f766e">云负责：物理机、机房、虚拟化层（你只拿到一台能 SSH 的虚拟机）</text>
+  <line x1="40" y1="118" x2="640" y2="118" stroke="#b45309" stroke-width="3" stroke-dasharray="8 5"/>
+  <text x="470" y="113" font-size="13" fill="#b45309">责任线</text>
+  <rect x="40" y="128" width="600" height="46" rx="6" fill="#fff4e5" stroke="#b45309"/>
+  <text x="56" y="157" font-size="15" fill="#b45309">你负责：操作系统内核与补丁、Go 运行时、系统库、systemd unit</text>
+  <rect x="40" y="184" width="600" height="46" rx="6" fill="#fff4e5" stroke="#b45309"/>
+  <text x="56" y="213" font-size="15" fill="#b45309">你负责：进程挂了谁拉起、扩容几台、容量规划与闲置成本</text>
+  <text x="40" y="262" font-size="14" fill="#1d4ed8">三问：内核补丁谁打？进程挂了谁拉起？扩容谁决定？三个都是「你」＝ IaaS。</text>
+  <text x="40" y="286" font-size="12" fill="#555">远程 Ubuntu 实测：hostname / uname -r / nproc / sysctl 都由你读，见正文生产版。</text>
+</svg>

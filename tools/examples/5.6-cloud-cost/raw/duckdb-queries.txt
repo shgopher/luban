@@ -1,0 +1,35 @@
+q                                      
+---------------------------------------
+=== Q1: 按四维度拆账 (11月 vs 12月) ===
+category  nov_usd  dec_usd  two_month_usd
+--------  -------  -------  -------------
+compute   86.4     259.2    345.6        
+network   85.5     233.28   318.78       
+storage   56.0     121.0    177.0        
+requests  36.0     39.6     75.6         
+q                                       
+----------------------------------------
+=== Q2: 总账单 vs 业务量 -> 单位成本 ===
+period   bill_usd  orders   usd_per_1m_orders
+-------  --------  -------  -----------------
+2026-11  263.9     1000000  263.9            
+2026-12  653.08    1100000  593.7091         
+q                             
+------------------------------
+=== Q3: 12月按服务标签归因 ===
+resource_tag  usd  
+------------  -----
+svc/checkout  443.8
+svc/media     118.0
+UNTAGGED      91.28
+q                                         
+------------------------------------------
+=== Q4: 影子成本 - UNTAGGED 明细与占比 ===
+service       category  usage_qty  unit      amount_usd
+------------  --------  ---------  --------  ----------
+ebs-idle      storage   500        GB*month  50.0      
+eip-idle      network   720        hour      26.28     
+old-snapshot  storage   300        GB*month  15.0      
+shadow_usd  pct_of_dec_bill
+----------  ---------------
+91.28       14.0           

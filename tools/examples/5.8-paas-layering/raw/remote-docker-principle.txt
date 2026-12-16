@@ -1,0 +1,12 @@
+flow: edge -> lifecycle -> controller -> capability
+edge event=traffic_up
+lifecycle target=3 status=Run observed=1
+controller step observed=2 target=3
+controller step observed=3 target=3
+capability ready=3
+edge event=instance_down
+capability drift observed=2
+lifecycle target=3 status=Failed observed=2
+controller step observed=3 target=3
+capability ready=3
+result converged

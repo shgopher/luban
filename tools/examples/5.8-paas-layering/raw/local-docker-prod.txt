@@ -1,0 +1,55 @@
+== env ==
+Darwin 24.6.0
+docker=29.9.2
+go version go1.27.1 darwin/arm64
+
+== 0 准备配置 ==
+total 12
+-rw-r--r-- 1 shgopher wheel   6 2026-12-16 15:24 app1.html
+-rw-r--r-- 1 shgopher wheel   6 2026-12-16 15:24 app2.html
+-rw-r--r-- 1 shgopher wheel 224 2026-12-16 15:24 edge.conf
+
+== 1 建网络 ==
+f2c5828c93958de3f43ec7ad4e6791f2fe89e9e8896e1800f04669957c049b13
+
+== 2 起能力层两个副本 ==
+2fb392aed0bf7e0a07cd7087d9ccf562f3a0c7096f88c063f524751e5ba9e4cc
+e05e45254882f15ffe70e7005ee48a55849ca200d9bfb647990e67da4e76e39b
+luban58-local-app-2 Up 2 seconds
+luban58-local-app-1 Up 3 seconds
+
+== 3 起流量接入（边缘） ==
+6fff5822b78780124189bd0dd8ceccf652c6087eb8c82357ea45b3789acd0fb1
+luban58-local-edge Up 2 seconds 0.0.0.0:18082->80/tcp, [::]:18082->80/tcp
+edge=ok
+app=1
+app=2
+
+== 4 生命周期管理：观察稳态 ==
+observed=2 names=luban58-local-app-1,luban58-local-app-2 desired=2
+
+== 5 漂移：停掉能力层副本 2 ==
+luban58-local-app-2
+observed=1 names=luban58-local-app-1 desired=2
+edge -> app2（没有控制器补位）:
+curl: (28) Operation timed out after 5005 milliseconds with 0 bytes received
+http_code=000
+sed: /tmp/luban58-local/app2-down.txt: No such file or directory
+== 6 控制器拟合：一步步拉回目标 ==
+observed=1 names=luban58-local-app-1 desired=2
+step=1 action=start name=luban58-local-app-2
+docker_start=luban58-local-app-2
+observed=2 names=luban58-local-app-1,luban58-local-app-2 result=converged
+luban58-local-app-2 Up Less than a second
+luban58-local-app-1 Up 12 seconds
+app=2
+
+== 7 失败路径 A：流量接入没起 ==
+curl: (7) Failed to connect to 127.0.0.1 port 18082 after 0 ms: Couldn't connect to server
+curl_exit=7
+edge=ok
+
+== 8 失败路径 B：目标副本数写错成 3，但能力层只有 2 个 ==
+observed=2 names=luban58-local-app-1,luban58-local-app-2 desired=3
+
+== 结束：只动自建对象，清理命令见 README ==

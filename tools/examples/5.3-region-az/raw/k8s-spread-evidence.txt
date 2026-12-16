@@ -1,0 +1,17 @@
+=== 硬约束分布结果（调度器已决策；容器因宿主压力未 Running，如实标注）===
+NAME                         READY   STATUS    RESTARTS   AGE     IP              NODE                NOMINATED NODE   READINESS GATES
+az-spread-76cdf79f45-k69gh   1/1     Running   0          3m29s   10.244.117.75   d78-control-plane   <none>           <none>
+az-spread-76cdf79f45-v5fbb   1/1     Running   0          3m29s   10.244.119.6    d78-worker          <none>           <none>
+az-spread-76cdf79f45-zn8g5   1/1     Running   0          3m29s   10.244.119.10   d78-worker          <none>           <none>
+=== Scheduled 事件（调度落点证据）===
+3m35s       Normal    Scheduled           pod/az-spread-76cdf79f45-v5fbb    Successfully assigned luban53/az-spread-76cdf79f45-v5fbb to d78-worker
+3m35s       Normal    Scheduled           pod/az-spread-76cdf79f45-k69gh    Successfully assigned luban53/az-spread-76cdf79f45-k69gh to d78-control-plane
+3m34s       Normal    Scheduled           pod/az-spread-76cdf79f45-zn8g5    Successfully assigned luban53/az-spread-76cdf79f45-zn8g5 to d78-worker
+=== 节点压力（为什么容器未起来）===
+Conditions:
+  Type                 Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message
+  ----                 ------  -----------------                 ------------------                ------                       -------
+  NetworkUnavailable   False   Tue, 15 Dec 2026 09:42:27 +0000   Tue, 15 Dec 2026 09:42:27 +0000   CalicoIsUp                   Calico is running on this node
+  MemoryPressure       False   Wed, 16 Dec 2026 06:43:11 +0000   Tue, 15 Dec 2026 18:29:00 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure         False   Wed, 16 Dec 2026 06:43:11 +0000   Tue, 15 Dec 2026 18:29:00 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure          False   Wed, 16 Dec 2026 06:43:11 +0000   Tue, 15 Dec 2026 18:29:00 +0000   KubeletHasSufficientPID      kubelet has sufficient PID available

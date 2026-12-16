@@ -1,0 +1,12 @@
+=== 失败路径 2：topologyKey 指向没有任何节点打的标签 ===
+命令：kubectl apply -f bad-key.yaml（topologyKey: luban53/az, DoNotSchedule）
+deployment.apps/bad-key unchanged
+--- 调度结果：3 个副本全 Pending ---
+NAME                      READY   STATUS    RESTARTS   AGE     IP       NODE     NOMINATED NODE   READINESS GATES
+bad-key-66c77d848-glrp9   0/1     Pending   0          2m18s   <none>   <none>   <none>           <none>
+bad-key-66c77d848-mw5kr   0/1     Pending   0          2m18s   <none>   <none>   <none>           <none>
+bad-key-66c77d848-vmpff   0/1     Pending   0          2m18s   <none>   <none>   <none>           <none>
+--- 失败事件原文 ---
+86s         Warning   FailedScheduling    pod/bad-key-66c77d848-vmpff       0/2 nodes are available: 1 node(s) didn't match pod topology spread constraints (missing required label), 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.
+86s         Warning   FailedScheduling    pod/bad-key-66c77d848-mw5kr       0/2 nodes are available: 1 node(s) didn't match pod topology spread constraints (missing required label), 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.
+87s         Warning   FailedScheduling    pod/bad-key-66c77d848-glrp9       0/2 nodes are available: 1 node(s) didn't match pod topology spread constraints (missing required label), 1 node(s) had untolerated taint {node-role.kubernetes.io/control-plane: }. preemption: 0/2 nodes are available: 2 Preemption is not helpful for scheduling.

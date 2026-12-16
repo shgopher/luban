@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">挂掉一个 AZ 后，剩下几个副本？多数派要 2 个才能写</text>
+  <g font-family="sans-serif" font-size="14" font-weight="bold">
+    <text x="40" y="66" fill="#b45309">布局一：3 副本全在 1 个 AZ</text>
+    <text x="258" y="66" fill="#0f766e">布局二：3 副本跨 3 个 AZ</text>
+    <text x="492" y="66" fill="#b45309">布局三：2 副本跨 2 个 AZ</text>
+  </g>
+  <g stroke="#1d4ed8" stroke-width="2" fill="#ffffff">
+    <rect x="40" y="82" width="170" height="180" rx="8"/>
+    <rect x="258" y="82" width="54" height="180" rx="6"/>
+    <rect x="320" y="82" width="54" height="180" rx="6"/>
+    <rect x="382" y="82" width="54" height="180" rx="6"/>
+    <rect x="492" y="82" width="80" height="180" rx="6"/>
+    <rect x="580" y="82" width="80" height="180" rx="6"/>
+  </g>
+  <g font-family="sans-serif" font-size="12" fill="#333333">
+    <text x="52" y="104">AZ-A</text>
+    <text x="266" y="104">AZ-A</text>
+    <text x="328" y="104">AZ-B</text>
+    <text x="390" y="104">AZ-C</text>
+    <text x="500" y="104">AZ-A</text>
+    <text x="588" y="104">AZ-B</text>
+  </g>
+  <g fill="#0f766e">
+    <circle cx="75" cy="140" r="9"/><circle cx="120" cy="140" r="9"/><circle cx="165" cy="140" r="9"/>
+    <circle cx="285" cy="140" r="9"/><circle cx="347" cy="140" r="9"/><circle cx="409" cy="140" r="9"/>
+    <circle cx="532" cy="140" r="9"/><circle cx="620" cy="140" r="9"/>
+  </g>
+  <g font-family="sans-serif" font-size="12" fill="#b45309">
+    <text x="52" y="180">整栋挂 → 存活 0</text>
+    <text x="52" y="202">quorum=2 → 不可写</text>
+    <text x="266" y="180">挂一栋 → 存活 2</text>
+    <text x="266" y="202">quorum=2 → 可写</text>
+    <text x="500" y="180">挂一栋 → 存活 1</text>
+    <text x="500" y="202">quorum=2 → 不可写</text>
+  </g>
+  <text x="40" y="300" font-family="sans-serif" font-size="13" fill="#333333">多数派 = 总副本数的一半取整再加一：3 个副本要 2 个，2 个副本也要 2 个。</text>
+  <text x="40" y="326" font-family="sans-serif" font-size="13" fill="#b45309">双 AZ 不是缩小版的三个 AZ：挂掉一个就永远凑不齐写入所需的两份。</text>
+</svg>

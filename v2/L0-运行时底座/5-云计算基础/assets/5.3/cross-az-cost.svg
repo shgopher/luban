@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="18" fill="#0f766e" font-weight="bold">一次业务请求跨 AZ 四次：延迟与流量费一起涨</text>
+  <rect x="24" y="52" width="300" height="170" rx="8" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <rect x="356" y="52" width="300" height="170" rx="8" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="40" y="76" font-family="sans-serif" font-size="14" fill="#0f766e">AZ-A（用户入口所在）</text>
+  <text x="372" y="76" font-family="sans-serif" font-size="14" fill="#1d4ed8">AZ-B</text>
+  <g stroke="#0f766e" stroke-width="2" fill="#ffffff">
+    <rect x="50" y="96" width="90" height="40" rx="6"/>
+    <rect x="62" y="164" width="90" height="40" rx="6"/>
+    <rect x="388" y="96" width="90" height="40" rx="6"/>
+    <rect x="400" y="164" width="90" height="40" rx="6"/>
+  </g>
+  <g font-family="sans-serif" font-size="13" fill="#333333">
+    <text x="76" y="121">服务 1</text>
+    <text x="88" y="189">服务 3</text>
+    <text x="414" y="121">服务 2</text>
+    <text x="426" y="189">服务 4</text>
+  </g>
+  <g stroke="#b45309" stroke-width="2" fill="none">
+    <path d="M140 116 L388 116"/><path d="M478 136 L478 164"/><path d="M400 184 L152 184"/><path d="M107 164 L107 136"/>
+  </g>
+  <g font-family="sans-serif" font-size="12" fill="#b45309">
+    <text x="236" y="108">跨 AZ +1.5ms</text>
+    <text x="492" y="156">跨 AZ +1.5ms</text>
+    <text x="240" y="178">跨 AZ +1.5ms</text>
+    <text x="20" y="156">跨 AZ +1.5ms</text>
+  </g>
+  <rect x="180" y="240" width="320" height="44" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="196" y="268" font-family="sans-serif" font-size="13" fill="#b45309">共同依赖：单主库 / DNS / 证书 —— 两个 AZ 一起倒</text>
+</svg>

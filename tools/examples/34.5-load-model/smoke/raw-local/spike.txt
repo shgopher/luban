@@ -1,0 +1,9 @@
+MODE=spike targets=[http://l345-svc:8080] users=1 rate=3000 duration=30s
+SPIKE baseline
+baseline planned=3000 sent=3000 done=3000 bad=0 qps=299.9 p50=6.776409ms p99=40.392465ms err_rate=0.0000
+SPIKE spike
+spike planned=29997 sent=29997 done=29997 bad=0 qps=2998.4 p50=6.115546ms p99=37.485301ms err_rate=0.0000
+SPIKE recovery
+recovery planned=3000 sent=3000 done=3000 bad=0 qps=299.9 p50=6.818079ms p99=12.845006ms err_rate=0.0000
+EXIT_CODE=0
+SPIKE_EXIT=0

@@ -1,0 +1,32 @@
+=== AUTH RULES：为什么 127.0.0.1 不验口令、桥接 IP 才验 ===
+local   all             all                                     trust
+host    all             all             127.0.0.1/32            trust
+host    all             all             ::1/128                 trust
+local   replication     all                                     trust
+host    replication     all             127.0.0.1/32            trust
+host    replication     all             ::1/128                 trust
+host all all all scram-sha-256
+=== MAGIC BYTES：合法备份文件开头是 PGDMP，损坏文件没有 ===
+/tmp/luban55-pg/backup2.dump: PostgreSQL custom database dump - v1.15-0
+00000000: 5047 444d 5001 0f00 0408 0101 0038 0000  PGDMP........8..
+=== RESTORE LIST：备份里有哪些对象 ===
+216; 1259 16385 TABLE public orders postgres
+215; 1259 16384 SEQUENCE public orders_id_seq postgres
+3456; 0 0 SEQUENCE OWNED BY public orders_id_seq postgres
+3301; 2604 16388 DEFAULT public orders id postgres
+3448; 0 16385 TABLE DATA public orders postgres
+3457; 0 0 SEQUENCE SET public orders_id_seq postgres
+3303; 2606 16392 CONSTRAINT public orders orders_pkey postgres
+=== 恢复到 NEW DATABASE：托管恢复常新建实例，库名/地址会变 ===
+-- new db rows --
+ id |   note    
+----+-----------
+  1 | paid-1001
+  2 | paid-1002
+(2 rows)
+
+-- 原库误删后：0 张 orders 表；新库：1 张（数据在新库，应用要改连接串） --
+0
+1
+=== ROLLBACK：只删本脚本自建的容器 ===
+container l55x removed

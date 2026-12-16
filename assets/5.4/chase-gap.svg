@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 360" width="900" height="360" role="img" aria-label="追赶延迟与脉冲窗口：新容量 101 秒后才到位，而脉冲只持续 120 秒，前 84% 的时间容量都在追赶">
+  <title id="title">追赶延迟决定架构</title>
+  <desc id="desc">开票日脉冲只持续 120 秒，而一次反应式扩容要 101 秒才让新容量到位；脉冲前 84% 的时间系统都在追赶容量，靠预留与限流兜底。</desc>
+  <rect width="900" height="360" fill="#fcfbf8"/>
+  <text x="450" y="40" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">脉冲只持续 120 秒，新容量要 101 秒才到位</text>
+  <text x="450" y="66" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">数字来自 principle/main.go 的账一，固定输入可复跑</text>
+
+  <!-- 时间轴 -->
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <path d="M70 150 H830" stroke="#9ca3af" stroke-width="2"/>
+    <path d="M70 144 V156 M830 144 V156" stroke="#9ca3af" stroke-width="2"/>
+    <text x="70" y="176" text-anchor="middle" font-size="12" fill="#6b7280">脉冲开始 t=0</text>
+    <text x="830" y="176" text-anchor="middle" font-size="12" fill="#6b7280">脉冲结束 t=120s</text>
+
+    <!-- 追赶区 0-101s -->
+    <rect x="70" y="110" width="640" height="34" rx="5" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="390" y="133" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">容量不足：一直在追赶（101 秒，占脉冲 84%）</text>
+    <!-- 到位后 101-120s -->
+    <rect x="710" y="110" width="120" height="34" rx="5" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="770" y="133" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">容量到位 19s</text>
+
+    <!-- 五段延迟条 -->
+    <text x="70" y="222" font-size="15" font-weight="700" fill="#374151">这 101 秒由五段构成：</text>
+    <rect x="70" y="238" width="178" height="40" rx="6" fill="#0f766e"/>
+    <text x="159" y="264" text-anchor="middle" font-size="13" fill="#ffffff">指标采集 30s</text>
+    <rect x="252" y="238" width="90" height="40" rx="6" fill="#0f766e"/>
+    <text x="297" y="264" text-anchor="middle" font-size="13" fill="#ffffff">决策 15s</text>
+    <rect x="346" y="238" width="148" height="40" rx="6" fill="#b45309"/>
+    <text x="420" y="264" text-anchor="middle" font-size="13" fill="#ffffff">调度+拉镜像 25s</text>
+    <rect x="498" y="238" width="60" height="40" rx="6" fill="#1d4ed8"/>
+    <text x="528" y="264" text-anchor="middle" font-size="13" fill="#ffffff">启动 1s</text>
+    <rect x="562" y="238" width="148" height="40" rx="6" fill="#1d4ed8"/>
+    <text x="636" y="264" text-anchor="middle" font-size="13" fill="#ffffff">预热 30s</text>
+
+    <rect x="70" y="300" width="760" height="42" rx="8" fill="#f3f4f6" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="90" y="326" font-size="14" fill="#1f2937">结论：1 分钟内翻倍的流量不能靠反应式扩容；要靠预留容量打底 + 入口限流，弹性只补后半程。</text>
+  </g>
+</svg>

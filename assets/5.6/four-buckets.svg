@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="云账单四类计费维度：计算、存储、网络、请求与许可，各自的计量单位与增长驱动">
+  <title id="title">云账单的四类计费维度</title>
+  <desc id="desc">计算按规格乘时长，存储按容量乘时长加请求数，网络按出口与跨区流量，请求与许可按调用次数与席位；四类的计量单位不同，优化杠杆也不同。</desc>
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <text x="450" y="42" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">同一张账单，四把不同的尺子——先分清钱花在哪一类</text>
+  <text x="450" y="70" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">计量单位不同，增长驱动不同，能动手的杠杆也不同；混在一起看就找不到下手处</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif">
+    <rect x="40" y="96" width="400" height="130" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="126" font-size="17" font-weight="700" fill="#0f766e">① 计算 · compute</text>
+    <text x="60" y="154" font-size="14" fill="#374151">尺子：vCPU·小时 / 实例·小时</text>
+    <text x="60" y="180" font-size="14" fill="#374151">谁推着涨：实例数 × 规格 × 开机时长</text>
+    <text x="60" y="208" font-size="13" fill="#b45309">杠杆：关闲置 → 降规格 → 买承诺</text>
+
+    <rect x="460" y="96" width="400" height="130" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="480" y="126" font-size="17" font-weight="700" fill="#0f766e">② 存储 · storage</text>
+    <text x="480" y="154" font-size="14" fill="#374151">尺子：GB·月 + 请求数</text>
+    <text x="480" y="180" font-size="14" fill="#374151">谁推着涨：数据量 + 访问次数</text>
+    <text x="480" y="208" font-size="13" fill="#b45309">杠杆：生命周期分层 → 清快照 → 压缩</text>
+
+    <rect x="40" y="240" width="400" height="130" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="60" y="270" font-size="17" font-weight="700" fill="#1d4ed8">③ 网络 · network</text>
+    <text x="60" y="298" font-size="14" fill="#374151">尺子：GB（出口 / 跨区 / 跨 AZ）</text>
+    <text x="60" y="324" font-size="14" fill="#374151">谁推着涨：出网流量 + 副本同步</text>
+    <text x="60" y="352" font-size="13" fill="#b45309">杠杆：CDN 回源 → 同区闭环 → 压缩</text>
+
+    <rect x="460" y="240" width="400" height="130" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="480" y="270" font-size="17" font-weight="700" fill="#1d4ed8">④ 请求与许可 · requests</text>
+    <text x="480" y="298" font-size="14" fill="#374151">尺子：万次请求 / 席位</text>
+    <text x="480" y="324" font-size="14" fill="#374151">谁推着涨：调用次数 + 日志摄取量</text>
+    <text x="480" y="352" font-size="13" fill="#b45309">杠杆：采样 → 批量合并 → 缩短保留期</text>
+  </g>
+  <text x="450" y="392" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1d4ed8">本节的示例账单里，这四类 12 月分别是 259.20 / 233.28 / 121.00 / 39.60 美元</text>
+</svg>

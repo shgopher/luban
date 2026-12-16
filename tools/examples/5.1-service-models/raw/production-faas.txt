@@ -1,0 +1,20 @@
+=== FaaS VIEW 2026-12-16T06:33:24Z ===
+$ docker image inspect alpine:3.20 --format {{index .RepoDigests 0}}
+alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+--- 冷调用一：新建实例 ---
+event=hello state_seen=no wrote_marker=yes
+rc=0 cold_ms=22473
+--- 冷调用二：上一次写的文件不在了 ---
+event=hello state_seen=no wrote_marker=yes
+rc=0 cold_ms=16894
+--- 热进程：复用同一实例，第二次看见上次写的文件 ---
+event=warm state_seen=no wrote_marker=yes
+rc=0 warm_ms=4278
+event=warm state_seen=yes wrote_marker=yes
+rc=0 warm_ms=2590
+--- 失败路径：超过 2 秒被强杀 ---
+rc=124 elapsed_ms=2085
+--- 闲置与可退 ---
+$ docker ps -a --filter name=luban51-fn | wc -l
+0
+FAAS_DONE
