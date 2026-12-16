@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="失效条件驱动台账状态流转：proposed 到 accepted，被新决策取代转 superseded 并链接新 ID，前提消失转 deprecated，失效条件触发则转入复核或止损流程">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700" fill="#0f766e">失效条件：让一条决策能被推翻，而不是永远「有效」</text>
+    <text x="24" y="56" font-size="12">决策记录记的是「当时的信息」，失效条件写的是「什么情况下这条不再成立」</text>
+
+    <rect x="40" y="84" width="160" height="52" rx="10" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="56" y="106" font-size="15" font-weight="700" fill="#1d4ed8">proposed</text>
+    <text x="56" y="125" font-size="12">提出，还没拍板</text>
+
+    <rect x="260" y="84" width="160" height="52" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="276" y="106" font-size="15" font-weight="700" fill="#0f766e">accepted</text>
+    <text x="276" y="125" font-size="12">已拍板，开始生效</text>
+
+    <rect x="480" y="84" width="160" height="52" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="496" y="106" font-size="15" font-weight="700" fill="#b45309">superseded</text>
+    <text x="496" y="125" font-size="12">被新决策取代，链新 ID</text>
+
+    <path d="M200 110 L255 110" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <path d="M420 110 L475 110" stroke="#b45309" stroke-width="2" marker-end="url(#a)"/>
+    <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#0f766e"/></marker></defs>
+
+    <rect x="260" y="168" width="160" height="52" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.5"/>
+    <text x="276" y="190" font-size="15" font-weight="700" fill="#374151">deprecated</text>
+    <text x="276" y="209" font-size="12">前提消失，不再适用</text>
+    <path d="M340 136 L340 164" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="40" y="252" width="600" height="56" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="56" y="275" font-size="15" font-weight="700" fill="#b45309">失效条件触发（例如 P99 连续两周 &gt; 200ms）</text>
+    <text x="56" y="296" font-size="12">→ 复核或转入止损流程；不写失效条件，这条决策就永远不会被推翻</text>
+
+    <text x="24" y="330" font-size="12">每季度花 30 分钟过台账，只查三件事：失效条件是否触发、复核日是否过、有没有该作废的条目。</text>
+  </g>
+</svg>

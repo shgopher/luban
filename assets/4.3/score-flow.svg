@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" role="img" aria-label="技术选型评审的四道门：定权重、过否决、打分、敏感度与裁决">
+  <rect width="880" height="300" fill="#fcfbf8"/>
+  <text x="440" y="38" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#1f2937">选型的四道门：顺序错了，分数就只是偏好包装</text>
+  <g font-family="sans-serif" font-size="14" fill="#1f2937">
+    <rect x="24" y="86" width="180" height="112" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="114" y="112" text-anchor="middle" font-weight="700" fill="#0f766e">① 先定尺子</text>
+    <text x="114" y="140" text-anchor="middle">权重和 = 100</text>
+    <text x="114" y="162" text-anchor="middle">平手带 = 10%</text>
+    <text x="114" y="184" text-anchor="middle">退出条件先写</text>
+
+    <rect x="242" y="86" width="180" height="112" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="332" y="112" text-anchor="middle" font-weight="700" fill="#b45309">② 先过否决</text>
+    <text x="332" y="140" text-anchor="middle">合规 / 维护 / 许可</text>
+    <text x="332" y="162" text-anchor="middle">可导出 / 有支持</text>
+    <text x="332" y="184" text-anchor="middle">一项不过就出局</text>
+
+    <rect x="460" y="86" width="180" height="112" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="550" y="112" text-anchor="middle" font-weight="700" fill="#1d4ed8">③ 加权打分</text>
+    <text x="550" y="140" text-anchor="middle">维度分 ÷ 5 × 权重</text>
+    <text x="550" y="162" text-anchor="middle">每分要有事实出处</text>
+    <text x="550" y="184" text-anchor="middle">总分归一化到 100</text>
+
+    <rect x="678" y="86" width="178" height="112" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="767" y="112" text-anchor="middle" font-weight="700" fill="#0f766e">④ 敏感度裁决</text>
+    <text x="767" y="140" text-anchor="middle">权重挪动看是否翻盘</text>
+    <text x="767" y="162" text-anchor="middle">平手带内按熟悉度</text>
+    <text x="767" y="184" text-anchor="middle">写进 ADR 留退路</text>
+  </g>
+  <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M204 142 H238"/>
+    <path d="M422 142 H456"/>
+    <path d="M640 142 H674"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect x="24" y="226" width="832" height="46" rx="8" fill="#e7f2f0" stroke="#0f766e"/>
+  <text x="440" y="255" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#0f766e">权重文件 sha256 锁住尺子：打分后改权重，程序拒绝出结论（退出码 2）</text>
+</svg>

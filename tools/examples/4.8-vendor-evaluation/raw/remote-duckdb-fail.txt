@@ -1,0 +1,27 @@
+<jemalloc>: Out-of-range conf value: narenas:0
+== 失败路径一：不过门槛直接打分（D 无资质却最高分） ==
+┌─────────┬───────────────┐
+│ vendor  │     score     │
+│ varchar │ decimal(26,2) │
+├─────────┼───────────────┤
+│ D       │          8.80 │
+│ B       │          7.70 │
+│ A       │          7.55 │
+│ C       │          6.85 │
+└─────────┴───────────────┘
+
+== 失败路径二：权重漏项（服务=0，和≠1） ==
+┌─────────┬───────────────┐
+│ vendor  │     score     │
+│ varchar │ decimal(26,2) │
+├─────────┼───────────────┤
+│ B       │          6.90 │
+│ A       │          6.85 │
+│ C       │          6.25 │
+└─────────┴───────────────┘
+
+== 失败路径三：列名拼写错误（stabilty） ==
+Binder Error: Referenced column "stabilty" not found in FROM clause!
+Candidate bindings: "read_csv_auto.stability", "read_csv_auto.sla", "read_csv_auto.exportable", "read_csv_auto.cost", "read_csv_auto.service"
+LINE 1: SELECT vendor, stabilty FROM read_csv_auto('scorecard....
+                       ^

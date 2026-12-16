@@ -1,0 +1,76 @@
+$ go version
+go version go1.27.1 darwin/arm64
+
+$ go vet ./...
+vet_exit=0
+
+$ go run . -weights weights.json -candidates candidates.json
+决策=DEMO-ORDER-MQ-2026 日期=2026-12-16
+权重锁 sha256=3277a1d78976dbd3c7d6027e3f6f48cb10f7f8c5cee942aa15de260cad4ff746
+权重和=100 标尺=5 平手带=10%
+一票否决：NewMQ 不进入打分（维护=false）
+准入候选加权总分：
+  Kafka        86.0
+  RocketMQ     82.5
+  RabbitMQ     78.5
+首名=Kafka 次名=RocketMQ 分差=3.5 相对分差=4.1% 判定=平手
+平手裁决=按预登记熟悉度选 Kafka（排序=1）；仍需 POC 或二次评审
+退出条件=若连续 3 次 P0 事故与消息组件有关，或 POC 的 P99 超过 300 毫秒，启动换型评估，预算 3 人月
+ADR=未写入（dry-run）
+exit=0
+
+$ go run . -weights weights.json -candidates candidates.json -from 成熟度 -to 功能匹配 -step 5
+决策=DEMO-ORDER-MQ-2026 日期=2026-12-16
+权重锁 sha256=3277a1d78976dbd3c7d6027e3f6f48cb10f7f8c5cee942aa15de260cad4ff746
+权重和=100 标尺=5 平手带=10%
+一票否决：NewMQ 不进入打分（维护=false）
+准入候选加权总分：
+  Kafka        86.0
+  RocketMQ     82.5
+  RabbitMQ     78.5
+首名=Kafka 次名=RocketMQ 分差=3.5 相对分差=4.1% 判定=平手
+平手裁决=按预登记熟悉度选 Kafka（排序=1）；仍需 POC 或二次评审
+退出条件=若连续 3 次 P0 事故与消息组件有关，或 POC 的 P99 超过 300 毫秒，启动换型评估，预算 3 人月
+敏感度：成熟度 减 5 点 → 功能匹配 加 5 点
+  功能匹配：25 → 30
+  成熟度：20 → 15
+调整后加权总分：
+  Kafka        84.0
+  RocketMQ     82.5
+  RabbitMQ     77.0
+原首名=Kafka 调整后首名=Kafka 是否翻转=false
+ADR=未写入（dry-run）
+exit=0
+
+$ go run . -weights weights.json -candidates candidates.json -from 成熟度 -to 功能匹配 -step 10
+决策=DEMO-ORDER-MQ-2026 日期=2026-12-16
+权重锁 sha256=3277a1d78976dbd3c7d6027e3f6f48cb10f7f8c5cee942aa15de260cad4ff746
+权重和=100 标尺=5 平手带=10%
+一票否决：NewMQ 不进入打分（维护=false）
+准入候选加权总分：
+  Kafka        86.0
+  RocketMQ     82.5
+  RabbitMQ     78.5
+首名=Kafka 次名=RocketMQ 分差=3.5 相对分差=4.1% 判定=平手
+平手裁决=按预登记熟悉度选 Kafka（排序=1）；仍需 POC 或二次评审
+退出条件=若连续 3 次 P0 事故与消息组件有关，或 POC 的 P99 超过 300 毫秒，启动换型评估，预算 3 人月
+敏感度：成熟度 减 10 点 → 功能匹配 加 10 点
+  功能匹配：25 → 35
+  成熟度：20 → 10
+调整后加权总分：
+  RocketMQ     82.5
+  Kafka        82.0
+  RabbitMQ     75.5
+原首名=Kafka 调整后首名=RocketMQ 是否翻转=true
+ADR=未写入（dry-run）
+exit=0
+
+$ go run . -weights weights-bad.json -candidates candidates.json
+权重和=95，必须=100；拒绝打分
+exit status 1
+exit=1
+
+$ go run . -weights weights.json -candidates candidates-tampered.json
+权重锁不一致：打分文件记录=0000000000000000000000000000000000000000000000000000000000000000，当前权重文件=3277a1d78976dbd3c7d6027e3f6f48cb10f7f8c5cee942aa15de260cad4ff746；权重在打分后被改过，请重新打分
+exit status 2
+exit=1

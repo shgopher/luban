@@ -1,0 +1,9 @@
+id kind           legal_hold age_days keep_days can_delete
+1  order           false      1461     1095      true
+2  order           false      365      1095      false
+3  payment_txn     false      3287     3650      false
+4  medical_record  true       11323    10950     false
+5  medical_record  false      11323    10950     true
+DENY id=2 kind=order keep_days=1095 age_days=365 legal_hold=false
+DENY id=3 kind=payment_txn keep_days=3650 age_days=3287 legal_hold=false
+DENY id=4 kind=medical_record keep_days=10950 age_days=11323 legal_hold=true

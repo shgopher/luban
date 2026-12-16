@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" width="880" height="330" role="img" aria-label="翻译门禁流程：CSV 清单依次过模糊词、分位负载、硬边界 owner、待定项 owner 四关，输出退出码 0 或 2 到 5，默认观察模式可退">
+  <rect width="880" height="330" fill="#fcfbf8"/>
+  <text x="440" y="36" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="700" fill="#1f2937">门禁把「开会吵」变成四道检查和五个退出码</text>
+
+  <g font-family="sans-serif">
+    <rect x="24" y="106" width="130" height="62" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="89" y="132" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">CSV 清单</text>
+    <text x="89" y="152" text-anchor="middle" font-size="11" fill="#64748b">id, 原话, 类型…</text>
+
+    <rect x="184" y="66" width="164" height="52" rx="9" fill="#b45309" fill-opacity="0.10" stroke="#b45309" stroke-width="1.5"/>
+    <text x="266" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">① 模糊词有数字吗</text>
+    <text x="266" y="107" text-anchor="middle" font-size="11" fill="#b45309">否 → 退出 2</text>
+
+    <rect x="184" y="130" width="164" height="52" rx="9" fill="#b45309" fill-opacity="0.10" stroke="#b45309" stroke-width="1.5"/>
+    <text x="266" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">② 分位带负载吗</text>
+    <text x="266" y="171" text-anchor="middle" font-size="11" fill="#b45309">否 → 退出 3</text>
+
+    <rect x="184" y="194" width="164" height="52" rx="9" fill="#1d4ed8" fill-opacity="0.10" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="266" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">③ 硬边界有 owner</text>
+    <text x="266" y="235" text-anchor="middle" font-size="11" fill="#1d4ed8">否 → 退出 4</text>
+
+    <rect x="184" y="258" width="164" height="52" rx="9" fill="#1d4ed8" fill-opacity="0.10" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="266" y="280" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">④ 待定项有人拍板</text>
+    <text x="266" y="299" text-anchor="middle" font-size="11" fill="#1d4ed8">否 → 退出 5</text>
+
+    <path d="M156 137 H180" stroke="#64748b" stroke-width="1.5" marker-end="url(#a3)"/>
+    <path d="M348 92 H392 M348 156 H392 M348 220 H392 M348 284 H392" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#a3)"/>
+
+    <rect x="398" y="106" width="180" height="110" rx="10" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e" stroke-width="2"/>
+    <text x="488" y="140" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">全过</text>
+    <text x="488" y="164" text-anchor="middle" font-size="13" fill="#0f766e">退出码 0</text>
+    <text x="488" y="190" text-anchor="middle" font-size="11" fill="#0f766e">才允许进设计阶段</text>
+
+    <path d="M582 160 H628" stroke="#0f766e" stroke-width="1.5" marker-end="url(#a4)"/>
+    <rect x="634" y="118" width="222" height="86" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="745" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">默认 -observe 只诊断</text>
+    <text x="745" y="166" text-anchor="middle" font-size="11" fill="#64748b">不写文件 = 可退</text>
+    <text x="745" y="188" text-anchor="middle" font-size="11" fill="#64748b">-apply 才写决策记录</text>
+
+    <text x="24" y="28" font-size="11" fill="#64748b">同一组输入：原理版四行原话 / 生产版五条清单，两层的判定口径一致。</text>
+  </g>
+  <defs>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

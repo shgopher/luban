@@ -1,0 +1,71 @@
+=== DOCKER alpine:3.20 pull ===
+docker.io/library/alpine:3.20
+=== PRINCIPLE in container ===
+能力总数=9  声明边界数=6  已映射=7  未映射=2
+未映射能力: [会员画像 客服工单]
+  订单中心=2
+  库存中心=1
+  风控中心=1
+  履约中心=2
+  财务中心=1
+  营销中心=0
+空转边界(0能力): [营销中心]
+最大承载: 订单中心 2/7=28.57% (上限 40%)
+超载边界(>40%): []
+VERDICT=ALARM 未映射能力需补边界或明确不做
+PRINCIPLE_RC=0
+=== PRODUCTION gate in container ===
+--- RUN capabilities.csv ---
+FILE=/data/capabilities.csv SHA256_12=a3c46de96c82ba325434acbc CAPS=9 MAPPED=9 UNMAPPED=0
+UNMAPPED_LIST=[]
+  订单中心=2
+  库存中心=1
+  风控中心=1
+  履约中心=2
+  财务中心=1
+  营销中心=2
+OVERLOAD_LIST=[] LIMIT=40%
+REASON=PASS
+GATE_EXIT=0
+GATE_RC=0
+--- RUN bad-unmapped.csv ---
+FILE=/data/bad-unmapped.csv SHA256_12=13ed8d66bec2d8f49c4aa623 CAPS=9 MAPPED=7 UNMAPPED=2
+UNMAPPED_LIST=[会员画像 客服工单]
+  订单中心=2
+  库存中心=1
+  风控中心=1
+  履约中心=2
+  财务中心=1
+  营销中心=0
+OVERLOAD_LIST=[] LIMIT=40%
+REASON=HAS_UNMAPPED
+GATE_EXIT=2
+GATE_RC=2
+--- RUN bad-overload.csv ---
+FILE=/data/bad-overload.csv SHA256_12=78f4792be3b302ad25a69beb CAPS=9 MAPPED=9 UNMAPPED=0
+UNMAPPED_LIST=[]
+  订单中心=6
+  库存中心=0
+  风控中心=0
+  履约中心=0
+  财务中心=1
+  营销中心=2
+OVERLOAD_LIST=[订单中心] LIMIT=40%
+REASON=HAS_OVERLOAD
+GATE_EXIT=3
+GATE_RC=3
+--- dry-run bad-unmapped ---
+FILE=/data/bad-unmapped.csv SHA256_12=13ed8d66bec2d8f49c4aa623 CAPS=9 MAPPED=7 UNMAPPED=2
+UNMAPPED_LIST=[会员画像 客服工单]
+  订单中心=2
+  库存中心=1
+  风控中心=1
+  履约中心=2
+  财务中心=1
+  营销中心=0
+OVERLOAD_LIST=[] LIMIT=40%
+DRY_RUN=1 WOULD_EXIT=2 REASON=HAS_UNMAPPED ACTUAL_EXIT=0
+GATE_EXIT=0
+DRY_RC=0
+=== CLEANUP CHECK ===
+0

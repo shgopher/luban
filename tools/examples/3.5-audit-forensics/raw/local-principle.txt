@@ -1,0 +1,8 @@
+== chain (first 8 hex) ==
+seq=1 actor=alice action=login  result=success prev=00000000 hash=beb075f9
+seq=2 actor=bob   action=export result=success prev=beb075f9 hash=23663b47
+seq=3 actor=carol action=delete result=denied  prev=23663b47 hash=1b05f2f4
+seq=4 actor=dave  action=grant  result=success prev=1b05f2f4 hash=a1b6fc20
+verify(good): OK: 4 events chained
+verify(tampered seq=2): BROKEN: seq 2 hash mismatch
+verify(dropped seq=3): BROKEN: seq 4 prev=1b05f2f4 want=23663b47

@@ -1,0 +1,24 @@
+# 反例二：证明「指标没接监控」会导致静默。
+# 用正确的 stoploss.rules.yml，但喂进去的序列名写成 _sec（规则查的是 _ms）。
+# 期望 t=5m 触发，实际一条都没有 —— FAILED，且 got:[] 证明告警查不到数据。
+rule_files:
+  - stoploss.rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    name: "指标断链：规则静默（期望触发，必然 FAILED）"
+    input_series:
+      - series: 'order_create_p99_sec{job="order"}'
+        values: '420 480 530 610 520 505 460 445 430 415'
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: OrderCreateP99High
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              owner: trade-tl
+              job: order
+              alertname: OrderCreateP99High
+            exp_annotations:
+              summary: "订单 P99 连续 3 分钟超 500ms，触发 D-2026-041 止损单"
+              action: "切回单库写入"

@@ -1,0 +1,31 @@
+### normal (local go1.27.1)
+validated rows=4 rate=0.10 mode=compute
+Y0 amount=-40.0 disc=-40.0000 cum=-40.0
+Y1 amount=+30.0 disc=+27.2727 cum=-10.0
+Y2 amount=+30.0 disc=+24.7934 cum=+20.0
+Y3 amount=+30.0 disc=+22.5394 cum=+50.0
+NPV=34.6056 万 cumulative=50.0 万 payback_year=2
+exit=0
+### dry-run
+validated rows=4 rate=0.10 mode=dry-run
+exit=0
+### rate=-1
+error: rate=-1 非法，折现率必须 > -1（否则 1+rate 非正）
+exit=2
+### bad_amount
+error: 第 3 行 amount="三十" 不是数字: strconv.ParseFloat: parsing "三十": invalid syntax
+exit=7
+### bad_cols
+error: 第 2 行有 3 列，期望 2 列(year,amount)
+exit=6
+### never
+validated rows=4 rate=0.10 mode=compute
+Y0 amount=-40.0 disc=-40.0000 cum=-40.0
+Y1 amount=+5.0 disc=+4.5455 cum=-35.0
+Y2 amount=+5.0 disc=+4.1322 cum=-30.0
+Y3 amount=+5.0 disc=+3.7566 cum=-25.0
+NPV=-27.5657 万 cumulative=-25.0 万 payback_year=-1
+exit=0
+### missing
+error: open missing.csv: open missing.csv: no such file or directory
+exit=3

@@ -1,0 +1,55 @@
+=== ENV ===
+host: Ubuntu 24.04.1 LTS kernel 6.8.0-48-generic
+go version go1.24.5 linux/amd64
+docker-server=29.10.2
+=== BUILD static ===
+build-principle=ok
+build-gate=ok
+=== PRINCIPLE native ===
+决策                门       D  A  失效条件  当前判定
+D-041 换日志库         双向   1  0  有        生效
+D-042 改内部接口        双向   1  0  有        生效
+D-043 选主数据库        单向   1  2  有        生效
+D-044 定分片键         单向   2  1  空        重开：D 不是恰好 1
+D-045 定计费模型        单向   1  2  有        复核：失效条件已触发
+合计 5 条：双向 2 单向 3；生效 3 复核 1 重开 1
+=== GATE bad native ===
+决策台账门禁 dir=production/ledger/bad 条目数=4
+  FAIL 01-sharding.dec      D 必须恰好 1，实为 2；A 超过 2，实为 3；单向门缺失效条件 invalid_when
+  FAIL 02-logging.dec       缺复核日 review_at
+  FAIL 03-billing.dec       superseded 未链接新 ID
+  FAIL 04-single-tenant.dec 单向门缺失效条件 invalid_when
+结论 REJECT：4 处条目违规，exit=1
+bad native exit=1
+=== GATE good native ===
+决策台账门禁 dir=production/ledger/good 条目数=3
+  ok   01-sharding.dec      one-way  accepted D=1 A=1
+  ok   02-logging.dec       two-way  accepted D=1 A=0
+  ok   03-billing.dec       one-way  superseded D=1 A=1
+结论 PASS：全部条目合法，exit=0
+good native exit=0
+=== DOCKER alpine:3.20 principle ===
+决策                门       D  A  失效条件  当前判定
+D-041 换日志库         双向   1  0  有        生效
+D-042 改内部接口        双向   1  0  有        生效
+D-043 选主数据库        单向   1  2  有        生效
+D-044 定分片键         单向   2  1  空        重开：D 不是恰好 1
+D-045 定计费模型        单向   1  2  有        复核：失效条件已触发
+合计 5 条：双向 2 单向 3；生效 3 复核 1 重开 1
+=== DOCKER alpine:3.20 gate good ===
+决策台账门禁 dir=production/ledger/good 条目数=3
+  ok   01-sharding.dec      one-way  accepted D=1 A=1
+  ok   02-logging.dec       two-way  accepted D=1 A=0
+  ok   03-billing.dec       one-way  superseded D=1 A=1
+结论 PASS：全部条目合法，exit=0
+docker-good exit=0
+=== DOCKER alpine:3.20 gate bad ===
+决策台账门禁 dir=production/ledger/bad 条目数=4
+  FAIL 01-sharding.dec      D 必须恰好 1，实为 2；A 超过 2，实为 3；单向门缺失效条件 invalid_when
+  FAIL 02-logging.dec       缺复核日 review_at
+  FAIL 03-billing.dec       superseded 未链接新 ID
+  FAIL 04-single-tenant.dec 单向门缺失效条件 invalid_when
+结论 REJECT：4 处条目违规，exit=1
+docker-bad exit=1
+用法: gate <dir>
+exit=2

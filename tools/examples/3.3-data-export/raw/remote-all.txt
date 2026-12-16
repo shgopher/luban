@@ -1,0 +1,77 @@
+=== ENV ===
+OS=Ubuntu 24.04.1 LTS kernel=6.8.0-48-generic
+go version go1.24.5 linux/amd64
+Docker version 29.10.2, build 57d3ebd
+=== PRINCIPLE NATIVE ===
+C1 ciio=true important=false pi=1 sensitive=0 -> ASSESSMENT (reg7)
+C2 ciio=false important=false pi=99999 sensitive=0 -> EXEMPT (reg5.4)
+C3 ciio=false important=false pi=100000 sensitive=0 -> CONTRACT_OR_CERT (reg8)
+C4 ciio=false important=false pi=1000000 sensitive=0 -> ASSESSMENT (reg7)
+C5 ciio=false important=false pi=0 sensitive=10000 -> ASSESSMENT (reg7)
+C6 ciio=false important=false pi=0 sensitive=9999 -> CONTRACT_OR_CERT (reg8)
+C7 ciio=false important=true pi=1 sensitive=0 -> ASSESSMENT (reg7)
+SPLIT 600000+500000=1100000 -> ASSESSMENT (art20-no-split)
+principle_exit=0
+=== PRODUCTION NATIVE GOOD ===
+f1 route=CONTRACT_OR_CERT declared=标准合同 status=OK
+f2 route=NO_PI declared=不涉及个人信息 status=OK
+f3 route=EXEMPT declared=豁免 status=OK
+SUMMARY policy=cn-crossborder-2026.09 sha256=1ae0076b6350268a79c6a6446561751a87e5aa26046df3a656feb278dc87f880 flows=3 issues=0 exit=0
+EVIDENCE /root/luban33-20261216/good-evidence.json
+good_exit=0
+=== PRODUCTION NATIVE BAD ===
+b1 route=CONTRACT_OR_CERT declared=认证 status=BLOCK
+b2 route=CONTRACT_OR_CERT declared=认证 status=OK
+b3 route=ASSESSMENT declared=标准合同 status=BLOCK
+ISSUE b1 missing_safeguards
+ISSUE b3 path_mismatch want=ASSESSMENT got=标准合同
+ISSUE analytics-us/US split_evasion n=2 sum_pi=1100000 sum_sensitive=0
+SUMMARY policy=cn-crossborder-2026.09 sha256=1ae0076b6350268a79c6a6446561751a87e5aa26046df3a656feb278dc87f880 flows=3 issues=3 exit=1
+EVIDENCE /root/luban33-20261216/bad-evidence.json
+bad_exit=1
+=== POLICY SHA LOCK ===
+POLICY_SHA_MISMATCH got=1ae0076b6350268a79c6a6446561751a87e5aa26046df3a656feb278dc87f880 want=0000000000000000000000000000000000000000000000000000000000000000 exit=3
+sha_lock_exit=3
+=== REMOTE DOCKER PREP ===
+build_exit=0
+=== REMOTE DOCKER PRINCIPLE (alpine:3.20) ===
+[DRYRUN] f1 route=CONTRACT_OR_CERT declared=标准合同 status=OK
+[DRYRUN] f2 route=NO_PI declared=不涉及个人信息 status=OK
+[DRYRUN] f3 route=EXEMPT declared=豁免 status=OK
+SUMMARY policy=cn-crossborder-2026.09 sha256=1ae0076b6350268a79c6a6446561751a87e5aa26046df3a656feb278dc87f880 flows=3 issues=0 exit=0
+EVIDENCE skipped (dryrun)
+docker_dry_exit=0
+=== REMOTE DOCKER GOOD ===
+f1 route=CONTRACT_OR_CERT declared=标准合同 status=OK
+f2 route=NO_PI declared=不涉及个人信息 status=OK
+f3 route=EXEMPT declared=豁免 status=OK
+SUMMARY policy=cn-crossborder-2026.09 sha256=1ae0076b6350268a79c6a6446561751a87e5aa26046df3a656feb278dc87f880 flows=3 issues=0 exit=0
+EVIDENCE /w/good-evidence.json
+docker_good_exit=0
+=== REMOTE DOCKER BAD ===
+b1 route=CONTRACT_OR_CERT declared=认证 status=BLOCK
+b2 route=CONTRACT_OR_CERT declared=认证 status=OK
+b3 route=ASSESSMENT declared=标准合同 status=BLOCK
+ISSUE b1 missing_safeguards
+ISSUE b3 path_mismatch want=ASSESSMENT got=标准合同
+ISSUE analytics-us/US split_evasion n=2 sum_pi=1100000 sum_sensitive=0
+SUMMARY policy=cn-crossborder-2026.09 sha256=1ae0076b6350268a79c6a6446561751a87e5aa26046df3a656feb278dc87f880 flows=3 issues=3 exit=1
+EVIDENCE /w/bad-evidence.json
+docker_bad_exit=1
+=== COVERT EGRESS SANDBOX ===
+--- receiver log before ---
+RECEIVER ready :8080
+--- sender on same bridge ---
+received
+ wget_exit=0
+--- receiver log after ---
+RECEIVER ready :8080
+RECEIVED path=/ingest body=user_id=u-1001&phone=13800001001&ip=203.0.113.9
+--- sender with --network none ---
+ wget_exit=1
+wget: bad address 'luban33-receiver:8080'
+receiver stopped (auto removed by --rm)
+=== EVIDENCE FILES ===
+f099a6edfc83e872bba0fa424462793af3523ea34d63dc496abc3172318882aa  /root/luban33-20261216/good-evidence.json
+afaaef7abb74b5f8779e5ea4f24ad941a0c3fe26e71857a77e79a5d6fc8c278a  /root/luban33-20261216/bad-evidence.json
+=== DONE ===

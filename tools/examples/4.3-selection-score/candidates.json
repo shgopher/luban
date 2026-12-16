@@ -1,0 +1,61 @@
+{
+  "weights_sha256": "3277a1d78976dbd3c7d6027e3f6f48cb10f7f8c5cee942aa15de260cad4ff746",
+  "candidates": [
+    {
+      "name": "Kafka",
+      "familiarity_rank": 1,
+      "vetoes": {"合规": true, "维护": true, "许可": true, "可导出": true, "支持": true},
+      "scores": {
+        "功能匹配": {"value": 3, "evidence": "演示假设：本例要延迟消息，Kafka 需外挂组件"},
+        "成熟度": {"value": 5, "evidence": "演示假设：公开案例与 release 节奏满足健康线"},
+        "性能与容量": {"value": 5, "evidence": "演示假设：在约定负载下 POC 达标"},
+        "生态与人才": {"value": 5, "evidence": "演示假设：招聘市场与客户端齐全"},
+        "运维复杂度": {"value": 4, "evidence": "演示假设：现有平台已接入"},
+        "成本": {"value": 4, "evidence": "演示假设：三年 TCO 在预算内"},
+        "可迁移性": {"value": 5, "evidence": "演示假设：消息可批量导出"}
+      }
+    },
+    {
+      "name": "RocketMQ",
+      "familiarity_rank": 2,
+      "vetoes": {"合规": true, "维护": true, "许可": true, "可导出": true, "支持": true},
+      "scores": {
+        "功能匹配": {"value": 4.5, "evidence": "演示假设：延迟消息原生可用"},
+        "成熟度": {"value": 4.5, "evidence": "演示假设：案例规模略小但仍健康"},
+        "性能与容量": {"value": 4, "evidence": "演示假设：POC 达标但余量小于 Kafka"},
+        "生态与人才": {"value": 4, "evidence": "演示假设：客户端齐全但本地招聘偏少"},
+        "运维复杂度": {"value": 3, "evidence": "演示假设：需要新增一套运维脚本"},
+        "成本": {"value": 4, "evidence": "演示假设：三年 TCO 在预算内"},
+        "可迁移性": {"value": 4, "evidence": "演示假设：导出格式需一次转换"}
+      }
+    },
+    {
+      "name": "RabbitMQ",
+      "familiarity_rank": 3,
+      "vetoes": {"合规": true, "维护": true, "许可": true, "可导出": true, "支持": true},
+      "scores": {
+        "功能匹配": {"value": 3.5, "evidence": "演示假设：事务与延迟消息都要插件"},
+        "成熟度": {"value": 5, "evidence": "演示假设：版本节奏与案例满足健康线"},
+        "性能与容量": {"value": 2.5, "evidence": "演示假设：约定负载下 P99 余量不足"},
+        "生态与人才": {"value": 4.5, "evidence": "演示假设：文档与客户端齐全"},
+        "运维复杂度": {"value": 4.5, "evidence": "演示假设：团队已有运维经验"},
+        "成本": {"value": 3.5, "evidence": "演示假设：扩容后的三年 TCO 偏高"},
+        "可迁移性": {"value": 4, "evidence": "演示假设：消息可导出"}
+      }
+    },
+    {
+      "name": "NewMQ",
+      "familiarity_rank": 4,
+      "vetoes": {"合规": true, "维护": false, "许可": true, "可导出": true, "支持": false},
+      "scores": {
+        "功能匹配": {"value": 5, "evidence": "演示假设：每项都给满分，用来检验否决优先"},
+        "成熟度": {"value": 5, "evidence": "演示假设：每项都给满分，用来检验否决优先"},
+        "性能与容量": {"value": 5, "evidence": "演示假设：每项都给满分，用来检验否决优先"},
+        "生态与人才": {"value": 5, "evidence": "演示假设：每项都给满分，用来检验否决优先"},
+        "运维复杂度": {"value": 5, "evidence": "演示假设：每项都给满分，用来检验否决优先"},
+        "成本": {"value": 5, "evidence": "演示假设：每项都给满分，用来检验否决优先"},
+        "可迁移性": {"value": 5, "evidence": "演示假设：每项都给满分，用来检验否决优先"}
+      }
+    }
+  ]
+}

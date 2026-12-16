@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-labelledby="t d">
+  <title id="t">数据出境流地图：三条出境通道与两个隐性出口</title>
+  <desc id="d">境内生产库和日志平台分别流向海外分析平台、海外监控 SaaS 和境外灾备，每条线都要标数据类型与合规路径。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <rect x="20" y="20" width="860" height="380" rx="14" fill="#ffffff" stroke="#d6d3d1" stroke-width="1.5"/>
+  <text x="44" y="52" font-family="sans-serif" font-size="20" font-weight="700" fill="#1f2937">先把「流」画出来，才谈得上合规</text>
+  <text x="44" y="78" font-family="sans-serif" font-size="13" fill="#6b7280">图例：实线 = 已申报通道；虚线 = 容易漏掉的隐性出口</text>
+
+  <rect x="52" y="120" width="170" height="70" rx="10" fill="#e0f2f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="137" y="148" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#0f766e">境内生产库</text>
+  <text x="137" y="172" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#374151">user_id / phone / 金额</text>
+
+  <rect x="52" y="240" width="170" height="70" rx="10" fill="#e0f2f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="137" y="268" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#0f766e">境内日志平台</text>
+  <text x="137" y="292" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#374151">ip / device_id / 请求体</text>
+
+  <rect x="360" y="112" width="190" height="78" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="455" y="140" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">海外分析平台（美国）</text>
+  <text x="455" y="164" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#374151">路径：标准合同 + 脱敏</text>
+  <text x="455" y="182" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6b7280">12 万人 → 合同或认证</text>
+
+  <rect x="360" y="232" width="190" height="78" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="455" y="260" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#b45309">海外监控 SaaS（新加坡）</text>
+  <text x="455" y="284" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#374151">ip / device_id 随请求体出去</text>
+  <text x="455" y="302" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#92400e">隐性出口：最容易被漏登记</text>
+
+  <rect x="640" y="172" width="200" height="78" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="740" y="200" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="700" fill="#b45309">境外灾备副本</text>
+  <text x="740" y="224" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#374151">备份和副本也属于出境</text>
+  <text x="740" y="242" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#92400e">只评估主库 = 漏掉一半</text>
+
+  <path d="M222 148 L350 148" fill="none" stroke="#0f766e" stroke-width="2.5" marker-end="url(#arrow-teal)"/>
+  <path d="M222 262 C285 262 300 262 350 262" fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-amber)"/>
+  <path d="M550 190 C600 190 600 210 638 210" fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow-amber)"/>
+
+  <rect x="52" y="340" width="788" height="36" rx="8" fill="#f3f4f6" stroke="#e5e7eb"/>
+  <text x="68" y="364" font-family="sans-serif" font-size="13" fill="#374151">判据：每一条指向境外的线，都要回答「什么字段、多少条、谁接收、走哪条路、有什么保护」。</text>
+
+  <defs>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

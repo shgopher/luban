@@ -1,0 +1,114 @@
+=== env.txt ===
+HOST=decn2JoL49VcE
+Linux 6.8.0-48-generic
+go version go1.24.5 linux/amd64
+Docker version 29.10.2, build 57d3ebd
+IMAGE=golang:1.24-alpine
+=== remote-docker-bad-swap.txt ===
+MODE=观察
+RESULT=拒绝 exit=7
+REASON=换出项 "REQ-9999" 不在基线中；答不出减哪一条就是延期
+exit=7
+=== remote-docker-emergency.txt ===
+MODE=观察
+RESULT=拒绝 exit=6
+REASON=紧急通道没有写明复议条件；必须留复发条件供复盘
+exit=6
+=== remote-docker-good.txt ===
+MODE=观察
+CR=CR-2026-041 通道=swap 代价=3 人日 换出=REQ-1043
+必填=7/7 影响八项=8/8 分级=I 审批=产品负责人,技术负责人,架构评审,业务负责人
+生效=迭代 24 第 1 周 退路=特性开关 invoice.tax_check=false
+LEDGER=未写入（默认只读观察）
+GATE=放行 决策已留痕，可执行等价交换并更新验收标准
+RESULT=通过 exit=0
+exit=0
+MODE=落账
+CR=CR-2026-041 通道=swap 代价=3 人日 换出=REQ-1043
+必填=7/7 影响八项=8/8 分级=I 审批=产品负责人,技术负责人,架构评审,业务负责人
+生效=迭代 24 第 1 周 退路=特性开关 invoice.tax_check=false
+LEDGER=ledger-docker.jsonl 追加 outcome=放行
+GATE=放行 决策已留痕，可执行等价交换并更新验收标准
+RESULT=通过 exit=0
+apply_exit=0
+MODE=撤回
+CR=CR-2026-041 通道=swap 代价=3 人日 换出=REQ-1043
+必填=7/7 影响八项=8/8 分级=I 审批=产品负责人,技术负责人,架构评审,业务负责人
+生效=迭代 24 第 1 周 退路=特性开关 invoice.tax_check=false
+LEDGER=ledger-docker.jsonl 追加 outcome=撤销
+GATE=已撤回，原交换不执行；旧记录保留供追溯
+RESULT=通过 exit=0
+withdraw_exit=0
+{"cr":"CR-2026-041","outcome":"放行"}
+{"cr":"CR-2026-041","outcome":"撤销"}
+{"cr":"CR-2026-041","outcome":"放行"}
+{"cr":"CR-2026-041","outcome":"撤销"}
+=== remote-docker-missing.txt ===
+MODE=观察
+RESULT=拒绝 exit=3
+REASON=必填缺失=[trade_off] 影响八项缺失=[downstream slo]；缺一项就不能定价
+exit=3
+=== remote-docker-principle.txt ===
+基线 10 人日：REQ-1041=4 REQ-1042=3 REQ-1043=3 | 容量 10 人日
+直接加：10+3=13，超出 3 人日 -> 拒绝
+等量交换：换出 REQ-1043，换入 CR-2026-041，10-3+3=10，容量余 0 人日 -> 放行
+同一条 3 人日变更的阶段代价（经典倍数量级）：
+需求 3 人日 × 1 = 3 人日
+设计 3 人日 × 4 = 12 人日
+编码 3 人日 × 10 = 30 人日
+测试 3 人日 × 35 = 105 人日
+上线后 3 人日 × 100 = 300 人日
+=== remote-native-bad-swap.txt ===
+MODE=观察
+RESULT=拒绝 exit=7
+REASON=换出项 "REQ-9999" 不在基线中；答不出减哪一条就是延期
+exit=7
+=== remote-native-emergency.txt ===
+MODE=观察
+RESULT=拒绝 exit=6
+REASON=紧急通道没有写明复议条件；必须留复发条件供复盘
+exit=6
+=== remote-native-good.txt ===
+MODE=观察
+CR=CR-2026-041 通道=swap 代价=3 人日 换出=REQ-1043
+必填=7/7 影响八项=8/8 分级=I 审批=产品负责人,技术负责人,架构评审,业务负责人
+生效=迭代 24 第 1 周 退路=特性开关 invoice.tax_check=false
+LEDGER=未写入（默认只读观察）
+GATE=放行 决策已留痕，可执行等价交换并更新验收标准
+RESULT=通过 exit=0
+exit=0
+MODE=落账
+CR=CR-2026-041 通道=swap 代价=3 人日 换出=REQ-1043
+必填=7/7 影响八项=8/8 分级=I 审批=产品负责人,技术负责人,架构评审,业务负责人
+生效=迭代 24 第 1 周 退路=特性开关 invoice.tax_check=false
+LEDGER=ledger-native.jsonl 追加 outcome=放行
+GATE=放行 决策已留痕，可执行等价交换并更新验收标准
+RESULT=通过 exit=0
+apply_exit=0
+MODE=撤回
+CR=CR-2026-041 通道=swap 代价=3 人日 换出=REQ-1043
+必填=7/7 影响八项=8/8 分级=I 审批=产品负责人,技术负责人,架构评审,业务负责人
+生效=迭代 24 第 1 周 退路=特性开关 invoice.tax_check=false
+LEDGER=ledger-native.jsonl 追加 outcome=撤销
+GATE=已撤回，原交换不执行；旧记录保留供追溯
+RESULT=通过 exit=0
+withdraw_exit=0
+{"cr":"CR-2026-041","outcome":"放行"}
+{"cr":"CR-2026-041","outcome":"撤销"}
+{"cr":"CR-2026-041","outcome":"放行"}
+{"cr":"CR-2026-041","outcome":"撤销"}
+=== remote-native-missing.txt ===
+MODE=观察
+RESULT=拒绝 exit=3
+REASON=必填缺失=[trade_off] 影响八项缺失=[downstream slo]；缺一项就不能定价
+exit=3
+=== remote-native-principle.txt ===
+基线 10 人日：REQ-1041=4 REQ-1042=3 REQ-1043=3 | 容量 10 人日
+直接加：10+3=13，超出 3 人日 -> 拒绝
+等量交换：换出 REQ-1043，换入 CR-2026-041，10-3+3=10，容量余 0 人日 -> 放行
+同一条 3 人日变更的阶段代价（经典倍数量级）：
+需求 3 人日 × 1 = 3 人日
+设计 3 人日 × 4 = 12 人日
+编码 3 人日 × 10 = 30 人日
+测试 3 人日 × 35 = 105 人日
+上线后 3 人日 × 100 = 300 人日

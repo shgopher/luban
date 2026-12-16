@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350" role="img" aria-label="报销流程的池、泳道、任务、网关、消息流与一个没有泳道的孤儿提醒任务">
+  <rect width="680" height="350" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">一张 BPMN 图先分「谁」，再连「先做什么」</text>
+  <text x="24" y="50" font-family="sans-serif" font-size="12" fill="#57534e">池 = 一个参与方；泳道 = 池里的责任人；实线箭头 = 同池顺序流；虚线箭头 = 跨池消息流</text>
+
+  <rect x="24" y="64" width="520" height="242" rx="6" fill="#fff" stroke="#0f766e"/>
+  <text x="34" y="82" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f766e">主池：报销审批</text>
+
+  <rect x="34" y="90" width="500" height="42" rx="4" fill="#f6faf9" stroke="#cbd5d1"/>
+  <text x="42" y="106" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8">员工泳道</text>
+  <rect x="130" y="96" width="110" height="28" rx="14" fill="#fff" stroke="#1d4ed8"/>
+  <text x="142" y="115" font-family="sans-serif" font-size="11" fill="#1d4ed8">提交报销单</text>
+  <text x="252" y="115" font-family="sans-serif" font-size="16" fill="#0f766e">→</text>
+  <rect x="272" y="96" width="110" height="28" rx="14" fill="#fff" stroke="#1d4ed8"/>
+  <text x="284" y="115" font-family="sans-serif" font-size="11" fill="#1d4ed8">退回修改</text>
+  <text x="392" y="115" font-family="sans-serif" font-size="11" fill="#57534e">驳回时走这条支路</text>
+
+  <rect x="34" y="138" width="500" height="42" rx="4" fill="#f6faf9" stroke="#cbd5d1"/>
+  <text x="42" y="154" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8">主管泳道</text>
+  <rect x="130" y="144" width="110" height="28" rx="14" fill="#fff" stroke="#1d4ed8"/>
+  <text x="142" y="163" font-family="sans-serif" font-size="11" fill="#1d4ed8">主管审批</text>
+  <path d="M240 158 L266 158" stroke="#0f766e" stroke-width="1.5" fill="none"/>
+  <rect x="266" y="145" width="26" height="26" fill="#fff" stroke="#b45309"/>
+  <path d="M272 151 L286 165 M286 151 L272 165" stroke="#b45309" stroke-width="1.2"/>
+  <text x="300" y="163" font-family="sans-serif" font-size="11" fill="#b45309">排他网关：通过 / 驳回</text>
+
+  <rect x="34" y="186" width="500" height="42" rx="4" fill="#f6faf9" stroke="#cbd5d1"/>
+  <text x="42" y="202" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8">法务泳道</text>
+  <rect x="130" y="192" width="110" height="28" rx="14" fill="#fff" stroke="#1d4ed8"/>
+  <text x="142" y="211" font-family="sans-serif" font-size="11" fill="#1d4ed8">法务会签</text>
+  <text x="252" y="211" font-family="sans-serif" font-size="11" fill="#57534e">金额 ≥ 1 万才激活，与财务复核并行</text>
+
+  <rect x="34" y="234" width="500" height="62" rx="4" fill="#f6faf9" stroke="#cbd5d1"/>
+  <text x="42" y="250" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1d4ed8">财务泳道</text>
+  <rect x="130" y="242" width="92" height="26" rx="13" fill="#fff" stroke="#1d4ed8"/>
+  <text x="138" y="260" font-family="sans-serif" font-size="11" fill="#1d4ed8">财务复核</text>
+  <text x="232" y="260" font-family="sans-serif" font-size="12" fill="#0f766e">→</text>
+  <rect x="248" y="242" width="92" height="26" rx="13" fill="#fff" stroke="#1d4ed8"/>
+  <text x="258" y="260" font-family="sans-serif" font-size="11" fill="#1d4ed8">打款指令</text>
+  <text x="352" y="260" font-family="sans-serif" font-size="11" fill="#57534e">等回执或 30 分钟超时</text>
+  <rect x="130" y="274" width="92" height="16" rx="3" fill="#fef3c7" stroke="#b45309"/>
+  <text x="134" y="286" font-family="sans-serif" font-size="9" fill="#b45309">孤儿：催办提醒</text>
+
+  <rect x="24" y="320" width="632" height="24" rx="4" fill="#fbf3e8" stroke="#b45309"/>
+  <text x="34" y="337" font-family="sans-serif" font-size="11" fill="#b45309">银行池：银行转账（消息流跨池发送，回执再以消息流回来）——不是同池顺序流</text>
+
+  <path d="M500 220 L560 220 L560 322" stroke="#b45309" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+  <path d="M560 318 L556 310 M560 318 L564 310" stroke="#b45309" stroke-width="1.2" fill="none"/>
+</svg>

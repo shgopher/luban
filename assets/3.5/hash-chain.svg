@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="四条审计事件的哈希链，改第二条会导致哈希不符，删第三条会导致前一条哈希对不上">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#0f766e">哈希链：上一条的 Hash 就是下一条的 Prev</text>
+  <text x="24" y="54" font-family="system-ui, sans-serif" font-size="12" fill="#1f2937">genesis = 00000000（固定全 0，不是任何事件的哈希）；下面只写哈希前 8 位</text>
+  <g font-family="monospace" font-size="12">
+    <rect x="24" y="72" width="140" height="76" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="94" y="94" text-anchor="middle" fill="#0f766e" font-weight="700">seq=1 alice</text>
+    <text x="94" y="114" text-anchor="middle" fill="#1f2937">prev=00000000</text>
+    <text x="94" y="134" text-anchor="middle" fill="#1f2937">hash=beb075f9</text>
+    <rect x="186" y="72" width="140" height="76" rx="8" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+    <text x="256" y="94" text-anchor="middle" fill="#b45309" font-weight="700">seq=2 bob</text>
+    <text x="256" y="114" text-anchor="middle" fill="#1f2937">prev=beb075f9</text>
+    <text x="256" y="134" text-anchor="middle" fill="#1f2937">hash=23663b47</text>
+    <rect x="348" y="72" width="140" height="76" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="418" y="94" text-anchor="middle" fill="#0f766e" font-weight="700">seq=3 carol</text>
+    <text x="418" y="114" text-anchor="middle" fill="#1f2937">prev=23663b47</text>
+    <text x="418" y="134" text-anchor="middle" fill="#1f2937">hash=1b05f2f4</text>
+    <rect x="510" y="72" width="140" height="76" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="580" y="94" text-anchor="middle" fill="#0f766e" font-weight="700">seq=4 dave</text>
+    <text x="580" y="114" text-anchor="middle" fill="#1f2937">prev=1b05f2f4</text>
+    <text x="580" y="134" text-anchor="middle" fill="#1f2937">hash=a1b6fc20</text>
+  </g>
+  <g stroke="#1d4ed8" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
+    <path d="M166 110 L184 110"/>
+    <path d="M328 110 L346 110"/>
+    <path d="M490 110 L508 110"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui, sans-serif" font-size="13">
+    <rect x="24" y="178" width="626" height="46" rx="8" fill="#fdecea" stroke="#b45309"/>
+    <text x="40" y="199" fill="#b45309" font-weight="700">改第 2 条</text>
+    <text x="40" y="216" fill="#1f2937">把 result 从 success 改成 denied，却不重算 hash → 本条 hash mismatch，当场发现</text>
+    <rect x="24" y="236" width="626" height="46" rx="8" fill="#fdecea" stroke="#b45309"/>
+    <text x="40" y="257" fill="#b45309" font-weight="700">删第 3 条</text>
+    <text x="40" y="274" fill="#1f2937">第 4 条的 prev 还是 1b05f2f4，但前一条已是 23663b47 → prev mismatch，当场发现</text>
+  </g>
+</svg>

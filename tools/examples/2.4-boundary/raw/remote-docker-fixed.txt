@@ -1,0 +1,52 @@
+##### DOCKER golang:1.24-alpine (fixed GO111MODULE) #####
+--- docker prod build ---
+go version go1.24.13 linux/amd64
+build_ok
+docker_build_rc=0
+--- docker prod boundary.json observe ---
+决策=BOUND-DEMO-COUPON-2026
+每日跨域调用次数     切前  240002  切后  30045  变化 -87.5%
+每日跨域强一致写入对 切前  120000  切后  30000  变化 -75.0%
+边界被依赖数（fan-in）：
+  营销域  切前 3  切后 0
+  交易域  切前 1  切后 4
+  财务域  切前 0  切后 0
+需交易域发版的变更  切前 0 次/周  切后 10 次/周（能力 5 次/周，缺口 +5 次/周）
+五问=全过（解释权、频率、事务、一致性、团队均通过）
+ADR=未写入（observe）
+exit=0
+rc=0
+--- docker prod boundary-hardfail.json observe ---
+决策=BOUND-DEMO-HARDFAIL
+每日跨域调用次数     切前  240002  切后  30045  变化 -87.5%
+每日跨域强一致写入对 切前  120000  切后  30000  变化 -75.0%
+边界被依赖数（fan-in）：
+  营销域  切前 3  切后 0
+  交易域  切前 1  切后 4
+  财务域  切前 0  切后 0
+需交易域发版的变更  切前 0 次/周  切后 10 次/周（能力 5 次/周，缺口 +5 次/周）
+门禁=否决（硬约束：解释权/事务边界有「否」）
+exit=4
+rc=4
+--- docker prod boundary-badthreshold.json observe ---
+配置错：threshold 越界：1.6，需在 (0,1]
+rc=2
+--- docker prod nope.json observe ---
+缺文件：nope.json (open nope.json: no such file or directory)
+rc=3
+--- docker prod write ADR ---
+决策=BOUND-DEMO-COUPON-2026
+每日跨域调用次数     切前  240002  切后  30045  变化 -87.5%
+每日跨域强一致写入对 切前  120000  切后  30000  变化 -75.0%
+边界被依赖数（fan-in）：
+  营销域  切前 3  切后 0
+  交易域  切前 1  切后 4
+  财务域  切前 0  切后 0
+需交易域发版的变更  切前 0 次/周  切后 10 次/周（能力 5 次/周，缺口 +5 次/周）
+五问=全过（解释权、频率、事务、一致性、团队均通过）
+ADR=写入 boundary-decision.md
+exit=0
+write_rc=0
+--- ADR content ---
+# BOUND-DEMO-COUPON-2026
+五问全过，判纵向切；保留券模板/规则在营销，券实例/核销在交易。

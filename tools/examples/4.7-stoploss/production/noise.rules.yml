@@ -1,0 +1,12 @@
+groups:
+  - name: order-stoploss-no-window
+    rules:
+      # 反例：没有 for，任何一次采样超阈就 firing。
+      - alert: OrderCreateP99High
+        expr: order_create_p99_ms > 500
+        labels:
+          severity: page
+          owner: trade-tl
+        annotations:
+          summary: "订单 P99 连续 3 分钟超 500ms，触发 D-2026-041 止损单"
+          action: "切回单库写入"

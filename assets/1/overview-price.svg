@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" width="680" height="260" font-family="-apple-system, 'PingFang SC', sans-serif">
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <text x="340" y="29" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">变更标价：先放进容量，再换出，最后看越晚越贵</text>
+
+  <rect x="20" y="48" width="310" height="96" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="175" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">基线 10 人日 · 容量 10 人日</text>
+  <text x="175" y="96" text-anchor="middle" font-size="11" fill="#1e3a8a">REQ-1041=4 · REQ-1042=3 · REQ-1043=3</text>
+  <text x="175" y="122" text-anchor="middle" font-size="11" fill="#dc2626">直接加：10+3=13，超 3 → 拒绝</text>
+  <text x="175" y="139" text-anchor="middle" font-size="11" fill="#0f766e">换出 1043 换入变更：10-3+3=10 → 放行</text>
+
+  <rect x="342" y="48" width="318" height="96" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.5"/>
+  <text x="501" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">同一条 3 人日变更，越晚越贵</text>
+  <text x="360" y="98" font-size="10.5" fill="#92400e">需求 ×1</text><rect x="430" y="88" width="6" height="10" fill="#0f766e"/>
+  <text x="452" y="98" font-size="10.5" fill="#1f2937">3 人日</text>
+  <text x="360" y="116" font-size="10.5" fill="#92400e">设计 ×4</text><rect x="430" y="106" width="24" height="10" fill="#0f766e"/>
+  <text x="470" y="116" font-size="10.5" fill="#1f2937">12</text>
+  <text x="360" y="134" font-size="10.5" fill="#92400e">编码 ×10</text><rect x="430" y="124" width="60" height="10" fill="#b45309"/>
+  <text x="506" y="134" font-size="10.5" fill="#1f2937">30</text>
+
+  <line x1="20" y1="162" x2="660" y2="162" stroke="#e2e8f0"/>
+  <text x="340" y="186" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b45309">阶段代价（经典倍数量级，教学用非实测）</text>
+  <g font-size="10.5" fill="#92400e" text-anchor="middle">
+    <text x="90" y="214">需求</text><text x="222" y="214">设计</text><text x="354" y="214">编码</text><text x="486" y="214">测试</text><text x="615" y="214">上线后</text>
+    <text x="90" y="234" font-weight="700" fill="#1f2937">3</text>
+    <text x="222" y="234" font-weight="700" fill="#1f2937">12</text>
+    <text x="354" y="234" font-weight="700" fill="#1f2937">30</text>
+    <text x="486" y="234" font-weight="700" fill="#1f2937">105</text>
+    <text x="615" y="234" font-weight="700" fill="#1f2937">300</text>
+  </g>
+  <text x="340" y="253" text-anchor="middle" font-size="10" fill="#64748b">上线后改同一处，是需求阶段的 100 倍；所以先标价再决定加不加</text>
+</svg>

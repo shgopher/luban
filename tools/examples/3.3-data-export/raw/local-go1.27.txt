@@ -1,0 +1,33 @@
+=== LOCAL GO ===
+go version go1.27.1 darwin/arm64
+=== VET ===
+vet_ok
+=== PRINCIPLE ===
+C1 ciio=true important=false pi=1 sensitive=0 -> ASSESSMENT (reg7)
+C2 ciio=false important=false pi=99999 sensitive=0 -> EXEMPT (reg5.4)
+C3 ciio=false important=false pi=100000 sensitive=0 -> CONTRACT_OR_CERT (reg8)
+C4 ciio=false important=false pi=1000000 sensitive=0 -> ASSESSMENT (reg7)
+C5 ciio=false important=false pi=0 sensitive=10000 -> ASSESSMENT (reg7)
+C6 ciio=false important=false pi=0 sensitive=9999 -> CONTRACT_OR_CERT (reg8)
+C7 ciio=false important=true pi=1 sensitive=0 -> ASSESSMENT (reg7)
+SPLIT 600000+500000=1100000 -> ASSESSMENT (art20-no-split)
+=== GOOD ===
+f1 route=CONTRACT_OR_CERT declared=标准合同 status=OK
+f2 route=NO_PI declared=不涉及个人信息 status=OK
+f3 route=EXEMPT declared=豁免 status=OK
+SUMMARY policy=cn-crossborder-2026.09 sha256=1ae0076b6350268a79c6a6446561751a87e5aa26046df3a656feb278dc87f880 flows=3 issues=0 exit=0
+EVIDENCE /tmp/luban33-good.json
+good_exit=0
+=== BAD ===
+b1 route=CONTRACT_OR_CERT declared=认证 status=BLOCK
+b2 route=CONTRACT_OR_CERT declared=认证 status=OK
+b3 route=ASSESSMENT declared=标准合同 status=BLOCK
+ISSUE b1 missing_safeguards
+ISSUE b3 path_mismatch want=ASSESSMENT got=标准合同
+ISSUE analytics-us/US split_evasion n=2 sum_pi=1100000 sum_sensitive=0
+SUMMARY policy=cn-crossborder-2026.09 sha256=1ae0076b6350268a79c6a6446561751a87e5aa26046df3a656feb278dc87f880 flows=3 issues=3 exit=1
+EVIDENCE /tmp/luban33-bad.json
+bad_exit=1
+=== SHA LOCK ===
+POLICY_SHA_MISMATCH got=1ae0076b6350268a79c6a6446561751a87e5aa26046df3a656feb278dc87f880 want=0000000000000000000000000000000000000000000000000000000000000000 exit=3
+sha_lock_exit=3

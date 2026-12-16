@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="加权打分的手算：B 的五个维度分乘以默认权重后相加得到 7.70，展示每一项的贡献">
+  <title id="title">加权打分：把五个维度压成一个分数</title>
+  <desc id="desc">以 B 为例，功能 7 乘 0.30、稳定 9 乘 0.25、合规 9 乘 0.20、成本 5 乘 0.15、服务 8 乘 0.10，五项贡献相加得 7.70。每一项贡献 = 维度分 × 权重。</desc>
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <text x="450" y="40" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">加权打分：每一项贡献 = 维度分 × 权重，再加总</text>
+  <text x="450" y="66" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">以 B 手算：7.70 不是拍出来的，是五项贡献一笔笔加出来的</text>
+
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14">
+    <!-- 表头 -->
+    <rect x="40" y="92" width="820" height="40" rx="6" fill="#0f766e"/>
+    <text x="60" y="118" font-size="14" font-weight="700" fill="#ffffff">维度</text>
+    <text x="230" y="118" font-size="14" font-weight="700" fill="#ffffff">B 的维度分</text>
+    <text x="430" y="118" font-size="14" font-weight="700" fill="#ffffff">默认权重</text>
+    <text x="640" y="118" font-size="14" font-weight="700" fill="#ffffff">贡献 = 分 × 权重</text>
+
+    <!-- 行 -->
+    <g fill="#374151">
+      <rect x="40" y="134" width="820" height="40" fill="#ffffff" stroke="#e5e7eb"/>
+      <text x="60" y="160">功能</text><text x="230" y="160">7</text><text x="430" y="160">0.30</text><text x="640" y="160" fill="#0f766e" font-weight="700">2.10</text>
+      <rect x="40" y="174" width="820" height="40" fill="#f9fafb" stroke="#e5e7eb"/>
+      <text x="60" y="200">稳定</text><text x="230" y="200">9</text><text x="430" y="200">0.25</text><text x="640" y="200" fill="#0f766e" font-weight="700">2.25</text>
+      <rect x="40" y="214" width="820" height="40" fill="#ffffff" stroke="#e5e7eb"/>
+      <text x="60" y="240">安全合规</text><text x="230" y="240">9</text><text x="430" y="240">0.20</text><text x="640" y="240" fill="#0f766e" font-weight="700">1.80</text>
+      <rect x="40" y="254" width="820" height="40" fill="#f9fafb" stroke="#e5e7eb"/>
+      <text x="60" y="280">成本</text><text x="230" y="280">5</text><text x="430" y="280">0.15</text><text x="640" y="280" fill="#0f766e" font-weight="700">0.75</text>
+      <rect x="40" y="294" width="820" height="40" fill="#ffffff" stroke="#e5e7eb"/>
+      <text x="60" y="320">服务</text><text x="230" y="320">8</text><text x="430" y="320">0.10</text><text x="640" y="320" fill="#0f766e" font-weight="700">0.80</text>
+    </g>
+
+    <!-- 合计 -->
+    <rect x="40" y="336" width="820" height="46" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="366" font-size="15" font-weight="700" fill="#0f766e">B 总分</text>
+    <text x="430" y="366" font-size="13" fill="#374151">权重和 = 1.00</text>
+    <text x="640" y="366" font-size="17" font-weight="700" fill="#0f766e">2.10+2.25+1.80+0.75+0.80 = 7.70</text>
+  </g>
+  <text x="450" y="404" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1d4ed8">权重之和必须是 1；漏一项（如服务记 0）分数被整体压低，B 的领先从 0.15 缩到 0.05</text>
+</svg>

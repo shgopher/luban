@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" role="img" aria-label="提交订单用例的主流程五步，以及从校验库存、锁库存、跳转支付三个位置长出的备选流和异常流，说明用例的价值在分支有归宿">
+  <rect width="880" height="400" fill="#fcfbf8"/>
+  <text x="440" y="36" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="700" fill="#1f2937">主流程只是及格线：分支有没有归宿，才决定系统质量</text>
+
+  <g font-family="sans-serif" font-size="13">
+    <text x="30" y="78" font-size="15" font-weight="700" fill="#0f766e">主流程（成功路径）</text>
+    <g fill="#ffffff" stroke="#0f766e" stroke-width="2">
+      <rect x="30" y="94" width="130" height="52" rx="9"/>
+      <rect x="205" y="94" width="130" height="52" rx="9"/>
+      <rect x="380" y="94" width="130" height="52" rx="9"/>
+      <rect x="555" y="155" width="130" height="52" rx="12"/>
+      <rect x="730" y="155" width="120" height="52" rx="9"/>
+      <rect x="555" y="245" width="130" height="52" rx="9"/>
+    </g>
+    <g font-size="13" text-anchor="middle" fill="#374151">
+      <text x="95" y="124">1 校验参数</text>
+      <text x="270" y="124">2 校验库存</text>
+      <text x="445" y="124">3 锁定库存</text>
+      <text x="620" y="187">4 生成订单</text>
+      <text x="790" y="187">5 跳转支付</text>
+      <text x="620" y="277" font-weight="700" fill="#b45309">入库并置待支付</text>
+    </g>
+    <g stroke="#0f766e" stroke-width="2" fill="none">
+      <path d="M160 120 L205 120"/><path d="M335 120 L380 120"/>
+      <path d="M510 120 L555 120"/><path d="M620 148 L620 236"/>
+      <path d="M690 165 L730 190"/>
+    </g>
+
+    <text x="24" y="285" font-size="14" font-weight="700" fill="#1d4ed8">备选流（另一条成功路径）</text>
+    <rect x="24" y="296" width="395" height="20" fill="#1d4ed8" fill-opacity="0.08"/>
+    <text x="34" y="311" font-size="12" fill="#1d4ed8">3a 库存不足 → 提示缺货，回购物车；4a 有未支付订单 → 合并或先支付</text>
+
+    <text x="470" y="285" font-size="14" font-weight="700" fill="#b45309">异常流（失败路径）</text>
+    <rect x="470" y="296" width="390" height="20" fill="#b45309" fill-opacity="0.08"/>
+    <text x="480" y="311" font-size="12" fill="#b45309">3b 锁库存超时 → 重试 2 次；5a 网关不可用 → 订单待支付，30 分钟后释放</text>
+  </g>
+</svg>

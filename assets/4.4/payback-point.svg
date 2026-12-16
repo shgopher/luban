@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" role="img" aria-label="自建与买的累计成本曲线在第26个月交叉，交叉点随订阅涨幅和用量增长移动">
+  <title id="title">回本点：两条累计成本曲线的交叉</title>
+  <desc id="desc">自建起点高（初始 200 万）但月成本涨得慢，买起点低（40 万）但订阅随涨价与用量跳档涨得快；两条累计曲线在第 26 个月交叉，之后自建更省；交叉点随订阅涨幅从 20 月摆到 32 月甚至不回本。</desc>
+  <rect width="900" height="440" fill="#fcfbf8"/>
+  <text x="450" y="38" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#1f2937">回本点不是一句「长期自建便宜」，是两条累计曲线相交的那个月</text>
+  <text x="450" y="62" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6b7280">自建起点高、涨得慢；买起点低、涨得快——交叉之后自建才反超</text>
+
+  <g font-family="system-ui, sans-serif">
+    <!-- axes -->
+    <line x1="90" y1="360" x2="820" y2="360" stroke="#374151" stroke-width="1.5"/>
+    <line x1="90" y1="360" x2="90" y2="100" stroke="#374151" stroke-width="1.5"/>
+    <text x="820" y="382" text-anchor="end" font-size="13" fill="#374151">月份</text>
+    <text x="84" y="100" text-anchor="end" font-size="13" fill="#374151">累计成本</text>
+    <!-- buy curve (steep): from 40 to 1965 -->
+    <path d="M90 340 C 300 320, 500 260, 820 120" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+    <!-- self curve (gentle): from 200 to 1750, crosses around month 26 (~ x=600) -->
+    <path d="M90 312 C 300 290, 500 220, 820 150" fill="none" stroke="#0f766e" stroke-width="3"/>
+    <!-- crossing marker -->
+    <circle cx="632" cy="216" r="7" fill="#b45309"/>
+    <line x1="632" y1="216" x2="632" y2="360" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="640" y="208" font-size="14" font-weight="700" fill="#b45309">第 26 月交叉</text>
+    <text x="640" y="230" font-size="12" fill="#b45309">之后自建累计更低</text>
+    <!-- labels -->
+    <rect x="700" y="104" width="120" height="26" rx="5" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="760" y="122" text-anchor="middle" font-size="13" fill="#1d4ed8">买（涨得快）</text>
+    <rect x="700" y="136" width="120" height="26" rx="5" fill="#e6f4f1" stroke="#0f766e"/>
+    <text x="760" y="154" text-anchor="middle" font-size="13" fill="#0f766e">自建（涨得慢）</text>
+    <text x="96" y="352" font-size="12" fill="#6b7280">0</text>
+    <text x="100" y="330" font-size="12" fill="#0f766e">自建初始 200</text>
+    <text x="100" y="350" font-size="12" fill="#1d4ed8">买初始 40</text>
+    <text x="812" y="364" text-anchor="end" font-size="12" fill="#6b7280">36</text>
+  </g>
+
+  <g font-family="system-ui, sans-serif">
+    <rect x="90" y="398" width="730" height="30" rx="6" fill="#fef3c7"/>
+    <text x="102" y="418" font-size="13" fill="#78350f">同一套自建参数，订阅年涨幅 × 用量增长一变，交叉点从 20 月摆到 32 月，最差格干脆不交叉（买更省）</text>
+  </g>
+</svg>

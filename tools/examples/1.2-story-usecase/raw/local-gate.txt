@@ -1,0 +1,15 @@
+ENV Darwin 24.6.0 | go version go1.27.1 darwin/arm64
+=== GATE PASS ===
+STORY_FILE=stories.tsv SHA256_12=4cc5e4fff053
+CASE_FILE=cases.tsv SHA256_12=73d5d1c5368e
+STORY[S1] ROLE=已下单未支付的买家 VALUE=把占用的库存释放给其他买家
+FEATURE=order_cancel.feature GIVEN=2 WHEN=2 THEN=2 NEGATIVE=1
+CASE[提交订单] MAIN=5 ALT=1 EXC=2 POST=订单已创建且库存已锁定
+STORIES=1 CASES=1
+GATE_EXIT=0 REASON=PASS
+GATE_EXIT=0
+=== GATE FAIL ===
+STORY_FILE=bad-value.tsv SHA256_12=e302db03f068
+CASE_FILE=cases.tsv SHA256_12=73d5d1c5368e
+GATE_EXIT=2 REASON=WEAK_VALUE
+GATE_EXIT=2

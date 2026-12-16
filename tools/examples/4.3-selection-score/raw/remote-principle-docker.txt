@@ -1,0 +1,11 @@
+$ docker run --rm -v /root/luban43-20261216:/work -w /work golang:1.24-alpine go run principle/main.go
+=== 先定尺子 ===
+权重和=100 标尺=5 平手带=10%
+=== 先过否决 ===
+NewMQ 各维满分=100.0，但维护=false、支持=false → 否决，不参与打分
+=== 打分与平手 ===
+Kafka=86.0 RocketMQ=82.5 RabbitMQ=78.5
+首名=Kafka 次名=RocketMQ 分差=3.5 相对分差=4.1% → 平手（带=10%）
+=== 敏感度 ===
+成熟度-10 → 功能匹配+10：Kafka=82.0 RocketMQ=82.5 → 首名=RocketMQ
+exit=0

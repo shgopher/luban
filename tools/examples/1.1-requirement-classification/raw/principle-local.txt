@@ -1,0 +1,4 @@
+FR: FR-001 | 超过 30 分钟未支付 → 订单已取消并释放库存
+NFR 可验收=true | http_server_request_duration_seconds | p99<=200ms @ 100 并发
+CONSTRAINT: 订单数据不出境 | negotiable=false
+n=10 平均=48.1ms P99(rank=10)=400ms 判定=false

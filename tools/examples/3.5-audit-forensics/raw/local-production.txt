@@ -1,0 +1,48 @@
+== seed ==
+seeded 4 events -> audit.ndjson
+rc=0
+== verify good ==
+VERIFY OK: 4 events, 5 fields each, chain intact
+rc=0
+== seal dry-run ==
+DRY-RUN: would write audit.ndjson.sha256
+manifest for audit.ndjson
+sha256=9c43b360f5fae4d93799f4966bc35998ecc22e6d31156653220021750e45b604
+events=4
+window=2026-12-10T09:00:00Z..2026-12-10T09:11:00Z
+rc=0
+== tamper then verify ==
+tampered seq=2 result success->denied (hash left unchanged)
+VERIFY FAIL: seq 2 hash mismatch
+rc=2
+== restore ==
+seeded 4 events -> audit.ndjson
+== drop then verify ==
+dropped seq=3
+VERIFY FAIL: seq 4 prev mismatch got=1b05f2f4 want=23663b47
+rc=2
+== restore ==
+seeded 4 events -> audit.ndjson
+== blank then verify ==
+blanked seq=1 actor
+VERIFY FAIL: seq 1 missing Who/actor
+rc=3
+== restore ==
+seeded 4 events -> audit.ndjson
+== missing file ==
+VERIFY FAIL: open nope.ndjson: no such file or directory
+rc=4
+== seal real ==
+SEALED: audit.ndjson.sha256
+manifest for audit.ndjson
+sha256=9c43b360f5fae4d93799f4966bc35998ecc22e6d31156653220021750e45b604
+events=4
+window=2026-12-10T09:00:00Z..2026-12-10T09:11:00Z
+rc=0
+== manifest ==
+manifest for audit.ndjson
+sha256=9c43b360f5fae4d93799f4966bc35998ecc22e6d31156653220021750e45b604
+events=4
+window=2026-12-10T09:00:00Z..2026-12-10T09:11:00Z
+== first log line ==
+{"seq":1,"time":"2026-12-10T09:00:00Z","actor":"alice","action":"login","target":"web-console","result":"success","prev_hash":"0000000000000000","hash":"beb075f9050e4f6adf6f1e27870d6c41db71f6958cef545c1655785faf8b0c5b"}

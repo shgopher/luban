@@ -1,0 +1,77 @@
+ENV: decn2JoL49VcE "Ubuntu 24.04.1 LTS" go=go1.24.5 docker=29.10.2
+REDIS: redis_version:7.4.12
+=== [1] principle native ===
+== 合法性校验 ==
+phone    个人信息           basis=合同必需     consent=false -> 合同必需 通过
+id_card  敏感个人信息         basis=法定义务     consent=false -> 法定义务 通过
+face     敏感个人信息         basis=单独同意     consent=false -> 单独同意缺失，拦截
+addr     个人信息           basis=合同必需     consent=false -> 合同必需 通过
+== 对外查询（脱敏视图）==
+phone=138****5678
+id_card=110101********1234
+addr=北京市海淀区****
+== 删除清单（字段级副本并集）==
+主库 → 缓存 → 备份 → 日志 → 搜索索引
+字段 4 个，放行 3 个，需删除副本 5 处
+=== [2] principle docker ===
+== 合法性校验 ==
+phone    个人信息           basis=合同必需     consent=false -> 合同必需 通过
+id_card  敏感个人信息         basis=法定义务     consent=false -> 法定义务 通过
+face     敏感个人信息         basis=单独同意     consent=false -> 单独同意缺失，拦截
+addr     个人信息           basis=合同必需     consent=false -> 合同必需 通过
+== 对外查询（脱敏视图）==
+phone=138****5678
+id_card=110101********1234
+addr=北京市海淀区****
+== 删除清单（字段级副本并集）==
+主库 → 缓存 → 备份 → 日志 → 搜索索引
+字段 4 个，放行 3 个，需删除副本 5 处
+=== [3] prod seed (native) ===
+SET pi:u1001:main            OK
+SET pi:u1001:bak             OK
+SET pi:u1001:idx             OK
+SET pi:u1001:log             OK
+SET pi:u1001:cache           OK
+=== [4] prod raw ===
+pi:u1001:main            {"uid":"u1001","phone":"13812345678","id_card":"110101199001011234","face":"base64:AAA","addr":"北京市海淀区中关村1号","via":"主库"}
+pi:u1001:bak             {"uid":"u1001","phone":"13812345678","id_card":"110101199001011234","face":"base64:AAA","addr":"北京市海淀区中关村1号","via":"备份"}
+pi:u1001:idx             {"uid":"u1001","phone":"13812345678","id_card":"110101199001011234","face":"base64:AAA","addr":"北京市海淀区中关村1号","via":"搜索索引"}
+pi:u1001:log             {"uid":"u1001","phone":"13812345678","id_card":"110101199001011234","face":"base64:AAA","addr":"北京市海淀区中关村1号","via":"日志"}
+pi:u1001:cache           {"uid":"u1001","phone":"13812345678","id_card":"110101199001011234","face":"base64:AAA","addr":"北京市海淀区中关村1号","via":"缓存"}
+=== [5] prod export ===
+export (masked) for u1001
+  phone    138****5678
+  id_card  110101********1234
+  face     <omitted: no consent>
+  addr     北京市海淀区****
+=== [6] prod erase incomplete (FAIL PATH) ===
+DEL pi:u1001:main            -> 1
+DEL pi:u1001:bak             -> 1
+DEL pi:u1001:idx             -> 1
+DEL pi:u1001:cache           -> 1
+erased keys=4 from 4 copies
+rc=0
+=== [7] prod audit (residual) ===
+audit u1001: remaining keys=1
+  RESIDUAL pi:u1001:log
+rc=2
+=== [8] rollback reseed+erase full ===
+DEL pi:u1001:main            -> 1
+DEL pi:u1001:bak             -> 1
+DEL pi:u1001:idx             -> 1
+DEL pi:u1001:log             -> 1
+DEL pi:u1001:cache           -> 1
+erased keys=5 from 5 copies
+=== [9] prod audit (clean) ===
+audit u1001: remaining keys=0
+rc=0
+=== [10] prod docker seed+export ===
+export (masked) for u1001
+  phone    138****5678
+  id_card  110101********1234
+  face     <omitted: no consent>
+  addr     北京市海淀区****
+=== [11] prod docker erase incomplete + audit ===
+audit u1001: remaining keys=1
+  RESIDUAL pi:u1001:log
+rc=2

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-labelledby="t d">
+  <title id="t">变更单从提出到撤回的闭环</title>
+  <desc id="d">一张变更单依次经过来源、行为变化、八项影响、代价与换出、审批、生效窗口，最后进入观察、落账或撤回三种状态；每一步都留痕。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <g font-size="13" fill="#334155">
+    <rect x="30" y="40" width="120" height="54" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="42" y="62" font-weight="bold" fill="#0f766e">谁提的</text><text x="42" y="82">source</text>
+    <rect x="170" y="40" width="120" height="54" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="182" y="62" font-weight="bold" fill="#0f766e">改什么</text><text x="182" y="82">change</text>
+    <rect x="310" y="40" width="120" height="54" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+    <text x="322" y="62" font-weight="bold" fill="#b45309">影响八项</text><text x="322" y="82">impact</text>
+    <rect x="450" y="40" width="100" height="54" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+    <text x="462" y="62" font-weight="bold" fill="#b45309">代价</text><text x="462" y="82">cost</text>
+    <rect x="568" y="40" width="82" height="54" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+    <text x="578" y="62" font-weight="bold" fill="#b45309">换出</text><text x="578" y="82">trade_off</text>
+    <path d="M150 67 H170 M290 67 H310 M430 67 H450 M550 67 H568" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M609 94 C609 150 500 150 500 180" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="410" y="180" width="180" height="56" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="428" y="204" font-weight="bold" fill="#1d4ed8">谁批 + 何时生效</text>
+    <text x="428" y="224">approver / window</text>
+    <path d="M410 208 H330" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="160" y="180" width="170" height="56" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="176" y="204" font-weight="bold" fill="#1d4ed8">退路</text>
+    <text x="176" y="224">rollback / 观察 / 撤回</text>
+    <text x="40" y="280" font-size="12">观察模式只读；落账追加放行；撤回追加撤销且不删旧记录。</text>
+  </g>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#64748b"/></marker></defs>
+</svg>

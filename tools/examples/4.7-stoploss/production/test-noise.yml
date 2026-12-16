@@ -1,0 +1,16 @@
+# 反例一：证明「没有 for 时间窗」的行为。
+# 用 noise.rules.yml（无 for）跑：期望 t=3m 仍不告（按严格止损线的判据），
+# 实际会 firing，于是 FAILED —— 失败本身就是证据：没有时间窗，噪声也会叫。
+rule_files:
+  - noise.rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    name: "无时间窗：t=3m 噪声就 firing（期望不告，必然 FAILED）"
+    input_series:
+      - series: 'order_create_p99_ms{job="order"}'
+        values: '420 480 530 610 520 505 460 445 430 415'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrderCreateP99High
+        exp_alerts: []

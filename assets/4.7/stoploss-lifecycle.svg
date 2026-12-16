@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" width="680" height="250" role="img" aria-label="止损单从写条件到接监控到演练退出的四步流程">
+  <rect width="680" height="250" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">止损线落地四步：缺一步，止损就只是决心</text>
+
+  <g font-family="sans-serif">
+    <rect x="24" y="60" width="146" height="62" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="36" y="84" font-size="13" font-weight="bold" fill="#0f766e">① 写条件</text>
+    <text x="36" y="105" font-size="11" fill="#44403c">指标 + 阈值 + 时间窗</text>
+
+    <line x1="172" y1="91" x2="196" y2="91" stroke="#b45309" stroke-width="2"/>
+    <polygon points="196,91 190,87 190,95" fill="#b45309"/>
+
+    <rect x="198" y="60" width="146" height="62" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="210" y="84" font-size="13" font-weight="bold" fill="#0f766e">② 接监控</text>
+    <text x="210" y="105" font-size="11" fill="#44403c">规则能被 promtool 校验</text>
+
+    <line x1="346" y1="91" x2="370" y2="91" stroke="#b45309" stroke-width="2"/>
+    <polygon points="370,91 364,87 364,95" fill="#b45309"/>
+
+    <rect x="372" y="60" width="146" height="62" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+    <text x="384" y="84" font-size="13" font-weight="bold" fill="#0f766e">③ 指执行人</text>
+    <text x="384" y="105" font-size="11" fill="#44403c">owner 具名，有权拍按钮</text>
+
+    <line x1="520" y1="91" x2="544" y2="91" stroke="#b45309" stroke-width="2"/>
+    <polygon points="544,91 538,87 538,95" fill="#b45309"/>
+
+    <rect x="546" y="60" width="110" height="62" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="556" y="84" font-size="13" font-weight="bold" fill="#1d4ed8">④ 演练退出</text>
+    <text x="556" y="105" font-size="11" fill="#44403c">真跑一次切回</text>
+  </g>
+
+  <rect x="24" y="148" width="632" height="76" rx="6" fill="#fff" stroke="#cbd5d1"/>
+  <text x="38" y="170" font-family="sans-serif" font-size="12" font-weight="bold" fill="#b45309">反例一：无时间窗</text>
+  <text x="38" y="190" font-family="sans-serif" font-size="11" fill="#44403c">t=3m 单次超阈就 firing；噪声也叫 → test-noise FAILED（got 有告警）</text>
+  <text x="38" y="212" font-family="sans-serif" font-size="12" font-weight="bold" fill="#b45309">反例二：指标断链</text>
+  <text x="200" y="212" font-family="sans-serif" font-size="11" fill="#44403c">序列名写成 _sec，规则查 _ms → test-silent FAILED（got:[]）</text>
+</svg>

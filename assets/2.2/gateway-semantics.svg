@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="四种网关的激活与等待规则及各自最常见的误用">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">四种网关不是同义词：它们决定「走几条、等几条」</text>
+
+  <rect x="24" y="48" width="308" height="118" rx="6" fill="#fff" stroke="#cbd5d1"/>
+  <text x="36" y="70" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">排他 XOR：只走一条</text>
+  <path d="M52 96 L96 96 M96 88 L96 112 M96 88 L174 82 M96 112 L174 122" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+  <path d="M88 94 L96 88 L88 82" stroke="#1d4ed8" stroke-width="1.2" fill="none"/>
+  <path d="M88 116 L96 112 L88 106" stroke="#1d4ed8" stroke-width="1.2" fill="none"/>
+  <text x="182" y="92" font-family="sans-serif" font-size="11" fill="#44403c">通过 → 加签</text>
+  <text x="182" y="124" font-family="sans-serif" font-size="11" fill="#44403c">驳回 → 退回修改</text>
+  <text x="36" y="152" font-family="sans-serif" font-size="11" fill="#b45309">误用：条件不互斥又没默认边 → 两条都走或停在网关</text>
+
+  <rect x="348" y="48" width="308" height="118" rx="6" fill="#fff" stroke="#cbd5d1"/>
+  <text x="360" y="70" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">并行 AND：全走，join 等齐</text>
+  <path d="M370 100 L420 100 M420 100 L420 84 M420 100 L420 116 M420 84 L470 84 M420 116 L470 116 M470 84 L470 100 L520 100 M470 116 L470 100" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+  <rect x="418" y="92" width="16" height="16" fill="#fff" stroke="#b45309"/>
+  <rect x="462" y="92" width="16" height="16" fill="#fff" stroke="#b45309"/>
+  <text x="360" y="152" font-family="sans-serif" font-size="11" fill="#b45309">误用：有 split 无 join → 下游执行两次</text>
+
+  <rect x="24" y="180" width="308" height="130" rx="6" fill="#fff" stroke="#cbd5d1"/>
+  <text x="36" y="202" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">包容 OR：条件成立的都走</text>
+  <path d="M52 232 L96 232 M96 224 L96 248 M96 224 L174 218 M96 248 L174 254" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+  <text x="182" y="226" font-family="sans-serif" font-size="11" fill="#44403c">财务复核总走</text>
+  <text x="182" y="258" font-family="sans-serif" font-size="11" fill="#44403c">法务会签满足金额才走</text>
+  <text x="36" y="288" font-family="sans-serif" font-size="11" fill="#b45309">误用：拿 OR 做二选一 → 重复审批、重复付款</text>
+
+  <rect x="348" y="180" width="308" height="130" rx="6" fill="#fff" stroke="#cbd5d1"/>
+  <text x="360" y="202" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">事件网关：谁先到走谁</text>
+  <path d="M376 236 L420 236 M420 236 L480 220 M420 236 L480 258" stroke="#1d4ed8" stroke-width="1.5" fill="none"/>
+  <circle cx="420" cy="236" r="12" fill="#fff" stroke="#b45309"/>
+  <text x="488" y="224" font-family="sans-serif" font-size="11" fill="#44403c">银行回执</text>
+  <text x="488" y="262" font-family="sans-serif" font-size="11" fill="#44403c">30 分钟超时</text>
+  <text x="360" y="288" font-family="sans-serif" font-size="11" fill="#b45309">误用：拿 XOR 配「已到达」条件 → 超时支路永不起效</text>
+</svg>

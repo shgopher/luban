@@ -1,0 +1,40 @@
+{
+  "id": "BOUND-DEMO-COUPON-2026",
+  "threshold": 0.60,
+  "rules_per_day": 40,
+  "code_ratio": 0.05,
+  "capacity_per_week": 5,
+  "before": [
+    {"name": "下单用券", "times": 120000, "hops": 2, "tx": 1},
+    {"name": "发券", "times": 30000, "hops": 0, "tx": 0},
+    {"name": "活动规则变更", "times": 40, "hops": 0, "tx": 0},
+    {"name": "日终对账", "times": 1, "hops": 2, "tx": 0},
+    {"name": "活动ROI归因", "times": 4, "hops": 0, "tx": 0}
+  ],
+  "after": [
+    {"name": "下单用券", "times": 120000, "hops": 0, "tx": 0},
+    {"name": "发券", "times": 30000, "hops": 1, "tx": 1},
+    {"name": "活动规则变更", "times": 40, "hops": 1, "tx": 0},
+    {"name": "日终对账", "times": 1, "hops": 1, "tx": 0},
+    {"name": "活动ROI归因", "times": 4, "hops": 1, "tx": 0}
+  ],
+  "edges_before": [
+    {"from": "交易", "to": "营销", "use": "查券"},
+    {"from": "交易", "to": "营销", "use": "核销"},
+    {"from": "财务", "to": "交易", "use": "流水"},
+    {"from": "财务", "to": "营销", "use": "核销明细"}
+  ],
+  "edges_after": [
+    {"from": "营销", "to": "交易", "use": "建券/发券"},
+    {"from": "营销", "to": "交易", "use": "规则同步"},
+    {"from": "营销", "to": "交易", "use": "ROI 取数"},
+    {"from": "财务", "to": "交易", "use": "流水与核销"}
+  ],
+  "five": [
+    {"question": "解释权", "pass": true, "hard": true},
+    {"question": "变更频率", "pass": true, "hard": false},
+    {"question": "事务边界", "pass": true, "hard": true},
+    {"question": "一致性", "pass": true, "hard": false},
+    {"question": "团队独立", "pass": true, "hard": false}
+  ]
+}

@@ -1,0 +1,12 @@
+item: gRPC 内部调用
+quadrant: techniques
+ring: adopt
+since: 2026-Q2
+claim: 自家灰度 4 周，延迟下降 30%
+applies_when: 内部服务间 RPC，QPS < 5000
+evidence: L2（自家灰度 4 周 + 一次故障演练）
+exit:
+  condition: 长尾 P99 连续 2 周高于 REST 基线
+  action: 回退到 REST 并降 Assess
+owner: 架构组
+review_at: 2027-Q1

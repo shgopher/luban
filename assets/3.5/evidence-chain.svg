@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" width="680" height="280" role="img" aria-label="证据链四环节：获取、传输、存储、访问，每一环都留下可核验的记录，最后才可呈交">
+  <rect width="680" height="280" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#0f766e">证据链：四个环节都要留下记录，缺一环就证明不了「没被改过」</text>
+  <g font-family="system-ui, sans-serif">
+    <g>
+      <rect x="24" y="58" width="146" height="120" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="97" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">① 获取</text>
+      <text x="97" y="108" text-anchor="middle" font-size="12" fill="#1f2937">谁导出、导出</text>
+      <text x="97" y="126" text-anchor="middle" font-size="12" fill="#1f2937">了哪一批、</text>
+      <text x="97" y="144" text-anchor="middle" font-size="12" fill="#1f2937">当时算的哈希</text>
+      <text x="97" y="166" text-anchor="middle" font-size="11" fill="#1d4ed8">留：导出单 + 哈希</text>
+    </g>
+    <g>
+      <rect x="186" y="58" width="146" height="120" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="259" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">② 传输</text>
+      <text x="259" y="108" text-anchor="middle" font-size="12" fill="#1f2937">加密通道 +</text>
+      <text x="259" y="126" text-anchor="middle" font-size="12" fill="#1f2937">全程留痕，</text>
+      <text x="259" y="144" text-anchor="middle" font-size="12" fill="#1f2937">中途谁碰过</text>
+      <text x="259" y="166" text-anchor="middle" font-size="11" fill="#1d4ed8">留：传输日志</text>
+    </g>
+    <g>
+      <rect x="348" y="58" width="146" height="120" rx="8" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+      <text x="421" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">③ 存储</text>
+      <text x="421" y="108" text-anchor="middle" font-size="12" fill="#1f2937">对象锁 / WORM，</text>
+      <text x="421" y="126" text-anchor="middle" font-size="12" fill="#1f2937">保留期内连</text>
+      <text x="421" y="144" text-anchor="middle" font-size="12" fill="#1f2937">管理员也删不掉</text>
+      <text x="421" y="166" text-anchor="middle" font-size="11" fill="#1d4ed8">留：保留策略 + 锁</text>
+    </g>
+    <g>
+      <rect x="510" y="58" width="146" height="120" rx="8" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+      <text x="583" y="84" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">④ 访问</text>
+      <text x="583" y="108" text-anchor="middle" font-size="12" fill="#1f2937">谁看过、何时</text>
+      <text x="583" y="126" text-anchor="middle" font-size="12" fill="#1f2937">看、是否外传，</text>
+      <text x="583" y="144" text-anchor="middle" font-size="12" fill="#1f2937">再算一次哈希</text>
+      <text x="583" y="166" text-anchor="middle" font-size="11" fill="#1d4ed8">留：访问记录</text>
+    </g>
+  </g>
+  <g stroke="#1d4ed8" stroke-width="1.8" fill="none" marker-end="url(#arrow2)">
+    <path d="M172 118 L184 118"/>
+    <path d="M334 118 L346 118"/>
+    <path d="M496 118 L508 118"/>
+  </g>
+  <defs>
+    <marker id="arrow2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+  <rect x="24" y="202" width="632" height="54" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="40" y="224" font-family="system-ui, sans-serif" font-size="13" fill="#1f2937">四环齐了，才轮到「可呈交」：把日志、哈希清单、访问记录打包，交给审计员时再核一次哈希。</text>
+  <text x="40" y="244" font-family="system-ui, sans-serif" font-size="12" fill="#b45309">少任何一环，对方都可以合理质疑「这中间有没有被换过」，证据就失去证明力。</text>
+</svg>

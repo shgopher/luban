@@ -1,0 +1,14 @@
+ENV: local macOS go=go1.27.1
+=== [0] principle local native ===
+== 合法性校验 ==
+phone    个人信息           basis=合同必需     consent=false -> 合同必需 通过
+id_card  敏感个人信息         basis=法定义务     consent=false -> 法定义务 通过
+face     敏感个人信息         basis=单独同意     consent=false -> 单独同意缺失，拦截
+addr     个人信息           basis=合同必需     consent=false -> 合同必需 通过
+== 对外查询（脱敏视图）==
+phone=138****5678
+id_card=110101********1234
+addr=北京市海淀区****
+== 删除清单（字段级副本并集）==
+主库 → 缓存 → 备份 → 日志 → 搜索索引
+字段 4 个，放行 3 个，需删除副本 5 处

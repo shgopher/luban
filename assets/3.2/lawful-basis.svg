@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 290" width="680" height="290" role="img" aria-label="合法性基础判定顺序：先问字段是否必需，再选一种合法性基础，敏感字段还要单独同意">
+  <rect width="680" height="290" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">收一个字段前，先过两道门</text>
+
+  <rect x="24" y="52" width="632" height="60" rx="6" fill="#fff" stroke="#cbd5d1"/>
+  <text x="38" y="75" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">门 1 · 最小必要</text>
+  <text x="38" y="96" font-family="sans-serif" font-size="12" fill="#44403c">问：不收这个字段，业务还做得下去吗？　能 → 别收；不能 → 进下一门</text>
+
+  <rect x="24" y="124" width="632" height="70" rx="6" fill="#fff" stroke="#cbd5d1"/>
+  <text x="38" y="147" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">门 2 · 选一种合法性基础（只能选一种，不能事后补票）</text>
+  <text x="38" y="168" font-family="sans-serif" font-size="12" fill="#44403c">合同必需：下单/配送　　法定义务：实名/税务　　同意：营销/画像</text>
+  <text x="38" y="186" font-family="sans-serif" font-size="12" fill="#44403c">正当利益（GDPR）：反欺诈　　公共利益：应急　　每一条都要能对上具体法条或场景</text>
+
+  <rect x="24" y="206" width="632" height="66" rx="6" fill="#fbf3e8" stroke="#b45309"/>
+  <text x="38" y="229" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">门 3 · 敏感个人信息加一道：单独同意</text>
+  <text x="38" y="250" font-family="sans-serif" font-size="12" fill="#44403c">生物识别 / 医疗 / 金融账户 / 行踪 / 不满 14 周岁：单独告知 + 单独同意 + 加密 + 最短留存</text>
+  <text x="38" y="267" font-family="sans-serif" font-size="12" fill="#44403c">台账里 face 的基础是「单独同意」但没拿到 → 原理版程序直接把它拦下，不进导出视图</text>
+</svg>

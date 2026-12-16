@@ -1,0 +1,100 @@
+=== 1 decision table ===
+ id |      kind      | legal_hold | age_years |   keep   | can_delete 
+----+----------------+------------+-----------+----------+------------
+  1 | order          | f          |      4.00 | 3 years  | t
+  2 | order          | f          |      1.00 | 3 years  | f
+  3 | payment_txn    | f          |      9.00 | 10 years | f
+  4 | medical_record | t          |     31.00 | 30 years | f
+  5 | medical_record | f          |     31.00 | 30 years | t
+(5 rows)
+
+EXIT=0
+=== 2 delete expired order id=1 ===
+ id 
+----
+  1
+(1 row)
+
+DELETE 1
+EXIT=0
+=== 3 delete fresh order id=2 (expect check_violation) ===
+ERROR:  retention gate: kind=order keep=3 years age=365 days 00:00:14.939782 legal_hold=f
+CONTEXT:  PL/pgSQL function gate_delete() line 4 at RAISE
+EXIT=1
+=== 4 delete AML 9y id=3 (expect 10y gate) ===
+ERROR:  retention gate: kind=payment_txn keep=10 years age=3287 days 00:00:15.289796 legal_hold=f
+CONTEXT:  PL/pgSQL function gate_delete() line 4 at RAISE
+EXIT=1
+=== 5 delete legal-hold medical id=4 (expect hold gate) ===
+ERROR:  retention gate: kind=medical_record keep=30 years age=11323 days 00:00:15.626281 legal_hold=t
+CONTEXT:  PL/pgSQL function gate_delete() line 4 at RAISE
+EXIT=1
+=== 6 delete expired medical id=5 ===
+ id 
+----
+  5
+(1 row)
+
+DELETE 1
+EXIT=0
+=== 7 delete audit row (expect append-only) ===
+ERROR:  audit_log is append-only (no UPDATE/DELETE)
+CONTEXT:  PL/pgSQL function audit_append_only() line 3 at RAISE
+EXIT=1
+=== 8 remaining + audit trail ===
+ id |      kind      |           note           
+----+----------------+--------------------------
+  2 | order          | B fresh order
+  3 | payment_txn    | C AML 10y not expired
+  4 | medical_record | D expired but legal hold
+(3 rows)
+
+ id | actor |             action              
+----+-------+---------------------------------
+  1 | gate  | DELETE id=1 kind=order
+  2 | gate  | DELETE id=5 kind=medical_record
+(2 rows)
+
+EXIT=0
+=== 9 rollback demo ===
+BEGIN
+ id 
+----
+  6
+(1 row)
+
+INSERT 0 1
+DELETE 1
+ROLLBACK
+ left_after_rollback 
+---------------------
+                   0
+(1 row)
+
+EXIT=0
+=== exact days (same set as principle version) ===
+ id |      kind      | age_days |   keep   | can_delete 
+----+----------------+----------+----------+------------
+  1 | order          |     1461 | 3 years  | t
+  2 | order          |      365 | 3 years  | f
+  3 | payment_txn    |     3287 | 10 years | f
+  4 | medical_record |    11323 | 30 years | f
+  5 | medical_record |    11323 | 30 years | t
+(5 rows)
+
+EXIT=0
+=== old 5-year rule would wrongly allow ===
+ id |    kind     | age_days | old_rule_can_delete | current_rule_can_delete 
+----+-------------+----------+---------------------+-------------------------
+  3 | payment_txn |     3287 | t                   | f
+(1 row)
+
+EXIT=0
+=== same-medium longest rule demo ===
+ id |      kind      | legal_hold |   keep   | can_delete 
+----+----------------+------------+----------+------------
+  4 | medical_record | t          | 30 years | f
+  5 | medical_record | f          | 30 years | t
+(2 rows)
+
+EXIT=0

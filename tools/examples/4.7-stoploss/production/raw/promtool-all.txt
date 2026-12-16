@@ -1,0 +1,38 @@
+===== check-ok =====
+Checking stoploss.rules.yml
+  SUCCESS: 1 rules found
+
+EXIT=0
+===== test-ok =====
+Unit Testing:  test-ok.yml
+  SUCCESS
+
+EXIT=0
+===== test-noise =====
+Unit Testing:  test-noise.yml
+
+
+  FAILED:
+    name: 无时间窗：t=3m 噪声就 firing（期望不告，必然 FAILED）,
+    alertname: OrderCreateP99High, time: 3m, 
+        exp:[], 
+        got:[
+            0:
+              Labels:{alertname="OrderCreateP99High", job="order", owner="trade-tl", severity="page"}
+              Annotations:{action="切回单库写入", summary="订单 P99 连续 3 分钟超 500ms，触发 D-2026-041 止损单"}
+            ]
+EXIT=1
+===== test-silent =====
+Unit Testing:  test-silent.yml
+  FAILED:
+    name: 指标断链：规则静默（期望触发，必然 FAILED）,
+    alertname: OrderCreateP99High, time: 5m, 
+        exp:[
+            0:
+              Labels:{alertname="OrderCreateP99High", job="order", owner="trade-tl", severity="page"}
+              Annotations:{action="切回单库写入", summary="订单 P99 连续 3 分钟超 500ms，触发 D-2026-041 止损单"}
+            ], 
+        got:[]
+
+
+EXIT=1

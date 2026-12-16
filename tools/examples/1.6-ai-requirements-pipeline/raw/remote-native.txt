@@ -1,0 +1,130 @@
+== env ==
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+go version go1.24.5 linux/amd64
+== source sha1 ==
+a55a9bebc95c1c2a0313f5c82af264eff03c53bf  principle/main.go
+45a7f39d8fae124b935b4e73a63b4f2c22e7fb89  prod/main.go
+== principle ==
+[六道闸全齐]
+闸门       证据       构成                           判定
+PRD      11/11   9 段 + 批准 + 1 条验收             通过
+设计        2/2    Rationale + 被放弃方案            通过
+SPEC      2/2    TBD 0 + 映射达标 1               通过
+Issue     2/2    2 张卡都有验收                     通过
+PLAN      4/4    3 个文件 + 验收                   通过
+留痕        5/5    Walkthrough 1 + note-it 4    通过
+合计 6/6 道闸通过
+
+[只删掉设计文档的被放弃方案]
+闸门       证据       构成                           判定
+PRD      11/11   9 段 + 批准 + 1 条验收             通过
+设计        1/2    Rationale + 被放弃方案            拦下
+SPEC      2/2    TBD 0 + 映射达标 1               通过
+Issue     2/2    2 张卡都有验收                     通过
+PLAN      4/4    3 个文件 + 验收                   通过
+留痕        5/5    Walkthrough 1 + note-it 4    通过
+合计 5/6 道闸通过
+
+代价账：PRD 31 行时拦下；写完 200 行代码再拦，200/31 = 6.45 倍（示例约定，不是实测）
+下一步：第二组在设计闸就停，不进 Issue、不进代码。
+principle exit=0
+== prod build ==
+--- ok
+[生产版] dir=prod/fixtures/ok mode=
+闸门       证据       构成                                 判定
+PRD      11/11   9 段=9 + 批准=1 + 验收=1                PASS
+设计        2/2    Rationale=1 + 放弃方案=1               PASS
+SPEC      2/2    TBD=0 + 映射达标=1(共2)                 PASS
+Issue     2/2    带验收的卡=2                            PASS
+PLAN      4/4    文件=3 + 验收=1                        PASS
+留痕        5/5    Walkthrough=1 + note-it 判断=4       PASS
+合计 6/6 道闸通过
+dry-run 未写盘；-apply 将写入 decision.md sha256=c79af2650c0141c314bac0db730310a868be7d609eadd17773c82e005af4c549
+exit=0
+--- bad-prd
+[生产版] dir=prod/fixtures/bad-prd mode=
+闸门       证据       构成                                 判定
+PRD      10/11   9 段=9 + 批准=0 + 验收=1                BLOCK
+合计 0/6 道闸通过；停在此闸，不写盘
+exit=2
+--- bad-design
+[生产版] dir=prod/fixtures/bad-design mode=
+闸门       证据       构成                                 判定
+PRD      11/11   9 段=9 + 批准=1 + 验收=1                PASS
+设计        1/2    Rationale=1 + 放弃方案=0               BLOCK
+合计 1/6 道闸通过；停在此闸，不写盘
+exit=3
+--- bad-spec
+[生产版] dir=prod/fixtures/bad-spec mode=
+闸门       证据       构成                                 判定
+PRD      11/11   9 段=9 + 批准=1 + 验收=1                PASS
+设计        2/2    Rationale=1 + 放弃方案=1               PASS
+SPEC      1/2    TBD=1 + 映射达标=1(共2)                 BLOCK
+合计 2/6 道闸通过；停在此闸，不写盘
+exit=4
+--- bad-plan
+[生产版] dir=prod/fixtures/bad-plan mode=
+闸门       证据       构成                                 判定
+PRD      11/11   9 段=9 + 批准=1 + 验收=1                PASS
+设计        2/2    Rationale=1 + 放弃方案=1               PASS
+SPEC      2/2    TBD=0 + 映射达标=1(共2)                 PASS
+Issue     2/2    带验收的卡=2                            PASS
+PLAN      3/4    文件=3 + 验收=0                        BLOCK
+合计 4/6 道闸通过；停在此闸，不写盘
+exit=6
+--- bad-evidence
+[生产版] dir=prod/fixtures/bad-evidence mode=
+闸门       证据       构成                                 判定
+PRD      11/11   9 段=9 + 批准=1 + 验收=1                PASS
+设计        2/2    Rationale=1 + 放弃方案=1               PASS
+SPEC      2/2    TBD=0 + 映射达标=1(共2)                 PASS
+Issue     2/2    带验收的卡=2                            PASS
+PLAN      4/4    文件=3 + 验收=1                        PASS
+留痕        4/5    Walkthrough=0 + note-it 判断=4       BLOCK
+合计 5/6 道闸通过；停在此闸，不写盘
+exit=7
+--- bad-note
+[生产版] dir=prod/fixtures/bad-note mode=
+闸门       证据       构成                                 判定
+PRD      11/11   9 段=9 + 批准=1 + 验收=1                PASS
+设计        2/2    Rationale=1 + 放弃方案=1               PASS
+SPEC      2/2    TBD=0 + 映射达标=1(共2)                 PASS
+Issue     2/2    带验收的卡=2                            PASS
+PLAN      4/4    文件=3 + 验收=1                        PASS
+留痕        4/5    Walkthrough=1 + note-it 判断=3       BLOCK
+合计 5/6 道闸通过；停在此闸，不写盘
+exit=7
+--- missing
+文件缺失: open prod/fixtures/missing/prd.md: no such file or directory
+exit=8
+== apply / rollback ==
+[生产版] dir=prod/fixtures/ok mode=-apply
+闸门       证据       构成                                 判定
+PRD      11/11   9 段=9 + 批准=1 + 验收=1                PASS
+设计        2/2    Rationale=1 + 放弃方案=1               PASS
+SPEC      2/2    TBD=0 + 映射达标=1(共2)                 PASS
+Issue     2/2    带验收的卡=2                            PASS
+PLAN      4/4    文件=3 + 验收=1                        PASS
+留痕        5/5    Walkthrough=1 + note-it 判断=4       PASS
+合计 6/6 道闸通过
+apply 写入 decision.md sha256=c79af2650c0141c314bac0db730310a868be7d609eadd17773c82e005af4c549；备份 decision.bak 已保留
+apply exit=0
+c79af2650c0141c314bac0db730310a868be7d609eadd17773c82e005af4c549  prod/fixtures/ok/decision.md
+c79af2650c0141c314bac0db730310a868be7d609eadd17773c82e005af4c549  prod/fixtures/ok/decision.bak
+57bee4d0df1d65c62b9e7cbcb9774e4f2d48334457206e5714c7d9ead76d11c7  prod/fixtures/ok/decision.md
+[生产版] dir=prod/fixtures/ok mode=-rollback
+闸门       证据       构成                                 判定
+PRD      11/11   9 段=9 + 批准=1 + 验收=1                PASS
+设计        2/2    Rationale=1 + 放弃方案=1               PASS
+SPEC      2/2    TBD=0 + 映射达标=1(共2)                 PASS
+Issue     2/2    带验收的卡=2                            PASS
+PLAN      4/4    文件=3 + 验收=1                        PASS
+留痕        5/5    Walkthrough=1 + note-it 判断=4       PASS
+合计 6/6 道闸通过
+rollback 恢复 decision.md sha256=c79af2650c0141c314bac0db730310a868be7d609eadd17773c82e005af4c549
+rollback exit=0
+c79af2650c0141c314bac0db730310a868be7d609eadd17773c82e005af4c549  prod/fixtures/ok/decision.md
+== end ==

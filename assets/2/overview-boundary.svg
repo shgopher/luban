@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" width="680" height="270" role="img" aria-label="切边界：一致性边界、跨边界比例、纵向切三条线，跨边界比例四比五等于百分之八十超过判据百分之六十判需重组，整合高频流转或前移审核">
+  <rect width="680" height="270" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" fill="#1f2937">
+    <text x="24" y="30" font-size="16" font-weight="700" fill="#0f766e">切边界：按组织切、按表切都不对，看三条线的交集</text>
+    <text x="24" y="50" font-size="12.5">三条线：哪些数据必须一起改（一致性）、哪些总一起发布、哪个团队能独立发布和回滚。</text>
+
+    <g font-size="12.5">
+      <rect x="24" y="64" width="200" height="44" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="124" y="83" text-anchor="middle" font-weight="700" fill="#0f766e">一致性边界</text>
+      <text x="124" y="100" text-anchor="middle">同一事务一起改</text>
+      <rect x="240" y="64" width="200" height="44" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="340" y="83" text-anchor="middle" font-weight="700" fill="#0f766e">变更频率</text>
+      <text x="340" y="100" text-anchor="middle">总一起发布的放一起</text>
+      <rect x="456" y="64" width="200" height="44" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="556" y="83" text-anchor="middle" font-weight="700" fill="#0f766e">团队边界</text>
+      <text x="556" y="100" text-anchor="middle">能独立发布回滚</text>
+    </g>
+
+    <rect x="24" y="122" width="632" height="38" rx="6" fill="#fdecea" stroke="#b45309" stroke-width="1.5"/>
+    <text x="36" y="141" font-size="13" font-weight="700" fill="#b45309">体检尺：跨边界比例 = 跨边界流转 ÷ 总流转 = 4 ÷ 5 = 80%</text>
+    <text x="36" y="156" font-size="12" fill="#b45309">80% &gt; 判据 60% → 需重组（不是加接口）；最忙边界：履约中心，被 3 条流转碰到</text>
+
+    <text x="24" y="182" font-size="12.5">整改两条路（比例说「有问题」，五道题说「怎么改不闯祸」）：</text>
+    <g font-size="12">
+      <rect x="24" y="192" width="300" height="40" rx="6" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="40" y="208" fill="#0f766e">合并高频流转</text>
+      <text x="40" y="224">锁库存 + 拣货 → 合成履约域</text>
+      <rect x="336" y="192" width="320" height="40" rx="6" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="352" y="208" fill="#0f766e">前移步骤</text>
+      <text x="352" y="224">审核信用挪到下单前，减少跨域往返</text>
+    </g>
+
+    <rect x="24" y="244" width="632" height="22" rx="6" fill="#eef2f7" stroke="#1d4ed8" stroke-width="1"/>
+    <text x="36" y="260" font-size="12" fill="#1d4ed8">拆的时候沿事务边界纵向切，别整块搬家；两个未映射能力要一起看，是信号不是余数。</text>
+  </g>
+</svg>

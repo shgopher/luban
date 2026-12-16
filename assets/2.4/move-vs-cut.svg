@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 360" width="880" height="360" role="img" aria-label="整块搬家与沿事务边界纵向切的对比：搬家把耦合中心从营销挪到交易，纵向切各留一半">
+  <rect width="880" height="360" fill="#fcfbf8"/>
+  <text x="440" y="34" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="700" fill="#1f2937">同样是“把券挪到交易”，两种切法的耦合账完全不同</text>
+
+  <g font-family="sans-serif">
+    <!-- LEFT: move wholesale -->
+    <text x="220" y="68" text-anchor="middle" font-size="16" font-weight="700" fill="#b45309">① 整块搬家（券全归交易）</text>
+    <rect x="40" y="84" width="150" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="115" y="110" text-anchor="middle" font-size="13" fill="#1f2937">营销域</text>
+    <text x="115" y="130" text-anchor="middle" font-size="11" fill="#64748b">失去券的解释权</text>
+    <rect x="250" y="84" width="150" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="325" y="110" text-anchor="middle" font-size="13" fill="#1f2937">交易域</text>
+    <text x="325" y="130" text-anchor="middle" font-size="12" fill="#1f2937">fan-in 1 → 4</text>
+    <text x="225" y="176" text-anchor="middle" font-size="12" fill="#b45309">规则变更要等交易排期：缺口 +5 次/周</text>
+    <text x="225" y="212" text-anchor="middle" font-size="12" fill="#b45309">调用降 87.5%，但口径 owner 易主</text>
+
+    <!-- divider -->
+    <line x1="440" y1="60" x2="440" y2="300" stroke="#e5e7eb" stroke-width="2" stroke-dasharray="6 5"/>
+
+    <!-- RIGHT: vertical cut -->
+    <text x="660" y="36" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">② 纵向切（按事务边界）</text>
+    <rect x="470" y="70" width="180" height="66" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="560" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">营销域</text>
+    <text x="560" y="112" text-anchor="middle" font-size="11" fill="#0f766e">券模板 · 规则 · 预算</text>
+    <text x="560" y="128" text-anchor="middle" font-size="11" fill="#0f766e">口径解释权</text>
+
+    <rect x="700" y="70" width="160" height="66" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="780" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">交易域</text>
+    <text x="780" y="112" text-anchor="middle" font-size="11" fill="#1d4ed8">券实例 · 校验</text>
+    <text x="780" y="128" text-anchor="middle" font-size="11" fill="#1d4ed8">核销（同订单事务）</text>
+
+    <path d="M720 136 L740 160" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+    <text x="440" y="170" text-anchor="middle" font-size="11" fill="#64748b">券核销事件同步</text>
+    <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="#64748b"/></marker></defs>
+
+    <rect x="470" y="200" width="390" height="90" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="665" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2937">日终对账（发放 − 核销 − 过期 = 存量）</text>
+    <text x="665" y="248" text-anchor="middle" font-size="11" fill="#64748b">数据在交易产生，口径由营销定义，双方各留一份可对</text>
+    <text x="665" y="270" text-anchor="middle" font-size="11" fill="#64748b">五道题全答「是」，才动手拆</text>
+  </g>
+</svg>

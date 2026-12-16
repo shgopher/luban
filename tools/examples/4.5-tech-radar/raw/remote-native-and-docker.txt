@@ -1,0 +1,77 @@
+===== ENV =====
+host=decn2JoL49VcE os=Ubuntu 24.04.1 LTS go=go version go1.24.5 linux/amd64 docker=29.10.2
+===== BUILD static binaries (remote native go1.24.5) =====
+principle build ok
+gate build ok
+===== PRINCIPLE native =====
+条目              证据  前提  退出  结论   环位
+向量库替换             L0   true   false   keep   Assess
+Redpanda 试点       L0   true   true   keep   Assess
+gRPC 内部调用         L2   true   true   keep   Adopt
+Kafka 存量          L3   false   false   keep   Assess
+某新 ORM            L1   true   false   drop   Hold
+合计 Adopt=1 Trial=0 Assess=3 Hold=1
+容量闸门 Trial<=3 通过=true；条目 5 在 20-40 区间外，示例只做判定演示
+===== PRINCIPLE docker alpine =====
+条目              证据  前提  退出  结论   环位
+向量库替换             L0   true   false   keep   Assess
+Redpanda 试点       L0   true   true   keep   Assess
+gRPC 内部调用         L2   true   true   keep   Adopt
+Kafka 存量          L3   false   false   keep   Assess
+某新 ORM            L1   true   false   drop   Hold
+合计 Adopt=1 Trial=0 Assess=3 Hold=1
+容量闸门 Trial<=3 通过=true；条目 5 在 20-40 区间外，示例只做判定演示
+===== GATE bad native =====
+雷达门禁 dir=radar/bad 条目数=4
+  FAIL 01-vector-db.yaml      缺适用前提(applies_when)；缺退出条件(exit.condition)；缺退出动作(exit.action)；证据封顶冲突: L0（官方文档 + 厂商 benchmark） 证据只能到 Assess
+  ok   02-grpc.yaml           Adopt    evidence=L2
+  FAIL 03-redpanda.yaml       证据封顶冲突: L0（厂商基准 + 两篇第三方评测） 证据只能到 Assess
+  ok   04-trial.yaml          Trial    evidence=L1
+  ok   产能闸门 Trial=2 <= 3
+结论 REJECT：2 处违规，exit=1
+gate_bad_exit=1
+===== GATE good native =====
+雷达门禁 dir=radar/good 条目数=4
+  ok   01-vector-db.yaml      Assess   evidence=L0
+  ok   02-grpc.yaml           Adopt    evidence=L2
+  ok   03-redpanda.yaml       Assess   evidence=L0
+  ok   04-trials.yaml         Trial    evidence=L1
+  ok   产能闸门 Trial=1 <= 3
+结论 PASS：全部条目合法，exit=0
+gate_good_exit=0
+===== GATE overcap native =====
+雷达门禁 dir=radar/overcap 条目数=4
+  ok   0A-trial.yaml          Trial    evidence=L1
+  ok   0B-trial.yaml          Trial    evidence=L1
+  ok   0C-trial.yaml          Trial    evidence=L1
+  ok   0D-trial.yaml          Trial    evidence=L1
+  FAIL 产能闸门 Trial=4 超过上限 3
+结论 REJECT：1 处违规，exit=1
+gate_overcap_exit=1
+===== GATE bad docker =====
+雷达门禁 dir=/radar/bad 条目数=4
+  FAIL 01-vector-db.yaml      缺适用前提(applies_when)；缺退出条件(exit.condition)；缺退出动作(exit.action)；证据封顶冲突: L0（官方文档 + 厂商 benchmark） 证据只能到 Assess
+  ok   02-grpc.yaml           Adopt    evidence=L2
+  FAIL 03-redpanda.yaml       证据封顶冲突: L0（厂商基准 + 两篇第三方评测） 证据只能到 Assess
+  ok   04-trial.yaml          Trial    evidence=L1
+  ok   产能闸门 Trial=2 <= 3
+结论 REJECT：2 处违规，exit=1
+gate_bad_docker_exit=1
+===== GATE good docker =====
+雷达门禁 dir=/radar/good 条目数=4
+  ok   01-vector-db.yaml      Assess   evidence=L0
+  ok   02-grpc.yaml           Adopt    evidence=L2
+  ok   03-redpanda.yaml       Assess   evidence=L0
+  ok   04-trials.yaml         Trial    evidence=L1
+  ok   产能闸门 Trial=1 <= 3
+结论 PASS：全部条目合法，exit=0
+gate_good_docker_exit=0
+===== GATE overcap docker =====
+雷达门禁 dir=/radar/overcap 条目数=4
+  ok   0A-trial.yaml          Trial    evidence=L1
+  ok   0B-trial.yaml          Trial    evidence=L1
+  ok   0C-trial.yaml          Trial    evidence=L1
+  ok   0D-trial.yaml          Trial    evidence=L1
+  FAIL 产能闸门 Trial=4 超过上限 3
+结论 REJECT：1 处违规，exit=1
+gate_overcap_docker_exit=1

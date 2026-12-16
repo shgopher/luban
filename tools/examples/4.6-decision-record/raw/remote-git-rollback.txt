@@ -1,0 +1,27 @@
+=== step1 初始提交（坏条目）===
+决策台账门禁 dir=./ledger 条目数=4
+  FAIL 01-sharding.dec      D 必须恰好 1，实为 2；A 超过 2，实为 3；单向门缺失效条件 invalid_when
+  FAIL 02-logging.dec       缺复核日 review_at
+  FAIL 03-billing.dec       superseded 未链接新 ID
+  FAIL 04-single-tenant.dec 单向门缺失效条件 invalid_when
+结论 REJECT：4 处条目违规，exit=1
+step1 gate exit=1
+=== step2 修好条目并提交 ===
+决策台账门禁 dir=./ledger 条目数=3
+  ok   01-sharding.dec      one-way  accepted D=1 A=1
+  ok   02-logging.dec       two-way  accepted D=1 A=0
+  ok   03-billing.dec       one-way  superseded D=1 A=1
+结论 PASS：全部条目合法，exit=0
+step2 gate exit=0
+=== step3 git revert ===
+决策台账门禁 dir=./ledger 条目数=4
+  FAIL 01-sharding.dec      D 必须恰好 1，实为 2；A 超过 2，实为 3；单向门缺失效条件 invalid_when
+  FAIL 02-logging.dec       缺复核日 review_at
+  FAIL 03-billing.dec       superseded 未链接新 ID
+  FAIL 04-single-tenant.dec 单向门缺失效条件 invalid_when
+结论 REJECT：4 处条目违规，exit=1
+step3 gate exit=1
+=== git log ===
+21ec1f0 Revert "fix"
+dcfd574 fix
+d8dc245 initial

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 270" width="680" height="270" role="img" aria-label="一条审计事件必须记全五个要素：Who、When、What、Action、Result">
+  <rect width="680" height="270" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui, sans-serif" font-size="17" font-weight="700" fill="#0f766e">一条审计事件 = 五个要素都填上的一行记录</text>
+  <rect x="24" y="52" width="632" height="46" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <text x="40" y="80" font-family="monospace" font-size="13" fill="#1f2937">seq=2  time=09:05:05Z  actor=bob  action=export  target=user-table:100000  result=success</text>
+  <g font-family="system-ui, sans-serif">
+    <g>
+      <rect x="24" y="126" width="118" height="104" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+      <text x="83" y="151" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">Who</text>
+      <text x="83" y="174" text-anchor="middle" font-size="12" fill="#1f2937">谁：账号 /</text>
+      <text x="83" y="192" text-anchor="middle" font-size="12" fill="#1f2937">服务身份 /</text>
+      <text x="83" y="210" text-anchor="middle" font-size="12" fill="#1f2937">租户</text>
+    </g>
+    <g>
+      <rect x="150" y="126" width="118" height="104" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+      <text x="209" y="151" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">When</text>
+      <text x="209" y="174" text-anchor="middle" font-size="12" fill="#1f2937">何时：统一</text>
+      <text x="209" y="192" text-anchor="middle" font-size="12" fill="#1f2937">时间源 +</text>
+      <text x="209" y="210" text-anchor="middle" font-size="12" fill="#1f2937">时区</text>
+    </g>
+    <g>
+      <rect x="276" y="126" width="118" height="104" rx="8" fill="#e6f4f1" stroke="#0f766e"/>
+      <text x="335" y="151" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">What</text>
+      <text x="335" y="174" text-anchor="middle" font-size="12" fill="#1f2937">对什么：资源</text>
+      <text x="335" y="192" text-anchor="middle" font-size="12" fill="#1f2937">ID + 改前</text>
+      <text x="335" y="210" text-anchor="middle" font-size="12" fill="#1f2937">改后</text>
+    </g>
+    <g>
+      <rect x="402" y="126" width="118" height="104" rx="8" fill="#fff4e5" stroke="#b45309"/>
+      <text x="461" y="151" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">Action</text>
+      <text x="461" y="174" text-anchor="middle" font-size="12" fill="#1f2937">做了什么：</text>
+      <text x="461" y="192" text-anchor="middle" font-size="12" fill="#1f2937">读 / 写 / 删 /</text>
+      <text x="461" y="210" text-anchor="middle" font-size="12" fill="#1f2937">导出 / 授权</text>
+    </g>
+    <g>
+      <rect x="528" y="126" width="118" height="104" rx="8" fill="#fff4e5" stroke="#b45309"/>
+      <text x="587" y="151" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">Result</text>
+      <text x="587" y="174" text-anchor="middle" font-size="12" fill="#1f2937">结果：成功 /</text>
+      <text x="587" y="192" text-anchor="middle" font-size="12" fill="#1f2937">失败 / 拒绝</text>
+      <text x="587" y="210" text-anchor="middle" font-size="12" fill="#1f2937">及原因</text>
+    </g>
+  </g>
+  <text x="24" y="256" font-family="system-ui, sans-serif" font-size="12" fill="#1d4ed8">少一个要素，取证时就得靠猜；只记 IP 分不清共享出口后的账号，只记「更新成功」不知道改了什么。</text>
+</svg>

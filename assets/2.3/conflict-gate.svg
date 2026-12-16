@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="判定留痕门禁流程：评分卡CSV加sha256锁，先校验锁是否匹配，再逐项算判据结论并对照部门申报，有冲突则门禁拒绝退出1，改申报后重新封存锁再放行退出0">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">判定留痕：让「谁声音大听谁的」变成一道能跑的门禁</text>
+
+  <rect x="24" y="48" width="300" height="52" rx="6" fill="#eef2f7" stroke="#1d4ed8"/>
+  <text x="174" y="70" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8" text-anchor="middle">评分卡 scorecard.csv</text>
+  <text x="174" y="90" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">能力 / 三维分 / 部门申报，逐行可改</text>
+
+  <rect x="356" y="48" width="300" height="52" rx="6" fill="#eef2f7" stroke="#1d4ed8"/>
+  <text x="506" y="70" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8" text-anchor="middle">sha256 锁 scorecard.sha256</text>
+  <text x="506" y="90" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">锁住字节：改一个字符就失配</text>
+
+  <text x="340" y="128" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f766e" text-anchor="middle">↓ 校验：算出的哈希 == 锁里的哈希？</text>
+
+  <rect x="24" y="140" width="200" height="44" rx="6" fill="#f4f4f1" stroke="#cbd5d1"/>
+  <text x="124" y="167" font-family="sans-serif" font-size="12" fill="#57534e" text-anchor="middle">不匹配 → exit 3 拒绝</text>
+
+  <rect x="240" y="140" width="416" height="44" rx="6" fill="#d9f2ea" stroke="#0f766e"/>
+  <text x="448" y="167" font-family="sans-serif" font-size="12" fill="#0f766e" text-anchor="middle">匹配 → 逐项算判据结论，对照部门申报，统计冲突信号</text>
+
+  <text x="340" y="212" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f766e" text-anchor="middle">↓ gate 模式：冲突数 > 0？</text>
+
+  <rect x="24" y="224" width="300" height="52" rx="6" fill="#fbf3e8" stroke="#b45309"/>
+  <text x="174" y="245" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309" text-anchor="middle">有冲突 → exit 1 门禁拒绝</text>
+  <text x="174" y="264" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">例：HR 判据算「买」，部门却报「自建」</text>
+
+  <rect x="356" y="224" width="300" height="52" rx="6" fill="#d9f2ea" stroke="#0f766e"/>
+  <text x="506" y="245" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e" text-anchor="middle">零冲突 → exit 0 放行</text>
+  <text x="506" y="264" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">申报都和判据对得上，判定可解释</text>
+
+  <rect x="24" y="290" width="632" height="24" rx="4" fill="#eef2f7" stroke="#1d4ed8"/>
+  <text x="340" y="306" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">可退：改申报 → -mode seal 重新封存锁 → 再 gate；非法 CSV 行 exit 2，全程可复跑</text>
+</svg>

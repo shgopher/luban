@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320" role="img" aria-label="三份文档分层：PRD 回答做什么，设计文档回答为什么选这条路，SPEC 回答怎么建">
+  <rect width="720" height="320" fill="#fcfbf8"/>
+  <g font-family="system-ui, sans-serif">
+    <text x="24" y="36" fill="#292524" font-size="17" font-weight="700">同一件事，三种精度</text>
+    <text x="24" y="58" fill="#57534e" font-size="12">下一层不许替上一层做决定</text>
+
+    <rect x="24" y="78" width="672" height="64" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="44" y="104" fill="#0f766e" font-size="15" font-weight="700">PRD · what</text>
+    <text x="44" y="126" fill="#57534e" font-size="13">财务选起止日期，拿到可核对的 CSV；AC-001 核对行数与表头</text>
+    <text x="660" y="116" text-anchor="end" fill="#0f766e" font-size="12">验收口径</text>
+
+    <rect x="24" y="154" width="672" height="64" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="44" y="180" fill="#b45309" font-size="15" font-weight="700">设计文档 · which</text>
+    <text x="44" y="202" fill="#57534e" font-size="13">选异步生成；放弃同步流式返回，因为断线后拿不到完整文件</text>
+    <text x="660" y="192" text-anchor="end" fill="#b45309" font-size="12">取舍理由</text>
+
+    <rect x="24" y="230" width="672" height="64" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="44" y="256" fill="#1d4ed8" font-size="15" font-weight="700">SPEC · how</text>
+    <text x="44" y="278" fill="#57534e" font-size="13">GET /reports/orders 返回 task_id；AC-001 → test_export_rows_and_header</text>
+    <text x="660" y="268" text-anchor="end" fill="#1d4ed8" font-size="12">字段级契约</text>
+  </g>
+</svg>

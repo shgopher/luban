@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 300" width="880" height="300" role="img" aria-label="硬边界与质量属性的区别：质量属性是连续量可以优化，硬边界是二值开关只有通过与不通过">
+  <rect width="880" height="300" fill="#fcfbf8"/>
+  <text x="440" y="36" text-anchor="middle" font-family="sans-serif" font-size="21" font-weight="700" fill="#1f2937">指标能优化，约束只能二值判定</text>
+
+  <g font-family="sans-serif">
+    <rect x="24" y="72" width="396" height="180" rx="12" fill="#0f766e" fill-opacity="0.08" stroke="#0f766e" stroke-width="2"/>
+    <text x="222" y="104" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">质量属性（NFR）</text>
+    <text x="222" y="130" text-anchor="middle" font-size="12" fill="#0f766e">连续的量，可以讨论投多少成本</text>
+    <line x1="70" y1="196" x2="374" y2="196" stroke="#0f766e" stroke-width="3"/>
+    <circle cx="120" cy="196" r="7" fill="#0f766e"/>
+    <circle cx="238" cy="196" r="7" fill="#0f766e"/>
+    <circle cx="336" cy="196" r="7" fill="#0f766e"/>
+    <text x="120" y="178" text-anchor="middle" font-size="11" fill="#334155">P99 500ms</text>
+    <text x="238" y="178" text-anchor="middle" font-size="11" fill="#334155">300ms</text>
+    <text x="336" y="178" text-anchor="middle" font-size="11" fill="#334155">200ms</text>
+    <text x="222" y="230" text-anchor="middle" font-size="12" fill="#0f766e">「能不能再压一点」是有效问题</text>
+
+    <rect x="460" y="72" width="396" height="180" rx="12" fill="#b45309" fill-opacity="0.08" stroke="#b45309" stroke-width="2"/>
+    <text x="658" y="104" text-anchor="middle" font-size="16" font-weight="700" fill="#b45309">硬边界（约束）</text>
+    <text x="658" y="130" text-anchor="middle" font-size="12" fill="#b45309">二值开关，没有优化档位</text>
+    <rect x="500" y="160" width="140" height="46" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="570" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">通过</text>
+    <rect x="676" y="160" width="140" height="46" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="746" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">不通过</text>
+    <text x="658" y="230" text-anchor="middle" font-size="12" fill="#b45309">「优化一下」不是有效问题</text>
+
+    <text x="24" y="284" font-size="12" fill="#64748b">例：订单数据不出境；核查部署拓扑，出现境外机房即不通过。</text>
+  </g>
+</svg>

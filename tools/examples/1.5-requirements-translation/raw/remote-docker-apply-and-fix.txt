@@ -1,0 +1,32 @@
+DOCKER_EXTRA_BEGIN
+文件=requirements.csv 模式=落盘
+  TR-1042-1 指标 ok
+  TR-1042-2 指标 ok
+  TR-B-01 硬边界 ok
+  TR-O-01 待定 ok
+  TR-O-02 待定 ok
+汇总：条目=5 指标=2 硬边界=1 待定=2 不可判定=0 缺负载=0 无主=0
+判定=通过 退出码=0
+已写 review-decision.md
+EXIT=0
+--- decision file ---
+文件=requirements.csv 模式=落盘
+TR-1042-1 指标 ok
+TR-1042-2 指标 ok
+TR-B-01 硬边界 ok
+TR-O-01 待定 ok
+TR-O-02 待定 ok
+汇总：条目=5 不可判定=0 缺负载=0 无主=0
+判定=通过 退出码=0
+回退确认=OK
+文件=requirements-openfail.csv 模式=观察
+  TR-O-01 待定 ✗ 待定项没 owner 或截止日
+汇总：条目=1 指标=0 硬边界=0 待定=1 不可判定=0 缺负载=0 无主=1
+判定=打回：待定项没人拍板 退出码=5
+EXIT=5
+文件=requirements-openfail-fixed.csv 模式=观察
+  TR-O-01 待定 ok
+汇总：条目=1 指标=0 硬边界=0 待定=1 不可判定=0 缺负载=0 无主=0
+判定=通过 退出码=0
+EXIT=0
+DOCKER_RC=0

@@ -1,0 +1,62 @@
+== remote docker principle (golang:1.24-alpine) ==
+== chain (first 8 hex) ==
+seq=1 actor=alice action=login  result=success prev=00000000 hash=beb075f9
+seq=2 actor=bob   action=export result=success prev=beb075f9 hash=23663b47
+seq=3 actor=carol action=delete result=denied  prev=23663b47 hash=1b05f2f4
+seq=4 actor=dave  action=grant  result=success prev=1b05f2f4 hash=a1b6fc20
+verify(good): OK: 4 events chained
+verify(tampered seq=2): BROKEN: seq 2 hash mismatch
+verify(dropped seq=3): BROKEN: seq 4 prev=1b05f2f4 want=23663b47
+== remote docker production (alpine:3.20 static binary) ==
+seeded 4 events -> audit.ndjson
+VERIFY OK: 4 events, 5 fields each, chain intact
+verify rc=0
+== tamper then verify ==
+tampered seq=2 result success->denied (hash left unchanged)
+VERIFY FAIL: seq 2 hash mismatch
+rc=2
+seeded 4 events -> audit.ndjson
+== drop then verify ==
+dropped seq=3
+VERIFY FAIL: seq 4 prev mismatch got=1b05f2f4 want=23663b47
+rc=2
+seeded 4 events -> audit.ndjson
+== blank then verify ==
+blanked seq=1 actor
+VERIFY FAIL: seq 1 missing Who/actor
+rc=3
+seeded 4 events -> audit.ndjson
+== missing file ==
+VERIFY FAIL: open nope.ndjson: no such file or directory
+rc=4
+== seal dry-run ==
+DRY-RUN: would write audit.ndjson.sha256
+manifest for audit.ndjson
+sha256=9c43b360f5fae4d93799f4966bc35998ecc22e6d31156653220021750e45b604
+events=4
+window=2026-12-10T09:00:00Z..2026-12-10T09:11:00Z
+rc=0
+== seal real ==
+SEALED: audit.ndjson.sha256
+manifest for audit.ndjson
+sha256=9c43b360f5fae4d93799f4966bc35998ecc22e6d31156653220021750e45b604
+events=4
+window=2026-12-10T09:00:00Z..2026-12-10T09:11:00Z
+rc=0
+== independent sha256sum in alpine ==
+9c43b360f5fae4d93799f4966bc35998ecc22e6d31156653220021750e45b604  audit.ndjson
+== manifest ==
+manifest for audit.ndjson
+sha256=9c43b360f5fae4d93799f4966bc35998ecc22e6d31156653220021750e45b604
+events=4
+window=2026-12-10T09:00:00Z..2026-12-10T09:11:00Z
+== seal then tamper: manifest vs actual ==
+sha256=9c43b360f5fae4d93799f4966bc35998ecc22e6d31156653220021750e45b604
+-- after tamper --
+tampered seq=2 result success->denied (hash left unchanged)
+fc542c7c5e994acc6e471dc78cd1bf5713480bfb6c326089967262e9a49482be  audit.ndjson
+-- verify gate --
+VERIFY FAIL: seq 2 hash mismatch
+rc=2
+-- restore --
+seeded 4 events -> audit.ndjson

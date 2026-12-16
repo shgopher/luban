@@ -1,0 +1,29 @@
+rule_files:
+  - stoploss.rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    name: "连续三分钟超阈才触发"
+    input_series:
+      # 与原理版同一组数：day3、day4 超阈后 day5 仍超，才触发。
+      # 这里按分钟喂：t=3 起连满 3 分钟 > 500。
+      - series: 'order_create_p99_ms{job="order"}'
+        values: '420 480 530 610 520 505 460 445 430 415'
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: OrderCreateP99High
+        exp_alerts: []
+      - eval_time: 4m
+        alertname: OrderCreateP99High
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: OrderCreateP99High
+        exp_alerts:
+          - exp_labels:
+              severity: page
+              owner: trade-tl
+              job: order
+              alertname: OrderCreateP99High
+            exp_annotations:
+              summary: "订单 P99 连续 3 分钟超 500ms，触发 D-2026-041 止损单"
+              action: "切回单库写入"

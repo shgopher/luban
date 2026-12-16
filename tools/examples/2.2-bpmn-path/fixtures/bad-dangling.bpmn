@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                  id="Defs_Reimburse" targetNamespace="http://example.com/reimburse">
+  <bpmn:process id="Proc_Reimburse" name="报销审批" isExecutable="true">
+    <bpmn:laneSet id="Lanes">
+      <bpmn:lane id="Lane_Employee" name="员工">
+        <bpmn:flowNodeRef>Start_Submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Submit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Fix</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Manager" name="主管">
+        <bpmn:flowNodeRef>Task_Approve</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_Approve</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Legal" name="法务">
+        <bpmn:flowNodeRef>Gw_Cosign</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Legal</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_CosignJoin</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Finance" name="财务">
+        <bpmn:flowNodeRef>Task_Finance</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_ParSplit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Invoice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Budget</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_ParJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Pay</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Gw_PayWait</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_Receipt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Ev_Timeout</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Manual</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Done</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+
+    <bpmn:startEvent id="Start_Submit" name="发起报销"/>
+    <bpmn:userTask id="Task_Submit" name="提交报销单"/>
+    <bpmn:userTask id="Task_Approve" name="主管审批"/>
+    <bpmn:exclusiveGateway id="Gw_Approve" name="主管结论"/>
+    <bpmn:userTask id="Task_Fix" name="退回修改"/>
+    <bpmn:inclusiveGateway id="Gw_Cosign" name="是否加签"/>
+    <bpmn:userTask id="Task_Legal" name="法务会签"/>
+    <bpmn:userTask id="Task_Finance" name="财务复核"/>
+    <bpmn:inclusiveGateway id="Gw_CosignJoin" name="加签汇合"/>
+    <bpmn:parallelGateway id="Gw_ParSplit" name="校验开始"/>
+    <bpmn:userTask id="Task_Invoice" name="发票查验"/>
+    <bpmn:serviceTask id="Task_Budget" name="预算校验"/>
+    <bpmn:parallelGateway id="Gw_ParJoin" name="校验完成"/>
+    <bpmn:sendTask id="Task_Pay" name="打款指令"/>
+    <bpmn:eventBasedGateway id="Gw_PayWait" name="等回执或超时"/>
+    <bpmn:intermediateCatchEvent id="Ev_Receipt" name="银行回执"/>
+    <bpmn:intermediateCatchEvent id="Ev_Timeout" name="超时 30 分钟"/>
+    <bpmn:userTask id="Task_Manual" name="人工核对"/>
+    <bpmn:endEvent id="End_Done" name="报销完成"/>
+
+    <bpmn:sequenceFlow id="F01" sourceRef="Start_Submit" targetRef="Task_Submit"/>
+    <bpmn:sequenceFlow id="F02" sourceRef="Task_Submit" targetRef="Task_Approve"/>
+    <bpmn:sequenceFlow id="F03" sourceRef="Task_Approve" targetRef="Gw_Approve"/>
+    <bpmn:sequenceFlow id="F04" sourceRef="Gw_Approve" targetRef="Gw_Cosign"/>
+    <bpmn:sequenceFlow id="F05" sourceRef="Gw_Approve" targetRef="Task_Fix"/>
+    <bpmn:sequenceFlow id="F06" sourceRef="Task_Fix" targetRef="Task_Submit"/>
+    <bpmn:sequenceFlow id="F07" sourceRef="Gw_Cosign" targetRef="Task_Legal"/>
+    <bpmn:sequenceFlow id="F08" sourceRef="Gw_Cosign" targetRef="Task_Ghost"/>
+    <bpmn:sequenceFlow id="F09" sourceRef="Task_Legal" targetRef="Gw_CosignJoin"/>
+    <bpmn:sequenceFlow id="F10" sourceRef="Task_Finance" targetRef="Gw_CosignJoin"/>
+    <bpmn:sequenceFlow id="F11" sourceRef="Gw_CosignJoin" targetRef="Gw_ParSplit"/>
+    <bpmn:sequenceFlow id="F12" sourceRef="Gw_ParSplit" targetRef="Task_Invoice"/>
+    <bpmn:sequenceFlow id="F13" sourceRef="Gw_ParSplit" targetRef="Task_Budget"/>
+    <bpmn:sequenceFlow id="F14" sourceRef="Task_Invoice" targetRef="Gw_ParJoin"/>
+    <bpmn:sequenceFlow id="F15" sourceRef="Task_Budget" targetRef="Gw_ParJoin"/>
+    <bpmn:sequenceFlow id="F16" sourceRef="Gw_ParJoin" targetRef="Task_Pay"/>
+    <bpmn:sequenceFlow id="F17" sourceRef="Task_Pay" targetRef="Gw_PayWait"/>
+    <bpmn:sequenceFlow id="F18" sourceRef="Gw_PayWait" targetRef="Ev_Receipt"/>
+    <bpmn:sequenceFlow id="F19" sourceRef="Gw_PayWait" targetRef="Ev_Timeout"/>
+    <bpmn:sequenceFlow id="F20" sourceRef="Ev_Receipt" targetRef="End_Done"/>
+    <bpmn:sequenceFlow id="F21" sourceRef="Ev_Timeout" targetRef="Task_Manual"/>
+    <bpmn:sequenceFlow id="F22" sourceRef="Task_Manual" targetRef="End_Done"/>
+  </bpmn:process>
+
+  <bpmn:process id="Proc_Bank" name="银行">
+    <bpmn:receiveTask id="Task_Transfer" name="银行转账"/>
+    <bpmn:endEvent id="End_Bank" name="转账完成"/>
+    <bpmn:sequenceFlow id="FB1" sourceRef="Task_Transfer" targetRef="End_Bank"/>
+  </bpmn:process>
+
+  <bpmn:messageFlow id="MF1" sourceRef="Task_Pay" targetRef="Task_Transfer"/>
+  <bpmn:messageFlow id="MF2" sourceRef="Task_Transfer" targetRef="Ev_Receipt"/>
+</bpmn:definitions>

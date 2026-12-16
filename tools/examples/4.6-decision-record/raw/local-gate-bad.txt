@@ -1,0 +1,7 @@
+决策台账门禁 dir=production/ledger/bad 条目数=4
+  FAIL 01-sharding.dec      D 必须恰好 1，实为 2；A 超过 2，实为 3；单向门缺失效条件 invalid_when
+  FAIL 02-logging.dec       缺复核日 review_at
+  FAIL 03-billing.dec       superseded 未链接新 ID
+  FAIL 04-single-tenant.dec 单向门缺失效条件 invalid_when
+结论 REJECT：4 处条目违规，exit=1
+exit=1

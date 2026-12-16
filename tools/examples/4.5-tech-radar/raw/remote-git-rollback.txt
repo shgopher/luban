@@ -1,0 +1,27 @@
+===== STEP1 初始提交跑门禁（bad，预期 REJECT） =====
+雷达门禁 dir=radar 条目数=2
+  FAIL 01-vector-db.yaml      缺适用前提(applies_when)；缺退出条件(exit.condition)；缺退出动作(exit.action)；证据封顶冲突: L0（官方文档 + 厂商 benchmark） 证据只能到 Assess
+  ok   02-grpc.yaml           Adopt    evidence=L2
+  ok   产能闸门 Trial=0 <= 3
+结论 REJECT：1 处违规，exit=1
+step1_exit=1
+===== STEP2 改字段：向量库 L0 从 adopt 降到 assess 并补三件套 =====
+--- 门禁（good，预期 PASS） ---
+雷达门禁 dir=radar 条目数=2
+  ok   01-vector-db.yaml      Assess   evidence=L0
+  ok   02-grpc.yaml           Adopt    evidence=L2
+  ok   产能闸门 Trial=0 <= 3
+结论 PASS：全部条目合法，exit=0
+step2_exit=0
+===== STEP3 git revert 上次修复（预期又变 REJECT，证明可退） =====
+--- 门禁（revert 后，预期 REJECT） ---
+雷达门禁 dir=radar 条目数=2
+  FAIL 01-vector-db.yaml      缺适用前提(applies_when)；缺退出条件(exit.condition)；缺退出动作(exit.action)；证据封顶冲突: L0（官方文档 + 厂商 benchmark） 证据只能到 Assess
+  ok   02-grpc.yaml           Adopt    evidence=L2
+  ok   产能闸门 Trial=0 <= 3
+结论 REJECT：1 处违规，exit=1
+step3_exit=1
+===== git log =====
+1a19b44 Revert "fix: 向量库降环并补三件套"
+6bbdee4 fix: 向量库降环并补三件套
+ef1678a initial radar entries

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 256" width="680" height="256" role="img" aria-label="串流程：三条路径正常55分钟、驳回97分钟、加签65分钟，按概率加权得期望63.56分钟，压缩打款省十分而法务会签只省一分">
+  <rect width="680" height="256" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" fill="#1f2937">
+    <text x="24" y="30" font-size="16" font-weight="700" fill="#0f766e">串流程：图要能被程序读，才算得出「压哪一步有用」</text>
+    <text x="24" y="50" font-size="12.5">图片不是模型：节点有编号、责任有泳道、连线有端点，机器才能核对谁做、走哪条、多长。</text>
+
+    <g font-size="12.5">
+      <rect x="24" y="66" width="632" height="30" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1"/>
+      <text x="36" y="86" fill="#0f766e">三条路径（分钟）：串行时长相加，并行取较慢的 max(发票 8, 预算 6)=8</text>
+
+      <rect x="24" y="104" width="200" height="42" rx="6" fill="#fff" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="124" y="122" text-anchor="middle" font-weight="700" fill="#0f766e">正常 55</text>
+      <text x="124" y="139" text-anchor="middle">p=0.72</text>
+
+      <rect x="240" y="104" width="200" height="42" rx="6" fill="#fff" stroke="#b45309" stroke-width="1.5"/>
+      <text x="340" y="122" text-anchor="middle" font-weight="700" fill="#b45309">驳回 97</text>
+      <text x="340" y="139" text-anchor="middle">p=0.18</text>
+
+      <rect x="456" y="104" width="200" height="42" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="1.5"/>
+      <text x="556" y="122" text-anchor="middle" font-weight="700" fill="#1d4ed8">加签 65</text>
+      <text x="556" y="139" text-anchor="middle">p=0.10</text>
+    </g>
+
+    <rect x="24" y="158" width="632" height="34" rx="6" fill="#fff4e5" stroke="#b45309" stroke-width="1"/>
+    <text x="36" y="180" font-size="13" fill="#b45309">E[T] = 0.72×55 + 0.18×97 + 0.10×65 = 39.60 + 17.46 + 6.50 = 63.56 分钟</text>
+
+    <text x="24" y="214" font-size="12.5">按期望收益排序（同样是压缩 10 分钟的局部任务）：</text>
+    <g font-size="12">
+      <rect x="24" y="222" width="300" height="26" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="40" y="240" fill="#0f766e">打款 20→10：省 10.00 分（三条路必经）</text>
+      <rect x="336" y="222" width="320" height="26" rx="6" fill="#fdecea" stroke="#b45309" stroke-width="1.5"/>
+      <text x="352" y="240" fill="#b45309">法务会签 25→5：只省 1.00 分（覆盖 10%）</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+{
+  "id": "CR-2026-041",
+  "source": "财务部 / 客户 A 工单 #8821",
+  "change": "开票页填写税号时调用税务校验接口；不合法则禁止提交并提示具体错误码。",
+  "impact": {
+    "data_model": "有 —— 发票表加 tax_no_verified，需 expand-contract",
+    "api_contract": "有 —— /invoice 请求体加可选字段，向后兼容",
+    "downstream": "有 —— 财务系统需确认认识新字段",
+    "slo": "无 —— 新增一次外部调用，P99 +约 80ms，仍在 300ms 预算内",
+    "compliance": "有 —— 税号属企业信息，需确认留存期限",
+    "test": "有 —— 新增 6 条用例（通过 / 失败 / 超时 / 降级 / 重试 / 幂等）",
+    "docs": "有 —— 开票帮助页需更新",
+    "ops": "无"
+  },
+  "cost": 3,
+  "trade_off": "REQ-1043",
+  "approver": ["产品负责人", "技术负责人", "架构评审", "业务负责人"],
+  "window": "迭代 24 第 1 周",
+  "rollback": "特性开关 invoice.tax_check=false",
+  "channel": "swap"
+}

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="三条路径的时长计算、概率加权得到六十三点五六分钟，以及把模型检查做成门禁的流程">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">从一张图，到一条能算的链，再到一道能拦的门禁</text>
+
+  <text x="24" y="62" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">① 串行相加，并行取最大（括号里是分钟）</text>
+  <rect x="24" y="72" width="632" height="88" rx="6" fill="#fff" stroke="#cbd5d1"/>
+  <text x="38" y="94" font-family="sans-serif" font-size="12" fill="#44403c">正常：提交 2 + 主管 10 + 财务 15 + max(发票 8, 预算 6) + 打款 20 = 55</text>
+  <text x="38" y="116" font-family="sans-serif" font-size="12" fill="#44403c">驳回：2 + 10 + 退回 30 + 2 + 10 + 15 + 8 + 20 = 97</text>
+  <text x="38" y="138" font-family="sans-serif" font-size="12" fill="#44403c">加签：2 + 10 + max(法务 25, 财务 15) + 8 + 20 = 65</text>
+
+  <text x="24" y="184" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">② 按概率加权（Σ 就是把三行乘完再相加）</text>
+  <rect x="24" y="194" width="632" height="52" rx="6" fill="#fbf3e8" stroke="#b45309"/>
+  <text x="38" y="216" font-family="sans-serif" font-size="12" font-weight="bold" fill="#b45309">E[T] = 0.72×55 + 0.18×97 + 0.10×65 = 39.60 + 17.46 + 6.50 = 63.56 分钟</text>
+  <text x="38" y="236" font-family="sans-serif" font-size="11" fill="#57534e">压财务复核 15→5：省 9.00 分　｜　压法务会签 25→5：只省 1.00 分（它只覆盖 10% 的单）</text>
+
+  <text x="24" y="270" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">③ 门禁：先在结构层拦，再谈优化</text>
+  <rect x="24" y="280" width="632" height="38" rx="6" fill="#fff" stroke="#cbd5d1"/>
+  <text x="38" y="304" font-family="sans-serif" font-size="11" fill="#44403c">XML 解析 → 孤儿节点=0 → 悬空连线=0 → 网关类型对得上 → 算路径与 E[T] → PASS(0) / FAIL(3,4) / 解析失败(2)</text>
+</svg>

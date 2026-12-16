@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="34" y="40" font-family="system-ui, sans-serif" font-size="21" font-weight="700" fill="#1f2937">一条 NFR 怎么变成可验收判据</text>
+  <text x="34" y="65" font-family="system-ui, sans-serif" font-size="13" fill="#4b5563">四个主件回答“量什么、算达标、在什么负载下、谁来量”；窗口与责任人用于登记</text>
+
+  <rect x="34" y="92" width="140" height="62" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="52" y="120" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f766e">指标 metric</text>
+  <text x="52" y="141" font-family="system-ui, sans-serif" font-size="12" fill="#374151">请求耗时</text>
+
+  <rect x="190" y="92" width="140" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="208" y="120" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#b45309">阈值 target</text>
+  <text x="208" y="141" font-family="system-ui, sans-serif" font-size="12" fill="#374151">P99 ≤ 200ms</text>
+
+  <rect x="346" y="92" width="140" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="364" y="120" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">负载 load</text>
+  <text x="364" y="141" font-family="system-ui, sans-serif" font-size="12" fill="#374151">100 并发 × 10s</text>
+
+  <rect x="502" y="92" width="144" height="62" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="520" y="120" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#0f766e">方法 method</text>
+  <text x="520" y="141" font-family="system-ui, sans-serif" font-size="12" fill="#374151">k6 压测 + 阈值</text>
+
+  <path d="M104 154 L104 190 M260 154 L260 190 M416 154 L416 190 M574 154 L574 190" stroke="#9ca3af" stroke-width="1.5"/>
+  <rect x="34" y="190" width="612" height="48" rx="10" fill="#eef2f2" stroke="#d1d5db"/>
+  <text x="52" y="212" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#111827">登记项：5m 滑动窗口（只看最近 5 分钟） · owner：交易域（达不到谁改）</text>
+  <text x="52" y="230" font-family="system-ui, sans-serif" font-size="12" fill="#4b5563">没有这两项，报告出来了也没人认领，过期数据还会被拿来验收</text>
+
+  <rect x="34" y="254" width="612" height="46" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="52" y="275" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b45309">P99 手算：10 个耗时排序后取第 10 个（10 × 0.99 = 9.9，向上取整）</text>
+  <text x="52" y="293" font-family="system-ui, sans-serif" font-size="12" fill="#374151">5, 6, 7, 8, 9, 10, 11, 12, 13, 400 → 平均 48.1ms，P99 400ms；平均值会骗人</text>
+</svg>

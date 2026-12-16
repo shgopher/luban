@@ -1,0 +1,281 @@
+# 环境
+date=2026-12-16T10:50:14Z
+os=ubuntu 24.04 arch=x86_64
+docker_server=29.10.2
+network=luban11-net-20261216（新建或复用，未删任何既有对象）
+build_image=luban11-server:20261216
+server_container=luban11-server-20261216 started
+readiness={"ok":true,"inflight":1,"sleep_ms":5}
+
+===== A 低负载 1 VU：阈值通过，但不足以证明 100 并发目标 =====
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: nfr.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 35s max duration (incl. graceful stop):
+              * default: 1 looping VUs for 5s (gracefulStop: 30s)
+
+
+running (01.0s), 1/1 VUs, 76 complete and 0 interrupted iterations
+default   [  20% ] 1 VUs  1.0s/5s
+
+running (02.0s), 1/1 VUs, 157 complete and 0 interrupted iterations
+default   [  40% ] 1 VUs  2.0s/5s
+
+running (03.0s), 1/1 VUs, 241 complete and 0 interrupted iterations
+default   [  60% ] 1 VUs  3.0s/5s
+
+running (04.0s), 1/1 VUs, 341 complete and 0 interrupted iterations
+default   [  80% ] 1 VUs  4.0s/5s
+
+running (05.0s), 1/1 VUs, 436 complete and 0 interrupted iterations
+default   [ 100% ] 1 VUs  5.0s/5s
+
+     ✓ status is 200
+
+     checks.........................: 100.00% 438 out of 438
+     data_received..................: 64 kB   13 kB/s
+     data_sent......................: 44 kB   8.8 kB/s
+     http_req_blocked...............: avg=15.68µs p(95)=5.78µs  p(99)=18.92µs  max=5.32ms  
+     http_req_connecting............: avg=392ns   p(95)=0s      p(99)=0s       max=171.99µs
+   ✓ http_req_duration..............: avg=10.85ms p(95)=59.25ms p(99)=63.18ms  max=94.4ms  
+       { expected_response:true }...: avg=10.85ms p(95)=59.25ms p(99)=63.18ms  max=94.4ms  
+   ✓ http_req_failed................: 0.00%   0 out of 438
+     http_req_receiving.............: avg=56.85µs p(95)=85.14µs p(99)=720.84µs max=2.12ms  
+     http_req_sending...............: avg=28.1µs  p(95)=27.31µs p(99)=514.57µs max=1.83ms  
+     http_req_tls_handshaking.......: avg=0s      p(95)=0s      p(99)=0s       max=0s      
+     http_req_waiting...............: avg=10.76ms p(95)=59.2ms  p(99)=62.53ms  max=94.3ms  
+     http_reqs......................: 438     87.494751/s
+     iteration_duration.............: avg=11.4ms  p(95)=59.55ms p(99)=68.4ms   max=170.31ms
+     iterations.....................: 438     87.494751/s
+     vus............................: 1       min=1          max=1
+     vus_max........................: 1       min=1          max=1
+
+
+running (05.0s), 0/1 VUs, 438 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  5s
+EXIT=0
+
+===== B 目标负载 100 VU，阈值 200ms：真实失败路径 =====
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: nfr.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 40s max duration (incl. graceful stop):
+              * default: 100 looping VUs for 10s (gracefulStop: 30s)
+
+
+running (00.8s), 100/100 VUs, 142 complete and 0 interrupted iterations
+default   [   8% ] 100 VUs  00.8s/10s
+
+running (01.8s), 100/100 VUs, 495 complete and 0 interrupted iterations
+default   [  18% ] 100 VUs  01.8s/10s
+
+running (02.8s), 100/100 VUs, 802 complete and 0 interrupted iterations
+default   [  28% ] 100 VUs  02.8s/10s
+
+running (03.8s), 100/100 VUs, 1114 complete and 0 interrupted iterations
+default   [  38% ] 100 VUs  03.8s/10s
+
+running (04.8s), 100/100 VUs, 1386 complete and 0 interrupted iterations
+default   [  48% ] 100 VUs  04.8s/10s
+
+running (05.8s), 100/100 VUs, 1652 complete and 0 interrupted iterations
+default   [  58% ] 100 VUs  05.8s/10s
+
+running (06.8s), 100/100 VUs, 2012 complete and 0 interrupted iterations
+default   [  68% ] 100 VUs  06.8s/10s
+
+running (07.8s), 100/100 VUs, 2319 complete and 0 interrupted iterations
+default   [  78% ] 100 VUs  07.8s/10s
+
+running (08.9s), 100/100 VUs, 2591 complete and 0 interrupted iterations
+default   [  89% ] 100 VUs  08.9s/10s
+
+running (09.8s), 100/100 VUs, 2918 complete and 0 interrupted iterations
+default   [  98% ] 100 VUs  09.8s/10s
+
+     ✓ status is 200
+
+     checks.........................: 100.00% 3057 out of 3057
+     data_received..................: 453 kB  43 kB/s
+     data_sent......................: 309 kB  30 kB/s
+     http_req_blocked...............: avg=1.03ms   p(95)=17.84µs  p(99)=31.92ms  max=57.82ms 
+     http_req_connecting............: avg=617.84µs p(95)=0s       p(99)=22.96ms  max=36.95ms 
+   ✗ http_req_duration..............: avg=331.72ms p(95)=428.57ms p(99)=514.05ms max=636.4ms 
+       { expected_response:true }...: avg=331.72ms p(95)=428.57ms p(99)=514.05ms max=636.4ms 
+   ✓ http_req_failed................: 0.00%   0 out of 3057
+     http_req_receiving.............: avg=238.54µs p(95)=197.23µs p(99)=2.15ms   max=87.85ms 
+     http_req_sending...............: avg=730.38µs p(95)=1.02ms   p(99)=21.56ms  max=139.74ms
+     http_req_tls_handshaking.......: avg=0s       p(95)=0s       p(99)=0s       max=0s      
+     http_req_waiting...............: avg=330.75ms p(95)=427.03ms p(99)=514.03ms max=636.37ms
+     http_reqs......................: 3057    292.969804/s
+     iteration_duration.............: avg=333.26ms p(95)=429.98ms p(99)=514.74ms max=636.47ms
+     iterations.....................: 3057    292.969804/s
+     vus............................: 100     min=100          max=100
+     vus_max........................: 100     min=100          max=100
+
+
+running (10.4s), 000/100 VUs, 3057 complete and 0 interrupted iterations
+default ✓ [ 100% ] 100 VUs  10s
+time="2026-12-16T10:50:45Z" level=error msg="thresholds on metrics 'http_req_duration' have been crossed"
+EXIT=99
+
+===== C 阈值放宽到 400ms 仍失败：不能靠拍脑袋改数字 =====
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: nfr.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 40s max duration (incl. graceful stop):
+              * default: 100 looping VUs for 10s (gracefulStop: 30s)
+
+
+running (00.7s), 100/100 VUs, 145 complete and 0 interrupted iterations
+default   [   7% ] 100 VUs  00.7s/10s
+
+running (01.7s), 100/100 VUs, 435 complete and 0 interrupted iterations
+default   [  17% ] 100 VUs  01.7s/10s
+
+running (02.7s), 100/100 VUs, 736 complete and 0 interrupted iterations
+default   [  27% ] 100 VUs  02.7s/10s
+
+running (03.7s), 100/100 VUs, 1038 complete and 0 interrupted iterations
+default   [  37% ] 100 VUs  03.7s/10s
+
+running (04.7s), 100/100 VUs, 1339 complete and 0 interrupted iterations
+default   [  47% ] 100 VUs  04.7s/10s
+
+running (05.7s), 100/100 VUs, 1652 complete and 0 interrupted iterations
+default   [  57% ] 100 VUs  05.7s/10s
+
+running (06.7s), 100/100 VUs, 1964 complete and 0 interrupted iterations
+default   [  67% ] 100 VUs  06.7s/10s
+
+running (07.7s), 100/100 VUs, 2257 complete and 0 interrupted iterations
+default   [  77% ] 100 VUs  07.7s/10s
+
+running (08.7s), 100/100 VUs, 2565 complete and 0 interrupted iterations
+default   [  87% ] 100 VUs  08.7s/10s
+
+running (09.7s), 100/100 VUs, 2821 complete and 0 interrupted iterations
+default   [  97% ] 100 VUs  09.7s/10s
+
+     ✓ status is 200
+
+     checks.........................: 100.00% 3005 out of 3005
+     data_received..................: 445 kB  43 kB/s
+     data_sent......................: 304 kB  30 kB/s
+     http_req_blocked...............: avg=2.52ms   p(95)=24.37µs  p(99)=70.89ms  max=155.26ms
+     http_req_connecting............: avg=1.1ms    p(95)=0s       p(99)=43.48ms  max=47.88ms 
+   ✗ http_req_duration..............: avg=331.09ms p(95)=434.48ms p(99)=489.56ms max=561.51ms
+       { expected_response:true }...: avg=331.09ms p(95)=434.48ms p(99)=489.56ms max=561.51ms
+   ✓ http_req_failed................: 0.00%   0 out of 3005
+     http_req_receiving.............: avg=291.08µs p(95)=205.88µs p(99)=1.62ms   max=157.61ms
+     http_req_sending...............: avg=400.02µs p(95)=791.49µs p(99)=5.69ms   max=153.51ms
+     http_req_tls_handshaking.......: avg=0s       p(95)=0s       p(99)=0s       max=0s      
+     http_req_waiting...............: avg=330.4ms  p(95)=431.77ms p(99)=489.28ms max=523.84ms
+     http_reqs......................: 3005    292.023563/s
+     iteration_duration.............: avg=334.16ms p(95)=451.04ms p(99)=490.83ms max=561.57ms
+     iterations.....................: 3005    292.023563/s
+     vus............................: 100     min=100          max=100
+     vus_max........................: 100     min=100          max=100
+
+
+running (10.3s), 000/100 VUs, 3005 complete and 0 interrupted iterations
+default ✓ [ 100% ] 100 VUs  10s
+time="2026-12-16T10:50:59Z" level=error msg="thresholds on metrics 'http_req_duration' have been crossed"
+EXIT=99
+
+===== D 可退：同样 100 VU，把阈值放宽到 800ms（仅演示命令，实际需评审留痕） =====
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: nfr.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 40s max duration (incl. graceful stop):
+              * default: 100 looping VUs for 10s (gracefulStop: 30s)
+
+
+running (00.8s), 100/100 VUs, 269 complete and 0 interrupted iterations
+default   [   8% ] 100 VUs  00.8s/10s
+
+running (01.8s), 100/100 VUs, 569 complete and 0 interrupted iterations
+default   [  18% ] 100 VUs  01.8s/10s
+
+running (02.8s), 100/100 VUs, 872 complete and 0 interrupted iterations
+default   [  28% ] 100 VUs  02.8s/10s
+
+running (03.8s), 100/100 VUs, 1194 complete and 0 interrupted iterations
+default   [  38% ] 100 VUs  03.8s/10s
+
+running (04.8s), 100/100 VUs, 1532 complete and 0 interrupted iterations
+default   [  48% ] 100 VUs  04.8s/10s
+
+running (05.8s), 100/100 VUs, 1837 complete and 0 interrupted iterations
+default   [  58% ] 100 VUs  05.8s/10s
+
+running (06.8s), 100/100 VUs, 2165 complete and 0 interrupted iterations
+default   [  68% ] 100 VUs  06.8s/10s
+
+running (07.8s), 100/100 VUs, 2469 complete and 0 interrupted iterations
+default   [  78% ] 100 VUs  07.8s/10s
+
+running (08.8s), 100/100 VUs, 2788 complete and 0 interrupted iterations
+default   [  88% ] 100 VUs  08.8s/10s
+
+running (09.8s), 100/100 VUs, 3097 complete and 0 interrupted iterations
+default   [  98% ] 100 VUs  09.8s/10s
+
+     ✓ status is 200
+
+     checks.........................: 100.00% 3256 out of 3256
+     data_received..................: 483 kB  47 kB/s
+     data_sent......................: 329 kB  32 kB/s
+     http_req_blocked...............: avg=1.43ms   p(95)=24.89µs  p(99)=49.73ms  max=52.05ms 
+     http_req_connecting............: avg=636.82µs p(95)=0s       p(99)=22.9ms   max=37.25ms 
+   ✓ http_req_duration..............: avg=310.21ms p(95)=360.21ms p(99)=368.63ms max=404.86ms
+       { expected_response:true }...: avg=310.21ms p(95)=360.21ms p(99)=368.63ms max=404.86ms
+   ✓ http_req_failed................: 0.00%   0 out of 3256
+     http_req_receiving.............: avg=92.53µs  p(95)=113.28µs p(99)=876.67µs max=58.73ms 
+     http_req_sending...............: avg=772.34µs p(95)=340.49µs p(99)=34.87ms  max=74.83ms 
+     http_req_tls_handshaking.......: avg=0s       p(95)=0s       p(99)=0s       max=0s      
+     http_req_waiting...............: avg=309.35ms p(95)=355.46ms p(99)=367.35ms max=403.87ms
+     http_reqs......................: 3256    315.577932/s
+     iteration_duration.............: avg=311.98ms p(95)=362.38ms p(99)=398.91ms max=419.06ms
+     iterations.....................: 3256    315.577932/s
+     vus............................: 100     min=100          max=100
+     vus_max........................: 100     min=100          max=100
+
+
+running (10.3s), 000/100 VUs, 3256 complete and 0 interrupted iterations
+default ✓ [ 100% ] 100 VUs  10s
+EXIT=0
+
+raw_sha1=6399ab42463242eba838bb1990ac213bc070fb15

@@ -1,0 +1,92 @@
+##### ENV #####
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+go version go1.24.5 linux/amd64
+docker=29.10.2
+##### NATIVE GO 1.24.5 #####
+--- principle ---
+能力总数=9 已映射活动=7 未映射能力=2
+流程流转=5 跨边界流转=4 跨边界比例=80% 判定=需重组(阈值60%)
+边界间调用对：
+  订单中心→库存中心
+  库存中心→履约中心
+  风控中心→履约中心
+  履约中心→财务中心
+最忙边界：履约中心 被3条流转碰到
+principle_rc=0
+--- prod build ---
+build_ok
+--- prod happy observe ---
+决策=BOUND-DEMO-COUPON-2026
+每日跨域调用次数     切前  240002  切后  30045  变化 -87.5%
+每日跨域强一致写入对 切前  120000  切后  30000  变化 -75.0%
+边界被依赖数（fan-in）：
+  营销域  切前 3  切后 0
+  交易域  切前 1  切后 4
+  财务域  切前 0  切后 0
+需交易域发版的变更  切前 0 次/周  切后 10 次/周（能力 5 次/周，缺口 +5 次/周）
+五问=全过（解释权、频率、事务、一致性、团队均通过）
+ADR=未写入（observe）
+exit=0
+happy_rc=0
+--- prod hardfail ---
+决策=BOUND-DEMO-HARDFAIL
+每日跨域调用次数     切前  240002  切后  30045  变化 -87.5%
+每日跨域强一致写入对 切前  120000  切后  30000  变化 -75.0%
+边界被依赖数（fan-in）：
+  营销域  切前 3  切后 0
+  交易域  切前 1  切后 4
+  财务域  切前 0  切后 0
+需交易域发版的变更  切前 0 次/周  切后 10 次/周（能力 5 次/周，缺口 +5 次/周）
+门禁=否决（硬约束：解释权/事务边界有「否」）
+exit=4
+hardfail_rc=4
+--- prod badthreshold ---
+badthreshold_rc=2
+--- prod missing file ---
+配置错：threshold 越界：1.6，需在 (0,1]
+缺文件：nope.json (open nope.json: no such file or directory)
+missing_rc=3
+--- prod write ADR (happy) ---
+决策=BOUND-DEMO-COUPON-2026
+每日跨域调用次数     切前  240002  切后  30045  变化 -87.5%
+每日跨域强一致写入对 切前  120000  切后  30000  变化 -75.0%
+边界被依赖数（fan-in）：
+  营销域  切前 3  切后 0
+  交易域  切前 1  切后 4
+  财务域  切前 0  切后 0
+需交易域发版的变更  切前 0 次/周  切后 10 次/周（能力 5 次/周，缺口 +5 次/周）
+五问=全过（解释权、频率、事务、一致性、团队均通过）
+ADR=写入 boundary-decision.md
+exit=0
+write_rc=0
+##### DOCKER golang:1.24-alpine #####
+--- docker principle ---
+能力总数=9 已映射活动=7 未映射能力=2
+流程流转=5 跨边界流转=4 跨边界比例=80% 判定=需重组(阈值60%)
+边界间调用对：
+  订单中心→库存中心
+  库存中心→履约中心
+  风控中心→履约中心
+  履约中心→财务中心
+最忙边界：履约中心 被3条流转碰到
+docker_principle_rc=0
+--- docker prod build ---
+go version go1.24.13 linux/amd64
+go: go.mod file not found in current directory or any parent directory; see 'go help modules'
+docker_build_rc=1
+--- docker prod happy observe ---
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "./gate-docker": stat ./gate-docker: no such file or directory
+
+Run 'docker run --help' for more information
+docker_happy_rc=127
+--- docker prod hardfail ---
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "./gate-docker": stat ./gate-docker: no such file or directory
+
+Run 'docker run --help' for more information
+docker_hardfail_rc=127
+--- docker prod badthreshold ---
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "./gate-docker": stat ./gate-docker: no such file or directory
+
+Run 'docker run --help' for more information
+docker_badthreshold_rc=127
+##### END #####

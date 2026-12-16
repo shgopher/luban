@@ -1,0 +1,29 @@
+COMMIT1=cb3614f
+COMMIT2=c954529
+COMMIT3=633b6d1
+FILE=process.bpmn
+POOLS=2 MESSAGES=2 NODES=21 TASKS=9 GATEWAYS=6 EVENTS=4
+LANES=4 COVERED=19 ORPHANS=0 DANGLING=0
+GATEWAY_TYPES=eventBased:1,exclusive:1,inclusive:2,parallel:2
+PATHS normal=55 reject=97 cosign=65 E=63.56
+VERDICT=PASS EXIT=0
+GATE_RC_V1=0
+FILE=process.bpmn
+POOLS=2 MESSAGES=2 NODES=22 TASKS=10 GATEWAYS=6 EVENTS=4
+LANES=4 COVERED=19 ORPHANS=1 DANGLING=0
+GATEWAY_TYPES=eventBased:1,exclusive:1,inclusive:2,parallel:2
+ORPHAN_IDS=Task_Remind
+PATHS normal=55 reject=97 cosign=65 E=63.56
+VERDICT=FAIL EXIT=3
+GATE_RC_V2=3
+FILE=process.bpmn
+POOLS=2 MESSAGES=2 NODES=21 TASKS=9 GATEWAYS=6 EVENTS=4
+LANES=4 COVERED=19 ORPHANS=0 DANGLING=0
+GATEWAY_TYPES=eventBased:1,exclusive:1,inclusive:2,parallel:2
+PATHS normal=55 reject=97 cosign=65 E=63.56
+VERDICT=PASS EXIT=0
+GATE_RC_V3=0
+633b6d1 Revert "v2: add reminder task without lane"
+c954529 v2: add reminder task without lane
+cb3614f v1: fixed model
+GIT_RC=0

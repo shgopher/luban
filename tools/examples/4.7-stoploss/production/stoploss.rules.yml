@@ -1,0 +1,14 @@
+groups:
+  - name: order-stoploss
+    rules:
+      # 止损线：订单写入 P99 连续 3 个评估周期 > 500ms。
+      # for: 3m 是「连续三个周期」；只看 > 500 那一瞬间会误报。
+      - alert: OrderCreateP99High
+        expr: order_create_p99_ms > 500
+        for: 3m
+        labels:
+          severity: page
+          owner: trade-tl
+        annotations:
+          summary: "订单 P99 连续 3 分钟超 500ms，触发 D-2026-041 止损单"
+          action: "切回单库写入"
