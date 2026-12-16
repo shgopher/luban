@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="写时复制过程：首次修改下层文件时整份拷到上层，再改一个字节">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">copy-up：改 1 字节，先拷整份文件</text>
+
+    <text x="24" y="68" font-weight="700" fill="#b45309">第 1 帧 · 容器刚启动</text>
+    <rect x="24" y="80" width="250" height="86" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="40" y="106">lowerdir（只读）</text>
+    <text x="40" y="132">data.bin = 1,048,576 字节</text>
+    <text x="40" y="153" font-size="12" fill="#0f766e">100 个容器共享这一份</text>
+    <rect x="314" y="80" width="250" height="86" rx="8" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="330" y="106">upperdir（可写）</text>
+    <text x="330" y="132" font-size="13" fill="#1d4ed8">空的：还没有 data.bin</text>
+    <text x="330" y="153" font-size="12">merged 看到的是 lower 那份</text>
+
+    <path d="M584 100 L584 150" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="586" y="105" font-size="12" fill="#1d4ed8">写入 1 字节</text>
+
+    <text x="24" y="208" font-weight="700" fill="#b45309">第 2 帧 · 首次写 /data.bin</text>
+    <rect x="24" y="220" width="250" height="86" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="40" y="246">lowerdir（不变）</text>
+    <text x="40" y="272">data.bin = 1,048,576 字节</text>
+    <text x="40" y="293" font-size="12" fill="#0f766e">原文件仍在，占空间</text>
+    <path d="M280 258 L306 258" stroke="#b45309" stroke-width="3" marker-end="url(#b)"/>
+    <text x="286" y="248" font-size="12" fill="#b45309">整份拷上去</text>
+    <rect x="314" y="220" width="250" height="86" rx="8" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="330" y="246">upperdir（新文件）</text>
+    <text x="330" y="272">data.bin = 1,048,577 字节</text>
+    <text x="330" y="293" font-size="12" fill="#1d4ed8">merged 从此只看这一份</text>
+    <text x="24" y="330" font-size="12">数字取自 tools/examples/6.2-image-layers/raw/：原理版与远程 Docker 实测同口径</text>
+  </g>
+  <defs>
+    <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

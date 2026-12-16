@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="构建期缓存挂载：模块与编译缓存挂在层外，只有结果二进制进镜像层">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700" fill="#0f766e">缓存挂载：下载结果留在层外，镜像层只记「我执行过这条命令」</text>
+
+    <rect x="24" y="62" width="210" height="180" rx="10" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="40" y="90" font-weight="700" fill="#1d4ed8">BuildKit 缓存区（宿主）</text>
+    <text x="40" y="124">/go/pkg/mod</text>
+    <text x="56" y="146" font-size="12">下载的模块zip与目录</text>
+    <text x="40" y="180">/root/.cache/go-build</text>
+    <text x="56" y="202" font-size="12">编译中间产物</text>
+    <text x="40" y="232" font-size="12" fill="#1d4ed8">跨构建复用，不进层</text>
+
+    <rect x="300" y="62" width="140" height="180" rx="10" fill="#fcfbf8" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="314" y="90" font-weight="700" fill="#0f766e">RUN 执行的瞬间</text>
+    <text x="314" y="124">go mod download</text>
+    <text x="314" y="156">go build</text>
+    <text x="314" y="194" font-size="12">读缓存、写缓存</text>
+    <text x="314" y="222" font-size="12">改动源码也能命中</text>
+
+    <rect x="506" y="62" width="150" height="180" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="520" y="90" font-weight="700" fill="#b45309">交付的镜像层</text>
+    <text x="520" y="124">/out/app（二进制）</text>
+    <text x="520" y="156" font-size="12">没有模块zip</text>
+    <text x="520" y="180" font-size="12">没有编译缓存</text>
+    <text x="520" y="210" font-size="12">没有 secret 文件</text>
+
+    <path d="M234 150 L298 150" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M440 150 L504 150" stroke="#b45309" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="24" y="278" font-size="12">没有 --mount 时，下载目录写在镜像层里；父层一失效，下一次就得重新下载。</text>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

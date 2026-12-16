@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">requests 与 limits 围出的动态资源边界</title>
+  <desc id="desc">调度器按 requests 累加选节点，cgroup 按 limits 卡运行时上限；两者之间的区间允许 Pod 在节点空闲时借用，超出 limits 则 CPU 被节流或内存被 OOM Kill。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">一条横轴上的两个数字：左边给调度器看，右边给内核看</text>
+
+  <rect x="24" y="58" width="632" height="86" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="42" y="84" class="code">节点可分配 CPU = 1000m</text>
+  <rect x="42" y="102" width="150" height="22" rx="4" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="50" y="118" class="m">requests 100m（已预留）</text>
+  <rect x="192" y="102" width="240" height="22" rx="4" fill="#fef3c7" stroke="#b45309"/>
+  <text x="200" y="118" class="amber">可借用区间：100m → 500m</text>
+  <rect x="432" y="102" width="200" height="22" rx="4" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="440" y="118" class="m">其他 Pod 的余量</text>
+
+  <line x1="192" y1="144" x2="192" y2="180" stroke="#0f766e" stroke-width="2"/>
+  <line x1="432" y1="144" x2="432" y2="180" stroke="#b45309" stroke-width="2"/>
+  <rect x="24" y="182" width="300" height="124" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="208" class="b">requests：调度器的「座位预订」</text>
+  <text x="42" y="234" class="t">调度器把所有 Pod 的 requests 加起来，</text>
+  <text x="42" y="258" class="t">只往「装得下」的节点上放。写 0 等于</text>
+  <text x="42" y="282" class="t">告诉它这里没人，实际却可能已经满了。</text>
+  <rect x="356" y="182" width="300" height="124" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="374" y="208" class="amber">limits：cgroup 的硬顶</text>
+  <text x="374" y="234" class="t">CPU 到顶：这一周期剩下的时间等下一周期；</text>
+  <text x="374" y="258" class="t">内存到顶：直接 OOM Kill。顶以下的部分，</text>
+  <text x="374" y="282" class="t">节点空闲时你可以借，忙时先还。</text>
+</svg>

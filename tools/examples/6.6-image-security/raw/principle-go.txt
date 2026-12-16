@@ -1,0 +1,21 @@
+=== GO ===
+go version go1.24.5 linux/amd64
+=== TRIAGE ===
+CVE-2026-107891  HIGH     runtime  true  -> FIX_NOW_7天
+CVE-DEMO-002     CRITICAL runtime  true  -> FIX_NOW_7天
+CVE-DEMO-003     CRITICAL runtime  true  -> MITIGATE_评估可达性
+CVE-DEMO-004     HIGH     runtime  false -> SCHEDULE_不可达
+CVE-DEMO-005     HIGH     builder  true  -> BUILDER_先排期
+CVE-DEMO-006     MEDIUM   runtime  true  -> GATE_忽略_按基线修
+FIX_NOW=2 SCHEDULE=1 MITIGATE=1 BUILDER=1 GATE_IGNORE=1
+triage_exit=0
+=== ADMISSION (5 cases) ===
+DENY  可变 tag 不可作为信任依据 (ref=app:v1)
+exit status 1
+DENY  验签失败 (ref=sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e)
+exit status 1
+DENY  有可修高危且无豁免 (ref=sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e)
+exit status 1
+ALLOW 带豁免（必须记录 owner 与到期日）(ref=sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e)
+ALLOW ref=sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e signature=ok fixableHigh=0
+any_deny=1

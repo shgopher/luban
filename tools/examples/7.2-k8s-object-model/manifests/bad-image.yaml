@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: badweb
+  labels:
+    app: d72bad
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: d72bad
+  template:
+    metadata:
+      labels:
+        app: d72bad
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:no-such-tag-7.2

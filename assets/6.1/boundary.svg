@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1f2937">边界画在哪：VM 虚拟硬件，容器隔离进程</text>
+
+  <!-- VM stack -->
+  <text x="170" y="62" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1d4ed8">虚拟机</text>
+  <rect x="60" y="76" width="220" height="34" rx="4" fill="#e0f2f1" stroke="#0f766e"/>
+  <text x="170" y="98" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#134e4a">App A + Libs</text>
+  <rect x="60" y="116" width="220" height="34" rx="4" fill="#e0f2f1" stroke="#0f766e"/>
+  <text x="170" y="138" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#134e4a">Guest Kernel（每 VM 一份）</text>
+  <rect x="60" y="156" width="220" height="34" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="170" y="178" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#92400e">Hypervisor ← 强边界</text>
+  <rect x="60" y="196" width="220" height="34" rx="4" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="170" y="218" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#374151">Host Kernel</text>
+  <text x="296" y="178" font-family="sans-serif" font-size="12" fill="#b45309">↖ 攻击面</text>
+
+  <!-- Container stack -->
+  <text x="510" y="62" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1d4ed8">容器</text>
+  <rect x="400" y="76" width="220" height="34" rx="4" fill="#e0f2f1" stroke="#0f766e"/>
+  <text x="510" y="98" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#134e4a">App A + Libs</text>
+  <text x="510" y="130" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">系统调用（同一条路径）</text>
+  <rect x="400" y="156" width="220" height="34" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="510" y="178" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#92400e">Host Kernel ← 共享</text>
+  <rect x="400" y="196" width="220" height="54" rx="4" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="510" y="216" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e3a8a">namespace / cgroups</text>
+  <text x="510" y="234" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e3a8a">capabilities / seccomp</text>
+  <text x="636" y="178" font-family="sans-serif" font-size="12" fill="#b45309">↖ 攻击面</text>
+
+  <!-- shared hardware -->
+  <rect x="60" y="270" width="560" height="34" rx="4" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="340" y="292" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#374151">同一台物理机的 CPU / 内存 / 磁盘 / 网卡</text>
+
+  <!-- conclusion -->
+  <rect x="60" y="326" width="560" height="34" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="340" y="348" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#065f46">容器里 uname -r 看到的就是上面这个 Host Kernel</text>
+</svg>

@@ -1,0 +1,139 @@
+
+=== ENV 远程 Ubuntu + kind + kubectl 版本 ===
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+6.8.0-48-generic
+kind v0.26.0 go1.24.5 linux/amd64
+clientVersion:
+  buildDate: "2024-12-11T21:38:09Z"
+  compiler: gc
+  gitCommit: 9edcffcde5595e8a5b1a35f88c421764e575afce
+  gitTreeState: clean
+  gitVersion: v1.31.0
+  goVersion: go1.22.5
+  major: "1"
+  minor: "31"
+  platform: linux/amd64
+kustomizeVersion: v5.4.2
+
+
+=== CLUSTER 只建自建集群 d77 ===
+Deleting cluster "d77" ...
+Deleted nodes: ["d77-control-plane"]
+Creating cluster "d77" ...
+ • Ensuring node image (kindest/node:v1.31.0) 🖼  ...
+ ✓ Ensuring node image (kindest/node:v1.31.0) 🖼
+ • Preparing nodes 📦   ...
+ ✓ Preparing nodes 📦 
+ • Writing configuration 📜  ...
+ ✓ Writing configuration 📜
+ • Starting control-plane 🕹️  ...
+ ✓ Starting control-plane 🕹️
+ • Installing CNI 🔌  ...
+ ✓ Installing CNI 🔌
+ • Installing StorageClass 💾  ...
+ ✓ Installing StorageClass 💾
+ • Waiting ≤ 4m0s for control-plane = Ready ⏳  ...
+ ✓ Waiting ≤ 4m0s for control-plane = Ready ⏳
+ • Ready after 20s 💚
+Set kubectl context to "kind-d77"
+You can now use your cluster with:
+
+kubectl cluster-info --context kind-d77
+
+Thanks for using kind! 😊
+NAME                STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+d77-control-plane   Ready    control-plane   41s   v1.31.0   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-48-generic   containerd://1.7.18
+NAME       PROVISIONER             BIND                   RECLAIM
+standard   rancher.io/local-path   WaitForFirstConsumer   Delete
+namespace/l77-demo created
+
+=== FAIL-1 storageClassName 写错：PVC 卡在 Pending ===
+persistentvolumeclaim/pvc-bad created
+NAME      STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+pvc-bad   Pending                                      no-such-sc     <unset>                 2s
+Events:
+  Type     Reason              Age   From                         Message
+  ----     ------              ----  ----                         -------
+  Warning  ProvisioningFailed  3s    persistentvolume-controller  storageclass.storage.k8s.io "no-such-sc" not found
+
+=== ROLLBACK-1 改成存在的 standard 后绑定 ===
+persistentvolumeclaim "pvc-bad" deleted
+persistentvolumeclaim/pvc-bad created
+pod/badfix created
+pod/badfix condition met
+BOUND pvc-bad after 0s
+NAME      STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+pvc-bad   Bound    pvc-2998d5b4-4c97-4748-a8dd-7aee1cff031a   1Gi        RWO            standard       <unset>                 70s
+
+=== DC-1 同一个 Pod 里 PVC 与 emptyDir 的生命周期差别 ===
+persistentvolumeclaim/pvc-good created
+pod/writer created
+pod/writer condition met
+BOUND pvc-good after 0s
+WRITE_OK
+luban77-marker
+luban77-cache
+pod "writer" deleted
+pod/writer created
+pod/writer condition met
+AFTER_RECREATE
+luban77-marker
+CACHE_GONE
+
+=== DC-2 StatefulSet 序号 PVC：删 Pod 接回原盘，缩容不删盘 ===
+service/web created
+statefulset.apps/web created
+pod/web-0 condition met
+pod/web-1 condition met
+web-0
+web-1
+pod "web-0" deleted
+pod/web-0 condition met
+web-0
+statefulset.apps/web scaled
+pod/web-1 condition met
+NAME         STATUS   CAPACITY
+data-web-0   Bound    1Gi
+data-web-1   Bound    1Gi
+pvc-bad      Bound    1Gi
+pvc-good     Bound    2Gi
+statefulset.apps/web scaled
+pod/web-1 condition met
+web-1
+
+=== DC-3 Retain：删 PVC 后 PV 仍是 Released，盘上数据还在 ===
+storageclass.storage.k8s.io/l77-retain created
+persistentvolumeclaim/keep created
+pod/keep-writer created
+pod/keep-writer condition met
+BOUND keep after 0s
+retain-marker
+pod "keep-writer" deleted
+persistentvolumeclaim "keep" deleted
+NAME                                       CLAIM   RECLAIM   PHASE
+pvc-d50707f9-2fbf-471a-a818-aaf8d93abbae   keep    Retain    Released
+drwxrwxrwx 2 root root 4096 Dec 15 08:54 /var/local-path-provisioner/pvc-d50707f9-2fbf-471a-a818-aaf8d93abbae_l77-demo_keep
+retain-marker
+
+=== DC-4 默认 Delete：删 PVC 后动态 PV 消失 ===
+pod "writer" deleted
+persistentvolumeclaim "pvc-good" deleted
+PV_GONE pvc-good
+
+=== FAIL-2 StorageClass 没开 allowVolumeExpansion：扩容被拒 ===
+storageclass.storage.k8s.io/l77-noexpand created
+persistentvolumeclaim/noexpand created
+pod/noexpand-user created
+pod/noexpand-user condition met
+BOUND noexpand after 0s
+patch rc=1
+Error from server (Forbidden): persistentvolumeclaims "noexpand" is forbidden: only dynamically provisioned pvc can be resized and the storageclass that provisions the pvc must support resize
+
+=== CLEAN 可退：只删自建命名空间与自建集群 ===
+namespace "l77-demo" deleted
+storageclass.storage.k8s.io "l77-retain" deleted
+storageclass.storage.k8s.io "l77-noexpand" deleted
+Deleting cluster "d77" ...
+Deleted nodes: ["d77-control-plane"]
+No kind clusters found.

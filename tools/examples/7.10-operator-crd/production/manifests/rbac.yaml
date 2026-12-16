@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: l710-limited
+  namespace: l710-op
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: l710-limited
+  namespace: l710-op
+rules:
+  - apiGroups: ["example.com"]
+    resources: ["databases"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: l710-limited
+  namespace: l710-op
+subjects:
+  - kind: ServiceAccount
+    name: l710-limited
+    namespace: l710-op
+roleRef:
+  kind: Role
+  name: l710-limited
+  apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: l710-controller
+  namespace: l710-op
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: l710-controller
+  namespace: l710-op
+rules:
+  - apiGroups: ["example.com"]
+    resources: ["databases", "databases/status"]
+    verbs: ["get", "list", "watch", "patch", "update"]
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    verbs: ["get", "create", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: l710-controller
+  namespace: l710-op
+subjects:
+  - kind: ServiceAccount
+    name: l710-controller
+    namespace: l710-op
+roleRef:
+  kind: Role
+  name: l710-controller
+  apiGroup: rbac.authorization.k8s.io

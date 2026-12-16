@@ -1,0 +1,67 @@
+
+===== 0 环境与授权模式 =====
+  gitVersion: v1.31.0
+kubernetes-admin@d78
+    - --authorization-mode=Node,RBAC
+
+===== 1 建临时命名空间与最小对象 =====
+namespace/luban714 created
+serviceaccount/api created
+serviceaccount/reader created
+serviceaccount/wrong created
+configmap/app-config created
+configmap/other-config created
+secret/db-pass created
+
+===== 2 SA 的真实身份字符串（用户名 / 内置组） =====
+luban714/api
+用户名推算：system:serviceaccount:luban714:api
+
+===== 3 发一个最小 Role：只能 get 一个 ConfigMap =====
+role.rbac.authorization.k8s.io/cm-reader created
+rolebinding.rbac.authorization.k8s.io/cm-reader-rb created
+
+===== 4 can-i：同一身份、不同动作 / 不同对象 =====
+get configmap app-config : error: you must specify two arguments: verb resource or verb resource/resourceName.
+See 'kubectl auth can-i -h' for help and examples.
+get configmap other-config: error: you must specify two arguments: verb resource or verb resource/resourceName.
+See 'kubectl auth can-i -h' for help and examples.
+list configmaps          : no
+get secrets              : no
+漏命名空间段的假身份      : error: you must specify two arguments: verb resource or verb resource/resourceName.
+See 'kubectl auth can-i -h' for help and examples.
+
+===== 5 真发请求：带名字 get 成功 / 不带名字 list 被拒 =====
+NAME         DATA   AGE
+app-config   1      6s
+Error from server (Forbidden): configmaps "other-config" is forbidden: User "system:serviceaccount:luban714:reader" cannot get resource "configmaps" in API group "" in the namespace "luban714"
+Error from server (Forbidden): configmaps is forbidden: User "system:serviceaccount:luban714:reader" cannot list resource "configmaps" in API group "" in the namespace "luban714"
+
+===== 6 401 与 403：直接打 apiserver 看状态码 =====
+no token      -> {  "kind": "Status",  "apiVersion": "v1",  "metadata": {},  "status": "Failure",  "message": "configmaps is forbidden: User \"system:anonymous\" cannot list resource \"configmaps\" in API group \"\" in the namespace \"lu
+bad token     -> {  "kind": "Status",  "apiVersion": "v1",  "metadata": {},  "status": "Failure",  "message": "Unauthorized",  "reason": "Unauthorized",  "code": 401}
+good token 403-> {  "kind": "Status",  "apiVersion": "v1",  "metadata": {},  "status": "Failure",  "message": "configmaps is forbidden: User \"system:serviceaccount:luban714:reader\" cannot list resource \"configmaps\" in API group \"\" 
+good token 200-> {  "kind": "ConfigMap",  "apiVersion": "v1",  "metadata": {    "name": "app-config",    "namespace": "luban714",    "uid": "0499d42f-e82e-4d17-bca6-14c57a7e321f",    "resourceVersion": "25674",    "creationTimestamp": "2
+
+===== 7 TokenRequest 短期 token 的 duration =====
+token 段数=3
+{"aud":["https://kubernetes.default.svc.cluster.local"]
+"exp":1797348051
+"iat":1797344451
+
+===== 8 错写 subject 名：绑定建成但不匹配 =====
+clusterrole.rbac.authorization.k8s.io/l714-secret-reader created
+rolebinding.rbac.authorization.k8s.io/wrong-rb created
+subjects:
+- apiGroup: rbac.authorization.k8s.io
+  kind: User
+  name: system:serviceaccount:wrong
+真实 SA 能不能读 secrets: no
+被错写成的那个 User 能不能读 secrets: yes
+
+===== 9 不声明 serviceAccountName 的 Pod 用 default SA =====
+pod/probe created
+default
+
+===== 10 收尾：清理命令（本次不执行，见 README） =====
+kubectl delete ns luban714   # 只删本次自建命名空间

@@ -1,0 +1,161 @@
+{
+  "SchemaVersion": 2,
+  "CreatedAt": "2026-12-16T05:29:19.796412295Z",
+  "ArtifactName": "alpine:3.20",
+  "ArtifactType": "container_image",
+  "Metadata": {
+    "OS": {
+      "Family": "alpine",
+      "Name": "3.20.10",
+      "EOSL": true
+    },
+    "ImageID": "sha256:bf8527eb54c3680e728d5b4b383a8ba730d72dae7236fbc8dff97ed6b224a731",
+    "DiffIDs": [
+      "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2"
+    ],
+    "RepoTags": [
+      "alpine:3.20"
+    ],
+    "RepoDigests": [
+      "alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
+    ],
+    "ImageConfig": {
+      "architecture": "amd64",
+      "created": "2026-04-16T23:53:26.803599608Z",
+      "history": [
+        {
+          "created": "2026-04-16T23:53:26.803599608Z",
+          "created_by": "ADD alpine-minirootfs-3.20.10-x86_64.tar.gz / # buildkit",
+          "comment": "buildkit.dockerfile.v0"
+        },
+        {
+          "created": "2026-04-16T23:53:26.803599608Z",
+          "created_by": "CMD [\"/bin/sh\"]",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        }
+      ],
+      "os": "linux",
+      "rootfs": {
+        "type": "layers",
+        "diff_ids": [
+          "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2"
+        ]
+      },
+      "config": {
+        "Cmd": [
+          "/bin/sh"
+        ],
+        "Env": [
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        ],
+        "WorkingDir": "/"
+      }
+    }
+  },
+  "Results": [
+    {
+      "Target": "alpine:3.20 (alpine 3.20.10)",
+      "Class": "os-pkgs",
+      "Type": "alpine",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2026-107891",
+          "PkgID": "musl@1.2.5-r3",
+          "PkgName": "musl",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/musl@1.2.5-r3?arch=x86_64\u0026distro=3.20.10",
+            "UID": "b1fea721c2a350b2"
+          },
+          "InstalledVersion": "1.2.5-r3",
+          "FixedVersion": "1.2.5-r4",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+            "DiffID": "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-107891",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Title": "musl: musl: Arbitrary code execution via integer overflow in regcomp",
+          "Description": "musl libc before 1.2.7, when an untrusted regular expression is used with regcomp, has multiple integer overflows, possibly leading to incorrect allocation sizes and out-of-bounds heap writes.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-190"
+          ],
+          "VendorSeverity": {
+            "redhat": 3
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 8.1
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2026/10/21/18",
+            "https://access.redhat.com/security/cve/CVE-2026-107891",
+            "https://git.musl-libc.org/cgit/musl/commit/?id=7813e9119eb5fe681b6750b8a033a0490bca0941",
+            "https://musl.libc.org",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-107891",
+            "https://www.cve.org/CVERecord?id=CVE-2026-107891",
+            "https://www.openwall.com/lists/musl/2026/10/21/1"
+          ],
+          "PublishedDate": "2026-11-05T16:17:32.15Z",
+          "LastModifiedDate": "2026-11-12T22:09:39.233Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2026-107891",
+          "PkgID": "musl-utils@1.2.5-r3",
+          "PkgName": "musl-utils",
+          "PkgIdentifier": {
+            "PURL": "pkg:apk/alpine/musl-utils@1.2.5-r3?arch=x86_64\u0026distro=3.20.10",
+            "UID": "45d922bf5496cedb"
+          },
+          "InstalledVersion": "1.2.5-r3",
+          "FixedVersion": "1.2.5-r4",
+          "Status": "fixed",
+          "Layer": {
+            "Digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+            "DiffID": "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2"
+          },
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2026-107891",
+          "DataSource": {
+            "ID": "alpine",
+            "Name": "Alpine Secdb",
+            "URL": "https://secdb.alpinelinux.org/"
+          },
+          "Title": "musl: musl: Arbitrary code execution via integer overflow in regcomp",
+          "Description": "musl libc before 1.2.7, when an untrusted regular expression is used with regcomp, has multiple integer overflows, possibly leading to incorrect allocation sizes and out-of-bounds heap writes.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-190"
+          ],
+          "VendorSeverity": {
+            "redhat": 3
+          },
+          "CVSS": {
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+              "V3Score": 8.1
+            }
+          },
+          "References": [
+            "http://www.openwall.com/lists/oss-security/2026/10/21/18",
+            "https://access.redhat.com/security/cve/CVE-2026-107891",
+            "https://git.musl-libc.org/cgit/musl/commit/?id=7813e9119eb5fe681b6750b8a033a0490bca0941",
+            "https://musl.libc.org",
+            "https://nvd.nist.gov/vuln/detail/CVE-2026-107891",
+            "https://www.cve.org/CVERecord?id=CVE-2026-107891",
+            "https://www.openwall.com/lists/musl/2026/10/21/1"
+          ],
+          "PublishedDate": "2026-11-05T16:17:32.15Z",
+          "LastModifiedDate": "2026-11-12T22:09:39.233Z"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+$ docker run --rm -v "$PWD":/src -w /src -e GOPROXY=https://goproxy.cn,direct -e GOSUMDB=off golang:1.26-alpine sh -c "..."
+go version go1.26.12 linux/arm64
+===TEST===
+=== RUN   TestRunWaitsForCacheSync
+--- PASS: TestRunWaitsForCacheSync (0.21s)
+=== RUN   TestRateLimitAndForget
+--- PASS: TestRateLimitAndForget (0.11s)
+PASS
+ok  	github.com/shgopher/luban/tools/examples/7.19-informer	0.356s
+===RUN===
+first reconcile failed, requeues=1
+second reconcile ok, attempts=2 requeues=0 queue_len=0
+DONE_EXIT=0

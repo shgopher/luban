@@ -1,0 +1,10 @@
+POST /minersets -> 201
+admit: displayName=miner-for-ms-1
+before reconcile: gen=1 observed=0 ready=0
+PATCH /minersets/status -> 200
+after reconcile: gen=1 observed=1 ready=3
+deepcopy: original ready=3 copy ready=0
+cleaner before: db[ms-1]=true
+cleaner after: db[ms-1]=false
+admit DELETE protected: deletion protection is on
+admit DELETE released: <nil>

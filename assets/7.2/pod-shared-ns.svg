@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Pod 是一个 Infra 容器加一组共享命名空间</title>
+  <desc id="desc">Pod 先起 pause 容器持有网络命名空间，其余容器通过 setns 加入同一个网络栈，因此整个 Pod 只有一个 IP；用户容器重启不影响 pause，Pod 保持存在。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+
+  <text x="24" y="28" class="b">Pod 边界 = 一个共享的网络命名空间，不是一个容器</text>
+  <rect x="24" y="48" width="632" height="240" rx="14" fill="#e7f5f2" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="72" class="m">Pod 边界（由一个 pause 容器持有 netns）</text>
+
+  <rect x="48" y="92" width="160" height="72" rx="10" fill="#b45309"/>
+  <text x="62" y="118" class="w">pause（Infra）</text>
+  <text x="62" y="140" class="w">PID 1</text>
+  <text x="62" y="158" class="m">持有 netns，始终暂停</text>
+
+  <rect x="250" y="92" width="160" height="72" rx="10" fill="#1d4ed8"/>
+  <text x="264" y="118" class="w">nginx</text>
+  <text x="264" y="140" class="m">setns() 加入</text>
+  <text x="264" y="158" class="code">:80 → 同一 IP</text>
+
+  <rect x="452" y="92" width="180" height="72" rx="10" fill="#1d4ed8"/>
+  <text x="466" y="118" class="w">sidecar</text>
+  <text x="466" y="140" class="m">setns() 加入</text>
+  <text x="466" y="158" class="code">localhost 互访</text>
+
+  <line x1="208" y1="128" x2="250" y2="128" stroke="#0f766e" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="410" y1="128" x2="452" y2="128" stroke="#0f766e" stroke-width="2" stroke-dasharray="5,3"/>
+
+  <rect x="48" y="196" width="584" height="72" rx="10" fill="#ffffff" stroke="#6b7280"/>
+  <text x="64" y="220" class="b">共享的 namespace / cgroups</text>
+  <text x="64" y="244" class="code">netns: 一个 IP　　PID: 可选共享　　IPC: 可选共享　　volume: 可挂同一卷</text>
+  <text x="64" y="262" class="m">shareProcessNamespace / hostNetwork / hostIPC / hostPID 决定共享到哪一层</text>
+
+  <text x="24" y="326" class="amber">用户容器反复重启，pause 不动 → Pod 还在；pause 没了 → Pod 重建</text>
+  <text x="24" y="348" class="m">证据：kubectl exec shell -- ps 看到 PID 1 是 /pause，不是你的应用</text>
+</svg>

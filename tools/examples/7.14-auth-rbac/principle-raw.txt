@@ -1,0 +1,4 @@
+get configmaps/app-config          -> allow
+get configmaps/other-config        -> deny
+list (kubectl get configmaps) configmaps/ -> deny
+get secrets/db-pass                -> deny

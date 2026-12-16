@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="34" font-size="18" font-weight="700" fill="#0f766e">日志的主路：stdout → 节点文件 → agent → 后端</text>
+
+    <rect x="24" y="68" width="132" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="48" y="92">应用进程</text>
+    <text x="40" y="110" font-size="12" fill="#6b7280">写 stdout / stderr</text>
+
+    <rect x="190" y="68" width="150" height="56" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="205" y="90">容器运行时</text>
+    <text x="202" y="108" font-size="12" fill="#92400e">落成节点 JSON 文件</text>
+
+    <rect x="374" y="68" width="140" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="392" y="90">kubectl logs</text>
+    <text x="390" y="108" font-size="12" fill="#6b7280">读那个节点文件</text>
+
+    <rect x="374" y="168" width="140" height="56" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="392" y="190">节点 agent</text>
+    <text x="390" y="208" font-size="12" fill="#6b7280">DaemonSet 每节点一个</text>
+
+    <rect x="548" y="168" width="108" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="568" y="190">ES / Loki</text>
+    <text x="562" y="208" font-size="12" fill="#6b7280">独立生命周期</text>
+
+    <line x1="156" y1="96" x2="190" y2="96" stroke="#374151" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="340" y1="96" x2="374" y2="96" stroke="#374151" stroke-width="2" marker-end="url(#a)"/>
+    <line x1="444" y1="124" x2="444" y2="168" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#b)"/>
+    <line x1="514" y1="196" x2="548" y2="196" stroke="#1d4ed8" stroke-width="2" marker-end="url(#b)"/>
+
+    <rect x="24" y="168" width="284" height="56" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="40" y="190">旁路边写文件：应用 → /data/app.log</text>
+    <text x="40" y="208" font-size="12" fill="#92400e">kubectl logs 看不到；sidecar tail 后会存第二份</text>
+
+    <text x="24" y="276" font-size="12" fill="#6b7280">虚线是旁路；实线是默认主路。Pod 删了、节点宕了，只有已经送到后端的日志还在。</text>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#374151"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

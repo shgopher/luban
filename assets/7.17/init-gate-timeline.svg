@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">Init 时序：一道道闸门，全过了主容器才起</text>
+
+    <line x1="60" y1="70" x2="60" y2="330" stroke="#0f766e" stroke-width="2"/>
+
+    <circle cx="60" cy="92" r="9" fill="#1d4ed8"/>
+    <text x="84" y="90" font-weight="700" fill="#1d4ed8">init[0] fetch-war</text>
+    <text x="84" y="110" font-size="12">把 WAR 拷进共享卷 → exit 0 → 开闸</text>
+
+    <circle cx="60" cy="150" r="9" fill="#1d4ed8"/>
+    <text x="84" y="148" font-weight="700" fill="#1d4ed8">init[1] check-config</text>
+    <text x="84" y="168" font-size="12">检查配置就绪 → exit 0 → 开闸</text>
+
+    <circle cx="60" cy="208" r="9" fill="#0f766e"/>
+    <text x="84" y="206" font-weight="700" fill="#0f766e">全部 init Completed</text>
+    <text x="84" y="226" font-size="12">kubelet 这时才开始拉 spec.containers</text>
+
+    <circle cx="60" cy="266" r="9" fill="#0f766e"/>
+    <text x="84" y="264" font-weight="700" fill="#0f766e">main tomcat</text>
+    <text x="84" y="284" font-size="12">从同一个卷读到 sample.war → 对外服务</text>
+
+    <rect x="84" y="300" width="560" height="58" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+    <text x="96" y="322" font-weight="700" fill="#b45309">任一道闸门 exit≠0</text>
+    <text x="96" y="344" font-size="12">后面 init 与主容器都不启动；restartPolicy=Never → Pod Failed，卡在 Init:1/2</text>
+  </g>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350">
+  <rect width="680" height="350" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1f2937">三种补救：把系统调用面收窄，或把内核还回去</text>
+
+  <!-- ordinary container -->
+  <rect x="60" y="60" width="560" height="44" rx="6" fill="#f3f4f6" stroke="#9ca3af"/>
+  <text x="340" y="80" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#374151">普通容器：应用 → 宿主内核（攻击面 = 整个内核系统调用表）</text>
+  <text x="340" y="96" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6b7280">快、便宜，但逃逸 = 提权到宿主</text>
+
+  <!-- gVisor -->
+  <rect x="60" y="124" width="170" height="96" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="145" y="148" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">gVisor</text>
+  <text x="145" y="170" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1e3a8a">用户态内核拦 syscall</text>
+  <text x="145" y="190" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1e3a8a">应用不直接碰宿主</text>
+  <text x="145" y="210" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#b45309">代价：兼容性缺口</text>
+
+  <!-- Kata -->
+  <rect x="255" y="124" width="170" height="96" rx="8" fill="#e0f2f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="148" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#134e4a">Kata</text>
+  <text x="340" y="170" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#134e4a">每个 Pod 一个轻量 VM</text>
+  <text x="340" y="190" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#134e4a">独立内核 + OCI 兼容</text>
+  <text x="340" y="210" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#b45309">代价：内存 / 启动</text>
+
+  <!-- Firecracker -->
+  <rect x="450" y="124" width="170" height="96" rx="8" fill="#e0f2f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="535" y="148" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#134e4a">Firecracker</text>
+  <text x="535" y="170" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#134e4a">极简 VMM / microVM</text>
+  <text x="535" y="190" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#134e4a">设备模型最小化</text>
+  <text x="535" y="210" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#b45309">代价：需专用宿主</text>
+
+  <!-- decision -->
+  <rect x="60" y="248" width="560" height="66" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="340" y="272" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#065f46">判据只有一条：被隔离的代码可不可信</text>
+  <text x="340" y="294" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#065f46">内部服务 → 普通容器；执行用户提交的代码 → 强隔离（或 VM）</text>
+</svg>

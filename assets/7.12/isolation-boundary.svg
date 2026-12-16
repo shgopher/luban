@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 280" width="680" height="280" role="img" aria-label="共享集群与独立集群的隔离边界对比：Namespace 只是作用域，共享内核意味着共享攻击面；独立集群或强隔离运行时才把内核隔开">
+  <rect width="680" height="280" fill="#fcfbf8"/>
+  <text x="340" y="28" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="bold" fill="#1d4ed8">租户被攻破后，能不能看到别人的内核？</text>
+
+  <rect x="24" y="48" width="290" height="190" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="169" y="74" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#b45309">共享集群（软多租户）</text>
+  <rect x="44" y="90" width="70" height="44" rx="6" fill="#fcfbf8" stroke="#0f766e"/>
+  <text x="79" y="118" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">租户 A</text>
+  <rect x="134" y="90" width="70" height="44" rx="6" fill="#fcfbf8" stroke="#0f766e"/>
+  <text x="169" y="118" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">租户 B</text>
+  <rect x="224" y="90" width="70" height="44" rx="6" fill="#fcfbf8" stroke="#0f766e"/>
+  <text x="259" y="118" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">租户 C</text>
+  <text x="169" y="154" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1d4ed8">Namespace + RBAC + Quota + NetworkPolicy</text>
+  <rect x="44" y="176" width="250" height="38" rx="6" fill="#fdf2e9" stroke="#b45309"/>
+  <text x="169" y="200" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#b45309">同一个宿主 Linux 内核（共享攻击面）</text>
+
+  <path d="M326 143 L354 143" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow)"/>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+
+  <rect x="366" y="48" width="290" height="190" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="511" y="74" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#0f766e">独立集群 / 强隔离运行时</text>
+  <rect x="386" y="90" width="90" height="44" rx="6" fill="#fcfbf8" stroke="#0f766e"/>
+  <text x="431" y="118" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">租户 A</text>
+  <rect x="546" y="90" width="90" height="44" rx="6" fill="#fcfbf8" stroke="#0f766e"/>
+  <text x="591" y="118" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#0f766e">租户 B</text>
+  <text x="511" y="154" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1d4ed8">每个租户一个内核边界</text>
+  <rect x="386" y="176" width="250" height="38" rx="6" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="511" y="200" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#0f766e">独立机器，或 Kata / gVisor 强隔离</text>
+
+  <text x="340" y="264" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#b45309">Namespace 是名字空间与权限作用域，不是隔离边界；共享内核 = 共享攻击面</text>
+</svg>

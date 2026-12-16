@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">三种探针失败后各做什么</title>
+  <desc id="desc">liveness 失败重启容器，readiness 失败把 Pod 从 Endpoint 摘掉，startup 在通过前屏蔽另外两个探针。慢启动应用必须配 startup，否则会被 liveness 在启动期杀掉。</desc>
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">三件事别混：活的、能接流量的、还在启动的</text>
+
+  <rect x="24" y="52" width="200" height="118" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="78" class="b">liveness</text>
+  <text x="42" y="102" class="t">进程自己卡死了？</text>
+  <text x="42" y="126" class="amber">失败 → 重启容器</text>
+  <text x="42" y="150" class="code">只探自身，别探数据库</text>
+  <text x="42" y="164" class="m">否则下游一抖，全量级联重启</text>
+
+  <rect x="240" y="52" width="200" height="118" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="258" y="78" class="b">readiness</text>
+  <text x="258" y="102" class="t">现在能接流量吗？</text>
+  <text x="258" y="126" class="t">失败 → 摘出 Endpoint</text>
+  <text x="258" y="150" class="code">依赖、预热、限流开关</text>
+  <text x="258" y="164" class="m">摘流量，不重启容器</text>
+
+  <rect x="456" y="52" width="200" height="118" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="474" y="78" class="b">startup</text>
+  <text x="474" y="102" class="t">还在慢慢启动吗？</text>
+  <text x="474" y="126" class="t">通过前屏蔽另外两个</text>
+  <text x="474" y="150" class="code">failureThreshold: 30</text>
+  <text x="474" y="164" class="m">给 JVM / 模型加载留时间</text>
+
+  <rect x="24" y="196" width="632" height="84" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="40" y="222" class="amber">⚠ 最常见的坑：给慢启动应用只配 liveness，initialDelaySeconds 设 30 秒</text>
+  <text x="40" y="248" class="t">应用要 60 秒才加载完模型，30 秒时 liveness 已经在探测，连失败 3 次 → 容器被杀 → 再启动再被杀。</text>
+  <text x="40" y="270" class="code">修法：加 startupProbe（30 × 2s = 最长等 60s），liveness 只管启动之后的存活。</text>
+
+  <rect x="24" y="304" width="632" height="60" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="40" y="328" class="b">两个钩子也要分清</text>
+  <text x="40" y="350" class="t">postStart 与主进程并行、不阻塞，不能保证先完成 → 启动前必须做的事用 Init Container。</text>
+</svg>

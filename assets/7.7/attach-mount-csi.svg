@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">Attach 在控制面，Mount 在节点，CSI 的 Node 段由 kubelet 直接调用</title>
+  <desc id="desc">控制面的 AttachDetachController 创建 VolumeAttachment，External Attacher 调 ControllerPublishVolume；节点的 kubelet 依次调 NodeStageVolume 与 NodePublishVolume，最后挂载到 Pod 目录。</desc>
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">卷就绪分两台机器：控制面决定“挂到哪台”，节点决定“挂到哪个目录”</text>
+
+  <rect x="24" y="54" width="632" height="120" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="42" y="80" class="b">控制面（master）</text>
+  <rect x="42" y="96" width="170" height="58" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="58" y="118" class="t">AttachDetachController</text>
+  <text x="58" y="140" class="code">只看 nodeName</text>
+  <line x1="212" y1="125" x2="252" y2="125" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="254" y="96" width="150" height="58" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="270" y="118" class="t">VolumeAttachment</text>
+  <text x="270" y="140" class="m">一个对象，不是真挂载</text>
+  <line x1="404" y1="125" x2="444" y2="125" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="446" y="96" width="190" height="58" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="462" y="118" class="t">External Attacher</text>
+  <text x="462" y="140" class="code">ControllerPublishVolume</text>
+
+  <rect x="24" y="196" width="632" height="134" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="42" y="222" class="b">节点（kubelet 的 VolumeManagerReconciler）</text>
+  <rect x="42" y="240" width="180" height="62" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="58" y="264" class="t">NodeStageVolume</text>
+  <text x="58" y="286" class="m">格式化一次，全局 staging</text>
+  <line x1="222" y1="271" x2="262" y2="271" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="264" y="240" width="180" height="62" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="280" y="264" class="t">NodePublishVolume</text>
+  <text x="280" y="286" class="m">每个 Pod 做 bind mount</text>
+  <line x1="444" y1="271" x2="484" y2="271" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="486" y="240" width="150" height="62" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="502" y="264" class="code">/var/lib/kubelet</text>
+  <text x="502" y="286" class="t">/pods/&lt;ID&gt;/volumes/...</text>
+
+  <text x="24" y="360" class="amber">NFS 这类文件存储没有“设备”，跳过 Attach；CSI 的 Mount 段不经过 External sidecar，出问题看节点日志。</text>
+</svg>

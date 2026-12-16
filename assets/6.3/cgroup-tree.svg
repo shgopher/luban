@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="cgroup v2 统一树：根目录向下分出 kubepods 与用户会话，每个节点带 cpu.max 与 memory.max 额度文件，容器进程落在叶子节点">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700" fill="#0f766e">cgroup v2：一棵统一树，额度写在节点的文件里</text>
+
+    <rect x="238" y="52" width="204" height="44" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="256" y="80">/ （根，cgroup2fs）</text>
+
+    <path d="M340 96 L340 124 M170 124 L510 124 M170 124 L170 148 M510 124 L510 148" stroke="#0f766e" stroke-width="1.5"/>
+
+    <rect x="60" y="148" width="220" height="44" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="76" y="176">/kubepods.slice/…</text>
+    <rect x="400" y="148" width="220" height="44" rx="6" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="416" y="176">/user.slice/user-0.slice/…</text>
+
+    <path d="M170 192 L170 222" stroke="#0f766e" stroke-width="1.5"/>
+    <rect x="44" y="222" width="252" height="92" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="248" font-weight="700" fill="#0f766e">某个 Pod 的叶子节点</text>
+    <text x="60" y="274">cpu.max = 50000 100000</text>
+    <text x="60" y="298">memory.max = 268435456</text>
+    <text x="60" y="304" font-size="12" fill="#b45309">← 这两行就是「最多用多少」</text>
+
+    <path d="M170 314 L170 342" stroke="#b45309" stroke-width="1.5" marker-end="url(#a)"/>
+    <text x="60" y="366" font-size="12" fill="#b45309">cgroup.procs 里写 PID = 把进程放进这个节点</text>
+
+    <rect x="320" y="222" width="300" height="160" rx="6" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="336" y="250" font-weight="700" fill="#b45309">额度不是「预留」</text>
+    <text x="336" y="278">cpu.max 是每 100ms 周期的上限</text>
+    <text x="336" y="302">memory.max 超了直接 OOM Kill</text>
+    <text x="336" y="330">cpu.weight 是竞争时的相对份额</text>
+    <text x="336" y="358" font-size="12" fill="#0f766e">numbers 来自远程 0.5 核 / 256 MiB 容器实测</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

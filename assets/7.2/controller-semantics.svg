@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">四种控制器各自数什么</title>
+  <desc id="desc">Deployment 数副本、StatefulSet 数有身份的副本、DaemonSet 遍历节点每节点一个、Job 按 completions 减去 running 减去 succeeded 算差额并被 parallelism 封顶；四条循环各不一样。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+
+  <text x="24" y="28" class="b">别把四种控制器都当成「设个 replicas」</text>
+
+  <rect x="24" y="48" width="308" height="132" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="40" y="72" class="b">Deployment / ReplicaSet</text>
+  <text x="40" y="96" class="t">数总数：现在几个 Pod？</text>
+  <text x="40" y="118" class="code">want = spec.replicas</text>
+  <text x="40" y="140" class="code">do  = want − 现有</text>
+  <text x="40" y="164" class="m">Pod 可互换，重建即换名换 IP</text>
+
+  <rect x="348" y="48" width="308" height="132" rx="10" fill="#fef3e2" stroke="#b45309"/>
+  <text x="364" y="72" class="amber">StatefulSet</text>
+  <text x="364" y="96" class="t">数身份：web-0/1/2 都齐了吗？</text>
+  <text x="364" y="118" class="code">正序 0→1→2，等 Ready 再下一个</text>
+  <text x="364" y="140" class="code">滚动反序，partition 划灰度线</text>
+  <text x="364" y="164" class="m">名字固定，PVC 跟着序号走</text>
+
+  <rect x="24" y="196" width="308" height="132" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="40" y="220" class="b">DaemonSet</text>
+  <text x="40" y="244" class="t">不数副本：遍历每个 Node</text>
+  <text x="40" y="266" class="code">该节点 0 个 → 建</text>
+  <text x="40" y="288" class="code">1 个 → 跳过；&gt;1 → 删到 1</text>
+  <text x="40" y="312" class="m">注入 nodeAffinity + 污点容忍</text>
+
+  <rect x="348" y="196" width="308" height="132" rx="10" fill="#fef3e2" stroke="#b45309"/>
+  <text x="364" y="220" class="amber">Job</text>
+  <text x="364" y="244" class="t">数差额：还差几次成功？</text>
+  <text x="364" y="266" class="code">need = completions − active − succeeded</text>
+  <text x="364" y="288" class="code">新建 = min(need, parallelism − active)</text>
+  <text x="364" y="312" class="m">不需要用户写 selector，自动打 controller-uid</text>
+
+  <text x="24" y="360" class="b">CronJob = 按时间反复创建 Job，三种并发策略 + 写死的 100 次 miss 上限</text>
+  <text x="24" y="382" class="m">DaemonSet 要靠容忍 network-unavailable 污点，才能在没装 CNI 的新节点上把网络插件拉起来</text>
+</svg>

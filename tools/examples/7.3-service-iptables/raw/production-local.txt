@@ -1,0 +1,101 @@
+== ENV
+host=Darwin 24.6.0 arm64 kind=v0.26.0 node=v1.31.0
+kubectl=v1.36.1
+
+== 0. 清掉上一轮自建命名空间，重新 apply
+Waiting for deployment "web" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "web" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "web" rollout to finish: 2 of 3 updated replicas are available...
+deployment "web" successfully rolled out
+deployment "api" successfully rolled out
+
+== 1. Pod 与 Service
+api-79cb8c7d97-4bx87   true   10.244.0.38
+web-697759c5cc-dw722   true   10.244.0.37
+web-697759c5cc-l2nz6   true   10.244.0.39
+web-697759c5cc-tzpq4   true   10.244.0.36
+web            ClusterIP      10.96.69.232   <none>           80/TCP         1s
+web-np         NodePort       10.96.16.201   <none>           80:30080/TCP   1s
+web-headless   ClusterIP      None           <none>           80/TCP         1s
+ext-db         ExternalName   <none>         db.example.com   <none>         1s
+
+== 2. EndpointSlice：谁是真相
+web-gjdt7 80 10.244.0.37,10.244.0.39,10.244.0.36
+web-headless-pwbxd 80 10.244.0.37,10.244.0.39,10.244.0.36
+web-np-zcvd8 80 10.244.0.37,10.244.0.39,10.244.0.36
+10.244.0.36 10.244.0.37 10.244.0.39
+
+== 3. DNS 四类记录（从 client Pod 里查）
+-- clusterip
+Name:	web.d73-demo.svc.cluster.local
+Address: 10.96.69.232
+-- headless
+Name:	web-headless.d73-demo.svc.cluster.local
+Address: 10.244.0.39
+Name:	web-headless.d73-demo.svc.cluster.local
+Address: 10.244.0.37
+Name:	web-headless.d73-demo.svc.cluster.local
+Address: 10.244.0.36
+-- externalname
+ext-db.d73-demo.svc.cluster.local	canonical name = db.example.com
+-- kube-dns
+Name:	kubernetes.default.svc.cluster.local
+Address: 10.96.0.1
+
+== 4. 三种 Service 真打一发
+ClusterIP web      : web-ok
+Headless web-headless: web-ok
+NodePort web-np    : web-ok
+
+== 5. Pod 访问自己的 Service（hairpin）
+pod web-697759c5cc-dw722(10.244.0.37) -> svc web: web-ok
+KUBE-SEP hairpin MASQ:
+-A KUBE-SEP-Q7INKP7MXS3CMFZU -s 10.244.0.37/32 -m comment --comment "d73-demo/web" -j KUBE-MARK-MASQ
+
+== 6. iptables 规则三笔账
+KUBE-SEP 不同链数 (web)        : 3
+KUBE-SVC 里 -j KUBE-SEP 规则数 : 3
+KUBE-SEP 里的规则条数 (web)    : 6
+-- KUBE-SVC 概率阶梯:
+10.244.0.36:80 | statistic --mode random --probability 0.33333333349 -j KUBE-SEP-XKBAXS4H6IJY62SS
+10.244.0.37:80 | statistic --mode random --probability 0.50000000000 -j KUBE-SEP-Q7INKP7MXS3CMFZU
+10.244.0.39:80" | -j KUBE-SEP-5VZCTJWEXFYMTPM5
+-- KUBE-SEP 两条规则（各取一条链）:
+KUBE-SEP-5VZCTJWEXFYMTPM5 -s 10.244.0.39/32 -m comment --comment "d73-demo/web" -j KUBE-MARK-MASQ
+KUBE-SEP-5VZCTJWEXFYMTPM5 -p tcp -m comment --comment "d73-demo/web" -m tcp -j DNAT --to-destination 10.244.0.39:80
+-- NodePort 入口与 SNAT:
+KUBE-EXT-O2IM2JK46N5ZFPOC -m comment --comment "masquerade traffic for d73-demo/web-np external destinations" -j KUBE-MARK-MASQ
+KUBE-NODEPORTS -d 127.0.0.0/8 -p tcp -m comment --comment "d73-demo/web-np" -m tcp --dport 30080 -m nfacct --nfacct-name  localhost_nps_accepted_pkts -j KUBE-EXT-O2IM2JK46N5ZFPOC
+KUBE-NODEPORTS -p tcp -m comment --comment "d73-demo/web-np" -m tcp --dport 30080 -j KUBE-EXT-O2IM2JK46N5ZFPOC
+KUBE-POSTROUTING -m mark ! --mark 0x4000/0x4000 -j RETURN
+KUBE-POSTROUTING -j MARK --set-xmark 0x4000/0x0
+KUBE-POSTROUTING -m comment --comment "kubernetes service traffic requiring SNAT" -j MASQUERADE --random-fully
+
+== 7. Ingress：host + path 路由
+web   nginx   app.example.com         80    2s
+GET app.example.com/     -> web-ok
+GET app.example.com/api  -> api-ok
+GET other host           -> 404
+
+== 8. 失败路径一：readiness 不过
+web-bad-569587ddbb-dsrxc   false   Running
+-- legacy Endpoints 把未就绪地址放进 notReadyAddresses:
+- notReadyAddresses:
+  - ip: 10.244.0.41
+-- EndpointSlice 里 conditions.ready=false:
+  - addresses:
+      ready: false
+-- 从 client 访问 web-bad: wget: can't connect to remote host (10.96.141.152): Connection refused
+(exit=1)
+
+== 9. 失败路径二：ingressClassName 写错
+web-bad   nginx-typo   bad.example.com         80    3s
+GET bad.example.com/ -> 404
+
+== 10. 失败路径三：Ingress 后端 Service 不在（503）与回滚
+GET app.example.com/api (svc 已删) -> 503
+GET app.example.com/api (回滚后)   -> api-ok
+
+== 11. 清理自建命名空间
+namespace "d73-demo" deleted
+Error from server (NotFound): namespaces "d73-demo" not found

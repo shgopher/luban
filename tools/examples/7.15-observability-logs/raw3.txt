@@ -1,0 +1,24 @@
+=== runtime-stdout ===
+-rw-r----- 1 root root 1100 Dec 15 14:38 /var/log/pods/luban715_log-stdout_fbf5967e-5c39-41bf-bb44-04e0483ccade/app/0.log
+  20 1100 /var/log/pods/luban715_log-stdout_fbf5967e-5c39-41bf-bb44-04e0483ccade/app/0.log
+2026-12-15T14:38:03.401443552Z stdout F stdout-line-19
+2026-12-15T14:38:03.401444854Z stdout F stdout-line-20
+=== emptydir-app ===
+-rw-r--r-- 1 root root 260 Dec 15 14:38 /var/lib/kubelet/pods/fbf5967e-5c39-41bf-bb44-04e0483ccade/volumes/kubernetes.io~empty-dir/logs/app.log
+ 20 260 /var/lib/kubelet/pods/fbf5967e-5c39-41bf-bb44-04e0483ccade/volumes/kubernetes.io~empty-dir/logs/app.log
+file-line-19
+file-line-20
+=== sidecar-emptydir ===
+-rw-r--r-- 1 root root 360 Dec 15 14:38 /var/lib/kubelet/pods/c6e1ce18-29bb-4684-92cd-1d035be779e2/volumes/kubernetes.io~empty-dir/logs/app.log
+ 20 360 /var/lib/kubelet/pods/c6e1ce18-29bb-4684-92cd-1d035be779e2/volumes/kubernetes.io~empty-dir/logs/app.log
+=== sidecar-stdout ===
+-rw-r----- 1 root root 1157 Dec 15 14:38 /var/log/pods/luban715_log-sidecar_c6e1ce18-29bb-4684-92cd-1d035be779e2/sidecar/0.log
+  20 1157 /var/log/pods/luban715_log-sidecar_c6e1ce18-29bb-4684-92cd-1d035be779e2/sidecar/0.log
+2026-12-15T14:38:11.278386267Z stdout F sidecar-source-19
+2026-12-15T14:38:11.278387559Z stdout F sidecar-source-20
+=== df ===
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1        39G   19G   21G  48% /var
+/dev/vda1        39G   19G   21G  48% /var
+=== total ===
+1.7M	/var/log/pods

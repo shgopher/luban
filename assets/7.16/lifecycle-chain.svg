@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 410" width="680" height="410">
+  <rect width="680" height="410" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">自定义 API 的六环：一条链，六个产出物</text>
+    <text x="36" y="56" font-weight="700" fill="#6b7280">环</text>
+    <text x="86" y="56" font-weight="700" fill="#6b7280">这一环做什么</text>
+    <text x="300" y="56" font-weight="700" fill="#6b7280">产出物</text>
+    <text x="474" y="56" font-weight="700" fill="#6b7280">缺了它会怎样</text>
+
+    <line x1="48" y1="82" x2="48" y2="382" stroke="#0f766e" stroke-width="2"/>
+
+    <rect x="24" y="70" width="632" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <circle cx="48" cy="92" r="14" fill="#0f766e"/><text x="44" y="97" font-size="13" fill="#ffffff">1</text>
+    <text x="78" y="97" font-weight="700">types 定契约</text>
+    <text x="300" y="97" font-size="12">types.go + register.go</text>
+    <text x="474" y="97" font-size="12" fill="#b45309">无类型，后面全没准绳</text>
+
+    <rect x="24" y="122" width="632" height="44" rx="8" fill="#f1f5f9" stroke="#0f766e" stroke-width="1.5"/>
+    <circle cx="48" cy="144" r="14" fill="#0f766e"/><text x="44" y="149" font-size="13" fill="#ffffff">2</text>
+    <text x="78" y="149" font-weight="700">生成一整套</text>
+    <text x="300" y="149" font-size="12">deepcopy / conversion / client</text>
+    <text x="474" y="149" font-size="12" fill="#b45309">改字段漏一处，运行期才炸</text>
+
+    <rect x="24" y="174" width="632" height="44" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <circle cx="48" cy="196" r="14" fill="#b45309"/><text x="44" y="201" font-size="13" fill="#ffffff">3</text>
+    <text x="78" y="201" font-weight="700">准入：当场改 / 当场拒</text>
+    <text x="300" y="201" font-size="12">admission 插件或 webhook</text>
+    <text x="474" y="201" font-size="12" fill="#b45309">删保护失效、脏字段落盘</text>
+
+    <rect x="24" y="226" width="632" height="44" rx="8" fill="#f1f5f9" stroke="#0f766e" stroke-width="1.5"/>
+    <circle cx="48" cy="248" r="14" fill="#0f766e"/><text x="44" y="253" font-size="13" fill="#ffffff">4</text>
+    <text x="78" y="253" font-weight="700">注册：把资源挂到 URL</text>
+    <text x="300" y="253" font-size="12">strategy / storage / rest</text>
+    <text x="474" y="253" font-size="12" fill="#b45309">有主资源、没有 /status</text>
+
+    <rect x="24" y="278" width="632" height="44" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <circle cx="48" cy="300" r="14" fill="#b45309"/><text x="44" y="305" font-size="13" fill="#ffffff">5</text>
+    <text x="78" y="305" font-weight="700">控制器：让 status 追平 spec</text>
+    <text x="300" y="305" font-size="12">controller + workqueue</text>
+    <text x="474" y="305" font-size="12" fill="#b45309">status 一直空，期望不收敛</text>
+
+    <rect x="24" y="330" width="632" height="44" rx="8" fill="#f1f5f9" stroke="#1d4ed8" stroke-width="1.5"/>
+    <circle cx="48" cy="352" r="14" fill="#1d4ed8"/><text x="44" y="357" font-size="13" fill="#ffffff">6</text>
+    <text x="78" y="357" font-weight="700">对账：清另一个存储</text>
+    <text x="300" y="357" font-size="12">cleaner_<res>.go</text>
+    <text x="474" y="357" font-size="12" fill="#b45309">K8s 删了，DB 还留一行</text>
+
+    <text x="24" y="396" font-size="12" fill="#6b7280">橙色两环是业务判断，其余四环是契约与管道；排障按链走，不要先怀疑控制器。</text>
+  </g>
+</svg>

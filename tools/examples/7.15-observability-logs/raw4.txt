@@ -1,0 +1,37 @@
+=== versions ===
+Linux 6.8.0-48-generic
+client=29.10.2 server=29.10.2
+Client Version: v1.31.0
+Kustomize Version: v5.4.2
+Server Version: v1.31.0
+=== metrics-server args ===
+registry.k8s.io/metrics-server/metrics-server:v0.7.2
+
+
+
+
+
+
+=== apiservice yaml (key fields) ===
+  group: metrics.k8s.io
+  service:
+    name: metrics-server
+    namespace: kube-system
+    port: 443
+  version: v1beta1
+status:
+    message: all checks passed
+    status: "True"
+=== top pods sample ===
+NAMESPACE            NAME                                        CPU(cores)   MEMORY(bytes)   
+kube-system          calico-kube-controllers-d4dc4cc65-j887h     9m           16Mi            
+kube-system          calico-node-7fzv2                           24m          123Mi           
+kube-system          calico-node-x8kbf                           29m          139Mi           
+kube-system          coredns-6f6b679f8f-95q85                    1m           13Mi            
+kube-system          coredns-6f6b679f8f-qhqbc                    1m           13Mi            
+kube-system          etcd-d78-control-plane                      15m          51Mi            
+kube-system          kube-apiserver-d78-control-plane            44m          311Mi           
+kube-system          kube-controller-manager-d78-control-plane   5m           51Mi            
+kube-system          kube-proxy-bvdz4                            1m           18Mi            
+kube-system          kube-proxy-mvmk4                            1m           11Mi            
+kube-system          kube-scheduler-d78-control-plane            2m           20Mi            

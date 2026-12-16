@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-labelledby="title desc">
+  <title id="title">亲和性、分散约束与污点容忍分别在哪一阶段生效</title>
+  <desc id="desc">required 亲和与反亲和、不可容忍的污点在过滤阶段直接淘汰节点；preferred 亲和与 topologySpread 在打分阶段影响优先级；NoExecute 污点会在运行期驱逐已经在跑的 Pod。</desc>
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">四类约束，作用的时间点不一样</text>
+
+  <rect x="24" y="50" width="632" height="94" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="40" y="74" class="amber">过滤阶段 · 不满足就 Pending（强约束）</text>
+  <text x="40" y="98" class="code">nodeSelector</text>
+  <text x="150" y="98" class="code">nodeAffinity.required…</text>
+  <text x="340" y="98" class="code">podAntiAffinity.required…</text>
+  <text x="40" y="122" class="code">topologySpread (DoNotSchedule)</text>
+  <text x="340" y="122" class="code">taint NoSchedule / NoExecute（无容忍）</text>
+  <text x="40" y="140" class="m">全被过滤 = 0/3 nodes are available → Pending</text>
+
+  <rect x="24" y="160" width="632" height="80" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="40" y="184" class="b">打分阶段 · 只决定「更愿意放哪」（软约束）</text>
+  <text x="40" y="208" class="code">nodeAffinity.preferred…</text>
+  <text x="240" y="208" class="code">podAffinity / podAntiAffinity.preferred…</text>
+  <text x="40" y="230" class="code">topologySpread (ScheduleAnyway)</text>
+  <text x="340" y="230" class="m">资源紧张时软约束会被牺牲，不报错</text>
+
+  <rect x="24" y="256" width="632" height="68" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="40" y="280" class="b">运行阶段 · 已经跑起来也可能被推翻</text>
+  <text x="40" y="304" class="code">NoExecute 驱逐不容忍 Pod（tolerationSeconds 可延迟） · 抢占 · OOM · 节点故障</text>
+
+  <rect x="24" y="340" width="632" height="62" rx="10" fill="#f8fafc" stroke="#6b7280"/>
+  <text x="40" y="364" class="amber">⚠ 亲和后缀里的 IgnoredDuringExecution</text>
+  <text x="40" y="386" class="t">节点标签后来变了，旧 Pod 不迁移也不驱逐——约束只在调度那一刻检查。</text>
+</svg>

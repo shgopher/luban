@@ -1,0 +1,7 @@
+go version go1.24.13 linux/amd64
+视图 app.conf  -> lower，4096 字节
+视图 old.log   -> 已删除（whiteout 遮蔽）
+视图 new.txt   -> upper，6 字节
+视图 data.bin  -> lower，1048576 字节
+copy-up 后 lower/data.bin=1048576 upper/data.bin=1048577
+copy-up 后 app.conf 仍来自 lower，4096 字节

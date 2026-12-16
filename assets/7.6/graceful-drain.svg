@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">优雅下线的竞态：Endpoint 摘除与 SIGTERM 几乎同时发生</title>
+  <desc id="desc">删除 Pod 时，Endpoint 摘除和容器收到 SIGTERM 几乎同时开始，但规则传播有延迟。preStop 先 sleep 5 到 10 秒，等摘除传播到所有节点，再让应用收尾，才能关掉 502 窗口。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">删 Pod 的两条线，谁先跑完决定有没有 502</text>
+
+  <text x="24" y="70" class="b">Endpoint 摘除线</text>
+  <line x1="150" y1="64" x2="620" y2="64" stroke="#1d4ed8" stroke-width="2"/>
+  <rect x="150" y="52" width="8" height="24" fill="#1d4ed8"/>
+  <rect x="330" y="52" width="8" height="24" fill="#1d4ed8"/>
+  <text x="152" y="100" class="m">t=0 标记 Terminating</text>
+  <text x="300" y="100" class="m">规则传播到各节点（有延迟）</text>
+
+  <text x="24" y="150" class="b">容器退出线</text>
+  <line x1="150" y1="144" x2="620" y2="144" stroke="#b45309" stroke-width="2"/>
+  <rect x="150" y="132" width="8" height="24" fill="#b45309"/>
+  <rect x="206" y="132" width="8" height="24" fill="#b45309"/>
+  <text x="152" y="180" class="m">preStop sleep 5–10s</text>
+  <text x="212" y="180" class="m">SIGTERM → 应用收尾 → 退出</text>
+
+  <rect x="24" y="206" width="300" height="66" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="40" y="232" class="amber">没有 preStop：进程先退</text>
+  <text x="40" y="256" class="t">流量还在进来，进程已经退出 → 502 窗口</text>
+
+  <rect x="356" y="206" width="300" height="66" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="372" y="232" class="b">有 preStop：先等摘除</text>
+  <text x="372" y="256" class="t">摘除传播完再收尾，窗口基本关掉</text>
+
+  <rect x="24" y="292" width="632" height="56" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="40" y="316" class="b">时间要对得上</text>
+  <text x="40" y="338" class="t">preStop 的 5 秒算进 terminationGracePeriodSeconds（默认 30）；应用收尾需要多久，宽限期就得留多久。</text>
+</svg>

@@ -1,0 +1,5 @@
+账1 env 注入：启动值=info，改成 debug 后进程看到=info
+账2 卷挂载：文件=debug，进程缓存=info → 文件更新≠进程重读
+账3 subPath：文件仍是=info，改成 debug 后不更新
+账4 Secret：原文=db-password-123 → base64=ZGItcGFzc3dvcmQtMTIz → 解码=db-password-123（可逆=不是加密）
+账5 指纹：v1=06271baf v2=0b8e9e99 相同=false

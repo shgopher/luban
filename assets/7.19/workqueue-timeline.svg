@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-label="WorkQueue 失败重试时序：对象 a 变更三次只留一个 key，worker 取出后第一次调谐失败走 AddRateLimited 退避重排，第二次成功走 Forget 清空重试计数，队列长度归零">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <defs>
+    <marker id="ar-blue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/></marker>
+    <marker id="ar-amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+    <marker id="ar-teal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+  </defs>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="bold" fill="#0f766e">WorkQueue 的两件事：去重 + 失败重排（同一把 key）</text>
+
+    <text x="24" y="62" font-size="14" font-weight="bold" fill="#1d4ed8">① 去重：同一对象改三次，队列里只有一个 key</text>
+    <rect x="24" y="72" width="632" height="86" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="40" y="96" font-size="12">EventHandler 依次收到：</text>
+    <rect x="40" y="104" width="120" height="34" rx="6" fill="#e6f5f2" stroke="#0f766e"/>
+    <text x="100" y="126" text-anchor="middle" font-size="12">Add a</text>
+    <rect x="172" y="104" width="120" height="34" rx="6" fill="#e6f5f2" stroke="#0f766e"/>
+    <text x="232" y="126" text-anchor="middle" font-size="12">Update a</text>
+    <rect x="304" y="104" width="120" height="34" rx="6" fill="#e6f5f2" stroke="#0f766e"/>
+    <text x="364" y="126" text-anchor="middle" font-size="12">Update a</text>
+    <line x1="424" y1="121" x2="470" y2="121" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar-blue)"/>
+    <rect x="474" y="100" width="170" height="42" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+    <text x="559" y="118" text-anchor="middle" font-weight="bold" fill="#b45309">队列：[a]</text>
+    <text x="559" y="134" text-anchor="middle" font-size="11" fill="#6b7280">去重后只剩 1 个</text>
+
+    <text x="24" y="188" font-size="14" font-weight="bold" fill="#1d4ed8">② 失败重排：第一次失败、第二次成功</text>
+
+    <rect x="24" y="200" width="150" height="52" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="99" y="222" text-anchor="middle" font-weight="bold">worker Get(a)</text>
+    <text x="99" y="240" text-anchor="middle" font-size="11" fill="#6b7280">取 key，Done 兜底</text>
+    <line x1="174" y1="226" x2="216" y2="226" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-teal)"/>
+
+    <rect x="218" y="200" width="164" height="52" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+    <text x="300" y="222" text-anchor="middle" font-weight="bold" fill="#b45309">调谐① 失败</text>
+    <text x="300" y="240" text-anchor="middle" font-size="11" fill="#6b7280">下游暂时不可用</text>
+    <line x1="382" y1="226" x2="424" y2="226" stroke="#b45309" stroke-width="2" marker-end="url(#ar-amber)"/>
+
+    <rect x="426" y="200" width="230" height="52" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="541" y="220" text-anchor="middle" font-weight="bold" fill="#b45309">AddRateLimited(a)</text>
+    <text x="541" y="238" text-anchor="middle" font-size="11" fill="#6b7280">退避后重排 · NumRequeues=1</text>
+
+    <path d="M541,252 L541,278 L300,278 L300,252" stroke="#b45309" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#ar-amber)"/>
+    <text x="420" y="272" text-anchor="middle" font-size="10" fill="#b45309">退避一段时间后再次取出</text>
+
+    <rect x="218" y="300" width="164" height="52" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="300" y="322" text-anchor="middle" font-weight="bold" fill="#0f766e">调谐② 成功</text>
+    <text x="300" y="340" text-anchor="middle" font-size="11" fill="#6b7280">期望 = 实际</text>
+    <line x1="382" y1="326" x2="424" y2="326" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-teal)"/>
+
+    <rect x="426" y="300" width="230" height="52" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="541" y="322" text-anchor="middle" font-weight="bold" fill="#0f766e">Forget(a)</text>
+    <text x="541" y="340" text-anchor="middle" font-size="11" fill="#6b7280">NumRequeues=0 · 队列清空</text>
+
+    <rect x="24" y="376" width="632" height="38" rx="8" fill="#f1f5f9" stroke="#6b7280" stroke-width="1"/>
+    <text x="40" y="400" font-size="12" fill="#374151">同一把 key 支撑去重与重试：改三次只调谐一次；失败退避重排、成功清计数，两个动作都作用在 key 上。</text>
+  </g>
+</svg>

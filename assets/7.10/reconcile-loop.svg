@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Operator 的四步调谐回路</title>
+  <desc id="desc">控制器读取 Database 的 spec，读取集群现状，比较差异后创建或修复 ConfigMap，最后把 status 写回 databases/status；外部删除 ConfigMap 后下一轮重新建回，用户改 spec 后 observedGeneration 追上 generation。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#6b7280}
+    .a{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#b45309}
+    .c{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">调谐不是「创建一次」，而是「每次都被拉回期望状态」</text>
+  <rect x="30" y="58" width="130" height="62" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="46" y="84" class="b">1 读 spec</text>
+  <text x="46" y="106" class="c">1.3 / 20GB</text>
+  <rect x="200" y="58" width="130" height="62" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="216" y="84" class="b">2 读现状</text>
+  <text x="216" y="106" class="c">ConfigMap?</text>
+  <rect x="370" y="58" width="130" height="62" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="386" y="84" class="a">3 缩小差异</text>
+  <text x="386" y="106" class="c">create / patch</text>
+  <rect x="540" y="58" width="110" height="62" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="556" y="84" class="b">4 写 status</text>
+  <text x="556" y="106" class="c">Ready / gen</text>
+  <path d="M160 89 H196 M330 89 H366 M500 89 H536" fill="none" stroke="#0f766e" stroke-width="2"/>
+  <path d="M595 120 C595 160 95 160 95 120" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="270" y="152" class="m">下一轮从 spec 再读一遍：外部改动不会积累</text>
+  <text x="24" y="196" class="t">实测三笔账：</text>
+  <text x="44" y="222" class="c">建对象 → gen=1 obs=1 phase=Ready cm=1.2/20</text>
+  <text x="44" y="246" class="c">手工删 cm → UID 663f… 变 835b… phase 仍 Ready</text>
+  <text x="44" y="270" class="c">改 spec.version=1.3 → gen=2 obs=2 cm=1.3/20</text>
+  <text x="24" y="310" class="a">关键：status 由控制器写。用户对 status 写 Fake 返回 patched (no change)。</text>
+  <text x="24" y="336" class="m">删 Database 时走另一条分支：ownerReferences 让 ConfigMap 跟着消失。</text>
+</svg>

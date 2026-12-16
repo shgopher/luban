@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Kubernetes 网络模型的三条要求</title>
+  <desc id="desc">每个 Pod 一个独立 IP；Pod 到 Pod 不经过 NAT；节点能直接访问 Pod IP。CNI 负责实现前三条连通性，NetworkPolicy 负责谁能连谁，Service 是叠加的虚拟 IP。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker></defs>
+  <text x="24" y="30" class="b">三条要求是合同，具体怎么实现由 CNI 决定</text>
+
+  <rect x="24" y="56" width="196" height="112" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="82" class="b">① 一个 Pod 一个 IP</text>
+  <text x="42" y="108" class="code">10.244.1.7 / 10.244.2.9</text>
+  <text x="42" y="134" class="t">每个 Pod 拿到自己的地址</text>
+  <text x="42" y="156" class="m">不是整个节点共用一个 IP</text>
+
+  <rect x="242" y="56" width="196" height="112" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="260" y="82" class="b">② Pod 之间不 NAT</text>
+  <text x="260" y="108" class="code">src=10.244.1.7</text>
+  <text x="260" y="134" class="code">dst=10.244.2.9</text>
+  <text x="260" y="156" class="m">到对端还是这两个 IP</text>
+
+  <rect x="460" y="56" width="196" height="112" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="478" y="82" class="b">③ 节点能访问 Pod IP</text>
+  <text x="478" y="108" class="code">node → 10.244.1.7</text>
+  <text x="478" y="134" class="t">节点直接发，不用端口映射</text>
+  <text x="478" y="156" class="m">否则探针和日志都接不上</text>
+
+  <line x1="122" y1="168" x2="122" y2="206" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="340" y1="168" x2="340" y2="206" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="558" y1="168" x2="558" y2="206" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="24" y="212" width="632" height="124" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="238" class="amber">谁负责哪一段</text>
+  <text x="42" y="266" class="t">CNI 插件 + IPAM：分地址、建 veth、写路由；VXLAN / BGP：让跨节点包过去。</text>
+  <text x="42" y="294" class="t">NetworkPolicy：在同一套连通性上决定「谁能连谁」，选错 CNI 会静默忽略。</text>
+  <text x="42" y="322" class="m">Service 的 ClusterIP 是再加一层的虚拟地址，不属于这三条要求本身。</text>
+</svg>

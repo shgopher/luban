@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="t d">
+  <title id="t">三座大山：配置、快照、复制初始化分别由谁翻</title>
+  <desc id="d">第一座山由 init-mysql 按序号选配置；第二座山由 clone-mysql 从主库取快照；第三座山由 Sidecar 等 mysqld 就绪后执行 CHANGE MASTER TO 并常驻提供备份流。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="13" fill="#b45309">StatefulSet 只给身份、顺序和盘；剩下三件事要自己写脚本</text>
+  <g font-family="sans-serif">
+    <rect x="24" y="58" width="196" height="228" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="38" y="84" font-size="14" fill="#1d4ed8">① 不同配置</text>
+    <text x="38" y="110" font-size="12" fill="#334155">输入：HOSTNAME</text>
+    <text x="38" y="132" font-size="12" fill="#334155">动作：取序号、加 100</text>
+    <text x="38" y="154" font-size="12" fill="#334155">输出：server-id.cnf</text>
+    <rect x="38" y="174" width="168" height="40" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="48" y="192" font-family="monospace" font-size="11" fill="#1d4ed8">init-mysql</text>
+    <text x="48" y="207" font-size="10" fill="#475569">Init Container，跑完退出</text>
+    <text x="38" y="240" font-size="11" fill="#64748b">0 → master.cnf</text>
+    <text x="38" y="260" font-size="11" fill="#64748b">1+ → slave.cnf</text>
+
+    <rect x="242" y="58" width="196" height="228" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="256" y="84" font-size="14" fill="#0f766e">② 传备份</text>
+    <text x="256" y="110" font-size="12" fill="#334155">输入：主库一致性快照</text>
+    <text x="256" y="132" font-size="12" fill="#334155">动作：mysqldump + 位点</text>
+    <text x="256" y="154" font-size="12" fill="#334155">输出：/seed/dump.sql</text>
+    <rect x="256" y="174" width="168" height="40" rx="8" fill="#ecfdf5" stroke="#0f766e"/>
+    <text x="266" y="192" font-family="monospace" font-size="11" fill="#0f766e">clone-mysql</text>
+    <text x="266" y="207" font-size="10" fill="#475569">Init Container，幂等跳过</text>
+    <text x="256" y="240" font-size="11" fill="#64748b">已有数据 → exit 0</text>
+    <text x="256" y="260" font-size="11" fill="#64748b">0 号 → 不克隆</text>
+
+    <rect x="460" y="58" width="196" height="228" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="474" y="84" font-size="14" fill="#b45309">③ 初始化 SQL</text>
+    <text x="474" y="110" font-size="12" fill="#334155">输入：dump 里的位点</text>
+    <text x="474" y="132" font-size="12" fill="#334155">动作：等 SELECT 1 成功</text>
+    <text x="474" y="154" font-size="12" fill="#334155">输出：START REPLICA</text>
+    <rect x="474" y="174" width="168" height="40" rx="8" fill="#fffbeb" stroke="#b45309"/>
+    <text x="484" y="192" font-family="monospace" font-size="11" fill="#b45309">repl-init Sidecar</text>
+    <text x="484" y="207" font-size="10" fill="#475569">与主容器同 Pod 常驻</text>
+    <text x="474" y="240" font-size="11" fill="#64748b">阅后即焚：标记已初始化</text>
+    <text x="474" y="260" font-size="11" fill="#64748b">不可假设容器启动顺序</text>
+  </g>
+  <g stroke="#94a3b8" stroke-width="2" fill="none" marker-end="url(#b)">
+    <path d="M220 170 H242"/><path d="M438 170 H460"/>
+  </g>
+  <defs>
+    <marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#94a3b8"/>
+    </marker>
+  </defs>
+  <text x="24" y="318" font-family="sans-serif" font-size="12" fill="#b45309">判断口诀：先跑完的放 Init，要和主容器一起活的放 Sidecar。</text>
+  <text x="24" y="342" font-family="sans-serif" font-size="12" fill="#1d4ed8">三件事缺一件，Pod 能起来，但主从关系立不起来。</text>
+</svg>

@@ -1,0 +1,144 @@
+
+### 0 环境与前置：kind v0.26.0 + kindest/node:v1.31.0，kubectl v1.31.0
+$ kubectl --context kind-d74 version --output=yaml
+clientVersion:
+  buildDate: "2024-08-13T07:37:34Z"
+  compiler: gc
+  gitCommit: 9edcffcde5595e8a5b1a35f88c421764e575afce
+  gitTreeState: clean
+  gitVersion: v1.31.0
+  goVersion: go1.22.5
+$ kubectl --context kind-d74 get nodes -o wide
+NAME                STATUS   ROLES           AGE   VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+d74-control-plane   Ready    control-plane   17m   v1.31.0   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-48-generic   containerd://1.7.18
+
+### 1 重建本示例自己的命名空间
+$ kubectl --context kind-d74 delete ns d74-demo --ignore-not-found --wait=true
+$ kubectl --context kind-d74 create ns d74-demo
+namespace/d74-demo created
+
+### 2 三份配置对象：ConfigMap v1、Secret（base64）、immutable ConfigMap
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/configmap-v1.yaml
+configmap/app-config created
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/secret.yaml
+secret/db-pass created
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/immutable-config.yaml
+configmap/locked-config created
+$ kubectl --context kind-d74 -n d74-demo get configmap app-config -o jsonpath={.data.LOG_LEVEL}{"\n"}
+info
+$ kubectl --context kind-d74 -n d74-demo get secret db-pass -o jsonpath={.data.password}{"\n"}
+ZGItcGFzc3dvcmQtMTIz
+解码上面这段 base64：
+$ base64 -d
+db-password-123
+### 3 四种注入一起挂：env、卷、subPath、Secret、Downward API、SA token
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/probe.yaml
+pod/probe created
+$ kubectl --context kind-d74 -n d74-demo wait --for=condition=Ready pod/probe --timeout=90s
+pod/probe condition met
+$ kubectl --context kind-d74 -n d74-demo logs pod/probe --tail=6
+BOOT env=info file=info subpath=info
+BOOT secret=db-password-123
+BOOT downward.node=d74-control-plane cpu=10
+BOOT sa.files=ca.crt namespace token 
+
+### 4 改 ConfigMap v1 → v2：只有文件变，env 与 subPath 都不变
+改之前的 BOOT 行：
+BOOT env=info file=info subpath=info
+BOOT secret=db-password-123
+BOOT downward.node=d74-control-plane cpu=10
+BOOT sa.files=ca.crt namespace token 
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/configmap-v2.yaml
+configmap/app-config configured
+$ kubectl --context kind-d74 -n d74-demo get configmap app-config -o jsonpath=changed to {.data.LOG_LEVEL}{"\n"}
+changed to debug
+等 kubelet 同步 100 秒……
+改之后的全部采样行（看 file 从 info 变 debug，env 与 subpath 始终 info）：
+BOOT env=info file=info subpath=info
+BOOT secret=db-password-123
+BOOT downward.node=d74-control-plane cpu=10
+BOOT sa.files=ca.crt namespace token 
+T1 env=info file=info subpath=info
+T2 env=info file=info subpath=info
+T3 env=info file=info subpath=info
+T4 env=info file=info subpath=info
+T5 env=info file=info subpath=info
+T6 env=info file=info subpath=info
+T7 env=info file=info subpath=info
+T8 env=info file=debug subpath=info
+T9 env=info file=debug subpath=info
+T10 env=info file=debug subpath=info
+T11 env=info file=debug subpath=info
+T12 env=info file=debug subpath=info
+
+### 5 失败路径一：env 引用不存在的 key，Pod 起不来
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/bad-key-pod.yaml
+pod/bad-key created
+$ kubectl --context kind-d74 -n d74-demo get pod bad-key -o jsonpath=phase={.status.phase} reason={.status.containerStatuses[0].state.waiting.reason}{"\n"}
+phase=Pending reason=CreateContainerConfigError
+      Reason:       CreateContainerConfigError
+    Ready:          False
+    Restart Count:  0
+--
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+--
+  Warning  Failed     2s (x2 over 3s)  kubelet            Error: couldn't find key NO_SUCH_KEY in ConfigMap d74-demo/app-config
+
+### 6 失败路径二：immutable ConfigMap 原地改被 API server 拒绝
+$ kubectl --context kind-d74 -n d74-demo patch configmap locked-config --type=merge --patch-file /tmp/luban74-patch.json
+The ConfigMap "locked-config" is invalid: data: Forbidden: field is immutable when `immutable` is set
+
+### 7 想让 env 生效：配置先回 v1，Deployment 启动读到 info
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/configmap-v1.yaml
+configmap/app-config configured
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/deploy-env.yaml
+deployment.apps/web created
+$ kubectl --context kind-d74 -n d74-demo rollout status deploy/web --timeout=90s
+Waiting for deployment "web" rollout to finish: 0 of 1 updated replicas are available...
+deployment "web" successfully rolled out
+启动时的 Pod=web-6476d557db-xrmlt
+$ kubectl --context kind-d74 -n d74-demo logs deploy/web --tail=1
+BOOT_LOG_LEVEL=info
+
+### 8 改 ConfigMap 到 v2，但 Pod 模板没变：Pod 不重建、env 仍是 info
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/configmap-v2.yaml
+configmap/app-config configured
+改配置后 Pod=web-6476d557db-xrmlt（同名=没重建）
+$ kubectl --context kind-d74 -n d74-demo logs deploy/web --tail=1
+BOOT_LOG_LEVEL=info
+
+### 9 改 Pod 模板的 checksum 注解：触发滚动，新 Pod 读到 debug
+$ kubectl --context kind-d74 -n d74-demo patch deploy web -p {"spec":{"template":{"metadata":{"annotations":{"checksum/config":"v2-debug"}}}}}
+deployment.apps/web patched
+$ kubectl --context kind-d74 -n d74-demo rollout status deploy/web --timeout=90s
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+deployment "web" successfully rolled out
+等旧 Pod web-6476d557db-xrmlt 彻底消失……
+pod/web-6476d557db-xrmlt condition met
+滚动后 Pod=web-c45488b64-kznln（不同于 web-6476d557db-xrmlt）
+$ kubectl --context kind-d74 -n d74-demo logs pod/web-c45488b64-kznln --tail=1
+BOOT_LOG_LEVEL=debug
+
+### 10 可退：注解改回 v1、配置回 v1，滚动回 info
+$ kubectl --context kind-d74 -n d74-demo apply -f /root/luban74-verify-20261215/production/../manifests/configmap-v1.yaml
+configmap/app-config configured
+$ kubectl --context kind-d74 -n d74-demo patch deploy web -p {"spec":{"template":{"metadata":{"annotations":{"checksum/config":"v1-info"}}}}}
+deployment.apps/web patched
+$ kubectl --context kind-d74 -n d74-demo rollout status deploy/web --timeout=90s
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+deployment "web" successfully rolled out
+等 Pod web-c45488b64-kznln 彻底消失……
+pod/web-c45488b64-kznln condition met
+$ kubectl --context kind-d74 -n d74-demo logs pod/web-6476d557db-zlzk7 --tail=1
+BOOT_LOG_LEVEL=info
+$ kubectl --context kind-d74 -n d74-demo get configmap app-config -o jsonpath=rollback to {.data.LOG_LEVEL}{"\n"}
+rollback to info
+
+### 9 收尾：本示例只删自己创建的命名空间
+$ kubectl --context kind-d74 delete ns d74-demo --ignore-not-found --wait=true
+namespace "d74-demo" deleted

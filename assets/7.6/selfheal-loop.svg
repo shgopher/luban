@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">自愈是控制器把实际状态拉回期望状态的循环</title>
+  <desc id="desc">左侧是期望副本数，右侧是实际副本数；控制器不停比较两者，少了就创建、多了就删除。它只数副本数，不判断副本是否健康、数据是否正确。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="al" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">自愈只有一句话：期望 3 个，实际 2 个，就再建 1 个</text>
+
+  <rect x="24" y="56" width="150" height="76" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="82" class="b">期望状态</text>
+  <text x="42" y="106" class="code">spec.replicas: 3</text>
+  <text x="42" y="122" class="m">写在 Deployment 里</text>
+
+  <rect x="266" y="56" width="150" height="76" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="284" y="82" class="b">控制器（循环）</text>
+  <text x="284" y="106" class="t">数实际 Pod 个数</text>
+  <text x="284" y="122" class="m">少了 create，多了 delete</text>
+
+  <rect x="506" y="56" width="150" height="76" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="524" y="82" class="b">实际状态</text>
+  <text x="524" y="106" class="code">status.replicas: 2</text>
+  <text x="524" y="122" class="m">有人删了一个 Pod</text>
+
+  <line x1="174" y1="94" x2="262" y2="94" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="416" y1="94" x2="502" y2="94" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <path d="M580,140 C580,172 340,172 340,140" fill="none" stroke="#b45309" stroke-width="2" marker-end="url(#al)"/>
+  <text x="372" y="166" class="amber">补回一个，状态回到 3</text>
+
+  <rect x="24" y="196" width="632" height="140" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="40" y="222" class="b">四层各自能修什么</text>
+  <text x="40" y="248" class="t">liveness 探针失败 → 重启容器（秒级）</text>
+  <text x="40" y="272" class="t">容器崩溃 → kubelet 按 restartPolicy 重启（秒级，带退避）</text>
+  <text x="40" y="296" class="t">Pod 被删 → ReplicaSet 新建（秒–分钟，看镜像拉取）</text>
+  <text x="40" y="320" class="t">节点失联 → node controller 约 40 秒标 NotReady、约 5 分钟开始驱逐</text>
+  <text x="40" y="342" class="amber">应用逻辑错误 / 数据损坏 / 控制面故障：不在自愈范围内</text>
+</svg>

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: q2-over
+  namespace: l79-quota
+spec:
+  containers:
+    - name: c
+      image: busybox:1.36
+      command: ["sh", "-c", "sleep 3600"]
+      resources:
+        requests: {cpu: 80m, memory: 64Mi}
+        limits: {cpu: 80m, memory: 128Mi}

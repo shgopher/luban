@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">同一份 ConfigMap，四条注入路径的更新结果</title>
+  <desc id="desc">ConfigMap 从 info 改成 debug 后：环境变量注入仍读到 info，subPath 挂载的文件仍是 info，卷挂载的文件变成 debug 但进程缓存仍是 info；只有重建 Pod 才会拿到新值。</desc>
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="al" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">同一份配置改成 debug，四条注入路径的结果不一样</text>
+
+  <rect x="24" y="52" width="180" height="62" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="40" y="76" class="b">ConfigMap</text>
+  <text x="40" y="100" class="code">LOG_LEVEL: info → debug</text>
+
+  <rect x="252" y="44" width="404" height="78" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="268" y="68" class="amber">路径 A · env 注入</text>
+  <text x="268" y="92" class="t">进程启动时拷一份进环境，内核没有「改环境变量」的接口</text>
+  <text x="268" y="113" class="code">结果：进程内仍是 info，直到 Pod 重建</text>
+
+  <rect x="252" y="134" width="404" height="78" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="268" y="158" class="amber">路径 B · 卷挂载（挂整个目录）</text>
+  <text x="268" y="182" class="t">kubelet 原子换掉 ..data 指向的目录，文件最终会变</text>
+  <text x="268" y="203" class="code">结果：文件=debug，但进程缓存=info（除非应用重读）</text>
+
+  <rect x="252" y="224" width="404" height="78" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="268" y="248" class="amber">路径 C · subPath 挂载</text>
+  <text x="268" y="272" class="t">bind 的是当时那个具体文件，绕过了 kubelet 的目录替换</text>
+  <text x="268" y="293" class="code">结果：文件仍是 info，改配置永远不生效</text>
+
+  <rect x="252" y="314" width="404" height="78" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="268" y="338" class="amber">路径 D · 配置指纹 + 换名字</text>
+  <text x="268" y="362" class="t">把哈希写进 Pod 模板，模板变了才触发 Deployment 滚动</text>
+  <text x="268" y="383" class="code">结果：新 Pod 拿到 debug，且旧版本可回滚</text>
+
+  <path d="M204,83 Q228,83 248,83" stroke="#1d4ed8" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+  <path d="M204,83 Q228,173 248,173" stroke="#1d4ed8" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+  <path d="M204,83 Q228,263 248,263" stroke="#1d4ed8" stroke-width="1.6" fill="none" marker-end="url(#ar)"/>
+  <path d="M204,83 Q228,353 248,353" stroke="#b45309" stroke-width="1.6" fill="none" marker-end="url(#al)"/>
+
+  <text x="24" y="416" class="m">🔑 想「改了就生效」，要么应用自己重读文件，要么换 Pod；只改 ConfigMap 对象本身不够。</text>
+</svg>

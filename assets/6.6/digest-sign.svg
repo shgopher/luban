@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="签名绑定 digest 而 tag 可被覆盖：覆盖后按 tag 验签失败，按 digest 验签仍通过，回滚到不可变引用恢复">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">tag 是别名，digest 是内容本身</text>
+
+    <rect x="24" y="54" width="632" height="72" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="80" font-weight="700" fill="#0f766e">第 1 步 · 构建并签名</text>
+    <text x="40" y="106">app3:v1-signed → sha256:6e9d1333…f196d　签名绑在这个摘要上；推送时同时给 tag `v1`</text>
+
+    <path d="M340 130 L340 158" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="24" y="162" width="632" height="86" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="40" y="188" font-weight="700" fill="#b45309">第 2 步 · 有人把新内容推到可变 tag v1</text>
+    <text x="40" y="214">v1 → sha256:9ea418c6…5d2e（新内容，没有那张签名）</text>
+    <text x="40" y="236" font-size="12" fill="#b45309">按 v1 验签：Error: no signatures found，退出码 10</text>
+
+    <path d="M340 252 L340 280" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="24" y="284" width="632" height="94" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="40" y="310" font-weight="700" fill="#1d4ed8">第 3 步 · 部署引用钉在摘要 / 不可变 tag 上</text>
+    <text x="40" y="336">验 v1-signed → 通过；验 sha256:6e9d1333…f196d → 通过</text>
+    <text x="40" y="360" font-size="12" fill="#1d4ed8">回滚 = 把部署引用改回已验签的摘要，不是「重新 build 一个同名 tag」</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

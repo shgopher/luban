@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="同一个进程在 unshare 前后看到的 hostname 与 UTS namespace inode 变化，外层 shell 不受影响">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700" fill="#0f766e">namespace 换的是「视野」，不是进程本身</text>
+
+    <rect x="24" y="56" width="632" height="120" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="40" y="82" font-weight="700" fill="#b45309">第 1 步 · unshare 之前</text>
+    <text x="40" y="110">进程看到的 hostname = decn2JoL49VcE</text>
+    <text x="40" y="136">/proc/self/ns/uts = uts:[4026531838]</text>
+    <text x="40" y="162" font-size="12" fill="#0f766e">进程还是那个进程，hostname 是宿主的名字</text>
+
+    <path d="M340 176 L340 208" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <text x="352" y="198" font-size="12" fill="#0f766e">CLONE_NEWUTS + sethostname</text>
+
+    <rect x="24" y="216" width="632" height="120" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="242" font-weight="700" fill="#0f766e">第 2 步 · unshare 之后</text>
+    <text x="40" y="270">同一个进程看到的 hostname = luban63</text>
+    <text x="40" y="296">/proc/self/ns/uts = uts:[4026533571]</text>
+    <text x="40" y="322" font-size="12" fill="#b45309">视图换了，进程没换；外层 hostname 仍是 decn2JoL49VcE</text>
+
+    <text x="24" y="366" font-size="12" fill="#1d4ed8">inode 不同 = 两个不同的 UTS namespace；数字来自远程 Ubuntu 实测</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

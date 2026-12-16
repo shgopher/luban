@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-bad
+  namespace: d73-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web-bad
+  template:
+    metadata:
+      labels:
+        app: web-bad
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 80
+            initialDelaySeconds: 1
+            periodSeconds: 2
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web-bad
+  namespace: d73-demo
+spec:
+  selector:
+    app: web-bad
+  ports:
+    - port: 80
+      targetPort: 80

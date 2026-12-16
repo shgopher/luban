@@ -1,0 +1,72 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile.good
+#1 transferring dockerfile:
+#1 transferring dockerfile: 582B 0.1s done
+#1 DONE 0.5s
+
+#2 [internal] load metadata for docker.io/library/golang:1.24-alpine@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
+#2 DONE 1.0s
+
+#3 [internal] load metadata for gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#3 DONE 1.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 68B 0.0s done
+#4 DONE 0.3s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [stage-1 1/2] FROM gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#6 resolve gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#6 ...
+
+#7 [stage-0 1/6] FROM docker.io/library/golang:1.24-alpine@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
+#7 resolve docker.io/library/golang:1.24-alpine@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191 0.4s done
+#7 DONE 0.4s
+
+#6 [stage-1 1/2] FROM gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#6 resolve gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab 0.4s done
+#6 DONE 0.4s
+
+#5 [internal] load build context
+#5 transferring context: 328B 0.0s done
+#5 DONE 0.1s
+
+#8 [stage-0 2/6] WORKDIR /src
+#8 CACHED
+
+#9 [stage-0 3/6] COPY go.mod go.sum ./
+#9 CACHED
+
+#10 [stage-0 4/6] RUN --mount=type=cache,target=/go/pkg/mod go mod download
+#10 DONE 1.9s
+
+#11 [stage-0 5/6] COPY main.go ./
+#11 DONE 0.7s
+
+#12 [stage-0 6/6] RUN --mount=type=cache,target=/go/pkg/mod --mount=type=cache,target=/root/.cache/go-build     CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/app .
+#12 DONE 12.5s
+
+#6 [stage-1 1/2] FROM gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#6 CACHED
+
+#13 [stage-1 2/2] COPY --from=0 /out/app /app
+#13 DONE 0.2s
+
+#14 exporting to image
+#14 exporting layers
+#14 exporting layers 1.7s done
+#14 exporting manifest sha256:e3db113a020b75d19a8ab553b0a73bcc80b6198f9ba97e6d350b90282adbc265
+#14 exporting manifest sha256:e3db113a020b75d19a8ab553b0a73bcc80b6198f9ba97e6d350b90282adbc265 0.1s done
+#14 exporting config sha256:c245af19c7968b7924b61c8c14b388aadc644515f5effad77d275ccd48903acc 0.0s done
+#14 exporting attestation manifest sha256:b611b597681ff9c5d71bf131f938eb3eae8e52bff148519b93ef9268994a9a4f
+#14 exporting attestation manifest sha256:b611b597681ff9c5d71bf131f938eb3eae8e52bff148519b93ef9268994a9a4f 0.1s done
+#14 exporting manifest list sha256:d3089ac2e25c22b8640bfcc7f17cc79e183d766c8420da782e620f8545712a47
+#14 exporting manifest list sha256:d3089ac2e25c22b8640bfcc7f17cc79e183d766c8420da782e620f8545712a47 0.1s done
+#14 naming to docker.io/luban64/good-v2:20261216
+#14 naming to docker.io/luban64/good-v2:20261216 0.1s done
+#14 unpacking to docker.io/luban64/good-v2:20261216
+#14 unpacking to docker.io/luban64/good-v2:20261216 0.8s done
+#14 DONE 4.4s

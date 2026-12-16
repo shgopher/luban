@@ -1,0 +1,95 @@
+== ENV ==
+driver=overlayfs server=29.10.2 os=Ubuntu 24.04.1 LTS
+base=busybox:1.36 id=sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662 size=6758127
+
+== 1 BUILD ==
+two image_id=sha256:cf470030db0b392fec321a555a48f2fe109b625cf98fc0e7245a63d23cd14e06
+one image_id=sha256:434f6b1413462c6187bec84d8f3f4eaeaa71c246527aa7f76a4f2603864c031f
+ERROR: failed to build: invalid tag "luban62/tagA:20261216": repository name must be lowercase
+big image_id=sha256:ef85a952cfac39cce3cbfea454bce6d555c98544e220feedbfa5bf4031a317cd
+ERROR: failed to build: invalid tag "luban62/tagA:20261216": repository name must be lowercase
+BUILD FAIL tagA
+
+== 1 BUILD (tag images, lowercase) ==
+taga image_id=sha256:6710b582ec67ab2f09a5a922a8a56d1706dd22f14408536a680068a84b438ef3
+tagb image_id=sha256:3b79ec8976f124ea9586b2d15257ba224d8e5b83e6620871ffe6fea4ca0c0f3f
+
+== 2 IMAGE SIZES (bytes) ==
+two size=48759208 layers=3 id=sha256:cf470030db0b392fec321a555a48f2fe109b625cf98fc0e7245a63d23cd14e06
+one size=6770795 layers=2 id=sha256:434f6b1413462c6187bec84d8f3f4eaeaa71c246527aa7f76a4f2603864c031f
+delta_bytes=41988413
+
+== 3 DOCKER HISTORY two-layer ==
+4.1kB	RUN /bin/sh -c rm -f /big.bin # buildkit
+42MB	RUN /bin/sh -c dd if=/dev/zero of=/big.bin bs=1M count=40 2>/dev/null # buildkit
+4.55MB	BusyBox 1.36.1 (glibc), Debian 13
+
+== 4 WHITEOUT IN SAVED LAYER TARS ==
+
+== 5 COPY-UP ON REAL OVERLAY (20MB file, append 1 byte) ==
+upperdir=
+lowerdir_first=
+upper_files_before=0
+merged_before=20971520
+merged_after=20971521
+upper_data_size=MISSING
+lower_data_size=
+
+== 6 INIT LAYER BIND MOUNTS + COMMIT ==
+MODIFIED_BY_TEST
+committed_hosts_tail=172.17.0.2	7afddb77c509
+
+== 7 TAG IS MUTABLE, ID/DIGEST IS NOT ==
+tag_id_A=sha256:6710b582ec67ab2f09a5a922a8a56d1706dd22f14408536a680068a84b438ef3
+tag_id_B=sha256:3b79ec8976f124ea9586b2d15257ba224d8e5b83e6620871ffe6fea4ca0c0f3f
+taga_id=sha256:6710b582ec67ab2f09a5a922a8a56d1706dd22f14408536a680068a84b438ef3 tagb_id=sha256:3b79ec8976f124ea9586b2d15257ba224d8e5b83e6620871ffe6fea4ca0c0f3f
+
+== 8 IMAGE CONFIG/LAYERS ==
+id=sha256:cf470030db0b392fec321a555a48f2fe109b625cf98fc0e7245a63d23cd14e06 rootfs=["sha256:97e4ece8f8a4d01b66df2c55c1f1e8a2860597b54dffbbc0df2f9942062cb34d","sha256:a2c4f8f3f2e78ca11510c8f69f3692f866b83f75e7250edffd017ec94ea18ad5","sha256:7dae9838c4678cd98610c3a7568755ea8db484db10963c31801189539eeca707"] cmd=["sh"]
+
+DONE
+
+== 4b WHITEOUT (OCI blobs listed in manifest.json) ==
+
+== 5b COPY-UP WITH DOCKER 29 STORAGE ==
+Storage: {"RootFS": {"Snapshot": {"Name": "overlayfs"}}}
+HostsPath: /var/lib/docker/containers/2ced76767f45e28c5991417fba289946d266233c3bf56b2184216f5029ba6880/hosts
+ResolvConfPath: /var/lib/docker/containers/2ced76767f45e28c5991417fba289946d266233c3bf56b2184216f5029ba6880/resolv.conf
+HostnamePath: /var/lib/docker/containers/2ced76767f45e28c5991417fba289946d266233c3bf56b2184216f5029ba6880/hostname
+upperdir=
+lowerdir_first=
+upper_files_before=0
+merged_before=20971520
+merged_after=20971521
+upper_data_size=MISSING
+lower_data_size=
+
+== 6b INIT LAYER PATHS ==
+HostsPath: /var/lib/docker/containers/e903c611999a760b0029a2452f06fc9af67a51371fbee22998d6e4a01eb7303f/hosts
+ResolvConfPath: /var/lib/docker/containers/e903c611999a760b0029a2452f06fc9af67a51371fbee22998d6e4a01eb7303f/resolv.conf
+HostnamePath: /var/lib/docker/containers/e903c611999a760b0029a2452f06fc9af67a51371fbee22998d6e4a01eb7303f/hostname
+MODIFIED_BY_TEST
+committed_hosts_tail=172.17.0.3	7b25008f6c77
+DONE3
+
+== 4c WHITEOUT IN OCI LAYER BLOB ==
+last_layer_blob=blobs/sha256/e5fc68998cee4e0f8f724d2ce4612a82c532034c57b4216dfb7fb22216ae51f1
+layer_entries=.wh.big.bin 
+whiteout_hit=.wh.big.bin
+
+== 5c COPY-UP: real overlay upperdir before/after ==
+mountinfo_overlay=2708 1998 0:131 / / rw,relatime - overlay overlay rw,lowerdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1755/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1713/fs:/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1543/fs,upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1756/fs,workdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1756/work,nouserxattr
+upperdir=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1756/fs
+lowerdir_first=/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1755/fs
+upper_before=0 files; lower_data_size=
+merged_before=20971520
+merged_after=20971521
+upper_data_size=20971521
+lower_data_size_after=
+docker_diff=C /data.bin 
+DONE4
+
+== 5d LOWERDIR COMPONENTS (which layer holds data.bin) ==
+/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1762/fs/data.bin MISSING
+/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1713/fs/data.bin 20971520
+/var/lib/containerd/io.containerd.snapshotter.v1.overlayfs/snapshots/1543/fs/data.bin MISSING

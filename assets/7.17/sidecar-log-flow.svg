@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">日志 Sidecar：内容在宿主机上存了两份</text>
+
+    <rect x="40" y="60" width="200" height="70" rx="8" fill="#f1f5f9" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="56" y="86" font-weight="700">应用容器</text>
+    <text x="56" y="108" font-size="12">写 /var/log/app.log</text>
+
+    <rect x="40" y="180" width="200" height="70" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+    <text x="56" y="206" font-weight="700" fill="#b45309">Sidecar</text>
+    <text x="56" y="228" font-size="12">读同一个文件</text>
+
+    <line x1="140" y1="130" x2="140" y2="180" stroke="#6b7280" stroke-width="1.5"/>
+    <text x="150" y="160" font-size="12" fill="#6b7280">共享卷</text>
+
+    <line x1="240" y1="215" x2="330" y2="215" stroke="#b45309" stroke-width="1.5"/>
+    <text x="256" y="208" font-size="12" fill="#b45309">写到自己 stdout</text>
+
+    <rect x="330" y="180" width="300" height="70" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="346" y="206" font-weight="700" fill="#1d4ed8">容器运行时 → /var/log/pods/ 第②份</text>
+    <text x="346" y="228" font-size="12">JSON 日志，节点采集器从这里收</text>
+
+    <line x1="240" y1="95" x2="330" y2="95" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="256" y="88" font-size="12" fill="#0f766e">文件第①份（emptyDir）</text>
+    <rect x="330" y="60" width="300" height="70" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="346" y="86" font-weight="700" fill="#0f766e">共享卷里的文件</text>
+    <text x="346" y="108" font-size="12">应用写一份，随 Pod 生命周期</text>
+
+    <rect x="40" y="280" width="590" height="62" rx="8" fill="#f1f5f9" stroke="#0f766e" stroke-width="1"/>
+    <text x="56" y="303" font-weight="700">能改应用就写 stdout，由节点级 DaemonSet 收，只存一份；</text>
+    <text x="56" y="325" font-size="12">只有「应用不可改、且必须写文件」时才用 Sidecar 转一份到 stdout。</text>
+  </g>
+</svg>

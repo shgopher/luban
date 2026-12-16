@@ -1,0 +1,58 @@
+环境：远程 Ubuntu 24.04.1（内核 6.8.0-48-generic）/ Docker 29.10.2 / Go 1.24.5；
+决策脚本在 docker run --rm 的 golang:1.24-alpine 容器中 go run；集群自查复用远程已有 kind 集群
+（节点 d78-control-plane / d78-worker，Kubernetes v1.31.0），全部为只读命令，未创建或删除任何集群资源。
+
+=== 原理版：决策脚本（远程 Docker，真实回显） ===
+场景1：服务=3 发布/周=1 平台工程师=0 强隔离=false → 分数=0，别上 K8s：单机 + 容器运行时，或托管容器服务
+场景2：服务=12 发布/周=10 平台工程师=1 强隔离=false → 分数=4，先上托管容器服务，规模到了再迁 K8s
+场景3：服务=24 发布/周=12 平台工程师=3 强隔离=true → 分数=8，用 K8s（优先托管控制面）
+
+=== 生产版：真实集群自查（只读，真实回显） ===
+=== RAW_COUNT_WITH_HEADER ===
+7
+=== RAW_COUNT_NO_HEADER ===
+6
+=== ALL_DEPLOY_COUNT ===
+6
+=== BUSINESS_DEPLOY_COUNT ===
+3
+=== TOP_NODES ===
+error: Metrics API not available
+=== PENDING_PODS ===
+（无输出）
+=== DESCRIBE_NODE_ALLOCATED ===
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests    Limits
+  --------           --------    ------
+  cpu                900m (90%)  0 (0%)
+  memory             100Mi (5%)  0 (0%)
+  ephemeral-storage  0 (0%)      0 (0%)
+  hugepages-1Gi      0 (0%)      0 (0%)
+  hugepages-2Mi      0 (0%)      0 (0%)
+Events:              <none>
+REMOTE_DESCRIBE_DONE
+
+=== NS ===
+NAME                 STATUS   AGE
+default              Active   3h49m
+helm711              Active   32m
+helm711b             Active   28m
+helm711c             Active   24m
+kube-node-lease      Active   3h49m
+kube-public          Active   3h49m
+kube-system          Active   3h49m
+l710-op              Active   72m
+l79-limit            Active   3h1m
+l79-qos              Active   3h1m
+l79-quota            Active   3h1m
+local-path-storage   Active   3h49m
+REMOTE_K8S_DONE
+
+说明：
+- ALL_DEPLOY_COUNT=6 包含 kube-system、local-path-storage 的系统组件；
+  BUSINESS_DEPLOY_COUNT=3 用 awk 排除系统命名空间后得到，才是业务服务数。
+- kubectl top nodes 在该集群上返回 "error: Metrics API not available"：
+  这是未安装 metrics-server 的真实失败回显，不是节点 CPU 真的为 0。
+- 集群里当时没有 Pending 状态的 Pod，所以 grep 无输出；命令本身可用。
+- 集群是复用既有实验集群，命名空间与工作负载会随实验变化；重跑时数字可能不同。

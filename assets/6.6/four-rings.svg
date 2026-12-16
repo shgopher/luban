@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-label="镜像安全四环链条：来源、内容、漏洞、完整性，四道闸各自拦住什么以及缺一环会漏什么">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700" fill="#0f766e">四环链条：扫描只站在第三环，缺一环其余三环都打折</text>
+
+    <rect x="24" y="58" width="150" height="104" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="38" y="84" font-size="15" font-weight="700" fill="#0f766e">① 来源</text>
+    <text x="38" y="110">谁构建的？</text>
+    <text x="38" y="132" font-size="12">内部 CI / 仓库白名单</text>
+    <text x="38" y="152" font-size="12" fill="#b45309">缺它：扫过的恶意镜像没有已知 CVE</text>
+
+    <path d="M180 110 L204 110" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="210" y="58" width="150" height="104" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="224" y="84" font-size="15" font-weight="700" fill="#0f766e">② 内容</text>
+    <text x="224" y="110">装了什么？</text>
+    <text x="224" y="132" font-size="12">SBOM / docker history</text>
+    <text x="224" y="152" font-size="12" fill="#b45309">缺它：出事查不到用了谁</text>
+
+    <path d="M366 110 L390 110" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="396" y="58" width="150" height="104" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="3"/>
+    <text x="410" y="84" font-size="15" font-weight="700" fill="#b45309">③ 漏洞</text>
+    <text x="410" y="110">有补丁吗？</text>
+    <text x="410" y="132" font-size="12">扫描 + 分诊 + 基线</text>
+    <text x="410" y="152" font-size="12" fill="#b45309">只做这环：一堆没人处理的红色数字</text>
+
+    <path d="M552 110 L576 110" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="582" y="58" width="74" height="104" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="594" y="84" font-size="15" font-weight="700" fill="#0f766e">④ 完整</text>
+    <text x="594" y="110">还是那个吗？</text>
+    <text x="594" y="132" font-size="12">签名 + 准入</text>
+    <text x="594" y="152" font-size="12" fill="#b45309">缺它：扫的是 A，跑的是 B</text>
+
+    <rect x="24" y="196" width="632" height="150" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="40" y="222" font-size="15" font-weight="700" fill="#1d4ed8">一条真实的顺序</text>
+    <text x="40" y="250">CI 构建并记录来源 → 生成 SBOM → 扫描并按三问分诊 → 按 digest 签名 → 创建 Pod 时验签</text>
+    <text x="40" y="278" font-size="12">② 的 SBOM 让新 CVE 爆发时能反查「哪些镜像用了这个组件」；③ 的扫描结论必须有人负责修；</text>
+    <text x="40" y="300" font-size="12">④ 把「签名」绑在内容摘要上，tag 被覆盖也盖不住它；① 决定前三国有没有可信的起点。</text>
+    <text x="40" y="332" font-size="12" fill="#0f766e">镜像小 ≠ 无漏洞；扫得绿 ≠ 跑得对。两句话分别由 ③ 和 ④ 回答。</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">K8s 对象模型的五件套</title>
+  <desc id="desc">一个对象由 spec 写期望、status 报现实、控制器负责把现实拉回期望；ownerReferences 记谁拥有谁，labels 与 selector 决定谁跟谁一组。五件套合起来解释了为什么改了不生效。</desc>
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="al" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">一个对象 = 五件套，缺一件就解释不了「改了不生效」</text>
+
+  <rect x="30" y="56" width="290" height="106" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="48" y="80" class="b">① spec（期望）</text>
+  <text x="48" y="104" class="code">replicas: 3</text>
+  <text x="48" y="126" class="code">image: nginx:1.27</text>
+  <text x="48" y="148" class="m">你写进去的「我要什么」</text>
+
+  <rect x="360" y="56" width="290" height="106" rx="10" fill="#fef3e2" stroke="#b45309"/>
+  <text x="378" y="80" class="amber">② status（现实）</text>
+  <text x="378" y="104" class="code">replicas: 2</text>
+  <text x="378" y="126" class="code">readyReplicas: 2</text>
+  <text x="378" y="148" class="m">控制器写回来的「现在是什么」</text>
+
+  <rect x="180" y="206" width="320" height="66" rx="10" fill="#1d4ed8"/>
+  <text x="200" y="232" class="w">③ 控制器：观察 → 对比 → 行动</text>
+  <text x="200" y="254" class="w">2 ≠ 3 → 再建一个 Pod</text>
+  <line x1="175" y1="162" x2="290" y2="206" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="505" y1="162" x2="390" y2="206" stroke="#b45309" stroke-width="2" marker-end="url(#al)"/>
+
+  <rect x="30" y="306" width="290" height="58" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="48" y="330" class="b">④ ownerReferences</text>
+  <text x="48" y="352" class="m">谁拥有我 → 父删子跟着删</text>
+
+  <rect x="360" y="306" width="290" height="58" rx="10" fill="#fef3e2" stroke="#b45309"/>
+  <text x="378" y="330" class="amber">⑤ labels + selector</text>
+  <text x="378" y="352" class="m">谁跟谁一组 → 认领与流量分组</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">Pod Pending 的排查顺序</title>
+  <desc id="desc">先看 Events 的 0/3 nodes are available 汇总，再依次核对 requests 是否超过单节点、required 亲和性、污点、PVC、配额；若 nodeName 已填却起不来，问题在 kubelet 准入复检，不在调度器。</desc>
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">Pod 一直 Pending：按这个顺序查，别乱试</text>
+
+  <rect x="24" y="48" width="632" height="48" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="40" y="70" class="b">① kubectl describe pod 的 Events</text>
+  <text x="40" y="88" class="code">0/3 nodes are available: 3 Insufficient cpu, 2 had untolerated taint</text>
+
+  <rect x="24" y="104" width="632" height="42" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="40" y="124" class="b">② requests 是否超过任何单节点可分配量</text>
+  <text x="40" y="140" class="m">一个 8C request 在 4C 节点上永远放不下；调 limits 没用</text>
+
+  <rect x="24" y="152" width="632" height="42" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="40" y="172" class="b">③ required 亲和/反亲和是否与现有节点矛盾</text>
+  <text x="40" y="188" class="m">5 副本 + required anti-affinity 在 3 节点上 → 2 个永久 Pending</text>
+
+  <rect x="24" y="200" width="632" height="42" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="40" y="220" class="b">④ 污点：节点池是否有未容忍的 taint</text>
+  <text x="40" y="236" class="m">NoSchedule 挡新 Pod；NoExecute 还会驱逐旧 Pod</text>
+
+  <rect x="24" y="248" width="632" height="42" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="40" y="268" class="b">⑤ PVC：WaitForFirstConsumer 的 StorageClass 供应失败</text>
+  <rect x="24" y="296" width="632" height="42" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="40" y="316" class="b">⑥ 配额：ResourceQuota 满 → 事件是 exceeded quota，不是资源不足</text>
+
+  <rect x="24" y="344" width="632" height="72" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="40" y="366" class="amber">⑦ nodeName 已填却起不来 → 不是调度问题</text>
+  <text x="40" y="388" class="t">kubelet 启动前跑 GeneralPredicates：资源 / hostPort / nodeSelector / nodeAffinity</text>
+  <text x="40" y="406" class="t">看 kubelet 日志，别等调度器。</text>
+</svg>

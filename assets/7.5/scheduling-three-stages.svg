@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">调度的三段式：过滤、打分、绑定</title>
+  <desc id="desc">一个待调度 Pod 先经过过滤（硬约束不满足就淘汰），剩下的节点被打分排序，最后选中一个节点：调度器先在缓存里 Assume，再异步写 apiserver；kubelet 启动前会再跑一遍准入复检。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="al" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">一个 Pod 从 Pending 到落到节点，要走三道门</text>
+
+  <rect x="24" y="52" width="120" height="56" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="44" y="78" class="b">待调度 Pod</text>
+  <text x="44" y="98" class="code">requests + 约束</text>
+  <line x1="144" y1="80" x2="176" y2="80" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="178" y="48" width="146" height="64" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="194" y="72" class="b">① 过滤</text>
+  <text x="194" y="94" class="t">硬约束：资源/标签/污点</text>
+  <text x="194" y="108" class="m">不满足就淘汰，全淘汰 = Pending</text>
+
+  <line x1="324" y1="80" x2="356" y2="80" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="358" y="48" width="146" height="64" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="374" y="72" class="b">② 打分</text>
+  <text x="374" y="94" class="t">软约束：空闲率/均衡度</text>
+  <text x="374" y="108" class="m">只排序，不产生失败</text>
+
+  <line x1="504" y1="80" x2="536" y2="80" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="538" y="48" width="118" height="64" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="554" y="72" class="b">③ 绑定</text>
+  <text x="554" y="94" class="t">写 nodeName</text>
+  <text x="554" y="108" class="m">Assume → 异步写</text>
+
+  <rect x="24" y="144" width="632" height="86" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="40" y="168" class="amber">⚠ 绑定是乐观的：先改本地缓存（Assume），后台 goroutine 再异步写 apiserver</text>
+  <text x="40" y="192" class="t">所以 kubectl get pod 里 nodeName 已经填上，不等于容器真的起来了。</text>
+  <text x="40" y="216" class="code">kubelet 启动前跑 GeneralPredicates：资源 / hostPort / nodeSelector / nodeAffinity 复检</text>
+  <line x1="596" y1="112" x2="596" y2="144" stroke="#b45309" stroke-width="2" marker-end="url(#al)"/>
+
+  <rect x="24" y="254" width="632" height="120" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="40" y="278" class="b">两个默认打分函数（教学版，省去整数截断）</text>
+  <text x="40" y="304" class="code">LeastRequested = (CPU 空闲率 + 内存空闲率) / 2 × 10</text>
+  <text x="40" y="326" class="code">Balanced = 10 − avg((使用率 − 平均使用率)²) × 10</text>
+  <text x="40" y="352" class="t">节点 A 50%/50% 与节点 B 90%/10%：空闲率都是 50%，第一个公式打平；</text>
+  <text x="40" y="368" class="t">B 的方差更大 → Balanced 给 A 更高分，最终选 A。</text>
+</svg>

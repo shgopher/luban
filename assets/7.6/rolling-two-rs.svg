@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">滚动更新：两个 ReplicaSet 一降一升</title>
+  <desc id="desc">Deployment 不直接改 Pod，而是新建第二个 ReplicaSet：新 RS 逐步扩容，旧 RS 逐步缩容。maxSurge 决定最多能多出几个，maxUnavailable 决定最少允许少几个。UP-TO-DATE 只看模板一致，AVAILABLE 还要求 Ready。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">一次发布 = 新建一个 RS，然后把副本从旧 RS 搬到新 RS</text>
+
+  <rect x="24" y="56" width="300" height="112" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="40" y="82" class="b">旧 RS（模板 hash=7f1）</text>
+  <text x="40" y="108" class="code">DESIRED 3 → 2 → 1 → 0</text>
+  <text x="40" y="132" class="t">缩容前先确认新 Pod 已 Ready</text>
+  <text x="40" y="154" class="m">缩到 0 后保留为历史 revision</text>
+
+  <rect x="356" y="56" width="300" height="112" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="372" y="82" class="b">新 RS（模板 hash=8c9）</text>
+  <text x="372" y="108" class="code">DESIRED 0 → 1 → 2 → 3</text>
+  <text x="372" y="132" class="t">镜像 / 资源 / 环境变量写进模板</text>
+  <text x="372" y="154" class="m">pod-template-hash 保证两个 RS 不互认 Pod</text>
+
+  <rect x="24" y="194" width="632" height="94" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="40" y="220" class="amber">滚动窗口的两条边（replicas=6、25%/25% 为例）</text>
+  <text x="40" y="246" class="code">maxSurge = ceil(6 × 25%) = 2   → 同存上界 = 6 + 2 = 8</text>
+  <text x="40" y="270" class="code">maxUnavailable = floor(6 × 25%) = 1 → 可用下界 = 6 − 1 = 5</text>
+
+  <rect x="24" y="312" width="632" height="72" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="40" y="338" class="b">四列里只有 AVAILABLE 是「用户拿得到的」</text>
+  <text x="40" y="362" class="t">UP-TO-DATE 只比 Pod 模板是否一致，不比 Ready；CURRENT 只数 Running；AVAILABLE = Running + 最新模板 + Ready。</text>
+  <text x="40" y="378" class="amber">所以「2 out of 3 new replicas updated」不等于能接流量。</text>
+</svg>

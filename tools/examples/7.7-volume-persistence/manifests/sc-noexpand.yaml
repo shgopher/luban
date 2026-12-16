@@ -1,0 +1,9 @@
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: l77-noexpand
+provisioner: rancher.io/local-path
+parameters:
+  configMap: local-path-config
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer

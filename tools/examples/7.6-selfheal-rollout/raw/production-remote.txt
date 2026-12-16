@@ -1,0 +1,212 @@
+
+===== 环境 =====
+clientVersion:
+  buildDate: "2024-08-13T07:37:34Z"
+  compiler: gc
+  gitCommit: 9edcffcde5595e8a5b1a35f88c421764e575afce
+  gitTreeState: clean
+  gitVersion: v1.31.0
+  goVersion: go1.22.5
+  major: "1"
+NAME                STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+d76-control-plane   Ready    control-plane   8m46s   v1.31.0   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-48-generic   containerd://1.7.18
+
+===== 构建静态服务镜像并载入 kind =====
+sha256:0ef5ead6af5699e3637953fcea9947eae0ecfb4768a017bba3f5c794d017b965
+sha256:105bcf748514ba15691dc18b6923393ce28c9a4c2cd6e3f47fd012f65b8552b3
+Image: "web:1.4.2" with ID "sha256:0ef5ead6af5699e3637953fcea9947eae0ecfb4768a017bba3f5c794d017b965" not yet present on node "d76-control-plane", loading...
+Image: "web:1.5.0" with ID "sha256:105bcf748514ba15691dc18b6923393ce28c9a4c2cd6e3f47fd012f65b8552b3" not yet present on node "d76-control-plane", loading...
+
+===== 写清单 =====
+namespace/l76 created
+deployment.apps/web created
+service/web created
+poddisruptionbudget.policy/web created
+Waiting for deployment "web" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "web" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "web" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "web" rollout to finish: 2 of 3 updated replicas are available...
+deployment "web" successfully rolled out
+
+===== 初始状态 =====
+NAME   DESIRED   UP-TO-DATE   READY   AVAILABLE
+web    3         3            3       3
+NAME            DESIRED   READY
+web-bc7794cdd   3         3
+NAME                  READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+web-bc7794cdd-dj6xs   1/1     Running   0          7s    10.244.0.16   d76-control-plane   <none>           <none>
+web-bc7794cdd-nskt4   1/1     Running   0          7s    10.244.0.18   d76-control-plane   <none>           <none>
+web-bc7794cdd-v7zws   1/1     Running   0          7s    10.244.0.17   d76-control-plane   <none>           <none>
+deployment.apps/web 
+REVISION  CHANGE-CAUSE
+1         <none>
+
+
+===== 自愈-1 删掉一个 Pod 后 ReplicaSet 补回 =====
+deleted=web-bc7794cdd-dj6xs
+NAME                  READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+web-bc7794cdd-gpmdq   1/1     Running   0          9s    10.244.0.19   d76-control-plane   <none>           <none>
+web-bc7794cdd-nskt4   1/1     Running   0          17s   10.244.0.18   d76-control-plane   <none>           <none>
+web-bc7794cdd-v7zws   1/1     Running   0          17s   10.244.0.17   d76-control-plane   <none>           <none>
+NAME                  READY   STATUS    RESTARTS   AGE   IP            NODE                NOMINATED NODE   READINESS GATES
+web-bc7794cdd-gpmdq   1/1     Running   0          21s   10.244.0.19   d76-control-plane   <none>           <none>
+web-bc7794cdd-nskt4   1/1     Running   0          29s   10.244.0.18   d76-control-plane   <none>           <none>
+web-bc7794cdd-v7zws   1/1     Running   0          29s   10.244.0.17   d76-control-plane   <none>           <none>
+NAME            DESIRED   READY
+web-bc7794cdd   3         3
+
+===== 自愈-2 liveness 触发容器重启 =====
+NAME                  READY     RESTARTS
+web-bc7794cdd-gpmdq   Running   1
+web-bc7794cdd-nskt4   Running   0
+web-bc7794cdd-v7zws   Running   0
+Events:
+
+===== 自愈-3 readiness 失败只摘 Endpoint 不重启 =====
+readiness offNAME        READY             ADDRESSES
+web-sx56t   true,true,false   [10.244.0.18],[10.244.0.17],[10.244.0.19]
+NAME                  RESTARTS
+web-bc7794cdd-gpmdq   1
+
+===== 滚动更新 1.4.2 -＞ 1.5.0 =====
+--- t=1 ---
+UPDATED   READY   AVAILABLE
+1         3       3
+NAME             DESIRED   READY
+web-7fcb75849f   1         <none>
+web-bc7794cdd    3         3
+--- t=2 ---
+UPDATED   READY   AVAILABLE
+1         4       3
+NAME             DESIRED   READY
+web-7fcb75849f   1         1
+web-bc7794cdd    3         3
+--- t=3 ---
+UPDATED   READY   AVAILABLE
+2         3       3
+NAME             DESIRED   READY
+web-7fcb75849f   2         1
+web-bc7794cdd    2         2
+--- t=4 ---
+UPDATED   READY   AVAILABLE
+3         3       3
+NAME             DESIRED   READY
+web-7fcb75849f   3         2
+web-bc7794cdd    1         1
+--- t=5 ---
+UPDATED   READY   AVAILABLE
+3         4       3
+NAME             DESIRED   READY
+web-7fcb75849f   3         3
+web-bc7794cdd    1         1
+--- t=6 ---
+UPDATED   READY   AVAILABLE
+3         3       3
+NAME             DESIRED   READY
+web-7fcb75849f   3         3
+web-bc7794cdd    0         <none>
+--- t=7 ---
+UPDATED   READY   AVAILABLE
+3         3       3
+NAME             DESIRED   READY
+web-7fcb75849f   3         3
+web-bc7794cdd    0         <none>
+--- t=8 ---
+UPDATED   READY   AVAILABLE
+3         3       3
+NAME             DESIRED   READY
+web-7fcb75849f   3         3
+web-bc7794cdd    0         <none>
+deployment "web" successfully rolled out
+  Normal  ScalingReplicaSet  77s   deployment-controller  Scaled up replica set web-bc7794cdd to 3
+  Normal  ScalingReplicaSet  24s   deployment-controller  Scaled up replica set web-7fcb75849f to 1
+  Normal  ScalingReplicaSet  20s   deployment-controller  Scaled down replica set web-bc7794cdd to 2 from 3
+  Normal  ScalingReplicaSet  19s   deployment-controller  Scaled up replica set web-7fcb75849f to 2 from 1
+  Normal  ScalingReplicaSet  16s   deployment-controller  Scaled down replica set web-bc7794cdd to 1 from 2
+  Normal  ScalingReplicaSet  16s   deployment-controller  Scaled up replica set web-7fcb75849f to 3 from 2
+deployment.apps/web 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+
+===== 失败发布不会自动回滚（坏 tag + 30 秒 deadline） =====
+NAME             DESIRED   READY
+web-68f584456b   1         <none>
+web-7fcb75849f   3         3
+web-bc7794cdd    0         <none>
+NAME                   STATUS    REASON
+web-68f584456b-9qdz9   Pending   ImagePullBackOff
+web-7fcb75849f-97x8k   Running   <none>
+web-7fcb75849f-crppw   Running   <none>
+web-7fcb75849f-qs9cl   Running   <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    False   ProgressDeadlineExceeded
+OldReplicaSets:  web-bc7794cdd (0/0 replicas created), web-7fcb75849f (3/3 replicas created)
+NewReplicaSet:   web-68f584456b (1/1 replicas created)
+Events:
+  Type    Reason             Age   From                   Message
+  ----    ------             ----  ----                   -------
+  Normal  ScalingReplicaSet  2m3s  deployment-controller  Scaled up replica set web-bc7794cdd to 3
+  Normal  ScalingReplicaSet  70s   deployment-controller  Scaled up replica set web-7fcb75849f to 1
+  Normal  ScalingReplicaSet  66s   deployment-controller  Scaled down replica set web-bc7794cdd to 2 from 3
+  Normal  ScalingReplicaSet  65s   deployment-controller  Scaled up replica set web-7fcb75849f to 2 from 1
+  Normal  ScalingReplicaSet  62s   deployment-controller  Scaled down replica set web-bc7794cdd to 1 from 2
+  Normal  ScalingReplicaSet  62s   deployment-controller  Scaled up replica set web-7fcb75849f to 3 from 2
+  Normal  ScalingReplicaSet  58s   deployment-controller  Scaled down replica set web-bc7794cdd to 0 from 1
+  Normal  ScalingReplicaSet  46s   deployment-controller  Scaled up replica set web-68f584456b to 1
+condition types: Available=MinimumReplicasAvailable Progressing=ProgressDeadlineExceeded 
+template image after deadline: web:9.9.9
+
+===== 回滚到 revision 2（revision 继续加） =====
+deployment "web" successfully rolled out
+deployment.apps/web 
+REVISION  CHANGE-CAUSE
+1         <none>
+3         <none>
+4         <none>
+
+NAME             DESIRED   READY
+web-68f584456b   0         <none>
+web-7fcb75849f   3         3
+web-bc7794cdd    0         <none>
+template image after undo: web:1.5.0
+
+===== pause / resume 把三次修改合成一次滚动 =====
+rs before=3 rs while paused=3
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+deployment "web" successfully rolled out
+rs after resume=4
+deployment.apps/web 
+REVISION  CHANGE-CAUSE
+3         <none>
+4         <none>
+5         <none>
+6         <none>
+
+
+===== 零 502：删 Pod 期间每 0.2 秒请求 Service =====
+precheck port 18086 before forward: 000
+000
+precheck through port-forward: version=1.4.2
+ [200]
+deleting=web-7fcb75849f-97x8k
+http status counts:
+     90 200
+
+===== 清理自建 namespace 与镜像 =====
+namespace l76 removed
+DONE

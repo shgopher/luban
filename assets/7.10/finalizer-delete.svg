@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">删除请求的两道闸：准入拦截与 finalizer 清理</title>
+  <desc id="desc">删除带上 deletion protection 注解的对象时，ValidatingAdmissionPolicy 在写 etcd 前拒绝；没有保护时对象先写 deletionTimestamp 进入 Terminating，finalizer 清理失败则保持，清理成功后控制器摘掉 finalizer，对象才消失。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#6b7280}
+    .a{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#b45309}
+    .c{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">DELETE 不等于「立刻消失」</text>
+  <rect x="24" y="54" width="632" height="66" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="42" y="80" class="a">闸 1：请求阶段（ValidatingAdmissionPolicy / 编译进 apiserver 的插件）</text>
+  <text x="42" y="104" class="c">annotation deletion-protection=true → Forbidden，对象还在，etcd 没写</text>
+  <rect x="24" y="140" width="632" height="66" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="166" class="b">闸 2：对象阶段（finalizer）</text>
+  <text x="42" y="190" class="c">deletionTimestamp 写入 → Terminating，finalizer=luban.io/cleanup 还在</text>
+  <rect x="24" y="226" width="300" height="72" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="252" class="a">清理失败：hold</text>
+  <text x="42" y="276" class="c">保留 finalizer + status=Terminating</text>
+  <rect x="356" y="226" width="300" height="72" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="374" y="252" class="b">清理成功：ok</text>
+  <text x="374" y="276" class="c">patch finalizers=[] → NotFound</text>
+  <text x="24" y="330" class="t">实测：hold 阶段 deletionTimestamp 非空；注解改 ok 后 `kubectl get` 返回 NotFound。</text>
+</svg>

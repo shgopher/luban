@@ -1,0 +1,23 @@
+
+===== 4b can-i 带对象名：resource/name 写法 =====
+get configmap/app-config        : yes
+get configmap/other-config      : no
+list configmaps                 : no
+get configmap/app-config 假身份  : no
+
+===== 6b 三种请求的状态码与 message/code 全文 =====
+anon: message=configmaps is forbidden: User \ reason=Forbidden code=403
+bad: message=Unauthorized reason=Unauthorized code=401
+good: message=configmaps is forbidden: User \ reason=Forbidden code=403
+
+===== 6c 看匿名身份的真实用户名（谁在发这个 403） =====
+{ "kind": "Status", "apiVersion": "v1", "metadata": {}, "status": "Failure", "message": "configmaps is forbidden: User \"system:anonymous\" cannot list resource \"configmaps\" in API group \"\" in the namespace \"luban714\"", "reason": "Forbidden", "details": 
+
+===== 7b token exp-iat 换算秒数 =====
+exp=1797348085 iat=1797344485 差=3600 秒
+
+===== 8b 错写 subject 的绑定与真正匹配的绑定对比 =====
+wrong-rb -> kind=User name=system:serviceaccount:wrong
+cm-reader-rb -> kind=ServiceAccount name=reader
+reader 能读 app-config : yes
+api 能读 app-config    : no

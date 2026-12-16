@@ -1,0 +1,12 @@
+apiVersion: example.com/v1
+kind: Database
+metadata:
+  name: db-finalizer
+  namespace: l710-op
+  finalizers:
+    - luban.io/cleanup
+  annotations:
+    luban.io/cleanup: hold
+spec:
+  version: "1.2"
+  storageGB: 20

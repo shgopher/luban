@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">NetworkPolicy 的 OR 与 AND</title>
+  <desc id="desc">from 下写两个短横条目时条件之间是或：来自 prod 命名空间，或者策略所在命名空间里标签 app=api；把 namespaceSelector 与 podSelector 放进同一个条目时是与：必须同时满足才放行。podSelector 单独写不跨命名空间。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">只差一个短横的位置，放行的 Pod 从 2 个变 1 个</text>
+
+  <rect x="24" y="54" width="632" height="52" rx="8" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="76" class="t">候选客户端：prod/probe、prod/api、dev/api；目标是 prod 里的 web:80。</text>
+  <text x="42" y="96" class="m">命名空间自动带标签 kubernetes.io/metadata.name，可用 namespaceSelector 选中。</text>
+
+  <rect x="24" y="126" width="305" height="224" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="152" class="b">OR：两个 '-' 条目</text>
+  <text x="42" y="178" class="code">from:</text>
+  <text x="42" y="198" class="code">  - namespaceSelector: prod</text>
+  <text x="42" y="218" class="code">  - podSelector: app=api</text>
+  <text x="42" y="246" class="t">prod/probe → 放行（命中命名空间）</text>
+  <text x="42" y="270" class="t">prod/api  → 放行（两个条件都中）</text>
+  <text x="42" y="294" class="t">dev/api   → 拒绝（podSelector 不出本命名空间）</text>
+  <text x="42" y="326" class="amber">结果：2 个能连；若要跨命名空间放行，须把两个 selector 配对</text>
+
+  <rect x="351" y="126" width="305" height="224" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="369" y="152" class="b">AND：同一个 '-' 条目</text>
+  <text x="369" y="178" class="code">from:</text>
+  <text x="369" y="198" class="code">  - namespaceSelector: prod</text>
+  <text x="369" y="218" class="code">    podSelector: app=api</text>
+  <text x="369" y="246" class="t">prod/probe → 拒绝（标签不对）</text>
+  <text x="369" y="270" class="t">prod/api  → 放行（两个条件都中）</text>
+  <text x="369" y="294" class="t">dev/api   → 拒绝（命名空间不对）</text>
+  <text x="369" y="326" class="amber">结果：只有 1 个能连</text>
+
+  <text x="24" y="380" class="m">判据不是「字段名写齐了没有」，而是短横的层级：条目之间是或，条目内是与。</text>
+</svg>

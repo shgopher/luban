@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">CRD + Operator 与 aggregated apiserver 的分工</title>
+  <desc id="desc">左边是 CRD 加 Operator：对象存在主 etcd，校验靠 schema，异步收敛靠控制器；右边是 aggregated apiserver：独立存储与发版，Strategy 决定字段规矩、Store 决定落盘、REST 决定路径与子资源，准入插件在写 etcd 前改字段或拒绝。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#6b7280}
+    .a{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#b45309}
+    .c{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">两条扩展路：先问要不要独立存储 / 独立发版 / 任意校验</text>
+  <rect x="24" y="52" width="304" height="230" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="78" class="b">CRD + Operator（多数场景）</text>
+  <text x="42" y="106" class="c">存储：主 etcd 里的 CR</text>
+  <text x="42" y="132" class="c">校验：OpenAPI schema</text>
+  <text x="42" y="158" class="c">版本：conversion webhook</text>
+  <text x="42" y="184" class="c">动作：控制器异步收敛</text>
+  <text x="42" y="218" class="a">便宜、可抄，但不适合当业务库</text>
+  <text x="42" y="246" class="m">写多、对象大、查询复杂 → 数据库</text>
+  <rect x="352" y="52" width="304" height="230" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="370" y="78" class="b">Aggregated apiserver（平台级）</text>
+  <text x="370" y="106" class="c">Strategy：字段规矩 / 默认值</text>
+  <text x="370" y="132" class="c">Store：落盘与 resourceVersion</text>
+  <text x="370" y="158" class="c">REST：路径与子资源注册</text>
+  <text x="370" y="184" class="c">Admission：请求前改字段或拒绝</text>
+  <text x="370" y="218" class="a">任意 Go 校验、独立存储与发版</text>
+  <text x="370" y="246" class="m">代价：registry / store / admission 三件套</text>
+  <text x="24" y="310" class="t">准入插件只能「现在拒 / 现在补」；控制器负责「稍后收敛」。两者不是替代关系。</text>
+  <text x="24" y="336" class="m">实测：VAP 在 DELETE 阶段用 oldObject 读注解，拒绝时对象仍在；finalizer 属于对象阶段的清理。</text>
+</svg>

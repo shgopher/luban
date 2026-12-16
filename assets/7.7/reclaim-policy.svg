@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">reclaimPolicy 决定删 PVC 后底层盘的命运</title>
+  <desc id="desc">Delete 策略在删 PVC 时连底层盘一起删；Retain 策略让 PV 留在 Released 状态，盘上数据仍在，等待人工确认后回收。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">删的是 PVC 对象，盘是不是一起删，由 reclaimPolicy 说了算</text>
+
+  <rect x="24" y="58" width="300" height="220" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="84" class="amber">Delete（很多 StorageClass 的默认）</text>
+  <text x="42" y="116" class="code">kubectl delete pvc db</text>
+  <line x1="174" y1="130" x2="174" y2="164" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="42" y="188" class="t">动态 PV 被删，底层盘也被回收</text>
+  <text x="42" y="216" class="t">误删命名空间 = 数据不可恢复</text>
+  <text x="42" y="248" class="m">开发测试方便，生产数据库危险</text>
+
+  <rect x="356" y="58" width="300" height="220" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="374" y="84" class="b">Retain（生产数据库推荐）</text>
+  <text x="374" y="116" class="code">kubectl delete pvc db</text>
+  <line x1="506" y1="130" x2="506" y2="164" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="374" y="188" class="t">PV 留下，状态 Released</text>
+  <text x="374" y="216" class="t">盘上文件还在，等人确认再清理</text>
+  <text x="374" y="248" class="m">多一步人工，换回一次后悔药</text>
+
+  <text x="24" y="310" class="amber">快照也不是备份：快照通常和源盘共享账号与区域故障域，备份必须是独立副本并演练过恢复。</text>
+</svg>

@@ -1,0 +1,47 @@
+### ENV
+UTC 2026-12-15 15:07:46
+docker server 29.10.2
+Client Version: v1.31.0
+Kustomize Version: v5.4.2
+Server Version: v1.31.0
+### 0 namespace
+### 1 CRD without /status
+customresourcedefinition.apiextensions.k8s.io/minersets.apps.luban716.dev configured
+{"kind":"APIResourceList","apiVersion":"v1","groupVersion":"apps.luban716.dev/v1","resources":[{"name":"minersets","singularName":"minerset","namespaced":true,"kind":"MinerSet","verbs":["delete","deletecollection","get","list","patch","create","update","watch"],"shortNames":["ms"],"storageVersionHash":"jRSsPTzSjo4="}]}
+### 2 create MinerSet
+minerset.apps.luban716.dev/ms-1 created
+generation/spec.replicas/status.observed/status.ready = 1 3  
+### 2b schema default
+minerset.apps.luban716.dev/ms-default created
+ms-default spec.replicas = 2
+### 2c schema validation (expected failure)
+The MinerSet "ms-invalid" is invalid: spec.replicas: Invalid value: 6: spec.replicas in body should be less than or equal to 5
+exit=1
+### 3 patch status without subresource (expected failure)
+Error from server (NotFound): minersets.apps.luban716.dev "ms-1" not found
+exit=1
+minerset.apps.luban716.dev/ms-1
+### 4 CRD with /status
+customresourcedefinition.apiextensions.k8s.io/minersets.apps.luban716.dev configured
+{"kind":"APIResourceList","apiVersion":"v1","groupVersion":"apps.luban716.dev/v1","resources":[{"name":"minersets","singularName":"minerset","namespaced":true,"kind":"MinerSet","verbs":["delete","deletecollection","get","list","patch","create","update","watch"],"shortNames":["ms"],"storageVersionHash":"jRSsPTzSjo4="},{"name":"minersets/status","singularName":"","namespaced":true,"kind":"MinerSet","verbs":["get","patch","update"]}]}
+### patch status again
+minerset.apps.luban716.dev/ms-1 patched
+generation/status.observed/status.ready = 1 1 3
+### 5 admission: ValidatingAdmissionPolicy
+validatingadmissionpolicy.admissionregistration.k8s.io/luban716-deletion-protection configured
+validatingadmissionpolicybinding.admissionregistration.k8s.io/luban716-deletion-protection unchanged
+### delete with protection (expected failure)
+The minersets "ms-1" is invalid: : ValidatingAdmissionPolicy 'luban716-deletion-protection' with binding 'luban716-deletion-protection' denied request: deletion protection is on
+exit=1
+### reset status for controller
+generation/status.observed/status.ready = 1 0 0
+### 6 controller (Go, via kubectl subprocess)
+controller: generation=1 observedGeneration=0
+controller: minerset.apps.luban716.dev/ms-1 patched
+status: 1 3
+### 7 release protection and delete
+minerset.apps.luban716.dev "ms-1" deleted
+db residue before: ms-1,pending,2026-12-15
+### 8 cleaner
+cleaner before: "ms-1,pending,2026-12-15"
+cleaner after: ""

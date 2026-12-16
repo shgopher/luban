@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">QoS 三档落到 cgroup v2 的三棵子树</title>
+  <desc id="desc">Guaranteed Pod 直接挂在 kubepods.slice 下，cpu.weight=4 且 memory.max=67108864；Burstable 与 BestEffort 分别挂在各自子树，实测 weight=2 与 1，memory.max=max。内存压力时驱逐顺序是 BestEffort、Burstable、Guaranteed。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">QoS 不是标签：kubelet 把 Pod 放进不同 cgroup 子树</text>
+  <text x="24" y="52" class="m">以下为远程 kind 节点 d78-worker（cgroup v2）实测值，路径省略共同前缀 kubepods.slice</text>
+
+  <rect x="24" y="70" width="632" height="72" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="96" class="b">guaranteed/（Pod 直接挂这一层）</text>
+  <text x="42" y="120" class="code">cpu.weight=4   cpu.max=10000 100000   memory.max=67108864</text>
+  <rect x="24" y="154" width="632" height="72" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="42" y="180" class="b">burstable/（有申请但不配平）</text>
+  <text x="42" y="204" class="code">cpu.weight=2   cpu.max=max 100000   memory.max=max</text>
+  <rect x="24" y="238" width="632" height="72" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="42" y="264" class="amber">besteffort/（什么都没写）</text>
+  <text x="42" y="288" class="code">cpu.weight=1   cpu.max=max 100000   memory.max=max</text>
+
+  <text x="24" y="338" class="t">内存压力时先杀谁：besteffort → 超出 requests 的 burstable → guaranteed（用量没超 limit 时）</text>
+</svg>

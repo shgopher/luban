@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">ndots 决定 DNS 先查几次搜索域</title>
+  <desc id="desc">短名 api.example.com 只有两个点。ndots 为 5 时先拼五个搜索域逐个失败，再查原始名字，共六次查询；ndots 为 2 时直接查原始名字，共一次。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">ndots 是「点数少于几就先试搜索域」</text>
+
+  <rect x="24" y="54" width="632" height="52" rx="8" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="76" class="t">输入 api.example.com：点数 = 2；Pod 的 /etc/resolv.conf 里默认 ndots:5。</text>
+  <text x="42" y="96" class="m">搜索域按顺序拼：&lt;ns&gt;.svc.cluster.local → svc.cluster.local → cluster.local → …</text>
+
+  <rect x="24" y="126" width="305" height="180" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="152" class="b">ndots=5：点数 2 &lt; 5</text>
+  <text x="42" y="178" class="code">api.example.com.ns.svc...</text>
+  <text x="42" y="200" class="code">api.example.com.svc...</text>
+  <text x="42" y="222" class="code">… 共 5 个搜索域全部 NXDOMAIN</text>
+  <text x="42" y="248" class="code">api.example.com → 第 6 次才命中</text>
+  <text x="42" y="284" class="amber">首次解析多花 5 次往返</text>
+
+  <rect x="351" y="126" width="305" height="180" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="369" y="152" class="b">ndots=2：点数 2 不小于 2</text>
+  <text x="369" y="178" class="t">跳过所有搜索域</text>
+  <text x="369" y="204" class="code">api.example.com → 第 1 次命中</text>
+  <text x="369" y="240" class="t">dnsConfig.options 里改 ndots:2</text>
+  <text x="369" y="266" class="t">热点路径再叠 NodeLocal DNSCache</text>
+  <text x="369" y="294" class="amber">解析次数从 6 降到 1</text>
+</svg>

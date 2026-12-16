@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">四个 R BAC 对象的作用域：谁能跨命名空间</title>
+  <desc id="desc">Role 与 RoleBinding 只在单个命名空间内生效，ClusterRole 与 ClusterRoleBinding 覆盖全集群。RoleBinding 可以引用 ClusterRole 来复用权限集，但权限仍只在自身命名空间生效；只有 ClusterRoleBinding 才真正跨命名空间。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">左边只在自己的命名空间里算数，右边才覆盖整个集群</text>
+
+  <rect x="24" y="52" width="300" height="200" rx="10" fill="#e7f5f2" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="78" class="b">命名空间作用域</text>
+  <rect x="40" y="92" width="268" height="66" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="54" y="114" class="t">Role：定义「能做什么」</text>
+  <text x="54" y="136" class="m">resources + verbs，写在这个 ns 里</text>
+  <rect x="40" y="168" width="268" height="66" rx="8" fill="#fff" stroke="#0f766e"/>
+  <text x="54" y="190" class="t">RoleBinding：把角色绑给谁</text>
+  <text x="54" y="212" class="m">subjects + roleRef，只在本 ns 生效</text>
+
+  <rect x="356" y="52" width="300" height="200" rx="10" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="372" y="78" class="b">全集群作用域</text>
+  <rect x="372" y="92" width="268" height="66" rx="8" fill="#fff" stroke="#1d4ed8"/>
+  <text x="386" y="114" class="t">ClusterRole：可复用的权限集</text>
+  <text x="386" y="136" class="m">也能管 nodes / PV 这类无 ns 资源</text>
+  <rect x="372" y="168" width="268" height="66" rx="8" fill="#fff" stroke="#1d4ed8"/>
+  <text x="386" y="190" class="t">ClusterRoleBinding：真正跨 ns</text>
+  <text x="386" y="212" class="m">绑一次，所有 ns + 无 ns 资源都算</text>
+
+  <line x1="308" y1="125" x2="350" y2="125" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#ar2)"/>
+  <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#b45309"/></marker></defs>
+  <text x="18" y="252" class="amber">RoleBinding 可以引用 ClusterRole 复用权限集，但权限仍停在本 ns</text>
+
+  <rect x="24" y="276" width="632" height="104" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="40" y="300" class="amber">两条硬规则</text>
+  <text x="40" y="324" class="t">1. roleRef 不能跨命名空间：RoleBinding 只能引用当前 ns 的 Role（引用 ClusterRole 例外）。</text>
+  <text x="40" y="348" class="t">2. 非命名空间资源（nodes / persistentvolumes / CRD）只能用 ClusterRole + ClusterRoleBinding。</text>
+  <text x="40" y="372" class="m">注意：这里的「命名空间」是 API 作用域，不是网络隔离——Pod 之间默认仍能互相直连。</text>
+</svg>

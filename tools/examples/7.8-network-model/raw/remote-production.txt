@@ -1,0 +1,38 @@
+ENV k8s=v1.31.0 calico=v3.29.0 docker=29.10.2
+PODS web=10.244.119.5 node=d78-worker; clients on d78-control-plane
+DP-1 calico-node-7fzv2 on d78-control-plane calico-node-x8kbf on d78-worker 
+DP-2 vxlan id 4096 local 172.18.0.3 dev eth0 srcport 0 0 dstport 4789 nolearning ttl auto ageing 300 udpcsum noudp6zerocsumtx noudp6zerocsumrx addrgenmode eui64 numtxqueues 1 numrxqueues 1 gso_max_size 65536 gso_max_segs 65535 tso_max_size 524280 tso_max_segs 65535 gro_max_size 65536
+DP-3 66:b3:76:10:d5:46 dst 172.18.0.2 self permanent 
+DP-4 
+T1 BASE (expected rc=0 for all three)
+T1-prod/probe→web rc=0 
+T1-prod/api→web rc=0 
+T1-dev/api→web rc=0 
+T2 INGRESS DENY (expected rc=1 for all three)
+T2-prod/probe→web rc=1 wget: download timed out
+T2-prod/api→web rc=1 wget: download timed out
+T2-dev/api→web rc=1 wget: download timed out
+FW-1 
+T3 ALLOW podSelector app=probe only
+T3-prod/probe→web rc=0 
+T3-prod/api→web rc=1 wget: download timed out
+T3-dev/api→web rc=1 wget: download timed out
+T4 OR: namespace=prod OR app=api
+T4-prod/probe→web rc=0 
+T4-prod/api→web rc=0 
+T4-dev/api→web rc=1 wget: download timed out
+T5 AND: namespace=prod AND app=api
+T5-prod/probe→web rc=1 wget: download timed out
+T5-prod/api→web rc=0 
+T5-dev/api→web rc=1 wget: download timed out
+T6 DNS baseline rc=0 Address: 10.96.0.1
+T6 DNS egress-denied rc=1 command terminated with exit code 1
+T6 DNS egress-allowed-to-kube-system:53 rc=0 Address: 10.96.0.1
+ROLLBACK: namespaces l78-prod/l78-dev and all policies deleted; kind cluster d78 untouched
+
+=== 补采：Calico VXLAN 路由与策略链（策略生效期间，web=10.244.119.6）===
+ROUTE-CP: 10.244.119.0/26 via 10.244.119.0 dev vxlan.calico onlink 
+FDB-CP: 66:b3:76:10:d5:46 dst 172.18.0.2 self permanent
+CHAIN-CP: :cali-from-wl-dispatch - [0:0]
+RULE-WORKER: -A cali-fw-cali2861d51de20 -m comment --comment "cali:eYtsrRyGoOkRdUc_" -j cali-pro-kns.kube-system
+KUBE_NWPLCY_COUNT=0

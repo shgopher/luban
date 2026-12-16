@@ -1,0 +1,36 @@
+ENV k8s=v1.31.0 docker=29.10.2 kernel=6.8.0-48-generic
+ENV-go=go version go1.24.5 linux/amd64 kubectl=  gitVersion: v1.31.0
+SETUP crd=v1 status-subresource={}
+--- SCHEMA-VALIDATION ---
+database.example.com/db-reconcile created
+BAD-VERSION The Database "db-bad-version" is invalid: spec.version: Invalid value: "1.2.3": spec.version in body should match '^[0-9]+\.[0-9]+$'
+BAD-STORAGE The Database "db-bad-storage" is invalid: spec.storageGB: Invalid value: 5: spec.storageGB in body should be greater than or equal to 10
+--- RECONCILE-AND-STATUS ---
+STATUS-1 phase=Ready observed=1 gen=1
+DRIFT cm-uid 663fe11c-8b6f-4cd9-8820-5af987047054 -> 835b2e1e-2649-4934-ab1a-b45c5b027eb5 status=Ready
+FAKE-STATUS patch-rc-done phase=Ready msg=database.example.com/db-reconcile patched (no change)
+SPEC-2 gen=2 observed=2 cm-version=1.3 status=Ready
+CASCADE cm=Error from server (NotFound): configmaps "db-reconcile-config" not found
+--- FINALIZER ---
+HOLD deleted-at=2026-12-15T12:37:19Z phase=Terminating finalizers=["luban.io/cleanup"]
+RELEASED Error from server (NotFound): databases.example.com "db-finalizer" not found
+--- ADMISSION-DENY ---
+VAP-DENY Error from server (Forbidden): databases.example.com "db-protect" is forbidden: ValidatingAdmissionPolicy 'luban710-delete-protection' with binding 'luban710-delete-protection' denied request: database has deletion protection turned on
+VAP-ALLOW Error from server (NotFound): databases.example.com "db-protect" not found
+--- RBAC ---
+limited-status=no limited-spec=no controller-status=yes
+--- CONTROLLER-LOG ---
+r01 db-reconcile reconcile gen=1 cm=1.2/20 status=Ready
+r02 db-reconcile steady gen=1
+r03 db-reconcile reconcile gen=1 cm=1.2/20 status=Ready
+r04 db-reconcile steady gen=1
+r05 db-reconcile steady gen=1
+r06 db-reconcile reconcile gen=2 cm=1.3/20 status=Ready
+r07 db-reconcile steady gen=2
+r08 db-reconcile steady gen=2
+r12 db-finalizer finalizer HOLD：清理未成功，保留 finalizer，失败写进 status
+r13 db-finalizer finalizer HOLD：清理未成功，保留 finalizer，失败写进 status
+r14 db-finalizer finalizer HOLD：清理未成功，保留 finalizer，失败写进 status
+r15 db-finalizer finalizer REMOVE err=<nil>
+r16 db-protect patch status FAILED: exit status 1
+ROLLBACK: 保留自建 CRD/VAP/ns/SA 供复核；未删除任何既有对象

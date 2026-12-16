@@ -1,76 +1,69 @@
-# 7.3 Service 调试三板斧：iptables 条数核对
+# 7.3 Service 与 Ingress · 示例区
 
-对应书稿：[7.3 Service 与 Ingress](../../../v2/L0-运行时底座/7-容器编排/7.3-Service与Ingress.md) 的「Service 调试三板斧」。
+两层演示，结构相同：3 个就绪 Endpoint / 1 个未就绪 Pod，原理版算概率阶梯，生产版在真 kind 集群里看 Service、EndpointSlice、DNS、iptables 与 Ingress。
 
-## 跑法
+| 层 | 目录 | 回答什么 | 依赖 |
+|---|---|---|---|
+| 原理版 | `principle/main.go` | iptables 概率阶梯为什么是 1/3、1/2、余下全部；就绪过滤为什么让未就绪 Pod 拿 0 条连接 | 仅 Go，不装 K8s |
+| 生产版 | `production/run.sh` + `manifests/*.yaml` | 真集群里 Pod / Service / EndpointSlice / DNS / iptables / Ingress 长什么样，三条失败路径与回滚 | Docker + kind v0.26.0 + kindest/node:v1.31.0 + kubectl v1.36.1 + ingress-nginx v1.11.2 |
 
-前置：kind 集群（本文在 kind v1.31.0 / kube-proxy iptables 模式上跑过），`nginx:alpine` 已导入节点。
+## 原理版
 
 ```bash
-kind create cluster --name svc-verify
-kind load docker-image nginx:alpine --name svc-verify
-
-kubectl apply -f web.yaml
-kubectl -n svc-verify rollout status deploy/web --timeout=120s
-
-# 在节点容器里抓 nat 表
-docker exec svc-verify-control-plane sh -c 'iptables-save -t nat' > /tmp/iptables-save.txt
+cd principle && go vet main.go && go run main.go
 ```
 
-## 期望输出（真实粘贴）
+固定输入、无随机数，本机 Go 1.27.1 / darwin-arm64 与远程 Ubuntu 24.04.1 / Go 1.24.5 / linux-amd64 输出逐字一致：
 
 ```text
-$ kubectl -n svc-verify get pods
-NAME                   READY   STATUS    RESTARTS   AGE
-web-cbfbbd684-45r67    1/1     Running   0          4s
-web-cbfbbd684-4rlzs    1/1     Running   0          4s
-web-cbfbbd684-g4thd    1/1     Running   0          4s
-
-$ kubectl -n svc-verify get endpointslices
-NAME                         PORTS   ENDPOINTS
-web-gtnjh                    80      10.244.0.6,10.244.0.7,10.244.0.5
-web-np-c4462                 80      10.244.0.6,10.244.0.7,10.244.0.5
+账1 27 条新连接，3 个 Endpoint（整数取整）
+正确阶梯 1/3 → 1/2 → 余下: A=9 B=9 C=9 漏掉=0
+三条全写 1/3:            A=9 B=6 C=4 漏掉=8
+账2 selector 选中 3 个 Pod，其中 web-b 未就绪
+EndpointSlice: [10.244.0.5:80 10.244.0.7:80]
+12 条连接: A=6 B=6 C=0（web-b 不在名单里）
 ```
 
-核对规则（`web` 为 ClusterIP，`web-np` 为 NodePort）：
+原始回显：`raw/principle-local.txt`、`raw/principle-remote.txt`（两文件 sha1 同为 `7ea7bb2e25386bdf6c57c0b2290ada0d95a2fadf`）。
+
+## 生产版
+
+本机 macOS arm64 Docker Desktop 真跑：kind v0.26.0 + `kindest/node:v1.31.0`（K8s v1.31.0）+ kubectl v1.36.1 + ingress-nginx 控制器 v1.11.2。脚本只操作自建命名空间 `d73-demo`，只删自己创建的对象。
+
+前置（一次性）：
 
 ```bash
-# 1) 不同 KUBE-SEP 链的个数 = Endpoints 数（注意不是规则条数）
-grep 'comment "svc-verify/web"' /tmp/iptables-save.txt \
-  | grep -o 'KUBE-SEP-[A-Z0-9]*' | sort -u | wc -l
-# 3
+kind create cluster --name d73local --image kindest/node:v1.31.0 --wait 120s
+kind get kubeconfig --name d73local > /tmp/kubeconfig-d73local
+export KUBECONFIG=/tmp/kubeconfig-d73local
 
-# 2) KUBE-SVC 里 -j KUBE-SEP-* 的规则数 = Endpoints 数
-grep 'KUBE-SVC-.*comment "svc-verify/web ->' /tmp/iptables-save.txt \
-  | grep -c -- '-j KUBE-SEP-'
-# 3
+# ingress-nginx v1.11.2（kind provider 清单），节点打 ingress-ready 标签
+kubectl label node d73local-control-plane ingress-ready=true --overwrite
+kubectl apply -f ingress-nginx-kind.yaml
+kubectl -n ingress-nginx rollout status deploy/ingress-nginx-controller --timeout=180s
 
-# 3) 每个 KUBE-SEP 链里有 2 条规则：MARK-MASQ + DNAT
-grep -c -- 'KUBE-SEP-.*comment "svc-verify/web"' /tmp/iptables-save.txt
-# 6  ← 3 个 Endpoint × 2 条；不要把 6 当成 6 个后端
+# 节点里要有 nginx:1.27-alpine 与 busybox:1.36
+kind load docker-image nginx:1.27-alpine busybox:1.36 --name d73local
 ```
 
-NodePort 额外两层：
+> Docker Desktop 上若 `docker save` 产出多平台 OCI index 而 `kind load` 报 `content digest ... not found`，可只保留 arm64 manifest 后 `ctr --namespace=k8s.io images import`，再 `ctr images tag` 成 `docker.io/library/<name>:<tag>`；这是本机实测遇到的保存/导入细节，不影响清单内容。
+
+跑：
 
 ```bash
-grep -E 'KUBE-(NODEPORTS|EXT).*svc-verify/web-np' /tmp/iptables-save.txt
-# KUBE-NODEPORTS 两条：localhost 与所有地址各一条
-# KUBE-EXT-<hash>：做 MASQUERADE（SNAT）
+cd production
+bash -n run.sh
+bash run.sh
 ```
 
-## 结论
+脚本按顺序输出：ENV / Pod 与 Service / EndpointSlice / DNS 四类记录 / 三种 Service 真请求 / hairpin 自访问 / iptables 三笔账（`3 / 3 / 6`、`0.33333333349`、`0.50000000000`、NodePort 与 `0x4000` SNAT）/ Ingress 路由（`/`→`web-ok`、`/api`→`api-ok`、未知域名 404）/ 三条失败路径（readiness 未过→`ready: false` 与 `Connection refused`；`ingressClassName: nginx-typo`→404；删后端 `api` Service→503，回滚→`api-ok`）/ 清理自建命名空间。
 
-| 判据 | 正确写法 | 错误写法 |
-|---|---|---|
-| Endpoints 数 | 不同 `KUBE-SEP-*` **链**的个数 | 把 `KUBE-SEP-*` 规则条数当后端数（会翻倍） |
-| 负载均衡 | `KUBE-SVC-*` 里 `-j KUBE-SEP-*` 的规则数 | 数整个 `KUBE-SVC` 链的行数（含 MARK-MASQ 等） |
-| NodePort | 额外看 `KUBE-NODEPORTS` 与 `KUBE-EXT-*`/POSTROUTING | 只看 `KUBE-SERVICES` |
+原始回显：`raw/production-local.txt`（sha1 `761a09b8…`）。会漂的字段：Pod 名、Pod IP、ClusterIP、服务 IP、KUBE-SVC/KUBE-SEP 链哈希；稳定的是 `3/3/6`、两个 probability、三条失败路径的状态码/报错与清理结果。
 
-> 这条差异是本机实测发现的：书稿最初写“`KUBE-SEP-*` 条数 = Endpoints 数”，实际每个 SEP 链有 2 条规则，必须按“链”计数。
-
-## 清理
+收尾：
 
 ```bash
-kubectl delete ns svc-verify
-kind delete cluster --name svc-verify
+kind delete cluster --name d73local
 ```
+
+远程 Ubuntu 24.04.1 服务器仅用于原理版交叉验证：公钥 BatchMode 登录，自建 `/root/luban73-verify-20261215/`，口令未使用、未落盘；未删除远程既有容器、镜像、文件或数据。远程根盘已满（根分区 100%，可用约 12MB→自建 kind 节点删除后 1.4GB）且节点仅 1 CPU，无法再起 ingress-nginx 控制器，因此生产版按约定回退到本机 Docker 的 kind 集群；自建 `d73` kind 集群已删除。

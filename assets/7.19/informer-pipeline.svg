@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 470" width="680" height="470" role="img" aria-label="Informer 五部件流水线：apiserver 经 Reflector 的 ListAndWatch 把增量放入 DeltaFIFO，Informer 消费后更新本地 Store/Indexer 并触发 EventHandler，EventHandler 只把对象 key 放进 WorkQueue，多个 worker 取出 key 做调谐">
+  <rect width="680" height="470" fill="#fcfbf8"/>
+  <defs>
+    <marker id="ar-teal" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/></marker>
+    <marker id="ar-blue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/></marker>
+    <marker id="ar-amber" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b45309"/></marker>
+  </defs>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="34" font-size="18" font-weight="bold" fill="#0f766e">一条 Informer 流水线：对象怎么从 apiserver 走到你的调谐函数</text>
+
+    <rect x="24" y="52" width="150" height="60" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="2"/>
+    <text x="99" y="80" text-anchor="middle" font-weight="bold" fill="#0f766e">apiserver</text>
+    <text x="99" y="100" text-anchor="middle" font-size="11" fill="#6b7280">集群的唯一数据入口</text>
+
+    <line x1="174" y1="82" x2="222" y2="82" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-teal)"/>
+    <text x="198" y="74" text-anchor="middle" font-size="10" fill="#0f766e">LIST</text>
+    <text x="198" y="98" text-anchor="middle" font-size="10" fill="#0f766e">WATCH</text>
+
+    <rect x="224" y="52" width="150" height="60" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="299" y="78" text-anchor="middle" font-weight="bold">Reflector</text>
+    <text x="299" y="98" text-anchor="middle" font-size="11" fill="#6b7280">先全量 LIST，再增量 WATCH</text>
+
+    <line x1="374" y1="82" x2="422" y2="82" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-teal)"/>
+    <text x="398" y="74" text-anchor="middle" font-size="10" fill="#0f766e">Delta</text>
+
+    <rect x="424" y="52" width="230" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="539" y="78" text-anchor="middle" font-weight="bold" fill="#b45309">DeltaFIFO</text>
+    <text x="539" y="98" text-anchor="middle" font-size="11" fill="#6b7280">队列①：按对象累积变更，顺序消费</text>
+
+    <path d="M539,112 L539,138" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-teal)"/>
+    <text x="552" y="130" font-size="10" fill="#0f766e">Pop</text>
+
+    <rect x="24" y="140" width="630" height="96" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="164" font-weight="bold" fill="#0f766e">Informer 本体（消费 DeltaFIFO 的那一段）</text>
+    <rect x="40" y="176" width="290" height="46" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="185" y="196" text-anchor="middle" font-weight="bold">Store / Indexer</text>
+    <text x="185" y="214" text-anchor="middle" font-size="11" fill="#6b7280">本地缓存 + 索引，Lister 从这里读</text>
+    <line x1="330" y1="199" x2="360" y2="199" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-teal)"/>
+    <rect x="362" y="176" width="280" height="46" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="502" y="196" text-anchor="middle" font-weight="bold">EventHandler</text>
+    <text x="502" y="214" text-anchor="middle" font-size="11" fill="#6b7280">Add / Update / Delete → 只取 key</text>
+
+    <path d="M502,236 L502,262 L360,262 L360,288" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#ar-blue)"/>
+    <text x="430" y="256" font-size="11" fill="#1d4ed8">只入队 key，不搬对象</text>
+
+    <rect x="24" y="290" width="300" height="64" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+    <text x="174" y="316" text-anchor="middle" font-weight="bold" fill="#b45309">WorkQueue</text>
+    <text x="174" y="336" text-anchor="middle" font-size="11" fill="#6b7280">队列②：去重 · 限速 · 失败重排</text>
+
+    <line x1="324" y1="322" x2="382" y2="322" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar-blue)"/>
+    <text x="353" y="314" text-anchor="middle" font-size="10" fill="#1d4ed8">Get</text>
+
+    <rect x="384" y="290" width="270" height="64" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="519" y="316" text-anchor="middle" font-weight="bold" fill="#1d4ed8">worker（N 个并发）</text>
+    <text x="519" y="336" text-anchor="middle" font-size="11" fill="#6b7280">拿 key → 回缓存重读 → 调谐</text>
+
+    <path d="519,354 L519,378" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar-blue)"/>
+    <rect x="384" y="380" width="270" height="40" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="519" y="405" text-anchor="middle" font-weight="bold" fill="#0f766e">reconcile(key)：对比期望与实际</text>
+
+    <path d="M384,400 L300,400 L300,354" stroke="#b45309" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#ar-amber)"/>
+    <text x="316" y="392" font-size="10" fill="#b45309">失败 AddRateLimited 重排</text>
+
+    <rect x="24" y="380" width="230" height="40" rx="8" fill="#f1f5f9" stroke="#6b7280" stroke-width="1"/>
+    <text x="139" y="405" text-anchor="middle" font-size="11" fill="#6b7280">两个队列分工：① 搬变更，② 搬 key</text>
+  </g>
+</svg>

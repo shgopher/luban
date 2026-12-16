@@ -1,0 +1,102 @@
+=== ENV ===
+date=2026-12-16T04:50:17Z
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+docker=29.10.2
+go version go1.24.5 linux/amd64
+cgroup_fs=cgroup2fs
+controllers=cpuset cpu io memory hugetlb pids rdma misc
+=== P1 UTS namespace ===
+before_hostname = decn2JoL49VcE
+before_ns_uts = uts:[4026531838]
+after_hostname = luban63
+after_ns_uts = uts:[4026533571]
+外层 hostname 由外层 shell 复核
+outer_hostname=decn2JoL49VcE
+=== P2 cgroup quota host ===
+cgroup_path = /user.slice/user-0.slice/session-10125.scope
+memory.max_raw = max
+cpu.max_raw = max 100000
+memory_limit_MiB = unlimited  (memory.max=max)
+=== P2 cgroup quota container ===
+Unable to find image 'alpine:3.20' locally
+3.20: Pulling from library/alpine
+25f1d6b1951a: Pulling fs layer
+3a030ca3f633: Download complete
+d4050d56ebf2: Download complete
+25f1d6b1951a: Download complete
+25f1d6b1951a: Pull complete
+Digest: sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc
+Status: Downloaded newer image for alpine:3.20
+cgroup_path = /
+memory.max_raw = 268435456
+cpu.max_raw = 50000 100000
+memory_limit_MiB = 256  (=268435456/1048576)
+cpu_limit_cores = 0.50  (=50000/100000)
+=== PROD 1 proc lies ===
+meminfo=MemTotal:        2015368 kB
+mem_max=268435456
+nproc=1
+cpu_max=50000 100000
+=== PROD 2 namespace inodes ===
+A_net=net:[4026533576]
+A_pid=pid:[4026533574]
+A_uts=uts:[4026533572]
+A_mnt=mnt:[4026533571]
+B_net=net:[4026533690]
+B_pid=pid:[4026533688]
+B_uts=uts:[4026533686]
+B_mnt=mnt:[4026533682]
+host_net=net:[4026531840]
+=== PROD 3 shared netns ===
+c1_pid=3099579
+c1_ns_net=net:[4026533690]
+joined_ns_net=net:[4026533690]
+joined_ns_pid=pid:[4026533801]
+host_mode_ns_net=net:[4026531840]
+=== PROD 4 cpu throttling ===
+before
+usage_usec 52660
+user_usec 38398
+system_usec 14262
+core_sched.force_idle_usec 0
+nr_periods 8
+nr_throttled 0
+throttled_usec 0
+nr_bursts 0
+burst_usec 0
+after
+usage_usec 601245
+user_usec 582079
+system_usec 19166
+core_sched.force_idle_usec 0
+nr_periods 48
+nr_throttled 9
+throttled_usec 537081
+nr_bursts 0
+burst_usec 0
+=== PROD 5 mkdir cgroup ===
+default_cpu_max=max 100000
+written_cpu_max=20000 100000
+procs=
+=== PROD 6 oom ===
+=== PROD 6 oom (retry after host OOM pressure) ===
+$ docker run --rm --memory=32m -v ... alpine:3.20 /work/oom-bin
+oom_exit=137
+last_lines:
+allocated_MiB=56
+allocated_MiB=57
+allocated_MiB=58
+allocated_MiB=59
+allocated_MiB=60
+allocated_MiB=61
+line_count=62
+
+$ docker run --rm --memory=32m alpine:3.20 sh -c 'echo mem_max=$(cat /sys/fs/cgroup/memory.max)'
+mem_max=33554432
+
+$ docker run -d --name luban63-oom2 --memory=16m -v ... alpine:3.20 sh -c '/work/oom-bin > /tmp/oom2.out 2>&1'
+sleep 5
+$ docker inspect -f 'oomkilled={{.State.OOMKilled}} exit={{.State.ExitCode}} status={{.State.Status}}' luban63-oom2
+oomkilled=true exit=137 status=exited
+$ docker run --rm --memory=16m alpine:3.20 cat /sys/fs/cgroup/memory.max
+16777216

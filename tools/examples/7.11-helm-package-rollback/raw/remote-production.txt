@@ -1,0 +1,104 @@
+===== 0 钉住版本 =====
+v3.16.4+g7877b45
+  gitVersion: v1.31.0
+  gitVersion: v1.31.0
+server=29.10.2
+kind v0.26.0 go1.23.4 linux/amd64
+d78-control-plane Ready
+d78-worker Ready
+===== 1 只新建本次命名空间 =====
+namespace/helm711c created
+===== 2 确认 kind 节点已缓存的两个镜像（不 pull 公网） =====
+NODE=d78-control-plane
+docker.io/library/busybox:1.36
+docker.io/library/nginx:alpine
+NODE=d78-worker
+docker.io/library/busybox:1.36
+docker.io/library/nginx:alpine
+===== 3 helm template 离线渲染：默认值 + values 覆盖 =====
+  replicas: 1
+          image: "docker.io/library/nginx:alpine"
+  replicas: 3
+          image: "docker.io/library/busybox:1.36"
+===== 4 schema 拦两类配置错 =====
+类型错 rc=1
+- replicaCount: Invalid type. Expected: integer, given: string
+拼错 key rc=1
+web-chart:
+- (root): Additional property replicasCount is not allowed
+
+===== 5 install：revision 1，--wait 等就绪 =====
+Release "web" does not exist. Installing it now.
+NAME: web
+LAST DEPLOYED: Tue Dec 15 13:02:06 2026
+NAMESPACE: helm711c
+STATUS: deployed
+REVISION: 1
+TEST SUITE: None
+NOTES:
+Release web 使用镜像 docker.io/library/nginx:alpine，副本数 1。
+查看状态：kubectl -n helm711c rollout status deploy/web-web
+r1 replicas=1 image=docker.io/library/nginx:alpine
+PVC_UID_BEFORE=68cf78fd-b33a-46ec-b431-3d2cc06c7dbf
+===== 6 upgrade：revision 2，副本与 tag 都来自 values =====
+Release "web" has been upgraded. Happy Helming!
+NAME: web
+LAST DEPLOYED: Tue Dec 15 13:02:42 2026
+NAMESPACE: helm711c
+STATUS: deployed
+REVISION: 2
+TEST SUITE: None
+NOTES:
+Release web 使用镜像 docker.io/library/busybox:1.36，副本数 3。
+查看状态：kubectl -n helm711c rollout status deploy/web-web
+REVISION	UPDATED                 	STATUS    	CHART          	APP VERSION	DESCRIPTION     
+1       	Tue Dec 15 13:02:06 2026	superseded	web-chart-0.1.0	1.0        	Install complete
+2       	Tue Dec 15 13:02:42 2026	deployed  	web-chart-0.1.0	1.0        	Upgrade complete
+r2 replicas=3 image=docker.io/library/busybox:1.36
+===== 7 rollback：revision 3，清单回到 r1 =====
+Rollback was a success! Happy Helming!
+REVISION	UPDATED                 	STATUS    	CHART          	APP VERSION	DESCRIPTION     
+1       	Tue Dec 15 13:02:06 2026	superseded	web-chart-0.1.0	1.0        	Install complete
+2       	Tue Dec 15 13:02:42 2026	superseded	web-chart-0.1.0	1.0        	Upgrade complete
+3       	Tue Dec 15 13:03:37 2026	deployed  	web-chart-0.1.0	1.0        	Rollback to 1   
+r3 replicas=1 image=docker.io/library/nginx:alpine
+PVC_UID_AFTER=68cf78fd-b33a-46ec-b431-3d2cc06c7dbf
+RELEASE_SECRETS=3
+CRD=widgets.example.com
+===== 8 uninstall：release 没了，PVC 与 CRD 还在 =====
+release "web" uninstalled
+Error from server (NotFound): deployments.apps "web-web" not found
+PVC_AFTER_UNINSTALL=68cf78fd-b33a-46ec-b431-3d2cc06c7dbf
+CRD_AFTER_UNINSTALL=widgets.example.com
+===== 9 失败路径：不存在的 tag + --wait 超时 =====
+等待超时 rc=1
+Error: context deadline exceeded
+badwait-web-8489b964c8-t8965   0/1   ErrImagePull   0     32s
+      Reason:       ErrImagePull
+  Normal   Pulling    8s    kubelet            Pulling image "docker.io/library/nginx:9.9.9-missing"
+  Warning  Failed     6s    kubelet            Failed to pull image "docker.io/library/nginx:9.9.9-missing": rpc error: code = NotFound desc = failed to pull and unpack image "docker.io/library/nginx:9.9.9-missing": failed to resolve reference "docker.io/library/nginx:9.9.9-missing": docker.io/library/nginx:9.9.9-missing: not found
+===== 10 lookup：离线与在线渲染不同 =====
+configmap/seed-cm created
+  marker: "OFFLINE-NONE"
+ONLINE_MARKER=ONLINE-FOUND
+===== 11 Kustomize：结构补丁给 Deployment 加 sidecar =====
+BASE_CONTAINERS=1
+  name: web
+  name: web
+      - image: nginx:alpine
+        name: web
+        image: busybox:1.36
+        name: log-shipper
+OVERLAY_CONTAINERS=2
+===== 12 可退：本次只碰自建命名空间 =====
+ROLLBACK_CMD=/root/luban711-verify-20261215/bin/helm rollback web 1 -n helm711c --wait --timeout 90s
+CLEAN_SCOPE=namespace/helm711c 与本次自建 release；既有对象未删
+===== 13 helm lint 补证 =====
+==> Linting production/chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+==> Linting production/chart
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed

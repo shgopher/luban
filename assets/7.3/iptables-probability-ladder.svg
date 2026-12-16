@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">iptables 三条 random 规则的概率阶梯</title>
+  <desc id="desc">三条 KUBE-SVC 规则分别写 probability 0.33333333349、0.50000000000 和不写即 100%。拿 27 条新连接手算：第一条拿走 9 条，剩余 18 条里第二条拿走 9 条，最后 9 条落到第三条。如果三条都写三分之一，则分别命中 9、6、4 条，还有 8 条漏掉。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+    .amber{font:bold 11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="al" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">正确阶梯：27 条连接 → 9 / 9 / 9，没有漏网</text>
+
+  <rect x="24" y="48" width="84" height="46" rx="8" fill="#1d4ed8"/>
+  <text x="44" y="68" class="w">27 条连接</text>
+  <text x="44" y="84" class="w">进入 SVC</text>
+
+  <rect x="164" y="42" width="180" height="58" rx="8" fill="#0f766e"/>
+  <text x="180" y="62" class="w">规则 1 p=1/3（A）</text>
+  <text x="180" y="80" class="w">27 ÷ 3 = 9 条</text>
+  <text x="180" y="94" class="m">命中 Sep-A</text>
+
+  <line x1="108" y1="71" x2="160" y2="71" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="344" y1="71" x2="392" y2="71" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="350" y="62" class="m">剩 18</text>
+
+  <rect x="396" y="42" width="180" height="58" rx="8" fill="#0f766e"/>
+  <text x="412" y="62" class="w">规则 2 p=1/2（B）</text>
+  <text x="412" y="80" class="w">18 ÷ 2 = 9 条</text>
+  <text x="412" y="94" class="m">命中 Sep-B</text>
+
+  <line x1="576" y1="71" x2="612" y2="71" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="484" y="118" width="172" height="54" rx="8" fill="#b45309"/>
+  <text x="500" y="138" class="w">规则 3 余下全部（C）</text>
+  <text x="500" y="156" class="w">剩 9 条全部命中 Sep-C</text>
+  <line x1="600" y1="100" x2="570" y2="118" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <text x="24" y="204" class="amber">错误写法：三条都写 p=1/3 —— 越往后越吃亏，还漏连接</text>
+  <rect x="24" y="216" width="632" height="112" rx="10" fill="#fff7ed" stroke="#b45309"/>
+  <text x="44" y="240" class="t">规则 1：27 × 1/3 = 9 条 → A</text>
+  <text x="44" y="262" class="t">规则 2：剩余 18 × 1/3 = 6 条 → B</text>
+  <text x="44" y="284" class="t">规则 3：剩余 12 × 1/3 = 4 条 → C</text>
+  <text x="360" y="262" class="amber">还剩 8 条没命中任何规则</text>
+  <text x="360" y="284" class="amber">→ 没有 DNAT，连接直接漏掉</text>
+  <text x="44" y="314" class="m">iptables statistic 每条规则独立抽随机数，所以是 9 / 6 / 4 / 漏 8，而不是 9 / 9 / 9。</text>
+</svg>

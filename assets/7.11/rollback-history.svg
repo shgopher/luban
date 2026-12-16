@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" role="img" aria-label="Release 版本历史 r1 安装到 r2 升级到 r3 回滚，Deployment 镜像和副本数回到 r1，而 PVC、CRD 和版本 Secret 保留">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">回滚只换清单，不换数据与 CRD</text>
+
+  <g font-family="system-ui,sans-serif" font-size="12">
+    <rect x="24" y="60" width="170" height="76" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="36" y="82" fill="#0f766e" font-weight="bold">r1 install</text>
+    <text x="36" y="102" fill="#334155">1 副本 · nginx:alpine</text>
+    <text x="36" y="122" fill="#334155">PVC 68cf78fd… 创建</text>
+
+    <rect x="254" y="60" width="170" height="76" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="266" y="82" fill="#b45309" font-weight="bold">r2 upgrade</text>
+    <text x="266" y="102" fill="#334155">3 副本 · busybox:1.36</text>
+    <text x="266" y="122" fill="#334155">只是改了 values</text>
+
+    <rect x="484" y="60" width="172" height="76" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="496" y="82" fill="#1d4ed8" font-weight="bold">r3 rollback 1</text>
+    <text x="496" y="102" fill="#334155">1 副本 · nginx:alpine</text>
+    <text x="496" y="122" fill="#334155">清单回到 r1</text>
+  </g>
+  <g stroke="#0f766e" stroke-width="2" marker-end="url(#d)">
+    <path d="M194 98 L250 98"/><path d="M424 98 L480 98"/>
+  </g>
+
+  <rect x="24" y="164" width="632" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="38" y="188" font-family="system-ui,sans-serif" font-size="13" fill="#1d4ed8" font-weight="bold">回滚后仍在：PVC 68cf78fd-b33a-46ec-b431-3d2cc06c7dbf · CRD widgets.example.com · 3 个 release Secret</text>
+  <text x="38" y="210" font-family="system-ui,sans-serif" font-size="12" fill="#334155">它们不在 rollback 的清单差异里：数据要有备份，CRD 升级要单独走流程。</text>
+
+  <rect x="24" y="242" width="632" height="54" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+  <text x="38" y="264" font-family="system-ui,sans-serif" font-size="13" fill="#b45309" font-weight="bold">helm uninstall 之后：Deployment NotFound，但 PVC 和 CRD 仍在。</text>
+  <text x="38" y="286" font-family="system-ui,sans-serif" font-size="12" fill="#334155">想清数据要单独删 PVC；想卸 CRD 要单独 delete crd，并执行前确认影响范围。</text>
+  <defs><marker id="d" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#0f766e"/></marker></defs>
+</svg>

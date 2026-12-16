@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">CNI 调用与 Flannel 的 delegate 改写</title>
+  <desc id="desc">容器运行时通过环境变量和标准输入调用 CNI 插件；flannel 插件从 subnet.env 读子网，把配置改写成 bridge 加 host-local 的 delegate，由内置插件建 veth 并分配 IP；DEL 时按保存的 delegate 记录回收。</desc>
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker></defs>
+  <text x="24" y="30" class="b">CNI 是规范：环境变量传命令，stdin 传配置，stdout 拿结果</text>
+
+  <rect x="24" y="54" width="150" height="118" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="40" y="80" class="b">容器运行时</text>
+  <text x="40" y="104" class="code">CNI_COMMAND=ADD</text>
+  <text x="40" y="126" class="code">CNI_IFNAME=eth0</text>
+  <text x="40" y="148" class="m">stdin: 一段 JSON</text>
+
+  <rect x="200" y="54" width="168" height="118" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="216" y="80" class="b">flannel 插件</text>
+  <text x="216" y="104" class="t">不建网卡，只改写配置</text>
+  <text x="216" y="126" class="code">/run/flannel/subnet.env</text>
+  <text x="216" y="148" class="m">子网来自节点本地文件</text>
+
+  <rect x="394" y="54" width="262" height="118" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="410" y="80" class="b">delegate：真正干活的插件</text>
+  <text x="410" y="104" class="code">type=bridge + ipam=host-local</text>
+  <text x="410" y="126" class="t">建 veth 对、挂 cni0、从子网分配 IP</text>
+  <text x="410" y="148" class="m">stdout 返回 IP、网关、路由</text>
+
+  <line x1="174" y1="112" x2="196" y2="112" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="368" y1="112" x2="390" y2="112" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="24" y="200" width="632" height="156" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="226" class="amber">两条最容易踩的加载规则</text>
+  <text x="42" y="254" class="t">① /etc/cni/net.d 里多个配置文件时，只读文件名排序第一的那个。</text>
+  <text x="42" y="280" class="t">旧配置没删，新插件装了也不生效——现象是「装了却没变」。</text>
+  <text x="42" y="308" class="t">② 链式调用写在同一个文件的 plugins 数组里，按定义顺序依次执行。</text>
+  <text x="42" y="334" class="code">DEL 复用 /var/lib/cni/flannel/&lt;容器ID&gt; 里的 delegate，目录丢了会回收不干净。</text>
+</svg>

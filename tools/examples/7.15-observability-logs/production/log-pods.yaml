@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: luban715
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: log-stdout
+  namespace: luban715
+spec:
+  containers:
+  - name: app
+    image: busybox:1.36
+    command: ["sh", "-c"]
+    args:
+    - |
+      for i in $(seq 1 20); do
+        printf 'stdout-line-%02d\n' "$i"
+        printf 'file-line-%02d\n' "$i" >> /data/app.log
+      done
+      sleep 3600
+    volumeMounts:
+    - name: logs
+      mountPath: /data
+  volumes:
+  - name: logs
+    emptyDir: {}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: log-sidecar
+  namespace: luban715
+spec:
+  containers:
+  - name: app
+    image: busybox:1.36
+    command: ["sh", "-c"]
+    args:
+    - |
+      for i in $(seq 1 20); do
+        printf 'sidecar-source-%02d\n' "$i" >> /data/app.log
+      done
+      sleep 3600
+    volumeMounts:
+    - name: logs
+      mountPath: /data
+  - name: sidecar
+    image: busybox:1.36
+    command: ["sh", "-c", "tail -n+1 -f /data/app.log"]
+    volumeMounts:
+    - name: logs
+      mountPath: /data
+  volumes:
+  - name: logs
+    emptyDir: {}

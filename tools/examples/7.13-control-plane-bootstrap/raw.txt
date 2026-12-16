@@ -1,0 +1,88 @@
+【原理版】本地 Docker 29.9.2 / golang:1.24-alpine（容器 --rm，跑完即删）
+=== go vet ===
+=== go run ===
+输入目录: manifests
+kubelet 读取 manifests/etcd.yaml -> 创建 Pod etcd-d78-control-plane（不经过 apiserver）
+kubelet 读取 manifests/kube-apiserver.yaml -> 创建 Pod kube-apiserver-d78-control-plane（不经过 apiserver）
+kubelet 读取 manifests/kube-scheduler.yaml -> 创建 Pod kube-scheduler-d78-control-plane（不经过 apiserver）
+共 3 个 Static Pod
+
+【生产版】远程 Ubuntu 24.04.1 / Docker 29.10.2 / kindest/node:v1.31.0
+节点：d78-control-plane、d78-worker；本次只读复用既有集群，未创建/删除任何资源。
+
+=== A VERSION ===
+v1.31.0
+clientVersion:
+  gitVersion: v1.31.0
+  goVersion: go1.22.5
+  platform: linux/amd64
+kustomizeVersion: v5.4.2
+
+=== B MANIFESTS ===
+total 16
+-rw------- 1 root root 2545 Dec 15 09:36 etcd.yaml
+-rw------- 1 root root 3896 Dec 15 09:36 kube-apiserver.yaml
+-rw------- 1 root root 3427 Dec 15 09:36 kube-controller-manager.yaml
+-rw------- 1 root root 1463 Dec 15 09:36 kube-scheduler.yaml
+
+=== C APISERVER FIELDS ===
+18:    - --authorization-mode=Node,RBAC
+41:    - --service-cluster-ip-range=10.96.0.0/16
+66:    resources:
+67:      requests:
+68:        cpu: 250m
+95:  hostNetwork: true
+97:  priorityClassName: system-node-critical
+
+=== D STATIC PODS ===
+etcd-d78-control-plane                      1/1     Running   0          4h4m   172.18.0.3     d78-control-plane   <none>           <none>
+kube-apiserver-d78-control-plane            1/1     Running   0          4h4m   172.18.0.3     d78-control-plane   <none>           <none>
+kube-controller-manager-d78-control-plane   1/1     Running   0          4h4m   172.18.0.3     d78-control-plane   <none>           <none>
+kube-scheduler-d78-control-plane            1/1     Running   0          4h4m   172.18.0.3     d78-control-plane   <none>           <none>
+
+=== E NODE CONDITION ===
+Conditions:
+  Type                 Status  LastHeartbeatTime                 LastTransitionTime                Reason                       Message
+  ----                 ------  -----------------                 ------------------                ------                       -------
+  NetworkUnavailable   False   Tue, 15 Dec 2026 09:42:30 +0000   Tue, 15 Dec 2026 09:42:30 +0000   CalicoIsUp                   Calico is running on this node
+  MemoryPressure       False   Tue, 15 Dec 2026 13:36:55 +0000   Tue, 15 Dec 2026 09:36:38 +0000   KubeletHasSufficientMemory   kubelet has sufficient memory available
+  DiskPressure         False   Tue, 15 Dec 2026 13:36:55 +0000   Tue, 15 Dec 2026 09:36:38 +0000   KubeletHasNoDiskPressure     kubelet has no disk pressure
+  PIDPressure          False   Tue, 15 Dec 2026 13:36:55 +0000   Tue, 15 Dec 2026 09:36:38 +0000   KubeletHasSufficientPID      kubelet has sufficient PID available
+  Ready                True    Tue, 15 Dec 2026 13:36:55 +0000   Tue, 15 Dec 2026 09:41:49 +0000   KubeletReady                 kubelet is posting ready status
+
+=== F WRONG PATH（失败路径 1）===
+ls: cannot access '/etc/kubernetes/kube-apiserver.yaml': No such file or directory
+
+=== G TOKEN ===
+TOKEN                     TTL         EXPIRES                USAGES                   DESCRIPTION                                                EXTRA GROUPS
+abcdef.0123456789abcdef   19h         2026-12-16T09:36:39Z   authentication,signing   <none>                                                     system:bootstrappers:kubeadm:default-node-token
+
+=== H SYSTEMD ===
+active
+
+=== I CRICTL ===
+CONTAINER           IMAGE               CREATED             STATE               NAME                      ATTEMPT             POD ID              POD
+07665497b86f9       2e96e5913fc06       4 hours ago         Running             etcd                      0                   643f4f60d33a2       etcd-d78-control-plane
+b4a3c322f3816       34127a45d246b       4 hours ago         Running             kube-apiserver            0                   df921a80075ec       kube-apiserver-d78-control-plane
+9303df8cebbfa       7638c5918bd4c       4 hours ago         Running             kube-controller-manager   0                   ccda70830635b       kube-controller-manager-d78-control-plane
+2043c5c8ddb7d       7fca81e5b9fac       4 hours ago         Running             kube-scheduler            0                   f342ad52e9ba8       kube-scheduler-d78-control-plane
+
+=== K DEFAULTS（kubeadm config print init-defaults，上游默认值）===
+43:kubernetesVersion: 1.31.0
+45:  dnsDomain: cluster.local
+46:  serviceSubnet: 10.96.0.0/12
+
+=== L CERTS ===
+CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFICATE AUTHORITY   EXTERNALLY MANAGED
+admin.conf                 Dec 15, 2027 09:35 UTC   364d            ca                      no
+apiserver                  Dec 15, 2027 09:35 UTC   364d            ca                      no
+apiserver-etcd-client      Dec 15, 2027 09:35 UTC   364d            etcd-ca                 no
+apiserver-kubelet-client   Dec 15, 2027 09:35 UTC   364d            ca                      no
+
+=== N KUBECONFIG FAILURE（失败路径 2）===
+E1215 13:41:49.302751   72527 memcache.go:265] "Unhandled Error" err="couldn't get current server API group list: Get \"http://localhost:8080/api?timeout=32s\": dial tcp [::1]:8080: connect: connection refused"
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
+
+【验证边界】
+- 本次复用的 kind 集群已经装好 Calico，因此没有复现「全新 kubeadm init 后未装 CNI → Node NotReady」。要复现需新建集群并跳过 CNI 安装；本次未创建集群，避免改动远程既有内容。
+- 该边界不影响对 Static Pod、控制面文件、token 与 Conditions 字段的实测。

@@ -1,0 +1,2 @@
+Release {{ .Release.Name }} 使用镜像 {{ .Values.image.repository }}:{{ .Values.image.tag }}，副本数 {{ .Values.replicaCount }}。
+查看状态：kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "web-chart.name" . }}

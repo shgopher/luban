@@ -1,0 +1,11 @@
+账1 init 顺序：fetch-war 成功 -> check-config 缺配置失败
+  init fetch-war      exit 0    -> next
+  init check-config   exit!=0 (config missing) -> GATE CLOSED, main NOT started
+  共享卷内容: map[/app/sample.war:WAR-BYTES]
+账2 init 补齐配置后：两个闸门都过 -> 主容器启动
+  init fetch-war      exit 0    -> next
+  init check-config   exit 0    -> next
+  all init ok=true -> main starts, reads war from volume=WAR-BYTES
+账3 普通容器并行：app 与 log-shipper 无启动顺序，共享同一卷
+  app writes="line1\nline2", shipper reads same key="line1\nline2"
+  注意：真实 K8s 里两者并行，谁先谁后不保证；此处串行只为输出确定

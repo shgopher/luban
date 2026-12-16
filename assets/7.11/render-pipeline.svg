@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 250" role="img" aria-label="Helm 渲染四步：读默认值、合并 values、执行模板函数、提交 API Server，schema 在合并之后渲染之前拦截错误">
+  <rect width="680" height="250" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">渲染管线：错值在哪一步被拦住</text>
+
+  <g font-family="system-ui,sans-serif" font-size="12" fill="#334155">
+    <rect x="24" y="58" width="118" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="35" y="80" fill="#0f766e" font-weight="bold">1 默认值</text><text x="35" y="100">values.yaml</text>
+    <rect x="166" y="58" width="118" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="177" y="80" fill="#0f766e" font-weight="bold">2 合并覆盖</text><text x="177" y="100">-f values-prod</text>
+    <rect x="308" y="58" width="118" height="58" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="319" y="80" fill="#b45309" font-weight="bold">3 schema 校验</text><text x="319" y="100">类型 / 必填</text>
+    <rect x="450" y="58" width="118" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="461" y="80" fill="#0f766e" font-weight="bold">4 执行模板</text><text x="461" y="100">if / range / 函数</text>
+    <rect x="558" y="58" width="98" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="568" y="80" fill="#1d4ed8" font-weight="bold">5 提交</text><text x="568" y="100">API Server</text>
+  </g>
+  <g stroke="#0f766e" stroke-width="2" marker-end="url(#b)">
+    <path d="M142 87 L162 87"/><path d="M284 87 L304 87"/><path d="M426 87 L446 87"/><path d="M568 87 L554 87"/>
+  </g>
+
+  <rect x="308" y="140" width="118" height="44" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+  <text x="316" y="159" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">类型错 / 拼错 key</text>
+  <text x="316" y="176" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">→ 渲染前 rc=1</text>
+  <path d="M367 116 L367 136" stroke="#b45309" stroke-width="2" marker-end="url(#c)"/>
+
+  <text x="24" y="212" font-family="system-ui,sans-serif" font-size="12" fill="#334155">实测：`replicaCount: "3"` → Invalid type；`replicasCount: 7` → Additional property not allowed。</text>
+  <text x="24" y="234" font-family="system-ui,sans-serif" font-size="12" fill="#1d4ed8">`helm template` 只走 1–4 步；`lookup` 会在第 4 步读集群现状，破坏离线可复现。</text>
+  <defs>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#0f766e"/></marker>
+    <marker id="c" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

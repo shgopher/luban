@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">抢占的时间线：先占位，下个周期才绑定</title>
+  <desc id="desc">高优先级 Pod 调度失败后，调度器先用标准 DELETE 删除牺牲者，把抢占者的 nominatedNodeName 指向该节点占位；牺牲者有 30 秒优雅退出；抢占者要等下一个调度周期才真正绑定，且不保证落在同一个节点。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">抢占不是「立刻塞上去」，中间有一个不等价的占位</text>
+  <line x1="60" y1="120" x2="620" y2="120" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <circle cx="88" cy="120" r="7" fill="#0f766e"/>
+  <text x="60" y="100" class="b">T0 调度失败</text>
+  <text x="44" y="150" class="t">高优 Pod 找不到</text>
+  <text x="52" y="168" class="t">空位，触发抢占</text>
+
+  <circle cx="236" cy="120" r="7" fill="#b45309"/>
+  <text x="196" y="100" class="amber">T1 DELETE 牺牲者</text>
+  <text x="178" y="150" class="t">标准 DELETE，不是</text>
+  <text x="190" y="168" class="t">偷偷挪走</text>
+
+  <circle cx="384" cy="120" r="7" fill="#b45309"/>
+  <text x="344" y="100" class="amber">T2 写 nominatedNodeName</text>
+  <text x="330" y="150" class="t">只是占位声明，</text>
+  <text x="342" y="168" class="t">节点名已出现</text>
+
+  <circle cx="532" cy="120" r="7" fill="#0f766e"/>
+  <text x="492" y="100" class="b">T3 下一个调度周期</text>
+  <text x="478" y="150" class="t">牺牲者 30 秒退出，</text>
+  <text x="490" y="168" class="t">此时才真正绑定</text>
+
+  <rect x="24" y="200" width="632" height="60" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="40" y="224" class="amber">⚠ 中间态：kubectl get pod 显示 Pending，但 NOMINATED NODE 列已经有值</text>
+  <text x="40" y="246" class="t">这不是抢占失败，是正常等待；若中途来了更高优先级的抢占者，这个值还会被清空。</text>
+
+  <rect x="24" y="276" width="632" height="66" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="40" y="300" class="b">PriorityClass 的两个数字</text>
+  <text x="40" y="324" class="code">priority 上限 1000000000（10 亿） · 超过部分保留给系统 Pod · 不声明 = 0</text>
+  <text x="40" y="338" class="m">只有 globalDefault: true 的 PriorityClass 才会成为未声明 Pod 的默认值</text>
+</svg>

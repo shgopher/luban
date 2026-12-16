@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="多阶段构建：builder 阶段有编译器、源码和缓存，运行阶段只拿到一个二进制">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700" fill="#0f766e">多阶段：把工具链留在 builder，只把产物搬进运行镜像</text>
+
+    <rect x="24" y="60" width="270" height="220" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="40" y="88" font-weight="700" fill="#b45309">阶段 1 · builder（不交付）</text>
+    <text x="40" y="118">golang:1.24-alpine</text>
+    <text x="40" y="146">/src/go.mod、go.sum、main.go</text>
+    <text x="40" y="174">/go/pkg/mod（模块缓存挂载）</text>
+    <text x="40" y="202">/root/.cache/go-build（编译缓存）</text>
+    <text x="40" y="230">编译器、链接器、源码全在这里</text>
+    <text x="40" y="262" font-size="12" fill="#b45309">这些目录不会出现在最终镜像里</text>
+
+    <rect x="386" y="60" width="270" height="220" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="402" y="88" font-weight="700" fill="#0f766e">阶段 2 · 运行镜像（交付）</text>
+    <text x="402" y="118">distroless/static:nonroot</text>
+    <text x="402" y="146">/app ← 从 builder 拷来的二进制</text>
+    <text x="402" y="174">根证书、时区数据</text>
+    <text x="402" y="202">UID 65532，默认非 root</text>
+    <text x="402" y="230">没有 /bin/sh，没有 go，没有源码</text>
+    <text x="402" y="262" font-size="12" fill="#0f766e">推送节点只拉这一份</text>
+
+    <path d="M294 170 L384 170" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <text x="298" y="156" font-size="12" fill="#1d4ed8">COPY --from=0 /out/app /app</text>
+
+    <text x="24" y="316" font-size="12">单阶段把两半揉在一起：编译链和源码跟着上线，体积和攻击面一起变大。</text>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

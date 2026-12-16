@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">StatefulSet 用序号把 Pod 与 PVC 一一钉住</title>
+  <desc id="desc">模板名 data、StatefulSet 名 web、序号 0 和 1 拼成 data-web-0 与 data-web-1。删除 web-0 后新 Pod 仍挂 data-web-0；缩容只删 Pod，PVC 保留。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">命名公式：模板名 - StatefulSet 名 - 序号</text>
+
+  <rect x="24" y="56" width="632" height="64" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="96" class="code">data</text>
+  <text x="104" y="96" class="t">+</text>
+  <text x="136" y="96" class="code">web</text>
+  <text x="198" y="96" class="t">+</text>
+  <text x="230" y="96" class="code">0 / 1</text>
+  <text x="310" y="96" class="t">→ 名字固定，盘才可追回</text>
+
+  <rect x="24" y="144" width="290" height="180" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="42" y="170" class="b">运行中</text>
+  <text x="42" y="198" class="code">Pod web-0 → PVC data-web-0</text>
+  <text x="42" y="224" class="code">Pod web-1 → PVC data-web-1</text>
+  <text x="42" y="254" class="t">删掉 web-0，新 Pod 仍叫 web-0</text>
+  <text x="42" y="280" class="t">于是挂回同一个 data-web-0</text>
+  <text x="42" y="306" class="m">这就是“重建能接回原数据”的三步链</text>
+
+  <rect x="346" y="144" width="310" height="180" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="364" y="170" class="amber">缩到 1 个副本</text>
+  <text x="364" y="198" class="t">web-1 被删除</text>
+  <text x="364" y="224" class="code">data-web-1 仍 Bound</text>
+  <text x="364" y="254" class="t">存储继续计费，这是保护也是成本</text>
+  <text x="364" y="280" class="t">扩回 2 个副本时又挂旧盘</text>
+  <text x="364" y="306" class="m">想干净重建，必须显式删 PVC 并核对名字</text>
+</svg>

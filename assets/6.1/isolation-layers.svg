@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="sans-serif" font-size="18" font-weight="bold" fill="#1f2937">三层闸门：视野、用量、权限</text>
+  <text x="340" y="52" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#6b7280">三者都作用在「同一个宿主内核进程」上，谁也没造出新内核</text>
+
+  <!-- three gates -->
+  <rect x="40" y="80" width="180" height="110" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="130" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1e3a8a">① 视野</text>
+  <text x="130" y="130" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e3a8a">namespace</text>
+  <text x="130" y="150" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e3a8a">PID / net / mnt</text>
+  <text x="130" y="170" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#1e3a8a">uts / ipc / user…</text>
+
+  <rect x="250" y="80" width="180" height="110" rx="8" fill="#e0f2f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="340" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#134e4a">② 用量</text>
+  <text x="340" y="130" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#134e4a">cgroups v2</text>
+  <text x="340" y="150" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#134e4a">cpu / memory / io</text>
+  <text x="340" y="170" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#134e4a">pids / cpuset…</text>
+
+  <rect x="460" y="80" width="180" height="110" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="550" y="106" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#92400e">③ 权限</text>
+  <text x="550" y="130" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#92400e">capabilities</text>
+  <text x="550" y="150" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#92400e">seccomp 系统调用过滤</text>
+  <text x="550" y="170" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#92400e">AppArmor / SELinux</text>
+
+  <!-- arrows into shared kernel -->
+  <path d="M130 190 L130 250" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M340 190 L340 250" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M550 190 L550 250" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#0f766e"/></marker></defs>
+
+  <rect x="60" y="258" width="560" height="42" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="340" y="278" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#92400e">同一个宿主内核：隔离的是视野 / 用量 / 权限，不是内核本身</text>
+  <text x="340" y="326" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#4b5563">容器内 root 默认只有 CapEff = a80425fb 这一串权能，不是宿主的完整 root</text>
+</svg>

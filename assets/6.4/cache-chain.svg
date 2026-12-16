@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="四层缓存链：改一行源码只有最后一层失效，前三层 key 不变">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700" fill="#0f766e">一条指令一层：后面那层的 key 用前面那层的 key 算</text>
+    <text x="24" y="60" font-size="12" fill="#b45309">输入：父层 key + 本条指令文本 → 输出：本层 key（示例取 sha256 前 8 位）</text>
+
+    <rect x="24" y="82" width="150" height="62" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="38" y="106" font-weight="700" fill="#0f766e">L1 FROM 基础镜像</text>
+    <text x="38" y="130" font-size="12">key=443b1e06</text>
+
+    <rect x="190" y="82" width="150" height="62" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="204" y="106" font-weight="700" fill="#0f766e">L2 COPY 依赖清单</text>
+    <text x="204" y="130" font-size="12">key=4a851d44</text>
+
+    <rect x="356" y="82" width="150" height="62" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="370" y="106" font-weight="700" fill="#0f766e">L3 RUN 下载依赖</text>
+    <text x="370" y="130" font-size="12">key=8eec26f5</text>
+
+    <rect x="522" y="82" width="134" height="62" rx="8" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+    <text x="536" y="106" font-weight="700" fill="#b45309">L4 COPY 源码</text>
+    <text x="536" y="130" font-size="12">v1: 9af319a6</text>
+
+    <path d="M174 113 L188 113" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M340 113 L354 113" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M506 113 L520 113" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <text x="24" y="192" font-size="16" font-weight="700" fill="#1d4ed8">只改 main.go：第二次构建</text>
+    <rect x="24" y="210" width="150" height="48" rx="8" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="44" y="240">CACHED</text>
+    <rect x="190" y="210" width="150" height="48" rx="8" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="210" y="240">CACHED</text>
+    <rect x="356" y="210" width="150" height="48" rx="8" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="376" y="240">CACHED</text>
+    <rect x="522" y="210" width="134" height="48" rx="8" fill="#fdeaea" stroke="#b45309" stroke-width="2"/>
+    <text x="538" y="240" font-weight="700" fill="#b45309">MISS 80b74afc</text>
+
+    <text x="24" y="296" font-size="12">反例：把 COPY 源码放在 RUN 下载依赖之前，L3、L4 都变色——改一行源码就重来一遍。</text>
+  </g>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

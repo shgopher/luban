@@ -1,0 +1,12 @@
+=== HISTORY GOOD TOP ===
+ENTRYPOINT ["/app"] | 0B
+USER nonroot | 0B
+COPY /out/app /app # buildkit | 1.82MB
+bazel build //common:cacerts_debian12_amd64_tar | 319kB
+bazel build //common:os_release_debian12 | 16.4kB
+bazel build //static:nsswitch | 12.3kB
+=== DIGESTS ===
+golang@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
+gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+=== SIZE DELTA ===
+924605 33.5511%

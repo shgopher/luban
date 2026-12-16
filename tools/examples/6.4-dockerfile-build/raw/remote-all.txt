@@ -1,0 +1,157 @@
+=== ENV ===
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+client=29.10.2 server=29.10.2
+go version go1.24.5 linux/amd64
+443b1e06
+=== PRINCIPLE REMOTE ===
+第一次构建：
+L1 key=443b1e06
+L2 key=4a851d44
+L3 key=8eec26f5
+L4 key=9af319a6
+改一行 main.go 后：
+L1 key=443b1e06 CACHED
+L2 key=4a851d44 CACHED
+L3 key=8eec26f5 CACHED
+L4 key=80b74afc MISS
+=== GOOD BUILD 1 (filtered) ===
+#5 DONE 9.6s
+#6 DONE 0.5s
+#7 DONE 12.5s
+#8 DONE 3.4s
+#9 DONE 1.0s
+#10 DONE 6.7s
+#11 DONE 0.7s
+#12 DONE 232.4s
+#13 DONE 2.2s
+#14 naming to docker.io/luban64/good:20261216
+#14 naming to docker.io/luban64/good:20261216 0.6s done
+#14 DONE 41.9s
+#14 naming to docker.io/luban64/good:20261216
+#14 naming to docker.io/luban64/good:20261216 0.7s done
+#14 DONE 50.9s
+=== GOOD BUILD 2 (no change) ===
+rc=0
+#3 DONE 8.2s
+#2 DONE 8.4s
+#4 DONE 0.2s
+#5 DONE 0.1s
+#6 DONE 1.4s
+#7 DONE 1.7s
+#5 DONE 0.8s
+#8 CACHED
+#9 CACHED
+#10 CACHED
+#11 CACHED
+#12 CACHED
+#13 CACHED
+#14 naming to docker.io/luban64/good:20261216 done
+#14 DONE 1.1s
+=== GOOD BUILD 3 (source changed, --network=none) ===
+rc=0
+#1 DONE 0.5s
+#2 DONE 1.0s
+#3 DONE 1.0s
+#4 DONE 0.3s
+#5 DONE 0.0s
+#7 DONE 0.4s
+#6 DONE 0.4s
+#5 DONE 0.1s
+#8 CACHED
+#9 CACHED
+#10 DONE 1.9s
+#11 DONE 0.7s
+#12 DONE 12.5s
+#6 CACHED
+#13 DONE 0.2s
+#14 naming to docker.io/luban64/good-v2:20261216
+#14 naming to docker.io/luban64/good-v2:20261216 0.1s done
+#14 DONE 4.4s
+=== BAD BUILD 1 ===
+rc=0
+#2 DONE 1.8s
+#4 DONE 0.6s
+#5 DONE 0.0s
+#6 DONE 0.3s
+#7 DONE 0.3s
+#5 DONE 0.2s
+#8 CACHED
+#9 DONE 0.3s
+#10 DONE 10.2s
+#11 DONE 190.9s
+#6 CACHED
+#12 DONE 1.5s
+#13 naming to docker.io/luban64/bad:20261216
+#13 naming to docker.io/luban64/bad:20261216 0.1s done
+#13 DONE 11.0s
+=== BAD BUILD 2 (source changed, --network=none) ===
+rc=1
+#10 1.267 go: github.com/google/uuid@v1.6.0: Get "https://proxy.golang.org/github.com/google/uuid/@v/v1.6.0.mod": dial tcp: lookup proxy.golang.org on 8.8.8.8:53: dial udp 8.8.8.8:53: connect: network is unreachable
+#10 ERROR: process "/bin/sh -c go mod download" did not complete successfully: exit code: 1
+1.267 go: github.com/google/uuid@v1.6.0: Get "https://proxy.golang.org/github.com/google/uuid/@v/v1.6.0.mod": dial tcp: lookup proxy.golang.org on 8.8.8.8:53: dial udp 8.8.8.8:53: connect: network is unreachable
+ERROR: failed to build: failed to solve: process "/bin/sh -c go mod download" did not complete successfully: exit code: 1
+=== IMAGE SIZES ===
+luban64/good:20261216 8.78MB
+luban64/bad:20261216 10.5MB
+=== HISTORY GOOD ===
+bazel build //common:passwd | 12.3kB
+bazel build //common:rootfs | 4.1kB
+bazel build @bookworm//media-types/amd64:data_statusd | 152kB
+bazel build @bookworm//tzdata/amd64:data_statusd | 4.24MB
+bazel build @bookworm//netbase/amd64:data_statusd | 86kB
+bazel build @bookworm//base-files/amd64:data_statusd | 582kB
+=== RUN GOOD ===
+6.4 hello uid=65532 seed=0f91e137-89b6-5fe3-8d7d-bc8695e67f2e
+=== EXPORT GOOD (files) ===
+app
+etc/ssl/certs/ca-certificates.crt
+usr/share/zoneinfo/
+usr/share/zoneinfo/Africa/
+usr/share/zoneinfo/Africa/Abidjan
+usr/share/zoneinfo/Africa/Accra
+usr/share/zoneinfo/Africa/Addis_Ababa
+usr/share/zoneinfo/Africa/Algiers
+=== BINARY SIZE (native go1.24.5) ===
+go: downloading github.com/google/uuid v1.6.0
+/root/luban64-20261216/app-plain 2755809 bytes
+/root/luban64-20261216/app-strip 1831204 bytes
+=== SECRET BUILDS ===
+bad rc=0
+good rc=0
+-- bad inspect env --
+["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","TOKEN=LUBAN64_FAKE_TOKEN_DO_NOT_USE"]
+-- bad history token --
+RUN |1 TOKEN=LUBAN64_FAKE_TOKEN_DO_NOT_USE /bin/sh -c echo "build done" > /marker.txt # buildkit
+ENV TOKEN=LUBAN64_FAKE_TOKEN_DO_NOT_USE
+ARG TOKEN=LUBAN64_FAKE_TOKEN_DO_NOT_USE
+-- good inspect env --
+["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"]
+-- good history token --
+RUN /bin/sh -c test -s /run/secrets/token && echo "build done" > /marker.txt # buildkit
+-- good image grep fake token count --
+0
+=== ENTRYPOINT + CMD ===
+build rc=0
+Entrypoint=["echo","from-entrypoint"] Cmd=["from-cmd"]
+from-entrypoint from-cmd
+from-entrypoint overridden-by-run
+replaced-binary
+Entrypoint=null Cmd=["/bin/sh","-c","echo from-shell"]
+from-shell
+=== DIGESTS ===
+golang@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
+gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+=== DONE ===
+Entrypoint=null Cmd=["/bin/sh","-c","echo from-shell"]
+from-shell
+=== HISTORY GOOD TOP ===
+ENTRYPOINT ["/app"] | 0B
+USER nonroot | 0B
+COPY /out/app /app # buildkit | 1.82MB
+bazel build //common:cacerts_debian12_amd64_tar | 319kB
+bazel build //common:os_release_debian12 | 16.4kB
+bazel build //static:nsswitch | 12.3kB
+=== DIGESTS ===
+golang@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191
+gcr.io/distroless/static-debian12@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+=== DONE ===

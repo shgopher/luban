@@ -1,0 +1,41 @@
+ENV k8s=v1.31.0 docker=29.10.2 kernel=6.8.0-48-generic
+ENV-host cgroup=cgroup2fs
+KUBELET-EVICTION evictionHard:   imagefs.available: 0%   nodefs.available: 0%   nodefs.inodesFree: 0% evictionPressureTransitionPeriod: 0s 
+--- QOS-CLASS ---
+guaranteed Guaranteed req-cpu=100m lim-cpu=100m node=d78-worker
+burstable Burstable req-cpu=50m lim-cpu= node=d78-worker
+besteffort BestEffort req-cpu= lim-cpu= node=d78-worker
+memlimit Burstable req-cpu= lim-cpu= node=d78-worker
+throttle Burstable req-cpu=10m lim-cpu=50m node=d78-worker
+--- CGROUP-V2 ---
+guaranteed node=d78-worker dir=/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-pod9ad025eb_b4d9_4b90_8d84_79a498787c5c.slice
+  cpu.weight=4
+  cpu.max=10000 100000
+  memory.max=67108864
+burstable node=d78-worker dir=/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod9d41d883_72b7_4461_9817_26dbf7590767.slice
+  cpu.weight=2
+  cpu.max=max 100000
+  memory.max=max
+besteffort node=d78-worker dir=/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-besteffort.slice/kubelet-kubepods-besteffort-pod5b91d166_3bb9_48d7_8831_f6b03bf71553.slice
+  cpu.weight=1
+  cpu.max=max 100000
+  memory.max=max
+memlimit node=d78-worker dir=/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod1259a8fe_1205_4252_8b1d_cb27f10f0aab.slice
+  cpu.weight=1
+  cpu.max=max 100000
+  memory.max=33554432
+--- CPU-THROTTLE ---
+cpu.stat-in-pod: usage_usec 36582675 user_usec 35874162 system_usec 708512 core_sched.force_idle_usec 0 nr_periods 7647 nr_throttled 6159 throttled_usec 308453411 nr_bursts 0 burst_usec 0 
+cpu.stat-on-node(d78-worker /sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-podcfc27cf0_99f8_447b_894a_41782714aa12.slice): nr_periods 7706 nr_throttled 6053 throttled_usec 258327696 
+cpu.max-on-node: 5000 100000
+--- MEMORY-OOM ---
+oom reason=OOMKilled exitCode=137 phase=Failed
+oom note: Pod 失败后 cgroup 被 kubelet 回收，改读仍存活的 memlimit Pod（limits.memory=32Mi）
+memlimit dir=/sys/fs/cgroup/kubelet.slice/kubelet-kubepods.slice/kubelet-kubepods-burstable.slice/kubelet-kubepods-burstable-pod1259a8fe_1205_4252_8b1d_cb27f10f0aab.slice memory.max=33554432
+--- LIMITRANGE-DEFAULT ---
+defaulted qos=Burstable req-cpu=200m req-mem=256Mi lim-cpu=500m lim-mem=512Mi
+LIMIT-REJECT: Error from server (Forbidden): error when creating "/root/luban79-verify-20261215/manifests/limit-denied.yaml": pods "too-big" is forbidden: maximum cpu usage per Container is 1, but limit is 2
+--- RESOURCEQUOTA ---
+quota used: Resource       Used   Hard --------       ----   ---- limits.memory  128Mi  512Mi pods           1      3 requests.cpu   50m    100m 
+QUOTA-REJECT: Error from server (Forbidden): error when creating "/root/luban79-verify-20261215/manifests/quota-denied.yaml": pods "q2-over" is forbidden: exceeded quota: compute, requested: requests.cpu=80m, used: requests.cpu=50m, limited: requests.cpu=100m
+ROLLBACK: 保留自建命名空间 l79-qos/l79-limit/l79-quota 供复核；未删除任何既有对象

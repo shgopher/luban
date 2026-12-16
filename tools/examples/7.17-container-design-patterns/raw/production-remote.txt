@@ -1,0 +1,102 @@
+
+### 0. 环境
+Client Version: v1.31.0
+Kustomize Version: v5.4.2
+NAME                STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+d78-control-plane   Ready    control-plane   6h11m   v1.31.0   172.18.0.3    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-48-generic   containerd://1.7.18
+d78-worker          Ready    <none>          6h11m   v1.31.0   172.18.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-48-generic   containerd://1.7.18
+
+### 1. 幂等：删自建命名空间后重建（只删 luban717）
+namespace/luban717 created
+
+### 2. Init Container：两个闸门按序执行，共享卷传递 WAR
+pod/init-ok created
+  init-ok -> Succeeded (wait 16s)
+
+### 2a. init-ok 状态（两个 init Completed）
+NAME      PHASE       INIT
+init-ok   Succeeded   Completed,Completed
+
+### 2b. 三段日志（按启动顺序）
+FETCHED
+CHECK_OK
+Tomcat reads: WAR-BYTES
+
+### 3. 失败路径：Init 闸门不开，主容器永不启动
+pod/init-fail created
+
+### 3a. 第二个 init exit=1，主容器停在 PodInitializing
+NAME        PHASE     INIT0       INIT1   EXIT1   MAIN
+init-fail   Pending   Completed   Error   1       PodInitializing
+
+### 3b. check-config 真实 stderr
+CONFIG MISSING
+
+### 3c. 主容器从未启动（日志被拒）
+Error from server (BadRequest): container "tomcat" in pod "init-fail" is waiting to start: PodInitializing
+
+### 4. Sidecar：主容器写日志到共享卷，sidecar 读同一个卷
+pod/sidecar-log created
+
+### 4. Sidecar：主容器写日志到共享卷，sidecar 读同一个卷
+pod/sidecar-log created
+  sidecar-log -> Succeeded (wait 21s)
+
+### 4a. 两容器共享同一个 emptyDir
+NAME          PHASE       CONTAINERS
+sidecar-log   Succeeded   app,shipper
+
+### 4b. app 写入
+APP-DONE
+
+### 4c. shipper 从共享卷读到（三行一致）
+SHIPPER-READS
+log-line-1
+log-line-2
+log-line-3
+
+### 5. Ambassador：sidecar 监听 localhost 端口，转发到后端 Service（出站）
+pod/backend unchanged
+service/backend-svc unchanged
+pod/ambassador-demo created
+
+### 5a. backend Pod/Service Ready
+NAME      READY   IP
+backend   true    10.244.119.54
+NAME          CLUSTER-IP     PORT
+backend-svc   10.96.123.97   80
+
+### 5b. app 只连 localhost:8080，经 Ambassador 拿到后端 HTML
+APP-CONNECTS-LOCALHOST-8080
+BACKEND-HTML: <!DOCTYPE html>
+
+### 5c. ambassador sidecar 日志
+AMBASSADOR-LISTEN-8080-FWD-backend-svc:80
+
+### 5d. 两容器同 Pod、共享 netns（同一 Pod IP）
+NAME              PHASE     IP              CONTAINERS
+ambassador-demo   Running   10.244.119.56   ambassador,app
+
+### 6. Adapter：私有格式转成平台要的格式（入站/观测）
+pod/adapter-demo created
+  adapter-demo -> Succeeded (wait 19s)
+
+### 6a. app 私有格式
+APP-WROTE-PRIVATE-FORMAT
+
+### 6b. adapter 转成 Prometheus 风格指标
+# TYPE jobs gauge
+jobs_total 7
+
+### 7. 可退：只删自建 luban717
+namespace "luban717" deleted
+
+### 7a. luban717 消失（其他命名空间不动）
+NAME                 STATUS        AGE
+luban717             Terminating   17m
+
+### DONE
+luban717 GONE (confirmed after 8s)
+--- 其它命名空间仍在（抽查 kube-system/default）---
+default              Active   6h30m
+kube-system          Active   6h30m

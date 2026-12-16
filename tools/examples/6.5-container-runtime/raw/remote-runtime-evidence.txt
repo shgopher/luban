@@ -1,0 +1,111 @@
+# 远程 Ubuntu 容器运行时证据（2026-12-16，root@189.24.91.75）
+# 环境：Ubuntu 24.04.1 LTS / 内核 6.8.0-48-generic / Docker 29.10.2 /
+#       containerd v2.4.3 / ctr v2.4.3 / runc 1.5.3 (spec 1.3.0) /
+#       go1.24.5 / cgroup v2 (systemd) / overlayfs
+# 说明：所有容器自建、--rm；未删改远程任何既有内容。
+
+### A. 版本钉死
+$ docker --version
+Docker version 29.10.2, build 57d3ebd
+$ containerd --version
+containerd containerd v2.4.3 4c315d1b6e22360ebab31214e9e4302f503988df
+$ ctr --version
+ctr containerd v2.4.3
+$ runc --version | head -3
+runc version 1.5.3
+commit: v1.5.3-0-g46365c62
+spec: 1.3.0
+$ go version
+go version go1.24.5 linux/amd64
+$ docker info --format 'defaultRuntime={{.DefaultRuntime}} cgroupVersion={{.CgroupVersion}} cgroupDriver={{.CgroupDriver}} storage={{.Driver}}'
+defaultRuntime=runc cgroupVersion=2 cgroupDriver=systemd storage=overlayfs
+
+### B. runc 默认 OCI spec（runc spec 生成的最小模板字段）
+$ cd /root/luban65-20261216/bundle && runc spec && jq ... config.json
+spec_bytes=2500
+ociVersion=1.3.0
+process_terminal=true
+process_args=["sh"]
+linux_namespaces=["pid","network","ipc","uts","mount","cgroup"]
+linux_cgroupsPath=(empty)
+mounts_count=7
+seccomp_defaultAction=(none)
+
+### C. 真实运行容器的 config.json（containerd 生成，非模板）
+# 启动：docker run -d --rm --name luban65-demo alpine:3.20 sleep 3000
+container_id=c1bf184d06103e4464dccf3712de45549acf4366817a90bdafa75ce1c4931421
+$ CFG=/run/containerd/io.containerd.runtime.v2.task/moby/<id>/config.json
+path=/run/containerd/io.containerd.runtime.v2.task/moby/c1bf184d06103e4464dccf3712de45549acf4366817a90bdafa75ce1c4931421/config.json
+ociVersion=1.3.0
+process_args=["sleep","3000"]
+process_cwd=/
+namespaces=["mount:","network:","time:","uts:","pid:","ipc:","cgroup:"]
+cgroupsPath=system.slice:docker:c1bf184d06103e4464dccf3712de45549acf4366817a90bdafa75ce1c4931421
+mounts_count=10
+seccomp_defaultAction=SCMP_ACT_ERRNO
+seccomp_flags=[]
+
+### D. 父进程链：容器的爸爸是 shim，不是 containerd
+container_init_pid=3121347
+--- 从容器 1 号进程往上看父链 ---
+  pid=3121347 comm=sleep        args=[sleep 3000]
+  pid=3121269 comm=containerd-shim args=[/usr/bin/containerd-shim-runc-v2 -namespace moby -id c1bf184d...]
+  pid=1       comm=systemd      args=[/usr/lib/systemd/systemd --system --deserialize=71]
+$ docker inspect -f '{{.State.Pid}}' luban65-demo
+container_pid=3121347 parent_pid=3121269 parent_comm=containerd-shim
+parent_full=/usr/bin/containerd-shim-runc-v2 -namespace moby -id c1bf184d06103e4464dccf3712de45549acf4366817a90bdafa75ce1c4931421 -address /run/containe
+grandparent_pid=1 grandparent_comm=systemd
+
+### E. runc 是短命的：起完容器后系统里没有 runc 主进程在守着
+# pgrep runc 只看到两个处于 S 态的 runc:[2:INIT]，是既有容器初始化残留，非本容器守护进程
+pid=2786267 state=S comm=runc:[2:INIT] args=runc init
+pid=2793241 state=S comm=runc:[2:INIT] args=runc init
+$ docker inspect -f 'runtime={{.HostConfig.Runtime}}' luban65-demo
+runtime=runc
+
+### F. namespace 视野：宿主与容器 1 号进程的 inode 不同
+host_uts=uts:[4026531838]
+container_uts=uts:[4026533575]
+host_pidns=pid:[4026531836]
+container_pidns=pid:[4026533577]
+$ grep NSpid /proc/3121347/status
+NSpid:	3121347	1        ← 宿主看是 3121347，容器里看是 1
+
+### G. containerd namespace 与 ctr 视角
+$ ctr namespaces ls
+NAME         LABELS
+moby
+moby_history
+$ ctr -n moby containers ls | head
+CONTAINER                                                           IMAGE                    RUNTIME
+4e0a83ab7d26a877db78a79efa87a419667ba1ba6cf589cfcb8d6a6344ae2c89    docker.io/library/mysql:8.0  io.containerd.runc.v2
+（Docker 容器的镜像/任务由 containerd 在 moby namespace 下管理）
+
+### H. 失败路径 1：直接跑 runc（无 rootfs）→ 报错，说明为什么没人直接管 runc
+$ cd /root/luban65-20261216/bundle && runc run luban65-fail
+time="2026-12-16T05:18:42Z" level=error msg="runc run failed: invalid rootfs: stat /root/luban65-20261216/bundle/rootfs: no such file or directory"
+exit=1
+
+### I. 失败路径 2：seccomp 只放行极少数 syscall → 容器起不来（真实 errno）
+# profile: defaultAction=SCMP_ACT_ERRNO，仅 allow read/write/exit/brk 等
+$ docker run --rm --security-opt seccomp=<profile> alpine:3.20 ls /
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: error closing exec fds: get handle to /proc/thread-self/fd: fstatfs fsmount:fscontext:proc: operation not permitted
+docker_ls_exit=125
+# 对照：同一镜像不加 seccomp 约束
+$ docker run --rm alpine:3.20 sh -c 'echo CONTROL_OK; ls / | head -3'
+CONTROL_OK
+bin
+dev
+etc
+control_exit=0
+
+### J. 验证边界（缺什么条件，不编造）
+$ command -v crictl || echo NOT_INSTALLED
+crictl: NOT INSTALLED（本机无 K8s 节点，crictl / kubelet / CRI 视角未验证）
+$ command -v kubectl || echo NOT_INSTALLED
+kubectl: NOT INSTALLED（无 K8s 集群，RuntimeClass / SyncLoop 未实机验证）
+
+### K. cleanup
+$ docker rm -f luban65-demo
+removed luban65-demo
+# 自建 seccomp profile 已删；保留 bundle/config.json 供复跑；未删远程既有内容

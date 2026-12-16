@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Deployment 到 ReplicaSet 到 Pod 的三层套娃</title>
+  <desc id="desc">Deployment 管版本更替，每次改模板创建一个新 ReplicaSet；ReplicaSet 保证某个版本的 Pod 数；Pod 是真正跑容器的单元。三层用 ownerReferences 串成级联删除链。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+
+  <text x="24" y="28" class="b">改了不生效？先看清哪一层负责什么</text>
+
+  <rect x="200" y="52" width="280" height="58" rx="10" fill="#0f766e"/>
+  <text x="220" y="76" class="w">Deployment（版本与更替策略）</text>
+  <text x="220" y="96" class="m">replicas: 3　template: nginx:1.27</text>
+
+  <line x1="340" y1="110" x2="340" y2="146" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="350" y="134" class="code">ownerReferences</text>
+
+  <rect x="150" y="150" width="200" height="58" rx="10" fill="#1d4ed8"/>
+  <text x="166" y="174" class="w">RS nginx-7d9f（3）</text>
+  <text x="166" y="194" class="m">管 1.27 这一版的 Pod 数</text>
+
+  <rect x="380" y="150" width="200" height="58" rx="10" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="396" y="174" class="code">RS nginx-8k2x（0）</text>
+  <text x="396" y="194" class="m">旧版本缩到 0，留着回滚</text>
+
+  <line x1="250" y1="208" x2="250" y2="244" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="480" y1="208" x2="480" y2="244" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="150" y="248" width="200" height="72" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="166" y="272" class="b">Pod（真正跑容器）</text>
+  <text x="166" y="294" class="code">web-7d9f-a  b  c</text>
+  <text x="166" y="312" class="m">重建换名字，IP 会变</text>
+
+  <rect x="380" y="248" width="200" height="72" rx="10" fill="#fef3e2" stroke="#b45309"/>
+  <text x="396" y="272" class="amber">旧 Pod：已被删</text>
+  <text x="396" y="294" class="m">改镜像 → 新 RS → 旧 RS 缩 0</text>
+  <text x="396" y="312" class="m">改 selector → API server 拒绝</text>
+
+  <text x="24" y="344" class="m">删 Deployment → 按 ownerReferences 级联删两层；加 --cascade=orphan 则留下 RS 与 Pod</text>
+</svg>

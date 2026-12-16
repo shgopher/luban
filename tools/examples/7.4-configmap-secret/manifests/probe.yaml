@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe
+spec:
+  containers:
+    - name: probe
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          echo "BOOT env=$LOG_LEVEL file=$(cat /etc/config/LOG_LEVEL) subpath=$(cat /etc/sub/LOG_LEVEL)"
+          echo "BOOT secret=$(cat /etc/secret/password)"
+          echo "BOOT downward.node=$MY_NODE cpu=$MY_CPU_REQUEST"
+          echo "BOOT sa.files=$(ls /var/run/secrets/kubernetes.io/serviceaccount | tr '\n' ' ')"
+          i=0
+          while [ $i -lt 15 ]; do
+            sleep 8
+            i=$((i+1))
+            echo "T$i env=$LOG_LEVEL file=$(cat /etc/config/LOG_LEVEL) subpath=$(cat /etc/sub/LOG_LEVEL)"
+          done
+      env:
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: LOG_LEVEL
+        - name: MY_NODE
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: MY_CPU_REQUEST
+          valueFrom:
+            resourceFieldRef:
+              resource: requests.cpu
+              divisor: 1m
+      volumeMounts:
+        - name: config
+          mountPath: /etc/config
+        - name: sub
+          mountPath: /etc/sub/LOG_LEVEL
+          subPath: LOG_LEVEL
+        - name: secret
+          mountPath: /etc/secret
+          readOnly: true
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+  volumes:
+    - name: config
+      configMap:
+        name: app-config
+    - name: sub
+      configMap:
+        name: app-config
+    - name: secret
+      secret:
+        secretName: db-pass
+  restartPolicy: Never

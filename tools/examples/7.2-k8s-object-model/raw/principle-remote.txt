@@ -1,0 +1,19 @@
+账1 期望 3 副本：1 个手写 Pod 被认领，超配先删它
+输入 4 个：web-0 web-1 web-2 web-debug（最后 1 个手写、标签匹配）
+删除 1 个：[web-debug]
+保留 3 个：[web-0 web-1 web-2]
+只剩 1 个 web-0 → 补 2 个：[web-0 web-1 web-2]；删除 []
+
+账2 generation 与 observedGeneration
+generation=3 observedGeneration=2 → 还在收敛
+generation=3 observedGeneration=3 → 已生效
+generation=5 observedGeneration=3 → 还在收敛
+generation=5 observedGeneration=5 → 已生效
+
+账3 completions=4 parallelism=2：每轮先完成 1 个，再按差额补位
+round 1  → 补 2 → active=2 succeeded=0
+round 2 完成 1 个 → 补 1 → active=2 succeeded=1
+round 3 完成 1 个 → 补 1 → active=2 succeeded=2
+round 4 完成 1 个 → 补 0 → active=1 succeeded=3
+round 5 完成 1 个 → 补 0 → active=0 succeeded=4
+最终 succeeded=4 active=0：completions 才是目标，parallelism 只封顶在 2

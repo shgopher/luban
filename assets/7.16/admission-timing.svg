@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">时间点决定职责：准入在落盘前，控制器在落盘后</text>
+
+    <rect x="24" y="60" width="292" height="30" rx="6" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+    <text x="36" y="81" font-size="12" font-weight="700" fill="#92400e">写入 etcd 之前：能拒绝</text>
+    <rect x="364" y="60" width="292" height="30" rx="6" fill="#f1f5f9" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="376" y="81" font-size="12" font-weight="700" fill="#1d4ed8">落盘之后：只能补救</text>
+
+    <rect x="24" y="106" width="140" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="130">请求</text>
+    <text x="40" y="148" font-size="11" fill="#6b7280">CREATE/UPDATE/DELETE</text>
+
+    <rect x="200" y="106" width="140" height="58" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="216" y="130" font-weight="700">准入</text>
+    <text x="216" y="148" font-size="11" fill="#92400e">补默认值 / 当场拒绝</text>
+
+    <rect x="376" y="106" width="120" height="58" rx="8" fill="#f1f5f9" stroke="#0f766e" stroke-width="2"/>
+    <text x="396" y="136" font-weight="700">etcd</text>
+
+    <rect x="532" y="106" width="124" height="58" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="548" y="130" font-weight="700">控制器</text>
+    <text x="548" y="148" font-size="11" fill="#6b7280">事后收敛 status</text>
+
+    <line x1="164" y1="135" x2="200" y2="135" stroke="#374151" stroke-width="2" marker-end="url(#gray)"/>
+    <line x1="340" y1="135" x2="376" y2="135" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+    <line x1="496" y1="135" x2="532" y2="135" stroke="#374151" stroke-width="2" marker-end="url(#gray)"/>
+
+    <text x="200" y="190" font-size="12" fill="#b45309">DELETE 请求没有对象体：要看注解，必须先从缓存 Get 出旧对象。</text>
+    <text x="200" y="210" font-size="12" fill="#b45309">Get 到 NotFound 要放行——对象已经没了，删除本就该成功。</text>
+
+    <rect x="24" y="232" width="632" height="44" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="40" y="252" font-weight="700">分工不能互换：</text>
+    <text x="40" y="270" font-size="12">建 Pod、调云 API、等外部资源只能放控制器；准入里做异步动作会卡住请求，超时后状态未知。</text>
+  </g>
+  <defs>
+    <marker id="gray" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#374151"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

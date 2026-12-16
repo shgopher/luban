@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: defaults
+  namespace: l79-limit
+spec:
+  limits:
+    - type: Container
+      default: {cpu: "500m", memory: "512Mi"}
+      defaultRequest: {cpu: "200m", memory: "256Mi"}
+      max: {cpu: "1", memory: "1Gi"}
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: defaulted
+  namespace: l79-limit
+spec:
+  containers:
+    - name: c
+      image: busybox:1.36
+      command: ["sh", "-c", "sleep 3600"]

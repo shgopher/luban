@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-key
+spec:
+  containers:
+    - name: bad-key
+      image: busybox:1.36
+      command: ["/bin/sh", "-c"]
+      args: ["sleep 3600"]
+      env:
+        - name: MISSING_KEY
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: NO_SUCH_KEY
+  restartPolicy: Never

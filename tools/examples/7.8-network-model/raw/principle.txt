@@ -1,0 +1,7 @@
+账1 CNI ADD: flannel → bridge+host-local, ifname=eth0, ip=10.244.1.7/24, mtu=1410
+账1 CNI DEL: ok（同一份 delegate 记录用于回收）
+账2 VXLAN: vni=1 udp=4789 outer=172.18.0.2->172.18.0.3 overhead=50B mtu=1500-50=1450(cfg=1410)
+账3 SCOPE: podSelector 只选策略所在命名空间的 Pod
+账3 OR:  allow=2 [prod/probe prod/api]
+账3 AND: allow=1 [prod/api]
+账4 DNS: api.example.com dots=2 ndots=5 → 6 次查询; ndots=2 → 1 次查询

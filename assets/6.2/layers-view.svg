@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-label="镜像只读层、init 层、可写层如何叠成容器 rootfs 的联合视图">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">容器 rootfs = 只读层 + init 层 + 可写层</text>
+
+    <text x="24" y="66" fill="#b45309">镜像里（构建时固定）</text>
+    <rect x="24" y="78" width="260" height="46" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="40" y="99">layer 3：应用二进制</text><text x="40" y="116" font-size="12" fill="#0f766e">ro + 可能带 whiteout</text>
+    <rect x="40" y="132" width="244" height="46" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="56" y="153">layer 2：运行时依赖</text><text x="56" y="170" font-size="12" fill="#0f766e">只读，可被多容器共享</text>
+    <rect x="56" y="186" width="228" height="46" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="72" y="207">layer 1：基础系统</text><text x="72" y="224" font-size="12" fill="#0f766e">只读，同节点只存一份</text>
+
+    <text x="24" y="262" fill="#b45309">容器里（Docker 启动时加）</text>
+    <rect x="72" y="274" width="212" height="40" rx="6" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="88" y="299">init 层：hosts / resolv.conf</text>
+    <rect x="88" y="322" width="196" height="40" rx="6" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="104" y="347">upperdir：容器可写层</text>
+
+    <path d="M304 180 L360 180" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <text x="310" y="168" font-size="12" fill="#0f766e">按顺序叠加</text>
+    <rect x="370" y="90" width="286" height="272" rx="10" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="390" y="120" font-weight="700" fill="#1d4ed8">merged（进程看到的 rootfs）</text>
+    <text x="390" y="152">/etc/hosts    ← init 层</text>
+    <text x="390" y="180">/etc/nginx.conf ← 只读层或 upperdir</text>
+    <text x="390" y="208">/app          ← 只读层</text>
+    <text x="390" y="236" fill="#b45309">同名文件：上层遮住下层</text>
+    <text x="390" y="264" fill="#b45309">.wh.foo：把下层 foo 藏起来</text>
+    <text x="390" y="306" fill="#1d4ed8">删容器 = 丢掉 upperdir</text>
+    <text x="390" y="334" font-size="12">只读层仍在，可被下一个容器复用</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

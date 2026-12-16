@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" width="680" height="440" role="img" aria-label="容器运行时调用链：kubelet 经 CRI 到 containerd，再到 shim，再到 runc，最后创建容器进程；每段标注职责与存活时间">
+  <rect width="680" height="440" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">一条链，五段职责：谁常驻、谁短命、谁只下指令</text>
+
+    <!-- 五个节点 -->
+    <rect x="24" y="60" width="120" height="56" rx="6" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="40" y="84" font-weight="700" fill="#1d4ed8">kubelet</text>
+    <text x="34" y="104" font-size="11">只认 CRI 接口</text>
+
+    <rect x="164" y="60" width="120" height="56" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="178" y="84" font-weight="700" fill="#0f766e">containerd</text>
+    <text x="172" y="104" font-size="11">常驻·镜像/快照</text>
+
+    <rect x="304" y="60" width="120" height="56" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="318" y="84" font-weight="700" fill="#0f766e">shim</text>
+    <text x="312" y="104" font-size="11">常驻·托管父进程</text>
+
+    <rect x="444" y="60" width="100" height="56" rx="6" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="458" y="84" font-weight="700" fill="#b45309">runc</text>
+    <text x="452" y="104" font-size="11">短命·建完就退</text>
+
+    <rect x="564" y="60" width="92" height="56" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="578" y="84" font-weight="700">容器进程</text>
+    <text x="574" y="104" font-size="11">业务 PID 1</text>
+
+    <!-- 箭头 -->
+    <path d="M144 88 L160 88" stroke="#1d4ed8" stroke-width="2" marker-end="url(#blue)"/>
+    <path d="M284 88 L300 88" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+    <path d="M424 88 L440 88" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+    <path d="M544 88 L560 88" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+    <text x="140" y="52" font-size="11" fill="#1d4ed8">CRI(gRPC)</text>
+    <text x="298" y="52" font-size="11" fill="#0f766e">建快照</text>
+    <text x="432" y="52" font-size="11" fill="#0f766e">read config</text>
+    <text x="536" y="52" font-size="11" fill="#b45309">clone+exec</text>
+
+    <!-- 三段注解 -->
+    <rect x="24" y="150" width="196" height="150" rx="6" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="38" y="176" font-weight="700" fill="#1d4ed8">kubelet 做什么</text>
+    <text x="38" y="200">下指令：拉镜像、起停、查状态</text>
+    <text x="38" y="222">起 Pod 分三步：</text>
+    <text x="48" y="244" font-size="12">RunPodSandbox →</text>
+    <text x="48" y="262" font-size="12">CreateContainer →</text>
+    <text x="48" y="280" font-size="12">StartContainer</text>
+    <text x="38" y="302" font-size="11" fill="#b45309">没有「CreatePod」接口</text>
+
+    <rect x="240" y="150" width="200" height="150" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="254" y="176" font-weight="700" fill="#0f766e">containerd 做什么</text>
+    <text x="254" y="200">拉镜像、解压、内容存储</text>
+    <text x="254" y="224">建快照、存元数据、发事件</text>
+    <text x="254" y="248">重启后从磁盘恢复元数据</text>
+    <text x="254" y="278" font-size="12" fill="#0f766e">podman 等也可做 CRI 后端</text>
+    <text x="254" y="300" font-size="11" fill="#b45309">「docker ps 看不到」属正常</text>
+
+    <rect x="460" y="60" width="196" height="222" rx="6" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="476" y="88" font-weight="700" fill="#b45309">shim 与 runc 的分工</text>
+    <text x="476" y="114" font-size="12">shim：容器进程真正的父节点</text>
+    <text x="476" y="138" font-size="12">· 托管日志、退出码</text>
+    <text x="476" y="160" font-size="12">→ 重启 containerd 不影响容器</text>
+    <text x="476" y="190" font-size="12">runc：读 config.json，</text>
+    <text x="476" y="210" font-size="12">  clone + namespace + cgroup</text>
+    <text x="476" y="230" font-size="12">  + pivot_root + exec，然后退出</text>
+    <text x="476" y="258" font-size="12" fill="#b45309">实测：sleep → shim → systemd(1)</text>
+
+    <text x="24" y="360" font-size="12" fill="#0f766e">换运行时 = 换一个能读同一份 config.json 的执行器（runsc / Kata / crun），镜像不动。</text>
+    <text x="24" y="386" font-size="12" fill="#1f2937">实线箭头 = 指令/创建方向；容器起来后，runc 退出，shim 留在父链上继续托管。</text>
+    <text x="24" y="414" font-size="11" fill="#6b7280">图中 runc 短命、shim 常驻的事实来自远程实测（见示例区 evidence D/E）。</text>
+  </g>
+  <defs>
+    <marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/></marker>
+    <marker id="teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+    <marker id="amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

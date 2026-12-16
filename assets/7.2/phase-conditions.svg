@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">Pod 的 phase 五态与 conditions 四值</title>
+  <desc id="desc">phase 回答 Pod 大体走到哪一步：Pending、Running、Succeeded、Failed、Unknown；conditions 回答能不能接流量：PodScheduled、Initialized、ContainersReady、Ready。Running 不等于 Ready。</desc>
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#0f766e"/></marker>
+  </defs>
+
+  <text x="24" y="28" class="b">STATUS 列是 phase，能不能接流量要看 conditions</text>
+
+  <text x="24" y="58" class="m">phase：大体走到哪一步（互斥，一个时刻只有一个）</text>
+  <rect x="24" y="68" width="120" height="48" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="90" class="b">Pending</text><text x="42" y="108" class="m">已写入，未齐</text>
+  <rect x="158" y="68" width="120" height="48" rx="8" fill="#1d4ed8"/>
+  <text x="176" y="90" class="w">Running</text><text x="176" y="108" class="m">进程在，未必能服务</text>
+  <rect x="292" y="68" width="120" height="48" rx="8" fill="#0f766e"/>
+  <text x="310" y="90" class="w">Succeeded</text><text x="310" y="108" class="m">全部 0 退出</text>
+  <rect x="426" y="68" width="120" height="48" rx="8" fill="#b45309"/>
+  <text x="444" y="90" class="w">Failed</text><text x="444" y="108" class="m">有非 0 退出</text>
+  <rect x="560" y="68" width="96" height="48" rx="8" fill="#6b7280"/>
+  <text x="576" y="90" class="w">Unknown</text><text x="576" y="108" class="m">节点失联</text>
+
+  <line x1="84" y1="116" x2="84" y2="158" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="218" y1="116" x2="218" y2="158" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="352" y1="116" x2="352" y2="158" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="486" y1="116" x2="486" y2="158" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="608" y1="116" x2="608" y2="158" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+
+  <text x="24" y="184" class="m">conditions：四个独立开关（可同时为 True），最后一个才决定进不进 Endpoints</text>
+  <rect x="24" y="196" width="148" height="60" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="38" y="220" class="b">PodScheduled</text><text x="38" y="242" class="m">已绑定节点</text>
+  <line x1="172" y1="226" x2="196" y2="226" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="198" y="196" width="148" height="60" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="212" y="220" class="b">Initialized</text><text x="212" y="242" class="m">Init 容器成功</text>
+  <line x1="346" y1="226" x2="370" y2="226" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="372" y="196" width="148" height="60" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="386" y="220" class="b">ContainersReady</text><text x="386" y="242" class="m">探针全通过</text>
+  <line x1="520" y1="226" x2="544" y2="226" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <rect x="546" y="196" width="110" height="60" rx="8" fill="#b45309"/>
+  <text x="560" y="220" class="w">Ready</text><text x="560" y="242" class="m">接流量</text>
+
+  <rect x="24" y="288" width="632" height="76" rx="10" fill="#ffffff" stroke="#6b7280"/>
+  <text x="40" y="312" class="b">典型误判</text>
+  <text x="40" y="334" class="t">3 个 Pod 全 Running，但 Ready 是 False → Endpoints 为空 → 业务 502</text>
+  <text x="40" y="354" class="code">generation=3 observedGeneration=2 → 控制器还在处理第 2 代，别急着改配置</text>
+</svg>

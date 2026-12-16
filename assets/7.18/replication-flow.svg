@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="t d">
+  <title id="t">主从复制的 binlog、I/O 线程与 SQL 线程</title>
+  <desc id="d">主库接受写并记 binlog；从库的 I/O 线程把 binlog 拉成中继日志，SQL 线程重放中继日志写入本地数据目录；位点决定从哪里开始追。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="13" fill="#b45309">主库只写一遍流水账，从库用两个线程把账搬过来再抄一遍</text>
+  <rect x="24" y="58" width="256" height="238" rx="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="40" y="82" font-family="sans-serif" font-size="14" fill="#1d4ed8">主库 mysql-0</text>
+  <rect x="42" y="100" width="220" height="42" rx="9" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text x="52" y="120" font-family="sans-serif" font-size="12" fill="#1d4ed8">db.Create(&amp;order) → INSERT</text>
+  <text x="52" y="135" font-family="sans-serif" font-size="11" fill="#475569">GORM 调用生成一条 SQL</text>
+  <rect x="42" y="158" width="220" height="42" rx="9" fill="#ffffff" stroke="#0f766e"/>
+  <text x="52" y="178" font-family="sans-serif" font-size="12" fill="#0f766e">数据目录（写盘）</text>
+  <text x="52" y="193" font-family="monospace" font-size="11" fill="#64748b">/var/lib/mysql</text>
+  <rect x="42" y="216" width="220" height="58" rx="9" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="52" y="236" font-family="sans-serif" font-size="12" fill="#0f766e">binlog（只追加流水账）</text>
+  <text x="52" y="254" font-family="monospace" font-size="11" fill="#64748b">mysql-bin.000003:2773</text>
+  <text x="52" y="268" font-family="sans-serif" font-size="10" fill="#64748b">文件名 + 字节偏移 = 位点</text>
+  <rect x="400" y="58" width="256" height="238" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="416" y="82" font-family="sans-serif" font-size="14" fill="#0f766e">从库 mysql-1</text>
+  <rect x="418" y="100" width="220" height="42" rx="9" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="428" y="120" font-family="sans-serif" font-size="12" fill="#0f766e">I/O 线程：拉 binlog</text>
+  <text x="428" y="135" font-family="sans-serif" font-size="11" fill="#64748b">写成本地中继日志</text>
+  <rect x="418" y="158" width="220" height="42" rx="9" fill="#ffffff" stroke="#b45309"/>
+  <text x="428" y="178" font-family="sans-serif" font-size="12" fill="#b45309">relay log（中继日志）</text>
+  <text x="428" y="193" font-family="monospace" font-size="11" fill="#64748b">mysql-1-relay-bin</text>
+  <rect x="418" y="216" width="220" height="58" rx="9" fill="#fffbeb" stroke="#b45309"/>
+  <text x="428" y="236" font-family="sans-serif" font-size="12" fill="#b45309">SQL 线程：重放 INSERT</text>
+  <text x="428" y="254" font-family="sans-serif" font-size="11" fill="#64748b">写本地数据目录</text>
+  <text x="428" y="268" font-family="monospace" font-size="11" fill="#64748b">super_read_only=ON</text>
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M262 245 C320 245 360 121 418 121"/>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="300" y="222" font-family="sans-serif" font-size="11" fill="#0f766e" text-anchor="middle">CHANGE MASTER TO</text>
+  <text x="300" y="236" font-family="sans-serif" font-size="11" fill="#0f766e" text-anchor="middle">指定起点</text>
+  <text x="24" y="322" font-family="sans-serif" font-size="12" fill="#b45309">I/O 线程停 = 拉不到日志；SQL 线程停 = 日志重放出错。两者分开看，才好定位。</text>
+  <text x="24" y="344" font-family="sans-serif" font-size="12" fill="#1d4ed8">位点太旧 → 重复执行；位点太新 → 漏掉事务；两者都会让数据对不上。</text>
+</svg>

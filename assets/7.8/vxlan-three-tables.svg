@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">VXLAN 跨节点靠路由、邻居、FDB 三张表</title>
+  <desc id="desc">路由表告诉内核目的 Pod 网段走 flannel.1；邻居表给出目的 VTEP 的 MAC；FDB 把这个 MAC 映射到目的宿主机 IP。内核加 VXLAN 头和 UDP 头，内层容器 IP 头保持不变。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker></defs>
+  <text x="24" y="30" class="b">一张表只回答一个问题，缺一张跨节点就断</text>
+
+  <rect x="24" y="54" width="196" height="96" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="40" y="80" class="b">① 路由表 ip route</text>
+  <text x="40" y="104" class="code">10.244.2.0/24 via</text>
+  <text x="40" y="124" class="code">172.18.0.2 dev flannel.1</text>
+  <text x="40" y="143" class="m">目的 Pod 网段 → VTEP IP</text>
+
+  <rect x="242" y="54" width="196" height="96" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="258" y="80" class="b">② 邻居表 ip neigh</text>
+  <text x="258" y="104" class="code">172.18.0.2 lladdr</text>
+  <text x="258" y="124" class="code">5e:f8:4f:00:e3:37</text>
+  <text x="258" y="143" class="m">VTEP IP → VTEP MAC</text>
+
+  <rect x="460" y="54" width="196" height="96" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="476" y="80" class="b">③ FDB bridge fdb</text>
+  <text x="476" y="104" class="code">5e:f8:... dst</text>
+  <text x="476" y="124" class="code">172.18.0.2 dev flannel.1</text>
+  <text x="476" y="143" class="m">VTEP MAC → 宿主机 IP</text>
+
+  <line x1="122" y1="150" x2="122" y2="184" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="340" y1="150" x2="340" y2="184" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="558" y1="150" x2="558" y2="184" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="24" y="190" width="632" height="190" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="216" class="amber">内核封包：只加外层，不改内层 IP</text>
+  <text x="42" y="244" class="code">[外层以太网 14B][外层 IP 20B][UDP 8B][VXLAN 8B][内层以太网][内层 IP: 10.244.1.7 → 10.244.2.9]</text>
+  <text x="42" y="272" class="t">外层目的 IP 是目的宿主机，UDP 端口 4789，VNI 写在 VXLAN 头里。</text>
+  <text x="42" y="300" class="t">开销 14+20+8+8 = 50 字节：1500 的链路 MTU 留给内层 IP 包 1450。</text>
+  <text x="42" y="328" class="amber">⚠ 集群里 CNI 配置若写 mtu=1410，就按 1410 排障，不要照抄推算值。</text>
+  <text x="42" y="356" class="m">Calico 的 VXLAN 是同一思路，设备名 vxlan.calico、VNI 默认 4096；Flannel 示例里 VNI 默认 1。</text>
+</svg>

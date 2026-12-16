@@ -1,0 +1,19 @@
+=== OVERWRITE TAG v1 with alpine:3.22 ===
+710f3da1112f: Pushed
+v1: digest: sha256:9db2934886712d877c932e07249c75a59e6ca27adfbccc05261987a17bef2d63 size: 1022
+no such manifest: localhost:5000/luban66/app:v1
+new_manifest_sha256_prefix=e3b0c44298fc1c14
+=== VERIFY BY TAG after overwrite (expect fail) ===
+WARNING: Skipping tlog verification is an insecure practice that lacks of transparency and auditability verification for the signature.
+Error: no signatures found
+main.go:69: error during command execution: no signatures found
+verify_by_tag_exit=10
+=== VERIFY BY OLD DIGEST (expect pass) ===
+Verification for localhost:5000/luban66/app@sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e --
+The following checks were performed on each of these signatures:
+verify_by_digest_exit=0
+=== ROLLBACK TAG to signed content ===
+v1: digest: sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e size: 1023
+Verification for localhost:5000/luban66/app:v1 --
+The following checks were performed on each of these signatures:
+rollback_verify_exit=0

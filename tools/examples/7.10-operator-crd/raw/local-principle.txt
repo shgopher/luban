@@ -1,0 +1,7 @@
+create   gen=1 obs=0 phase=Pending     cm=-         fin=no                del=no  spec 1.2/20 刚写入，控制器还没跑
+reconcile gen=1 obs=1 phase=Ready       cm=1.2/20    fin=no                del=no  建 ConfigMap，写 status=Ready
+drift    gen=1 obs=1 phase=Ready       cm=1.2/20    fin=no                del=no  外部改动被下一轮调谐拉回
+spec     gen=2 obs=2 phase=Ready       cm=1.3/20    fin=no                del=no  observed 追上 generation
+delete-1 gen=2 obs=2 phase=Terminating cm=1.3/20    fin=luban.io/cleanup  del=yes 清理失败：保留 finalizer，停在 Terminating
+delete-2 gen=2 obs=2 phase=Gone        cm=1.3/20    fin=no                del=yes 清理成功：摘 finalizer，对象消失
+admit    DENY deletion-protection=true：请求在写 etcd 前被拦下

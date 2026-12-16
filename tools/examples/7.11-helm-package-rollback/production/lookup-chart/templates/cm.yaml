@@ -1,0 +1,7 @@
+{{- $seed := lookup "v1" "ConfigMap" .Release.Namespace "seed-cm" -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-observed
+data:
+  marker: {{ if $seed }}"ONLINE-FOUND"{{ else }}"OFFLINE-NONE"{{ end }}

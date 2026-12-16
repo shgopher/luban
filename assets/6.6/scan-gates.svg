@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="扫描要放在 CI、仓库、准入三个位置的时间线，以及新漏洞披露后为什么只有仓库扫描能拦住">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">同一次发布，三处扫描站的位置不一样</text>
+
+    <path d="M44 118 L636 118" stroke="#1f2937" stroke-width="2" marker-end="url(#a)"/>
+
+    <rect x="44" y="72" width="132" height="38" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="54" y="96" font-weight="700" fill="#0f766e">每次提交 · CI</text>
+    <rect x="44" y="136" width="132" height="72" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1"/>
+    <text x="54" y="158">拦：新依赖带来的洞</text>
+    <text x="54" y="180">漏：三个月后才披露的</text>
+    <text x="54" y="200" font-size="12" fill="#b45309">退出码非 0 才叫门禁</text>
+
+    <rect x="250" y="72" width="132" height="38" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="260" y="96" font-weight="700" fill="#b45309">推送 / 每日 · 仓库</text>
+    <rect x="250" y="136" width="132" height="72" rx="6" fill="#ffffff" stroke="#b45309" stroke-width="1"/>
+    <text x="260" y="158">拦：存量镜像新披露洞</text>
+    <text x="260" y="180">漏：已跑在节点上的实例</text>
+    <text x="260" y="200" font-size="12" fill="#b45309">唯一能发现「后来才红」的</text>
+
+    <rect x="456" y="72" width="132" height="38" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="466" y="96" font-weight="700" fill="#1d4ed8">创建 Pod · 准入</text>
+    <rect x="456" y="136" width="132" height="72" rx="6" fill="#ffffff" stroke="#1d4ed8" stroke-width="1"/>
+    <text x="466" y="158">拦：高危、未签名、tag 可变</text>
+    <text x="466" y="180">漏：已经运行的旧 Pod</text>
+    <text x="466" y="200" font-size="12" fill="#b45309">必须留带到期日的豁免</text>
+
+    <path d="M196 96 L196 54 L332 54 L332 96" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#b)"/>
+    <text x="208" y="48" font-size="12" fill="#b45309">新 CVE 在这之后披露 → CI 那一刻永远扫不到</text>
+
+    <rect x="24" y="236" width="632" height="100" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="40" y="262" font-size="15" font-weight="700" fill="#1d4ed8">结论</text>
+    <text x="40" y="288">CI 扫一次就收工，等于给「今天」发了一张长期通行证；仓库持续扫，才知道昨天绿过的镜像今天红没红。</text>
+    <text x="40" y="314" font-size="12">准入是最后一道闸，但它挡不住已经在跑的东西——所以仓库扫描和准入都要有，谁也替不了谁。</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f2937"/>
+    </marker>
+    <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+</svg>

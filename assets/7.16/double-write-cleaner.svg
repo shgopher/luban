@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">双写就有残留：ownerReferences 管不到数据库</text>
+
+    <rect x="24" y="60" width="150" height="52" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="44" y="84">kubectl delete</text>
+    <text x="44" y="102" font-size="11" fill="#6b7280">ms-1</text>
+
+    <rect x="224" y="54" width="196" height="64" rx="8" fill="#f1f5f9" stroke="#0f766e" stroke-width="2"/>
+    <text x="242" y="78" font-weight="700">K8s 侧</text>
+    <text x="242" y="97" font-size="12">MinerSet + Miner 级联删除</text>
+    <text x="242" y="113" font-size="11" fill="#0f766e">成功 ✅</text>
+
+    <rect x="470" y="54" width="186" height="64" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="488" y="78" font-weight="700">DB 侧</text>
+    <text x="488" y="97" font-size="12">minersets 表仍有 ms-1 一行</text>
+    <text x="488" y="113" font-size="11" fill="#b45309">残留 ❌</text>
+
+    <line x1="174" y1="82" x2="224" y2="82" stroke="#1d4ed8" stroke-width="2" marker-end="url(#blue)"/>
+    <line x1="420" y1="82" x2="470" y2="82" stroke="#b45309" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#amber)"/>
+    <text x="422" y="74" font-size="11" fill="#b45309">另一次写入，不参与级联</text>
+
+    <rect x="224" y="156" width="432" height="66" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="242" y="180" font-weight="700">常驻对账 cleaner（每小时一遍）</text>
+    <text x="242" y="199" font-size="12">先查 K8s 里对象在不在 → 不在了才删 DB 那一行</text>
+    <text x="242" y="216" font-size="11" fill="#6b7280">周期而非事件驱动：它兜的就是事件已经丢了的场景</text>
+    <path d="M563 118 C563 140 440 140 440 156" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#blue)"/>
+
+    <rect x="24" y="156" width="180" height="66" rx="8" fill="#f1f5f9" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="40" y="180" font-weight="700">判据</text>
+    <text x="40" y="199" font-size="12">是否存在第二个存储</text>
+    <text x="40" y="216" font-size="11" fill="#6b7280">不是「是否出过 bug」</text>
+
+    <text x="24" y="270" font-size="12" fill="#6b7280">实测：对象删掉后 DB 残留文件仍是 ms-1,pending,2026-12-15；cleaner 跑一遍变成空。</text>
+  </g>
+  <defs>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

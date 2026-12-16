@@ -1,0 +1,33 @@
+=== ENV ===
+2026-12-16T05:34:11Z
+OS=Ubuntu 24.04.1 LTS
+6.8.0-48-generic
+docker=29.10.2
+=== GATE alpine:3.20 ===
+2026-12-16T05:34:44Z	INFO	[vuln] Vulnerability scanning is enabled
+2026-12-16T05:34:44Z	INFO	[secret] Secret scanning is enabled
+2026-12-16T05:34:44Z	INFO	[secret] If your scanning is slow, please try '--scanners vuln' to disable secret scanning
+2026-12-16T05:34:44Z	INFO	[secret] Please see also https://aquasecurity.github.io/trivy/v0.58/docs/scanner/secret#recommendation for faster secret detection
+2026-12-16T05:34:47Z	INFO	Detected OS	family="alpine" version="3.20.10"
+2026-12-16T05:34:47Z	INFO	[alpine] Detecting vulnerabilities...	os_version="3.20" repository="3.20" pkg_num=14
+2026-12-16T05:34:47Z	INFO	Number of language-specific files	num=0
+2026-12-16T05:34:48Z	WARN	Using severities from other vendors for some vulnerabilities. Read https://aquasecurity.github.io/trivy/v0.58/docs/scanner/vulnerability#severity-selection for details.
+2026-12-16T05:34:48Z	WARN	This OS version is no longer supported by the distribution	family="alpine" version="3.20.10"
+2026-12-16T05:34:48Z	WARN	The vulnerability detection may be insufficient because security updates are not provided
+
+alpine:3.20 (alpine 3.20.10)
+============================
+Total: 2 (HIGH: 2, CRITICAL: 0)
+
+┌────────────┬─────────────────┬──────────┬────────┬───────────────────┬───────────────┬──────────────────────────────────────────────────────────────┐
+│  Library   │  Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                            Title                             │
+├────────────┼─────────────────┼──────────┼────────┼───────────────────┼───────────────┼──────────────────────────────────────────────────────────────┤
+│ musl       │ CVE-2026-107891 │ HIGH     │ fixed  │ 1.2.5-r3          │ 1.2.5-r4      │ musl: musl: Arbitrary code execution via integer overflow in │
+│            │                 │          │        │                   │               │ regcomp                                                      │
+│            │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-107891                  │
+├────────────┤                 │          │        │                   │               │                                                              │
+│ musl-utils │                 │          │        │                   │               │                                                              │
+│            │                 │          │        │                   │               │                                                              │
+│            │                 │          │        │                   │               │                                                              │
+└────────────┴─────────────────┴──────────┴────────┴───────────────────┴───────────────┴──────────────────────────────────────────────────────────────┘
+gate_exit=1

@@ -1,0 +1,9 @@
+replicas=6 surgePct=25% unavailPct=25% => surge=2 unavail=1 upper=8 lower=5
+replicas=3 surgePct=25% unavailPct=25% => surge=1 unavail=0 upper=4 lower=3
+replicas=10 surgePct=10% unavailPct=0% => surge=1 unavail=0 upper=11 lower=10
+bad image => newRS=1/0 Ready, oldRS=3/3 Ready, total=4 (desired=3)
+create => revision=1
+set image => revision=2
+bad tag => revision=3
+undo --to-revision=2 => revision=4 (not 2)
+pause + 3x set + resume => revision=6 (two records, one new RS)

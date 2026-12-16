@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">节点压力驱逐：四个默认阈值与软硬两档</title>
+  <desc id="desc">上游默认硬阈值为 memory.available 低于 100Mi、nodefs.available 低于 10%、nodefs.inodesFree 低于 5%、imagefs.available 低于 15%；硬阈值立刻驱逐，软阈值持续一段时间后驱逐；触发后节点进入 MemoryPressure 或 DiskPressure 并不再接收新 Pod。本次 kind 集群把三个磁盘阈值设成 0%。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">驱逐不是「内存快满了就杀」，是四条信号各自过线</text>
+
+  <rect x="24" y="50" width="150" height="76" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="36" y="74" class="code">memory.available</text><text x="36" y="98" class="amber">&lt; 100Mi</text><text x="36" y="116" class="m">cgroup 读到的可用内存</text>
+  <rect x="182" y="50" width="150" height="76" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="194" y="74" class="code">nodefs.available</text><text x="194" y="98" class="amber">&lt; 10%</text><text x="194" y="116" class="m">根盘剩余比例</text>
+  <rect x="340" y="50" width="150" height="76" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="352" y="74" class="code">nodefs.inodesFree</text><text x="352" y="98" class="amber">&lt; 5%</text><text x="352" y="116" class="m">inode 快用完也驱逐</text>
+  <rect x="498" y="50" width="158" height="76" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="510" y="74" class="code">imagefs.available</text><text x="510" y="98" class="amber">&lt; 15%</text><text x="510" y="116" class="m">镜像层写满也驱逐</text>
+
+  <rect x="24" y="146" width="632" height="80" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="42" y="172" class="b">Hard：过线就动手</text>
+  <text x="42" y="198" class="t">--eviction-hard=memory.available&lt;500Mi,nodefs.available&lt;5%</text>
+  <text x="340" y="172" class="b">Soft：过线还要持续一段时间</text>
+  <text x="340" y="198" class="t">imagefs.available=2m 表示持续 2 分钟</text>
+
+  <rect x="24" y="246" width="632" height="98" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="42" y="272" class="amber">触发后：节点进入 MemoryPressure / DiskPressure，新 Pod 不再调度上来</text>
+  <text x="42" y="298" class="t">先杀 BestEffort，再杀用量超出 requests 的 Burstable；Guaranteed 最后。</text>
+  <text x="42" y="324" class="m">本次 kind 集群把 imagefs/nodefs/inodesFree 三个阈值设为 0%（避免测试集群抖动），不是上游默认值</text>
+</svg>

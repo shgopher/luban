@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">级联删除管不到的幽灵记录</title>
+  <desc id="desc">ownerReferences 只能级联删除 K8s 内部对象；如果服务在 MySQL 里也存了一份记录，删掉 MinerSet 后 K8s 侧干净但 DB 侧留下幽灵记录，要靠独立的 Cleaner 周期对账兜底。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#0f766e"/></marker>
+    <marker id="al" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+
+  <text x="24" y="28" class="b">双写必有对账：ownerReferences 只管 K8s 对象之间</text>
+  <rect x="210" y="48" width="260" height="48" rx="10" fill="#1d4ed8"/>
+  <text x="228" y="78" class="w">kubectl delete minerset ms-1</text>
+
+  <line x1="290" y1="96" x2="170" y2="140" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="390" y1="96" x2="510" y2="140" stroke="#b45309" stroke-width="2" marker-end="url(#al)"/>
+
+  <rect x="24" y="144" width="292" height="112" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="40" y="168" class="b">K8s 侧：级联删除生效</text>
+  <text x="40" y="194" class="t">MinerSet 删除</text>
+  <text x="40" y="216" class="t">Miner 按 ownerReferences 跟着删</text>
+  <text x="40" y="242" class="b">结果：干净 ✅</text>
+
+  <rect x="364" y="144" width="292" height="112" rx="10" fill="#fef3e2" stroke="#b45309"/>
+  <text x="380" y="168" class="amber">MySQL 侧：没有级联</text>
+  <text x="380" y="194" class="t">minersets 表那一行还在</text>
+  <text x="380" y="216" class="t">列表缓存 / 计费记录也还在</text>
+  <text x="380" y="242" class="amber">结果：幽灵记录 ❌</text>
+
+  <rect x="180" y="286" width="320" height="58" rx="10" fill="#0f766e"/>
+  <text x="198" y="310" class="w">Cleaner：每小时对账（client + store）</text>
+  <text x="198" y="332" class="w">K8s 没了 → 删 DB 里那一行</text>
+</svg>

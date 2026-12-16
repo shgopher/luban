@@ -1,0 +1,12 @@
+$ go version
+go version go1.27.1 darwin/arm64
+$ go test -v -timeout 60s ./...
+=== RUN   TestRunWaitsForCacheSync
+--- PASS: TestRunWaitsForCacheSync (0.21s)
+=== RUN   TestRateLimitAndForget
+--- PASS: TestRateLimitAndForget (0.12s)
+PASS
+ok  	github.com/shgopher/luban/tools/examples/7.19-informer	0.934s
+$ go run .
+first reconcile failed, requeues=1
+second reconcile ok, attempts=2 requeues=0 queue_len=0

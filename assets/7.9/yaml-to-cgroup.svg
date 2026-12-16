@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">YAML 的两个数字怎么变成 cgroup 文件值</title>
+  <desc id="desc">requests.cpu 变成 cpu.shares（cgroup v1）或 cpu.weight（v2），limits.cpu 变成 cfs_quota_us（v1）或 cpu.max（v2），limits.memory 变成 memory.limit_in_bytes 或 memory.max。实测 64Mi 对应 67108864 字节，100m 对应 10000 100000。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="28" class="b">kubelet 把 YAML 翻译成内核能懂的文件值；v1 与 v2 的文件名不同，口径一致</text>
+
+  <rect x="24" y="48" width="180" height="56" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="38" y="72" class="code">requests.cpu: 250m</text>
+  <text x="38" y="92" class="m">调度 reserv / 权重</text>
+  <rect x="250" y="48" width="200" height="56" rx="8" fill="#fff" stroke="#1d4ed8"/>
+  <text x="264" y="72" class="code">v1 cpu.shares = 256</text>
+  <text x="264" y="92" class="code">v2 cpu.weight ≈ 10</text>
+  <text x="470" y="80" class="m">250/1000×1024；不写时 shares=1024</text>
+
+  <rect x="24" y="122" width="180" height="56" rx="8" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="38" y="146" class="code">limits.cpu: 500m</text>
+  <text x="38" y="166" class="m">运行时硬顶</text>
+  <rect x="250" y="122" width="200" height="56" rx="8" fill="#fff" stroke="#1d4ed8"/>
+  <text x="264" y="146" class="code">v1 cfs_quota_us=50000</text>
+  <text x="264" y="166" class="code">v2 cpu.max=5000 100000</text>
+  <text x="470" y="154" class="m">周期固定 100ms，只改分子</text>
+
+  <rect x="24" y="196" width="180" height="56" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="38" y="220" class="code">limits.memory: 64Mi</text>
+  <text x="38" y="240" class="m">Mi 是 1024 进制</text>
+  <rect x="250" y="196" width="200" height="56" rx="8" fill="#fff" stroke="#1d4ed8"/>
+  <text x="264" y="220" class="code">v1 memory.limit_in_bytes</text>
+  <text x="264" y="240" class="code">v2 memory.max=67108864</text>
+  <text x="470" y="228" class="m">64×1024×1024，实测值</text>
+
+  <rect x="24" y="272" width="632" height="68" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="296" class="amber">单位坑：128Mi=134217728 字节，128M=128000000 字节，差 4.86%</text>
+  <text x="42" y="322" class="t">内存这种「差一点就 OOM」的资源，统一写 Mi / Gi，别写 M / G。</text>
+</svg>

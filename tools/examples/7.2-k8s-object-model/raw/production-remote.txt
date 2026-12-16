@@ -1,0 +1,135 @@
+
+### 0 环境与前置：kind v0.26.0 + kindest/node:v1.31.0，kubectl v1.31.0
+$ kubectl --context kind-d72 version --output=yaml
+clientVersion:
+  buildDate: "2024-08-13T07:37:34Z"
+  compiler: gc
+  gitCommit: 9edcffcde5595e8a5b1a35f88c421764e575afce
+  gitTreeState: clean
+  gitVersion: v1.31.0
+  goVersion: go1.22.5
+  major: "1"
+  minor: "31"
+  platform: linux/amd64
+kustomizeVersion: v5.4.2
+serverVersion:
+  buildDate: "2024-12-11T21:38:09Z"
+  compiler: gc
+  gitCommit: 9edcffcde5595e8a5b1a35f88c421764e575afce
+  gitTreeState: clean
+  gitVersion: v1.31.0
+  goVersion: go1.22.5
+  major: "1"
+  minor: "31"
+  platform: linux/amd64
+
+$ kubectl --context kind-d72 get nodes
+NAME                STATUS   ROLES           AGE    VERSION
+d72-control-plane   Ready    control-plane   5m3s   v1.31.0
+
+### 1 重建本示例自己的命名空间
+$ kubectl --context kind-d72 delete ns d72-demo --ignore-not-found --wait=true
+namespace "d72-demo" deleted
+$ kubectl --context kind-d72 create ns d72-demo
+namespace/d72-demo created
+
+### 2 三层套娃：Deployment → ReplicaSet → Pod，ownerReferences 串起来
+$ kubectl --context kind-d72 -n d72-demo apply -f /root/luban72-verify-20261215/production/../manifests/deploy-web.yaml
+deployment.apps/web created
+$ kubectl --context kind-d72 -n d72-demo rollout status deploy/web --timeout=90s
+Waiting for deployment "web" rollout to finish: 0 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "web" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "web" rollout to finish: 2 of 3 updated replicas are available...
+deployment "web" successfully rolled out
+$ kubectl --context kind-d72 -n d72-demo get deploy web -o jsonpath=deploy.generation={.metadata.generation} deploy.rs={.status.replicas}{"\n"}
+deploy.generation=1 deploy.rs=3
+
+$ kubectl --context kind-d72 -n d72-demo get rs -l app=d72web -o jsonpath={range .items[*]}RS {.metadata.name} replicas={.spec.replicas} owner={.metadata.ownerReferences[0].kind}/{.metadata.ownerReferences[0].name}{"\n"}{end}
+RS web-7b657b9447 replicas=3 owner=Deployment/web
+
+$ kubectl --context kind-d72 -n d72-demo get pods -l app=d72web -o jsonpath={range .items[*]}POD {.metadata.name} owner={.metadata.ownerReferences[0].kind}/{.metadata.ownerReferences[0].name}{"\n"}{end}
+POD web-7b657b9447-29gq5 owner=ReplicaSet/web-7b657b9447
+POD web-7b657b9447-db6dv owner=ReplicaSet/web-7b657b9447
+POD web-7b657b9447-xsd79 owner=ReplicaSet/web-7b657b9447
+
+### 3 手写 Pod 被认领：删掉它，ReplicaSet 按差额补回自己的
+$ kubectl --context kind-d72 -n d72-demo apply -f /root/luban72-verify-20261215/production/../manifests/manual-pod.yaml
+pod/web-debug created
+$ kubectl --context kind-d72 -n d72-demo get pods -l app=d72web -o jsonpath={range .items[*]}{.metadata.name}{"\n"}{end}
+web-7b657b9447-29gq5
+web-7b657b9447-db6dv
+web-7b657b9447-xsd79
+web-debug
+$ kubectl --context kind-d72 -n d72-demo delete pod web-debug
+pod "web-debug" deleted
+$ kubectl --context kind-d72 -n d72-demo get pods -l app=d72web -o jsonpath={range .items[*]}{.metadata.name}{"\n"}{end}
+web-7b657b9447-29gq5
+web-7b657b9447-db6dv
+web-7b657b9447-xsd79
+
+### 4 改模板：generation +1，旧 RS 缩到 0 但保留，新 RS 顶上
+$ kubectl --context kind-d72 -n d72-demo apply -f /root/luban72-verify-20261215/production/../manifests/deploy-web-v2.yaml
+deployment.apps/web configured
+$ kubectl --context kind-d72 -n d72-demo rollout status deploy/web --timeout=90s
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+deployment "web" successfully rolled out
+$ kubectl --context kind-d72 -n d72-demo get deploy web -o jsonpath=generation={.metadata.generation} observedGeneration={.status.observedGeneration}{"\n"}
+generation=2 observedGeneration=2
+
+$ kubectl --context kind-d72 -n d72-demo get rs -l app=d72web -o jsonpath={range .items[*]}RS {.metadata.name} replicas={.spec.replicas} image={.spec.template.spec.containers[0].image}{"\n"}{end}
+RS web-7b657b9447 replicas=0 image=nginx:1.27-alpine
+RS web-7c9c6f86fd replicas=3 image=nginx:1.28-alpine
+
+### 5 失败路径一：改 selector 被 API server 当场拒绝（field is immutable）
+$ kubectl --context kind-d72 -n d72-demo apply -f /root/luban72-verify-20261215/production/../manifests/bad-selector.yaml
+The Deployment "web" is invalid: spec.selector: Invalid value: v1.LabelSelector{MatchLabels:map[string]string{"app":"d72web-changed"}, MatchExpressions:[]v1.LabelSelectorRequirement(nil)}: field is immutable
+
+### 6 失败路径二：apply 成功不等于可用，坏镜像让 rollout 超时
+$ kubectl --context kind-d72 -n d72-demo apply -f /root/luban72-verify-20261215/production/../manifests/bad-image.yaml
+deployment.apps/badweb created
+$ kubectl --context kind-d72 -n d72-demo rollout status deploy/badweb --timeout=12s
+Waiting for deployment "badweb" rollout to finish: 0 of 1 updated replicas are available...
+error: timed out waiting for the condition
+$ kubectl --context kind-d72 -n d72-demo get pods -l app=d72bad -o custom-columns=NAME:.metadata.name,REASON:.status.containerStatuses[0].state.waiting.reason
+NAME                     REASON
+badweb-c59b7fc95-w4ffg   ErrImagePull
+
+### 7 Job：completions=4 parallelism=2，DESIRED 是 completions
+$ kubectl --context kind-d72 -n d72-demo apply -f /root/luban72-verify-20261215/production/../manifests/job-batch.yaml
+job.batch/batch created
+$ kubectl --context kind-d72 -n d72-demo get job batch -o jsonpath=DESIRED={.spec.completions} PARALLELISM={.spec.parallelism} SELECTOR={.spec.selector}{"\n"}
+DESIRED=4 PARALLELISM=2 SELECTOR={"matchLabels":{"batch.kubernetes.io/controller-uid":"7a2df05b-9752-41e7-8b33-090c48ca57d1"}}
+$ kubectl --context kind-d72 -n d72-demo wait --for=condition=Complete job/batch --timeout=120s
+job.batch/batch condition met
+$ kubectl --context kind-d72 -n d72-demo get job batch -o jsonpath=SUCCEEDED={.status.succeeded}{"\n"}
+SUCCEEDED=4
+
+### 8 可退：删坏部署、回滚到上一版模板，等 rollout 才收工
+$ kubectl --context kind-d72 -n d72-demo delete deploy badweb --ignore-not-found
+deployment.apps "badweb" deleted
+$ kubectl --context kind-d72 -n d72-demo apply -f /root/luban72-verify-20261215/production/../manifests/deploy-web.yaml
+deployment.apps/web configured
+$ kubectl --context kind-d72 -n d72-demo rollout status deploy/web --timeout=90s
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 2 out of 3 new replicas have been updated...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "web" rollout to finish: 1 old replicas are pending termination...
+deployment "web" successfully rolled out
+$ kubectl --context kind-d72 -n d72-demo get deploy web -o jsonpath=replicas={.spec.replicas} image={.spec.template.spec.containers[0].image}{"\n"}
+replicas=3 image=nginx:1.27-alpine
+
+### 9 收尾：本示例只删自己创建的命名空间
+$ kubectl --context kind-d72 delete ns d72-demo --ignore-not-found --wait=true
+namespace "d72-demo" deleted

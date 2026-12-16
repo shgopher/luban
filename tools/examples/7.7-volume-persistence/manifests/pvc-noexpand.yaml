@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: noexpand
+  namespace: l77-demo
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: l77-noexpand
+  resources:
+    requests:
+      storage: 1Gi

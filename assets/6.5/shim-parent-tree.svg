@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-label="远程实测的容器进程父链：sleep 的父进程是 containerd-shim-runc-v2，再往上是 systemd 1 号进程，containerd 与 dockerd 都不在父链上">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">实测父链：容器的爸爸是 shim，不是 containerd</text>
+
+    <rect x="230" y="52" width="300" height="50" rx="6" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="244" y="74" font-weight="700" fill="#1d4ed8">systemd  (pid=1)</text>
+    <text x="244" y="92" font-size="11">父链的顶端</text>
+
+    <path d="M380 102 L380 132" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+
+    <rect x="190" y="132" width="380" height="56" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="204" y="156" font-weight="700" fill="#0f766e">containerd-shim-runc-v2  (pid=3121269)</text>
+    <text x="204" y="176" font-size="11">-namespace moby -id c1bf184d0610…  ← 容器的直接父进程</text>
+
+    <path d="M380 188 L380 218" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+
+    <rect x="230" y="218" width="300" height="50" rx="6" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="244" y="240" font-weight="700" fill="#b45309">sleep 3000  (pid=3121347)</text>
+    <text x="244" y="258" font-size="11">容器 1 号进程 · NSpid: 3121347 / 1</text>
+
+    <!-- 旁注：containerd / dockerd 不在链上 -->
+    <rect x="24" y="120" width="140" height="120" rx="6" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="36" y="144" font-weight="700">不在父链上</text>
+    <text x="36" y="168" font-size="12">containerd</text>
+    <text x="36" y="190" font-size="12">dockerd</text>
+    <text x="36" y="218" font-size="11" fill="#b45309">重启它们</text>
+    <text x="36" y="234" font-size="11" fill="#b45309">容器照跑</text>
+
+    <!-- namespace inode 对照 -->
+    <rect x="24" y="286" width="632" height="74" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="40" y="310" font-weight="700" fill="#0f766e">同一时刻的 namespace 视野（inode 不同 = 隔离）</text>
+    <text x="40" y="332" font-size="12">宿主 uts:[4026531838]  →  容器 uts:[4026533575]</text>
+    <text x="40" y="352" font-size="12">宿主 pid:[4026531836]  →  容器 pid:[4026533577]</text>
+  </g>
+  <defs>
+    <marker id="teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+    <marker id="amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

@@ -1,0 +1,6 @@
+原容器写两份数据： map[/tmp/cache.txt:可写层数据] 卷: map[/data/persist.txt:卷里的数据]
+删容器重建后：可写层 = map[]  卷 = map[/data/persist.txt:卷里的数据]
+  读 /data/persist.txt = 卷里的数据
+  读 /tmp/cache.txt = "" (存在=false)
+名字解析：svc-web -> 10.244.1.7
+Pod 换 IP 后：svc-web -> 10.244.1.9  调用方代码没改

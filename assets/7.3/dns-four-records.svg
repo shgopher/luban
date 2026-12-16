@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">四类 Service DNS 记录各自解析出什么</title>
+  <desc id="desc">ClusterIP Service 的 A 记录解析到虚拟 IP；Headless Service 解析到全部就绪 Pod IP；声明了 hostname 与 subdomain 的 Pod 有独立主机名记录；Pod 自身也有 dashed-ip 形式记录。ExternalName 只返回 CNAME，不做转发。</desc>
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <style>
+    .t{font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+    .amber{font:bold 11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">同一个 Service，DNS 记录回答四类不同的问题</text>
+
+  <rect x="24" y="48" width="300" height="56" rx="9" fill="#1d4ed8"/>
+  <text x="40" y="70" class="w">ClusterIP：web.d73-demo.svc.cluster.local</text>
+  <text x="40" y="90" class="m">→ 10.96.69.232（虚拟 IP，再由 kube-proxy 选后端）</text>
+
+  <rect x="356" y="48" width="300" height="56" rx="9" fill="#0f766e"/>
+  <text x="372" y="70" class="w">Headless：web-headless.d73-demo.svc.cluster.local</text>
+  <text x="372" y="90" class="m">→ 3 个 Pod IP 全返回（客户端自己选一个）</text>
+
+  <rect x="24" y="132" width="300" height="70" rx="9" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="40" y="154" class="w" fill="#0f766e">Headless + hostname + subdomain</text>
+  <text x="40" y="173" class="code">busybox-1.default-subdomain.d73-demo.svc...</text>
+  <text x="40" y="192" class="t">→ 只返回这一个 Pod 的 IP</text>
+
+  <rect x="356" y="132" width="300" height="70" rx="9" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="372" y="154" class="w" fill="#0f766e">Pod 自身记录</text>
+  <text x="372" y="173" class="code">10-244-0-36.d73-demo.pod.cluster.local</text>
+  <text x="372" y="192" class="t">→ 该 Pod 的 IP（把点换成连字符）</text>
+
+  <rect x="24" y="230" width="632" height="58" rx="9" fill="#fff7ed" stroke="#b45309"/>
+  <text x="40" y="252" class="amber">ExternalName：ext-db.d73-demo.svc.cluster.local → CNAME db.example.com</text>
+  <text x="40" y="274" class="t">控制面只回一条 CNAME，没有 Pod、没有代理、没有负载均衡；目标域名从 Pod 内解析不了就报 bad address。</text>
+
+  <rect x="24" y="310" width="632" height="48" rx="9" fill="#fcfbf8" stroke="#1d4ed8"/>
+  <text x="40" y="330" class="t">有状态副本要互访时记 DNS 名，不要缓存解析出的 Pod IP：Headless 记录名不变，地址会随 Pod 重建而变。</text>
+  <text x="40" y="348" class="m">Pod 的 /etc/hosts 由 kubelet 单独挂载，容器 commit 成镜像后不会带着它走。</text>
+</svg>

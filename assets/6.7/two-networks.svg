@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="Pod 网络给每个 Pod 一个可路由 IP，Service 网络是虚拟 IP 靠转发规则落到 Pod，外部经 LB 或 NodePort 进 Service">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <defs>
+    <marker id="ar3" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700" fill="#0f766e">两张网各管一段：Pod IP 会变，Service IP 不变</text>
+
+    <rect x="24" y="52" width="150" height="56" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="38" y="76" font-weight="700">外部客户端</text>
+    <text x="38" y="98" font-size="12">浏览器 / 其他服务</text>
+
+    <path d="M178 80 L214 80" stroke="#0f766e" stroke-width="2" marker-end="url(#ar3)"/>
+    <text x="170" y="72" font-size="11" fill="#0f766e">公网 IP</text>
+
+    <rect x="218" y="52" width="210" height="56" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="232" y="76" font-weight="700" fill="#1d4ed8">Service 网络（虚拟 IP）</text>
+    <text x="232" y="98" font-size="12">ClusterIP 10.96.x.x · 不落任何网卡</text>
+
+    <path d="M432 80 L468 80" stroke="#0f766e" stroke-width="2" marker-end="url(#ar3)"/>
+    <text x="430" y="72" font-size="11" fill="#0f766e">转发规则</text>
+
+    <rect x="472" y="52" width="184" height="56" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="486" y="76" font-weight="700" fill="#b45309">kube-proxy / eBPF</text>
+    <text x="486" y="98" font-size="12">iptables/IPVS 选一个后端</text>
+
+    <path d="M564 112 L564 148" stroke="#0f766e" stroke-width="2" marker-end="url(#ar3)"/>
+    <text x="500" y="140" font-size="11" fill="#0f766e">Pod 网络（CNI 分配，可路由）</text>
+
+    <rect x="300" y="156" width="356" height="150" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="316" y="182" font-weight="700" fill="#0f766e">Pod IP — 每次重建都会变</text>
+    <rect x="316" y="196" width="150" height="44" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="328" y="216" font-size="12">web-abc (Pod)</text>
+    <text x="328" y="234" font-size="12">10.244.1.7:8080</text>
+    <rect x="482" y="196" width="150" height="44" rx="6" fill="#fef3c7" stroke="#b45309"/>
+    <text x="494" y="216" font-size="12">web-xyz (新 Pod)</text>
+    <text x="494" y="234" font-size="12">10.244.2.9:8080</text>
+    <text x="316" y="272" font-size="12">同节点：veth pair + 网桥　跨节点：VXLAN 封装 / BGP 宣告</text>
+    <text x="316" y="294" font-size="12">CNI（容器网络接口插件）负责给 Pod 发 IP、连网桥</text>
+
+    <line x1="24" y1="326" x2="656" y2="326" stroke="#e5e7eb" stroke-width="1.5"/>
+    <text x="28" y="352" font-weight="700" fill="#b45309">本地实测（Docker Desktop）：bridge 子网 172.17.0.0/16，MTU 65535</text>
+    <text x="28" y="378" font-size="13">自定义网络里按容器名解析：l67-web → 172.19.0.2；改名不改代码，正对应 Service 名字解析</text>
+    <text x="28" y="400" font-size="12" fill="#0f766e">生产物理网卡 MTU 通常 1500，VXLAN 封装占约 50 字节，别照搬 65535</text>
+  </g>
+</svg>

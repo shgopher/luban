@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">回滚不是回退版本号，而是再写一次旧模板</title>
+  <desc id="desc">revision 从 1 到 2 到 3 递增；rollout undo 把模板改回旧版本，但自身是一次新的 PATCH，所以 revision 继续加到 4，而不是回到 2。Deployment 靠保留的旧 ReplicaSet 恢复，DS/STS 靠 ControllerRevision。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">每次改模板 +1，undo 也是改模板</text>
+
+  <line x1="60" y1="100" x2="620" y2="100" stroke="#1d4ed8" stroke-width="2"/>
+  <circle cx="100" cy="100" r="16" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="94" y="105" class="b">1</text>
+  <text x="76" y="142" class="t">create</text>
+  <text x="70" y="160" class="code">web:1.4.2</text>
+
+  <circle cx="260" cy="100" r="16" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="254" y="105" class="b">2</text>
+  <text x="232" y="142" class="t">set image</text>
+  <text x="226" y="160" class="code">web:1.5.0</text>
+
+  <circle cx="420" cy="100" r="16" fill="#fff" stroke="#b45309"/>
+  <text x="414" y="105" class="b">3</text>
+  <text x="392" y="142" class="t">坏镜像</text>
+  <text x="382" y="160" class="code">web:9.9.9</text>
+
+  <circle cx="580" cy="100" r="16" fill="#fef3c7" stroke="#b45309"/>
+  <text x="574" y="105" class="b">4</text>
+  <text x="548" y="142" class="t">undo --to-revision=2</text>
+  <text x="552" y="160" class="code">web:1.5.0</text>
+
+  <rect x="24" y="194" width="632" height="146" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="40" y="220" class="b">回滚做的三件事</text>
+  <text x="40" y="246" class="t">① 拿 revision 2 的 Pod 模板，对当前 Deployment 打一次 PATCH；</text>
+  <text x="40" y="270" class="t">② 控制器把旧 RS 扩回、当前 RS 缩到 0（旧 RS 已被清理就按模板新建）；</text>
+  <text x="40" y="294" class="t">③ 集群里的镜像回到 1.5.0，revision 却从 3 变成 4。</text>
+  <text x="40" y="322" class="amber">它不碰 YAML 文件，也不碰数据库——两样都要另行处理。</text>
+</svg>

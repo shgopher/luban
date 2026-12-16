@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">一个请求要过的三道门：认证、授权、准入</title>
+  <desc id="desc">请求先过认证门回答你是谁，失败为 401；再过授权门回答你能对什么资源做什么动作，失败为 403；最后过准入门决定是否改写或拒绝。R BAC 只负责第二道门。</desc>
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">一个 kubectl 请求，先认人，再看权限，最后才轮到要不要改写</text>
+
+  <rect x="24" y="56" width="196" height="120" rx="10" fill="#e7f5f2" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="82" class="b">门 1 · 认证</text>
+  <text x="40" y="106" class="t">问：你是谁？</text>
+  <text x="40" y="128" class="m">证书 CN / token / OIDC</text>
+  <text x="40" y="148" class="m">认出来 → 一个身份字符串</text>
+  <text x="40" y="168" class="amber">认不出 → 401 Unauthorized</text>
+
+  <line x1="224" y1="116" x2="248" y2="116" stroke="#1f2937" stroke-width="2" marker-end="url(#ar)"/>
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1f2937"/></marker></defs>
+
+  <rect x="250" y="56" width="196" height="120" rx="10" fill="#e7f5f2" stroke="#0f766e" stroke-width="2"/>
+  <text x="266" y="82" class="b">门 2 · 授权</text>
+  <text x="266" y="106" class="t">问：你能做什么？</text>
+  <text x="266" y="128" class="m">RBAC 的 Role 绑定在这里生效</text>
+  <text x="266" y="148" class="m">放行 → 进下一道门</text>
+  <text x="266" y="168" class="amber">拒绝 → 403 Forbidden</text>
+
+  <line x1="450" y1="116" x2="474" y2="116" stroke="#1f2937" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="476" y="56" width="180" height="120" rx="10" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="492" y="82" class="b">门 3 · 准入</text>
+  <text x="492" y="106" class="t">问：要不要改写？</text>
+  <text x="492" y="128" class="m">内置插件 + webhook</text>
+  <text x="492" y="148" class="m">可改对象、可自定义拒绝语</text>
+  <text x="492" y="168" class="code">如校验标签、注入 sidecar</text>
+
+  <rect x="24" y="204" width="632" height="62" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="40" y="228" class="amber">实测反直觉点（远程 v1.31.0）</text>
+  <text x="40" y="252" class="t">不带 token 的请求被当成 system:anonymous，授权门给出 403；带坏 token 才是认证门直接 401。</text>
+
+  <rect x="24" y="284" width="632" height="76" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="40" y="308" class="b">排障口诀</text>
+  <text x="40" y="332" class="t">401 去查证书、token、kubeconfig 指向；403 去查 Role / RoleBinding 的 subjects、verbs、namespace。</text>
+  <text x="40" y="352" class="m">两条线混着查，是当前最常见的排障弯路。</text>
+</svg>

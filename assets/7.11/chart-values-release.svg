@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-label="Chart 模板与 Values 参数经过 Helm 渲染成 Release，Release 存进集群 Secret 并带版本历史">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="34" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">Chart + Values → Release</text>
+  <rect x="24" y="60" width="180" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="38" y="86" font-family="system-ui,sans-serif" font-size="15" fill="#0f766e" font-weight="bold">Chart（打包目录）</text>
+  <text x="38" y="112" font-family="monospace" font-size="12" fill="#334155">Chart.yaml</text>
+  <text x="38" y="132" font-family="monospace" font-size="12" fill="#334155">values.yaml（默认值）</text>
+  <text x="38" y="152" font-family="monospace" font-size="12" fill="#334155">templates/*.yaml</text>
+  <text x="38" y="172" font-family="monospace" font-size="12" fill="#334155">crds/</text>
+  <text x="38" y="194" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">结构固定，参数留空</text>
+
+  <rect x="250" y="60" width="160" height="150" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="264" y="86" font-family="system-ui,sans-serif" font-size="15" fill="#b45309" font-weight="bold">Values（本次答案）</text>
+  <text x="264" y="112" font-family="monospace" font-size="12" fill="#334155">replicaCount: 3</text>
+  <text x="264" y="132" font-family="monospace" font-size="12" fill="#334155">image.tag: "1.36"</text>
+  <text x="264" y="154" font-family="system-ui,sans-serif" font-size="11" fill="#334155">覆盖默认值，不改模板</text>
+  <text x="264" y="178" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">拼错 key = 没设置</text>
+
+  <path d="M204 135 L246 135" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <path d="M410 135 L452 135" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+
+  <rect x="456" y="60" width="200" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="470" y="86" font-family="system-ui,sans-serif" font-size="15" fill="#1d4ed8" font-weight="bold">Release（一次安装）</text>
+  <text x="470" y="112" font-family="system-ui,sans-serif" font-size="12" fill="#334155">渲染后的 K8s 清单</text>
+  <text x="470" y="132" font-family="system-ui,sans-serif" font-size="12" fill="#334155">revision 历史</text>
+  <text x="470" y="152" font-family="monospace" font-size="11" fill="#334155">sh.helm.release.v1.*</text>
+  <text x="470" y="176" font-family="system-ui,sans-serif" font-size="11" fill="#334155">存在集群 Secret 里</text>
+  <text x="470" y="196" font-family="system-ui,sans-serif" font-size="11" fill="#1d4ed8">因此能回滚</text>
+
+  <text x="24" y="250" font-family="system-ui,sans-serif" font-size="13" fill="#334155">同一个 Chart + 不同 Values = 不同 Release；模板负责结构，Values 负责差异。</text>
+  <text x="24" y="274" font-family="system-ui,sans-serif" font-size="12" fill="#b45309">Release 不是目录里的文件，是集群里可查询、可回滚的一条记录。</text>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L0,6 L6,3 z" fill="#0f766e"/></marker></defs>
+</svg>

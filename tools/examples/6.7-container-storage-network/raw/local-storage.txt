@@ -1,0 +1,52 @@
+=== ENV ===
+Darwin shgopher-mac-air-2020.local 24.6.0 Darwin Kernel Version 24.6.0: Mon Jul 14 11:30:34 PDT 2025; root:xnu-11417.140.69~1/RELEASE_ARM64_T8103 arm64
+Docker version 29.9.2, build a82e528
+storage driver: overlayfs
+
+=== A. 命名卷 vs 可写层：容器删除后谁还在 ===
+luban67-data
+0b1e78bc04b0d21315954a0d41a4944467c82f432c61d8fedad0b339be3e3adf
+--- 容器内的两份数据 ---
+/data/persist.txt = 卷里的数据-persist
+/tmp/ephemeral.txt = 可写层数据-ephemeral
+--- rm 容器后，新容器挂同名卷 ---
+新容器 /data/persist.txt = 卷里的数据-persist
+新容器 /tmp/ephemeral.txt = MISSING(可写层已随容器消失)
+
+=== B. bind mount：容器写入 = 宿主写入 ===
+Read-only file system (os error 30)/tmp/l67-storage.sh: line 26: /root/luban67-20261216/hostdir/shared.txt: No such file or directory
+4ffac23ec2c8136621cb8ef0f9dbd60780ebcb8f213673c1eb411132b690d943
+docker: Error response from daemon: mounts denied: 
+The path /root/luban67-20261216/hostdir is not shared from the host and is not known to Docker.
+You can configure shared paths from Docker -> Preferences... -> Resources -> File Sharing.
+See https://docs.docker.com/go/mac-file-sharing/ for more info.
+
+Run 'docker run --help' for more information
+--- 容器读宿主文件 ---
+Error response from daemon: container 4ffac23ec2c8136621cb8ef0f9dbd60780ebcb8f213673c1eb411132b690d943 is not running
+--- 容器写一行 ---
+Error response from daemon: container 4ffac23ec2c8136621cb8ef0f9dbd60780ebcb8f213673c1eb411132b690d943 is not running
+--- 宿主再读同一文件 ---
+宿主看到:
+cat: /root/luban67-20261216/hostdir/shared.txt: No such file or directory--- inode 对比（同一份数据）---
+宿主 inode: stat: illegal option -- c
+usage: stat [-FLnq] [-f format | -l | -r | -s | -x] [-t timefmt] [file ...]
+容器 inode: Error response from daemon: container 4ffac23ec2c8136621cb8ef0f9dbd60780ebcb8f213673c1eb411132b690d943 is not running
+
+=== C. docker commit 不带走卷内容，但保留挂载点空目录 ===
+ee3473c493e69eabdf5a5290c9bc5eb246c2dad3d20af4a64f60dac4d2e78485
+--- 容器内现状 ---
+/data/secret.txt = 卷里的秘密-secret
+/layer.txt = 可写层普通文件
+--- commit 成镜像，再用镜像起新容器（不挂卷）---
+镜像里 /data 目录内容:
+total 8
+drwxr-xr-x    2 root     root          4096 Dec 16 05:30 .
+drwxr-xr-x    1 root     root          4096 Dec 16 05:30 ..
+镜像里 /layer.txt = 可写层普通文件
+镜像里 /emptymount 存在=YES
+
+=== D. docker system df -v 看卷占用 ===
+
+=== CLEANUP 自建资源 ===
+cleanup done

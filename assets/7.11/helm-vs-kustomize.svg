@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 260" role="img" aria-label="差异来自参数选 Helm，差异来自结构选 Kustomize，两者可组合：Helm 出基础 chart，Kustomize 叠加环境补丁">
+  <rect width="680" height="260" fill="#fcfbf8"/>
+  <text x="24" y="32" font-family="system-ui,sans-serif" font-size="18" fill="#0f766e" font-weight="bold">按差异来源选工具</text>
+
+  <rect x="24" y="56" width="300" height="120" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="82" font-family="system-ui,sans-serif" font-size="15" fill="#0f766e" font-weight="bold">Helm：差异来自参数</text>
+  <text x="40" y="106" font-family="system-ui,sans-serif" font-size="12" fill="#334155">副本数、镜像 tag、域名</text>
+  <text x="40" y="128" font-family="monospace" font-size="11" fill="#334155">replicas: 1 → 3</text>
+  <text x="40" y="150" font-family="monospace" font-size="11" fill="#334155">image.tag: alpine → 1.36</text>
+  <text x="40" y="170" font-family="system-ui,sans-serif" font-size="11" fill="#1d4ed8">有 release 历史和一键回滚</text>
+
+  <rect x="356" y="56" width="300" height="120" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="372" y="82" font-family="system-ui,sans-serif" font-size="15" fill="#b45309" font-weight="bold">Kustomize：差异来自结构</text>
+  <text x="372" y="106" font-family="system-ui,sans-serif" font-size="12" fill="#334155">加 sidecar、改注解、换补丁</text>
+  <text x="372" y="128" font-family="monospace" font-size="11" fill="#334155">base: 1 个容器</text>
+  <text x="372" y="150" font-family="monospace" font-size="11" fill="#334155">overlay: 2 个容器</text>
+  <text x="372" y="170" font-family="system-ui,sans-serif" font-size="11" fill="#b45309">不改 base，只叠加 patch</text>
+
+  <rect x="24" y="196" width="632" height="44" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="38" y="223" font-family="system-ui,sans-serif" font-size="12" fill="#1d4ed8">组合用法：平台团队出 chart 与 schema，业务团队写 values，最后一层环境结构差异用 overlay 补丁。</text>
+</svg>

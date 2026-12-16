@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">NodePort 非对称路径与 0x4000 SNAT 标记</title>
+  <desc id="desc">客户端把包发到 node2 的 NodePort，node2 转发给 node1 上的 Pod；如果 Pod 直接把回复发给客户端，客户端会看到请求发往 node2 而回复来自 node1 并丢弃。kube-proxy 给 DNAT 过的包打 0x4000 标记，在 POSTROUTING 做 MASQUERADE，让回复原路回 node2。externalTrafficPolicy Local 通过只转本机 Pod 避免 SNAT 从而保留源 IP。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .t{font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+    .amber{font:bold 11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+    <marker id="aw" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#b45309"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">NodePort 为什么必须 SNAT：回复不走原路，客户端会丢包</text>
+
+  <rect x="24" y="140" width="112" height="52" rx="9" fill="#1d4ed8"/>
+  <text x="40" y="162" class="w">client</text>
+  <text x="40" y="180" class="code">198.51.100.9</text>
+
+  <rect x="274" y="56" width="130" height="54" rx="9" fill="#0f766e"/>
+  <text x="292" y="78" class="w">node2</text>
+  <text x="292" y="96" class="m">NodePort 30080</text>
+
+  <rect x="274" y="214" width="150" height="58" rx="9" fill="#0f766e"/>
+  <text x="290" y="236" class="w">node1</text>
+  <text x="290" y="256" class="m">Pod 10.244.0.37:80</text>
+
+  <line x1="136" y1="160" x2="270" y2="88" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="150" y="110" class="m">① 请求发 node2:30080</text>
+
+  <line x1="338" y1="110" x2="338" y2="210" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="348" y="150" class="m">② DNAT → Pod</text>
+  <text x="348" y="168" class="amber">包里带 0x4000 标记</text>
+
+  <path d="M 136 192 C 190 250 230 250 274 245" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#aw)"/>
+  <text x="150" y="250" class="amber">③ 若直连回复：源 = node1</text>
+  <text x="56" y="270" class="t">client 只认「发给 node2 的回包来自 node2」，丢弃</text>
+
+  <rect x="458" y="52" width="198" height="72" rx="9" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="474" y="74" class="w" fill="#0f766e">POSTROUTING 看到 0x4000</text>
+  <text x="474" y="94" class="t">把源改成 node2 的 CNI 网桥/节点 IP</text>
+  <text x="474" y="112" class="amber">回复原路回 node2 → client</text>
+
+  <rect x="458" y="150" width="198" height="84" rx="9" fill="#fff7ed" stroke="#b45309"/>
+  <text x="474" y="172" class="amber">externalTrafficPolicy: Local</text>
+  <text x="474" y="192" class="t">只转本机 Pod：无需 SNAT，保留源 IP</text>
+  <text x="474" y="212" class="t">代价：本机没 Pod 就丢包，分布不均</text>
+
+  <rect x="24" y="294" width="632" height="32" rx="8" fill="#fcfbf8" stroke="#1d4ed8"/>
+  <text x="40" y="315" class="code">KUBE-POSTROUTING: ! --mark 0x4000/0x4000 → RETURN；带标记 → MASQUERADE（真实 iptables-save 输出）</text>
+</svg>

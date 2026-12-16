@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="同一份数据写在可写层和命名卷里，删除容器重建后只有卷里的数据还在">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="32" font-size="18" font-weight="700" fill="#0f766e">数据活多久，取决于它在哪一层，不取决于容器</text>
+
+    <text x="28" y="62" font-weight="700" fill="#b45309">第 1 步 · db-1 容器写两份数据</text>
+    <rect x="24" y="72" width="290" height="86" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="40" y="96" font-weight="700" fill="#b45309">可写层（容器自己的）</text>
+    <text x="40" y="122">/tmp/cache.txt = 可写层数据</text>
+    <text x="40" y="146" font-size="12">随容器创建、随容器删除</text>
+
+    <rect x="366" y="72" width="290" height="86" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="382" y="96" font-weight="700" fill="#1d4ed8">命名卷 luban67-data（容器外）</text>
+    <text x="382" y="122">/data/persist.txt = 卷里的数据</text>
+    <text x="382" y="146" font-size="12">容器删了，卷还在节点上</text>
+
+    <path d="M340 166 L340 200" stroke="#0f766e" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="352" y="192" font-size="12" fill="#0f766e">docker rm db-1 → 再建 new-db-1 挂同一个卷</text>
+
+    <text x="28" y="226" font-weight="700" fill="#b45309">第 2 步 · 新容器读同一份路径</text>
+    <rect x="24" y="236" width="290" height="86" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+    <text x="40" y="260" font-weight="700" fill="#b45309">可写层：空</text>
+    <text x="40" y="288">读 /tmp/cache.txt</text>
+    <text x="40" y="312" font-weight="700" fill="#b45309">MISSING — 数据丢了</text>
+
+    <rect x="366" y="236" width="290" height="86" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="382" y="260" font-weight="700" fill="#1d4ed8">卷：原样</text>
+    <text x="382" y="288">读 /data/persist.txt</text>
+    <text x="382" y="312" font-weight="700" fill="#1d4ed8">卷里的数据 — 还在</text>
+  </g>
+</svg>

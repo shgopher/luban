@@ -1,0 +1,30 @@
+=== before（2026-12-15 安装前首轮真实回显）: kubectl top nodes ===
+error: Metrics API not available
+rc=1
+=== before（2026-12-15 安装前首轮真实回显）: apiservice ===
+Error from server (NotFound): apiservices.apiregistration.k8s.io "v1beta1.metrics.k8s.io" not found
+rc=1
+=== install（重放：对象已存在，故显示 unchanged / configured） ===
+f103539a54ed72efe66616afc74a8bfaed651703cb3918797599046af5617441  /tmp/luban715-metrics-server-v0.7.2.yaml
+serviceaccount/metrics-server unchanged
+clusterrole.rbac.authorization.k8s.io/system:aggregated-metrics-reader unchanged
+clusterrole.rbac.authorization.k8s.io/system:metrics-server unchanged
+rolebinding.rbac.authorization.k8s.io/metrics-server-auth-reader unchanged
+clusterrolebinding.rbac.authorization.k8s.io/metrics-server:system:auth-delegator unchanged
+clusterrolebinding.rbac.authorization.k8s.io/system:metrics-server unchanged
+service/metrics-server unchanged
+deployment.apps/metrics-server configured
+apiservice.apiregistration.k8s.io/v1beta1.metrics.k8s.io unchanged
+=== rollout ===
+deployment "metrics-server" successfully rolled out
+=== after: apiservice ===
+NAME                     AVAILABLE   MESSAGE
+v1beta1.metrics.k8s.io   True        all checks passed
+=== apiservice spec ===
+metrics.k8s.io/v1beta1 -> service kube-system/metrics-server:443
+=== after: kubectl top nodes ===
+NAME                CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%   
+d78-control-plane   94m          9%     709Mi           36%       
+d78-worker          127m         12%    427Mi           21%       
+=== raw metrics api ===
+{"kind":"NodeMetricsList","apiVersion":"metrics.k8s.io/v1beta1","items":[{"node":"d78-control-plane","cpu":"201572227n","memory":"749012Ki"},{"node":"d78-worker","cpu":"139768178n","memory":"431640Ki"}]}

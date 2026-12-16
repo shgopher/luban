@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pvc-bad
+  namespace: l77-demo
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: no-such-sc
+  resources:
+    requests:
+      storage: 1Gi

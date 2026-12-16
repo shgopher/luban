@@ -1,0 +1,16 @@
+=== OVERWRITE app2:v1 with new content ===
+sha256:22c3a28bb8092bc2112c9bf42ebf3fea4ede966ebdb4a29ba14c4b056c37400a
+v1: digest: sha256:22c3a28bb8092bc2112c9bf42ebf3fea4ede966ebdb4a29ba14c4b056c37400a size: 855
+=== VERIFY BY TAG (expect fail) ===
+WARNING: Skipping tlog verification is an insecure practice that lacks of transparency and auditability verification for the signature.
+Error: no signatures found
+main.go:69: error during command execution: no signatures found
+verify_tag_exit=10
+=== VERIFY BY PINNED DIGEST (expect pass) ===
+Verification for localhost:5000/luban66/app2@sha256:f2a5067b74f3c7b08b18fbb7a52cff8449536f011f3985495afa0ffd8f5256f4 --
+The following checks were performed on each of these signatures:
+verify_digest_exit=0
+=== ROLLBACK ===
+sha256:c86d979d71b3cad6feaf8c92f9bd4168304bacdf3937ece0812311654f523ba1
+v1: digest: sha256:c86d979d71b3cad6feaf8c92f9bd4168304bacdf3937ece0812311654f523ba1 size: 855
+rollback_exit=10

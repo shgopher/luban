@@ -1,0 +1,5 @@
+账1 绑定：请求 2Gi/standard/RWO → pv-b（volumeName 是结果，不是输入）
+账2 名字：模板 data + 名字 web + 序号 0 = data-web-0
+账2 重建：emptyDir=gone，data-web-0=marker
+账3 删 PVC（Delete）：底层盘=gone
+账3 删 PVC（Retain）：底层盘=disk-77（Released，等人回收）

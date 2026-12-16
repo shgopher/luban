@@ -1,0 +1,20 @@
+=== B. bind mount：容器写入 = 宿主写入 ===
+容器读宿主文件 = 宿主原始内容
+宿主再读同一文件:
+宿主原始内容
+容器写入的一行
+--- inode 对比 ---
+宿主 inode = 221888506
+容器 inode = 8
+
+=== D. docker system df -v 卷段 ===
+CONTAINER ID   IMAGE         COMMAND       LOCAL VOLUMES   SIZE      CREATED                  STATUS                  NAMES
+12fed11c8421   alpine:3.20   "sleep 120"   0               8.19kB    Less than a second ago   Up Less than a second   l67-bind
+
+Local Volumes space usage:
+
+VOLUME NAME   LINKS     SIZE
+
+Build cache usage: 0B
+
+cleanup done

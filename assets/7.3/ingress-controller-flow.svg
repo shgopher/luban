@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">Ingress 控制器把声明翻成 nginx.conf，再按 host 和 path 路由</title>
+  <desc id="desc">用户提交带 ingressClassName nginx 的 Ingress，Nginx Ingress Controller 监听 Ingress、Service 与 EndpointSlice，把 host 加 path 翻成 nginx.conf 的 server、location、upstream；/api 前缀转发给 api Service，其余转发给 web Service，没有匹配的 host 交给默认后端返回 404。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+    .amber{font:bold 11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="28" class="b">Ingress 只是路由声明；真正监听 80/443 的是控制器</text>
+
+  <rect x="24" y="50" width="180" height="84" rx="10" fill="#0f766e"/>
+  <text x="40" y="72" class="w">Ingress 对象 web</text>
+  <text x="40" y="92" class="code">host: app.example.com</text>
+  <text x="40" y="108" class="code">/api → api:80</text>
+  <text x="40" y="124" class="code">/    → web:80</text>
+
+  <line x1="204" y1="92" x2="246" y2="92" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="206" y="82" class="m">watch</text>
+
+  <rect x="250" y="50" width="186" height="84" rx="10" fill="#b45309"/>
+  <text x="266" y="72" class="w">Ingress Controller</text>
+  <text x="266" y="92" class="w">（nginx，v1.11.2）</text>
+  <text x="266" y="112" class="m">watch Ingress/Service</text>
+  <text x="266" y="126" class="m">/EndpointSlice</text>
+
+  <line x1="436" y1="92" x2="478" y2="92" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="438" y="82" class="m">翻译</text>
+
+  <rect x="482" y="50" width="174" height="84" rx="10" fill="#1d4ed8"/>
+  <text x="498" y="72" class="w">nginx.conf</text>
+  <text x="498" y="92" class="code">server app.example.com</text>
+  <text x="498" y="108" class="code">location /api → up</text>
+  <text x="498" y="124" class="code">location / → upstream</text>
+
+  <line x1="140" y1="134" x2="140" y2="170" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="330" y1="134" x2="330" y2="170" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="560" y1="134" x2="560" y2="170" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="24" y="178" width="200" height="70" rx="9" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="40" y="200" class="w" fill="#0f766e">请求 /api</text>
+  <text x="40" y="220" class="t">前缀匹配 → api Service</text>
+  <text x="40" y="238" class="code">200 api-ok（真实回显）</text>
+
+  <rect x="248" y="178" width="200" height="70" rx="9" fill="#eef7f5" stroke="#0f766e"/>
+  <text x="264" y="200" class="w" fill="#0f766e">请求 /</text>
+  <text x="264" y="220" class="t">前缀匹配 → web Service</text>
+  <text x="264" y="238" class="code">200 web-ok（真实回显）</text>
+
+  <rect x="472" y="178" width="184" height="70" rx="9" fill="#fff7ed" stroke="#b45309"/>
+  <text x="488" y="200" class="amber">host 不匹配</text>
+  <text x="488" y="220" class="t">默认后端兜底</text>
+  <text x="488" y="238" class="code">404（真实回显）</text>
+
+  <rect x="24" y="272" width="632" height="68" rx="9" fill="#fcfbf8" stroke="#1d4ed8"/>
+  <text x="40" y="294" class="t">四条判据：ingressClassName 对得上、pathType 写清（Prefix / Exact）、TLS Secret 在同命名空间、后端 Service 有已就绪 Endpoint。</text>
+  <text x="40" y="316" class="m">改了 Ingress 不生效，先看控制器日志与它生成的实际配置；验证域名路由可以绕过 DNS：curl --resolve app.example.com:80:&lt;入口 IP&gt;。</text>
+</svg>

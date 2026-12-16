@@ -1,0 +1,61 @@
+# 三个客户端 + 一个服务端，nodeName 钉死在一台节点，跨节点路径才可复现
+apiVersion: v1
+kind: Pod
+metadata:
+  name: web
+  namespace: l78-prod
+  labels:
+    app: web
+spec:
+  nodeName: d78-worker
+  containers:
+    - name: nginx
+      image: nginx:alpine
+      imagePullPolicy: IfNotPresent
+      ports:
+        - containerPort: 80
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe
+  namespace: l78-prod
+  labels:
+    app: probe
+spec:
+  nodeName: d78-control-plane
+  containers:
+    - name: busybox
+      image: busybox:1.36
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-prod
+  namespace: l78-prod
+  labels:
+    app: api
+spec:
+  nodeName: d78-control-plane
+  containers:
+    - name: busybox
+      image: busybox:1.36
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-dev
+  namespace: l78-dev
+  labels:
+    app: api
+spec:
+  nodeName: d78-control-plane
+  containers:
+    - name: busybox
+      image: busybox:1.36
+      imagePullPolicy: IfNotPresent
+      command: ["sleep", "3600"]

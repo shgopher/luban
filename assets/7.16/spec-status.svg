@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">spec 与 status 分开：谁写哪一半，由子资源决定</text>
+
+    <rect x="24" y="70" width="146" height="66" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="42" y="96" font-weight="700">你 / kubectl apply</text>
+    <text x="42" y="116" font-size="12" fill="#6b7280">只写 spec</text>
+
+    <rect x="224" y="70" width="224" height="66" rx="8" fill="#f1f5f9" stroke="#0f766e" stroke-width="2"/>
+    <text x="244" y="94" font-weight="700">apiserver + etcd</text>
+    <text x="244" y="114" font-size="12">spec：用户拥有，改它 generation+1</text>
+    <text x="244" y="130" font-size="12">status：控制器拥有，走 /status</text>
+
+    <rect x="502" y="70" width="154" height="66" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/>
+    <text x="520" y="96" font-weight="700">控制器</text>
+    <text x="520" y="116" font-size="12" fill="#92400e">从缓存读，写 status</text>
+
+    <line x1="170" y1="94" x2="224" y2="94" stroke="#1d4ed8" stroke-width="2" marker-end="url(#blue)"/>
+    <text x="172" y="86" font-size="11" fill="#1d4ed8">POST / PUT</text>
+    <line x1="448" y1="94" x2="502" y2="94" stroke="#b45309" stroke-width="2" marker-end="url(#amber)"/>
+    <text x="450" y="86" font-size="11" fill="#b45309">watch → 入队 key</text>
+
+    <path d="M579 136 C579 186 336 186 336 148" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#amber)"/>
+    <text x="392" y="180" font-size="12" fill="#b45309">PATCH /minersets/status：只写 status，不碰 spec</text>
+
+    <rect x="24" y="222" width="632" height="56" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="40" y="245" font-weight="700">没有注册 /status 时会怎样？</text>
+    <text x="40" y="265" font-size="12">控制器只能 Update 整对象，等于和用户抢 spec；实测 patch 子资源返回 NotFound，而对象本身还在。</text>
+
+    <text x="24" y="304" font-size="12" fill="#6b7280">判据：generation 与 status.observedGeneration 相等，才算这一轮调谐处理完。</text>
+  </g>
+  <defs>
+    <marker id="blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/></marker>
+    <marker id="amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

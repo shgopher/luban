@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="分诊三问的决策树：先问有没有修复版本，再问在不在运行镜像里，最后问路径可达不可达，分别得到立刻修、排期、缓解、忽略四种动作">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">同一条告警，三问把动作分开</text>
+
+    <rect x="24" y="54" width="200" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="38" y="78" font-weight="700">问 1 · 在运行镜像里吗？</text>
+    <text x="38" y="100" font-size="12">builder 阶段 → 不算生产面</text>
+
+    <path d="M228 84 L268 84" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="274" y="54" width="184" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="288" y="78" font-weight="700">问 2 · 有修复版本吗？</text>
+    <text x="288" y="100" font-size="12">没有 → 不能靠升级解决</text>
+
+    <path d="M462 84 L502 84" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+    <rect x="508" y="54" width="148" height="58" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="522" y="78" font-weight="700">问 3 · 路径可达吗？</text>
+    <text x="522" y="100" font-size="12">请求走不到就算低风险</text>
+
+    <path d="M124 116 L124 170" stroke="#b45309" stroke-width="2" marker-end="url(#b)"/>
+    <rect x="24" y="176" width="200" height="56" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="38" y="200" font-weight="700" fill="#b45309">BUILDER_先排期</text>
+    <text x="38" y="222" font-size="12">修编译镜像，不占紧急窗口</text>
+
+    <path d="M366 116 L366 170" stroke="#b45309" stroke-width="2" marker-end="url(#b)"/>
+    <rect x="266" y="176" width="200" height="56" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+    <text x="280" y="200" font-weight="700" fill="#b45309">MITIGATE_评估可达性</text>
+    <text x="280" y="222" font-size="12">加补偿控制，记录接受理由</text>
+
+    <path d="M582 116 L582 170" stroke="#1d4ed8" stroke-width="2" marker-end="url(#c)"/>
+    <rect x="482" y="176" width="174" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="496" y="200" font-weight="700" fill="#1d4ed8">SCHEDULE_不可达</text>
+    <text x="496" y="222" font-size="12">记录并定期复核</text>
+
+    <path d="M660 116 L660 254 L124 254 L124 262" stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#a)"/>
+    <rect x="24" y="268" width="300" height="70" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="38" y="294" font-weight="700" fill="#0f766e">FIX_NOW_7天</text>
+    <text x="38" y="316" font-size="12">在运行镜像 + 有补丁 + 路径可达</text>
+    <text x="38" y="334" font-size="12">本次 6 条输入里有 2 条落这里</text>
+
+    <text x="350" y="306" font-size="12">手算与程序输出在正文逐条对得上；告警数多不等于该立刻修的多。</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/></marker>
+  </defs>
+</svg>

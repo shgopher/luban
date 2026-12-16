@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">CRD 把用户字段与控制器字段拆成两条写入路径</title>
+  <desc id="desc">用户通过 databases 主资源写 spec，API server 按 OpenAPI schema 校验；控制器通过 databases/status 子资源写 status；kubectl get 用 additionalPrinterColumns 显示 Ready 列。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#6b7280}
+    .a{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#b45309}
+    .c{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">一个 Database 对象：人写 spec，控制器写 status</text>
+  <rect x="24" y="52" width="632" height="92" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="76" class="b">用户 / kubectl apply → databases（主资源）</text>
+  <text x="42" y="100" class="c">spec.version: "1.2"   spec.storageGB: 20</text>
+  <text x="42" y="124" class="a">OpenAPI schema 在写 etcd 前校验：格式 1.2、容量 ≥10</text>
+  <rect x="24" y="164" width="632" height="92" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="42" y="188" class="b">控制器 → databases/status（独立子资源）</text>
+  <text x="42" y="212" class="c">status.phase: Ready   observedGeneration: 1</text>
+  <text x="42" y="236" class="a">两条路径分别授权：改 status 不会覆盖用户刚改的 spec</text>
+  <text x="24" y="286" class="t">kubectl get databases 的 Ready 列来自 additionalPrinterColumns 的 jsonPath，不是另一个副本字段。</text>
+  <text x="24" y="312" class="m">实测：对主资源写 {"status":{"phase":"Fake"}} 返回 patched (no change)，phase 仍为 Ready。</text>
+</svg>

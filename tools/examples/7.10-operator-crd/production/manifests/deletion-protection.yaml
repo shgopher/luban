@@ -1,0 +1,30 @@
+# k8s v1.31 内置的校验式准入策略：删除前看旧对象上的注解。
+# 与 onex 里编译进 apiserver 的 Go 插件语义相同：请求写 etcd 之前拦下。
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: luban710-delete-protection
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["example.com"]
+        apiVersions: ["v1"]
+        operations: ["DELETE"]
+        resources: ["databases"]
+  validations:
+    - expression: >-
+        oldObject == null ||
+        !has(oldObject.metadata.annotations) ||
+        !('luban.io/deletion-protection' in oldObject.metadata.annotations) ||
+        oldObject.metadata.annotations['luban.io/deletion-protection'] != 'true'
+      message: "database has deletion protection turned on"
+      reason: Forbidden
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: luban710-delete-protection
+spec:
+  policyName: luban710-delete-protection
+  validationActions: [Deny]

@@ -1,0 +1,9 @@
+账1 requests=8000m limits=100m → fit=false reason=Insufficient cpu
+账1 requests=1000m → fit=true（同一节点，只看 requests）
+账2 A(50%/50%) least=5.0 balanced=10.0
+账2 B(90%/10%) least=5.0 balanced=8.4 → 选 A
+账3 5 副本 / 3 节点 required anti-affinity → placed=3 pending=2
+账4 maxSkew=1 4 副本/3 AZ → az-a=2 az-b=1 az-c=1 skew=1
+账5 无容忍 → untolerated taint nvidia.com/gpu；有容忍 → fit=true
+账5 NoExecute 未在 taints 表中 → hasNoExecute=false（默认容忍 300 秒后控制器打上）
+账6 抢占后 nominatedNodeName=node-1 bound=""（牺牲者 30 秒优雅退出，下个周期才绑定）

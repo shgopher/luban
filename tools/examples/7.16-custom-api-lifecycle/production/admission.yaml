@@ -1,0 +1,23 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: luban716-deletion-protection
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: ["apps.luban716.dev"]
+      apiVersions: ["v1"]
+      operations: ["DELETE"]
+      resources: ["minersets"]
+  validations:
+  - expression: "oldObject == null || oldObject.metadata.annotations == null || !('luban716.dev/deletion-protection' in oldObject.metadata.annotations) || oldObject.metadata.annotations['luban716.dev/deletion-protection'] != 'true'"
+    message: "deletion protection is on"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: luban716-deletion-protection
+spec:
+  policyName: luban716-deletion-protection
+  validationActions: [Deny]

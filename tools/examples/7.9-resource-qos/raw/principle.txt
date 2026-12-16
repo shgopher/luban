@@ -1,0 +1,14 @@
+账1 QOS
+  none          → BestEffort
+  req-only      → Burstable
+  lim-only      → Guaranteed
+  equal         → Guaranteed
+  half-auto     → Burstable
+账2 CGROUP requests.cpu=250m → cpu.shares=256; 不写 → cpu.shares=1024
+账2 CGROUP limits.cpu=500m → cfs_quota_us=50000, cfs_period_us=100000
+账2 CGROUP limits.memory=128Mi=134217728 vs 128M=128000000, 差=4.86%
+账3 EVICT batch(BestEffort,超9.0倍) → api(Burstable,超3.0倍) → cache(Burstable,超1.5倍) → pay(Guaranteed,超0.0倍)
+账4 THROTTLE cpu=50m 预算=5ms/100ms 30ms 的活→6 周期(600ms)
+账4 THROTTLE cpu=100m 预算=10ms/100ms 30ms 的活→3 周期(300ms)
+账5 ADMIT LimitRange defaultRequest=200m → 未声明 Pod 的 requests.cpu=200m，QoS=Burstable
+账5 QUOTA used=900m + new=200m → 1100m > 1000m，拒绝

@@ -1,0 +1,345 @@
+
+### 环境：远程 Ubuntu + Docker 上的 MySQL 8.0.46
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.1 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+$ docker version --format server={{.Server.Version}}
+server=29.10.2
+$ docker exec luban718b-mysql-0 mysql -N -B -uroot -e SELECT VERSION(), @@server_id, @@log_bin;
+8.0.46	100	1
+$ docker exec luban718b-mysql-1 mysql -N -B -uroot -e SELECT VERSION(), @@server_id;
+8.0.46	101
+$ docker exec luban718b-mysql-1 sh -c getent hosts mysql-0.mysql
+172.20.0.2      mysql-0.mysql
+$ docker volume inspect luban718b-data-0 --format {{.Name}} -> {{.Mountpoint}}
+luban718b-data-0 -> /var/lib/docker/volumes/luban718b-data-0/_data
+$ docker volume inspect luban718b-data-1 --format {{.Name}} -> {{.Mountpoint}}
+luban718b-data-1 -> /var/lib/docker/volumes/luban718b-data-1/_data
+
+### 重取一致性快照（文件落盘）
+$ docker exec luban718b-mysql-0 mysqldump -uroot --single-transaction --source-data=2 --set-gtid-purged=OFF --databases test
+-- MySQL dump 10.13  Distrib 8.0.46, for Linux (x86_64)
+--
+-- Host: localhost    Database: test
+-- ------------------------------------------------------
+-- Server version	8.0.46
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!50503 SET NAMES utf8mb4 */;
+/*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
+/*!40103 SET TIME_ZONE='+00:00' */;
+/*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
+/*!40014 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0 */;
+/*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
+/*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
+
+--
+-- Position to start replication or point-in-time recovery from
+--
+
+-- CHANGE MASTER TO MASTER_LOG_FILE='mysql-bin.000003', MASTER_LOG_POS=2773;
+
+--
+-- Current Database: `test`
+--
+
+CREATE DATABASE /*!32312 IF NOT EXISTS*/ `test` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+
+USE `test`;
+
+--
+-- Table structure for table `messages`
+--
+
+DROP TABLE IF EXISTS `messages`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `messages` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `message` varchar(250) DEFAULT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `messages`
+--
+
+LOCK TABLES `messages` WRITE;
+/*!40000 ALTER TABLE `messages` DISABLE KEYS */;
+INSERT INTO `messages` VALUES (1,'hello'),(2,'verified'),(3,'verified'),(4,'from-primary'),(5,'after-recovery');
+/*!40000 ALTER TABLE `messages` ENABLE KEYS */;
+UNLOCK TABLES;
+/*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
+
+/*!40101 SET SQL_MODE=@OLD_SQL_MODE */;
+/*!40014 SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS */;
+/*!40014 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS */;
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+/*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
+
+-- Dump completed on 2026-12-15 17:01:56
+DUMP_FILE=/root/luban718b-verify-20261216/raw/master-dump-final.sql
+DUMP_POS_LINE=CHANGE MASTER TO MASTER_LOG_FILE='mysql-bin.000003', MASTER_LOG_POS=2773;
+$ docker exec luban718b-mysql-0 mysql -N -B -uroot -e SHOW MASTER STATUS
+mysql-bin.000003	2773			
+
+### 从库重建：停复制、关只读、清库、导入 dump、开只读
+$ docker exec luban718b-mysql-1 mysql -uroot -e "STOP REPLICA; RESET REPLICA ALL; SET GLOBAL super_read_only=OFF; DROP DATABASE IF EXISTS test;"
+$ docker exec -i luban718b-mysql-1 mysql -uroot < /root/luban718b-verify-20261216/raw/master-dump-final.sql
+$ docker exec luban718b-mysql-1 mysql -N -B -uroot -e SELECT id,message FROM test.messages;
+1	hello
+2	verified
+3	verified
+4	from-primary
+5	after-recovery
+$ docker exec luban718b-mysql-1 mysql -uroot -e "SET GLOBAL super_read_only=ON;"
+
+### 拼 CHANGE MASTER TO 并启动复制
+CHANGE MASTER TO MASTER_HOST='mysql-0.mysql', MASTER_USER='repl', MASTER_PASSWORD='replpass', MASTER_CONNECT_RETRY=10, MASTER_LOG_FILE='mysql-bin.000003', MASTER_LOG_POS=2773;
+$ docker exec luban718b-mysql-1 mysql -uroot -e "CHANGE MASTER TO MASTER_HOST='mysql-0.mysql', MASTER_USER='repl', MASTER_PASSWORD='replpass', MASTER_CONNECT_RETRY=10, MASTER_LOG_FILE='mysql-bin.000003', MASTER_LOG_POS=2773;"
+$ docker exec luban718b-mysql-1 mysql -uroot -e "START REPLICA;"
+
+### 复制状态与真实读写
+$ docker exec luban718b-mysql-1 mysql -uroot -e "SHOW REPLICA STATUS\G"
+*************************** 1. row ***************************
+             Replica_IO_State: Waiting for source to send event
+                  Source_Host: mysql-0.mysql
+                  Source_User: repl
+                  Source_Port: 3306
+                Connect_Retry: 10
+              Source_Log_File: mysql-bin.000003
+          Read_Source_Log_Pos: 2773
+               Relay_Log_File: mysql-1-relay-bin.000002
+                Relay_Log_Pos: 326
+        Relay_Source_Log_File: mysql-bin.000003
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+              Replicate_Do_DB: 
+          Replicate_Ignore_DB: 
+           Replicate_Do_Table: 
+       Replicate_Ignore_Table: 
+      Replicate_Wild_Do_Table: 
+  Replicate_Wild_Ignore_Table: 
+                   Last_Errno: 0
+                   Last_Error: 
+                 Skip_Counter: 0
+          Exec_Source_Log_Pos: 2773
+              Relay_Log_Space: 538
+              Until_Condition: None
+               Until_Log_File: 
+                Until_Log_Pos: 0
+           Source_SSL_Allowed: No
+           Source_SSL_CA_File: 
+           Source_SSL_CA_Path: 
+              Source_SSL_Cert: 
+            Source_SSL_Cipher: 
+               Source_SSL_Key: 
+        Seconds_Behind_Source: 0
+Source_SSL_Verify_Server_Cert: No
+                Last_IO_Errno: 0
+                Last_IO_Error: 
+               Last_SQL_Errno: 0
+               Last_SQL_Error: 
+  Replicate_Ignore_Server_Ids: 
+             Source_Server_Id: 100
+                  Source_UUID: fc74ad86-f8a6-11f1-a02b-2ad45cd284fa
+             Source_Info_File: mysql.slave_master_info
+                    SQL_Delay: 0
+          SQL_Remaining_Delay: NULL
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+           Source_Retry_Count: 86400
+                  Source_Bind: 
+      Last_IO_Error_Timestamp: 
+     Last_SQL_Error_Timestamp: 
+               Source_SSL_Crl: 
+           Source_SSL_Crlpath: 
+           Retrieved_Gtid_Set: 
+            Executed_Gtid_Set: 
+                Auto_Position: 0
+         Replicate_Rewrite_DB: 
+                 Channel_Name: 
+           Source_TLS_Version: 
+       Source_public_key_path: 
+        Get_Source_public_key: 0
+            Network_Namespace: 
+$ docker exec luban718b-mysql-0 mysql -uroot -e "INSERT INTO test.messages (message) VALUES ('from-primary');"
+$ docker exec luban718b-mysql-0 mysql -N -B -uroot -e SELECT id,message FROM test.messages;
+1	hello
+2	verified
+3	verified
+4	from-primary
+5	after-recovery
+6	from-primary
+$ docker exec luban718b-mysql-1 mysql -N -B -uroot -e SELECT id,message FROM test.messages;
+1	hello
+2	verified
+3	verified
+4	from-primary
+5	after-recovery
+6	from-primary
+
+### 失败路径 1：从库 super_read_only 挡住写入
+$ docker exec luban718b-mysql-1 mysql -uroot -e "INSERT INTO test.messages (message) VALUES ('should-not-exist');"
+ERROR 1290 (HY000) at line 1: The MySQL server is running with the --super-read-only option so it cannot execute this statement
+
+### 失败路径 2：错误 binlog 文件名让 I/O 线程停住
+$ docker exec luban718b-mysql-1 mysql -uroot -e "STOP REPLICA; CHANGE MASTER TO MASTER_LOG_FILE='mysql-bin.999999', MASTER_LOG_POS=4; START REPLICA;"
+$ docker exec luban718b-mysql-1 mysql -uroot -e "SHOW REPLICA STATUS\G"
+*************************** 1. row ***************************
+             Replica_IO_State: 
+                  Source_Host: mysql-0.mysql
+                  Source_User: repl
+                  Source_Port: 3306
+                Connect_Retry: 10
+              Source_Log_File: mysql-bin.999999
+          Read_Source_Log_Pos: 4
+               Relay_Log_File: mysql-1-relay-bin.000001
+                Relay_Log_Pos: 4
+        Relay_Source_Log_File: mysql-bin.999999
+           Replica_IO_Running: No
+          Replica_SQL_Running: Yes
+              Replicate_Do_DB: 
+          Replicate_Ignore_DB: 
+           Replicate_Do_Table: 
+       Replicate_Ignore_Table: 
+      Replicate_Wild_Do_Table: 
+  Replicate_Wild_Ignore_Table: 
+                   Last_Errno: 0
+                   Last_Error: 
+                 Skip_Counter: 0
+          Exec_Source_Log_Pos: 4
+              Relay_Log_Space: 157
+              Until_Condition: None
+               Until_Log_File: 
+                Until_Log_Pos: 0
+           Source_SSL_Allowed: No
+           Source_SSL_CA_File: 
+           Source_SSL_CA_Path: 
+              Source_SSL_Cert: 
+            Source_SSL_Cipher: 
+               Source_SSL_Key: 
+        Seconds_Behind_Source: NULL
+Source_SSL_Verify_Server_Cert: No
+                Last_IO_Errno: 13114
+                Last_IO_Error: Got fatal error 1236 from source when reading data from binary log: 'Could not find first log file name in binary log index file'
+               Last_SQL_Errno: 0
+               Last_SQL_Error: 
+  Replicate_Ignore_Server_Ids: 
+             Source_Server_Id: 100
+                  Source_UUID: fc74ad86-f8a6-11f1-a02b-2ad45cd284fa
+             Source_Info_File: mysql.slave_master_info
+                    SQL_Delay: 0
+          SQL_Remaining_Delay: NULL
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+           Source_Retry_Count: 86400
+                  Source_Bind: 
+      Last_IO_Error_Timestamp: 261215 17:02:56
+     Last_SQL_Error_Timestamp: 
+               Source_SSL_Crl: 
+           Source_SSL_Crlpath: 
+           Retrieved_Gtid_Set: 
+            Executed_Gtid_Set: 
+                Auto_Position: 0
+         Replicate_Rewrite_DB: 
+                 Channel_Name: 
+           Source_TLS_Version: 
+       Source_public_key_path: 
+        Get_Source_public_key: 0
+            Network_Namespace: 
+
+### 可退：改回主库当前位点，写新行验证恢复
+SHOW MASTER STATUS on mysql-0: mysql-bin.000003 3070
+$ docker exec luban718b-mysql-1 mysql -uroot -e "STOP REPLICA; CHANGE MASTER TO MASTER_LOG_FILE='mysql-bin.000003', MASTER_LOG_POS=3070; START REPLICA;"
+$ docker exec luban718b-mysql-0 mysql -uroot -e "INSERT INTO test.messages (message) VALUES ('after-recovery');"
+$ docker exec luban718b-mysql-1 mysql -uroot -e "SHOW REPLICA STATUS\G"
+*************************** 1. row ***************************
+             Replica_IO_State: Waiting for source to send event
+                  Source_Host: mysql-0.mysql
+                  Source_User: repl
+                  Source_Port: 3306
+                Connect_Retry: 10
+              Source_Log_File: mysql-bin.000003
+          Read_Source_Log_Pos: 3369
+               Relay_Log_File: mysql-1-relay-bin.000002
+                Relay_Log_Pos: 625
+        Relay_Source_Log_File: mysql-bin.000003
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+              Replicate_Do_DB: 
+          Replicate_Ignore_DB: 
+           Replicate_Do_Table: 
+       Replicate_Ignore_Table: 
+      Replicate_Wild_Do_Table: 
+  Replicate_Wild_Ignore_Table: 
+                   Last_Errno: 0
+                   Last_Error: 
+                 Skip_Counter: 0
+          Exec_Source_Log_Pos: 3369
+              Relay_Log_Space: 837
+              Until_Condition: None
+               Until_Log_File: 
+                Until_Log_Pos: 0
+           Source_SSL_Allowed: No
+           Source_SSL_CA_File: 
+           Source_SSL_CA_Path: 
+              Source_SSL_Cert: 
+            Source_SSL_Cipher: 
+               Source_SSL_Key: 
+        Seconds_Behind_Source: 0
+Source_SSL_Verify_Server_Cert: No
+                Last_IO_Errno: 0
+                Last_IO_Error: 
+               Last_SQL_Errno: 0
+               Last_SQL_Error: 
+  Replicate_Ignore_Server_Ids: 
+             Source_Server_Id: 100
+                  Source_UUID: fc74ad86-f8a6-11f1-a02b-2ad45cd284fa
+             Source_Info_File: mysql.slave_master_info
+                    SQL_Delay: 0
+          SQL_Remaining_Delay: NULL
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+           Source_Retry_Count: 86400
+                  Source_Bind: 
+      Last_IO_Error_Timestamp: 
+     Last_SQL_Error_Timestamp: 
+               Source_SSL_Crl: 
+           Source_SSL_Crlpath: 
+           Retrieved_Gtid_Set: 
+            Executed_Gtid_Set: 
+                Auto_Position: 0
+         Replicate_Rewrite_DB: 
+                 Channel_Name: 
+           Source_TLS_Version: 
+       Source_public_key_path: 
+        Get_Source_public_key: 0
+            Network_Namespace: 
+$ docker exec luban718b-mysql-1 mysql -N -B -uroot -e SELECT id,message FROM test.messages;
+1	hello
+2	verified
+3	verified
+4	from-primary
+5	after-recovery
+6	from-primary
+7	after-recovery
+
+### 幂等标记与清理边界
+$ docker exec luban718b-mysql-1 sh -c if [ -f /var/lib/mysql/.replicated ]; then echo "SKIP: .replicated exists -> init skipped"; else echo "RUN: init"; fi
+SKIP: .replicated exists -> init skipped
+不删除任何远程既有或自建对象；清理命令见 README。
+FINAL_DONE

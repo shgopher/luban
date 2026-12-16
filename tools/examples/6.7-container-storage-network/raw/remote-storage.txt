@@ -1,0 +1,13 @@
+=== ENV ===
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+Docker version 29.10.2, build 57d3ebd
+storage driver: overlayfs
+
+=== A. 命名卷 vs 可写层：容器删除后谁还在 ===
+luban67-data
+4d326a2c523fe61db7b7b649a85644393037db8b5440ce7063e9c09105ec91dd
+--- 容器内的两份数据 ---
+/data/persist.txt = 卷里的数据-persist
+/tmp/ephemeral.txt = 可写层数据-ephemeral
+--- rm 容器后，新容器挂同名卷 ---
+(eval):6: command not found: ssh -o BatchMode=yes -o ConnectTimeout=10 root@189.24.91.75

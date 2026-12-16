@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="kubectl exec 的真实链路：apiserver 不直连容器，而是返回一个指向 shim Streaming Server 的 URL，由 apiserver 重定向后直连该地址">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">kubectl exec：不是直连，中间隔了一次重定向</text>
+
+    <rect x="24" y="70" width="110" height="48" rx="6" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="40" y="92" font-weight="700" fill="#1d4ed8">kubectl</text>
+    <text x="38" y="110" font-size="11">我要 exec</text>
+
+    <rect x="176" y="70" width="140" height="48" rx="6" fill="#e8efff" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="192" y="92" font-weight="700" fill="#1d4ed8">kube-apiserver</text>
+    <text x="190" y="110" font-size="11">转发给 kubelet</text>
+
+    <rect x="360" y="70" width="130" height="48" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="374" y="92" font-weight="700" fill="#0f766e">kubelet / shim</text>
+    <text x="372" y="110" font-size="11">返回 Streaming URL</text>
+
+    <rect x="534" y="70" width="120" height="48" rx="6" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="548" y="92" font-weight="700" fill="#b45309">Streaming Server</text>
+    <text x="546" y="110" font-size="11">shim 自带</text>
+
+    <path d="M134 94 L172 94" stroke="#1d4ed8" stroke-width="2" marker-end="url(#blue)"/>
+    <path d="M316 94 L356 94" stroke="#1d4ed8" stroke-width="2" marker-end="url(#blue)"/>
+    <path d="M490 94 L530 94" stroke="#0f766e" stroke-width="2" marker-end="url(#teal)"/>
+
+    <!-- 重定向回流线 -->
+    <path d="M425 118 L425 156 L246 156 L246 118" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#amber)"/>
+    <text x="270" y="150" font-size="11" fill="#b45309">① shim 返回 URL → apiserver 以 Redirect 交回</text>
+
+    <!-- apiserver 直连 Streaming Server -->
+    <path d="M246 190 L246 224 L594 224 L594 118" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#blue)"/>
+    <text x="300" y="218" font-size="11" fill="#1d4ed8">② apiserver 直连那个地址，跑真正的 /exec</text>
+
+    <rect x="24" y="256" width="632" height="84" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="40" y="282" font-weight="700" fill="#0f766e">排障含义</text>
+    <text x="40" y="306" font-size="12">Streaming Server 随 shim 起、随 shim 挂；挂了 → exec / logs / port-forward 一起失败，但业务容器照跑。</text>
+    <text x="40" y="330" font-size="12" fill="#b45309">「Pod 好好的但 exec 卡住」→ 故障点在 apiserver 与 shim 之间，不在业务容器里。</text>
+  </g>
+  <defs>
+    <marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1d4ed8"/></marker>
+    <marker id="teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+    <marker id="amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

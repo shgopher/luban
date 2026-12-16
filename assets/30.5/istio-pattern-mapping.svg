@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="Istio 的组件与 7.17 四种容器设计模式的对应关系：Sidecar 是骨架，出站 Ambassador、入站 Adapter、启动 Init Container">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13" fill="#1f2937">
+    <text x="24" y="34" font-size="18" font-weight="bold" fill="#0f766e">Istio 用到的四种容器设计模式（对应 7.17）</text>
+
+    <rect x="24" y="52" width="632" height="96" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="76" font-size="13" font-weight="bold" fill="#0f766e">一个 Pod · 共享 netns</text>
+    <rect x="40" y="88" width="200" height="48" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="140" y="110" text-anchor="middle" font-weight="bold">业务容器</text>
+    <text x="140" y="128" text-anchor="middle" font-size="12" fill="#6b7280">只写业务，不写治理</text>
+    <rect x="300" y="88" width="340" height="48" rx="8" fill="#e6f5f2" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="470" y="110" text-anchor="middle" font-weight="bold">istio-proxy · Envoy</text>
+    <text x="470" y="128" text-anchor="middle" font-size="12" fill="#6b7280">Sidecar 本体 · 流量必经 · 与业务容器并行常驻</text>
+    <line x1="240" y1="112" x2="296" y2="112" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arrow-blue)"/>
+    <text x="268" y="104" text-anchor="middle" font-size="11" fill="#1d4ed8">localhost</text>
+
+    <rect x="24" y="164" width="306" height="82" rx="8" fill="#f1f5f9" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="40" y="188" font-weight="bold" fill="#1d4ed8">Ambassador · 出站（A 侧）</text>
+    <text x="40" y="210" font-size="12">应用只连 localhost，由它决定真实后端、</text>
+    <text x="40" y="228" font-size="12">做重试与故障转移 → 对应「出站 sidecar」</text>
+
+    <rect x="350" y="164" width="306" height="82" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="1.5"/>
+    <text x="366" y="188" font-weight="bold" fill="#b45309">Adapter · 入站（B 侧）</text>
+    <text x="366" y="210" font-size="12">mTLS 解密、注入 SPIFFE 身份头，把应用</text>
+    <text x="366" y="228" font-size="12">不懂的活做完 → 对应「入站 sidecar」</text>
+
+    <rect x="24" y="262" width="632" height="82" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="40" y="286" font-weight="bold" fill="#0f766e">Init Container · 启动那一下</text>
+    <text x="40" y="308" font-size="12">istio-init 写 iptables 转发规则，跑完就退出（一次性、有顺序）——正是 Init Container；</text>
+    <text x="40" y="330" font-size="12">istio-proxy 虽也写在 .spec.initContainers，但 restartPolicy: Always 常驻，是 Sidecar，别混。</text>
+
+    <rect x="24" y="360" width="632" height="44" rx="6" fill="#e6f5f2" stroke="#0f766e" stroke-width="1"/>
+    <text x="40" y="386" font-size="13">Sidecar 是骨架，Ambassador 与 Adapter 是 Envoy 的两个方向，Init Container 是启动那一下。</text>
+  </g>
+  <defs>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">PVC 是需求，PV 是实现，StorageClass 是模板</title>
+  <desc id="desc">开发者写 PVC 声明 2Gi、RWO、standard；匹配到容量不小于 2Gi、同访问模式、同存储类名的 PV；控制器把 PV 名字回填到 PVC 的 volumeName。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">撮合只看三件事：容量够、模式同、类名同</text>
+
+  <rect x="24" y="56" width="184" height="124" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="82" class="b">PVC（需求声明）</text>
+  <text x="42" y="106" class="code">2Gi / RWO / standard</text>
+  <text x="42" y="130" class="t">开发者写在 YAML 里</text>
+  <text x="42" y="154" class="m">它不知道底层是云盘还是目录</text>
+
+  <rect x="248" y="56" width="184" height="124" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="266" y="82" class="b">匹配规则</text>
+  <text x="266" y="106" class="t">PV 容量 ≥ 2Gi</text>
+  <text x="266" y="130" class="t">accessModes 含 RWO</text>
+  <text x="266" y="154" class="t">storageClassName 相同</text>
+
+  <rect x="472" y="56" width="184" height="124" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="490" y="82" class="b">PV（真实存储）</text>
+  <text x="490" y="106" class="code">pv-b 2Gi RWO</text>
+  <text x="490" y="130" class="t">管理员手建或插件创建</text>
+  <text x="490" y="154" class="m">它才是盘本身</text>
+
+  <line x1="208" y1="118" x2="244" y2="118" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <line x1="432" y1="118" x2="468" y2="118" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+
+  <rect x="24" y="202" width="632" height="130" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="228" class="amber">绑定之后：控制器回填字段，不是你手写</text>
+  <text x="42" y="258" class="code">pvc.spec.volumeName = "pv-b"</text>
+  <text x="42" y="286" class="t">PVC 状态从 Pending 变 Bound；没有这个字段时先别怀疑 YAML 写错。</text>
+  <text x="42" y="314" class="m">StorageClass 只是模板：没写类名时，默认准入插件可能补上 default 类，也可能什么都不补。</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">CPU limits 的 100 毫秒结算周期</title>
+  <desc id="desc">limits.cpu=50m 表示每个 100ms 周期只有 5ms 可用；需要 30ms CPU 的活要跨 6 个周期，墙钟时间从 30ms 拉长到约 600ms，内核计数 nr_throttled 随之增长。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">limits.cpu: 50m → 每 100ms 只给 5ms（实测 cpu.max=5000 100000）</text>
+
+  <text x="24" y="72" class="t">周期 1</text>
+  <rect x="96" y="56" width="40" height="26" rx="3" fill="#0f766e"/>
+  <rect x="136" y="56" width="480" height="26" rx="3" fill="#e5e7eb"/>
+  <text x="146" y="74" class="m">配额用完，等到下一周期（throttled）</text>
+  <text x="24" y="112" class="t">周期 2</text>
+  <rect x="96" y="96" width="40" height="26" rx="3" fill="#0f766e"/>
+  <rect x="136" y="96" width="480" height="26" rx="3" fill="#e5e7eb"/>
+  <text x="24" y="152" class="t">周期 3</text>
+  <rect x="96" y="136" width="40" height="26" rx="3" fill="#0f766e"/>
+  <rect x="136" y="136" width="480" height="26" rx="3" fill="#e5e7eb"/>
+
+  <rect x="24" y="184" width="632" height="132" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="210" class="amber">手算：30ms 的活 ÷ 每周期 5ms = 6 个周期</text>
+  <text x="42" y="236" class="t">节点只有 30% 占用也没用：节流看的是这个 Pod 自己的 quota，不看整机余量。</text>
+  <text x="42" y="262" class="code">50m → 6×100ms = 600ms    |    100m → 3×100ms = 300ms</text>
+  <text x="42" y="290" class="code">实测 throttle Pod: nr_periods=7706 nr_throttled=6053 throttled_usec=258327696</text>
+  <text x="42" y="308" class="m">nr_throttled 持续上涨，就是 P99 尖刺的来源</text>
+</svg>

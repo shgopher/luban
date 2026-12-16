@@ -1,0 +1,7 @@
+HOST=mysql-0 ORDINAL=0 ROLE=master SERVER_ID=100 CONFIG=master.cnf PVC=data-mysql-0 DNS=mysql-0.mysql
+HOST=mysql-1 ORDINAL=1 ROLE=slave SERVER_ID=101 CONFIG=slave.cnf PVC=data-mysql-1 DNS=mysql-1.mysql
+HOST=mysql-2 ORDINAL=2 ROLE=slave SERVER_ID=102 CONFIG=slave.cnf PVC=data-mysql-2 DNS=mysql-2.mysql
+DUMP_LINE=-- CHANGE MASTER TO MASTER_LOG_FILE='mysql-bin.000003', MASTER_LOG_POS=857;
+SQL=CHANGE MASTER TO MASTER_HOST='mysql-0.mysql', MASTER_USER='repl', MASTER_PASSWORD='replpass', MASTER_LOG_FILE='mysql-bin.000003', MASTER_LOG_POS=857; START REPLICA;
+SKIP_GATE=exist:/var/lib/mysql/mysql -> clone skipped
+REPLAY_GATE=marker:.replicated exists -> init skipped

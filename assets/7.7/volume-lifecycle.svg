@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="title desc">
+  <title id="title">emptyDir 随 Pod 消失，PVC 的数据活过 Pod</title>
+  <desc id="desc">同一个 Pod 同时挂 emptyDir 与 PVC；删除 Pod 后 emptyDir 的标记文件消失，重建 Pod 后 PVC 里的标记文件仍在。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#6b7280}
+    .w{font:bold 13px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#fcfbf8}
+    .amber{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;fill:#b45309}
+    .code{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <defs>
+    <marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#1d4ed8"/></marker>
+  </defs>
+  <text x="24" y="30" class="b">删除 Pod 时，两种卷走两条完全不同的路</text>
+
+  <rect x="24" y="56" width="632" height="92" rx="10" fill="#fff" stroke="#0f766e"/>
+  <text x="42" y="82" class="b">第 1 个 Pod（运行中）</text>
+  <rect x="42" y="98" width="150" height="32" rx="6" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="58" y="119" class="t">emptyDir /cache</text>
+  <rect x="214" y="98" width="150" height="32" rx="6" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="230" y="119" class="t">PVC /data</text>
+  <text x="390" y="113" class="t">两者都写 marker 文件</text>
+  <text x="390" y="133" class="code">cache=marker, data=marker</text>
+
+  <line x1="340" y1="150" x2="340" y2="182" stroke="#1d4ed8" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="248" y="174" class="amber">删掉 Pod</text>
+
+  <rect x="24" y="190" width="300" height="140" rx="10" fill="#fff" stroke="#b45309"/>
+  <text x="42" y="216" class="amber">emptyDir：Pod 删就没</text>
+  <text x="42" y="244" class="t">缓存、临时落盘可以放</text>
+  <text x="42" y="270" class="t">重建后 /cache/marker 不存在</text>
+  <text x="42" y="298" class="code">CACHE_GONE</text>
+  <text x="42" y="320" class="m">生命周期锚在 Pod 对象上</text>
+
+  <rect x="356" y="190" width="300" height="140" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="374" y="216" class="b">PVC：Pod 删了，盘还在</text>
+  <text x="374" y="244" class="t">数据库、上传文件要放这里</text>
+  <text x="374" y="270" class="t">重建后 /data/marker 仍是 marker</text>
+  <text x="374" y="298" class="code">data-web-0 仍是 Bound</text>
+  <text x="374" y="320" class="m">生命周期独立于 Pod</text>
+</svg>

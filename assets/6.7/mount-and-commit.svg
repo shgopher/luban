@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-label="bind mount 把宿主目录盖到容器挂载点上，容器写入落到宿主目录；docker commit 只打包可写层，卷内容不进镜像但空挂载点会留下">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <defs>
+    <marker id="ar2" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui, -apple-system, sans-serif" font-size="14" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">挂载是一次「盖上去」，不是把数据拷进去</text>
+
+    <text x="28" y="58" font-weight="700" fill="#b45309">bind mount：容器 /data 指向宿主 /tmp/luban67-hostdir</text>
+    <rect x="24" y="68" width="300" height="104" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="40" y="92" font-weight="700">宿主目录</text>
+    <text x="40" y="118">/tmp/luban67-hostdir/</text>
+    <text x="40" y="142">shared.txt（原始内容）</text>
+    <text x="40" y="162" font-size="12" fill="#0f766e">+ 容器写入的一行</text>
+
+    <path d="M330 120 L352 120" stroke="#0f766e" stroke-width="2" marker-end="url(#ar2)"/>
+    <text x="300" y="112" font-size="11" fill="#0f766e">bind mount</text>
+
+    <rect x="360" y="68" width="296" height="104" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="376" y="92" font-weight="700" fill="#0f766e">容器挂载点 /data</text>
+    <text x="376" y="118">写 /data/shared.txt</text>
+    <text x="376" y="142" font-size="12">= 写宿主同一份 inode</text>
+    <text x="376" y="162" font-size="12" fill="#b45309">umount 后原件「回来」</text>
+
+    <line x1="24" y1="196" x2="656" y2="196" stroke="#e5e7eb" stroke-width="1.5"/>
+
+    <text x="28" y="224" font-weight="700" fill="#b45309">docker commit：只打包可写层，卷是「挂上去的」不算写入</text>
+    <rect x="24" y="234" width="632" height="140" rx="8" fill="#ffffff" stroke="#1f2937" stroke-width="1.5"/>
+    <text x="40" y="260" font-weight="700">容器运行时</text>
+    <text x="40" y="284" font-size="13">/layer.txt = 可写层普通文件　　　/data/secret.txt = 卷里的秘密</text>
+    <path d="M340 296 L340 320" stroke="#0f766e" stroke-width="2" marker-end="url(#ar2)"/>
+    <text x="40" y="322" font-weight="700" fill="#0f766e">commit 成镜像后，用镜像起新容器（不挂卷）：</text>
+    <text x="40" y="348" font-size="13">/layer.txt = 可写层普通文件 ✓　/data/ 目录空（只有空挂载点）　secret.txt 不在 ✗</text>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="title desc">
+  <title id="title">Etcd Operator 用 DNS 而不是 Pod IP 当身份</title>
+  <desc id="desc">生成启动参数时 Pod 尚未创建，IP 还不存在；同名 Headless Service 提供可预测的 DNS 名字，InitContainer 等 DNS 可解析后才启动 etcd；成员身份存在 etcd 自己的成员表里，所以 Pod 名可以随机。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <style>
+    .t{font:13px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#1f2937}
+    .b{font:bold 14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#0f766e}
+    .m{font:11px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#6b7280}
+    .a{font:bold 12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;fill:#b45309}
+    .c{font:11px ui-monospace,Menlo,Consolas,monospace;fill:#1d4ed8}
+  </style>
+  <text x="24" y="30" class="b">先有名字，再有 IP：稳定身份来自 Headless Service</text>
+  <rect x="24" y="54" width="632" height="62" rx="10" fill="#e7f5f2" stroke="#0f766e"/>
+  <text x="42" y="80" class="b">EtcdCluster 对象 → 先建同名 Headless Service</text>
+  <text x="42" y="104" class="c">&lt;pod&gt;.&lt;headless-svc&gt;.&lt;ns&gt;.svc.cluster.local</text>
+  <rect x="24" y="136" width="300" height="86" rx="10" fill="#fff" stroke="#1d4ed8"/>
+  <text x="42" y="162" class="b">InitContainer 先检查 DNS</text>
+  <text x="42" y="186" class="c">解析成功 → 才启动 etcd 容器</text>
+  <text x="42" y="208" class="m">解析失败就重试，不让成员带错地址入群</text>
+  <rect x="356" y="136" width="300" height="86" rx="10" fill="#fef3c7" stroke="#b45309"/>
+  <text x="374" y="162" class="a">成员表才是真相</text>
+  <text x="374" y="186" class="c">--initial-cluster / token / state</text>
+  <text x="374" y="208" class="m">扩容先 member add，再启动新 Pod</text>
+  <text x="24" y="250" class="t">三节点挂掉 1 个：Raft 仍有多数派，Operator 补 Pod 就能自愈。</text>
+  <text x="24" y="276" class="a">挂掉 2 个：失去写入能力，重建 Pod 也救不回数据，只能靠备份。</text>
+  <text x="24" y="310" class="m">结论：Operator 调谐的是进程数与期望状态，不是磁盘里的数据。</text>
+</svg>
