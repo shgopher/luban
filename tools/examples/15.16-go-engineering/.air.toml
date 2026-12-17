@@ -1,0 +1,12 @@
+root = "."
+tmp_dir = "tmp/air"
+
+[build]
+  cmd = "go build -o ./tmp/air/api ./cmd/api"
+  bin = "./tmp/air/api"
+  include_ext = ["go"]
+  exclude_dir = ["dist", "tmp", ".git", "codegen-demo", "observability-demo", "workspace-demo"]
+  delay = 500
+
+[log]
+  time = false

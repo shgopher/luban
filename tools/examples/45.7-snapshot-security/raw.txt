@@ -1,0 +1,151 @@
+
+===== 安全默认：不带凭据请求 401，明文 HTTP 连不上 =====
+
+$ curl -k --noproxy '*' -sS -i https://127.0.0.1:9201/ | head -12
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer realm="security"
+WWW-Authenticate: ApiKey
+WWW-Authenticate: Basic realm="security", charset="UTF-8"
+content-type: application/json
+content-length: 461
+
+{"error":{"root_cause":[{"type":"security_exception","reason":"missing authentication credentials for REST request [/]","header":{"WWW-Authenticate":["Bearer realm=\"security\"","ApiKey","Basic realm=\"security\", charset=\"UTF-8\""]}}],"type":"security_exception","reason":"missing authentication credentials for REST request [/]","header":{"WWW-Authenticate":["Bearer realm=\"security\"","ApiKey","Basic realm=\"security\", charset=\"UTF-8\""]}},"status":401}
+
+$ curl --noproxy '*' -sS -i http://127.0.0.1:9201/ 2>&1 | head -5
+curl: (52) Empty reply from server
+
+
+===== 建数据：orders 索引 3 条 =====
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/orders -X PUT -H 'Content-Type: application/json' -d '{"settings":{"number_of_shards":1,"number_of_replicas":0}}'
+{"acknowledged":true,"shards_acknowledged":true,"index":"orders"}
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/orders/_bulk?refresh=true -X POST -H 'Content-Type: application/x-ndjson' --data-binary $'{"index":{"_id":"1"}}\n{"order_id":"o1","amount":100}\n{"index":{"_id":"2"}}\n{"order_id":"o2","amount":200}\n{"index":{"_id":"3"}}\n{"order_id":"o3","amount":300}\n' | python3 -c 'import sys,json; d=json.load(sys.stdin); print("errors=", d["errors"])'
+errors= False
+
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/orders/_count
+{"count":3,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+
+===== 快照：注册 fs 仓库 → 验证 → 建快照 =====
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/_snapshot/backup_repo -X PUT -H 'Content-Type: application/json' -d '{"type":"fs","settings":{"location":"/backup"}}'
+{"acknowledged":true}
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' -X POST https://127.0.0.1:9201/_snapshot/backup_repo/_verify | python3 -m json.tool
+{
+    "nodes": {
+        "bqZj5EGCRryW1cRl4Dii1A": {
+            "name": "6ee8e180245c"
+        }
+    }
+}
+
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/_snapshot/backup_repo/snap-1?wait_for_completion=true -X PUT -H 'Content-Type: application/json' -d '{"indices":"orders","include_global_state":false}' | python3 -c 'import sys,json; d=json.load(sys.stdin)["snapshot"]; print("state=", d["state"], "indices=", list(d["indices"]), "shards=", d["shards"])'
+state= SUCCESS indices= ['orders'] shards= {'total': 1, 'failed': 0, 'successful': 1}
+
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/_snapshot/backup_repo/_all | python3 -c 'import sys,json; [print(s["snapshot"], s["state"], list(s["indices"])) for s in json.load(sys.stdin)["snapshots"]]'
+snap-1 SUCCESS ['orders']
+
+
+===== 误删后恢复：删索引 → 查 404 → restore → 数据回来了 =====
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/orders -X DELETE
+{"acknowledged":true}
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/orders/_count | python3 -m json.tool
+{
+    "error": {
+        "root_cause": [
+            {
+                "type": "index_not_found_exception",
+                "reason": "no such index [orders]",
+                "resource.type": "index_or_alias",
+                "resource.id": "orders",
+                "index_uuid": "_na_",
+                "index": "orders"
+            }
+        ],
+        "type": "index_not_found_exception",
+        "reason": "no such index [orders]",
+        "resource.type": "index_or_alias",
+        "resource.id": "orders",
+        "index_uuid": "_na_",
+        "index": "orders"
+    },
+    "status": 404
+}
+
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/_snapshot/backup_repo/snap-1/_restore?wait_for_completion=true -X POST -H 'Content-Type: application/json' -d '{}' | python3 -m json.tool
+{
+    "snapshot": {
+        "snapshot": "snap-1",
+        "indices": [
+            "orders"
+        ],
+        "shards": {
+            "total": 1,
+            "failed": 0,
+            "successful": 1
+        }
+    }
+}
+
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/orders/_count
+{"count":3,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/_cat/indices/orders?v&h=index,health,docs.count,store.size
+
+
+===== 角色与用户：只读 orders*，看不到 secret =====
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/_security/role/orders_reader -X PUT -H 'Content-Type: application/json' -d '{"indices":[{"names":["orders*"],"privileges":["read","view_index_metadata"]}]}' | python3 -m json.tool
+health status index  uuid                   pri rep docs.count docs.deleted store.size pri.store.size dataset.size
+green  open   orders c9Q4NJk5SQiN-P2X3WWCtw   1   0          3            0        5kb            5kb          5kb
+{
+    "role": {
+        "created": true
+    }
+}
+
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/_security/user/reader -X PUT -H 'Content-Type: application/json' -d '{"password":"ReaderPass123!","roles":["orders_reader"]}' | python3 -m json.tool
+{
+    "created": true
+}
+
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/secret -X PUT -H 'Content-Type: application/json' -d '{"settings":{"number_of_shards":1,"number_of_replicas":0}}'
+{"acknowledged":true,"shards_acknowledged":true,"index":"secret"}
+
+$ curl -k --noproxy '*' -sS -u 'elastic:LubanPass123!' https://127.0.0.1:9201/secret/_doc/1?refresh=true -X PUT -H 'Content-Type: application/json' -d '{"value":"top-secret"}'
+{"_index":"secret","_id":"1","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":0,"_primary_term":1}
+
+$ curl -k --noproxy '*' -sS -u 'reader:ReaderPass123!' 'https://127.0.0.1:9201/orders/_count'
+{"count":3,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+
+$ curl -k --noproxy '*' -sS -u 'reader:ReaderPass123!' 'https://127.0.0.1:9201/secret/_search' | python3 -c 'import sys,json; e=json.load(sys.stdin)["error"]; print(e["type"], "-", e["reason"])'
+security_exception - action [indices:data/read/search] is unauthorized for user [reader] with effective roles [orders_reader] on indices [secret], this action is granted by the index privileges [read,all]
+
+
+$ curl -k --noproxy '*' -sS -u 'reader:ReaderPass123!' -X DELETE 'https://127.0.0.1:9201/orders/_doc/1' | python3 -c 'import sys,json; e=json.load(sys.stdin)["error"]; print(e["type"], "-", e["reason"])'
+security_exception - action [indices:data/write/delete] is unauthorized for user [reader] with effective roles [orders_reader] on indices [orders], this action is granted by the index privileges [delete,write,all]
+
+
+===== API Key：给 reader 发一把只读 key，再访问 secret 仍被拒 =====
+{'id': 'IoIIhaIBO-NRh40DcH_w', 'name': 'reader-report'}
+
+$ curl -k --noproxy '*' -sS -H 'Authorization: ApiKey SW9JSWhhSUJPLU5SaDQwRGNIX3c6RVM2Q1Mxa1RUT3FJV2ZhaHBjMThyUQ==' 'https://127.0.0.1:9201/orders/_count'
+{"count":3,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+
+$ curl -k --noproxy '*' -sS -H 'Authorization: ApiKey SW9JSWhhSUJPLU5SaDQwRGNIX3c6RVM2Q1Mxa1RUT3FJV2ZhaHBjMThyUQ==' 'https://127.0.0.1:9201/secret/_search' | python3 -c 'import sys,json; e=json.load(sys.stdin)["error"]; print(e["type"], "-", e["reason"])'
+security_exception - action [indices:data/read/search] is unauthorized for API key id [IoIIhaIBO-NRh40DcH_w] of user [elastic] on indices [secret], this action is granted by the index privileges [read,all]
+
+
+--- 改名恢复到临时索引 ---
+{"indices":"orders","rename_pattern":"orders","rename_replacement":"orders-restored"}
+{"count":3,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}

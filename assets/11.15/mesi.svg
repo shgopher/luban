@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" role="img" aria-label="MESI 四个缓存行状态：Modified 独占且已改，Exclusive 独占且干净，Shared 多核共享，Invalid 无效；写入需要先取得独占权">
+  <rect width="760" height="390" fill="#fcfbf8"/>
+  <text x="380" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">MESI：一条缓存行在同一时刻最多一个写者</text>
+  <text x="380" y="60" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">状态由「是否有其他核持有副本」和「是否被改过」共同决定</text>
+
+  <g font-family="system-ui, sans-serif">
+    <rect x="60" y="100" width="180" height="86" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="150" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">Modified</text>
+    <text x="150" y="150" text-anchor="middle" font-size="12" fill="#292524">仅本核持有，已改写</text>
+    <text x="150" y="168" text-anchor="middle" font-size="12" fill="#57534e">换出前要先写回</text>
+
+    <rect x="520" y="100" width="180" height="86" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="610" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">Exclusive</text>
+    <text x="610" y="150" text-anchor="middle" font-size="12" fill="#292524">仅本核持有，未改</text>
+    <text x="610" y="168" text-anchor="middle" font-size="12" fill="#57534e">写入可直接转 Modified</text>
+
+    <rect x="520" y="255" width="180" height="86" rx="12" fill="#ffffff" stroke="#57534e" stroke-width="2"/>
+    <text x="610" y="283" text-anchor="middle" font-size="16" font-weight="700" fill="#57534e">Shared</text>
+    <text x="610" y="305" text-anchor="middle" font-size="12" fill="#292524">多个核都可读</text>
+    <text x="610" y="323" text-anchor="middle" font-size="12" fill="#57534e">写前要令其他副本失效</text>
+
+    <rect x="60" y="255" width="180" height="86" rx="12" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+    <text x="150" y="283" text-anchor="middle" font-size="16" font-weight="700" fill="#b91c1c">Invalid</text>
+    <text x="150" y="305" text-anchor="middle" font-size="12" fill="#292524">本核副本不可用</text>
+    <text x="150" y="323" text-anchor="middle" font-size="12" fill="#57534e">下次访问重新取</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M240 128 L510 128"/>
+    <path d="M610 186 L610 245"/>
+    <path d="M520 286 L250 286"/>
+    <path d="M150 245 L150 196"/>
+    <path d="M240 170 C320 210 430 210 520 170"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#292524">
+    <text x="380" y="116" text-anchor="middle">本地写入 / 缓存行已独占</text>
+    <text x="628" y="222">本核要写</text>
+    <text x="380" y="280" text-anchor="middle">本核写入：让其他副本失效</text>
+    <text x="172" y="224">重新读取命中</text>
+    <text x="380" y="200" text-anchor="middle">其他核要读：写回并共享</text>
+  </g>
+</svg>

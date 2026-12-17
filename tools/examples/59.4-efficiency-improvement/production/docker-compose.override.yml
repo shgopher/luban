@@ -1,0 +1,17 @@
+# 1 vCPU / 1.9 GB 内存 / 4 GB swap 的小主机上的低内存覆盖配置。
+# 用法：和官方 docker-compose.yml 放在同一目录，docker compose 会自动叠加它。
+# 没有这几行限额，mysql(1.1GB 镜像) + grafana + devlake 在 2GB 主机上会直接 OOM。
+services:
+  mysql:
+    mem_limit: 448m
+    memswap_limit: 896m
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_bin --skip-log-bin --innodb-buffer-pool-size=128M
+  grafana:
+    mem_limit: 256m
+    memswap_limit: 512m
+  devlake:
+    mem_limit: 512m
+    memswap_limit: 1024m
+  config-ui:
+    mem_limit: 128m
+    memswap_limit: 256m

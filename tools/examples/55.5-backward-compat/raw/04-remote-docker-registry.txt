@@ -1,0 +1,12 @@
+registry=v3 ccompat=/apis/ccompat/v7
+config_http=200
+{"compatibility":"BACKWARD","normalize":false}
+v1_http=200
+{"id":1}
+v2safe_http=200
+{"id":2}
+v2breaking_http=409
+{"message":"io.apicurio.registry.rules.violation.RuleViolationException: Incompatible artifact: order-value [AVRO], num of incompatible diffs: {1}, list of diff types: [curr at /fields/2]","error_code":409}
+v2fixed_http=200
+{"id":3}
+config_get={"compatibilityLevel":"BACKWARD"}

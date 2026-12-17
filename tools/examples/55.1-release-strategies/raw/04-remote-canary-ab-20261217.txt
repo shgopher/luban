@@ -1,0 +1,30 @@
+spawn ssh -o StrictHostKeyChecking=no root@189.24.91.75 echo ==scan60-canary==; for i in $(seq 1 60); do u=user$i; v=$(curl -s -H "X-User: $u" http://127.0.0.1:18081/canary); case "$v" in *green*) echo "$u $v";; esac; done; echo ==canary-sample==; for u in user1 user2 user23 user26 user31 user35 user38 alice; do printf "%-7s " $u; curl -s -H "X-User: $u" http://127.0.0.1:18081/canary; done; echo ==sticky-user1==; for i in 1 2 3; do curl -s -H "X-User: user1" http://127.0.0.1:18081/canary; done; echo ==ab50==; for u in user1 user2 user3 user4 user5 user6 user7 user8; do printf "%-7s " $u; curl -s -H "X-User: $u" http://127.0.0.1:18081/ab; done
+==scan60-canary==
+user1 green v2
+user23 green v2
+user26 green v2
+user31 green v2
+user35 green v2
+user38 green v2
+==canary-sample==
+user1   green v2
+user2   blue v1
+user23  green v2
+user26  green v2
+user31  green v2
+user35  green v2
+user38  green v2
+alice   blue v1
+==sticky-user1==
+green v2
+green v2
+green v2
+==ab50==
+user1   green v2
+user2   green v2
+user3   blue v1
+user4   green v2
+user5   blue v1
+user6   blue v1
+user7   blue v1
+user8   green v2

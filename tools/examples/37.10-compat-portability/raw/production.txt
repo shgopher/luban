@@ -1,0 +1,27 @@
+== 1. v1 老客户端照常可用，带 Deprecation / Sunset ==
+HTTP/1.1 200 OK
+Content-Type: application/json
+Deprecation: true
+Link: </v2/order>; rel="successor-version"
+Sunset: Sat, 31 Dec 2026 23:59:59 GMT
+Date: Thu, 17 Dec 2026 16:43:55 GMT
+Content-Length: 24
+
+
+== 2. v2 返回新增 currency 字段 ==
+{"id":"A1","amount":100,"currency":"CNY"}
+== 3. 严格客户端读 v2：未知字段导致解码失败（真实失败路径）==
+http://127.0.0.1:18081/v2/order status=200 strict_decode_err=json: unknown field "currency" order={ID:A1 Amount:100} at=2026-12-17T16:43:56Z
+== 4. 不存在的版本：404 ==
+v3 status=404
+== 5. 回退 v2：ENABLE_V2=0 重启后，v2 下线、v1 仍可用 ==
+HTTP/1.1 404 Not Found
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Rollback: v2-disabled
+Date: Thu, 17 Dec 2026 16:43:56 GMT
+Content-Length: 24
+
+{"error":"v2 disabled"}
+
+{"id":"A1","amount":100}

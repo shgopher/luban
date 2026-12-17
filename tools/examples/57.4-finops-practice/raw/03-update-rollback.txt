@@ -1,0 +1,16 @@
+### before
+Memory=536870912 MemorySwap=536870912 NanoCpus=1000000000 Status=running RestartCount=0
+### update-to-128m-0.5cpu
+luban574-app
+rc=0
+### inspect-after
+Memory=134217728 MemorySwap=134217728 NanoCpus=500000000 Status=running RestartCount=0
+### stats-after
+luban574-app MemUsage=50.39MiB / 128MiB CPUPerc=0.68%
+### rollback-to-512m-1cpu
+luban574-app
+rc=0
+Memory=536870912 MemorySwap=536870912 NanoCpus=1000000000 Status=running RestartCount=0
+### missing-container
+Error response from daemon: No such container: luban574-nope
+rc=1

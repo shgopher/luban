@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400">
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+    .line{stroke:#64748b;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#64748b"/></marker></defs>
+  <text x="24" y="34" class="h">出故障时，三个粒度从轻到重</text>
+
+  <rect x="24" y="58" width="200" height="86" class="box"/>
+  <text x="124" y="82" class="t" text-anchor="middle" font-weight="bold">① 关功能</text>
+  <text x="124" y="105" class="s" text-anchor="middle">开关置 false，秒级</text>
+  <text x="124" y="126" class="s" text-anchor="middle">代码还在，可随时再开</text>
+
+  <rect x="240" y="58" width="200" height="86" class="blue"/>
+  <text x="340" y="82" class="t" text-anchor="middle" font-weight="bold">② 换流量</text>
+  <text x="340" y="105" class="s" text-anchor="middle">路由权重回 0，秒级</text>
+  <text x="340" y="126" class="s" text-anchor="middle">旧实例仍在线兜底</text>
+
+  <rect x="456" y="58" width="200" height="86" class="amber"/>
+  <text x="556" y="82" class="t" text-anchor="middle" font-weight="bold">③ 退版本</text>
+  <text x="556" y="105" class="s" text-anchor="middle">重部署旧 digest，分钟级</text>
+  <text x="556" y="126" class="s" text-anchor="middle">要处理数据/配置兼容</text>
+
+  <line x1="224" y1="101" x2="238" y2="101" class="line"/>
+  <line x1="440" y1="101" x2="454" y2="101" class="line"/>
+  <text x="124" y="166" class="s" text-anchor="middle">先试这一层</text>
+  <text x="556" y="166" class="s" text-anchor="middle">实在不行才到这里</text>
+
+  <rect x="24" y="196" width="632" height="80" class="box"/>
+  <text x="40" y="222" class="t" font-weight="bold">部署（deploy）</text>
+  <text x="40" y="244" class="s">二进制/镜像上线，代码存在但功能不生效 —— 由 55.1 的发布策略控制</text>
+  <text x="40" y="266" class="s">这一层做完，用户还看不到新功能</text>
+
+  <rect x="24" y="290" width="632" height="80" class="blue"/>
+  <text x="40" y="316" class="t" font-weight="bold">发布（release）</text>
+  <text x="40" y="338" class="s">开关打开，用户开始用新功能 —— 由本节的特性开关控制</text>
+  <text x="40" y="360" class="s">关掉开关，功能立刻退回，不用动部署</text>
+</svg>

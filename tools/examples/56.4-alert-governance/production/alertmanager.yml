@@ -1,0 +1,35 @@
+global:
+  resolve_timeout: 5s
+
+route:
+  receiver: default-webhook
+  group_by: ["alertname", "team"]
+  group_wait: 1s
+  group_interval: 5s
+  repeat_interval: 1h
+  routes:
+    - matchers:
+        - 'severity="P1"'
+      receiver: oncall-webhook
+      continue: false
+    - matchers:
+        - 'severity="P2"'
+      receiver: ticket-webhook
+
+inhibit_rules:
+  - source_matchers:
+      - 'severity="P1"'
+    target_matchers:
+      - 'severity="P3"'
+    equal: []
+
+receivers:
+  - name: default-webhook
+    webhook_configs:
+      - url: http://luban564-webhook:9099/default
+  - name: oncall-webhook
+    webhook_configs:
+      - url: http://luban564-webhook:9099/oncall
+  - name: ticket-webhook
+    webhook_configs:
+      - url: http://luban564-webhook:9099/ticket

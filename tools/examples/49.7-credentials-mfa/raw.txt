@@ -1,0 +1,29 @@
+=== 密码与凭证存储：Argon2id / bcrypt / PBKDF2 ===
+[argon2id] encoded=$argon2id$v=19$m=19456,t=2,p=1$6p1kzj8Ed8bldpCgnFi6rQ$UzHxvhmI+m0tD3+o4gnQj/tWn/l7DKeiEZZomCbxhmU
+[argon2id] hash_time=41.202833ms verify(correct)=true verify(wrong)=false
+[argon2id] tampered_hash_rejected=true
+[bcrypt] cost=10 encoded=$2a$10$eUb4kAwI.dCLc9zxDiHmx.RAV5jVK9ZhhrBUmrPR2gsHswx.5.zLu hash_time=66.102292ms
+[bcrypt] cost=12 encoded=$2a$12$kORaQAS3xjWWwxE1KN/dEOr68KxFlknjP7lMNbEUgt2P3YVmRuH7K hash_time=264.058583ms
+[bcrypt] verify(cost10 correct)=true verify(wrong)=false
+[bcrypt] format: $2a$10$<22 字符盐+31 字符哈希> total_len=60
+[pbkdf2-sha256] iterations=600000 salt=XKV-Vgvy6BJYR55fsnKZiw derived=pV-R38Tk-YK2WPbchEa2IM4fMqJv4Mwt6rZzLVK7Ocs time=69.427041ms
+
+=== TOTP：RFC 6238 向量与窗口校验 ===
+secret_base32=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ
+T=59 code=94287082 match=true
+T=1111111109 code=07081804 match=true
+T=1111111111 code=14050471 match=true
+T=1234567890 code=89005924 match=true
+T=2000000000 code=69279037 match=true
+now_step=59917660 now_code=405337
+otpauth_uri=otpauth://totp/luban:alice@shop.example.com?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=luban&digits=6&period=30
+verify(now)=true verify(prev_step_with_window=1)=true verify(two_steps_ago_with_window=1)=false verify(wrong)=false
+
+=== WebAuthn / Passkey 断言验签（ECDSA P-256 仿真） ===
+rpId=shop.example.com rpIdHash=lRYjom-LM4iAKqdJB74JFsyvsL5YaWoB1MjXuYdupE4 credId=tYreqS6AMJ30Jh8sgqVwFg signCount=1
+clientDataJSON={"type":"webauthn.get","challenge":"EzPFaegBi3VhaXPIhoow4S_gm_XFviS1jpsmwDPhM2w","origin":"https://shop.example.com","crossOrigin":false}
+verify(valid)=true
+verify(wrong_challenge)=false
+verify(wrong_origin)=false
+verify(wrong_rpId)=false
+verify(tampered_signCount)=false

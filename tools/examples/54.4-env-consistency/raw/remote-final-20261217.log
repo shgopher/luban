@@ -1,0 +1,119 @@
+host: Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+docker: 29.10.2
+date: 2026-12-17T05:32:54Z
+
+========== 原理版：Go 漂移检查器 ==========
+go version go1.24.5 linux/amd64
+$ go build -o /tmp/check_env check_env.go
+build rc=0
+
+$ /tmp/check_env -staging staging.json -prod prod.json
+环境一致性检查：staging vs prod（基准 prod）
+LEVEL  CHECK                    DETAIL
+FATAL  artifact                 staging=sha256:4ae90c1 prod=sha256:9f1c2ab（不是同一份字节）
+FATAL  schema                   staging=41 prod=42（迁移版本不同）
+WARN   dep.redis                staging=7.0.15 prod=7.2.4（小版本不同）
+WARN   config.debug.profiling   只在 staging 存在：on
+WARN   config.timeout           staging 缺失，将走默认值：3s
+
+合计：11 项检查，FATAL 2，WARN 3
+结论：不一致，禁止发布；先对齐 artifact 与 schema
+rc=1
+
+$ /tmp/check_env -staging staging.json -prod prod.json -report-only
+环境一致性检查：staging vs prod（基准 prod）
+LEVEL  CHECK                    DETAIL
+FATAL  artifact                 staging=sha256:4ae90c1 prod=sha256:9f1c2ab（不是同一份字节）
+FATAL  schema                   staging=41 prod=42（迁移版本不同）
+WARN   dep.redis                staging=7.0.15 prod=7.2.4（小版本不同）
+WARN   config.debug.profiling   只在 staging 存在：on
+WARN   config.timeout           staging 缺失，将走默认值：3s
+
+合计：11 项检查，FATAL 2，WARN 3
+结论：不一致，禁止发布；先对齐 artifact 与 schema
+报告模式：本次不阻断发布
+rc=0
+
+$ /tmp/check_env -staging staging-fixed.json -prod prod.json
+环境一致性检查：staging vs prod（基准 prod）
+LEVEL  CHECK                    DETAIL
+
+合计：10 项检查，FATAL 0，WARN 0
+结论：结构一致，允许发布
+rc=0
+
+$ /tmp/check_env -staging missing.json -prod prod.json
+读取快照失败： open missing.json: no such file or directory
+rc=1
+
+========== 生产版：Kustomize overlay 的镜像差异 ==========
+kustomize=v5.4.3
+yq=yq (https://github.com/mikefarah/yq/) version v4.44.3
+
+$ kustomize build overlays/staging > /tmp/staging.yaml
+$ yq ... /tmp/staging.yaml | sort -u
+registry.example.com/team/order:sha256-9f1c2ab77d0011223344
+
+# 失败路径：prod overlay 指的是另一份镜像
+$ diff staging.images prod-bad.images
+--- /tmp/staging.images
++++ /tmp/prod-bad.images
+@@ -1 +1 @@
+-registry.example.com/team/order:sha256-9f1c2ab77d0011223344
++registry.example.com/team/order:sha256-4ae90c1d77cc99887766
+rc=1
+
+# 修复后：prod overlay 指回同一份 digest
+$ diff staging.images prod.images
+rc=0
+
+========== 生产版：Terraform 漂移检测 ==========
+$ terraform version
+Terraform v1.10.5
+on linux_amd64
+$ terraform init -input=false
+init rc=0
+$ terraform apply -auto-approve -input=false
+apply rc=0
+$ cat state/gateway.conf
+timeout=3s
+$ printf "timeout=5s\\n" > state/gateway.conf   # 模拟有人在服务器上手改
+$ terraform plan -detailed-exitcode -input=false -no-color
+local_file.gateway: Refreshing state... [id=74065aaaa009e093d344a185ab1c6255dee86333]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # local_file.gateway will be created
+  + resource "local_file" "gateway" {
+      + content              = <<-EOT
+            timeout=3s
+        EOT
+      + content_base64sha256 = (known after apply)
+      + content_base64sha512 = (known after apply)
+      + content_md5          = (known after apply)
+      + content_sha1         = (known after apply)
+      + content_sha256       = (known after apply)
+      + content_sha512       = (known after apply)
+      + directory_permission = "0777"
+      + file_permission      = "0777"
+      + filename             = "/work/state/gateway.conf"
+      + id                   = (known after apply)
+    }
+
+Plan: 1 to add, 0 to change, 0 to destroy.
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+plan rc=2   # 0=无变化 2=有漂移 1=出错
+$ terraform apply -auto-approve -input=false   # 用 IaC 收敛回去
+fix apply rc=0
+$ cat state/gateway.conf
+timeout=3s
+$ terraform plan -detailed-exitcode -input=false -no-color
+plan rc=0   # 回到 0

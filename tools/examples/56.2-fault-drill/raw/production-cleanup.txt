@@ -1,0 +1,13 @@
+### 可退：卸载并删除本轮资源
+$ helm uninstall chaos-mesh -n chaos-testing
+release "chaos-mesh" uninstalled
+$ kubectl delete namespace drill
+namespace "drill" deleted
+$ docker rm -f luban562-k3s
+luban562-k3s
+$ docker network rm luban562-net
+luban562-net
+$ docker volume rm luban562-k3s-data
+luban562-k3s-data
+$ docker ps -a | grep luban562
+(none)

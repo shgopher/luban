@@ -1,0 +1,34 @@
+== 失败路径一：脏数据被 CHECK 约束拦下 ==
+Error: stepping, CHECK constraint failed: impact BETWEEN 1 AND 5 (19)
+Error: stepping, CHECK constraint failed: kind IN ('救火','优化','重构') (19)
+Error: stepping, CHECK constraint failed: length(owner) > 0 (19)
+
+== 失败路径二：不筛影响面，监控大屏挤进计划 ==
+-- 筛选后（影响面 ≥ 2）：
+phases  max_phase_weeks  kept_rows  dropped_rows
+------  ---------------  ---------  ------------
+5       11               9          1           
+-- 硬塞进去（把 RF-010 影响面改成 2）：
+phases  max_phase_weeks  kept_rows  dropped_rows
+------  ---------------  ---------  ------------
+6       11               10         0           
+
+== 失败路径三：一个阶段排到 3 个月以上 ==
+-- 截止日写“以后”被拦：
+Error: stepping, CHECK constraint failed: deadline LIKE '____-__-__' (19)
+-- 改成合法日期后插进去，新阶段变成 30 周：
+phase  id      title      weeks  phase_weeks
+-----  ------  ---------  -----  -----------
+3      RF-007  订单服务从单体拆出  10     10         
+4      RF-008  用户中心服务化    8      8          
+5      RF-011  单体重写       30     30         
+6      RF-009  前端 BFF 收敛  6      6          
+check_name  result           
+----------  -----------------
+每阶段有截止日     OK               
+每阶段 ≤ 12 周  FAIL：阶段 5 超过 12 周
+每条有 owner   OK               
+每阶段有可量化收益   OK               
+phases  max_phase_weeks  kept_rows  dropped_rows
+------  ---------------  ---------  ------------
+6       30               10         1           

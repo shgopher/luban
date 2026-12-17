@@ -1,0 +1,32 @@
+== A 跨 contract：旧列已删，目标只支持 schema 41 ==
+LAYER    RESULT DETAIL
+流量       PASS   旧实例仍在，先把流量摘回旧实例
+功能       PASS   kill switch=checkout.v2 可先秒级关新功能
+制品       PASS   sha256:bbb 保留 45 天 >= 窗口 30 天
+schema   FAIL   v1.2.0 最高支持 41，当前 42（contract 已删旧列）
+配置       PASS   cfg-41 存在
+开关       PASS   目标版本认识当前开关
+verdict  NO-GO  有 FAIL；先停写 / forward-fix / 恢复被删结构，别盲退
+
+== B 同 schema hotfix：目标认识 schema 42，但多一个未知开关 ==
+LAYER    RESULT DETAIL
+流量       PASS   旧实例仍在，先把流量摘回旧实例
+功能       PASS   kill switch=checkout.v2 可先秒级关新功能
+制品       PASS   sha256:ddd 保留 45 天 >= 窗口 30 天
+schema   PASS   v1.3.1 支持 schema 42，当前 42
+配置       PASS   cfg-42 存在
+开关       WARN   目标版本不认识：dark-mode
+verdict  GO     没有 FAIL；可回滚，回滚后 10 分钟内验证核心指标
+
+== C 同 schema 但制品快过期：只保留 5 天 ==
+LAYER    RESULT DETAIL
+流量       PASS   旧实例仍在，先把流量摘回旧实例
+功能       PASS   kill switch=checkout.v2 可先秒级关新功能
+制品       FAIL   sha256:eee 保留 5 天 < 窗口 30 天
+schema   PASS   v1.2.9 支持 schema 42，当前 42
+配置       PASS   cfg-41 存在
+开关       PASS   目标版本认识当前开关
+verdict  NO-GO  有 FAIL；先停写 / forward-fix / 恢复被删结构，别盲退
+
+汇总：A=NO-GO B=GO C=NO-GO
+exit status 1

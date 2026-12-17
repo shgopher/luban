@@ -1,0 +1,28 @@
+① 正常求值（checkout.v2，rollout=20%）
+USER   BUCKET VALUE  SOURCE
+u-1    14     true   rollout
+u-2    95     false  rollout
+u-3    76     false  rollout
+u-4    57     false  rollout
+u-5    38     false  rollout
+u-6    19     true   rollout
+抽样命中 2/6（分桶是确定的：同一 user 永远同一结果）
+200 个用户：41/200 = 20.5%（比例要够大样本才看得出来）
+
+② 出问题：kill switch 打开（不需要发版、不需要回滚部署）
+   u-1  value=false  source=kill-switch
+   u-2  value=false  source=kill-switch
+
+③ 开关服务不可用：回落默认值，且默认值必须是安全值
+   u-1  value=false  source=default(provider-down)
+   u-2  value=false  source=default(provider-down)
+
+④ 白名单覆盖：内部账号强制打开，不受 rollout 影响
+   u-1 value=true source=override
+
+⑤ 开关债：过期未清理的开关
+   dark-mode      owner=team-web     expires=2026-09-01  ← 已过期，应删除
+   new-search     owner=team-search  expires=2026-09-30  ← 已过期，应删除
+   risk-strict    owner=team-risk    expires=2026-12-31
+   checkout.v2    owner=team-order   expires=2027-01-31
+   过期 2/4（每个过期开关都是一条没人维护的分支）

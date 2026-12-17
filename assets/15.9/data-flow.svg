@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="470" viewBox="0 0 920 470" font-family="Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="920" height="470" fill="#f7f9fc"/>
+  <text x="460" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#1f2937">perf.data 到火焰图：四段转换，每段都有损耗</text>
+  <g font-size="14">
+    <!-- stage 1 -->
+    <rect x="30" y="70" width="190" height="74" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+    <text x="125" y="98" text-anchor="middle" font-weight="bold" fill="#1e3a8a">① 采集 perf record</text>
+    <text x="125" y="120" text-anchor="middle" fill="#1e3a8a">perf.data（二进制）</text>
+    <text x="125" y="136" text-anchor="middle" fill="#b91c1c">损耗：样本少 / Lost&gt;0</text>
+    <!-- arrow -->
+    <line x1="220" y1="107" x2="270" y2="107" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+    <text x="245" y="98" text-anchor="middle" font-size="12" fill="#374151">perf script</text>
+    <!-- stage 2 -->
+    <rect x="270" y="70" width="190" height="74" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="365" y="98" text-anchor="middle" font-weight="bold" fill="#14532d">② 符号化</text>
+    <text x="365" y="120" text-anchor="middle" fill="#14532d">文本栈（叶子在前）</text>
+    <text x="365" y="136" text-anchor="middle" fill="#b91c1c">损耗：[unknown] / 地址</text>
+    <line x1="460" y1="107" x2="510" y2="107" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+    <text x="485" y="98" text-anchor="middle" font-size="12" fill="#374151">collapse</text>
+    <!-- stage 3 -->
+    <rect x="510" y="70" width="190" height="74" rx="8" fill="#fef3c7" stroke="#d97706"/>
+    <text x="605" y="98" text-anchor="middle" font-weight="bold" fill="#78350f">③ 折叠</text>
+    <text x="605" y="120" text-anchor="middle" fill="#78350f">folded 文本</text>
+    <text x="605" y="136" text-anchor="middle" fill="#b91c1c">损耗：顺序反 / 截断</text>
+    <line x1="700" y1="107" x2="750" y2="107" stroke="#6b7280" stroke-width="2" marker-end="url(#a)"/>
+    <text x="725" y="98" text-anchor="middle" font-size="12" fill="#374151">flamegraph.pl</text>
+    <!-- stage 4 -->
+    <rect x="750" y="70" width="140" height="74" rx="8" fill="#fce7f3" stroke="#db2777"/>
+    <text x="820" y="98" text-anchor="middle" font-weight="bold" fill="#831843">④ 渲染</text>
+    <text x="820" y="120" text-anchor="middle" fill="#831843">SVG / 交互视图</text>
+    <text x="820" y="136" text-anchor="middle" fill="#b91c1c">损耗：视觉误读</text>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+  <!-- folded format example -->
+  <rect x="30" y="180" width="860" height="110" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="50" y="208" font-size="15" font-weight="bold" fill="#111827">中间产物 folded 长什么样（一行一条栈，根在左、叶子在右，最后是计数）</text>
+  <text x="50" y="238" font-size="14" font-family="Menlo, Consolas, monospace" fill="#111827">runtime.goexit;testing.(*B).runN;main.BenchmarkHash;main.hotHash   3</text>
+  <text x="50" y="262" font-size="14" font-family="Menlo, Consolas, monospace" fill="#111827">testing.(*B).runN;main.BenchmarkBlock;runtime.chanrecv1              2</text>
+  <text x="50" y="282" font-size="12" fill="#4b5563">纯文本可 grep、可 diff、可进版本库；图有问题时先查这几行，而不是盯着 SVG 猜。</text>
+  <!-- checkpoints -->
+  <rect x="30" y="315" width="860" height="120" rx="8" fill="#fff7ed" stroke="#fb923c"/>
+  <text x="50" y="343" font-size="15" font-weight="bold" fill="#7c2d12">图交付前先过四道检查</text>
+  <text x="50" y="370" font-size="14" fill="#111827">样本数对不对（99Hz × 30s ≈ 2970）　·　Lost 是否为 0　·　[unknown] 占比是否 &lt; 10%</text>
+  <text x="50" y="396" font-size="14" fill="#111827">folded 计数合计是否等于样本数　·　元数据（版本 / 负载 / 时间窗）是否齐全</text>
+  <text x="50" y="420" font-size="12" fill="#6b7280">任何一项不合格：先别读图，回到出问题的那一段。</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="t d">
+  <title id="t">证据三级：从自报到可复核</title>
+  <desc id="d">同一句「这里有 bug」，证据分三级：未验证是模型自报、没有落点；代码推断是读代码得出、未执行；已实测是 git blame 定位到真实行与 commit、gofmt 与测试真跑过。只有已实测的 blocker 才打回 PR。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="13" fill="#b45309">同一句「这里有 bug」，可信度差三级——标签决定它能不能当 blocker</text>
+  <g font-family="sans-serif">
+    <rect x="24" y="56" width="196" height="150" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="40" y="80" font-size="15" fill="#b45309">未验证</text>
+    <text x="40" y="104" font-size="11" fill="#5b5b5b">模型自报，无 file:line</text>
+    <text x="40" y="126" font-size="11" fill="#5b5b5b">或行号定位不到</text>
+    <text x="40" y="160" font-size="12" fill="#b45309">→ 拒绝（噪音）</text>
+
+    <rect x="242" y="56" width="196" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="258" y="80" font-size="15" fill="#1d4ed8">代码推断</text>
+    <text x="258" y="104" font-size="11" fill="#5b5b5b">读代码得出，未执行</text>
+    <text x="258" y="126" font-size="11" fill="#5b5b5b">落点在文件但不在 diff</text>
+    <text x="258" y="160" font-size="12" fill="#1d4ed8">→ 跟进 / 建议</text>
+
+    <rect x="460" y="56" width="196" height="150" rx="10" fill="#0f766e"/>
+    <text x="476" y="80" font-size="15" fill="#ffffff">已实测</text>
+    <text x="476" y="104" font-size="11" fill="#ffffff">blame 定位真实行与 commit</text>
+    <text x="476" y="126" font-size="11" fill="#ffffff">gofmt / 测试真跑过</text>
+    <text x="476" y="160" font-size="12" fill="#ffffff">→ 可作 blocker</text>
+  </g>
+  <g stroke="#5b5b5b" stroke-width="2" fill="none">
+    <path d="M220 130 L242 130"/><path d="M438 130 L460 130"/>
+  </g>
+  <text x="24" y="248" font-family="sans-serif" font-size="12" fill="#5b5b5b">严重度（影响多大）与置信度（把握几分）要分开：</text>
+  <text x="24" y="272" font-family="sans-serif" font-size="12" fill="#b45309">高影响 + 低置信 = 标出来让人验证，不是直接打回。</text>
+  <text x="24" y="304" font-family="monospace" font-size="11" fill="#0f766e">证据升级靠命令：git blame -L 12,12 handler.go  →  402bf33</text>
+</svg>

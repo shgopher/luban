@@ -1,0 +1,143 @@
+pg_image_id=sha256:74da1b01945a2d0fa0970e7fdcb172e5b8efc45f87d0ead19be6f95f0c0e663d
+postgres (PostgreSQL) 16.16
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+16
+
+== 1. 初始化 ==
+00_init.sql OK
+    policyname    |                     roles                      |                          qual                           
+------------------+------------------------------------------------+---------------------------------------------------------
+ admin_read_all   | {admin_owner,admin_view}                       | true
+ tenant_isolation | {analyst,app_owner,finance,mask_owner,support} | (tenant_id = current_setting('app.tenant'::text, true))
+(2 rows)
+
+
+== 2. analyst t1 基表（行过滤 + 列授权）==
+SET
+ order_id | amount_cents | status 
+----------+--------------+--------
+ o1       |        10000 | paid
+ o2       |        20000 | paid
+(2 rows)
+
+== 3. analyst t1 脱敏视图 ==
+SET
+ order_id | amount_cents |    phone    
+----------+--------------+-------------
+ o1       |        10000 | 138****0001
+ o2       |        20000 | 138****0002
+(2 rows)
+
+== 4. support t1 脱敏视图（只留后 4 位）==
+SET
+ order_id |    phone    
+----------+-------------
+ o1       | *******0001
+ o2       | *******0002
+(2 rows)
+
+== 5. finance t1 脱敏视图（phone 返回 NULL）==
+SET
+ order_id | amount_cents | phone 
+----------+--------------+-------
+ o1       |        10000 | 
+ o2       |        20000 | 
+(2 rows)
+
+== 6. admin_view 全量视图 ==
+ order_id | tenant_id |    phone    
+----------+-----------+-------------
+ o1       | t1        | 138****0001
+ o2       | t1        | 138****0002
+ o3       | t2        | 139****0003
+ o4       | t2        | 139****0004
+(4 rows)
+
+== 7. analyst t2（同一角色，租户来自会话）==
+SET
+ order_id |    phone    
+----------+-------------
+ o3       | 139****0003
+ o4       | 139****0004
+(2 rows)
+
+
+== F1. 未设置 app.tenant：fail-closed 返回 0 行 ==
+ order_id 
+----------
+(0 rows)
+
+
+== F2a. 去掉 FORCE 后，表 owner 绕过 RLS ==
+SET
+ order_id | tenant_id 
+----------+-----------
+ o1       | t1
+ o2       | t1
+ o3       | t2
+ o4       | t2
+(4 rows)
+
+== F2b. 重新加回 FORCE，owner 又被策略挡住 ==
+SET
+ order_id | tenant_id 
+----------+-----------
+ o1       | t1
+ o2       | t1
+(2 rows)
+
+
+== F3a. 给 analyst 补基表 phone 列权限：明文泄露 ==
+SET
+ order_id |    phone    
+----------+-------------
+ o1       | 13800000001
+ o2       | 13800000002
+(2 rows)
+
+== F3b. 回收 phone 列权限：permission denied ==
+SET
+ERROR:  permission denied for table orders
+
+== F4. 同一连接把 app.tenant 改成 t2：RLS 跟着会话变量走 ==
+SET
+ order_id 
+----------
+ o3
+ o4
+(2 rows)
+
+
+== R1. 误发 v2 策略（未设置租户就放行）==
+ order_id 
+----------
+ o1
+ o2
+ o3
+ o4
+(4 rows)
+
+== R2. 回滚到 v1 策略 ==
+-- 未设置租户 --
+ order_id 
+----------
+(0 rows)
+
+-- 设置 t1 --
+SET
+ order_id 
+----------
+ o1
+ o2
+(2 rows)
+
+
+== 审计日志（docker logs 里 analyst 的语句）==
+2026-12-17 12:24:43.277 UTC [249] analyst@luban606 LOG:  statement: SELECT order_id FROM orders ORDER BY order_id;
+2026-12-17 12:24:46.313 UTC [264] analyst@luban606 LOG:  statement: SELECT order_id FROM orders ORDER BY order_id;
+2026-12-17 12:24:48.922 UTC [278] analyst@luban606 LOG:  statement: SELECT order_id FROM orders ORDER BY order_id;
+2026-12-17 12:24:51.009 UTC [285] analyst@luban606 LOG:  statement: SET app.tenant='t1'
+2026-12-17 12:24:51.009 UTC [285] analyst@luban606 LOG:  statement: SELECT order_id FROM orders ORDER BY order_id;
+
+== 清理 ==
+残留容器数: 0

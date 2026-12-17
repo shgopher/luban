@@ -1,0 +1,21 @@
+== 1. 正常仓库 ==
+repo=/tmp/luban-40.8-repo commits=6 added=7 deleted=0
+author=Alice commits=4 share=67%
+author=Bob commits=2 share=33%
+bus_factor=2（覆盖 80% 提交所需作者数）
+hot_files:
+  order.go changes=3
+  pay.go changes=2
+  misc.go changes=1
+== 2. 失败路径：路径不是 git 仓库 ==
+退出码=1
+ERR git log failed: exit status 128 fatal: not a git repository (or any of the parent directories): .git
+== 3. 失败路径：浅克隆只有 1 个提交（历史不足应告警）==
+repo=/tmp/luban-40.8-shallow commits=1 added=7 deleted=0
+author=Alice commits=1 share=100%
+bus_factor=1（覆盖 80% 提交所需作者数）
+hot_files:
+  misc.go changes=1
+  order.go changes=1
+  pay.go changes=1
+WARN history_short=true（浅克隆或新仓库，结论可能失真）

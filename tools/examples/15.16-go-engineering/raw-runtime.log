@@ -1,0 +1,19 @@
+--- go vet ./... ---
+--- go test -race ./... ---
+?   	example.com/goeng	[no test files]
+?   	example.com/goeng/cmd/api	[no test files]
+ok  	example.com/goeng/internal/app	1.678s
+?   	example.com/goeng/internal/config	[no test files]
+?   	example.com/goeng/internal/gen	[no test files]
+?   	example.com/goeng/internal/version	[no test files]
+--- focused tests ---
+=== RUN   TestRoutes
+--- PASS: TestRoutes (0.00s)
+=== RUN   TestRecoveryAndStatusLog
+--- PASS: TestRecoveryAndStatusLog (0.00s)
+=== RUN   TestRateLimit
+--- PASS: TestRateLimit (0.00s)
+=== RUN   TestCircuitBreaker
+--- PASS: TestCircuitBreaker (0.00s)
+PASS
+ok  	example.com/goeng/internal/app	0.402s

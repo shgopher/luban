@@ -1,0 +1,30 @@
+name: go-ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.1'
+      - run: go generate ./...
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go build ./...
+      - name: Build sub-demos
+        run: |
+          (cd observability-demo && go build ./...)
+          (cd codegen-demo && go build ./...)
+  codegen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.1'
+      - name: Generate and verify no diff
+        working-directory: codegen-demo
+        run: |
+          ./generate.sh
+          git diff --exit-code

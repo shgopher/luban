@@ -58,3 +58,23 @@ bash prod/run.sh
 所有真实回显见 `prod/raw-prod.txt`。`prod/run.sh` 只在本机建容器/网络；结束时容器保留以便复核，如需清理用脚本最后一行提示的命令。
 
 浮动说明：binlog 文件名/位点、错误里的 `end_log_pos`、时间戳会随重复运行变化；正文引用的是数值关系（1062、1290、v2/v3、id 1/2/7），不要求位点逐字相同。宿主同时跑多个实验容器时，个别容器可能被回收为 `Exited (137)`，`docker start <容器名>` 后数据与位点保留，按脚本续跑即可。
+
+## 三、gossip 模式补充演示
+
+对应正文 gossip 段的 push / pull / push-pull、重复抑制与消息老化说明。程序在 `modes/main.go`，纯 Go 标准库：
+
+```bash
+cd modes
+GO111MODULE=off go vet main.go
+GO111MODULE=off go run main.go   # 输出见 ../raw-modes-local.txt
+```
+
+`raw-modes-local.txt` 要点：
+
+- 100 个节点（环形保底边 + 固定种子随机边）：push fanout 2/3/4 分别 13/8/7 轮覆盖全员，消息 200/300/400。
+- 去重对比：`dedup=true` 8 轮 300 条；`dedup=false` 跑到 200 轮上限累计 58695 条。
+- 老化：TTL=1 覆盖 4/100，TTL=2 覆盖 13/100，TTL=4 覆盖 68/100，TTL=8 覆盖 100/100。
+- pull：fanout=1 需 10 轮、1540 条消息；push-pull：fanout=3 需 4 轮、2400 条消息。
+- 双向数据场景：只让 A 联系 B 一次，push 只补 B，pull 只补 A，push-pull 两边都补。
+
+输出只依赖整数运算和固定种子，任何机器应逐字一致；改节点数、fanout、TTL 或种子会按规则变化。

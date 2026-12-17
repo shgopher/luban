@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">一条订单 o2 在数仓四层里的四次转身</title>
+  <desc id="desc">从 ODS 的三条原始投递，到 DWD 的一单一行最新状态，再到 DWS 的按日汇总，最后到 ADS 的业务指标；每层一行代表的东西不同，口径只定义一次。</desc>
+  <rect width="960" height="560" fill="#fcfbf8"/>
+  <text x="36" y="44" font-family="sans-serif" font-size="24" font-weight="700" fill="#0f766e">一条订单 o2 的四次转身：四层，四种“一行代表什么”</text>
+  <text x="36" y="72" font-family="sans-serif" font-size="14" fill="#1f2937">数字来自本节 SQLite 与 dbt 实测：o2 先被投递两次，金额从 200 修正为 210，后来在 10-06 才收到退款（事件日期仍是 10-01）。</text>
+
+  <g font-family="sans-serif">
+    <!-- ODS -->
+    <rect x="36" y="96" width="888" height="92" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="56" y="124" font-size="18" font-weight="700" fill="#0f766e">ODS 操作数据存储（贴源层）· 发生过什么</text>
+    <text x="56" y="148" font-size="14" fill="#1f2937">一行 = 一次投递记录；不设主键、不更新、只追加。o2 在这里有 3 行：</text>
+    <text x="56" y="172" font-size="13" fill="#0f766e">200.00 paid（批次 10-05 01:00） · 210.00 paid（批次 10-05 01:05） · 210.00 refunded（批次 10-06 02:00）</text>
+
+    <path d="M480 188 L480 212" stroke="#0f766e" stroke-width="2"/>
+    <path d="M474 204 L480 214 L486 204" fill="none" stroke="#0f766e" stroke-width="2"/>
+    <text x="496" y="207" font-size="13" fill="#0f766e">按 order_id 取 updated_at 最新的一行（去重收敛）</text>
+
+    <!-- DWD -->
+    <rect x="36" y="218" width="888" height="84" rx="10" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="56" y="246" font-size="18" font-weight="700" fill="#1d4ed8">DWD 明细数据层 · 现在是什么</text>
+    <text x="56" y="270" font-size="14" fill="#1f2937">一行 = 一个业务过程的最小粒度；o2 收敛成一行，保留最新状态：</text>
+    <text x="56" y="292" font-size="13" fill="#1d4ed8">o2 | amount_cents=21000（210.00 元）| status=refunded | dt=2026-10-01</text>
+
+    <path d="M480 302 L480 326" stroke="#1d4ed8" stroke-width="2"/>
+    <path d="M474 318 L480 328 L486 318" fill="none" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="496" y="321" font-size="13" fill="#1d4ed8">按事件日期 dt 聚合：只统计 paid / refunded</text>
+
+    <!-- DWS -->
+    <rect x="36" y="332" width="888" height="84" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="56" y="360" font-size="18" font-weight="700" fill="#b45309">DWS 汇总数据层 · 按什么粒度看</text>
+    <text x="56" y="384" font-size="14" fill="#1f2937">一行 = 一个主题 + 一个粒度（这里是“一天”）；2026-10-01 的汇总：</text>
+    <text x="56" y="406" font-size="13" fill="#b45309">dt=2026-10-01 | paid_orders=1 | gmv_cents=31000 | refund_cents=21000 | net_cents=10000</text>
+
+    <path d="M480 416 L480 440" stroke="#b45309" stroke-width="2"/>
+    <path d="M474 432 L480 442 L486 432" fill="none" stroke="#b45309" stroke-width="2"/>
+    <text x="496" y="435" font-size="13" fill="#b45309">套用业务口径：GMV 含已退款、净 GMV 扣退款、退款率 = 退款 / GMV</text>
+
+    <!-- ADS -->
+    <rect x="36" y="446" width="888" height="78" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="56" y="474" font-size="18" font-weight="700" fill="#0f766e">ADS 应用数据层 · 业务怎么定义</text>
+    <text x="56" y="498" font-size="14" fill="#1f2937">一行 = 一个应用指标；看板与接口只读这一层：</text>
+    <text x="56" y="518" font-size="13" fill="#0f766e">dt=2026-10-01 | gmv_yuan=310.00 | net_yuan=100.00 | refund_rate=0.6774（210 / 310）</text>
+  </g>
+  <text x="36" y="548" font-family="sans-serif" font-size="12" fill="#4b5563">每层都能由上游重算：给定相同的上游分区与代码版本，重跑必须得到相同结果。</text>
+</svg>

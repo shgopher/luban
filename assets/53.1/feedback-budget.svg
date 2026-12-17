@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="340" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2937">分层 CI：先快后慢，失败即停</text>
+  <text x="340" y="58" text-anchor="middle" font-size="13" fill="#6b7280">越早的层越便宜、越准；挂了就停在这里，不给后面两层付冤枉钱</text>
+
+  <!-- 三个盒子 -->
+  <g>
+    <rect x="48" y="96" width="170" height="120" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+    <text x="133" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">① 单元层</text>
+    <text x="133" y="152" text-anchor="middle" font-size="12" fill="#374151">毫秒级 · 精确到函数</text>
+    <text x="133" y="174" text-anchor="middle" font-size="12" fill="#374151">纯函数，无外部依赖</text>
+    <text x="133" y="200" text-anchor="middle" font-size="11" fill="#6b7280">最先跑，挂了立刻停</text>
+  </g>
+  <text x="245" y="160" text-anchor="middle" font-size="26" fill="#9ca3af">→</text>
+  <g>
+    <rect x="256" y="96" width="170" height="120" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="341" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">② 集成层</text>
+    <text x="341" y="152" text-anchor="middle" font-size="12" fill="#374151">秒级 · 精确到模块</text>
+    <text x="341" y="174" text-anchor="middle" font-size="12" fill="#374151">真实 HTTP 服务</text>
+    <text x="341" y="200" text-anchor="middle" font-size="11" fill="#6b7280">单元过了才跑</text>
+  </g>
+  <text x="453" y="160" text-anchor="middle" font-size="26" fill="#9ca3af">→</text>
+  <g>
+    <rect x="464" y="96" width="170" height="120" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+    <text x="549" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#b45309">③ 端到端层</text>
+    <text x="549" y="152" text-anchor="middle" font-size="12" fill="#374151">分钟级 · 只说"挂了"</text>
+    <text x="549" y="174" text-anchor="middle" font-size="12" fill="#374151">完整用户旅程</text>
+    <text x="549" y="200" text-anchor="middle" font-size="11" fill="#6b7280">数量严格受限</text>
+  </g>
+
+  <!-- 失败即停的回流 -->
+  <path d="M133 222 L133 268 L549 268 L549 222" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4"/>
+  <text x="341" y="290" text-anchor="middle" font-size="13" fill="#dc2626" font-weight="600">任一层挂了 → 停住，不进下一层</text>
+  <text x="341" y="315" text-anchor="middle" font-size="12" fill="#6b7280">故障注入演示：打折逻辑改坏后，单元层 0.001s 就报出 Total(1000,3)=3000，集成与端到端根本没跑</text>
+</svg>

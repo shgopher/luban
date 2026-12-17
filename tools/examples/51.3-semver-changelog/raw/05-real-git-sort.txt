@@ -1,0 +1,16 @@
+### REAL GIT TAG SORT (git 2.43.0)
+--- git tag ---
+v1.0.0
+v1.3.0
+v1.4.0
+v1.4.0-rc.1
+v1.4.0-rc.2
+--- git tag --sort=v:refname ---
+v1.0.0
+v1.3.0
+v1.4.0
+v1.4.0-rc.1
+v1.4.0-rc.2
+--- git for-each-ref --sort=-v:refname | head -1 ---
+v1.4.0-rc.2
+--- semver 结论：v1.4.0（正式版 > rc.2） ---

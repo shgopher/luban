@@ -1,0 +1,7 @@
+{
+  "size": 0,
+  "aggs": {
+    "by_user": {"terms": {"field": "user_id", "size": 3, "show_term_doc_count_error": true}},
+    "by_category": {"terms": {"field": "category", "size": 10}}
+  }
+}

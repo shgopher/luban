@@ -1,0 +1,389 @@
+=== 0. 环境 ===
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+Docker version 29.10.2, build 57d3ebd
+luban602-dbt:1.8.7
+postgres:16-alpine
+python:3.11-slim
+python:3.12-slim
+
+=== 1. 原理版：python:3.11-slim 跑 SQLite 四层 ===
+ODS 原始行数： 16 （两批投递，其中 8 行是重复）
+
+① 报表直接查 ODS（错误示范）
+  rows_cnt | gmv_yuan
+  12 | 1910.0
+
+② DWD 明细（一单一行）
+  o1 | 100.0 | paid | 2026-10-01
+  o2 | 210.0 | paid | 2026-10-01
+  o3 | 50.0 | canceled | 2026-10-02
+  o4 | 300.0 | paid | 2026-10-02
+  o5 | 150.0 | paid | 2026-10-03
+  o6 | 120.0 | paid | 2026-10-03
+  o7 | 80.0 | paid | 2026-10-03
+  o8 | 90.0 | created | 2026-10-04
+
+③ DWS 日汇总
+  2026-10-01 | 2 | 310.0 | 0.0 | 310.0
+  2026-10-02 | 1 | 300.0 | 0.0 | 300.0
+  2026-10-03 | 3 | 350.0 | 0.0 | 350.0
+
+④ ADS 应用层
+  2026-10-01 | 310.0 | 310.0 | 0.0
+  2026-10-02 | 300.0 | 300.0 | 0.0
+  2026-10-03 | 350.0 | 350.0 | 0.0
+
+⑤ 幂等重跑：4ef3aa751722/7cb5233faf74 vs 4ef3aa751722/7cb5233faf74 -> 一致
+
+⑥ 迟到退款后（只重算 10-01 / 10-03 / 10-04）
+  2026-10-01 | 310.0 | 100.0 | 0.6774
+  2026-10-02 | 300.0 | 300.0 | 0.0
+  2026-10-03 | 350.0 | 200.0 | 0.4286
+  2026-10-04 | 60.0 | 60.0 | 0.0
+
+最终对账：ODS 直查 1970.00 元；ADS 毛 1020.00 元 / 净 660.00 元；直查多算 93.1%
+EXIT=0
+
+=== 2. 起 PostgreSQL 16 ===
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0
+
+=== 3. 灌入第一批+第二批 ODS（16 行）===
+raw.ods_orders rows=16
+
+=== 4. 镜像内版本 ===
+Python 3.11.18
+Name: dbt-core
+Version: 1.8.7
+Name: dbt-postgres
+Version: 1.8.2
+
+=== 5. dbt run（首次全量建四层）===
+[0m12:24:20  Running with dbt=1.8.7
+[0m12:24:23  Registered adapter: postgres=1.8.2
+[0m12:24:24  Unable to do partial parsing because saved manifest not found. Starting full parse.
+[0m12:24:43  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:24:43  
+[0m12:24:46  Concurrency: 1 threads (target='dev')
+[0m12:24:46  
+[0m12:24:46  1 of 3 START sql incremental model analytics.dwd_trade_order_di ................ [RUN]
+[0m12:24:47  1 of 3 OK created sql incremental model analytics.dwd_trade_order_di ........... [[32mSELECT 8[0m in 1.34s]
+[0m12:24:47  2 of 3 START sql incremental model analytics.dws_trade_sales_1d ................ [RUN]
+[0m12:24:48  2 of 3 OK created sql incremental model analytics.dws_trade_sales_1d ........... [[32mSELECT 3[0m in 0.36s]
+[0m12:24:48  3 of 3 START sql table model analytics.ads_trade_gmv_1d ........................ [RUN]
+[0m12:24:49  3 of 3 OK created sql table model analytics.ads_trade_gmv_1d ................... [[32mSELECT 3[0m in 0.89s]
+[0m12:24:49  
+[0m12:24:49  Finished running 2 incremental models, 1 table model in 0 hours 0 minutes and 6.13 seconds (6.13s).
+[0m12:24:49  
+[0m12:24:49  [32mCompleted successfully[0m
+[0m12:24:49  
+[0m12:24:49  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 TOTAL=3
+dbt run EXIT=0
+
+=== 6. 查询 DWD / DWS / ADS 与 ODS 直查 ===
+ order_id | amount_yuan |  status  |     dt     
+----------+-------------+----------+------------
+ o1       |      100.00 | paid     | 2026-10-01
+ o2       |      210.00 | paid     | 2026-10-01
+ o3       |       50.00 | canceled | 2026-10-02
+ o4       |      300.00 | paid     | 2026-10-02
+ o5       |      150.00 | paid     | 2026-10-03
+ o6       |      120.00 | paid     | 2026-10-03
+ o7       |       80.00 | paid     | 2026-10-03
+ o8       |       90.00 | created  | 2026-10-04
+(8 rows)
+
+     dt     | paid_orders | gmv_yuan | refund_yuan | net_yuan 
+------------+-------------+----------+-------------+----------
+ 2026-10-01 |           2 |   310.00 |        0.00 |   310.00
+ 2026-10-02 |           1 |   300.00 |        0.00 |   300.00
+ 2026-10-03 |           3 |   350.00 |        0.00 |   350.00
+(3 rows)
+
+     dt     | gmv_yuan | net_yuan | refund_rate 
+------------+----------+----------+-------------
+ 2026-10-01 |   310.00 |   310.00 |      0.0000
+ 2026-10-02 |   300.00 |   300.00 |      0.0000
+ 2026-10-03 |   350.00 |   350.00 |      0.0000
+(3 rows)
+
+ rows_cnt | gmv_yuan 
+----------+----------
+       12 |  1910.00
+(1 row)
+
+
+=== 7. dbt test（12 条数据测试：11 条列级/关系断言 + 1 条自定义 SQL）===
+[0m12:25:16  Running with dbt=1.8.7
+[0m12:25:18  Registered adapter: postgres=1.8.2
+[0m12:25:21  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:25:21  
+[0m12:25:21  Concurrency: 1 threads (target='dev')
+[0m12:25:21  
+[0m12:25:22  1 of 12 START test accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded  [RUN]
+[0m12:25:22  1 of 12 PASS accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded  [[32mPASS[0m in 0.49s]
+[0m12:25:22  2 of 12 START test assert_amounts_non_negative ................................. [RUN]
+[0m12:25:22  2 of 12 PASS assert_amounts_non_negative ....................................... [[32mPASS[0m in 0.18s]
+[0m12:25:22  3 of 12 START test not_null_ads_trade_gmv_1d_dt ................................ [RUN]
+[0m12:25:23  3 of 12 PASS not_null_ads_trade_gmv_1d_dt ...................................... [[32mPASS[0m in 0.16s]
+[0m12:25:23  4 of 12 START test not_null_ads_trade_gmv_1d_refund_rate ....................... [RUN]
+[0m12:25:23  4 of 12 PASS not_null_ads_trade_gmv_1d_refund_rate ............................. [[32mPASS[0m in 0.09s]
+[0m12:25:23  5 of 12 START test not_null_dwd_trade_order_di_amount_cents .................... [RUN]
+[0m12:25:23  5 of 12 PASS not_null_dwd_trade_order_di_amount_cents .......................... [[32mPASS[0m in 0.13s]
+[0m12:25:23  6 of 12 START test not_null_dwd_trade_order_di_order_id ........................ [RUN]
+[0m12:25:23  6 of 12 PASS not_null_dwd_trade_order_di_order_id .............................. [[32mPASS[0m in 0.21s]
+[0m12:25:23  7 of 12 START test not_null_dwd_trade_order_di_status .......................... [RUN]
+[0m12:25:23  7 of 12 PASS not_null_dwd_trade_order_di_status ................................ [[32mPASS[0m in 0.30s]
+[0m12:25:23  8 of 12 START test not_null_dws_trade_sales_1d_dt .............................. [RUN]
+[0m12:25:24  8 of 12 PASS not_null_dws_trade_sales_1d_dt .................................... [[32mPASS[0m in 0.22s]
+[0m12:25:24  9 of 12 START test not_null_dws_trade_sales_1d_gmv_cents ....................... [RUN]
+[0m12:25:24  9 of 12 PASS not_null_dws_trade_sales_1d_gmv_cents ............................. [[32mPASS[0m in 0.28s]
+[0m12:25:24  10 of 12 START test unique_ads_trade_gmv_1d_dt ................................. [RUN]
+[0m12:25:24  10 of 12 PASS unique_ads_trade_gmv_1d_dt ....................................... [[32mPASS[0m in 0.27s]
+[0m12:25:24  11 of 12 START test unique_dwd_trade_order_di_order_id ......................... [RUN]
+[0m12:25:24  11 of 12 PASS unique_dwd_trade_order_di_order_id ............................... [[32mPASS[0m in 0.18s]
+[0m12:25:24  12 of 12 START test unique_dws_trade_sales_1d_dt ............................... [RUN]
+[0m12:25:25  12 of 12 PASS unique_dws_trade_sales_1d_dt ..................................... [[32mPASS[0m in 0.24s]
+[0m12:25:25  
+[0m12:25:25  Finished running 12 data tests in 0 hours 0 minutes and 3.83 seconds (3.83s).
+[0m12:25:25  
+[0m12:25:25  [32mCompleted successfully[0m
+[0m12:25:25  
+[0m12:25:25  Done. PASS=12 WARN=0 ERROR=0 SKIP=0 TOTAL=12
+dbt test EXIT=0
+
+=== 8. 幂等重跑：再跑一次 dbt run，比较 ADS 校验和 ===
+[0m12:25:44  Running with dbt=1.8.7
+[0m12:25:45  Registered adapter: postgres=1.8.2
+[0m12:25:47  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:25:48  
+[0m12:25:48  Concurrency: 1 threads (target='dev')
+[0m12:25:48  
+[0m12:25:48  1 of 3 START sql incremental model analytics.dwd_trade_order_di ................ [RUN]
+[0m12:25:50  1 of 3 OK created sql incremental model analytics.dwd_trade_order_di ........... [[32mINSERT 0 8[0m in 1.21s]
+[0m12:25:50  2 of 3 START sql incremental model analytics.dws_trade_sales_1d ................ [RUN]
+[0m12:25:50  2 of 3 OK created sql incremental model analytics.dws_trade_sales_1d ........... [[32mINSERT 0 3[0m in 0.50s]
+[0m12:25:50  3 of 3 START sql table model analytics.ads_trade_gmv_1d ........................ [RUN]
+[0m12:25:50  3 of 3 OK created sql table model analytics.ads_trade_gmv_1d ................... [[32mSELECT 3[0m in 0.36s]
+[0m12:25:51  
+[0m12:25:51  Finished running 2 incremental models, 1 table model in 0 hours 0 minutes and 3.21 seconds (3.21s).
+[0m12:25:51  
+[0m12:25:51  [32mCompleted successfully[0m
+[0m12:25:51  
+[0m12:25:51  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 TOTAL=3
+ADS md5 before=ef27ecfb002b5d9aa74236b64fd64e36
+ADS md5 after =ef27ecfb002b5d9aa74236b64fd64e36
+
+=== 9. 灌入第三批：迟到退款 o2/o5 与新支付 o9 ===
+raw.ods_orders rows=19
+
+=== 10. 失败路径 A：只重算 10-04（lookback_from=2026-10-04）===
+[0m12:26:00  Running with dbt=1.8.7
+[0m12:26:01  Registered adapter: postgres=1.8.2
+[0m12:26:02  Unable to do partial parsing because config vars, config profile, or config target have changed
+[0m12:26:07  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:26:07  
+[0m12:26:08  Concurrency: 1 threads (target='dev')
+[0m12:26:08  
+[0m12:26:08  1 of 3 START sql incremental model analytics.dwd_trade_order_di ................ [RUN]
+[0m12:26:09  1 of 3 OK created sql incremental model analytics.dwd_trade_order_di ........... [[32mINSERT 0 2[0m in 1.48s]
+[0m12:26:09  2 of 3 START sql incremental model analytics.dws_trade_sales_1d ................ [RUN]
+[0m12:26:10  2 of 3 OK created sql incremental model analytics.dws_trade_sales_1d ........... [[32mINSERT 0 1[0m in 0.56s]
+[0m12:26:10  3 of 3 START sql table model analytics.ads_trade_gmv_1d ........................ [RUN]
+[0m12:26:11  3 of 3 OK created sql table model analytics.ads_trade_gmv_1d ................... [[32mSELECT 4[0m in 1.04s]
+[0m12:26:11  
+[0m12:26:11  Finished running 2 incremental models, 1 table model in 0 hours 0 minutes and 3.90 seconds (3.90s).
+[0m12:26:11  
+[0m12:26:11  [32mCompleted successfully[0m
+[0m12:26:11  
+[0m12:26:11  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 TOTAL=3
+dbt run EXIT=0
+     dt     | gmv_yuan | net_yuan | refund_rate 
+------------+----------+----------+-------------
+ 2026-10-01 |   310.00 |   310.00 |      0.0000
+ 2026-10-02 |   300.00 |   300.00 |      0.0000
+ 2026-10-03 |   350.00 |   350.00 |      0.0000
+ 2026-10-04 |    60.00 |    60.00 |      0.0000
+(4 rows)
+
+
+=== 11. 修正回溯窗口为 2026-10-01，重算受影响分区 ===
+[0m12:26:27  Running with dbt=1.8.7
+[0m12:26:29  Registered adapter: postgres=1.8.2
+[0m12:26:31  Unable to do partial parsing because config vars, config profile, or config target have changed
+[0m12:26:42  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:26:42  
+[0m12:26:43  Concurrency: 1 threads (target='dev')
+[0m12:26:43  
+[0m12:26:43  1 of 3 START sql incremental model analytics.dwd_trade_order_di ................ [RUN]
+[0m12:26:44  1 of 3 OK created sql incremental model analytics.dwd_trade_order_di ........... [[32mINSERT 0 9[0m in 1.12s]
+[0m12:26:44  2 of 3 START sql incremental model analytics.dws_trade_sales_1d ................ [RUN]
+[0m12:26:45  2 of 3 OK created sql incremental model analytics.dws_trade_sales_1d ........... [[32mINSERT 0 4[0m in 0.80s]
+[0m12:26:45  3 of 3 START sql table model analytics.ads_trade_gmv_1d ........................ [RUN]
+[0m12:26:45  3 of 3 OK created sql table model analytics.ads_trade_gmv_1d ................... [[32mSELECT 4[0m in 0.40s]
+[0m12:26:45  
+[0m12:26:45  Finished running 2 incremental models, 1 table model in 0 hours 0 minutes and 3.47 seconds (3.47s).
+[0m12:26:46  
+[0m12:26:46  [32mCompleted successfully[0m
+[0m12:26:46  
+[0m12:26:46  Done. PASS=3 WARN=0 ERROR=0 SKIP=0 TOTAL=3
+dbt run EXIT=0
+     dt     | gmv_yuan | net_yuan | refund_rate 
+------------+----------+----------+-------------
+ 2026-10-01 |   310.00 |   100.00 |      0.6774
+ 2026-10-02 |   300.00 |   300.00 |      0.0000
+ 2026-10-03 |   350.00 |   200.00 |      0.4286
+ 2026-10-04 |    60.00 |    60.00 |      0.0000
+(4 rows)
+
+     dt     | paid_orders | gmv_yuan | refund_yuan | net_yuan 
+------------+-------------+----------+-------------+----------
+ 2026-10-01 |           1 |   310.00 |      210.00 |   100.00
+ 2026-10-02 |           1 |   300.00 |        0.00 |   300.00
+ 2026-10-03 |           2 |   350.00 |      150.00 |   200.00
+ 2026-10-04 |           1 |    60.00 |        0.00 |    60.00
+(4 rows)
+
+  gross  |  net   
+---------+--------
+ 1020.00 | 660.00
+(1 row)
+
+ direct_ods_gmv 
+----------------
+        1970.00
+(1 row)
+
+
+=== 12. 失败路径 B：上游出现未登记状态 refund_pending，dbt test 拦截 ===
+[0m12:27:17  Running with dbt=1.8.7
+[0m12:27:19  Registered adapter: postgres=1.8.2
+[0m12:27:22  Unable to do partial parsing because config vars, config profile, or config target have changed
+[0m12:27:35  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:27:35  
+[0m12:27:36  Concurrency: 1 threads (target='dev')
+[0m12:27:36  
+[0m12:27:36  1 of 1 START sql incremental model analytics.dwd_trade_order_di ................ [RUN]
+[0m12:27:37  1 of 1 OK created sql incremental model analytics.dwd_trade_order_di ........... [[32mINSERT 0 10[0m in 0.90s]
+[0m12:27:37  
+[0m12:27:37  Finished running 1 incremental model in 0 hours 0 minutes and 2.11 seconds (2.11s).
+[0m12:27:37  
+[0m12:27:37  [32mCompleted successfully[0m
+[0m12:27:37  
+[0m12:27:37  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+dbt run EXIT=0
+[0m12:27:54  Running with dbt=1.8.7
+[0m12:27:55  Registered adapter: postgres=1.8.2
+[0m12:27:57  Unable to do partial parsing because config vars, config profile, or config target have changed
+[0m12:28:10  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:28:10  
+[0m12:28:12  Concurrency: 1 threads (target='dev')
+[0m12:28:12  
+[0m12:28:13  1 of 6 START test accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded  [RUN]
+[0m12:28:13  1 of 6 FAIL 1 accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded  [[31mFAIL 1[0m in 0.36s]
+[0m12:28:13  2 of 6 START test assert_amounts_non_negative .................................. [RUN]
+[0m12:28:13  2 of 6 PASS assert_amounts_non_negative ........................................ [[32mPASS[0m in 0.26s]
+[0m12:28:13  3 of 6 START test not_null_dwd_trade_order_di_amount_cents ..................... [RUN]
+[0m12:28:14  3 of 6 PASS not_null_dwd_trade_order_di_amount_cents ........................... [[32mPASS[0m in 0.23s]
+[0m12:28:14  4 of 6 START test not_null_dwd_trade_order_di_order_id ......................... [RUN]
+[0m12:28:14  4 of 6 PASS not_null_dwd_trade_order_di_order_id ............................... [[32mPASS[0m in 0.14s]
+[0m12:28:14  5 of 6 START test not_null_dwd_trade_order_di_status ........................... [RUN]
+[0m12:28:15  5 of 6 PASS not_null_dwd_trade_order_di_status ................................. [[32mPASS[0m in 0.43s]
+[0m12:28:15  6 of 6 START test unique_dwd_trade_order_di_order_id ........................... [RUN]
+[0m12:28:15  6 of 6 PASS unique_dwd_trade_order_di_order_id ................................. [[32mPASS[0m in 0.27s]
+[0m12:28:15  
+[0m12:28:15  Finished running 6 data tests in 0 hours 0 minutes and 4.86 seconds (4.86s).
+[0m12:28:16  
+[0m12:28:16  [31mCompleted with 1 error and 0 warnings:[0m
+[0m12:28:16  
+[0m12:28:16  [31mFailure in test accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded (models/schema.yml)[0m
+[0m12:28:16    Got 1 result, configured to fail if != 0
+[0m12:28:16  
+[0m12:28:16    compiled code at target/compiled/warehouse_layers/models/schema.yml/accepted_values_dwd_trade_orde_4fefeda937b1640682a4040f462cfbee.sql
+[0m12:28:16  
+[0m12:28:16  Done. PASS=5 WARN=0 ERROR=1 SKIP=0 TOTAL=6
+dbt test EXIT=1
+
+=== 13. 清理注入的坏行并复验 ===
+[0m12:28:43  Running with dbt=1.8.7
+[0m12:28:45  Registered adapter: postgres=1.8.2
+[0m12:28:51  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:28:51  
+[0m12:28:53  Concurrency: 1 threads (target='dev')
+[0m12:28:53  
+[0m12:28:53  1 of 1 START sql incremental model analytics.dwd_trade_order_di ................ [RUN]
+[0m12:28:55  1 of 1 OK created sql incremental model analytics.dwd_trade_order_di ........... [[32mINSERT 0 9[0m in 1.71s]
+[0m12:28:55  
+[0m12:28:55  Finished running 1 incremental model in 0 hours 0 minutes and 3.73 seconds (3.73s).
+[0m12:28:55  
+[0m12:28:55  [32mCompleted successfully[0m
+[0m12:28:55  
+[0m12:28:55  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m12:29:34  Running with dbt=1.8.7
+[0m12:29:39  Registered adapter: postgres=1.8.2
+[0m12:29:48  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:29:48  
+[0m12:29:49  Concurrency: 1 threads (target='dev')
+[0m12:29:49  
+[0m12:29:49  1 of 6 START test accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded  [RUN]
+[0m12:29:50  1 of 6 FAIL 1 accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded  [[31mFAIL 1[0m in 1.29s]
+[0m12:29:51  2 of 6 START test assert_amounts_non_negative .................................. [RUN]
+[0m12:29:51  2 of 6 PASS assert_amounts_non_negative ........................................ [[32mPASS[0m in 0.27s]
+[0m12:29:51  3 of 6 START test not_null_dwd_trade_order_di_amount_cents ..................... [RUN]
+[0m12:29:51  3 of 6 PASS not_null_dwd_trade_order_di_amount_cents ........................... [[32mPASS[0m in 0.35s]
+[0m12:29:51  4 of 6 START test not_null_dwd_trade_order_di_order_id ......................... [RUN]
+[0m12:29:52  4 of 6 PASS not_null_dwd_trade_order_di_order_id ............................... [[32mPASS[0m in 0.57s]
+[0m12:29:52  5 of 6 START test not_null_dwd_trade_order_di_status ........................... [RUN]
+[0m12:29:52  5 of 6 PASS not_null_dwd_trade_order_di_status ................................. [[32mPASS[0m in 0.60s]
+[0m12:29:52  6 of 6 START test unique_dwd_trade_order_di_order_id ........................... [RUN]
+[0m12:29:53  6 of 6 PASS unique_dwd_trade_order_di_order_id ................................. [[32mPASS[0m in 0.41s]
+[0m12:29:53  
+[0m12:29:53  Finished running 6 data tests in 0 hours 0 minutes and 5.16 seconds (5.16s).
+[0m12:29:53  
+[0m12:29:53  [31mCompleted with 1 error and 0 warnings:[0m
+[0m12:29:53  
+[0m12:29:53  [31mFailure in test accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded (models/schema.yml)[0m
+[0m12:29:53    Got 1 result, configured to fail if != 0
+[0m12:29:53  
+[0m12:29:53    compiled code at target/compiled/warehouse_layers/models/schema.yml/accepted_values_dwd_trade_orde_4fefeda937b1640682a4040f462cfbee.sql
+[0m12:29:53  
+[0m12:29:53  Done. PASS=5 WARN=0 ERROR=1 SKIP=0 TOTAL=6
+dbt test EXIT=1
+
+=== 14. 可退：手工改坏 DWS/ADS，再 --full-refresh 从 DWD 重建 ===
+-- 改坏后：
+     dt     | gmv_yuan | net_yuan | refund_rate 
+------------+----------+----------+-------------
+ 2026-10-01 |   310.00 |  9999.99 |      0.6774
+ 2026-10-02 |   300.00 |   300.00 |      0.0000
+ 2026-10-03 |   350.00 |   200.00 |      0.4286
+ 2026-10-04 |    60.00 |    60.00 |      0.0000
+(4 rows)
+
+[0m12:30:40  Running with dbt=1.8.7
+[0m12:30:43  Registered adapter: postgres=1.8.2
+[0m12:30:50  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:30:50  
+[0m12:30:52  Concurrency: 1 threads (target='dev')
+[0m12:30:52  
+[0m12:30:52  1 of 2 START sql incremental model analytics.dws_trade_sales_1d ................ [RUN]
+[0m12:30:54  1 of 2 OK created sql incremental model analytics.dws_trade_sales_1d ........... [[32mSELECT 4[0m in 1.99s]
+[0m12:30:54  2 of 2 START sql table model analytics.ads_trade_gmv_1d ........................ [RUN]
+[0m12:30:55  2 of 2 OK created sql table model analytics.ads_trade_gmv_1d ................... [[32mSELECT 4[0m in 0.66s]
+[0m12:30:55  
+[0m12:30:55  Finished running 1 incremental model, 1 table model in 0 hours 0 minutes and 4.67 seconds (4.67s).
+[0m12:30:55  
+[0m12:30:55  [32mCompleted successfully[0m
+[0m12:30:55  
+[0m12:30:55  Done. PASS=2 WARN=0 ERROR=0 SKIP=0 TOTAL=2
+dbt run --full-refresh EXIT=0
+-- 重建后：
+     dt     | gmv_yuan | net_yuan | refund_rate 
+------------+----------+----------+-------------
+ 2026-10-01 |   310.00 |   100.00 |      0.6774
+ 2026-10-02 |   300.00 |   300.00 |      0.0000
+ 2026-10-03 |   350.00 |   200.00 |      0.4286
+ 2026-10-04 |    60.00 |    60.00 |      0.0000
+(4 rows)
+
+
+=== 15. 结束 ===

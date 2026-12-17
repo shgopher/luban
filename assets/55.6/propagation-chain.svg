@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" width="720" height="460">
+  <rect width="720" height="460" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .line{stroke:#64748b;stroke-width:1.6;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#64748b"/></marker></defs>
+  <text x="24" y="34" class="h">10 跳链路：每跳 99% → 全程 90.4%；每跳 99.9% → 全程 99.0%</text>
+
+  <!-- 第一排 5 跳 -->
+  <rect x="20" y="60" width="112" height="48" class="amber"/>
+  <text x="52" y="82" class="t" font-weight="bold">gateway</text>
+  <text x="46" y="98" class="s">canary</text>
+  <line x1="132" y1="84" x2="152" y2="84" class="line"/>
+  <text x="128" y="76" class="s">p</text>
+
+  <rect x="156" y="60" width="112" height="48" class="amber"/>
+  <text x="194" y="82" class="t" font-weight="bold">order</text>
+  <text x="182" y="98" class="s">canary</text>
+  <line x1="268" y1="84" x2="288" y2="84" class="line"/>
+  <text x="264" y="76" class="s">p</text>
+
+  <rect x="292" y="60" width="112" height="48" class="amber"/>
+  <text x="318" y="82" class="t" font-weight="bold">inventory</text>
+  <text x="318" y="98" class="s">canary</text>
+  <line x1="404" y1="84" x2="424" y2="84" class="line"/>
+  <text x="400" y="76" class="s">p</text>
+
+  <rect x="428" y="60" width="112" height="48" class="amber"/>
+  <text x="460" y="82" class="t" font-weight="bold">payment</text>
+  <text x="458" y="98" class="s">canary</text>
+  <line x1="540" y1="84" x2="560" y2="84" class="line"/>
+  <text x="536" y="76" class="s">p</text>
+
+  <rect x="564" y="60" width="132" height="48" class="box"/>
+  <text x="594" y="82" class="t" font-weight="bold">coupon</text>
+  <text x="588" y="98" class="s">canary</text>
+
+  <!-- 丢失点 -->
+  <line x1="630" y1="108" x2="630" y2="140" class="line"/>
+  <rect x="428" y="144" width="268" height="46" class="blue"/>
+  <text x="444" y="164" class="t" font-weight="bold">如果 payment 忘了转发（p 在这里断了）</text>
+  <text x="444" y="182" class="s">后面 6 跳全部落回 baseline → 一次混部请求</text>
+
+  <!-- 后 5 跳 -->
+  <rect x="20" y="212" width="112" height="44" class="box"/>
+  <text x="56" y="232" class="t">user</text>
+  <text x="48" y="248" class="s">baseline</text>
+  <rect x="156" y="212" width="112" height="44" class="box"/>
+  <text x="190" y="232" class="t">search</text>
+  <text x="184" y="248" class="s">baseline</text>
+  <rect x="292" y="212" width="112" height="44" class="box"/>
+  <text x="330" y="232" class="t">notify</text>
+  <text x="322" y="248" class="s">baseline</text>
+  <rect x="428" y="212" width="112" height="44" class="box"/>
+  <text x="462" y="232" class="t">risk</text>
+  <text x="454" y="248" class="s">baseline</text>
+  <rect x="564" y="212" width="132" height="44" class="box"/>
+  <text x="598" y="232" class="t">report</text>
+  <text x="590" y="248" class="s">baseline</text>
+
+  <!-- 概率对比 -->
+  <text x="24" y="302" class="t" font-weight="bold">整条链路都保持 canary 的概率 = p × p × … × p（n 跳，共 n 个 p 相乘）</text>
+  <rect x="24" y="320" width="324" height="106" class="blue"/>
+  <text x="40" y="346" class="t" font-weight="bold">每跳 99.9%（p = 0.999）</text>
+  <text x="40" y="370" class="s">0.999^10 = 0.9900 → 99.0% 全程 canary</text>
+  <text x="40" y="392" class="s">剩下约 1% 混部：指标看不懂的来源</text>
+
+  <rect x="372" y="320" width="324" height="106" class="amber"/>
+  <text x="388" y="346" class="t" font-weight="bold">每跳 99%（p = 0.99）</text>
+  <text x="388" y="370" class="s">0.99^10 = 0.9044 → 90.4% 全程 canary</text>
+  <text x="388" y="392" class="s">已经接近 10% 混部，不能靠「大家记得加」</text>
+
+  <text x="24" y="448" class="s">n 跳的整链成功率是 p 的 n 次方：10 个 0.99 连续相乘。每多 1 个 9 都值钱，但必须由框架统一注入。</text>
+</svg>

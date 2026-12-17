@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-label="可复现构建四道防线：go.mod 声明最低版本，go.sum 锁定内容哈希，GOPROXY 决定从哪下载，GOSUMDB 独立校验哈希，GOPRIVATE 标记私有模块跳过代理与校验">
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">可复现构建：四样东西一起锁住同一份依赖树</text>
+
+  <!-- row 1 -->
+  <rect x="24" y="50" width="300" height="70" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="38" y="72" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">① go.mod — 声明最低版本</text>
+  <text x="38" y="92" font-family="sans-serif" font-size="11" fill="#44403c">require a v1.2.0：至少这个版本</text>
+  <text x="38" y="110" font-family="sans-serif" font-size="11" fill="#44403c">MVS 在此之上取所有要求的最大值</text>
+
+  <rect x="356" y="50" width="300" height="70" rx="6" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="370" y="72" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">② go.sum — 记录内容哈希</text>
+  <text x="370" y="92" font-family="sans-serif" font-size="11" fill="#44403c">每个模块 h1: 哈希，第一次下载记下</text>
+  <text x="370" y="110" font-family="sans-serif" font-size="11" fill="#44403c">内容被换 → checksum mismatch 报错</text>
+
+  <!-- row 2 -->
+  <rect x="24" y="136" width="300" height="70" rx="6" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+  <text x="38" y="158" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">③ GOPROXY — 从哪下载</text>
+  <text x="38" y="178" font-family="sans-serif" font-size="11" fill="#44403c">逗号分隔多个代理，direct 直连</text>
+  <text x="38" y="196" font-family="sans-serif" font-size="11" fill="#44403c">全挂且无缓存 → 构建直接失败</text>
+
+  <rect x="356" y="136" width="300" height="70" rx="6" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+  <text x="370" y="158" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">④ GOSUMDB — 独立校验源</text>
+  <text x="370" y="178" font-family="sans-serif" font-size="11" fill="#44403c">官方校验和数据库，确认是官方发布</text>
+  <text x="370" y="196" font-family="sans-serif" font-size="11" fill="#44403c">防“第一次下载就被投毒”</text>
+
+  <!-- row 3: private -->
+  <rect x="24" y="222" width="632" height="56" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="38" y="244" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">⑤ GOPRIVATE — 私有库的开关</text>
+  <text x="38" y="264" font-family="sans-serif" font-size="11" fill="#b45309">匹配的模块同时进入 GONOPROXY（不走代理）与 GONOSUMDB（不查校验库）；私有库必须配，否则 GOSUMDB 找不到记录会 404</text>
+
+  <text x="24" y="302" font-family="sans-serif" font-size="11" fill="#44403c">同一提交 + 这四项固定 = 换机器、空缓存装出的依赖树逐字相同（实测 sha1 a842f065… 一致）。</text>
+</svg>

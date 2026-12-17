@@ -1,0 +1,17 @@
+# 本机交叉验证（darwin）
+go version go1.27.1 darwin/arm64
+$ GO111MODULE=off go run main.go
+== 场景 A：新版本健康 ==
+round 1  旧 3/3 ready  新 0/3 ready  actions=[create order-new-1 create order-new-2 create order-new-3]
+round 2  旧 0/3 ready  新 3/3 ready  actions=[ready order-new-1 ready order-new-2 ready order-new-3 gate passed: delete 3 old]
+converged in 2 rounds: image=order@sha256:new ready=3/3
+再跑一轮（幂等检查）：actions=[]
+
+== 场景 B：新版本永远不 ready ==
+round 1  旧 3/3 ready  新 0/3 ready  actions=[create order-new-1 create order-new-2 create order-new-3]
+round 2  旧 3/3 ready  新 0/3 ready  actions=[]
+round 3  旧 3/3 ready  新 0/3 ready  actions=[]
+gate timeout after 3 rounds (≈30s) → delete 3 new, keep 3 old
+result: 部署失败，服务仍由旧版本承接 ready=3/3
+下一轮 reconcile 会重新尝试；失败不会把旧版本推平
+

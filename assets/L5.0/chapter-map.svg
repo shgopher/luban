@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 760" width="1240" height="760" role="img" aria-labelledby="title desc">
+  <title id="title">第七篇 L5 工程效能骨架图</title>
+  <desc id="desc">三把尺子从左到右：等待账、爆炸半径账、单位成本账。等待账回答一次改动要等多久，挂 51 版本与协作、52 持续集成、53 测试与质量保障；爆炸半径账回答一次出错炸多大、退不退得回，挂 54 制品与部署、55 发布与回滚、56 稳定性工程；单位成本账回答要备多少、每单花多少，挂 57 容量与成本治理、58 架构治理、59 研发效能度量。底部主线：先进得去，再退得回，最后算得清；是能力，没有完成那一天。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="760" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#0f766e">第七篇 · 先进得去，再退得回，最后算得清——是能力，没有完成那一天</text>
+  <text x="40" y="74" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#6b7280">三把尺子量的是同一条交付链：等待账、爆炸半径账、单位成本账</text>
+
+  <!-- 第一列：等待账 -->
+  <rect x="40" y="96" width="360" height="72" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="220" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">① 等待账 · 一次改动等多久</text>
+  <text x="220" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">在制品 ÷ 吞吐，关键路径取最长</text>
+
+  <rect x="40" y="186" width="360" height="86" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="220" y="216" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="bold" fill="#b45309">等待账 · 进得去</text>
+  <text x="220" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">WIP 60 ÷ 吞吐 20/周 = 3 周</text>
+  <text x="220" y="262" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#5b431f">冷构建 19.5 → 缓存+并行 6.5 分钟</text>
+
+  <rect x="40" y="292" width="360" height="60" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="318" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">51 版本与协作 · 分支寿命与评审排队</text>
+  <text x="60" y="340" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#4b5563">等待 · 拦截 · 承诺 · 边界 · 复现 · 证据</text>
+  <rect x="40" y="364" width="360" height="60" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="390" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">52 持续集成 · 关键路径与队列</text>
+  <text x="60" y="412" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#4b5563">复用 · 分层 · 降噪 · 排队 · 门禁 · 复现</text>
+  <rect x="40" y="436" width="360" height="60" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="462" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#134e4a">53 测试与质量保障 · 反馈与拦截</text>
+  <text x="60" y="484" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#4b5563">分层 · 替身 · 契约 · 门禁 · 并发 · 回归</text>
+
+  <!-- 第二列：爆炸半径账 -->
+  <rect x="440" y="96" width="360" height="72" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="620" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#1d4ed8">② 爆炸半径账 · 炸多大、退到哪</text>
+  <text x="620" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#1e3a8a">字节有身份，染色走全程，数据能退</text>
+
+  <rect x="440" y="186" width="360" height="86" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="620" y="216" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="bold" fill="#b45309">爆炸半径账 · 退得回</text>
+  <text x="620" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">10,000 QPS × 5% × 60s = 3 万请求</text>
+  <text x="620" y="262" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#5b431f">染色 0.99¹⁰ = 90.4%；回滚窗口 min = 5 天</text>
+
+  <rect x="440" y="292" width="360" height="60" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="318" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">54 制品与部署 · digest 定身份</text>
+  <text x="460" y="340" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#4b5563">制品 · 仓库 · 编排 · 环境一致 · 配置注入</text>
+  <rect x="440" y="364" width="360" height="60" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="390" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">55 发布与回滚 · 共存窗口与退路</text>
+  <text x="460" y="412" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#4b5563">策略 · 开关 · 回滚 · 改表 · 兼容 · 染色 · 停机</text>
+  <rect x="440" y="436" width="360" height="60" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="462" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#1e3a8a">56 稳定性工程 · 恢复时间与复盘</text>
+  <text x="460" y="484" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#4b5563">混沌 · 演练 · on-call · 告警 · 响应 · 复盘</text>
+
+  <!-- 第三列：单位成本账 -->
+  <rect x="840" y="96" width="360" height="72" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="1020" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#b45309">③ 单位成本账 · 备多少、每单多少</text>
+  <text x="1020" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">峰值 × 增长 × 冗余，账按剩余基数</text>
+
+  <rect x="840" y="186" width="360" height="86" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="1020" y="216" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="17" font-weight="bold" fill="#0f766e">单位成本账 · 算得清</text>
+  <text x="1020" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">3600 QPS → 7 台 + N+1 = 8 台；跨 3AZ 11 台</text>
+  <text x="1020" y="262" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#134e4a">0.540 元/单；三刀顺序省 40.8%</text>
+
+  <rect x="840" y="292" width="360" height="60" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="318" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">57 容量与成本治理 · 节点数与单位成本</text>
+  <text x="860" y="340" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#4b5563">压测 · 容量模型 · 冗余系数 · FinOps</text>
+  <rect x="840" y="364" width="360" height="60" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="390" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">58 架构治理 · 决策留痕与债的利息</text>
+  <text x="860" y="412" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#4b5563">ADR · 技术债 · 评审 · 路线图 · 选型 · 重构</text>
+  <rect x="840" y="436" width="360" height="60" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="462" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#5b431f">59 研发效能度量 · 把三把尺子接上刻度</text>
+  <text x="860" y="484" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#4b5563">DORA 四指标 · 分布 · 陷阱 · 改进</text>
+
+  <!-- 横向箭头 -->
+  <path d="M 404 132 L 434 132" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 804 132 L 834 132" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 底部主线 -->
+  <rect x="40" y="540" width="1160" height="176" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="60" y="574" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#334155">读法：三把尺子量的是同一条交付链，不是九章并列的名词</text>
+  <text x="60" y="606" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#334155">先让改动进得去（51/52/53）：压等待、把测试放对层，让一次改动更快拿到可信结论。</text>
+  <text x="60" y="634" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#334155">再让版本上得去、退得回（54/55/56）：字节有身份、染色走全程、回滚有窗口、事故能止血。</text>
+  <text x="60" y="662" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#334155">最后让能力和账算得清（57/58/59）：容量与单位成本连乘，治理留痕，度量的刻度不被做成假象。</text>
+  <text x="60" y="696" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#0f766e" font-weight="bold">是能力，没有完成那一天；每一轮复盘都要回到三把尺子重算。</text>
+</svg>

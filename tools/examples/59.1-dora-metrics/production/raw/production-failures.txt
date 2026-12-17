@@ -1,0 +1,38 @@
+### 正常基线（deploy.jsonl 原样）
+dora_deployment_frequency_per_week 12.608116474980768
+dora_change_failure_rate_ratio 0.08695652173913043
+dora_failed_deployment_recovery_median_minutes 65
+dora_recovered_samples 4
+dora_rework_rate_ratio 0.13043478260869565
+
+### 失败路径 1：流水线重试，同一 sha 多写一条部署 → 部署频率虚高
+-- 重试后（不去重）
+dora_deployment_frequency_per_week 12.887640612948763
+dora_change_failure_rate_ratio 0.0851063829787234
+dora_failed_deployment_recovery_median_minutes 65
+dora_recovered_samples 4
+dora_rework_rate_ratio 0.1276595744680851
+-- 同一份数据加 -dedupe（按变更集去重）
+dora_deployment_frequency_per_week 5.657988561782384
+dora_change_failure_rate_ratio 0.0851063829787234
+dora_failed_deployment_recovery_median_minutes 65
+dora_recovered_samples 4
+dora_rework_rate_ratio 0.1276595744680851
+-- 原数据加 -dedupe（对照：40 条计划内里只有 18 个不同 sha）
+dora_deployment_frequency_per_week 5.673652413741346
+dora_deploys{kind="planned"} 40
+dora_deploys{kind="unplanned"} 6
+
+### 失败路径 2：一次失败部署（P16）漏写 recovered_at → 恢复时长悄悄变了
+dora_deployment_frequency_per_week 12.608116474980768
+dora_change_failure_rate_ratio 0.08695652173913043
+dora_failed_deployment_recovery_median_minutes 60
+dora_recovered_samples 3
+dora_rework_rate_ratio 0.13043478260869565
+
+### 失败路径 3：把计划外热修标成 planned=true → 返工率归零、部署频率虚高
+dora_deployment_frequency_per_week 14.499333946227884
+dora_change_failure_rate_ratio 0.08695652173913043
+dora_failed_deployment_recovery_median_minutes 65
+dora_recovered_samples 4
+dora_rework_rate_ratio 0

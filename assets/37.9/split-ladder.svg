@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="500" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="24" font-weight="700" fill="#172033">拆单点的五把刀：从最便宜到最贵</text>
+  <text x="40" y="80" font-size="14" fill="#667085">先让流量根本别来，再复制，再分区，再分家，最后才换更强的单机；顺序错了会白花钱</text>
+  <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#172033"/></marker></defs>
+  <rect x="40" y="100" width="880" height="64" rx="10" fill="#ffffff" fill-opacity="0.0" stroke="#e6e3da" stroke-width="1.5"/>
+  <text x="56" y="126" font-size="12" fill="#172033" font-weight="400" text-anchor="start">三问判定：必经性（去掉它业务直接不可用？） · 可复制性（复制后能独立扛一份？） · 协调成本（副本之间要协商吗？）</text>
+  <text x="56" y="148" font-size="11" fill="#667085" font-weight="400" text-anchor="start">三条全「是」= 真单点；只有第一条是 = 假单点（无状态副本即解）；第二、三条是而第一条否 = 局部热点。</text>
+  <rect x="40" y="300" width="164" height="100" rx="10" fill="#0f766e" fill-opacity="0.1" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="52" y="326" font-size="15" fill="#0f766e" font-weight="700" text-anchor="start">① 卸</text>
+  <text x="52" y="348" font-size="10" fill="#172033" font-weight="400" text-anchor="start">缓存、CDN、静态分离、限</text>
+  <text x="52" y="362" font-size="10" fill="#172033" font-weight="400" text-anchor="start">流</text>
+  <text x="52" y="382" font-size="9" fill="#667085" font-weight="400" text-anchor="start">直接减少到达量，最便宜</text>
+  <text x="192" y="326" font-size="9" fill="#0f766e" font-weight="400" text-anchor="end">k ≈ 0</text>
+  <line x1="208" y1="324" x2="218" y2="324" stroke="#667085" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="220" y="262" width="164" height="100" rx="10" fill="#1d4ed8" fill-opacity="0.1" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="232" y="288" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">② 复制</text>
+  <text x="232" y="310" font-size="10" fill="#172033" font-weight="400" text-anchor="start">无状态多副本、读写分离</text>
+  <text x="232" y="344" font-size="9" fill="#667085" font-weight="400" text-anchor="start">一份变多份，近线性</text>
+  <text x="372" y="288" font-size="9" fill="#1d4ed8" font-weight="400" text-anchor="end">k ≈ 0</text>
+  <line x1="388" y1="286" x2="398" y2="286" stroke="#667085" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="400" y="224" width="164" height="100" rx="10" fill="#1d4ed8" fill-opacity="0.1" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="412" y="250" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="start">③ 分区</text>
+  <text x="412" y="272" font-size="10" fill="#172033" font-weight="400" text-anchor="start">分库分表、一致性哈希</text>
+  <text x="412" y="306" font-size="9" fill="#667085" font-weight="400" text-anchor="start">按 key 切开，写与容量都能扩</text>
+  <text x="552" y="250" font-size="9" fill="#1d4ed8" font-weight="400" text-anchor="end">k 小</text>
+  <line x1="568" y1="248" x2="578" y2="248" stroke="#667085" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="580" y="186" width="164" height="100" rx="10" fill="#b45309" fill-opacity="0.1" stroke="#b45309" stroke-width="1.5"/>
+  <text x="592" y="212" font-size="15" fill="#b45309" font-weight="700" text-anchor="start">④ 分家</text>
+  <text x="592" y="234" font-size="10" fill="#172033" font-weight="400" text-anchor="start">业务分库、微服务、地域</text>
+  <text x="592" y="268" font-size="9" fill="#667085" font-weight="400" text-anchor="start">故障域与团队边界同时缩小</text>
+  <text x="732" y="212" font-size="9" fill="#b45309" font-weight="400" text-anchor="end">跨写边界</text>
+  <line x1="748" y1="210" x2="758" y2="210" stroke="#667085" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="760" y="148" width="164" height="100" rx="10" fill="#667085" fill-opacity="0.1" stroke="#667085" stroke-width="1.5"/>
+  <text x="772" y="174" font-size="15" fill="#667085" font-weight="700" text-anchor="start">⑤ 换</text>
+  <text x="772" y="196" font-size="10" fill="#172033" font-weight="400" text-anchor="start">加核、NVMe、换机型</text>
+  <text x="772" y="230" font-size="9" fill="#667085" font-weight="400" text-anchor="start">单点自己变强，有天花板</text>
+  <text x="912" y="174" font-size="9" fill="#667085" font-weight="400" text-anchor="end">单价非线性</text>
+  <text x="40" y="476" font-size="11" fill="#0f766e" font-weight="400" text-anchor="start">只要瓶颈还没定位到具体那一层，先别买机器：先换硬件（⑤）再上缓存（①），等于给注定被挡掉的流量买最好的服务器。</text>
+</svg>

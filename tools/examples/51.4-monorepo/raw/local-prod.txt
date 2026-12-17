@@ -1,0 +1,25 @@
+== ENV ==
+GO=go version go1.27.1 darwin/arm64
+GIT=git version 2.56.0
+== 1 建工作区：两个模块互相可见 ==
+MODULES=example.com/mono/a,example.com/mono/b | example.com/mono/a,example.com/mono/b
+== 2 一次构建覆盖两模块 ==
+BUILD_EXIT=0
+== 3 失败路径A：关掉工作区，B 模块找不到 A ==
+b.go:3:8: missing go.sum entry for module providing package example.com/mono/a (imported by example.com/mono/b); to add:
+	go get example.com/mono/b
+EXIT=1
+== 4 稀疏检出：只取 services/a ==
+SPARSE_LIST=services/a 
+CHECKED_OUT=./services/a/a.go ./services/a/go.mod 
+== 5 失败路径B：没检出的目录，源码根本不在工作区 ==
+cat: services/b/b.go: No such file or directory
+EXIT=1
+== 6 可退：把 B 加回来，再整体关掉稀疏 ==
+package b
+
+import "example.com/mono/a"
+
+func Call() string { return a.Hello() }
+ADD_BACK_EXIT=0
+AFTER_DISABLE=./.github/CODEOWNERS ./docs/readme.md ./services/a/a.go ./services/a/go.mod ./services/b/b.go ./services/b/b_test.go ./services/b/go.mod 

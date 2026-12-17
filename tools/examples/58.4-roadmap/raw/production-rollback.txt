@@ -1,0 +1,34 @@
+== 可退一：第 1 波达标后完成，第 2 波失败时退回上一波 ==
+wave_no  status 
+-------  -------
+1        done   
+2        active 
+3        planned
+wave_no  status     
+-------  -----------
+1        done       
+2        rolled_back
+3        planned    
+id    name    wave_no  status     
+----  ------  -------  -----------
+I-03  订单库拆分   2        rolled_back
+I-04  消息队列迁移  2        rolled_back
+
+== 可退二：误操作先在事务里试跑，确认有问题就 ROLLBACK ==
+id    wave_no
+----  -------
+I-03  1      
+id    wave_no
+----  -------
+I-03  2      
+
+== 可退三：整库改坏，从备份恢复 ==
+id    effort
+----  ------
+I-01  999   
+id    effort
+----  ------
+I-01  6     
+items
+-----
+7    

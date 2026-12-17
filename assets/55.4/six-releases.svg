@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420">
+  <rect width="760" height="420" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .line{stroke:#64748b;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#64748b"/></marker></defs>
+  <text x="24" y="34" class="h">六次发布：旧代码什么时候必须还能跑</text>
+  <text x="24" y="56" class="s">蓝色 = 新旧代码都能跑；橙色 = 只有新代码能跑，回滚开始变贵或不可逆</text>
+
+  <rect x="24" y="76" width="104" height="58" class="box"/>
+  <text x="34" y="100" class="t" font-weight="bold">N · expand</text>
+  <text x="34" y="120" class="s">加可空 new 列</text>
+
+  <line x1="128" y1="105" x2="146" y2="105" class="line"/>
+  <rect x="148" y="76" width="104" height="58" class="box"/>
+  <text x="158" y="100" class="t" font-weight="bold">N+1 · 双写</text>
+  <text x="158" y="120" class="s">写两列，读旧列</text>
+
+  <line x1="252" y1="105" x2="270" y2="105" class="line"/>
+  <rect x="272" y="76" width="104" height="58" class="box"/>
+  <text x="282" y="100" class="t" font-weight="bold">N+2 · 回填</text>
+  <text x="282" y="120" class="s">分批补历史行</text>
+
+  <line x1="376" y1="105" x2="394" y2="105" class="line"/>
+  <rect x="396" y="76" width="104" height="58" class="box"/>
+  <text x="406" y="100" class="t" font-weight="bold">N+3 · 切读</text>
+  <text x="406" y="120" class="s">读新列，仍双写</text>
+
+  <line x1="500" y1="105" x2="518" y2="105" class="line"/>
+  <rect x="520" y="76" width="104" height="58" class="amber"/>
+  <text x="530" y="100" class="t" font-weight="bold">N+4 · 停旧写</text>
+  <text x="530" y="120" class="s">只写新列</text>
+
+  <line x1="624" y1="105" x2="642" y2="105" class="line"/>
+  <rect x="644" y="76" width="96" height="58" class="amber"/>
+  <text x="654" y="100" class="t" font-weight="bold">N+5 · contract</text>
+  <text x="654" y="120" class="s">删旧列</text>
+
+  <rect x="24" y="164" width="360" height="78" class="blue"/>
+  <text x="38" y="188" class="t" font-weight="bold">旧代码还能跑（可回退）</text>
+  <text x="38" y="210" class="s">N 到 N+3：旧列还在，旧代码读旧列、写旧列都正常</text>
+  <text x="38" y="230" class="s">切读后出错：开关切回读旧列即可，双写不要停</text>
+
+  <rect x="396" y="164" width="344" height="78" class="amber"/>
+  <text x="410" y="188" class="t" font-weight="bold">回滚开始变贵（N+4 起）</text>
+  <text x="410" y="210" class="s">旧列不再写入，新行的旧列是 NULL</text>
+  <text x="410" y="230" class="s">要退先得把新列补回旧列；contract 后只能靠备份</text>
+
+  <rect x="24" y="266" width="716" height="130" class="box"/>
+  <text x="38" y="290" class="t" font-weight="bold">三条相对顺序，不能倒</text>
+  <text x="38" y="314" class="s">① 读新列（N+3）不能早于回填完成（N+2）：否则读到 NULL</text>
+  <text x="38" y="336" class="s">② 删旧列（N+5）不能早于旧代码完全下线：否则旧查询报 1054 Unknown column</text>
+  <text x="38" y="358" class="s">③ 停旧写（N+4）不能早于切读稳定：否则回滚时旧列缺一段数据</text>
+  <text x="38" y="382" class="s">可以合并发布（如双写 + 回填），但相对顺序不能变</text>
+</svg>

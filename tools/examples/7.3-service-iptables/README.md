@@ -60,6 +60,14 @@ bash run.sh
 
 原始回显：`raw/production-local.txt`（sha1 `761a09b8…`）。会漂的字段：Pod 名、Pod IP、ClusterIP、服务 IP、KUBE-SVC/KUBE-SEP 链哈希；稳定的是 `3/3/6`、两个 probability、三条失败路径的状态码/报错与清理结果。
 
+## Ingress TLS 闭环（HTTPS 真正落地）
+
+清单 `manifests/ingress-tls.yaml` 与脚本 `production/tls-test.sh` 补上了 `tls` 段的实测：脚本用 openssl 生成带 SAN `DNS:app.example.com` 的自签证书，`kubectl create secret tls app-tls`，应用带 `tls` 段的 Ingress，port-forward 控制器 443 后用 `curl --cacert tls.crt --resolve ...` 访问 `/`、`/api`，再用 `openssl s_client` 看服务端证书。
+
+失败路径是删掉 Secret `app-tls`：`curl --cacert tls.crt` 报 `(60) SSL certificate problem: self-signed certificate`；加 `-k` 仍返回 200 `web-ok`，但证书变成控制器内置的 `CN = Kubernetes Ingress Controller Fake Certificate`（SAN `DNS:ingress.local`）。重建 Secret 后自动恢复。
+
+实测环境：远程 Ubuntu 24.04.1 / Docker 29.x / kind v0.26.0 / kindest/node:v1.31.0 / kubectl v1.31.0 / ingress-nginx controller-v1.11.2；单核节点上把 controller requests 调成 cpu 10m、memory 90Mi 后调度成功（仅测试环境资源限制，不是清单本身要求）。原始回显：`raw/tls-remote.txt`。
+
 收尾：
 
 ```bash

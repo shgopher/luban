@@ -1,0 +1,14 @@
+$ go build ./...
+internal/app/app.go:12:2: no required module provides package example.com/goeng/internal/version; to add it:
+	go get example.com/goeng/internal/version
+$ go generate ./...
+generated internal/version/version.go with 0.1.0
+$ go build ./...
+build_ok
+$ go test ./...
+?   	example.com/goeng	[no test files]
+?   	example.com/goeng/cmd/api	[no test files]
+ok  	example.com/goeng/internal/app	(cached)
+?   	example.com/goeng/internal/config	[no test files]
+?   	example.com/goeng/internal/gen	[no test files]
+?   	example.com/goeng/internal/version	[no test files]

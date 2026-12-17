@@ -1,0 +1,12 @@
+# diff 门禁符号链接复现（Docker, Go 1.27.1, golangci-lint v2.15.0）
+# 同一个 git 仓库，工作目录一处是真实路径 /repo，一处是符号链接 /repo-link
+
+$ cd /repo && golangci-lint run --new-from-rev=HEAD ./...
+c.go:5:2: SA5000: assignment to nil map (staticcheck)
+	m["x"] = true
+	^
+1 issues:
+* staticcheck: 1
+
+$ cd /repo-link && golangci-lint run --new-from-rev=HEAD ./...
+0 issues.

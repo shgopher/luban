@@ -1,0 +1,51 @@
+--- goreleaser check ---
+  • checking                                  path=.goreleaser.yaml
+  • 1 configuration file(s) validated
+  • thanks for using GoReleaser!
+--- artifacts ---
+total 23944
+drwxr-xr-x@ 3 shgopher  staff    96B Dec 18 00:47 api_darwin_amd64_v1
+drwxr-xr-x@ 3 shgopher  staff    96B Dec 18 00:47 api_darwin_arm64_v8.0
+drwxr-xr-x@ 3 shgopher  staff    96B Dec 18 00:47 api_linux_amd64_v1
+drwxr-xr-x@ 3 shgopher  staff    96B Dec 18 00:47 api_linux_arm64_v8.0
+-rw-r--r--@ 1 shgopher  staff   2.7K Dec 18 00:47 artifacts.json
+-rw-r--r--@ 1 shgopher  staff   462B Dec 18 00:47 checksums.txt
+-rw-r--r--@ 1 shgopher  staff   4.3K Dec 18 00:47 config.yaml
+-rw-r--r--@ 1 shgopher  staff   3.1M Dec 18 00:47 goeng_0.0.0-SNAPSHOT-e2103cc5_darwin_amd64.tar.gz
+-rw-r--r--@ 1 shgopher  staff   2.8M Dec 18 00:47 goeng_0.0.0-SNAPSHOT-e2103cc5_darwin_arm64.tar.gz
+-rw-r--r--@ 1 shgopher  staff   3.0M Dec 18 00:47 goeng_0.0.0-SNAPSHOT-e2103cc5_linux_amd64.tar.gz
+-rw-r--r--@ 1 shgopher  staff   2.7M Dec 18 00:47 goeng_0.0.0-SNAPSHOT-e2103cc5_linux_arm64.tar.gz
+-rw-r--r--@ 1 shgopher  staff   232B Dec 18 00:47 metadata.json
+--- checksums ---
+b0cffc6a379d07743616efef5bdf3b30933631684ab219e7759395e7c5899112  goeng_0.0.0-SNAPSHOT-e2103cc5_darwin_amd64.tar.gz
+cdf40a11a6b52be010984124b0140e9fbf4c16e68ddcc237ae4450b68585f58c  goeng_0.0.0-SNAPSHOT-e2103cc5_darwin_arm64.tar.gz
+ee455e652ec214a69f08dbbebc3d801e1b8cbda80168f1e36f48c29511f127bb  goeng_0.0.0-SNAPSHOT-e2103cc5_linux_amd64.tar.gz
+d99b872784c2f4d3fd892eac02403a4f393182ebabb6f59fa6104f686581b9b8  goeng_0.0.0-SNAPSHOT-e2103cc5_linux_arm64.tar.gz
+--- snapshot binary /version ---
+{"built_at":"2026-12-17T16:47:28Z","commit":"e2103cc56267055af233e5c083bcbe3ecfcf99f4","version":"0.0.0-SNAPSHOT-e2103cc5"}
+--- log tail ---
+  • parsing tag
+  • setting defaults
+  • snapshotting
+    • building snapshot...                           version=0.0.0-SNAPSHOT-e2103cc5
+  • running before hooks
+    • running                                        hook=go generate ./...
+  • ensuring distribution directory
+  • setting up metadata
+  • writing release metadata
+  • loading go mod information
+  • build prerequisites
+  • building binaries
+    • building                                       paths=cmd/api binaries=api target=darwin_arm64_v8.0
+    • building                                       paths=cmd/api binaries=api target=linux_arm64_v8.0
+    • building                                       paths=cmd/api binaries=api target=linux_amd64_v1
+    • building                                       paths=cmd/api binaries=api target=darwin_amd64_v1
+  • archives
+    • archiving                                      name=dist/goeng_0.0.0-SNAPSHOT-e2103cc5_linux_arm64.tar.gz
+    • archiving                                      name=dist/goeng_0.0.0-SNAPSHOT-e2103cc5_darwin_amd64.tar.gz
+    • archiving                                      name=dist/goeng_0.0.0-SNAPSHOT-e2103cc5_darwin_arm64.tar.gz
+    • archiving                                      name=dist/goeng_0.0.0-SNAPSHOT-e2103cc5_linux_amd64.tar.gz
+  • calculating checksums
+  • writing artifacts metadata
+  • release succeeded after 6s
+  • thanks for using GoReleaser!

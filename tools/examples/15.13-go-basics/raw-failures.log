@@ -1,0 +1,30 @@
+$ GOOS=linux GOARCH=amd64 go build -o /tmp/gobasics-linux .
+/tmp/gobasics-linux: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), static
+$ /tmp/gobasics-linux
+/bin/bash: line 177: /tmp/gobasics-linux: cannot execute binary file
+$ go build -tags linux .
+# internal/goos
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:7:7: GOOS redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:7:7: other declaration of GOOS
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:9:7: IsAix redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:9:7: other declaration of IsAix
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:10:7: IsAndroid redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:10:7: other declaration of IsAndroid
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:11:7: IsDarwin redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:11:7: other declaration of IsDarwin
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:12:7: IsDragonfly redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:12:7: other declaration of IsDragonfly
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:13:7: IsFreebsd redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:13:7: other declaration of IsFreebsd
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:14:7: IsHurd redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:14:7: other declaration of IsHurd
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:15:7: IsIllumos redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:15:7: other declaration of IsIllumos
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:16:7: IsIos redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:16:7: other declaration of IsIos
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:17:7: IsJs redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_darwin.go:17:7: other declaration of IsJs
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/goos/zgoos_linux.go:17:7: too many errors
+# internal/cpu
+/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/cpu/cpu_arm64_linux.go:9:6: osInit redeclared in this block
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/internal/cpu/cpu_arm64_darwin.go:9:6: other declaration of osInit

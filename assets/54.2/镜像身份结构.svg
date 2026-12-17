@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" width="680" height="420" role="img" aria-label="tag 指向清单，清单的稳定身份是 digest；清单再指向配置与层">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" fill="#1f2937">
+    <text x="28" y="38" font-size="20" font-weight="700" fill="#0f766e">一个镜像的四个身份（实测：registry:2.8.3 + alpine:3.20/amd64）</text>
+    <text x="28" y="62" font-size="13" fill="#4b5563">tag 是给人改的指针；digest 是内容算出来的身份证。改一个字节，身份证就换。</text>
+
+    <rect x="28" y="92" width="150" height="64" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="48" y="118" font-size="15" font-weight="700" fill="#b45309">tag（可变）</text>
+    <text x="48" y="140" font-size="13" font-family="monospace">prod/order:1.2.0</text>
+
+    <rect x="258" y="92" width="220" height="64" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="278" y="118" font-size="15" font-weight="700" fill="#1d4ed8">manifest（清单，JSON）</text>
+    <text x="278" y="140" font-size="12" font-family="monospace">sha256:c64c687c…e0483b5e</text>
+
+    <rect x="528" y="92" width="124" height="64" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="544" y="118" font-size="15" font-weight="700" fill="#0f766e">digest</text>
+    <text x="544" y="140" font-size="12">= SHA-256(清单字节)</text>
+
+    <path d="M178 124 L250 124" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+    <path d="M478 124 L520 124" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+    <text x="28" y="196" font-size="14" font-weight="700" fill="#0f766e">清单里真正被拉取的两样东西</text>
+    <rect x="28" y="212" width="300" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="46" y="238" font-size="14" font-weight="700">config（配置，JSON）</text>
+    <text x="46" y="260" font-size="12" font-family="monospace">sha256:bf8527eb…b224a731</text>
+    <text x="46" y="278" font-size="12">612 B · 环境、启动参数等元数据</text>
+
+    <rect x="352" y="212" width="300" height="76" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="370" y="238" font-size="14" font-weight="700">layer（层，压缩文件）</text>
+    <text x="370" y="260" font-size="12" font-family="monospace">sha256:25f1d6b1…96130471</text>
+    <text x="370" y="278" font-size="12">3,630,321 B · rootfs 的一层改动</text>
+
+    <path d="M368 156 C368 186 178 186 178 212" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+    <path d="M368 156 C368 186 502 186 502 212" stroke="#1d4ed8" stroke-width="2" fill="none" marker-end="url(#arr)"/>
+
+    <rect x="28" y="316" width="624" height="76" rx="10" fill="#eef7f4" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="46" y="342" font-size="14" font-weight="700" fill="#0f766e">多架构入口 index（清单列表）</text>
+    <text x="46" y="364" font-size="12">index 自己也有一份 digest（实测本机 alpine:3.20：sha256:d9e853e8…a4b6bc），它指向多个平台的 manifest。</text>
+    <text x="46" y="383" font-size="12">本次只推送了 amd64 子清单；换架构的节点会按 index 选自己那一份，所以部署清单应锁 index 的 digest。</text>
+  </g>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+</svg>

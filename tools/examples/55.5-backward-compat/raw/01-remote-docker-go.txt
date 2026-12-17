@@ -1,0 +1,25 @@
+go version go1.24.13 linux/amd64
+① 事件 schema：v1 → v2（删字段 + 改类型 + 加枚举 + 加必填）
+LEVEL     FIELD          DETAIL
+BREAKING  amount         类型 int32 → int64；旧解析器会失败或截断
+BREAKING  note           字段被删除；旧消费者仍在读它
+WARN      status         枚举新增 refunded；旧消费者的 switch 必须能走 default
+WARN      channel        新增必填字段但带默认值 "web"；旧写入方不传时按默认值走，需评审
+OK        coupon         新增可选字段；旧消费者忽略即可
+结论：INCOMPATIBLE（BREAKING 2，WARN 2，OK 1）
+
+② HTTP 响应：2.0 → 2.1（只新增可选字段）
+LEVEL     FIELD          DETAIL
+OK        request_id     新增可选字段；旧消费者忽略即可
+结论：COMPATIBLE（BREAKING 0，WARN 0，OK 1）
+
+③ HTTP 请求：1.0 → 1.1（收紧必填 + 改默认值 + 改语义）
+LEVEL     FIELD          DETAIL
+BREAKING  note           由可选改为必填；旧调用方不传会失败
+BREAKING  currency       语义 yuan → cents；类型没变，值的意思变了
+WARN      status         默认值 "created" → "paid"；行为可能变
+结论：INCOMPATIBLE（BREAKING 2，WARN 1，OK 0）
+
+三次发布都通过？false
+exit status 1
+go_exit=1

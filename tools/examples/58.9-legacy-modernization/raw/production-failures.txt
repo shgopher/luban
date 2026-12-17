@@ -1,0 +1,28 @@
+== 失败路径 1：新服务把 >= 写成 >（BUGGY=1），灰度 50% 时回放快照 ==
+2026/12/17 11:08:42 [notice] 35#35: signal process started
+门面配置已切到 nginx/v2-50-canary.conf 并 reload
+  漂移 r02: 快照=8000 现在=10000 (source=modern)
+  漂移 r03: 快照=7200 现在=9000 (source=modern)
+快照核对: 10/12 一致 (legacy=5 modern=7)
+exit status 1
+回放退出码: 1
+--> 止血：门面切回 100% 旧系统
+2026/12/17 11:08:52 [notice] 42#42: signal process started
+门面配置已切到 nginx/v1-100-legacy.conf 并 reload
+快照核对: 12/12 一致 (legacy=12 modern=0)
+恢复后退出码: 0
+--> 重启正常的新服务（撤掉 BUGGY=1）
+
+== 失败路径 2：删掉边界测试，覆盖率棘轮拦住 ==
+ok  	luban589/modern	0.006s	coverage: 43.5% of statements
+覆盖率基线 43.5% / 当前 43.5%
+棘轮通过：覆盖率没有下降
+--> 模拟删测试：mv modern/buggy_test.go modern/buggy_test.go.bak
+ok  	luban589/modern	0.004s	coverage: 21.7% of statements
+覆盖率基线 43.5% / 当前 21.7%
+棘轮拒绝：覆盖率下降，禁止合入
+棘轮退出码: 1
+--> 恢复测试后再跑一次
+ok  	luban589/modern	0.006s	coverage: 43.5% of statements
+覆盖率基线 43.5% / 当前 43.5%
+棘轮通过：覆盖率没有下降

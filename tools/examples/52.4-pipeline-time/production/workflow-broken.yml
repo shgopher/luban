@@ -1,0 +1,18 @@
+name: ci-broken
+
+on:
+  pull_request:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: go vet ./...
+
+  smoke:
+    # 故意写错 job 名：CI 会在配置校验阶段报错，而不是悄悄跳过门禁。
+    needs: [lintt]
+    runs-on: ubuntu-latest
+    steps:
+      - run: ./scripts/smoke.sh

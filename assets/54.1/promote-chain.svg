@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-labelledby="t d">
+  <title id="t">构建一次，同一个 digest 逐级晋升</title>
+  <desc id="d">commit 构建一次得到 digest sha256:634b，同时产出 SBOM 与签名；这个 digest 原样晋升到 dev、staging、prod 三个环境，测试过的字节就是上线的字节；回滚只是把指针切回旧 digest。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#0f766e"/></marker>
+    <marker id="r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="30" y="30" font-size="16" font-weight="bold" fill="#334155">构建一次，处处晋升：测的和上的是同一串字节</text>
+
+  <!-- commit -->
+  <rect x="30" y="66" width="90" height="40" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <text x="75" y="91" font-size="12" fill="#334155" text-anchor="middle">commit</text>
+  <line x1="120" y1="86" x2="170" y2="86" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <text x="145" y="78" font-size="10" fill="#0f766e" text-anchor="middle">build 一次</text>
+
+  <!-- digest hub -->
+  <rect x="170" y="60" width="180" height="52" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="260" y="82" font-size="13" font-weight="bold" fill="#0f766e" text-anchor="middle">sha256:634b…</text>
+  <text x="260" y="100" font-size="10" fill="#115e59" text-anchor="middle">+ SBOM + 签名（同一份）</text>
+
+  <!-- promote arrows to 3 envs -->
+  <line x1="350" y1="80" x2="470" y2="60" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="350" y1="86" x2="470" y2="120" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <line x1="350" y1="94" x2="470" y2="180" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <text x="410" y="82" font-size="10" fill="#0f766e">promote</text>
+
+  <g font-size="12">
+    <rect x="470" y="44" width="150" height="32" rx="5" fill="#f1f5f9" stroke="#64748b"/>
+    <text x="480" y="65" fill="#334155">dev</text>
+    <rect x="470" y="104" width="150" height="32" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+    <text x="480" y="125" fill="#b45309">staging（测试在这里）</text>
+    <rect x="470" y="164" width="150" height="32" rx="5" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="480" y="185" fill="#1d4ed8">prod（上线也是它）</text>
+  </g>
+
+  <!-- rollback arrow -->
+  <path d="M470 200 C420 250 250 250 250 120" stroke="#b45309" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#r)"/>
+  <text x="330" y="248" font-size="10" fill="#b45309">回滚 = 切回旧 digest，分钟级，不重构建</text>
+
+  <text x="30" y="286" font-size="11" fill="#334155">每环境重建则相反：三份各自构建、各自测试、回滚还得重构建 —— 成本与风险都乘环境数。</text>
+</svg>

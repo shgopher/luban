@@ -1,0 +1,38 @@
+== B: check-config (坏配置语法合法) ==
+Checking '/cfg.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 2 receivers
+ - 0 templates
+
+rc=0
+== B: routes test (坏配置) ==
+blackhole
+== B: 发 critical 告警（service=order） ==
+200
+== B: Alertmanager 里告警仍在 firing ==
+"state":"active"}
+"labels":{"alertname":"OrderCreateFail"
+"service":"order"
+== B: bot 状态页（应仍只有 payment 1 起事故） ==
+{"incidents":[{"id":"INC-20261217-001","severity":"S1","service":"payment","ic":"oncall-payment","comms_min":15,"status_page":true,"impact":"40% 用户支付失败（10:02 起）","action":"回滚 10:00 的发布","next_update":"T+15 分钟","alerts":["PayDBTimeout","PayLatencyHigh","PayQueueBacklog","PaySuccessLow"],"created_at":"08:25:27"}]}
+
+== B: 修复配置为 alertmanager.yml 并 HUP 重载 ==
+== B: routes test (修复后) ==
+incident-bot
+== B: 再发一条 critical 告警（service=order） ==
+200
+== B: bot 日志（tail） ==
+【S1 事故】影响：40% 用户支付失败（10:02 起）｜当前动作：回滚 10:00 的发布｜下次更新：T+15 分钟
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=2 alert=PayLatencyHigh
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=3 alert=PayQueueBacklog
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=4 alert=PaySuccessLow
+[08:25:53] 创建事故 INC-20261217-002 级别=S1 service=order 告警数=1
+【S1 事故】影响：下单成功率降到 92%｜当前动作：回滚 10:00 的发布｜下次更新：T+15 分钟
+[08:26:03] 重复告警并入 INC-20261217-002 service=order 告警数=1 alert=OrderCreateFail
+[08:26:03] 重复告警并入 INC-20261217-002 service=order 告警数=2 alert=OrderQueryFail
+== B: bot 状态页 ==
+{"incidents":[{"id":"INC-20261217-001","severity":"S1","service":"payment","ic":"oncall-payment","comms_min":15,"status_page":true,"impact":"40% 用户支付失败（10:02 起）","action":"回滚 10:00 的发布","next_update":"T+15 分钟","alerts":["PayDBTimeout","PayLatencyHigh","PayQueueBacklog","PaySuccessLow"],"created_at":"08:25:27"},{"id":"INC-20261217-002","severity":"S1","service":"order","ic":"oncall-order","comms_min":15,"status_page":true,"impact":"下单成功率降到 92%","action":"回滚 10:00 的发布","next_update":"T+15 分钟","alerts":["OrderCreateFail","OrderQueryFail"],"created_at":"08:25:53"}]}
+

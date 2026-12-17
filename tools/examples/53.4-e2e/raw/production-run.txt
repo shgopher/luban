@@ -1,0 +1,129 @@
+node=v22.12.0 playwright=Version 1.49.1
+===== 场景1 稳定版+正常后端 (expect 0) =====
+
+Running 1 test using 1 worker
+
+[1A[2K[1/1] [chromium] › buy.spec.js:4:1 › 主链路：下单 → 支付 → 页面与后端状态一致
+[1A[2K  1 passed (13.1s)
+EXIT=0
+===== 场景2 脆弱版+前端改版v2 (expect 1) =====
+
+Running 1 test using 1 worker
+
+[1A[2K[1/1] [chromium] › brittle.spec.js:5:1 › 脆弱：用第 n 个 div 定位 + sleep
+[1A[2K  1) [chromium] › brittle.spec.js:5:1 › 脆弱：用第 n 个 div 定位 + sleep ───────────────────────────────────
+
+    [31mTest timeout of 8000ms exceeded.[39m
+
+    Error: locator.click: Test timeout of 8000ms exceeded.
+    Call log:
+    [2m  - waiting for locator('#app .field:nth-of-type(2) button')[22m
+
+
+      11 |   await page.waitForTimeout(1000); // 固定睡 1 秒，网络快也白等
+      12 |   // 绑结构：第 2 个 .field 里的按钮。前端一改版（v2），按钮挪到第 4 个，定位就失效。
+    > 13 |   await page.locator('#app .field:nth-of-type(2) button').click();
+         |                                                           ^
+      14 |   await expect(page.getByTestId('status')).toHaveText('已支付');
+      15 |   // 没有后端断言：库里 status 没变也发现不了。
+      16 | });
+        at /work/tests/brittle.spec.js:13:59
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/brittle-脆弱：用第-n-个-div-定位-sleep-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/brittle-脆弱：用第-n-个-div-定位-sleep-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/brittle-脆弱：用第-n-个-div-定位-sleep-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K  1 failed
+    [chromium] › brittle.spec.js:5:1 › 脆弱：用第 n 个 div 定位 + sleep ────────────────────────────────────
+EXIT=1
+===== 场景3 稳定版+后端故障 (expect 1) =====
+
+Running 1 test using 1 worker
+
+[1A[2K[1/1] [chromium] › buy.spec.js:4:1 › 主链路：下单 → 支付 → 页面与后端状态一致
+[1A[2K  1) [chromium] › buy.spec.js:4:1 › 主链路：下单 → 支付 → 页面与后端状态一致 ────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m"[7mpai[27md"[39m
+    Received: [31m"[7mcreate[27md"[39m
+
+      16 |   // 再断言后端真实状态——防止"页面改了、库没改"的假阳性
+      17 |   const backend = await (await api.get(`/api/orders/${created.id}`)).json();
+    > 18 |   expect(backend.status).toBe('paid');
+         |                          ^
+      19 | });
+      20 |
+        at /work/tests/buy.spec.js:18:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/buy-主链路：下单-→-支付-→-页面与后端状态一致-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/buy-主链路：下单-→-支付-→-页面与后端状态一致-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/buy-主链路：下单-→-支付-→-页面与后端状态一致-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K  1 failed
+    [chromium] › buy.spec.js:4:1 › 主链路：下单 → 支付 → 页面与后端状态一致 ─────────────────────────────────────────
+EXIT=1
+===== 场景4 脆弱版+后端故障 (expect 0 假阳性) =====
+
+Running 1 test using 1 worker
+
+[1A[2K[1/1] [chromium] › brittle.spec.js:5:1 › 脆弱：用第 n 个 div 定位 + sleep
+[1A[2K  1 passed (12.8s)
+EXIT=0
+===== 可退 --grep 只跑主链路 =====
+
+Running 1 test using 1 worker
+
+[1A[2K[1/1] [chromium] › buy.spec.js:4:1 › 主链路：下单 → 支付 → 页面与后端状态一致
+[1A[2K  1) [chromium] › buy.spec.js:4:1 › 主链路：下单 → 支付 → 页面与后端状态一致 ────────────────────────────────────────
+
+    Error: [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+
+    Expected: [32m"[7mpai[27md"[39m
+    Received: [31m"[7mcreate[27md"[39m
+
+      16 |   // 再断言后端真实状态——防止"页面改了、库没改"的假阳性
+      17 |   const backend = await (await api.get(`/api/orders/${created.id}`)).json();
+    > 18 |   expect(backend.status).toBe('paid');
+         |                          ^
+      19 | });
+      20 |
+        at /work/tests/buy.spec.js:18:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/buy-主链路：下单-→-支付-→-页面与后端状态一致-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/buy-主链路：下单-→-支付-→-页面与后端状态一致-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/buy-主链路：下单-→-支付-→-页面与后端状态一致-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[1A[2K  1 failed
+    [chromium] › buy.spec.js:4:1 › 主链路：下单 → 支付 → 页面与后端状态一致 ─────────────────────────────────────────
+EXIT=1
+===== trace 产物 =====
+test-results/buy-主链路：下单-→-支付-→-页面与后端状态一致-chromium/trace.zip
+ALL_DONE

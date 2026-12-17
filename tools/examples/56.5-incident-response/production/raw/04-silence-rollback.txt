@@ -1,0 +1,34 @@
+== D: 加静默（service=cart，2 分钟） ==
+016791bc-b7e2-4d76-9967-b8a0680feba8
+SID=016791bc-b7e2-4d76-9967-b8a0680feba8
+== D: 静默期间发 critical 告警（service=cart） ==
+200
+== D: 被静默的告警 ==
+"silencedBy":[]
+"state":"active"}
+"labels":{"alertname":"OrderQueryFail"
+"service":"order"
+"silencedBy":["016791bc-b7e2-4d76-9967-b8a0680feba8"]
+"state":"suppressed"}
+"labels":{"alertname":"PaySuccessLow"
+"service":"cart"
+== D: bot 日志（应无 cart） ==
+0
+== D: 静默列表 ==
+ID                                    Matchers                                  Ends At                  Created By  Comment  
+016791bc-b7e2-4d76-9967-b8a0680feba8  alertname="PaySuccessLow" service="cart"  2026-12-17 08:28:24 UTC  nobody      发布窗口静默   
+== D: 让静默过期 ==
+== D: 过期后再发一条 critical 告警（service=cart） ==
+200
+== D: bot 日志（cart 相关） ==
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=4 alert=PaySuccessLow
+[08:25:53] 创建事故 INC-20261217-002 级别=S1 service=order 告警数=1
+[08:26:03] 重复告警并入 INC-20261217-002 service=order 告警数=1 alert=OrderCreateFail
+[08:26:03] 重复告警并入 INC-20261217-002 service=order 告警数=2 alert=OrderQueryFail
+[08:26:21] 创建事故 INC-20261217-003 级别=S1 service=inventory 告警数=1
+[08:26:48] 创建事故 INC-20261217-004 级别=S1 service=cart 告警数=1
+[08:26:58] 重复告警并入 INC-20261217-004 service=cart 告警数=2 alert=CartCheckoutSlow
+[08:26:58] 重复告警并入 INC-20261217-004 service=cart 告警数=2 alert=PaySuccessLow
+== D: bot 状态页 ==
+{"incidents":[{"id":"INC-20261217-001","severity":"S1","service":"payment","ic":"oncall-payment","comms_min":15,"status_page":true,"impact":"40% 用户支付失败（10:02 起）","action":"回滚 10:00 的发布","next_update":"T+15 分钟","alerts":["PayDBTimeout"],"created_at":"08:25:27"},{"id":"INC-20261217-002","severity":"S1","service":"order","ic":"oncall-order","comms_min":15,"status_page":true,"impact":"下单成功率降到 92%","action":"回滚 10:00 的发布","next_update":"T+15 分钟","alerts":["OrderCreateFail"],"created_at":"08:25:53"},{"id":"INC-20261217-003","severity":"S1","service":"inventory","ic":"oncall-inventory","comms_min":15,"status_page":true,"impact":"库存服务不可用","action":"切流到备用可用区","next_update":"T+15 分钟","alerts":["InventoryDBDown"],"created_at":"08:26:21"},{"id":"INC-20261217-004","severity":"S1","service":"cart","ic":"oncall-cart","comms_min":15,"status_page":true,"impact":"购物车结算失败 20%","action":"回滚 10:00 的发布","next_update":"T+15 分钟","alerts":["CartCheckoutSlow","PaySuccessLow"],"created_at":"08:26:48"}]}
+

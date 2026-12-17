@@ -1,0 +1,29 @@
+验证环境优先级实录（2026-12-16）
+
+按用户要求：优先远程服务器 → 优先远程 Docker → 不行再本地 → 优先本地 Docker。
+
+1) 远程 Ubuntu（root@189.24.91.75）
+   - 连通性 OK：Linux 6.8.0-48-generic x86_64，Docker 29.10.2，原生 go1.24.5。
+   - 宿主负载高：load average 17.92 / 11.83 / 11.50，可用内存约 875MB（free -m 显示 available 875，其中 free 336），swap 已用 849MB。
+   - 文件已 scp 到 /root/luban539-20261216/（只创建，未删任何既有内容）。
+
+2) 远程 Docker（golang:1.27.1-bookworm，镜像已存在）
+   - 探测 OK：go1.27.1 linux/amd64、CGO_ENABLED=1、gcc 12.2.0、synctest API 可用。
+   - 跑全量脚本 run-remote.sh：在"路径1 -race 编译"阶段被 OOM kill（exit 137），只拿到环境回显 9 行。
+   - 单独跑路径1（--memory=700m、GOMAXPROCS=1、-p=1）：仍 exit 137。
+   - 单独跑路径1b（不带 -race、--memory=500m）：仍 exit 137。
+   - 结论：远程宿主内存/负载不足以完成 Go 竞态构建的编译阶段（本段原始输出 9 行，未编造后续结果）。
+
+3) 本地 Docker（Docker 29.9.2）
+   - docker pull golang:1.27.1-bookworm：exit 137（本地内存不足，拉取中断）。
+   - 本地已有 golang:1.24.5-alpine（go1.24.5，无 gcc，CGO 不可用）；go.mod 要求 go>=1.25（synctest 最低版本），GOTOOLCHAIN=local 下直接拒绝，DOCKER_124_RC=1。
+   - 结论：本地 Docker 无匹配 Go 版本镜像，无法验证 synctest 与 -race。
+
+4) 本地原生 Go（go1.27.1 darwin/arm64，CGO_ENABLED=1）—— 最终采用
+   - 7 条路径全部真实回显，见 raw/local-native.txt：
+     路径1 -race 抓 DATA RACE rc=1；路径1b 不带 -race 丢更新计数=7228 rc=1；
+     路径2 atomic -race -count=10 rc=0；路径3 synctest 两个用例均 (0.00s) rc=0；
+     路径3b 真实时钟对照 60.700875ms rc=0；路径4 压力组合 rc=0；
+     路径5 -timeout=2s 打印 goroutine dump rc=1；路径6 goleak 抓泄漏 rc=1；
+     路径7 可退核心包 rc=0。
+   - 本地 Docker 拉取产物与 /tmp 测试二进制均为临时文件；远程只建自建目录，未删任何既有内容。

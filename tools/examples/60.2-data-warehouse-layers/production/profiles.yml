@@ -1,0 +1,12 @@
+warehouse_layers:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('DBT_PGHOST', 'luban602-pg') }}"
+      user: "{{ env_var('DBT_PGUSER', 'postgres') }}"
+      password: "{{ env_var('DBT_PGPASSWORD', 'luban602pass') }}"
+      port: 5432
+      dbname: warehouse
+      schema: analytics
+      threads: 1

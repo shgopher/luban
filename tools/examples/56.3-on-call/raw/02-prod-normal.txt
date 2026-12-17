@@ -1,0 +1,8 @@
+### A 正常路径：告警触发 → page primary → 很快 ack → 停止升级
+--- Alertmanager 里的 OrderErrorRateHigh（drill=A）---
+Alertname           Starts At                Summary       State   
+OrderErrorRateHigh  2026-12-17 08:34:26 UTC  订单接口错误率超过 5%  active  
+--- 网关日志（本次新增）---
+收到 firing：OrderErrorRateHigh（1 条 alert）
++0s  page primary(order)         首轮
++0s  primary(order) ack，停止升级

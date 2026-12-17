@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" role="img" aria-labelledby="t d">
+  <title id="t">测试金字塔：越往下越多、越快、越稳</title>
+  <desc id="d">三层从上到下是 E2E 端到端测试、集成测试、单元测试；E2E 分钟级天生 flaky 只留 3 到 10 条，集成秒级验证接缝，单元毫秒级数量最多、挂了直指函数；旁边标注 1000 条单元乘 0.01 秒、100 条集成乘 1 秒、10 条 E2E 乘 60 秒共 710 秒。</desc>
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#64748b"/></marker>
+  </defs>
+  <text x="34" y="36" font-size="17" font-weight="bold" fill="#334155">测试金字塔：底层多而快，顶层少而脆</text>
+
+  <polygon points="340,62 455,140 225,140" fill="#b45309" opacity=".18" stroke="#b45309" stroke-width="1.5"/>
+  <text x="300" y="96" font-size="13" font-weight="bold" fill="#b45309">E2E（端到端）</text>
+  <text x="290" y="116" font-size="11" fill="#334155">～10 条 · 分钟级 · 天生 flaky</text>
+
+  <polygon points="218,146 462,146 505,232 175,232" fill="#1d4ed8" opacity=".18" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="300" y="180" font-size="13" font-weight="bold" fill="#1d4ed8">集成测试</text>
+  <text x="252" y="202" font-size="11" fill="#334155">～100 条 · 秒级 · 验证真实依赖接缝</text>
+
+  <polygon points="168,238 512,238 560,326 120,326" fill="#0f766e" opacity=".18" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="300" y="272" font-size="13" font-weight="bold" fill="#0f766e">单元测试</text>
+  <text x="232" y="294" font-size="11" fill="#334155">～1000 条 · 毫秒级 · 挂了直指函数</text>
+
+  <line x1="580" y1="100" x2="580" y2="316" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+  <text x="592" y="150" font-size="12" fill="#334155">越往上</text>
+  <text x="592" y="170" font-size="12" fill="#334155">· 越少</text>
+  <text x="592" y="190" font-size="12" fill="#334155">· 越慢</text>
+  <text x="592" y="210" font-size="12" fill="#334155">· 越脆</text>
+  <text x="592" y="238" font-size="12" fill="#334155">定位越差</text>
+
+  <text x="34" y="360" font-size="12" fill="#334155">固定算例：1000×0.01 + 100×1 + 10×60 = 710 秒</text>
+  <text x="34" y="382" font-size="12" fill="#334155">全写成 E2E：1110×60 = 66600 秒，约 94 倍；这就是分层的意义</text>
+  <text x="34" y="408" font-size="11" fill="#64748b">数量与耗时是教学输入，方向不随数值改变；按你的仓库重算。</text>
+</svg>

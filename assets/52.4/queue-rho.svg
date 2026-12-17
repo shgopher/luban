@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="t d">
+  <title id="t">runner 数与 P95 的关系：8 台时排队把尾部拉到 40 分钟，12 台后趋于平缓</title>
+  <desc id="d">上方是 8 台 runner 的队列示意：PR 到达后若没有空闲 runner 就排队；下方柱形为模拟输出的 P95 端到端时间，依次是 40.0、26.1、21.5、21.5、21.5、21.5 分钟。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="18" y="26" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#0f766e">同一份 PR 流：先排队，再执行</text>
+
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#1d4ed8">
+    <text x="18" y="52">到达 25 PR/小时</text>
+    <rect x="150" y="42" width="72" height="20" rx="5" fill="#1d4ed8" opacity="0.12"/>
+    <text x="158" y="56">PR 队列</text>
+  </g>
+  <path d="M222 52 H268" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#1d4ed8"/></marker></defs>
+
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#0f766e">
+    <text x="276" y="52">8 台 runner（忙 = ρ 高）</text>
+    <g fill="#0f766e" opacity="0.75">
+      <rect x="276" y="40" width="34" height="8" rx="2"/><rect x="314" y="40" width="34" height="8" rx="2"/>
+      <rect x="352" y="40" width="34" height="8" rx="2"/><rect x="390" y="40" width="34" height="8" rx="2"/>
+      <rect x="428" y="40" width="34" height="8" rx="2"/><rect x="466" y="40" width="34" height="8" rx="2"/>
+      <rect x="504" y="40" width="34" height="8" rx="2"/><rect x="542" y="40" width="34" height="8" rx="2"/>
+    </g>
+    <text x="276" y="70">ρ = 样本忙时 ÷ 可用机时 = 0.91，平均等待 5.4 分钟</text>
+  </g>
+
+  <line x1="18" y1="88" x2="662" y2="88" stroke="#b45309" stroke-width="1" stroke-dasharray="4 4"/>
+  <text x="18" y="108" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#b45309">加 runner 买的是尾部，不是均值（seed 42，单日 200 PR）</text>
+
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#0f766e">
+    <line x1="52" y1="300" x2="640" y2="300" stroke="#0f766e" stroke-width="1"/>
+    <line x1="52" y1="130" x2="52" y2="300" stroke="#0f766e" stroke-width="1"/>
+    <text x="20" y="140">45</text><text x="24" y="220">25</text><text x="32" y="302">0</text>
+    <text x="18" y="126" font-size="10">分钟</text>
+  </g>
+
+  <g font-family="system-ui,sans-serif" font-size="11">
+    <!-- P95 values: 40,26.1,21.5,21.5,21.5,21.5 -> height scale 170/45 ≈ 3.78 -->
+    <g fill="#b45309" opacity="0.85">
+      <rect x="72" y="149" width="56" height="151" rx="3"/>
+      <rect x="172" y="201" width="56" height="99" rx="3"/>
+      <rect x="272" y="219" width="56" height="81" rx="3"/>
+      <rect x="372" y="219" width="56" height="81" rx="3"/>
+      <rect x="472" y="219" width="56" height="81" rx="3"/>
+      <rect x="572" y="219" width="56" height="81" rx="3"/>
+    </g>
+    <g fill="#b45309" font-weight="700" text-anchor="middle">
+      <text x="100" y="142">40.0</text><text x="200" y="194">26.1</text>
+      <text x="300" y="212">21.5</text><text x="400" y="212">21.5</text>
+      <text x="500" y="212">21.5</text><text x="600" y="212">21.5</text>
+    </g>
+    <g fill="#0f766e" text-anchor="middle">
+      <text x="100" y="316">8 (ρ .91)</text><text x="200" y="316">10 (.72)</text>
+      <text x="300" y="316">12 (.60)</text><text x="400" y="316">14 (.52)</text>
+      <text x="500" y="316">16 (.45)</text><text x="600" y="316">20 (.36)</text>
+    </g>
+  </g>
+  <text x="18" y="334" font-family="system-ui,sans-serif" font-size="10" fill="#1d4ed8">14 台以后等待为 0：再加只是闲置</text>
+</svg>

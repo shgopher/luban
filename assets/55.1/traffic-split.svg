@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .old{fill:#ffffff;stroke:#64748b;stroke-width:2;rx:9}
+    .new{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:9}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:9}
+    .ln{stroke:#64748b;stroke-width:1.8;fill:none;marker-end:url(#ar2)}
+  </style>
+  <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#64748b"/></marker></defs>
+  <text x="24" y="30" class="t" font-weight="bold">三种流量侧策略：切一次、切一点、按人分</text>
+  <rect x="24" y="60" width="90" height="40" class="amber"/>
+  <text x="69" y="85" class="t" text-anchor="middle">用户请求</text>
+  <rect x="24" y="145" width="632" height="55" class="old"/>
+  <text x="40" y="168" class="t">蓝绿：入口一次性从蓝色池切到绿色池，回滚就是切回去</text>
+  <text x="40" y="188" class="s">同一时刻只有一套接流量；两套环境都活着，所以资源约 2×</text>
+  <rect x="24" y="220" width="632" height="55" class="new"/>
+  <text x="40" y="243" class="t">金丝雀：90% 走旧版，10% 走新版；看指标再放量到 100%</text>
+  <text x="40" y="263" class="s">同一批用户每次都落同一版；先看质量，再谈全量</text>
+  <rect x="24" y="295" width="632" height="55" class="amber"/>
+  <text x="40" y="318" class="t">AB 测试：两版长期并存，按用户分组，用业务数据判胜负</text>
+  <text x="40" y="338" class="s">重点不是替换速度，而是「用户更喜欢哪个功能」</text>
+  <path class="ln" d="M114,80 L150,170"/>
+  <path class="ln" d="M114,80 L150,245"/>
+  <path class="ln" d="M114,80 L150,320"/>
+</svg>

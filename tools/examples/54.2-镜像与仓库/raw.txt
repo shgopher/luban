@@ -1,0 +1,52 @@
+### 0 environment
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+docker=29.10.2
+go version go1.24.5 linux/amd64
+### 1 start pinned registry with basic auth
+26baea9da92cc379eccce3c87a87c553d0f72ea99b26bb0906e1d22f60c9c3ff
+### 2 anonymous pull is rejected
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+Docker-Distribution-Api-Version: registry/2.0
+Www-Authenticate: Basic realm="basic-realm"
+Date: Thu, 17 Dec 2026 05:25:59 GMT
+Content-Length: 153
+
+{"errors":[{"code":"UNAUTHORIZED","message":"authentication required","detail":[{"Type":"repository","Class":"","Name":"prod/order","Action":"pull"}]}]}
+### 3 wrong password is rejected
+Error response from daemon: login attempt to http://127.0.0.1:5001/v2/ failed with status: 401 Unauthorized
+### 4 authorized push
+Login Succeeded
+1.2.0: digest: sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e size: 1023
+
+ Info -> Not all multiplatform-content is present and only the available single-platform image was pushed
+         sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc -> sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e
+OLD_DIGEST=sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e
+### 5 overwrite the same tag with different bytes
+1.2.0: digest: sha256:d1a8d0a4eeb63aff09f5f34d4d80505e0ba81905f36158cc3970d8e07179e59e size: 1023
+
+ Info -> Not all multiplatform-content is present and only the available single-platform image was pushed
+         sha256:8c1bdbe92e92a6c632bd8ece95b3547a40c7607df1e44fd91f649a030a4abdd1 -> sha256:d1a8d0a4eeb63aff09f5f34d4d80505e0ba81905f36158cc3970d8e07179e59e
+NEW_DIGEST=sha256:d1a8d0a4eeb63aff09f5f34d4d80505e0ba81905f36158cc3970d8e07179e59e
+tag now resolves to:
+Docker-Content-Digest: sha256:d1a8d0a4eeb63aff09f5f34d4d80505e0ba81905f36158cc3970d8e07179e59e
+### 6 rollback by digest still works after tag overwrite
+Status: Downloaded newer image for 127.0.0.1:5001/prod/order@sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e
+127.0.0.1:5001/prod/order@sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e
+### 7 delete tag and run GC
+DELETE_by_digest_http=202
+time="2026-12-17T05:26:56.56396842Z" level=info msg="Deleting blob: /docker/registry/v2/blobs/sha256/25/25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471" go.version=go1.20.8 instance.id=217fc924-4945-4da8-aad8-15246548d956 service=registry 
+blob eligible for deletion: sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471
+blob eligible for deletion: sha256:4f55086f7dd096d48b0e49be066971a8ed996521c2e190aa21b2435a847198b4
+time="2026-12-17T05:26:56.564989913Z" level=info msg="Deleting blob: /docker/registry/v2/blobs/sha256/4f/4f55086f7dd096d48b0e49be066971a8ed996521c2e190aa21b2435a847198b4" go.version=go1.20.8 instance.id=217fc924-4945-4da8-aad8-15246548d956 service=registry 
+blob eligible for deletion: sha256:bf8527eb54c3680e728d5b4b383a8ba730d72dae7236fbc8dff97ed6b224a731
+time="2026-12-17T05:26:56.565358396Z" level=info msg="Deleting blob: /docker/registry/v2/blobs/sha256/bf/bf8527eb54c3680e728d5b4b383a8ba730d72dae7236fbc8dff97ed6b224a731" go.version=go1.20.8 instance.id=217fc924-4945-4da8-aad8-15246548d956 service=registry 
+blob eligible for deletion: sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e
+time="2026-12-17T05:26:56.565983202Z" level=info msg="Deleting blob: /docker/registry/v2/blobs/sha256/c6/c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e" go.version=go1.20.8 instance.id=217fc924-4945-4da8-aad8-15246548d956 service=registry 
+blob eligible for deletion: sha256:d1a8d0a4eeb63aff09f5f34d4d80505e0ba81905f36158cc3970d8e07179e59e
+time="2026-12-17T05:26:56.566458376Z" level=info msg="Deleting blob: /docker/registry/v2/blobs/sha256/d1/d1a8d0a4eeb63aff09f5f34d4d80505e0ba81905f36158cc3970d8e07179e59e" go.version=go1.20.8 instance.id=217fc924-4945-4da8-aad8-15246548d956 service=registry 
+blob eligible for deletion: sha256:e2ac70e7319a02c5a477f5825259bd118b94e8b02c279c67afa63adab6d8685b
+time="2026-12-17T05:26:56.567411479Z" level=info msg="Deleting blob: /docker/registry/v2/blobs/sha256/e2/e2ac70e7319a02c5a477f5825259bd118b94e8b02c279c67afa63adab6d8685b" go.version=go1.20.8 instance.id=217fc924-4945-4da8-aad8-15246548d956 service=registry 
+GET_after_delete_http=404
+### 8 clean up only temporary resources created here
+temporary registry stopped; --rm removes the container

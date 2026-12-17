@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 500" width="780" height="500">
+  <rect width="780" height="500" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:18px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+  </style>
+  <text x="24" y="36" class="h">六个契约面：同一次改动，六道门都要过</text>
+
+  <rect x="24" y="58" width="356" height="112" class="blue"/>
+  <text x="40" y="84" class="t" font-weight="bold">① HTTP API</text>
+  <text x="40" y="106" class="s">契约：路径、方法、字段、类型、状态码、错误码</text>
+  <text x="40" y="128" class="s">检查：openapi-diff 2.1.7（--fail-on-incompatible）</text>
+  <text x="40" y="150" class="s">盲区：单位/时区变化工具看不出，靠评审与命名</text>
+
+  <rect x="400" y="58" width="356" height="112" class="box"/>
+  <text x="416" y="84" class="t" font-weight="bold">② RPC（Protobuf / .proto）</text>
+  <text x="416" y="106" class="s">契约：字段号（tag）、类型、必填性、删字段</text>
+  <text x="416" y="128" class="s">检查：buf breaking 1.50.1</text>
+  <text x="416" y="150" class="s">实测：删字段 / int32→int64 → 退出码 100</text>
+
+  <rect x="24" y="188" width="356" height="112" class="box"/>
+  <text x="40" y="214" class="t" font-weight="bold">③ 事件 / 消息</text>
+  <text x="40" y="236" class="s">契约：schema、枚举、默认值、字段含义</text>
+  <text x="40" y="258" class="s">检查：schema registry 兼容模式（Apicurio / Confluent）</text>
+  <text x="40" y="280" class="s">实测：删字段无默认 → 409 拒绝注册</text>
+
+  <rect x="400" y="188" width="356" height="112" class="amber"/>
+  <text x="416" y="214" class="t" font-weight="bold">④ 数据库</text>
+  <text x="416" y="236" class="s">契约：表结构、列、约束、默认值</text>
+  <text x="416" y="258" class="s">检查：迁移评审 + Expand-Contract（55.4）</text>
+  <text x="416" y="280" class="s">原则：先加新列 → 双写回填 → 切读 → 最后删旧列</text>
+
+  <rect x="24" y="318" width="356" height="112" class="amber"/>
+  <text x="40" y="344" class="t" font-weight="bold">⑤ 配置</text>
+  <text x="40" y="366" class="s">契约：key、类型、默认值、取值范围</text>
+  <text x="40" y="388" class="s">检查：配置 schema 校验（54.5 配置注入）</text>
+  <text x="40" y="410" class="s">坑：默认值变化 = 行为变化，容易静默</text>
+
+  <rect x="400" y="318" width="356" height="112" class="box"/>
+  <text x="416" y="344" class="t" font-weight="bold">⑥ 客户端</text>
+  <text x="416" y="366" class="s">契约：已发布版本的请求格式与解析逻辑</text>
+  <text x="416" y="388" class="s">检查：版本分布 + 埋点 + 上一版客户端契约测试</text>
+  <text x="416" y="410" class="s">难点：移动端 / 第三方升级慢，长尾难控</text>
+
+  <rect x="24" y="446" width="732" height="36" fill="#0f766e"/>
+  <text x="40" y="469" class="s" fill="#ffffff">判据只有一句：旧消费者不改一行代码，还能不能正确工作？答不出「能」，就是破坏。</text>
+</svg>

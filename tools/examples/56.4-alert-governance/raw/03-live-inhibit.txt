@@ -1,0 +1,14 @@
+== 调 /break 再次触发（alertmanager.yml，带抑制）==
+broken=1
+-- Prometheus 活跃告警 --
+PROM_ALERT alertname=CheckoutHighErrorRate state=firing severity=P1 team=checkout
+PROM_ALERT alertname=NodeCPUHigh state=firing severity=P3 team=infra
+-- Alertmanager 看到的告警（含抑制状态）--
+Alertname              Starts At                Summary           State   
+CheckoutHighErrorRate  2026-12-17 08:39:54 UTC  结算接口 5xx 比例超过 5%  active  
+-- 包含被抑制的告警（--inhibited）--
+Alertname    Starts At                Summary           State       
+NodeCPUHigh  2026-12-17 08:40:00 UTC  节点 CPU 使用率超过 80%  suppressed  
+-- webhook 收到（带抑制）--
+RECV receiver=oncall-webhook status=firing alert=CheckoutHighErrorRate severity=P1 team=checkout
+-- 通知条数（带抑制）：1 --

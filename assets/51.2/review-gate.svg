@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-label="评审门禁四道检查依次执行：改动行数不超 400、历史里没有未折叠的 fixup、CODEOWNERS 属主已批准、CI 为 success，任一失败返回对应退出码">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">合并前四道门禁：任何一道不过，PR 都合不进去</text>
+  <text x="24" y="54" font-family="sans-serif" font-size="12" fill="#44403c">门禁是自动化规则，人只看自动化判不了的设计与边界</text>
+
+  <rect x="24" y="80" width="145" height="90" rx="6" fill="#eef2f7" stroke="#1d4ed8"/>
+  <text x="96" y="105" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8" text-anchor="middle">① 尺寸</text>
+  <text x="96" y="128" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">≤ 400 行</text>
+  <text x="96" y="150" font-family="sans-serif" font-size="11" fill="#b45309" text-anchor="middle">超 → exit 2</text>
+
+  <rect x="183" y="80" width="145" height="90" rx="6" fill="#eef2f7" stroke="#1d4ed8"/>
+  <text x="255" y="105" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8" text-anchor="middle">② 历史</text>
+  <text x="255" y="128" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">无 fixup!</text>
+  <text x="255" y="150" font-family="sans-serif" font-size="11" fill="#b45309" text-anchor="middle">残留 → exit 3</text>
+
+  <rect x="342" y="80" width="145" height="90" rx="6" fill="#eef2f7" stroke="#1d4ed8"/>
+  <text x="414" y="105" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8" text-anchor="middle">③ 属主</text>
+  <text x="414" y="128" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">CODEOWNERS</text>
+  <text x="414" y="150" font-family="sans-serif" font-size="11" fill="#b45309" text-anchor="middle">缺批 → exit 4</text>
+
+  <rect x="501" y="80" width="145" height="90" rx="6" fill="#eef2f7" stroke="#1d4ed8"/>
+  <text x="573" y="105" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8" text-anchor="middle">④ CI</text>
+  <text x="573" y="128" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">success</text>
+  <text x="573" y="150" font-family="sans-serif" font-size="11" fill="#b45309" text-anchor="middle">非绿 → exit 5</text>
+
+  <rect x="180" y="210" width="320" height="56" rx="6" fill="#d9f0eb" stroke="#0f766e"/>
+  <text x="340" y="235" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e" text-anchor="middle">四项全过 → exit 0，允许合并</text>
+  <text x="340" y="256" font-family="sans-serif" font-size="11" fill="#44403c" text-anchor="middle">人再判断设计、边界、可运维性</text>
+
+  <text x="24" y="290" font-family="sans-serif" font-size="10" fill="#1d4ed8">门禁顺序按成本排：便宜的判断先做，贵的注意力留给人</text>
+</svg>

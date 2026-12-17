@@ -1,0 +1,13 @@
+# 远程 Docker 交叉验证：golang:1.24-alpine（容器 Go 1.24.13），挂载同一份 proxy/go.sum
+
+$ docker run --rm -v /root/luban515-20261216/mvs:/work -w /work \
+    golang:1.24-alpine sh /work/container2.sh
+CONTAINER GO: go version go1.24.13 linux/amd64
+--- container go list -m all ---
+example.com/app
+example.com/a v1.2.0
+example.com/b v1.1.0
+example.com/c v1.4.0
+example.com/d v1.0.0
+
+# 结论：容器（1.24.13）与宿主原生（1.24.5）选中版本逐字一致；容器使用 --rm，跑完即删。

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-label="修法优先级阶梯：不共享最优先，其次是消息传递，再是原子操作，然后是互斥锁，最后是分片锁；越往上越容易推理，越往下锁和争用成本越高">
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">修数据竞争：先问能不能不共享，再谈加什么</text>
+  <text x="340" y="52" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">从上到下优先级降低；越靠上越不容易写错，越靠下越依赖纪律和锁顺序</text>
+
+  <g font-family="system-ui, sans-serif">
+    <!-- 1 不共享 -->
+    <rect x="40" y="74" width="600" height="46" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
+    <text x="58" y="102" font-size="13" font-weight="700" fill="#047857">1 不共享：每个 goroutine 一份私有副本，最后合并</text>
+    <text x="560" y="102" font-size="11.5" fill="#065f46">可并行计算、统计聚合</text>
+    <!-- 2 消息传递 -->
+    <rect x="76" y="128" width="564" height="46" rx="8" fill="#eff6ff" stroke="#bfdbfe"/>
+    <text x="94" y="156" font-size="13" font-weight="700" fill="#1d4ed8">2 消息传递：channel 交接所有权，只让一个 goroutine 改</text>
+    <text x="530" y="156" font-size="11.5" fill="#1e40af">状态机、队列、请求处理</text>
+    <!-- 3 原子操作 -->
+    <rect x="112" y="182" width="528" height="46" rx="8" fill="#fefce8" stroke="#fde68a"/>
+    <text x="130" y="210" font-size="13" font-weight="700" fill="#a16207">3 原子操作：atomic，只保护单个变量的一次读改写</text>
+    <text x="530" y="210" font-size="11.5" fill="#854d0e">计数器、标志位、指针发布</text>
+    <!-- 4 互斥锁 -->
+    <rect x="148" y="236" width="492" height="46" rx="8" fill="#fff7ed" stroke="#fed7aa"/>
+    <text x="166" y="264" font-size="13" font-weight="700" fill="#b45309">4 互斥锁：Mutex / RWMutex，保护复合不变式</text>
+    <text x="540" y="264" font-size="11.5" fill="#9a3412">多字段一致，临界区要小</text>
+    <!-- 5 分片锁 -->
+    <rect x="184" y="290" width="456" height="46" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+    <text x="202" y="318" font-size="13" font-weight="700" fill="#b91c1c">5 分片锁：高并发计数/缓存，用内存换并发</text>
+    <text x="540" y="318" font-size="11.5" fill="#991b1b">实现复杂，注意合并时机</text>
+  </g>
+</svg>

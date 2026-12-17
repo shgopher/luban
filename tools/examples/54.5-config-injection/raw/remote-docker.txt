@@ -1,0 +1,90 @@
+=== case1 complete ===
+$ docker run --name luban545-bin-ok -v /root/luban545-20261217:/work -w /work -e APP_DB_POOL=80 -e APP_DB_PASSWORD=s3cr3t alpine:3.20 /work/bin/merge --log.level=debug
+① 生效配置（来源 + 脱敏值）
+KEY                SOURCE    TYPE     VALUE
+db.host            file      string   db.prod
+db.password        env       secret   ***
+db.pool            env       int      80
+db.port            defaults  int      5432
+feature.checkout   defaults  bool     false
+log.level          flags     string   debug
+
+② 校验：类型 + 必填 + 未知 key
+   OK：6 个 key，2 个来自 env，1 个来自 flags
+rc=0
+
+=== case2 missing secret ===
+$ docker run --name luban545-bin-missing -v /root/luban545-20261217:/work -w /work -e APP_DB_POOL=80 alpine:3.20 /work/bin/merge --log.level=debug
+① 生效配置（来源 + 脱敏值）
+KEY                SOURCE    TYPE     VALUE
+db.host            file      string   db.prod
+db.password        defaults  secret   ***
+db.pool            env       int      80
+db.port            defaults  int      5432
+feature.checkout   defaults  bool     false
+log.level          flags     string   debug
+
+② 校验：类型 + 必填 + 未知 key
+   FAIL: db.password 为空（source=defaults）
+   启动中止：配置错误要在启动时炸，不要等到第一个请求
+rc=1
+
+=== case3 bad int ===
+$ docker run --name luban545-bin-badtype -v /root/luban545-20261217:/work -w /work -e APP_DB_POOL=abc -e APP_DB_PASSWORD=x alpine:3.20 /work/bin/merge --log.level=debug
+① 生效配置（来源 + 脱敏值）
+KEY                SOURCE    TYPE     VALUE
+db.host            file      string   db.prod
+db.password        env       secret   ***
+db.pool            env       int      abc
+db.port            defaults  int      5432
+feature.checkout   defaults  bool     false
+log.level          flags     string   debug
+
+② 校验：类型 + 必填 + 未知 key
+   FAIL: db.pool="abc" 不是整数
+   启动中止：配置错误要在启动时炸，不要等到第一个请求
+rc=1
+
+=== case4 unknown key ===
+$ docker run --name luban545-bin-unknown -v /root/luban545-20261217:/work -w /work -e APP_DB_POOL=80 -e APP_DB_PASSWORD=x -e APP_TYPO_POOL=90 alpine:3.20 /work/bin/merge --log.level=debug
+① 生效配置（来源 + 脱敏值）
+KEY                SOURCE    TYPE     VALUE
+db.host            file      string   db.prod
+db.password        env       secret   ***
+db.pool            env       int      80
+db.port            defaults  int      5432
+feature.checkout   defaults  bool     false
+log.level          flags     string   debug
+typo.pool          env       string   90
+
+② 校验：类型 + 必填 + 未知 key
+   FAIL: 未知 key typo.pool（source=env）
+   启动中止：配置错误要在启动时炸，不要等到第一个请求
+rc=1
+
+=== env limit via binary ===
+$ docker run --name luban545-bin-envlimit -v /root/luban545-20261217:/work -w /work alpine:3.20 /work/bin/envlimit
+value_bytes=204800 exec_err=fork/exec /bin/true: argument list too long
+rc=1
+
+=== proc environ and cmdline ===
+$ docker run --name luban545-bin-inspect -v /root/luban545-20261217:/work -w /work alpine:3.20 sh -c 'APP_DB_PASSWORD=demo-s3cret /work/bin/inspect --db.password=cli-s3cret > /tmp/o 2>&1 & sleep 2; cat /tmp/o; p=$(grep -o "pid=[0-9]*" /tmp/o | cut -d= -f2); echo "--- environ ---"; tr "\000" "\n" < /proc/$p/environ | grep APP_DB_PASSWORD; echo "--- cmdline ---"; tr "\000" " " < /proc/$p/cmdline; echo' 
+pid=7
+--- environ ---
+APP_DB_PASSWORD=demo-s3cret
+--- cmdline ---
+/work/bin/inspect --db.password=cli-s3cret 
+rc=0
+
+=== env vs file watch ===
+$ docker run --name luban545-bin-watch -v /root/luban545-20261217:/work -w /work -e APP_DB_POOL=80 alpine:3.20 sh -c 'printf "db.pool=10\n" > /work/config/application.yaml; (/work/bin/watch /work/config/application.yaml & p=$!; sleep 1; printf "db.pool=50\n" > /work/config/application.yaml; wait $p)' 
+sh: /work/bin/watch: not found
+rc=127
+=== env vs file watch (rebuilt) ===
+$ docker run --name luban545-bin-watch2 -v /root/luban545-20261217:/work -w /work -e APP_DB_POOL=80 alpine:3.20 sh -c 'printf "db.pool=10\n" > /work/config/application.yaml; (/work/bin/watch /work/config/application.yaml & p=$!; sleep 1; printf "db.pool=50\n" > /work/config/application.yaml; wait $p)' 
+tick=1 env.db.pool=80 file.db.pool=10
+tick=2 env.db.pool=80 file.db.pool=10
+tick=3 env.db.pool=80 file.db.pool=10
+tick=4 env.db.pool=80 file.db.pool=10
+tick=5 env.db.pool=80 file.db.pool=50
+rc=0

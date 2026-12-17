@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 430" width="800" height="430">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="800" height="430" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13.5px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#374151}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .b{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#0f766e;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.6}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.6}
+    .note{fill:#f8fafc;stroke:#94a3b8;stroke-width:1.5;stroke-dasharray:6 4}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+    .flow{stroke:#0f766e;stroke-width:2;fill:none;marker-end:url(#arr)}
+  </style>
+
+  <text x="24" y="30" class="h">交付周期与吞吐：三个数被 L = λ × W 锁死</text>
+  <text x="24" y="50" class="xs">同一组 176 件工单、同一个 95 天窗口（12 周到达 + 排空）· 数字来自原理版与 Prometheus 实测</text>
+
+  <!-- system box -->
+  <rect x="230" y="120" width="330" height="170" rx="12" class="box"/>
+  <text x="395" y="146" text-anchor="middle" class="t">系统里还没做完的工单（在制品 WIP）</text>
+  <text x="395" y="170" text-anchor="middle" class="b">L = 7.68 件（时间加权平均）</text>
+
+  <!-- mini cards 7.68 -->
+  <g>
+    <rect x="258" y="192" width="42" height="30" rx="4" class="blue"/>
+    <rect x="308" y="192" width="42" height="30" rx="4" class="blue"/>
+    <rect x="358" y="192" width="42" height="30" rx="4" class="blue"/>
+    <rect x="408" y="192" width="42" height="30" rx="4" class="blue"/>
+    <rect x="458" y="192" width="42" height="30" rx="4" class="blue"/>
+    <rect x="508" y="192" width="42" height="30" rx="4" class="blue"/>
+    <rect x="521" y="228" width="29" height="28" rx="4" class="amber"/>
+    <text x="400" y="180" text-anchor="middle" class="xs">7 个整 + 0.68 个 ≈ 7.68 件</text>
+  </g>
+  <text x="395" y="274" text-anchor="middle" class="xs">每个时刻都在等：等评审、等测试、等发布窗口</text>
+
+  <!-- arrival arrow -->
+  <path d="M395,88 L395,115" class="flow"/>
+  <text x="408" y="103" class="b">λ = 12.97 件/周 进入（= 1.85 件/天）</text>
+
+  <!-- exit arrow -->
+  <path d="M395,295 L395,330" class="flow"/>
+  <text x="408" y="318" class="b">λ = 12.97 件/周 完成（稳态下进出相等）</text>
+
+  <!-- little's law card -->
+  <rect x="590" y="110" width="188" height="196" rx="10" class="note"/>
+  <text x="606" y="136" class="t">利特尔法则</text>
+  <text x="606" y="162" class="s">L = λ × W</text>
+  <text x="606" y="186" class="s">W = L ÷ λ</text>
+  <text x="606" y="214" class="s">= 7.68 ÷ 1.85</text>
+  <text x="606" y="236" class="s">≈ 4.15 天</text>
+  <text x="606" y="258" class="b">= 99.6 小时</text>
+  <text x="606" y="286" class="xs">与 176 条工单的</text>
+  <text x="606" y="300" class="xs">实测均值完全一致</text>
+
+  <!-- left card -->
+  <rect x="24" y="110" width="180" height="196" rx="10" class="amber"/>
+  <text x="40" y="136" class="t">吞吐 λ（Throughput）</text>
+  <text x="40" y="162" class="s">单位时间完成多少件</text>
+  <text x="40" y="186" class="b">12.97 件/周</text>
+  <text x="40" y="212" class="s">= 95 天完成 176 件</text>
+  <text x="40" y="236" class="s">只在瓶颈处提高：</text>
+  <text x="40" y="258" class="s">加人加到非瓶颈</text>
+  <text x="40" y="280" class="s">只把队列变长</text>
+
+  <!-- bottom takeaway -->
+  <rect x="24" y="350" width="754" height="56" rx="10" class="note"/>
+  <text x="40" y="374" class="s">杠杆只有两个：① 吞吐不变，WIP 减半 → 周期减半到 49.8 小时（2.1 天）；</text>
+  <text x="40" y="394" class="s">② 想吞吐翻倍，瓶颈产能必须翻倍；只加 WIP 会让周期一起翻倍。</text>
+</svg>

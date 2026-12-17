@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-label="版本号三段 major minor patch 各自承诺什么，以及 0.x 与预发布版的位置">
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">一个版本号就是三句给使用者的话</text>
+  <text x="24" y="50" font-family="sans-serif" font-size="12" fill="#57534e">例子 v2.4.1：先看会不会坏，再看多了什么，最后看只修了什么</text>
+
+  <rect x="24" y="66" width="196" height="96" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+  <text x="38" y="92" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">major = 2</text>
+  <text x="38" y="114" font-family="sans-serif" font-size="12" fill="#57534e">「我可能坏你的代码」</text>
+  <text x="38" y="134" font-family="sans-serif" font-size="11" fill="#57534e">删接口 / 改默认值 / 改语义</text>
+  <text x="38" y="152" font-family="sans-serif" font-size="11" fill="#57534e">使用者：读迁移说明再升级</text>
+
+  <rect x="242" y="66" width="196" height="96" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="256" y="92" font-family="sans-serif" font-size="13" font-weight="bold" fill="#1d4ed8">minor = 4</text>
+  <text x="256" y="114" font-family="sans-serif" font-size="12" fill="#57534e">「我多了东西，但不坏」</text>
+  <text x="256" y="134" font-family="sans-serif" font-size="11" fill="#57534e">新增函数 / 新增可选字段</text>
+  <text x="256" y="152" font-family="sans-serif" font-size="11" fill="#57534e">使用者：想用新功能才改代码</text>
+
+  <rect x="460" y="66" width="196" height="96" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+  <text x="474" y="92" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">patch = 1</text>
+  <text x="474" y="114" font-family="sans-serif" font-size="12" fill="#57534e">「我只修了错的那部分」</text>
+  <text x="474" y="134" font-family="sans-serif" font-size="11" fill="#57534e">改 bug / 性能优化</text>
+  <text x="474" y="152" font-family="sans-serif" font-size="11" fill="#57534e">使用者：尽快升级，风险最低</text>
+
+  <text x="24" y="196" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">同一条数轴上，还有两种「还没算正式版」的号</text>
+  <rect x="24" y="208" width="308" height="52" rx="6" fill="#f6faf9" stroke="#cbd5d1"/>
+  <text x="36" y="228" font-family="sans-serif" font-size="12" fill="#b45309">0.4.0 → 0.5.0</text>
+  <text x="36" y="248" font-family="sans-serif" font-size="11" fill="#57534e">0.x：破坏性改动只跳 minor，工具不会警告</text>
+  <rect x="348" y="208" width="308" height="52" rx="6" fill="#f6faf9" stroke="#cbd5d1"/>
+  <text x="360" y="228" font-family="sans-serif" font-size="12" fill="#1d4ed8">2.0.0-rc.2 &lt; 2.0.0</text>
+  <text x="360" y="248" font-family="sans-serif" font-size="11" fill="#57534e">预发布版永远小于对应的正式版</text>
+
+  <rect x="24" y="278" width="632" height="44" rx="6" fill="#fff" stroke="#0f766e"/>
+  <text x="36" y="298" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f766e">判错代价不对称</text>
+  <text x="36" y="316" font-family="sans-serif" font-size="11" fill="#57534e">该 major 却只 bump minor → 用户静默踩坑、线上 500；多 bump 一级只是多读一遍 changelog。有疑问，往大里 bump。</text>
+</svg>

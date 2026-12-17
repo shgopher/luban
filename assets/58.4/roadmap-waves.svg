@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+    <marker id="arrBack" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect width="900" height="500" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.8}
+    .green{fill:#f0fdf4;stroke:#15803d;stroke-width:1.8}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+    .back{stroke:#b45309;stroke-width:1.5;fill:none;marker-end:url(#arrBack);stroke-dasharray:5 4}
+  </style>
+  <text x="24" y="30" class="h">演进路线图：目标 → 三波迁移 → 每波退出标准与回滚点</text>
+  <text x="24" y="50" class="xs">例：7 个迁移项、单波容量 10 人周；W1 10/10、W2 9/10、W3 10/10，共 29 人周</text>
+
+  <rect x="24" y="66" width="852" height="52" rx="10" class="green"/>
+  <text x="40" y="88" class="t">三年目标架构</text>
+  <text x="154" y="88" class="s">订单域独立部署 · 订单库按 user_id 分片 · 旧单体只剩报表 · 入口统一走网关</text>
+  <text x="154" y="106" class="xs">目标层每年校准一次；下面的波次按季度校准</text>
+
+  <rect x="24" y="148" width="256" height="176" rx="10" class="box"/>
+  <text x="40" y="174" class="t">Wave 1 · 容量 10/10 人周</text>
+  <text x="40" y="198" class="s">① 抽取订单域（6 人周，价值 5）</text>
+  <text x="40" y="216" class="s">② 统一入口网关（4 人周，价值 3）</text>
+  <text x="40" y="242" class="xs">退出标准：新链路流量 ≥20%、</text>
+  <text x="40" y="258" class="xs">错误率 ≤ 基线+0.1pp、对账差异=0、</text>
+  <text x="40" y="274" class="xs">旧接口调用=0、回滚演练 ≤5 分钟</text>
+  <text x="40" y="302" class="xs">回滚点：路由切回旧单体</text>
+
+  <rect x="322" y="148" width="256" height="176" rx="10" class="blue"/>
+  <text x="338" y="174" class="t">Wave 2 · 容量 9/10 人周</text>
+  <text x="338" y="198" class="s">③ 订单库拆分（5 人周，价值 5）</text>
+  <text x="338" y="216" class="s">④ 消息队列迁移（4 人周，价值 4）</text>
+  <text x="338" y="242" class="xs">依赖：订单库 ← 抽取订单域；</text>
+  <text x="338" y="258" class="xs">消息队列 ← 抽取订单域 + 入口网关</text>
+  <text x="338" y="280" class="xs">退出标准：对账差异=0、双写开关可退</text>
+  <text x="338" y="302" class="xs">回滚点：关双写开关，读回旧库</text>
+
+  <rect x="620" y="148" width="256" height="176" rx="10" class="amber"/>
+  <text x="636" y="174" class="t">Wave 3 · 容量 10/10 人周</text>
+  <text x="636" y="198" class="s">⑤ 旧单体下线（3 人周，价值 5）</text>
+  <text x="636" y="216" class="s">⑥ 灰度发布平台（4 人周，价值 3）</text>
+  <text x="636" y="234" class="s">⑦ 可观测性统一（3 人周，价值 2）</text>
+  <text x="636" y="258" class="xs">依赖：旧单体 ← 订单库拆分 + 消息队列</text>
+  <text x="636" y="280" class="xs">退出标准：旧接口调用=0、旧实例保留 7 天</text>
+  <text x="636" y="302" class="xs">回滚点：保留旧实例，DNS 切回</text>
+
+  <path class="line" d="M280,236 L318,236"/>
+  <path class="line" d="M578,236 L616,236"/>
+  <text x="282" y="128" class="xs">退出标准闸门</text>
+  <text x="282" y="142" class="xs">达标才开下一波</text>
+  <text x="580" y="128" class="xs">退出标准闸门</text>
+  <text x="580" y="142" class="xs">达标才开下一波</text>
+  <path class="back" d="M322,346 L280,346"/>
+  <path class="back" d="M620,346 L578,346"/>
+  <text x="286" y="364" class="xs">失败：退回上一波</text>
+  <text x="584" y="364" class="xs">失败：退回上一波</text>
+
+  <rect x="24" y="392" width="852" height="84" rx="10" class="box"/>
+  <text x="40" y="416" class="t">排波次的三把尺子</text>
+  <text x="40" y="438" class="s">依赖：被依赖项必须排在更早的波次（不能同波，更不能更晚）</text>
+  <text x="40" y="456" class="s">容量：每波投入总和 ≤ 容量（10 人周）；装不下就留到下一波，不硬塞</text>
+  <text x="40" y="474" class="s">价值：同批可做的项按 1–5 分从高到低装；价值是人评的，口径要统一</text>
+</svg>

@@ -1,0 +1,8 @@
+===PRINCIPLE===
+
+[说明 2026-12-16] 远程 Ubuntu 24.04.1 / Docker 29.10.2 上 `docker run golang:1.24-alpine`
+执行 go test 时宿主 load 30+ 且可用内存 < 330MB，容器被 OOM 回收（exit 137），
+仅取到「===== 1. principle =====" 之前的输出。按鲁班写作法「本地 Docker 兜底」，
+完整 8 路径全部改在本地 Docker 29.9.2 / golang:1.24-alpine 完成，见 raw/local-docker.txt。
+远程原生 go1.24.5 完成路径 1-6，见 raw/remote-native.txt；fuzz 在远程原生同样被 OOM，
+改本地 Docker 完成。口令全程未用未落盘，SSH 公钥 BatchMode 连接。

@@ -1,0 +1,20 @@
+== 环境 ==
+go version go1.24.13 linux/amd64
+== go run main.go（远程 Docker，linux/amd64）==
+exit status 1
+== 告警存量审计：按每周噪声从大到小 ==
+node-cpu-high            P2 fires=200 actionable=5  % noise= 190.0 stale=200天 owner=<空>   runbook=true  <- 过期未评审
+old-service-restart      P3 fires=40  actionable=10 % noise=  36.0 stale=400天 owner=<空>   runbook=true  <- 过期未评审
+mq-lag                   P2 fires=50  actionable=30 % noise=  35.0 stale=60 天 owner=order runbook=true
+cart-5xx                 P1 fires=30  actionable=60 % noise=  12.0 stale=45 天 owner=cart  runbook=true
+disk-90                  P3 fires=8   actionable=50 % noise=   4.0 stale=30 天 owner=infra runbook=true
+checkout-error-budget    P1 fires=12  actionable=90 % noise=   1.2 stale=10 天 owner=order runbook=true
+login-fail-rate          P1 fires=6   actionable=80 % noise=   1.2 stale=5  天 owner=auth  runbook=true
+cert-expiry              P2 fires=2   actionable=100% noise=   0.0 stale=120天 owner=infra runbook=false
+== 记分卡 ==
+fires=348 noise=279.4 noise_ratio=80.3% missing_owner=2 missing_runbook=1 critical_missing_runbook=0 stale=2(25%)
+FAIL 噪声比 <= 30%
+PASS P0/P1 无缺 runbook
+FAIL 无 owner 的告警 = 0
+FAIL 过期未评审 <= 20%
+EXIT=1

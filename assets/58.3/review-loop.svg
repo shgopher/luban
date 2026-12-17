@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 440" width="780" height="440">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="780" height="440" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.8}
+    .green{fill:#f0fdf4;stroke:#15803d;stroke-width:1.8}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+  </style>
+  <text x="24" y="32" class="h">架构评审闭环：提交材料 → 预读 → 评审会 → 结论 → 留痕 → 验收</text>
+  <text x="24" y="52" class="xs">例：订单服务读写分离，3 个数字指标、3 个备选、60 分钟会，结论「有条件通过」</text>
+
+  <rect x="24" y="78" width="220" height="132" rx="10" class="box"/>
+  <text x="40" y="104" class="t">① 提交：评审就绪检查器先过</text>
+  <text x="40" y="128" class="s">问题 + 约束 + 至少 2 个备选</text>
+  <text x="40" y="144" class="s">3 个带数字的 NFR（P99/QPS/可用性）</text>
+  <text x="40" y="160" class="s">回滚路径 + 成本 + 安全 + owner</text>
+  <text x="40" y="188" class="xs">FAIL &gt; 0：材料不齐，不排会</text>
+
+  <rect x="280" y="78" width="220" height="132" rx="10" class="blue"/>
+  <text x="296" y="104" class="t">② 预读：3 个工作日</text>
+  <text x="296" y="128" class="s">评审人 3–5 人（数据/SRE/安全/成本）</text>
+  <text x="296" y="144" class="s">读完标出「必须回答的问题」</text>
+  <text x="296" y="162" class="s">主持不是作者，负责推进</text>
+  <text x="296" y="188" class="xs">没有预读，会上只剩作者念ppt</text>
+
+  <rect x="536" y="78" width="220" height="132" rx="10" class="amber"/>
+  <text x="552" y="104" class="t">③ 评审会：60 分钟</text>
+  <text x="552" y="128" class="s">先问题与约束，再方案，</text>
+  <text x="552" y="144" class="s">最后逐条过十个检查项</text>
+  <text x="552" y="160" class="s">失败模式 / 回滚 / TCO 都要有数</text>
+  <text x="552" y="188" class="xs">作者答辩 ≠ 评审</text>
+
+  <rect x="536" y="250" width="220" height="132" rx="10" class="green"/>
+  <text x="552" y="276" class="t">④ 结论：只能是三种之一</text>
+  <text x="552" y="300" class="s">通过 / 有条件通过 / 驳回</text>
+  <text x="552" y="316" class="s">条件 = 事项 + owner + 截止 + 验收</text>
+  <text x="552" y="332" class="s">拒绝「原则上同意」</text>
+  <text x="552" y="360" class="xs">条件没满足就上线 = 事故</text>
+
+  <rect x="280" y="250" width="220" height="132" rx="10" class="box"/>
+  <text x="296" y="276" class="t">⑤ 留痕 + 验收</text>
+  <text x="296" y="300" class="s">ADR：背景 / 备选 / 决策 / 后果</text>
+  <text x="296" y="316" class="s">行动项进 backlog：owner + 截止</text>
+  <text x="296" y="332" class="s">先欠着的登记为技术债（58.2）</text>
+  <text x="296" y="360" class="xs">结论被推翻：重评并更新 ADR</text>
+
+  <text x="40" y="290" class="t">下一轮</text>
+  <text x="40" y="312" class="s">行动项到期回看验收</text>
+  <text x="40" y="328" class="s">没满足的条件重新进评审</text>
+  <text x="40" y="344" class="s">旧 ADR 保留，不删记录</text>
+  <text x="40" y="368" class="xs">每次评审都在补下一次的输入</text>
+
+  <path class="line" d="M244,144 L276,144"/>
+  <path class="line" d="M500,144 L532,144"/>
+  <path class="line" d="M646,210 L646,246"/>
+  <path class="line" d="M536,316 L504,316"/>
+  <path class="line" d="M280,316 L196,316 L196,214"/>
+</svg>

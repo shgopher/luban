@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 430" width="740" height="430">
+  <rect width="740" height="430" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2}
+    .red{fill:#fef2f2;stroke:#b91c1c;stroke-width:2}
+    .line{stroke:#64748b;stroke-width:1.8;fill:none;marker-end:url(#a)}
+    .redline{stroke:#b91c1c;stroke-width:1.6;fill:none;marker-end:url(#ar)}
+  </style>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#64748b"/></marker>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b91c1c"/></marker>
+  </defs>
+  <text x="24" y="30" class="h">生产版拓扑：Prometheus 2.54.1 + Alertmanager 0.27.0 + 值班网关</text>
+  <text x="24" y="52" class="s">远程 Ubuntu 24.04.1 / Docker 29.10.2 实跑；值班网关替 PagerDuty / Grafana OnCall 的 page + ack + 升级段</text>
+
+  <rect x="24" y="82" width="138" height="64" rx="8" class="blue"/>
+  <text x="34" y="106" class="t" font-weight="bold">order 指标替身</text>
+  <text x="34" y="126" class="s">:9101 /metrics</text>
+  <text x="34" y="141" class="s">order_error_ratio 0.12</text>
+
+  <rect x="206" y="82" width="152" height="64" rx="8" class="box"/>
+  <text x="216" y="106" class="t" font-weight="bold">Prometheus 2.54.1</text>
+  <text x="216" y="126" class="s">每 1s 抓取 / 评估规则</text>
+  <text x="216" y="141" class="s">OrderErrorRateHigh firing</text>
+
+  <rect x="402" y="82" width="160" height="64" rx="8" class="amber"/>
+  <text x="412" y="106" class="t" font-weight="bold">Alertmanager 0.27.0</text>
+  <text x="412" y="126" class="s">路由 service="order"</text>
+  <text x="412" y="141" class="s">分组 / 静默 / 重试</text>
+
+  <rect x="606" y="82" width="110" height="64" rx="8" class="box"/>
+  <text x="616" y="106" class="t" font-weight="bold">值班网关</text>
+  <text x="616" y="126" class="s">:9102 /webhook</text>
+  <text x="616" y="141" class="s">/ack /escalate</text>
+
+  <line x1="162" y1="114" x2="202" y2="114" class="line"/>
+  <line x1="358" y1="114" x2="398" y2="114" class="line"/>
+  <line x1="562" y1="114" x2="602" y2="114" class="line"/>
+
+  <rect x="560" y="190" width="156" height="52" rx="8" class="blue"/>
+  <text x="570" y="212" class="t" font-weight="bold">+0s page primary</text>
+  <text x="570" y="231" class="s">首轮（5s = 5 分钟）</text>
+  <rect x="360" y="262" width="156" height="52" rx="8" class="amber"/>
+  <text x="370" y="284" class="t" font-weight="bold">+5s page secondary</text>
+  <text x="370" y="303" class="s">上一位未 ack，升级</text>
+  <rect x="560" y="262" width="156" height="52" rx="8" class="amber"/>
+  <text x="570" y="284" class="t" font-weight="bold">+10s page manager</text>
+  <text x="570" y="303" class="s">未 ack 继续下一层</text>
+  <rect x="360" y="334" width="156" height="52" rx="8" class="red"/>
+  <text x="370" y="356" class="t" font-weight="bold">+15s page director</text>
+  <text x="370" y="375" class="s">+20s 仍未接 → 备用流程</text>
+  <path d="M650 146 L650 184" class="line"/>
+  <path d="M640 242 C 610 254, 580 260, 520 276" class="line"/>
+  <path d="M620 316 L620 330" class="redline"/>
+
+  <rect x="24" y="190" width="300" height="86" rx="8" class="red"/>
+  <text x="38" y="214" class="t" font-weight="bold">失败路径 1：路由标签写错</text>
+  <text x="38" y="236" class="s">规则标签 service=payment，匹配不到 service="order"</text>
+  <text x="38" y="256" class="s">→ 落进默认 receiver blackhole，网关 0 次 firing</text>
+
+  <rect x="24" y="292" width="300" height="94" rx="8" class="box"/>
+  <text x="38" y="316" class="t" font-weight="bold">可退：静默 / 手动升级 / 配置回滚</text>
+  <text x="38" y="338" class="s">amtool silence add alertname=... --duration=20s</text>
+  <text x="38" y="358" class="s">POST /escalate：不等超时，立刻叫下一层</text>
+  <text x="38" y="378" class="s">amtool check-config 失败 → 恢复旧配置 → HUP 重载</text>
+</svg>

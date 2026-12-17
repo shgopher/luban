@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 470" width="720" height="470">
+  <rect width="720" height="470" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:17px;fill:#111827;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;fill:#111827;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:12px;fill:#4b5563}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.6}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.6}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.6}
+    .red{fill:#fef2f2;stroke:#b91c1c;stroke-width:1.6}
+    .line{stroke:#64748b;stroke-width:1.8;fill:none;marker-end:url(#a2)}
+  </style>
+  <defs>
+    <marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <text x="24" y="32" class="h">退出是启动的镜像：先停入口 → 排空 → 刷日志 → 关 DB</text>
+
+  <text x="40" y="64" class="s">启动顺序（依赖在下）</text>
+  <rect x="40" y="150" width="150" height="46" rx="8" class="blue"/>
+  <text x="115" y="170" text-anchor="middle" class="t">HTTP Server</text>
+  <text x="115" y="187" text-anchor="middle" class="s">接请求 / 健康检查</text>
+  <line x1="115" y1="148" x2="115" y2="118" class="line"/>
+  <text x="126" y="137" class="s">依赖</text>
+
+  <rect x="40" y="206" width="150" height="46" rx="8" class="box"/>
+  <text x="115" y="226" text-anchor="middle" class="t">Store</text>
+  <text x="115" y="243" text-anchor="middle" class="s">业务读写</text>
+  <line x1="115" y1="204" x2="115" y2="112" stroke="#94a3b8" stroke-dasharray="3 3"/>
+
+  <rect x="40" y="262" width="150" height="46" rx="8" class="amber"/>
+  <text x="115" y="282" text-anchor="middle" class="t">DB 连接池</text>
+  <text x="115" y="299" text-anchor="middle" class="s">最底层资源</text>
+  <line x1="115" y1="260" x2="115" y2="112" class="line"/>
+
+  <text x="300" y="64" class="s">退出顺序（逆依赖）</text>
+
+  <rect x="270" y="84" width="410" height="54" rx="8" class="blue"/>
+  <text x="288" y="106" class="t">1. 停入口 + 排空（drain-http，80ms）</text>
+  <text x="288" y="125" class="s">停止接收新请求，等已进来的请求处理完；HTTP Server 先关</text>
+
+  <line x1="475" y1="140" x2="475" y2="160" class="line"/>
+
+  <rect x="270" y="162" width="410" height="54" rx="8" class="box"/>
+  <text x="288" y="184" class="t">2. 刷日志 / 缓存（sync-log，400ms）</text>
+  <text x="288" y="203" class="s">把在途的审计、指标、日志缓冲落盘；此后不再产生业务写入</text>
+
+  <line x1="475" y1="218" x2="475" y2="238" class="line"/>
+
+  <rect x="270" y="240" width="410" height="54" rx="8" class="amber"/>
+  <text x="288" y="262" class="t">3. 关 DB（close-db，30ms）</text>
+  <text x="288" y="281" class="s">最后关连接池；此刻已没有请求还需要数据库</text>
+
+  <rect x="40" y="330" width="640" height="50" rx="8" class="red"/>
+  <text x="56" y="351" class="t">反例：先关 DB 再排空 HTTP</text>
+  <text x="56" y="370" class="s">在途请求拿到连接时数据库已关 → 500 sql: database is closed；这是凌晨那次第二次故障的根因</text>
+
+  <rect x="40" y="392" width="640" height="58" rx="8" class="box"/>
+  <text x="56" y="413" class="t">并行 vs 串行（原理版 hooks：80 / 400 / 30ms）</text>
+  <text x="56" y="432" class="s">并行 = max(80, 400, 30) = 400ms（快，但只适合互不依赖的清理）｜串行 = 80+400+30 = 510ms（顺序可控）</text>
+  <text x="56" y="448" class="s">总预算 100ms 时：并行跑到 100ms 只完成 close-db(30) 与 drain-http(80)，sync-log 未完成 → exit 1</text>
+</svg>

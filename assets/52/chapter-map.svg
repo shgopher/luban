@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 390" role="img" aria-labelledby="t d">
+  <title id="t">第 52 章六把尺子的骨架图</title>
+  <desc id="d">一次 push 到可信的能不能上，要过六把尺子：复用与分层压重复计算和检查成本，降噪与排队压告警和等待，门禁与复现保住结论可信和产物一致。底部虚线提示每把尺子都能改一个输入重跑。</desc>
+  <rect width="680" height="390" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="40" y="38" font-size="17" font-weight="bold" fill="#334155">一次 push → 一个可信的“能不能上”：六把尺子</text>
+
+  <rect x="40" y="62" width="270" height="80" rx="9" fill="#0f766e" opacity=".10" stroke="#0f766e"/>
+  <text x="56" y="90" font-size="14" font-weight="bold" fill="#0f766e">52.1 复用 · 别重算</text>
+  <text x="56" y="112" font-size="12" fill="#334155">19.5 → 6.5 分钟；命中 90% 为 7.2</text>
+  <text x="56" y="132" font-size="12" fill="#334155">缓存 + 分片 + 并行，只动关键路径</text>
+
+  <line x1="340" y1="102" x2="368" y2="102" stroke="#0f766e" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <rect x="372" y="62" width="268" height="80" rx="9" fill="#0f766e" opacity=".10" stroke="#0f766e"/>
+  <text x="388" y="90" font-size="14" font-weight="bold" fill="#0f766e">52.2 分层 · 便宜先跑</text>
+  <text x="388" y="112" font-size="12" fill="#334155">gofmt 5ms → vet 280ms → lint 4s</text>
+  <text x="388" y="132" font-size="12" fill="#334155">深检查放合并后，ratchet 挡新增</text>
+
+  <path d="M340 142 L340 180" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="76" y="170" font-size="12" fill="#64748b">别把贵的检查放进每次 push 的等待</text>
+
+  <rect x="40" y="188" width="280" height="88" rx="9" fill="#1d4ed8" opacity=".10" stroke="#1d4ed8"/>
+  <text x="56" y="214" font-size="14" font-weight="bold" fill="#1d4ed8">52.3 降噪 · 只认可达</text>
+  <text x="56" y="236" font-size="12" fill="#334155">17 条模块告警 → 0 条可达，exit 0</text>
+  <text x="56" y="258" font-size="12" fill="#334155">退出码 3 才阻断；不可达高危人工复核</text>
+
+  <rect x="360" y="188" width="280" height="88" rx="9" fill="#b45309" opacity=".10" stroke="#b45309"/>
+  <text x="376" y="214" font-size="14" font-weight="bold" fill="#b45309">52.4 排队 · 看 ρ 与 P95</text>
+  <text x="376" y="236" font-size="12" fill="#334155">λ=25/h，8 台 ρ≈0.89，P95 40.0 分</text>
+  <text x="376" y="258" font-size="12" fill="#334155">12 台 → 21.5 分；flake 累积 39.4%</text>
+
+  <rect x="40" y="296" width="280" height="64" rx="9" fill="#0f766e" opacity=".10" stroke="#0f766e"/>
+  <text x="56" y="322" font-size="14" font-weight="bold" fill="#0f766e">52.4/52.5 门禁 · 红灯要可信</text>
+  <text x="56" y="344" font-size="12" fill="#334155">cov 35.7：门槛 50 FAIL / 30 PASS</text>
+  <text x="56" y="363" font-size="12" fill="#334155">漏报 blocker 按 MISS 失败处理</text>
+
+  <rect x="360" y="296" width="280" height="64" rx="9" fill="#1d4ed8" opacity=".10" stroke="#1d4ed8"/>
+  <text x="376" y="322" font-size="14" font-weight="bold" fill="#1d4ed8">52.6 复现 · 规范只写一处</text>
+  <text x="376" y="344" font-size="12" fill="#334155">10 条规范 → 2 个文件</text>
+  <text x="376" y="363" font-size="12" fill="#334155">check 0 / 手改 1 / 重生成 0</text>
+
+  <text x="40" y="380" font-size="11" fill="#64748b">每把尺子都能改一个输入重跑：结论的形状不变，数值随输入变。</text>
+</svg>

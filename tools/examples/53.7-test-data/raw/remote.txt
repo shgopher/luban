@@ -1,0 +1,61 @@
+# 53.7 真实回显 —— 远程 Ubuntu 24.04.1 / Go 1.24.5 / Docker 29.10.2
+# 采集日期：2026-12-16  工作目录：/root/luban537-20261216（只写自建目录，容器 --rm）
+
+## PRINCIPLE（原理版，go run .）
+=== 手算表：factory 决定的前三个 User（前缀 t）===
+ n | ID      | Email                | Plan | CreatedAt
+ 1 | t-0001  | t+0001@example.test  | free | 2026-10-29 12:00:00 UTC
+ 2 | t-0002  | t+0002@example.test  | free | 2026-10-29 12:00:00 UTC
+ 3 | t-0003  | t+0003@example.test  | free | 2026-10-29 12:00:00 UTC
+
+=== 并行 20 个测试（前缀 p，独立 + 可清理）===
+ID 范围：p-0001 .. p-0020
+保存冲突数：0（期望 0）
+保存后仓库条数：20（期望 20）
+清理后仓库条数：0（期望 0）
+
+=== 确定性：固定时钟 ===
+注入 fixed=2026-10-29 12:00:00 UTC
+a.CreatedAt==fixed：true  b.CreatedAt==fixed：true
+
+=== 唯一性：连造 100 个 ID ===
+重复 ID 个数：0（期望 0）
+
+=== 反例：硬编码固定 ID ===
+第二次插入固定 id=1：duplicate id "1"
+
+## PRODUCTION（生产版，postgres:16-alpine，四条路径）
+
+### 环境 ###
+go version go1.24.5 linux/amd64
+Docker version 29.10.2, build 57d3ebd
+### 起库（--rm，结束自动删）###
+pg_isready: 127.0.0.1:5432 - accepting connections
+### 路径1 run-id：唯一前缀 + 清理，连跑两轮 ###
+轮1 前缀=r42 插入 3 条，读回 3 条
+  读回 r42-0001 plan=free
+  读回 r42-0002 plan=free
+  读回 r42-0003 plan=free
+轮1 cleanup 删除 3 条，剩余 0 条
+轮2 前缀=r43 插入 3 条，读回 3 条
+  读回 r43-0001 plan=free
+  读回 r43-0002 plan=free
+  读回 r43-0003 plan=free
+轮2 cleanup 删除 3 条，剩余 0 条
+rc=0
+### 路径2 collide：硬编码 id=1 撞主键 ###
+首轮插入 id=1：OK
+第二轮插入 id=1：FAIL state=23505 msg=ERROR: duplicate key value violates unique constraint "users_pkey" (SQLSTATE 23505)
+rc=0
+### 路径3 leftover：不清理被父测试抓到 ###
+子测试结束（故意不清理），残留 2 条
+父测试 cleanup 检测：FAIL 发现 2 条残留数据，判定测试隔离被破坏
+兜底按前缀清理后剩余 0 条
+rc=0
+### 路径4 dropall：按前缀批量删除（可退，只删自己前缀）###
+删除前：r42 前缀 2 条，keep 前缀 1 条
+按前缀 r42-% 批量删除 2 条
+删除后：r42 前缀 0 条，keep 前缀 1 条（保留其它前缀不受影响）
+rc=0
+### 收尾：只停本次容器（--rm 自动删除）###
+容器已删除（未触碰任何既有容器）

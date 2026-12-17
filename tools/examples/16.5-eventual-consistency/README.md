@@ -53,3 +53,21 @@ B now=A:第3次写 ts=203
 ## 远程现场
 
 远程只新建 `/tmp/luban165-verify/`、两个容器（`luban165-redis-a`、`luban165-redis-b`），未删除任何远程容器、镜像、文件、目录或数据。
+
+## 三、读修复 / hinted handoff / Merkle 反熵补充演示
+
+对应正文新增的三个 H3 小节。程序在 `repair/main.go`，纯 Go 标准库，无外部依赖：
+
+```bash
+cd repair
+GO111MODULE=off go vet main.go
+GO111MODULE=off go run main.go   # 输出见 ../raw-repair-local.txt
+```
+
+`raw-repair-local.txt` 要点：
+
+- 读修复：A、B、C 三个副本的 `order:7` 分别是 v3/v1/v2，R=2 读到 A、B 后回写 v3，`repaired=2`。
+- hinted handoff：B 宕机时 A 代存 `user:9@v4` 的 hint，重试失败保留，B 恢复后补发并删除 hint；迟到的 v4 重放被版本比较拒绝。
+- Merkle 反熵：8 个叶子中 B 的 `k2`、`k5`、`k7` 有差异，递归比较 13 个节点后只定位并补传这 3 个 key，根哈希恢复一致。
+
+输出完全确定，不依赖机器或随机数；改键数、版本号或差异位置会改变节点比较次数和哈希值，属预期。

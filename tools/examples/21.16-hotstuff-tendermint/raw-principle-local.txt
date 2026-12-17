@@ -1,0 +1,24 @@
+== A. 换主消息数：PBFT 全互发 O(N²) vs HotStuff 只发新主 O(N) ==
+n=4 f=1 quorum=3
+N=4  PBFT=15    HotStuff=6    倍数=2.5
+N=16 PBFT=255   HotStuff=30   倍数=8.5
+N=64 PBFT=4095  HotStuff=126  倍数=32.5
+== B. HotStuff：QC 链、三链提交、线性换主 ==
+view=1 leader=A parent=genesis propose=B1 votes=3 QC=true
+view=2 leader=B parent=QCB1 propose=B2 votes=3 QC=true
+view=3 leader=C parent=QCB2 propose=B3 votes=3 QC=true
+commit: B1（B1 后连续形成 QC3：三链提交规则）
+view=4 leader=D parent=QCB3 propose=B4 votes=3 QC=true
+view-change: 3 个副本各发 1 条 NewView 给新主 D（O(N)=3 条），携带最高 QC=QCB3
+== C. Tendermint：round、锁定、+2/3 预提交与即时最终性 ==
+N=4 f=1 门槛: >2/3 需要 3 票
+height=1 round=0 propose=B1
+  pre-vote B1=3/4 -> polka=true；pre-commit B1=3/4 -> commit=true；final=true
+height=2 round=1 propose=B2（与锁定的 B1 冲突）
+  A/B/C 已锁 B1，拒绝给 B2 预投票；只有未锁定的 D 投 B2 -> pre-vote=1/4 < 3
+  polka=false -> 本轮超时，不提交；锁定节点保持 locked=B1
+height=2 round=2 propose=B1（解锁规则允许对已锁块继续投票）
+  pre-vote B1=3/4 -> polka=true；pre-commit B1=3/4 -> commit=true；final=true
+== D. 活跃性边界：只有 2/4 在线 ==
+online=2/4 -> 任何块最多 2 票 < 3，不能 commit；链停在该高度
+恢复 3/4 在线后，下一轮重新 pre-vote/pre-commit，块才继续提交

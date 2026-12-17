@@ -1,0 +1,15 @@
+# 远程 Ubuntu Docker 跑官方 kubectl 客户端（2026-12-17 实测）
+镜像：registry.k8s.io/kubectl:v1.28.2（entrypoint 已是 kubectl）
+
+$ docker run --rm --entrypoint kubectl registry.k8s.io/kubectl:v1.28.2 version --client
+Client Version: v1.28.2
+Kustomize Version: v5.0.4-0.20230601165947-6ce0bf390ce3
+
+# 失败路径：没有 kubeconfig / 没有集群时
+$ docker run --rm --entrypoint kubectl registry.k8s.io/kubectl:v1.28.2 get deploy order -n prod
+EXIT=1
+E1217 05:29:42.922053       1 memcache.go:265] couldn't get current server API group list: Get "http://localhost:8080/api?timeout=32s": dial tcp [::1]:8080: connect: connection refused
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
+
+# 说明：容器里没有挂 kubeconfig，kubectl 默认连 localhost:8080。
+# 这条证明客户端本身可用、且能给出可诊断的失败信息；它不代表集群侧行为。

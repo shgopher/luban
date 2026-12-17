@@ -1,0 +1,142 @@
+# 7.22 原理版（main.go）真实输出 · 2026-12-17 · go1.27.1 darwin/arm64
+
+privileged-pod   [baseline] DENY (1): [privileged (must not be true)]
+plain-pod        [baseline] ALLOW
+restricted-bad   [restricted] DENY (4): [allowPrivilegeEscalation != false runAsNonRoot != true unrestricted capabilities (drop ALL) seccompProfile (must be RuntimeDefault or Localhost)]
+restricted-good  [restricted] ALLOW
+
+# 7.22 生产版 A：Pod Security Admission · kind v1.31.0（kindest/node:v1.31.0）· 2026-12-17
+
+$ kubectl create ns luban722
+namespace/luban722 created
+$ kubectl label ns luban722 pod-security.kubernetes.io/enforce=baseline pod-security.kubernetes.io/warn=restricted
+namespace/luban722 labeled
+
+=== enforce=baseline：privileged Pod 被拒 ===
+$ kubectl -n luban722 apply -f privileged.yaml
+Error from server (Forbidden): error when creating "privileged.yaml": pods "privileged-pod" is forbidden: violates PodSecurity "baseline:latest": privileged (container "app" must not set securityContext.privileged=true)
+EXIT=1
+
+=== enforce=baseline + warn=restricted：普通 Pod 放行，但打印警告 ===
+$ kubectl -n luban722 apply -f plain.yaml
+Warning: would violate PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+pod/plain-pod created
+$ kubectl -n luban722 get pod plain-pod -o wide
+NAME        READY   STATUS    RESTARTS   AGE   IP           NODE                     NOMINATED NODE   READINESS GATES
+plain-pod   1/1     Running   0          3s    10.244.0.6   luban720-control-plane   <none>           <none>
+
+=== 把命名空间改成 enforce=restricted：已有 Pod 会被点名 ===
+$ kubectl label ns luban722 --overwrite pod-security.kubernetes.io/enforce=restricted
+Warning: existing pods in namespace "luban722" violate the new PodSecurity enforce level "restricted:latest"
+Warning: plain-pod: allowPrivilegeEscalation != false, unrestricted capabilities, runAsNonRoot != true, seccompProfile
+namespace/luban722 labeled
+
+=== enforce=restricted：没有 securityContext 的 Pod 被拒 ===
+$ kubectl -n luban722 apply -f restricted-bad.yaml
+Error from server (Forbidden): error when creating "restricted-bad.yaml": pods "restricted-bad" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "app" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "app" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "app" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "app" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+EXIT=1
+
+=== enforce=restricted：补齐 securityContext 的 Pod 通过并运行 ===
+$ kubectl -n luban722 apply -f restricted-good.yaml
+pod/restricted-good created
+$ kubectl -n luban722 get pod restricted-good -o wide
+NAME              READY   STATUS    RESTARTS   AGE   IP           NODE                     NOMINATED NODE   READINESS GATES
+restricted-good   1/1     Running   0          4s    10.244.0.7   luban720-control-plane   <none>           <none>
+$ kubectl -n luban722 exec restricted-good -- id
+uid=10001 gid=0(root) groups=0(root)
+$ kubectl -n luban722 exec restricted-good -- touch /tmp/x
+touch: /tmp/x: Read-only file system
+command terminated with exit code 1
+
+=== 只读根文件系统下，用 emptyDir 挂 /tmp 后可写 ===
+$ kubectl -n luban722 apply -f restricted-writable.yaml
+pod/restricted-writable created
+$ kubectl -n luban722 exec restricted-writable -- sh -c "touch /tmp/x && ls -l /tmp/x"
+-rw-r--r--    1 10001    root             0 Dec 17 14:01 /tmp/x
+
+=== 失败路径：runAsNonRoot=true 但镜像默认以 root 跑 ===
+$ kubectl -n luban722 apply -f root-image.yaml
+pod/root-image created
+$ kubectl -n luban722 get pods -o wide
+NAME                  READY   STATUS                       RESTARTS   AGE   IP           NODE                     NOMINATED NODE   READINESS GATES
+root-image            0/1     CreateContainerConfigError   0          5s    10.244.0.9   luban720-control-plane   <none>           <none>
+$ kubectl -n luban722 describe pod root-image | sed -n '/Events:/,$p' | tail -6
+Events:
+  Type     Reason     Age              From               Message
+  ----     ------     ----             ----               -------
+  Normal   Scheduled  6s               default-scheduler  Successfully assigned luban722/root-image to luban720-control-plane
+  Normal   Pulled     4s (x2 over 5s)  kubelet            Container image "busybox:1.36" already present on machine
+  Warning  Failed     4s (x2 over 5s)  kubelet            Error: container has runAsNonRoot and image will run as root (pod: "root-image_luban722(f4b72288-a859-4fa9-b124-f730f602cd03)", container: app)
+$ kubectl -n luban722 get pod root-image -o jsonpath="{.status.containerStatuses[0].state}"
+{"waiting":{"message":"container has runAsNonRoot and image will run as root (pod: \"root-image_luban722(f4b72288-a859-4fa9-b124-f730f602cd03)\", container: app)","reason":"CreateContainerConfigError"}}
+
+# 7.22 生产版 B：私有镜像仓库 + imagePullSecrets · 同一 kind 集群 · 2026-12-17
+
+# registry:2.8.3 带 htpasswd 认证（demo / Luban720pass），镜像 demo/busybox:1.0；kind 节点 containerd 配了 HTTP mirror。
+$ curl -sS -i http://127.0.0.1:5000/v2/ | head -4
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+Docker-Distribution-Api-Version: registry/2.0
+Www-Authenticate: Basic realm="Luban Registry"
+$ curl -sS -u demo:Luban720pass http://127.0.0.1:5000/v2/_catalog
+{"repositories":["demo/busybox"]}
+
+=== 没写 imagePullSecrets：ErrImagePull ===
+$ kubectl -n luban722 apply -f pull-no-secret.yaml
+pod/pull-no-secret created
+$ kubectl -n luban722 get pod pull-no-secret -o wide
+NAME             READY   STATUS         RESTARTS   AGE   IP           NODE                     NOMINATED NODE   READINESS GATES
+pull-no-secret   0/1     ErrImagePull   0          5s    10.244.0.5   luban720-control-plane   <none>           <none>
+$ kubectl -n luban722 describe pod pull-no-secret | sed -n '/Events:/,$p' | tail -8
+  Type     Reason     Age   From               Message
+  ----     ------     ----  ----               -------
+  Normal   Scheduled  6s    default-scheduler  Successfully assigned luban722/pull-no-secret to luban720-control-plane
+  Normal   Pulling    5s    kubelet            Pulling image "luban720-registry:5000/demo/busybox:1.0"
+  Warning  Failed     5s    kubelet            Failed to pull image "luban720-registry:5000/demo/busybox:1.0": failed to pull and unpack image "luban720-registry:5000/demo/busybox:1.0": failed to resolve reference "luban720-registry:5000/demo/busybox:1.0": pull access denied, repository does not exist or may require authorization: authorization failed: no basic auth credentials
+  Warning  Failed     5s    kubelet            Error: ErrImagePull
+  Normal   BackOff    5s    kubelet            Back-off pulling image "luban720-registry:5000/demo/busybox:1.0"
+  Warning  Failed     5s    kubelet            Error: ImagePullBackOff
+
+=== 建 docker-registry Secret ===
+$ kubectl -n luban722 create secret docker-registry regcred --docker-server=luban720-registry:5000 --docker-username=demo --docker-password=Luban720pass
+secret/regcred created
+$ kubectl -n luban722 get secret regcred -o jsonpath="{.type} {.data.\.dockerconfigjson}"
+kubernetes.io/dockerconfigjson eyJhdXRocyI6eyJsdWJhbjcyMC1yZWdpc3RyeTo1MDAwIjp7InVzZXJuYW1lIjoiZGVtbyIsInBhc3N3b3JkIjoiTHViYW43MjBwYXNzIiwiYXV0aCI6IlpHVnRienBNZFdKaGJqY3lNSEJoYzNNPSJ9fX0=
+
+=== 带上 imagePullSecrets：拉取成功、Running ===
+$ kubectl -n luban722 apply -f pull-with-secret.yaml
+pod/pull-with-secret created
+$ kubectl -n luban722 get pod pull-with-secret -o wide
+NAME               READY   STATUS    RESTARTS   AGE   IP           NODE                     NOMINATED NODE   READINESS GATES
+pull-with-secret   1/1     Running   0          6s    10.244.0.6   luban720-control-plane   <none>           <none>
+
+=== 失败路径：密码写错的 Secret（用新 tag 2.0，避开节点缓存）===
+$ kubectl -n luban722 apply -f pull-bad-secret-2.yaml
+$ kubectl -n luban722 get pod pull-bad-secret -o wide
+NAME              READY   STATUS         RESTARTS   AGE   IP           NODE                     NOMINATED NODE   READINESS GATES
+pull-bad-secret   0/1     ErrImagePull   0          6s    10.244.0.9   luban720-control-plane   <none>           <none>
+$ kubectl -n luban722 describe pod pull-bad-secret | sed -n '/Events:/,$p' | tail -7
+  Type     Reason     Age   From               Message
+  ----     ------     ----  ----               -------
+  Normal   Scheduled  7s    default-scheduler  Successfully assigned luban722/pull-bad-secret to luban720-control-plane
+  Normal   Pulling    6s    kubelet            Pulling image "luban720-registry:5000/demo/busybox:2.0"
+  Warning  Failed     6s    kubelet            Failed to pull image "luban720-registry:5000/demo/busybox:2.0": failed to pull and unpack image "luban720-registry:5000/demo/busybox:2.0": failed to resolve reference "luban720-registry:5000/demo/busybox:2.0": unexpected status from HEAD request to http://luban720-registry:5000/v2/demo/busybox/manifests/2.0: 401 Unauthorized
+  Warning  Failed     6s    kubelet            Error: ErrImagePull
+  Normal   BackOff    5s    kubelet            Back-off pulling image "luban720-registry:5000/demo/busybox:2.0"
+  Warning  Failed     5s    kubelet            Error: ImagePullBackOff
+
+=== 失败路径：imagePullSecrets 指向不存在的 Secret ===
+$ kubectl -n luban722 apply -f pull-missing-secret-3.yaml
+$ kubectl -n luban722 get pod pull-missing-secret -o wide
+NAME                  READY   STATUS         RESTARTS   AGE   IP            NODE                     NOMINATED NODE   READINESS GATES
+pull-missing-secret   0/1     ErrImagePull   0          6s    10.244.0.10   luban720-control-plane   <none>           <none>
+$ kubectl -n luban722 describe pod pull-missing-secret | sed -n '/Events:/,$p' | tail -8
+  Type     Reason                           Age              From               Message
+  ----     ------                           ----             ----               -------
+  Normal   Scheduled                        7s               default-scheduler  Successfully assigned luban722/pull-missing-secret to luban720-control-plane
+  Warning  FailedToRetrieveImagePullSecret  5s (x2 over 6s)  kubelet            Unable to retrieve some image pull secrets (regcred-missing); attempting to pull the image may not succeed.
+  Normal   Pulling                          5s               kubelet            Pulling image "luban720-registry:5000/demo/busybox:3.0"
+  Warning  Failed                           5s               kubelet            Failed to pull image "luban720-registry:5000/demo/busybox:3.0": failed to pull and unpack image "luban720-registry:5000/demo/busybox:3.0": failed to resolve reference "luban720-registry:5000/demo/busybox:3.0": pull access denied, repository does not exist or may require authorization: authorization failed: no basic auth credentials
+  Warning  Failed                           5s               kubelet            Error: ErrImagePull
+  Normal   BackOff                          5s               kubelet            Back-off pulling image "luban720-registry:5000/demo/busybox:3.0"
+  Warning  Failed                           5s               kubelet            Error: ImagePullBackOff

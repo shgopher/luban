@@ -1,0 +1,8 @@
+### D 失败路径 2：告警没人 ack → +0/+5/+10/+15s 四层叫完 → +20s 仍未接，触发备用流程
+--- 网关日志（本次新增）---
+收到 firing：OrderErrorRateHigh（1 条 alert）
++0s  page primary(order)         首轮
++5s  page secondary(platform)    上一位未 ack，升级
++10s  page manager                上一位未 ack，升级
++15s  page director               上一位未 ack，升级
++20s  无人 ack：四层都叫过，仍未接 → 触发备用流程（二线负责人/事故响应）

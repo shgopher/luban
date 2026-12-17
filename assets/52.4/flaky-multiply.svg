@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300" role="img" aria-labelledby="t d">
+  <title id="t">抖动是乘法：500 个测试各 0.1% 随机红，整条流水线近四成会红</title>
+  <desc id="d">左侧画 500 个小方格代表测试，其中一个标红；中间是三次手算步骤；右侧对比 0.1% 与 0.01% 两种单个测试抖动率下的整条流水线随机红概率：39.4% 与 4.9%。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <text x="18" y="26" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#0f766e">单个测试 0.1% 看着小，乘 500 次就大了</text>
+
+  <g font-family="system-ui,sans-serif" font-size="10" fill="#0f766e">
+    <text x="18" y="52">500 个测试（每格一个）</text>
+    <g fill="#0f766e" opacity="0.35">
+      <rect x="18" y="62" width="10" height="10" rx="2"/><rect x="30" y="62" width="10" height="10" rx="2"/><rect x="42" y="62" width="10" height="10" rx="2"/><rect x="54" y="62" width="10" height="10" rx="2"/><rect x="66" y="62" width="10" height="10" rx="2"/><rect x="78" y="62" width="10" height="10" rx="2"/><rect x="90" y="62" width="10" height="10" rx="2"/><rect x="102" y="62" width="10" height="10" rx="2"/><rect x="114" y="62" width="10" height="10" rx="2"/><rect x="126" y="62" width="10" height="10" rx="2"/>
+      <rect x="18" y="74" width="10" height="10" rx="2"/><rect x="30" y="74" width="10" height="10" rx="2"/><rect x="42" y="74" width="10" height="10" rx="2"/><rect x="54" y="74" width="10" height="10" rx="2"/><rect x="66" y="74" width="10" height="10" rx="2"/><rect x="78" y="74" width="10" height="10" rx="2"/><rect x="90" y="74" width="10" height="10" rx="2"/><rect x="102" y="74" width="10" height="10" rx="2"/><rect x="114" y="74" width="10" height="10" rx="2"/><rect x="126" y="74" width="10" height="10" rx="2"/>
+      <rect x="18" y="86" width="10" height="10" rx="2"/><rect x="30" y="86" width="10" height="10" rx="2"/><rect x="42" y="86" width="10" height="10" rx="2"/><rect x="54" y="86" width="10" height="10" rx="2"/><rect x="66" y="86" width="10" height="10" rx="2"/><rect x="78" y="86" width="10" height="10" rx="2"/><rect x="90" y="86" width="10" height="10" rx="2"/><rect x="102" y="86" width="10" height="10" rx="2"/><rect x="114" y="86" width="10" height="10" rx="2"/><rect x="126" y="86" width="10" height="10" rx="2"/>
+    </g>
+    <rect x="42" y="86" width="10" height="10" rx="2" fill="#b45309"/>
+    <text x="18" y="116">橙色格 = 这次随机红了（示意 1 个）</text>
+  </g>
+
+  <g font-family="system-ui,sans-serif" font-size="12" fill="#1d4ed8">
+    <text x="164" y="52" font-weight="700">三步手算</text>
+    <text x="164" y="80">① 一个测试不红：1 − 0.001 = 0.999</text>
+    <text x="164" y="108">② 500 个全不红：0.999⁵⁰⁰ ≈ 0.606</text>
+    <text x="164" y="136">③ 至少一个红：1 − 0.606 = 39.4%</text>
+    <text x="164" y="166" fill="#b45309">重跑一次变绿 ≠ 下次不红，概率还是 39.4%</text>
+  </g>
+
+  <g font-family="system-ui,sans-serif" font-size="12">
+    <rect x="450" y="56" width="212" height="72" rx="8" fill="#b45309" opacity="0.1"/>
+    <text x="464" y="80" fill="#b45309">单个测试 flake 0.1%</text>
+    <text x="464" y="110" font-size="20" font-weight="700" fill="#b45309">整条随机红 39.4%</text>
+    <rect x="450" y="142" width="212" height="72" rx="8" fill="#0f766e" opacity="0.1"/>
+    <text x="464" y="166" fill="#0f766e">单个测试 flake 0.01%</text>
+    <text x="464" y="196" font-size="20" font-weight="700" fill="#0f766e">整条随机红 4.9%</text>
+  </g>
+
+  <text x="18" y="240" font-family="system-ui,sans-serif" font-size="12" fill="#0f766e">成本：39.4% × 17.14 × 200 ≈ 1349 分钟/天，$324/月（$0.008/分钟，30 天）</text>
+  <text x="18" y="268" font-family="system-ui,sans-serif" font-size="11" fill="#1d4ed8">处理顺序：隔离（不阻断）→ 最多重试 1 次 → 度量重试率 → 修根因</text>
+</svg>

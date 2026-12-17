@@ -1,0 +1,20 @@
+$ docker --version
+Docker version 29.10.2, build 57d3ebd
+$ docker run --rm -v /root/luban556/principle:/src -w /src golang:1.24-alpine sh -c "go build -o /tmp/canary main.go && /tmp/canary"
+go version go1.24.13 linux/amd64
+① 10 跳链路：每跳的转发成功率决定全链路一致性（n=10000，seed=1）
+   scenario                     all-canary    mixed   baseline
+   A 第4/7/10跳忘记转发                     0.0%   100.0%       0.0%
+   B 每跳 99.9% 成功                     99.0%     1.0%       0.0%
+   C 每跳 99% 成功                       90.6%     9.4%       0.0%
+   理论值：0.999^10 = 0.9900（99.0%）；0.99^10 = 0.9044（90.4%）
+
+② 一条混部请求长什么样（payment 是第 4 跳，它忘了转发）
+   gateway(canary) → order(canary) → inventory(canary) → payment(canary, 未转发) → coupon(baseline) → user(baseline) → search(baseline) → notify(baseline) → risk(baseline) → report(baseline)
+
+③ 客户端伪造染色头：10000 个外部请求里 1% 自带 x-canary
+   伪造请求 100 个：入口清洗后误入 canary 0 个；不清洗误入 canary 100 个（占全部请求 1.0%）
+
+④ 3 个服务、各自独立 50% 随机切：10000 次请求的版本组合
+   全同（全 v1 或全 v2）2531 次（25.3%）；混搭 7469 次（74.7%）
+   理论值：全同 = 2×0.5^3 = 25.0%，混搭 = 75.0%；改用同一个版本链 ID 后混搭 = 0%

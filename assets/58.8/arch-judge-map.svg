@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="560" fill="#f8fafc"/>
+  <text x="600" y="46" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">架构优劣的判据：四条准则怎么落到两个数上</text>
+  <text x="600" y="76" text-anchor="middle" font-size="15" fill="#475569">先讲清楚「哪里是核心、哪里是周边」，再用经验公式把「改起来的代价」摆到同一把尺子上</text>
+
+  <rect x="40" y="110" width="230" height="150" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="155" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">场景</text>
+  <text x="60" y="172" font-size="14" fill="#334155">同功能的两个方案</text>
+  <text x="60" y="198" font-size="14" fill="#334155">评审各说各的「我觉得」</text>
+  <text x="60" y="224" font-size="14" fill="#334155">投票前先问：核心改了几处？</text>
+
+  <rect x="310" y="110" width="250" height="150" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="435" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#0c4a6e">四条准则（能讨论）</text>
+  <text x="330" y="172" font-size="14" fill="#0c4a6e">KISS：语义自然、不让人猜</text>
+  <text x="330" y="198" font-size="14" fill="#0c4a6e">Modularity：模块不为框架买单</text>
+  <text x="330" y="224" font-size="14" fill="#0c4a6e">Testable：能脱离环境测</text>
+  <text x="330" y="250" font-size="14" fill="#0c4a6e">正交分解：组合是乘法</text>
+
+  <rect x="610" y="110" width="250" height="150" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="735" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#14532d">先切一刀：核心 / 周边</text>
+  <text x="628" y="172" font-size="14" fill="#14532d">核心系统 = 业务最小功能集</text>
+  <text x="628" y="198" font-size="14" fill="#14532d">周边子系统 = 在核心上新增</text>
+  <text x="628" y="224" font-size="14" fill="#14532d">判据：核心为它加几行？</text>
+  <text x="628" y="250" font-size="14" fill="#14532d">极限：0 行（插件 / 事件）</text>
+
+  <rect x="910" y="110" width="250" height="150" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="1035" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#78350f">两个经验公式</text>
+  <text x="926" y="174" font-size="14" fill="#78350f">伤害值 = Σ log₂(每处行数+1)</text>
+  <text x="926" y="200" font-size="14" fill="#78350f">耦合度 = Σ log₂(符号次数+1)</text>
+  <text x="926" y="226" font-size="14" fill="#78350f">总耦合 = Σ(耦合度 × 不成熟度)</text>
+  <text x="926" y="252" font-size="13" fill="#92400e">没有严谨数学证明 · 只是尺子</text>
+
+  <path d="M270 185 L304 185" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M560 185 L604 185" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M860 185 L904 185" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="310" y="320" width="850" height="180" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="735" y="354" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">边界：它算不出「绝对好坏」，只能把同功能的两个方案摆到同一把尺子上</text>
+  <text x="340" y="392" font-size="15" fill="#334155">能：同一功能横向比 · 找最贵的一处 · 看连续版本趋势 · 评静态依赖</text>
+  <text x="340" y="424" font-size="15" fill="#334155">不能：跨系统排名 · 证明架构「正确」 · 给团队打绩效 · 算动态调用次数</text>
+  <text x="340" y="456" font-size="15" fill="#b91c1c">反例：把伤害值当 KPI → 代码被搬去周边，处数降了，接口被切碎、理解成本反而上升</text>
+  <text x="340" y="484" font-size="14" fill="#64748b">注：图中公式里的「处」= git diff -U0 的一个 hunk；「修改行数」= 该处增删的较大值</text>
+</svg>

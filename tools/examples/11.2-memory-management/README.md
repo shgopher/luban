@@ -59,3 +59,13 @@ minor_fault_delta_ge_pages=yes
 环境相关、两端不逐字一致的行放在 `raw/production-env-local.txt` 与 `raw/production-env-remote.txt`：内核版本、THP 模式（`[always]` 对 `always [madvise]`）、`MemAvailable`、`/proc/buddyinfo` 逐阶块数。正文不拿这些绝对值做跨端判定；TLB / major fault 的 `1ns`、`100μs–10ms` 是量级参考，不是本次实测。
 
 远端只创建 `/root/luban112-verify-20261214/{principle,prod}/` 与一次性 `--rm` 容器；未修改宿主机 `sysctl`、未删除任何远程内容。用户提供的口令未使用、未落盘，连接走已配置的公钥认证。
+
+
+## 本轮补充：页保护与写时复制
+
+对应正文新增小节「页保护、写时复制与换入：PTE 不只是一张地址表」。
+
+- 源码：`extra/memprot/main.go`
+- 跑法：`docker run --rm -v "$PWD/extra/memprot:/work" -w /work golang:1.27.1-bookworm sh -c 'GO111MODULE=off go run main.go'`
+- 回显：`raw-memprot.txt`。`MAP_PRIVATE` 映射内容为 `ORIGINAL` 的文件，`mprotect` 成可写并写 `X`，本进程看到 `X`、文件仍是 `O`；`minflt` 每次运行可能是 1 或 2 次增量（Go 运行时后台缺页会带来 1 次抖动），归档那次是 138→140，另一轮是 1 次；子进程向 `PROT_READ` 页写入触发保护异常，Go 运行时打印 `unexpected fault address ...` 并以 2 退出。地址每次运行不同，不把地址当判据。
+- 未验证：TLB shootdown 次数与反向映射延迟（缺 perf/ftrace/多核条件），正文只讲机制，不贴实测数字。

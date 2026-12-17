@@ -1,0 +1,41 @@
+$ T0=$(date -u +%H:%M:%S); echo "PATCH_T0_UTC=$T0"; docker exec k3s-test kubectl -n luban545 patch cm order-config --type merge -p '{"data":{"db.pool":"10","application.yaml":"db.pool=10\n"}}'; for i in $(seq 1 24); do sleep 5; printf '%s ' "$(date -u +%H:%M:%S)"; docker exec k3s-test kubectl -n luban545 logs --tail=1 pod/order | tail -1; done
+PATCH_T0_UTC=05:27:55
+configmap/order-config patched
+05:28:03 t=05:28:04 env=10 vol=db.pool=50 sub=db.pool=10
+05:28:11 t=05:28:09 env=10 vol=db.pool=50 sub=db.pool=10
+05:28:18 t=05:28:14 env=10 vol=db.pool=50 sub=db.pool=10
+05:28:24 t=05:28:24 env=10 vol=db.pool=50 sub=db.pool=10
+05:28:31 t=05:28:29 env=10 vol=db.pool=50 sub=db.pool=10
+05:28:36 t=05:28:34 env=10 vol=db.pool=50 sub=db.pool=10
+05:28:43 t=05:28:44 env=10 vol=db.pool=50 sub=db.pool=10
+05:28:50 t=05:28:50 env=10 vol=db.pool=50 sub=db.pool=10
+05:28:58 t=05:29:00 env=10 vol=db.pool=50 sub=db.pool=10
+05:29:08 t=05:29:10 env=10 vol=db.pool=10 sub=db.pool=10
+05:29:16 t=05:29:15 env=10 vol=db.pool=10 sub=db.pool=10
+05:29:25 t=05:29:26 env=10 vol=db.pool=10 sub=db.pool=10
+05:29:33 t=05:29:31 env=10 vol=db.pool=10 sub=db.pool=10
+05:29:40 t=05:29:41 env=10 vol=db.pool=10 sub=db.pool=10
+05:29:49 t=05:29:47 env=10 vol=db.pool=10 sub=db.pool=10
+05:29:56 t=05:29:57 env=10 vol=db.pool=10 sub=db.pool=10
+05:30:03 t=05:30:02 env=10 vol=db.pool=10 sub=db.pool=10
+05:30:09 t=05:30:07 env=10 vol=db.pool=10 sub=db.pool=10
+05:30:15 t=05:30:12 env=10 vol=db.pool=10 sub=db.pool=10
+05:30:21 t=05:30:17 env=10 vol=db.pool=10 sub=db.pool=10
+05:30:27 t=05:30:27 env=10 vol=db.pool=10 sub=db.pool=10
+05:30:32 t=05:30:32 env=10 vol=db.pool=10 sub=db.pool=10
+05:30:39 t=05:30:37 env=10 vol=db.pool=10 sub=db.pool=10
+05:30:45 t=05:30:43 env=10 vol=db.pool=10 sub=db.pool=10
+rc=0
+
+=== k3s envFrom + secretKeyRef ===
+$ kubectl -n luban545 patch cm order-config --type merge -p '{"data":{"APP_DB_POOL":"10"}}'
+configmap/order-config patched
+$ kubectl apply -f pod(order-secret)
+pod/order-secret created
+$ kubectl -n luban545 wait --for=condition=Ready pod/order-secret --timeout=120s
+pod/order-secret condition met
+$ kubectl -n luban545 logs pod/order-secret
+APP_DB_POOL=10 APP_PASSWORD_SET=yes
+$ kubectl -n luban545 exec pod/order-secret -- sh -c "printenv | grep -E '^(APP_DB_POOL|APP_DB_PASSWORD)=' | sed 's/=.*/=<masked>/'"
+APP_DB_POOL=<masked>
+APP_DB_PASSWORD=<masked>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" width="680" height="440">
+  <rect width="680" height="440" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;fill:#6b7280}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+    .red{fill:#fef2f2;stroke:#b91c1c;stroke-width:2;rx:8}
+    .line{stroke:#64748b;stroke-width:1.6;fill:none}
+    .dash{stroke:#b91c1c;stroke-width:1.5;stroke-dasharray:5 4;fill:none}
+  </style>
+  <text x="24" y="32" class="h">一次发布退出的两条时间线：控制面先摘，数据面慢半拍</text>
+
+  <text x="24" y="72" class="t" font-weight="bold">控制面（管“谁该接流量”）</text>
+  <rect x="80" y="82" width="220" height="48" class="amber"/>
+  <text x="90" y="103" class="t" font-weight="bold">t=0：删除实例 + 发 SIGTERM</text>
+  <text x="90" y="121" class="s">Endpoints 标记 terminating，规则开始传播</text>
+  <rect x="300" y="82" width="300" height="48" class="amber"/>
+  <text x="310" y="103" class="t" font-weight="bold">[0, D)：转发规则还没更新完（D 常见 1–3s）</text>
+  <text x="310" y="121" class="s">网关 / kube-proxy / nginx 仍把新请求送到旧实例</text>
+  <rect x="600" y="82" width="56" height="48" class="box"/>
+  <text x="628" y="104" class="s" text-anchor="middle">切走</text>
+  <text x="628" y="120" class="s" text-anchor="middle">t≥D</text>
+
+  <text x="24" y="168" class="t" font-weight="bold">数据面 / 进程（管“请求怎么处理完”）</text>
+  <rect x="80" y="178" width="220" height="64" class="blue"/>
+  <text x="90" y="200" class="t" font-weight="bold">① 等摘除：继续服务 D</text>
+  <text x="90" y="220" class="s">此刻还不能退：窗口内流量仍会进来</text>
+  <rect x="300" y="178" width="300" height="64" class="box"/>
+  <text x="310" y="200" class="t" font-weight="bold">② 停收新连接 → ③ 排空在途</text>
+  <text x="310" y="220" class="s">Shutdown：关 listener 和空闲 keep-alive，等已在处理的请求返回</text>
+  <rect x="600" y="178" width="56" height="64" class="blue"/>
+  <text x="628" y="203" class="s" text-anchor="middle">④关资源</text>
+  <text x="628" y="220" class="s" text-anchor="middle">退出 0</text>
+
+  <line x1="60" y1="278" x2="660" y2="278" class="line"/>
+  <line x1="80" y1="270" x2="80" y2="286" class="line"/>
+  <line x1="300" y1="270" x2="300" y2="286" class="line"/>
+  <line x1="600" y1="270" x2="600" y2="286" class="line"/>
+  <line x1="644" y1="270" x2="644" y2="286" class="dash"/>
+  <text x="80" y="302" class="xs" text-anchor="middle">t=0</text>
+  <text x="300" y="302" class="xs" text-anchor="middle">t=D</text>
+  <text x="600" y="302" class="xs" text-anchor="middle">t=D+排空</text>
+  <text x="644" y="302" class="xs" text-anchor="middle" fill="#b91c1c">grace 到点</text>
+
+  <rect x="24" y="322" width="632" height="100" class="amber"/>
+  <text x="40" y="346" class="t" font-weight="bold">窗口 [0, D) 是丢请求的根源（手算）</text>
+  <text x="40" y="368" class="s">3 个实例、总流量 2000 QPS → 单实例约 667 QPS；D=2s → 667 × 2 ≈ 1333 个请求在窗口内到达（占全站约 1/3）。</text>
+  <text x="40" y="388" class="s">如果进程收到 SIGTERM 立刻退出，这 1333 个请求都会失败；代码再对也没用。</text>
+  <text x="40" y="408" class="s">宽限期 grace ≥ (D + 排空上限) × 1.3；到点还没退，平台发 SIGKILL，退出码 137（128+9）。</text>
+</svg>

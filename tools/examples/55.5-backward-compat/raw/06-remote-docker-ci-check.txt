@@ -1,0 +1,11 @@
+== 1/3 Protobuf: buf breaking ==
+PROTO_SAFE=OK
+order.proto:5:1:Previously present field "3" with name "status" on message "OrderEvent" was deleted.
+order.proto:7:3:Field "2" with name "amount" on message "OrderEvent" changed type from "int32" to "int64".
+PROTO_NEW=FAIL(exit=100)
+== 2/3 OpenAPI: openapi-diff ==
+API_SAFE=OK
+API_NEW=FAIL(exit=1)
+== 3/3 Event schema: registry ccompat ==
+REG_FIXED_HTTP=200 {"id":3}
+CI_FAIL=1

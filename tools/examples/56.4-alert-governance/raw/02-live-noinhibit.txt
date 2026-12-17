@@ -1,0 +1,12 @@
+== 健康态（1% 5xx）：不应有告警 ==
+(no active alerts)
+
+== 调 /break（10% 5xx + CPU 92%）==
+broken=1
+-- Prometheus 活跃告警 --
+PROM_ALERT alertname=CheckoutHighErrorRate state=firing severity=P1 team=checkout
+PROM_ALERT alertname=NodeCPUHigh state=firing severity=P3 team=infra
+-- webhook 收到（alertmanager-noinhibit.yml，缺抑制）--
+RECV receiver=default-webhook status=firing alert=NodeCPUHigh severity=P3 team=infra
+RECV receiver=oncall-webhook status=firing alert=CheckoutHighErrorRate severity=P1 team=checkout
+-- 通知条数（缺抑制）：2 --

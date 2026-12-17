@@ -1,0 +1,15 @@
+########## 分层 CI 开始 ##########
+
+=== [单元] go test -tags=unit -count=1 ./... ===
+ok  	example.com/pyramid	0.002s
+[单元] 通过，耗时 4165ms
+
+=== [集成] go test -tags=integration -count=1 ./... ===
+ok  	example.com/pyramid	0.009s
+[集成] 通过，耗时 278ms
+
+=== [端到端] go test -tags=e2e -count=1 ./... ===
+ok  	example.com/pyramid	0.210s
+[端到端] 通过，耗时 426ms
+
+########## 三层全绿，总耗时 7s ##########

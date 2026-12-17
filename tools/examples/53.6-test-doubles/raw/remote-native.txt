@@ -1,0 +1,54 @@
+===== [1] 原理版：go run =====
+stub  已支付分支 → err=already paid（dummy 通知器未被调用，没 panic）
+fake  首次支付   → err=<nil> status=paid notify=1
+fake  重复支付   → err=already paid notify=1（仍是 1，没有重复通知）
+RC=0
+===== [2] 生产版默认：go test -v ./... =====
+=== RUN   TestPay_WithFake
+--- PASS: TestPay_WithFake (0.00s)
+=== RUN   TestPay_StoreDown
+--- PASS: TestPay_StoreDown (0.00s)
+=== RUN   TestPay_WithMock
+--- PASS: TestPay_WithMock (0.00s)
+PASS
+ok  	example.com/doubles	0.018s
+RC=0
+===== [3] 生产版默认：go test -cover ./... =====
+ok  	example.com/doubles	0.006s	coverage: 80.0% of statements
+RC=0
+===== [4] refactor 全量：go test -tags refactor -v ./...（预期 mock 红）=====
+=== RUN   TestPay_WithFake
+--- PASS: TestPay_WithFake (0.00s)
+=== RUN   TestPay_StoreDown
+--- PASS: TestPay_StoreDown (0.00s)
+=== RUN   TestPay_WithMock
+    service_refactor.go:11: Unexpected call to *doubles.MockStore.Get([o1]) at /root/luban536-20261216/production/service_refactor.go:11 because: 
+        expected call at /root/luban536-20261216/production/mock_test.go:16 has already been called the max number of times
+    controller.go:97: missing call(s) to *doubles.MockStore.Save(is equal to {o1 paid 1999} (doubles.Order)) /root/luban536-20261216/production/mock_test.go:17
+    controller.go:97: missing call(s) to *doubles.MockNotifier.Notify(is equal to u1 (string), is equal to order paid: o1 (string)) /root/luban536-20261216/production/mock_test.go:18
+    controller.go:97: aborting test due to missing call(s)
+--- FAIL: TestPay_WithMock (0.00s)
+FAIL
+FAIL	example.com/doubles	0.006s
+FAIL
+RC=1
+===== [5] refactor 下只跑 fake（预期绿）=====
+=== RUN   TestPay_WithFake
+--- PASS: TestPay_WithFake (0.00s)
+=== RUN   TestPay_StoreDown
+--- PASS: TestPay_StoreDown (0.00s)
+PASS
+ok  	example.com/doubles	0.021s
+RC=0
+===== [6] refactor 下只跑 mock（预期红）=====
+=== RUN   TestPay_WithMock
+    service_refactor.go:11: Unexpected call to *doubles.MockStore.Get([o1]) at /root/luban536-20261216/production/service_refactor.go:11 because: 
+        expected call at /root/luban536-20261216/production/mock_test.go:16 has already been called the max number of times
+    controller.go:97: missing call(s) to *doubles.MockStore.Save(is equal to {o1 paid 1999} (doubles.Order)) /root/luban536-20261216/production/mock_test.go:17
+    controller.go:97: missing call(s) to *doubles.MockNotifier.Notify(is equal to u1 (string), is equal to order paid: o1 (string)) /root/luban536-20261216/production/mock_test.go:18
+    controller.go:97: aborting test due to missing call(s)
+--- FAIL: TestPay_WithMock (0.00s)
+FAIL
+FAIL	example.com/doubles	0.012s
+FAIL
+RC=1

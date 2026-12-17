@@ -1,0 +1,18 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: order-delay
+  namespace: chaos-mesh
+spec:
+  action: delay
+  mode: fixed-percent
+  value: "5"
+  selector:
+    namespaces:
+      - prod
+    labelSelectors:
+      app: order      # 写错了：prod 里只有 app=nginx 的 Pod
+  delay:
+    latency: "200ms"
+    jitter: "50ms"
+  duration: "180s"

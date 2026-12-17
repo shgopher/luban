@@ -1,0 +1,12 @@
+已注入故障：打折逻辑被改坏（满 3 件不再打折）
+########## 分层 CI 开始 ##########
+
+=== [单元] go test -tags=unit -count=1 ./... ===
+--- FAIL: TestTotalUnit (0.00s)
+    price_test.go:22: Total(1000,3)=3000, want 2700
+    price_test.go:22: Total(1000,5)=5000, want 4500
+FAIL
+FAIL	example.com/pyramid	0.001s
+FAIL
+[单元] 失败，耗时 4466ms
+已还原 price.go

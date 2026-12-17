@@ -1,0 +1,38 @@
+== before ==
+k3s-test
+luban32-redis
+luban34-pg
+luban521-app-run
+luban521-go
+luban5353-broker
+luban5353-pg
+luban542-reg
+luban545-bin-badtype
+luban545-bin-envlimit
+luban545-bin-inspect
+luban545-bin-missing
+luban545-bin-ok
+luban545-bin-unknown
+luban545-bin-watch
+luban545-bin-watch2
+luban545-envlimit
+luban545-go-ok
+luban602-pg
+luban603-spark
+luban604-pg
+stoic_hawking
+== remove luban602 containers ==
+luban602-pg
+== remove luban602 network ==
+luban602-net
+== remove luban602 images ==
+Untagged: luban602-dbt:1.8.7
+Deleted: sha256:68e3b0be739769e8bff8f1415b3027a1d1f658ac39de32687cb53f965f7317ac
+Untagged: python:3.11-slim
+Deleted: sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+== remove /tmp/luban602 ==
+ls: cannot access '/tmp/luban602': No such file or directory
+== after (luban602 leftovers) ==
+no luban602 containers
+no luban602 network
+no luban602/python311 images

@@ -1,0 +1,16 @@
+{
+  "settings": {"number_of_shards": 3, "number_of_replicas": 0},
+  "mappings": {"properties": {
+    "order_id": {"type": "keyword"},
+    "tenant": {"type": "keyword"},
+    "category": {"type": "keyword"},
+    "status": {"type": "keyword"},
+    "amount": {"type": "double"},
+    "created_at": {"type": "date"},
+    "user_id": {"type": "keyword"},
+    "note": {"type": "text"},
+    "items": {"type": "nested", "properties": {
+      "sku": {"type": "keyword"}, "qty": {"type": "integer"}, "price": {"type": "double"}
+    }}
+  }}
+}

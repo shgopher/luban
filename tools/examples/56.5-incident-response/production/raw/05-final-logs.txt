@@ -1,0 +1,20 @@
+== 最终 bot 日志 ==
+事故编排器启动 addr=:8080 data=/data/incidents.jsonl 已有事故=0
+[08:25:27] 创建事故 INC-20261217-001 级别=S1 service=payment 告警数=1
+【S1 事故】影响：40% 用户支付失败（10:02 起）｜当前动作：回滚 10:00 的发布｜下次更新：T+15 分钟
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=2 alert=PayLatencyHigh
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=3 alert=PayQueueBacklog
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=4 alert=PaySuccessLow
+[08:25:53] 创建事故 INC-20261217-002 级别=S1 service=order 告警数=1
+【S1 事故】影响：下单成功率降到 92%｜当前动作：回滚 10:00 的发布｜下次更新：T+15 分钟
+[08:26:03] 重复告警并入 INC-20261217-002 service=order 告警数=1 alert=OrderCreateFail
+[08:26:03] 重复告警并入 INC-20261217-002 service=order 告警数=2 alert=OrderQueryFail
+事故编排器启动 addr=:8080 data=/data/incidents.jsonl 已有事故=2
+[08:26:21] 创建事故 INC-20261217-003 级别=S1 service=inventory 告警数=1
+【S1 事故】影响：库存服务不可用｜当前动作：切流到备用可用区｜下次更新：T+15 分钟
+[08:26:48] 创建事故 INC-20261217-004 级别=S1 service=cart 告警数=1
+【S1 事故】影响：购物车结算失败 20%｜当前动作：回滚 10:00 的发布｜下次更新：T+15 分钟
+[08:26:58] 重复告警并入 INC-20261217-004 service=cart 告警数=2 alert=CartCheckoutSlow
+[08:26:58] 重复告警并入 INC-20261217-004 service=cart 告警数=2 alert=PaySuccessLow
+== 最终 Alertmanager 关键日志 ==
+ts=2026-12-17T08:26:18.395Z caller=dispatch.go:353 level=error component=dispatcher msg="Notify for alerts failed" num_alerts=1 err="incident-bot/webhook[0]: notify retry canceled after 7 attempts: Post \"<redacted>\": dial tcp: lookup luban565-bot on 127.0.0.11:53: server misbehaving"

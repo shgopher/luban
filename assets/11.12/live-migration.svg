@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 350" role="img" aria-label="虚拟机热迁移 pre-copy：第一轮拷全量内存，之后按脏页位图迭代拷贝脏页；脏页产生速率低于迁移带宽时剩余页收敛，最后暂停虚拟机拷贝尾页再恢复">
+  <rect width="760" height="350" fill="#fcfbf8"/>
+  <text x="380" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">热迁移 pre-copy：先搬全量，再追着脏页搬</text>
+  <text x="380" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">只有脏页产生速率低于迁移带宽，剩余待拷页才会收敛；最后暂停一下拷尾页</text>
+
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#292524">
+    <rect x="30" y="95" width="130" height="58" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="95" y="118" text-anchor="middle" font-weight="700" fill="#1d4ed8">第 1 轮</text>
+    <text x="95" y="138" text-anchor="middle">拷全量 8 GiB</text>
+
+    <rect x="200" y="95" width="130" height="58" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="265" y="118" text-anchor="middle">第 2 轮</text>
+    <text x="265" y="138" text-anchor="middle">拷脏页</text>
+
+    <rect x="370" y="95" width="130" height="58" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="435" y="118" text-anchor="middle">第 3 轮</text>
+    <text x="435" y="138" text-anchor="middle">脏页更少</text>
+
+    <rect x="540" y="95" width="180" height="58" rx="10" fill="#ffffff" stroke="#57534e" stroke-width="2"/>
+    <text x="630" y="118" text-anchor="middle">…直到剩余页足够少</text>
+    <text x="630" y="138" text-anchor="middle">暂停 guest，拷尾页</text>
+
+    <rect x="30" y="215" width="200" height="80" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="130" y="242" text-anchor="middle" font-weight="700" fill="#0f766e">源主机</text>
+    <text x="130" y="264" text-anchor="middle">guest 继续写内存</text>
+    <text x="130" y="282" text-anchor="middle">脏页位图 / EPT 写保护</text>
+
+    <rect x="530" y="215" width="200" height="80" rx="12" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="630" y="242" text-anchor="middle" font-weight="700" fill="#1d4ed8">目的主机</text>
+    <text x="630" y="264" text-anchor="middle">接收页并写进新内存</text>
+    <text x="630" y="282" text-anchor="middle">重建 EPT/NPT 映射</text>
+
+    <text x="380" y="250" text-anchor="middle" font-size="14" font-weight="700" fill="#b91c1c">脏页速率 D &lt; 迁移带宽 C → 收敛</text>
+    <text x="380" y="272" text-anchor="middle" font-size="12" fill="#57534e">D ≥ C 时越拷越多；需限流、压缩或 post-copy</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M160 124 L190 124"/>
+    <path d="M330 124 L360 124"/>
+    <path d="M500 124 L530 124"/>
+    <path d="M230 255 L520 255"/>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#57534e">
+    <text x="375" y="242" text-anchor="middle">按页传输</text>
+    <text x="380" y="325" text-anchor="middle">尾页拷贝期间 guest 暂停，这一段就是迁移停机时间（downtime）</text>
+  </g>
+</svg>

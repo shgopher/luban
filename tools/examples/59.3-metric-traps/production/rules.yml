@@ -1,0 +1,42 @@
+groups:
+  - name: goodhart-guards
+    rules:
+      - alert: DefectCountDownButEscapedUp
+        expr: |
+          ((max(defect_reported_total) - max(defect_reported_total offset 1h))
+            / max(defect_reported_total offset 1h)) < -0.10
+          and
+          ((max(escaped_defects_total) - max(escaped_defects_total offset 1h))
+            / max(escaped_defects_total offset 1h)) > 0.20
+        for: 0m
+        labels:
+          severity: warning
+          guard: paired-metric
+        annotations:
+          summary: "缺陷报表下降但逃逸缺陷上升：检查是否在改口径"
+          runbook: "核对严重度重分类记录，并独立抽查 5% 工单"
+
+      - alert: DeployFrequencyUpButBatchShrunk
+        expr: |
+          ((max(deploys_per_week) - max(deploys_per_week offset 1h))
+            / max(deploys_per_week offset 1h)) > 0.50
+          and
+          ((max(changes_per_deploy) - max(changes_per_deploy offset 1h))
+            / max(changes_per_deploy offset 1h)) < -0.40
+        for: 0m
+        labels:
+          severity: warning
+          guard: paired-metric
+        annotations:
+          summary: "部署频率上升但每次变更变小：检查是否在拆发布"
+          runbook: "核对部署 sha 去重数与需求交付数，确认是否只是拆分"
+
+      - alert: PairedMetricMissing
+        expr: absent(changes_per_deploy) or absent(escaped_defects_total)
+        for: 0m
+        labels:
+          severity: critical
+          guard: missing-data
+        annotations:
+          summary: "配对指标缺失：告警可能已静默失效"
+          runbook: "检查 Exporter 指标名与采集配置；补齐前不要相信旧图表"

@@ -1,0 +1,14 @@
+cometbft version: 0.38.26
+== 1. 4/4 验证者在线，观察 node0 出块 ==
+node0 height: 0 -> 2
+== 2. 停掉 node3（3/4 在线，>2/3 仍可提交） ==
+node3=down, node0 height: 2 -> 3
+== 3. 再停掉 node2（2/4 在线，<=2/3 失去法定人数） ==
+node2=down, node3=down, node0 height: 3 -> 3 (expect unchanged)
+== 4. 恢复 node2、node3，链继续提交 ==
+restored node0 height: 3 -> 4
+== 5. 失败路径 A：同一 home 下再启动一个 node0（端口/锁冲突） ==
+duplicate node: exited (bind/lock conflict)
+ERROR: failed to create node: failed to initialize database: resource temporarily unavailable
+== 6. 清理 ==
+cleanup: stop all nodes, remove /tmp/luban2116-run

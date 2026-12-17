@@ -1,0 +1,26 @@
+## 1) exporter 直出（curl /metrics）
+dora_deployment_frequency_per_week 12.608116474980768
+dora_lead_time_median_hours 23.5
+dora_lead_time_p85_hours 64.002
+dora_lead_time_samples 18
+dora_change_failure_rate_ratio 0.08695652173913043
+dora_failed_deployment_recovery_median_minutes 65
+dora_recovered_samples 4
+dora_rework_rate_ratio 0.13043478260869565
+dora_deploys{kind="planned"} 40
+dora_deploys{kind="unplanned"} 6
+dora_commits 120
+
+## 2) Prometheus 抓取状态（只有 job=dora 一条）
+dora instance=luban591-exporter:9101 health=up lastError=
+
+## 3) PromQL 查五个数（原样回显，未四舍五入）
+dora_deployment_frequency_per_week = 12.608116474980768
+dora_lead_time_median_hours = 23.5
+dora_lead_time_p85_hours = 64.002
+dora_change_failure_rate_ratio = 0.08695652173913043
+dora_failed_deployment_recovery_median_minutes = 65
+dora_rework_rate_ratio = 0.13043478260869565
+dora_change_failure_rate_ratio * dora_deployment_frequency_per_week = 1.0963579543461537
+dora_lead_time_samples = 18
+dora_recovered_samples = 4

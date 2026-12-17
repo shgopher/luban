@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 430" width="880" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">回滚的四层可逆性</title>
+  <desc id="desc">从流量、功能、制品到数据与 schema，越往下越慢、越不可逆；回滚应按这个顺序逐级尝试。</desc>
+  <rect width="880" height="430" fill="#fcfbf8"/>
+  <text x="40" y="50" font-family="sans-serif" font-size="24" font-weight="700" fill="#0f766e">回滚按层退：先快后慢，先可逆后不可逆</text>
+  <text x="40" y="80" font-family="sans-serif" font-size="14" fill="#1f2937">每一层都有自己的生效时间与遗留状态；最慢的那一层决定整次回滚用时。</text>
+
+  <g font-family="sans-serif">
+    <rect x="60" y="110" width="760" height="58" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="82" y="135" font-size="18" font-weight="700" fill="#0f766e">① 流量</text>
+    <text x="210" y="135" font-size="15" fill="#1f2937">路由权重改回 0，旧实例继续接请求</text>
+    <text x="700" y="135" font-size="15" font-weight="700" fill="#0f766e">秒级 · 可逆</text>
+    <text x="82" y="157" font-size="13" fill="#4b5563">前提：旧实例还在，连接能排空</text>
+
+    <rect x="60" y="182" width="760" height="58" rx="10" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="82" y="207" font-size="18" font-weight="700" fill="#1d4ed8">② 功能</text>
+    <text x="210" y="207" font-size="15" fill="#1f2937">kill switch 关掉出问题的功能，代码不动</text>
+    <text x="700" y="207" font-size="15" font-weight="700" fill="#1d4ed8">秒级 · 可逆</text>
+    <text x="82" y="229" font-size="13" fill="#4b5563">前提：开关有安全默认值，且演练过</text>
+
+    <rect x="60" y="254" width="760" height="58" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="82" y="279" font-size="18" font-weight="700" fill="#b45309">③ 制品</text>
+    <text x="210" y="279" font-size="15" fill="#1f2937">把 Deployment 镜像切回旧 digest / revision</text>
+    <text x="700" y="279" font-size="15" font-weight="700" fill="#b45309">分钟级 · 可回但要对账</text>
+    <text x="82" y="301" font-size="13" fill="#4b5563">前提：旧 digest 未过期，配置版本还在</text>
+
+    <rect x="60" y="326" width="760" height="58" rx="10" fill="#fff1e7" stroke="#b45309" stroke-width="2"/>
+    <text x="82" y="351" font-size="18" font-weight="700" fill="#b45309">④ 数据 / schema</text>
+    <text x="280" y="351" font-size="15" fill="#1f2937">停写、补偿、恢复列 / 备份；down 脚本不等于回滚</text>
+    <text x="700" y="351" font-size="15" font-weight="700" fill="#b45309">小时级 · 部分不可逆</text>
+    <text x="82" y="373" font-size="13" fill="#4b5563">前提：expand 阶段留了兼容列，contract 之前还能回</text>
+  </g>
+  <path d="M35 130 L35 368" stroke="#0f766e" stroke-width="2" fill="none"/>
+  <path d="M30 360 L35 372 L40 360" stroke="#0f766e" stroke-width="2" fill="none"/>
+  <text x="20" y="270" transform="rotate(-90 20 270)" font-family="sans-serif" font-size="13" fill="#0f766e">优先尝试</text>
+</svg>

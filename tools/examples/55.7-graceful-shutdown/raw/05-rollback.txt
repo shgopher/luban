@@ -1,0 +1,17 @@
+--- 坏配置 nginx -t ---
+2026/12/17 07:30:59 [emerg] 29#29: host not found in upstream "luban557-oldx:8080" in /etc/nginx/conf.d/active.conf:1
+nginx: [emerg] host not found in upstream "luban557-oldx:8080" in /etc/nginx/conf.d/active.conf:1
+nginx: configuration file /etc/nginx/nginx.conf test failed
+nginx_t_rc=1
+--- 坏配置下 reload ---
+2026/12/17 07:31:05 [emerg] 35#35: host not found in upstream "luban557-oldx:8080" in /etc/nginx/conf.d/active.conf:1
+nginx: [emerg] host not found in upstream "luban557-oldx:8080" in /etc/nginx/conf.d/active.conf:1
+reload_rc=1
+坏配置下仍打到旧实例: http=200
+--- 恢复原配置 nginx -t + reload ---
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+nginx_t_rc=0
+2026/12/17 07:31:11 [notice] 48#48: signal process started
+reload_rc=0
+恢复后: http=200

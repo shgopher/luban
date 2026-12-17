@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" role="img" aria-labelledby="t d">
+  <title id="t">tag 是可改的别名，digest 是内容算出来的身份</title>
+  <desc id="d">左边 tag 1.2.0 先指向 digest ea90，被覆盖后指向另一个 digest 8721；digest 由文件内容算出，内容一变 digest 就变，旧 digest 仍指向原来的字节。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#0f766e"/></marker>
+    <marker id="b" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="30" y="30" font-size="16" font-weight="bold" fill="#334155">名字会变，字节不会：tag 是别名，digest 是身份</text>
+
+  <!-- tag box -->
+  <rect x="40" y="70" width="120" height="44" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+  <text x="100" y="90" font-size="14" font-weight="bold" fill="#b45309" text-anchor="middle">tag 1.2.0</text>
+  <text x="100" y="106" font-size="10" fill="#92400e" text-anchor="middle">可写的指针</text>
+
+  <!-- arrow first -->
+  <line x1="160" y1="88" x2="250" y2="88" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+  <text x="205" y="80" font-size="10" fill="#0f766e" text-anchor="middle">最初指向</text>
+  <!-- arrow overwritten -->
+  <path d="M160 100 C200 150 260 150 300 210" stroke="#b45309" stroke-width="2" fill="none" marker-end="url(#b)"/>
+  <text x="212" y="158" font-size="10" fill="#b45309">被覆盖后改指</text>
+
+  <!-- digest 1 -->
+  <rect x="250" y="66" width="360" height="46" rx="6" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+  <text x="266" y="86" font-size="13" font-weight="bold" fill="#0f766e">sha256:ea90f7db…</text>
+  <text x="266" y="103" font-size="10" fill="#115e59">= hash(字节 A)。被测试、被签名的就是它</text>
+
+  <!-- digest 2 -->
+  <rect x="300" y="196" width="310" height="46" rx="6" fill="#fee2e2" stroke="#b45309" stroke-width="2"/>
+  <text x="316" y="216" font-size="13" font-weight="bold" fill="#b45309">sha256:8721d3d1…</text>
+  <text x="316" y="233" font-size="10" fill="#7f1d1d">= hash(字节 B)。tag 现在指它，但它没被测过</text>
+
+  <!-- content note -->
+  <g font-size="12" fill="#334155">
+    <text x="40" y="282">● 改一个字节 → digest 完全不同（内容寻址），所以 digest 无法「悄悄指向别的东西」。</text>
+    <text x="40" y="306">● tag 同名不同物：回滚时拿到 A 还是 B，取决于你什么时候去拉。部署只认 digest 就没这个问题。</text>
+  </g>
+</svg>

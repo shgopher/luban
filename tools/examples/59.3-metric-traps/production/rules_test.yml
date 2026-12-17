@@ -1,0 +1,59 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1h
+    input_series:
+      - series: 'defect_reported_total'
+        values: '120 106'
+      - series: 'escaped_defects_total'
+        values: '8 12'
+      - series: 'deploys_per_week'
+        values: '12 34'
+      - series: 'changes_per_deploy'
+        values: '3.0 1.1'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: DefectCountDownButEscapedUp
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              guard: paired-metric
+            exp_annotations:
+              summary: "缺陷报表下降但逃逸缺陷上升：检查是否在改口径"
+              runbook: "核对严重度重分类记录，并独立抽查 5% 工单"
+      - eval_time: 1h
+        alertname: DeployFrequencyUpButBatchShrunk
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              guard: paired-metric
+            exp_annotations:
+              summary: "部署频率上升但每次变更变小：检查是否在拆发布"
+              runbook: "核对部署 sha 去重数与需求交付数，确认是否只是拆分"
+      - eval_time: 1h
+        alertname: PairedMetricMissing
+        exp_alerts: []
+
+  - interval: 1h
+    input_series:
+      - series: 'defect_reported_total'
+        values: '120 118'
+      - series: 'escaped_defects_total'
+        values: '8 8'
+      - series: 'deploys_per_week'
+        values: '12 13'
+      - series: 'changes_per_deploy'
+        values: '3.0 2.9'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: DefectCountDownButEscapedUp
+        exp_alerts: []
+      - eval_time: 1h
+        alertname: DeployFrequencyUpButBatchShrunk
+        exp_alerts: []
+      - eval_time: 1h
+        alertname: PairedMetricMissing
+        exp_alerts: []

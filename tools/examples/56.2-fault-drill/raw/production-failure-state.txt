@@ -1,0 +1,15 @@
+### Pod 状态与请求结果（pod-failure 注入中）
+NAME                         READY   STATUS    RESTARTS     AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+order-svc-794f5c94df-2fzs2   1/1     Running   1 (2s ago)   28s   10.42.0.19   a007b5fc0e1a   <none>           <none>
+order-svc-794f5c94df-nndzz   1/1     Running   1 (2s ago)   29s   10.42.0.18   a007b5fc0e1a   <none>           <none>
+curl HTTP 000
+
+### CR conditions
+Selected=True
+AllInjected=True
+AllRecovered=False
+Paused=False
+
+### CR records
+drill/order-svc-794f5c94df-nndzz phase=Injected injectedCount=1
+drill/order-svc-794f5c94df-2fzs2 phase=Injected injectedCount=1

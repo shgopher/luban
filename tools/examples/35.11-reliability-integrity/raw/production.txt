@@ -1,0 +1,27 @@
+== 1. 备份校验：先验证再恢复 ==
+backup.db: OK
+== 2. 正常查询：前 3 行与总数 ==
+1|100
+2|200
+3|300
+500
+== 3. 模拟静默页损坏：把主库第 2 页开头 256 字节按位取反 ==
+已将 shop.db 偏移 4096 处 256 字节按位取反
+== 4. 损坏后查询与完整性检查（SQLite 默认没有页校验和，靠页结构检查）==
+Error: stepping, database disk image is malformed (11)
+查询退出码=11
+Error: stepping, database disk image is malformed (11)
+*** in database main ***
+Tree 2 page 2: btreeInitPage() returns error code 11
+integrity_check 管道退出码=0
+== 5. 从备份恢复并验证 ==
+backup.db: OK
+ok
+500
+== 6. 失败路径：备份文件被改动后，校验会先拦住 ==
+篡改前：
+backup.db: OK
+篡改后（把 tampered.db 换成 backup.db）：
+backup.db: FAILED
+shasum: WARNING: 1 computed checksum did NOT match
+校验退出码=1

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="t d">
+  <title id="t">测试金字塔：E2E 在最顶层，覆盖服务之间的缝隙但数量最少</title>
+  <desc id="d">三层金字塔。底层单元测试最快最多，中层集成测试验证模块与真实依赖合上，顶层端到端测试覆盖跨服务缝隙、数量最少最慢。右侧标出每层回答的问题：单元回答函数对不对，集成回答依赖合不合，端到端回答用户能不能走完旅程。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="15" fill="#1f2937" font-weight="bold">测试金字塔：越往上越慢、越脆、越少</text>
+
+  <polygon points="300,60 380,60 415,140 265,140" fill="#b45309"/>
+  <text x="340" y="92" font-family="sans-serif" font-size="13" fill="#ffffff" text-anchor="middle">端到端 E2E</text>
+  <text x="340" y="112" font-family="sans-serif" font-size="10" fill="#fef3c7" text-anchor="middle">3–10 条 · 分钟级</text>
+
+  <polygon points="265,144 415,144 450,232 230,232" fill="#1d4ed8"/>
+  <text x="340" y="180" font-family="sans-serif" font-size="13" fill="#ffffff" text-anchor="middle">集成测试</text>
+  <text x="340" y="200" font-family="sans-serif" font-size="10" fill="#dbeafe" text-anchor="middle">模块 + 真实依赖 · 秒级</text>
+
+  <polygon points="230,236 450,236 500,340 180,340" fill="#0f766e"/>
+  <text x="340" y="282" font-family="sans-serif" font-size="14" fill="#ffffff" text-anchor="middle">单元测试</text>
+  <text x="340" y="304" font-family="sans-serif" font-size="10" fill="#d1fae5" text-anchor="middle">函数 / 分支 · 毫秒级</text>
+
+  <g font-family="sans-serif" font-size="12" fill="#374151">
+    <text x="530" y="90">回答：用户能走完旅程吗？</text>
+    <text x="530" y="110" fill="#b45309">覆盖服务之间的缝隙</text>
+    <text x="530" y="180">回答：依赖合得上吗？</text>
+    <text x="530" y="200" fill="#1d4ed8">DB / 缓存 / MQ</text>
+    <text x="530" y="282">回答：这个函数对吗？</text>
+    <text x="530" y="302" fill="#0f766e">边界值 / 分支</text>
+  </g>
+  <rect x="24" y="356" width="632" height="30" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="36" y="376" font-family="sans-serif" font-size="12" fill="#92400e">判断标准：这条用例挂了，公司当天要不要处理？要，才配待在顶层。</text>
+</svg>

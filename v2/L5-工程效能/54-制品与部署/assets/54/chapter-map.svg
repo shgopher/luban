@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 400" width="680" height="400" role="img" aria-labelledby="t d">
+  <title id="t">第 54 章制品与部署的五道关</title>
+  <desc id="d">起点是测试过的字节，依次经过制品定身份、仓库按身份分发、编排收敛到期望，再由环境一致性与配置注入守住差异，终点是生产跑的就是测试过的那份字节。</desc>
+  <rect width="680" height="400" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" fill="#1f2937">
+    <rect x="200" y="16" width="280" height="44" rx="8" fill="#0f766e"/>
+    <text x="340" y="44" text-anchor="middle" fill="#ffffff" font-size="15">测试过的那份字节</text>
+
+    <rect x="200" y="84" width="280" height="50" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="340" y="106" text-anchor="middle" fill="#0f766e">54.1 制品：内容哈希定身份</text>
+    <text x="340" y="124" text-anchor="middle" font-size="12">digest 不变，改字节就换身份</text>
+
+    <rect x="200" y="158" width="280" height="50" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="340" y="180" text-anchor="middle" fill="#0f766e">54.2 仓库：按 digest 分发</text>
+    <text x="340" y="198" text-anchor="middle" font-size="12">tag 会变，digest 锁死字节</text>
+
+    <rect x="200" y="232" width="280" height="50" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="340" y="254" text-anchor="middle" fill="#1d4ed8">54.3 编排：声明 + 收敛</text>
+    <text x="340" y="272" text-anchor="middle" font-size="12">漂移被推向期望，失败沿版本退</text>
+
+    <rect x="72" y="306" width="248" height="52" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="196" y="328" text-anchor="middle" fill="#b45309">54.4 环境一致性</text>
+    <text x="196" y="346" text-anchor="middle" font-size="12">差异进白名单，其余拦</text>
+
+    <rect x="360" y="306" width="248" height="52" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="484" y="328" text-anchor="middle" fill="#b45309">54.5 配置注入</text>
+    <text x="484" y="346" text-anchor="middle" font-size="12">值从哪来、何时进、谁看见</text>
+
+    <rect x="200" y="372" width="280" height="24" rx="6" fill="#0f766e"/>
+    <text x="340" y="388" text-anchor="middle" fill="#ffffff" font-size="13">生产跑的就是测试过的那份字节</text>
+
+    <path d="M340 60 V84 M340 134 V158 M340 208 V232 M340 282 V296 M196 296 V306 M484 296 V306 M196 358 V372 M484 358 V372" stroke="#6b7280" fill="none" stroke-width="1.6" marker-end="url(#a)"/>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+</svg>

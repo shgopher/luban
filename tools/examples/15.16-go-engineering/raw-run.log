@@ -1,0 +1,30 @@
+--- headers ---
+HTTP/1.1 200 OK
+Content-Type: application/json
+X-Trace-Id: trace-1
+Date: Thu, 17 Dec 2026 16:20:52 GMT
+Content-Length: 23
+
+
+--- metrics ---
+# TYPE http_requests_total counter
+http_requests_total 1
+# TYPE app_uptime_seconds gauge
+app_uptime_seconds 465.62675ms
+--- healthz ---
+{"env":"prod","status":"ok"}
+--- version ---
+{"built_at":"unknown","commit":"unknown","version":"0.1.0"}
+--- structured logs ---
+{"time":"2026-12-18T00:20:52.455264+08:00","level":"INFO","msg":"listening","addr":"127.0.0.1:18090","env":"prod","version":"0.1.0","commit":"unknown","built_at":"unknown"}
+{"time":"2026-12-18T00:20:52.911353+08:00","level":"INFO","msg":"request","trace_id":"trace-1","method":"GET","path":"/hello/go","status":200,"ms":0}
+{"time":"2026-12-18T00:20:52.920818+08:00","level":"INFO","msg":"request","trace_id":"trace-2","method":"GET","path":"/metrics","status":200,"ms":0}
+{"time":"2026-12-18T00:20:52.931606+08:00","level":"INFO","msg":"request","trace_id":"trace-3","method":"GET","path":"/healthz","status":200,"ms":0}
+{"time":"2026-12-18T00:20:52.941163+08:00","level":"INFO","msg":"request","trace_id":"trace-4","method":"GET","path":"/version","status":200,"ms":0}
+--- structured logs after shutdown ---
+{"time":"2026-12-18T00:20:52.455264+08:00","level":"INFO","msg":"listening","addr":"127.0.0.1:18090","env":"prod","version":"0.1.0","commit":"unknown","built_at":"unknown"}
+{"time":"2026-12-18T00:20:52.911353+08:00","level":"INFO","msg":"request","trace_id":"trace-1","method":"GET","path":"/hello/go","status":200,"ms":0}
+{"time":"2026-12-18T00:20:52.920818+08:00","level":"INFO","msg":"request","trace_id":"trace-2","method":"GET","path":"/metrics","status":200,"ms":0}
+{"time":"2026-12-18T00:20:52.931606+08:00","level":"INFO","msg":"request","trace_id":"trace-3","method":"GET","path":"/healthz","status":200,"ms":0}
+{"time":"2026-12-18T00:20:52.941163+08:00","level":"INFO","msg":"request","trace_id":"trace-4","method":"GET","path":"/version","status":200,"ms":0}
+{"time":"2026-12-18T00:20:52.946975+08:00","level":"INFO","msg":"shutdown complete"}

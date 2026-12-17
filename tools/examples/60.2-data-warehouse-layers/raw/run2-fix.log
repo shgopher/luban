@@ -1,0 +1,52 @@
+=== 13b. 删除 ODS 坏行后，DWD 增量重跑不会自动删行 ===
+dwd bad rows after ods delete and incremental rerun: 1
+=== 13c. 全量重建 DWD（纠正回溯起点），测试恢复 PASS ===
+[0m12:32:14  Running with dbt=1.8.7
+[0m12:32:16  Registered adapter: postgres=1.8.2
+[0m12:32:23  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:32:23  
+[0m12:32:25  Concurrency: 1 threads (target='dev')
+[0m12:32:25  
+[0m12:32:25  1 of 1 START sql incremental model analytics.dwd_trade_order_di ................ [RUN]
+[0m12:32:27  1 of 1 OK created sql incremental model analytics.dwd_trade_order_di ........... [[32mSELECT 9[0m in 1.96s]
+[0m12:32:27  
+[0m12:32:27  Finished running 1 incremental model in 0 hours 0 minutes and 4.26 seconds (4.26s).
+[0m12:32:28  
+[0m12:32:28  [32mCompleted successfully[0m
+[0m12:32:28  
+[0m12:32:28  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+dbt run --full-refresh dwd EXIT=0
+[0m12:33:02  Running with dbt=1.8.7
+[0m12:33:05  Registered adapter: postgres=1.8.2
+[0m12:33:12  Found 3 models, 12 data tests, 1 source, 428 macros
+[0m12:33:12  
+[0m12:33:14  Concurrency: 1 threads (target='dev')
+[0m12:33:14  
+[0m12:33:14  1 of 6 START test accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded  [RUN]
+[0m12:33:14  1 of 6 PASS accepted_values_dwd_trade_order_di_status__created__paid__canceled__refunded  [[32mPASS[0m in 0.73s]
+[0m12:33:14  2 of 6 START test assert_amounts_non_negative .................................. [RUN]
+[0m12:33:15  2 of 6 PASS assert_amounts_non_negative ........................................ [[32mPASS[0m in 0.31s]
+[0m12:33:15  3 of 6 START test not_null_dwd_trade_order_di_amount_cents ..................... [RUN]
+[0m12:33:16  3 of 6 PASS not_null_dwd_trade_order_di_amount_cents ........................... [[32mPASS[0m in 0.73s]
+[0m12:33:16  4 of 6 START test not_null_dwd_trade_order_di_order_id ......................... [RUN]
+[0m12:33:16  4 of 6 PASS not_null_dwd_trade_order_di_order_id ............................... [[32mPASS[0m in 0.32s]
+[0m12:33:16  5 of 6 START test not_null_dwd_trade_order_di_status ........................... [RUN]
+[0m12:33:16  5 of 6 PASS not_null_dwd_trade_order_di_status ................................. [[32mPASS[0m in 0.52s]
+[0m12:33:17  6 of 6 START test unique_dwd_trade_order_di_order_id ........................... [RUN]
+[0m12:33:17  6 of 6 PASS unique_dwd_trade_order_di_order_id ................................. [[32mPASS[0m in 0.51s]
+[0m12:33:17  
+[0m12:33:17  Finished running 6 data tests in 0 hours 0 minutes and 5.15 seconds (5.15s).
+[0m12:33:18  
+[0m12:33:18  [32mCompleted successfully[0m
+[0m12:33:18  
+[0m12:33:18  Done. PASS=6 WARN=0 ERROR=0 SKIP=0 TOTAL=6
+dbt test dwd EXIT=0
+=== 13d. 再验证 DWS/ADS 汇总 ===
+     dt     | gmv_yuan | net_yuan | refund_rate 
+------------+----------+----------+-------------
+ 2026-10-01 |   310.00 |   100.00 |      0.6774
+ 2026-10-02 |   300.00 |   300.00 |      0.0000
+ 2026-10-03 |   350.00 |   200.00 |      0.4286
+ 2026-10-04 |    60.00 |    60.00 |      0.0000
+(4 rows)
+

@@ -1,0 +1,32 @@
+== C: 停掉 bot 后发 critical 告警（service=inventory） ==
+200
+== C: Alertmanager 日志中的通知失败 ==
+ts=2026-12-17T08:26:08.402Z caller=notify.go:848 level=warn component=dispatcher receiver=incident-bot integration=webhook[0] aggrGroup="{}/{severity=\"critical\"}:{service=\"inventory\"}" msg="Notify attempt failed, will retry later" attempts=1 err="Post \"<redacted>\": dial tcp: lookup luban565-bot on 127.0.0.11:53: server misbehaving"
+ts=2026-12-17T08:26:18.395Z caller=dispatch.go:353 level=error component=dispatcher msg="Notify for alerts failed" num_alerts=1 err="incident-bot/webhook[0]: notify retry canceled after 7 attempts: Post \"<redacted>\": dial tcp: lookup luban565-bot on 127.0.0.11:53: server misbehaving"
+ts=2026-12-17T08:26:18.401Z caller=notify.go:848 level=warn component=dispatcher receiver=incident-bot integration=webhook[0] aggrGroup="{}/{severity=\"critical\"}:{service=\"inventory\"}" msg="Notify attempt failed, will retry later" attempts=1 err="Post \"<redacted>\": dial tcp: lookup luban565-bot on 127.0.0.11:53: server misbehaving"
+== C: Alertmanager 里告警仍在 firing ==
+"labels":{"alertname":"InventoryDBDown"
+"service":"inventory"
+"state":"active"}
+"labels":{"alertname":"OrderCreateFail"
+"service":"order"
+"state":"active"}
+"labels":{"alertname":"OrderQueryFail"
+"service":"order"
+== C: bot 此时不可达 ==
+curl_rc=000
+curl 连接失败
+== C: 重启 bot，等 Alertmanager 重试 ==
+重试等待秒数=1
+== C: bot 日志（inventory 相关） ==
+[08:25:27] 创建事故 INC-20261217-001 级别=S1 service=payment 告警数=1
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=2 alert=PayLatencyHigh
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=3 alert=PayQueueBacklog
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=4 alert=PaySuccessLow
+[08:25:53] 创建事故 INC-20261217-002 级别=S1 service=order 告警数=1
+[08:26:03] 重复告警并入 INC-20261217-002 service=order 告警数=1 alert=OrderCreateFail
+[08:26:03] 重复告警并入 INC-20261217-002 service=order 告警数=2 alert=OrderQueryFail
+[08:26:21] 创建事故 INC-20261217-003 级别=S1 service=inventory 告警数=1
+== C: bot 状态页 ==
+{"incidents":[{"id":"INC-20261217-001","severity":"S1","service":"payment","ic":"oncall-payment","comms_min":15,"status_page":true,"impact":"40% 用户支付失败（10:02 起）","action":"回滚 10:00 的发布","next_update":"T+15 分钟","alerts":["PayDBTimeout"],"created_at":"08:25:27"},{"id":"INC-20261217-002","severity":"S1","service":"order","ic":"oncall-order","comms_min":15,"status_page":true,"impact":"下单成功率降到 92%","action":"回滚 10:00 的发布","next_update":"T+15 分钟","alerts":["OrderCreateFail"],"created_at":"08:25:53"},{"id":"INC-20261217-003","severity":"S1","service":"inventory","ic":"oncall-inventory","comms_min":15,"status_page":true,"impact":"库存服务不可用","action":"切流到备用可用区","next_update":"T+15 分钟","alerts":["InventoryDBDown"],"created_at":"08:26:21"}]}
+

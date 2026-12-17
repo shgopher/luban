@@ -1,0 +1,1 @@
+ALTER TABLE orders ADD COLUMN email_norm VARCHAR(255) NULL;

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="500" viewBox="0 0 960 500" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="500" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="24" font-weight="700" fill="#172033">优化的顺序：先别做，再做少，再做快</text>
+  <text x="40" y="80" font-size="14" fill="#667085">同样让 P99 下降：越靠前收益越确定、副作用越小；从上往下问，遇到第一个「能且值得」的答案就停</text>
+  <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#172033"/></marker></defs>
+  <text x="60" y="112" font-size="12" fill="#667085" font-weight="400" text-anchor="start">台阶</text>
+  <text x="250" y="112" font-size="12" fill="#667085" font-weight="400" text-anchor="start">做什么</text>
+  <text x="540" y="112" font-size="12" fill="#667085" font-weight="400" text-anchor="start">典型收益</text>
+  <text x="720" y="112" font-size="12" fill="#667085" font-weight="400" text-anchor="start">主要风险</text>
+  <rect x="40" y="128" width="880" height="54" rx="10" fill="#ffffff" fill-opacity="0.0" stroke="#e6e3da" stroke-width="1.5"/>
+  <circle cx="66" cy="155" r="17" fill="#0f766e" fill-opacity="0.14" stroke="#0f766e"/>
+  <text x="66" y="160" font-size="15" fill="#0f766e" font-weight="700" text-anchor="middle">①</text>
+  <text x="96" y="151" font-size="14" fill="#0f766e" font-weight="700" text-anchor="start">消除</text>
+  <text x="96" y="171" font-size="11" fill="#667085" font-weight="400" text-anchor="start">不做这件事：少返回 14 个字段、去掉无用远程校验</text>
+  <text x="540" y="160" font-size="13" fill="#172033" font-weight="600" text-anchor="start">收益 = 省掉 100%</text>
+  <text x="720" y="156" font-size="11" fill="#667085" font-weight="400" text-anchor="start">需求取舍，得有人拍板</text>
+  <rect x="40" y="194" width="880" height="54" rx="10" fill="#ffffff" fill-opacity="0.0" stroke="#e6e3da" stroke-width="1.5"/>
+  <circle cx="66" cy="221" r="17" fill="#1d4ed8" fill-opacity="0.14" stroke="#1d4ed8"/>
+  <text x="66" y="226" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="middle">②</text>
+  <text x="96" y="217" font-size="14" fill="#1d4ed8" font-weight="700" text-anchor="start">减少次数</text>
+  <text x="96" y="237" font-size="11" fill="#667085" font-weight="400" text-anchor="start">缓存、批量、合并、去 N+1：100 次查询变 2 次</text>
+  <text x="540" y="226" font-size="13" fill="#172033" font-weight="600" text-anchor="start">典型 10–100×</text>
+  <text x="720" y="222" font-size="11" fill="#667085" font-weight="400" text-anchor="start">一致性窗口、延迟变大</text>
+  <rect x="40" y="260" width="880" height="54" rx="10" fill="#ffffff" fill-opacity="0.0" stroke="#e6e3da" stroke-width="1.5"/>
+  <circle cx="66" cy="287" r="17" fill="#1d4ed8" fill-opacity="0.14" stroke="#1d4ed8"/>
+  <text x="66" y="292" font-size="15" fill="#1d4ed8" font-weight="700" text-anchor="middle">③</text>
+  <text x="96" y="283" font-size="14" fill="#1d4ed8" font-weight="700" text-anchor="start">降低单次成本</text>
+  <text x="96" y="303" font-size="11" fill="#667085" font-weight="400" text-anchor="start">索引、算法、序列化、零拷贝：全表扫变索引查</text>
+  <text x="540" y="292" font-size="13" fill="#172033" font-weight="600" text-anchor="start">典型 2–10×</text>
+  <text x="720" y="288" font-size="11" fill="#667085" font-weight="400" text-anchor="start">写放大、复杂度上升</text>
+  <rect x="40" y="326" width="880" height="54" rx="10" fill="#ffffff" fill-opacity="0.0" stroke="#e6e3da" stroke-width="1.5"/>
+  <circle cx="66" cy="353" r="17" fill="#b45309" fill-opacity="0.14" stroke="#b45309"/>
+  <text x="66" y="358" font-size="15" fill="#b45309" font-weight="700" text-anchor="middle">④</text>
+  <text x="96" y="349" font-size="14" fill="#b45309" font-weight="700" text-anchor="start">并行</text>
+  <text x="96" y="369" font-size="11" fill="#667085" font-weight="400" text-anchor="start">fan-out、流水线、分片：3 个 100ms 下游变 100ms</text>
+  <text x="540" y="358" font-size="13" fill="#172033" font-weight="600" text-anchor="start">受串行比例限制</text>
+  <text x="720" y="354" font-size="11" fill="#667085" font-weight="400" text-anchor="start">下游压力 ×N、失败处理</text>
+  <rect x="40" y="392" width="880" height="54" rx="10" fill="#ffffff" fill-opacity="0.0" stroke="#e6e3da" stroke-width="1.5"/>
+  <circle cx="66" cy="419" r="17" fill="#667085" fill-opacity="0.14" stroke="#667085"/>
+  <text x="66" y="424" font-size="15" fill="#667085" font-weight="700" text-anchor="middle">⑤</text>
+  <text x="96" y="415" font-size="14" fill="#667085" font-weight="700" text-anchor="start">扩容</text>
+  <text x="96" y="435" font-size="11" fill="#667085" font-weight="400" text-anchor="start">加核、加实例、加带宽：4 核变 8 核</text>
+  <text x="540" y="424" font-size="13" fill="#172033" font-weight="600" text-anchor="start">线性到可扩展性上限</text>
+  <text x="720" y="420" font-size="11" fill="#667085" font-weight="400" text-anchor="start">成本、协调开销、瓶颈转移</text>
+  <text x="40" y="474" font-size="12" fill="#0f766e" font-weight="400" text-anchor="start">先问「能不能不做」，再问「能不能少做」，最后才问「能不能做快」；绝大多数问题在 ① 和 ② 就解决了。</text>
+</svg>

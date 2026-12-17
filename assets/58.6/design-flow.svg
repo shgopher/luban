@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 450" width="780" height="450">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="780" height="450" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.8}
+    .green{fill:#f0fdf4;stroke:#15803d;stroke-width:1.8}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+  </style>
+  <text x="24" y="32" class="h">架构设计四步流程：防“漏”；三条原则：防“过度设计”</text>
+  <text x="24" y="52" class="xs">例：1000 万条/天写入、1 亿次/天读取 → 峰值 TPS 345 / QPS 3450 → 留 4 倍 TPS 1380 / QPS 13800</text>
+
+  <rect x="24" y="78" width="170" height="140" rx="10" class="box"/>
+  <text x="38" y="104" class="t">① 识别复杂度</text>
+  <text x="38" y="128" class="s">把业务量翻成 TPS/QPS</text>
+  <text x="38" y="146" class="s">1000 万 / 86400 ≈ 115/秒</text>
+  <text x="38" y="164" class="s">峰值 ×3，再留 4 倍</text>
+  <text x="38" y="192" class="xs">多数系统只有 1 个</text>
+
+  <rect x="218" y="78" width="170" height="140" rx="10" class="blue"/>
+  <text x="232" y="104" class="t">② 3 个备选</text>
+  <text x="232" y="128" class="s">保守 / 激进 / 折中</text>
+  <text x="232" y="146" class="s">只放架构差异</text>
+  <text x="232" y="164" class="s">细节留到详细设计</text>
+  <text x="232" y="192" class="xs">少于 3 思维狭隘，多于 5 没差别</text>
+
+  <rect x="412" y="78" width="170" height="140" rx="10" class="amber"/>
+  <text x="426" y="104" class="t">③ 360 度环评</text>
+  <text x="426" y="128" class="s">先过硬门槛（1–2 维）</text>
+  <text x="426" y="146" class="s">再按优先级比较</text>
+  <text x="426" y="164" class="s">不数优点、不加权求和</text>
+  <text x="426" y="192" class="xs">数优点会把致命短板平均掉</text>
+
+  <rect x="606" y="78" width="150" height="140" rx="10" class="green"/>
+  <text x="620" y="104" class="t">④ 详细设计</text>
+  <text x="620" y="128" class="s">参数与选型细节</text>
+  <text x="620" y="146" class="s">Nginx 轮询 / 加权</text>
+  <text x="620" y="164" class="s">/ ip_hash</text>
+  <text x="620" y="192" class="xs">落到能开发、能回退</text>
+
+  <path d="M194,148 L214,148" class="line"/>
+  <path d="M388,148 L408,148" class="line"/>
+  <path d="M582,148 L602,148" class="line"/>
+
+  <rect x="24" y="258" width="732" height="168" rx="12" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+  <text x="44" y="288" class="t">三条原则：合适 &gt; 演化 &gt; 简单（先方向对，再走得动，最后才追求简洁）</text>
+
+  <text x="44" y="318" class="s">合适优于业界领先：目标规模 = 当前 × 2~4，一年内不超过 10 倍</text>
+  <text x="44" y="340" class="s">演化优于一步到位：每阶段 ≤ 6 个月能上线，按阶段换引擎（淘宝 2003 买 → 2005 自研）</text>
+  <text x="44" y="362" class="s">简单优于复杂：串联可用性 = 0.9ⁿ；3 个组件 72.9%，5 个组件 59%</text>
+  <text x="44" y="392" class="xs">流程防止“漏”（复杂度、备选、评估、细节）；原则防止“过度设计”（不追先进、不一步到位、不堆组件）</text>
+</svg>

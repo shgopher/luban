@@ -1,0 +1,21 @@
+global:
+  resolve_timeout: 5m
+
+route:
+  receiver: blackhole
+  group_by: ['service']
+  group_wait: 2s
+  group_interval: 10s
+  repeat_interval: 1h
+  routes:
+    - matchers: ['severity="critical"']
+      receiver: incident-bot
+    - matchers: ['severity=~"warning|info"']
+      receiver: incident-bot
+
+receivers:
+  - name: blackhole
+  - name: incident-bot
+    webhook_configs:
+      - url: 'http://luban565-bot:8080/webhook'
+        send_resolved: false

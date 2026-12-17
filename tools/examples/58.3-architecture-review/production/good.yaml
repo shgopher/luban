@@ -1,0 +1,10 @@
+title: 订单服务读写分离
+problem: 大促时订单列表查询压垮主库，P99 从 120ms 涨到 480ms
+nfrs:
+  p99_ms: 150
+  qps: 8000
+  availability: 99.95
+alternatives: 3
+decision: 采用读写分离，放弃分库分表（4 人团队维护不了）
+rollback: 用配置开关把读流量切回主库，10 分钟内恢复
+owner: order-team / 小周

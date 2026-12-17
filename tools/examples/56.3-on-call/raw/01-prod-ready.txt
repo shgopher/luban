@@ -1,0 +1,13 @@
+### 0 启动后状态
+--- order 指标 ---
+# HELP order_error_ratio 订单接口 5xx 比例（0~1）
+# TYPE order_error_ratio gauge
+order_error_ratio 0.12
+--- Prometheus 抓到的样本 ---
+{"status":"success","data":{"resultType":"vector","result":[]}}
+--- Prometheus 规则状态（节选）---
+"state":"inactive"
+"name":"OrderErrorRateHigh"
+"service":"order"
+--- alertmanager 健康 ---
+alertmanager_ready_http=200

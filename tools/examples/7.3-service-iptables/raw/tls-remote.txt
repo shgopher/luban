@@ -1,0 +1,49 @@
+ENV: Ubuntu 24.04.1 / Docker 29.x / kind v0.26.0 / kindest/node:v1.31.0 / kubectl v1.31.0 / ingress-nginx controller-v1.11.2
+NOTE: 单核节点上 ingress-nginx 默认 requests 无法调度；测试时仅把 controller requests 调成 cpu 10m / memory 90Mi，其余清单不变。
+
+$ openssl x509 -in tls.crt -noout -subject -issuer -dates -ext subjectAltName
+subject=CN = app.example.com
+issuer=CN = app.example.com
+notBefore=Dec 17 15:13:38 2026 GMT
+notAfter=Jan 16 15:13:38 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:app.example.com
+
+$ kubectl -n d73-demo get secret app-tls
+NAME      TYPE                DATA   AGE
+app-tls   kubernetes.io/tls   2      12s
+
+$ kubectl -n d73-demo get ingress web
+NAME   CLASS   HOSTS             ADDRESS     PORTS     AGE
+web    nginx   app.example.com   localhost   80, 443   91s
+
+$ curl --cacert tls.crt --resolve app.example.com:18444:127.0.0.1 https://app.example.com:18444/
+web-ok
+$ curl --cacert tls.crt --resolve app.example.com:18444:127.0.0.1 https://app.example.com:18444/api
+api-ok
+
+$ openssl s_client -connect 127.0.0.1:18444 -servername app.example.com | openssl x509 -noout -subject -ext subjectAltName
+subject=CN = app.example.com
+X509v3 Subject Alternative Name:
+    DNS:app.example.com
+
+$ curl -o /dev/null -w '%{http_code} %{redirect_url}\n' --resolve app.example.com:18081:127.0.0.1 http://app.example.com:18081/
+308 https://app.example.com/
+
+$ curl -k -o /dev/null -w '%{http_code}\n' --resolve other.example.com:18444:127.0.0.1 https://other.example.com:18444/
+404
+
+== 删掉 Secret app-tls 后：
+$ curl --cacert tls.crt --resolve app.example.com:18444:127.0.0.1 https://app.example.com:18444/
+curl: (60) SSL certificate problem: self-signed certificate
+$ curl -k -o /dev/null -w '%{http_code}\n' ... -> 200
+web-ok
+$ openssl s_client ... | openssl x509 -noout -subject -ext subjectAltName
+subject=O = Acme Co, CN = Kubernetes Ingress Controller Fake Certificate
+issuer=O = Acme Co, CN = Kubernetes Ingress Controller Fake Certificate
+X509v3 Subject Alternative Name:
+    DNS:ingress.local
+
+== 重新创建 Secret app-tls 后：
+$ curl --cacert tls.crt --resolve app.example.com:18444:127.0.0.1 https://app.example.com:18444/
+web-ok

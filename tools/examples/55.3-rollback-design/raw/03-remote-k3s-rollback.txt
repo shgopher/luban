@@ -1,0 +1,92 @@
+# k3s rollback drill — UTC
+$ date -u '+%F %T UTC'
+2026-12-17 06:56:31 UTC
+$ kubectl version
+Client Version: v1.28.2+k3s1
+Kustomize Version: v5.0.4-0.20230601165947-6ce0bf390ce3
+Server Version: v1.28.2+k3s1
+
+--- 0. 清理上次自建命名空间（仅 luban553） ---
+$ kubectl delete namespace luban553 --ignore-not-found=true
+--- 1. 建命名空间与初始版本 1.27 ---
+$ kubectl create namespace luban553
+namespace/luban553 created
+$ kubectl -n luban553 create deployment order --image=nginx:1.27-alpine
+deployment.apps/order created
+$ kubectl -n luban553 scale deployment order --replicas=2
+deployment.apps/order scaled
+$ kubectl -n luban553 rollout status deployment/order --timeout=90s
+Waiting for deployment "order" rollout to finish: 0 of 2 updated replicas are available...
+Waiting for deployment "order" rollout to finish: 1 of 2 updated replicas are available...
+deployment "order" successfully rolled out
+$ kubectl -n luban553 rollout history deployment/order
+deployment.apps/order 
+REVISION  CHANGE-CAUSE
+1         <none>
+
+current_image=nginx:1.27-alpine
+
+--- 2. 发布坏版本 1.26，再回滚 ---
+$ kubectl -n luban553 set image deployment/order nginx=nginx:1.26-alpine
+deployment.apps/order image updated
+$ kubectl -n luban553 rollout status deployment/order --timeout=90s
+Waiting for deployment "order" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "order" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "order" rollout to finish: 2 old replicas are pending termination...
+Waiting for deployment "order" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "order" rollout to finish: 1 old replicas are pending termination...
+deployment "order" successfully rolled out
+update_seconds=5
+image_after_update=nginx:1.26-alpine
+$ kubectl -n luban553 rollout history deployment/order
+deployment.apps/order 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+
+$ kubectl -n luban553 rollout undo deployment/order
+deployment.apps/order rolled back
+$ kubectl -n luban553 rollout status deployment/order --timeout=90s
+Waiting for deployment "order" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "order" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "order" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "order" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "order" rollout to finish: 1 old replicas are pending termination...
+deployment "order" successfully rolled out
+rollback_seconds=12
+image_after_undo=nginx:1.27-alpine
+$ kubectl -n luban553 get pods -o wide
+NAME                     READY   STATUS    RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+order-546f8c9f6f-5lhh7   1/1     Running   0          16s   10.42.0.13   b03adff7a677   <none>           <none>
+order-546f8c9f6f-x54j4   1/1     Running   0          13s   10.42.0.14   b03adff7a677   <none>           <none>
+
+--- 3. 失败路径 A：指定不存在的 revision ---
+$ kubectl -n luban553 rollout undo deployment/order --to-revision=99
+error: unable to find specified revision 99 in history
+EXIT=1
+
+--- 4. 失败路径 B：坏镜像 tag 让 rollout 卡住，再 undo 救回 ---
+$ kubectl -n luban553 set image deployment/order nginx=nginx:1.99-not-exists
+deployment.apps/order image updated
+$ kubectl -n luban553 rollout status deployment/order --timeout=25s
+Waiting for deployment "order" rollout to finish: 1 out of 2 new replicas have been updated...
+error: timed out waiting for the condition
+EXIT=1
+$ kubectl -n luban553 get pods
+NAME                     READY   STATUS             RESTARTS   AGE
+order-546f8c9f6f-5lhh7   1/1     Running            0          48s
+order-546f8c9f6f-x54j4   1/1     Running            0          45s
+order-bf4656fb5-gck7v    0/1     ImagePullBackOff   0          28s
+$ kubectl -n luban553 rollout undo deployment/order
+deployment.apps/order rolled back
+$ kubectl -n luban553 rollout status deployment/order --timeout=90s
+deployment "order" successfully rolled out
+final_image=nginx:1.27-alpine
+
+--- 5. 清理本次演练（仅 luban553） ---
+$ kubectl delete namespace luban553
+namespace "luban553" deleted
+$ kubectl get ns | grep -c luban553 || true
+0
+$ date -u '+%F %T UTC'
+2026-12-17 06:58:00 UTC

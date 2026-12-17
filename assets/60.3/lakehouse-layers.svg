@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="720" fill="#f8fafc"/>
+  <text x="600" y="46" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">湖仓一体：一张表由五层元数据叠出来</text>
+  <text x="600" y="76" text-anchor="middle" font-size="15" fill="#475569">数据文件不可变；一次提交写出一份新的文件清单，最后原子替换 catalog 里的「当前 metadata」指针</text>
+
+  <!-- catalog -->
+  <rect x="60" y="110" width="760" height="74" rx="12" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="84" y="140" font-size="17" font-weight="700" fill="#4c1d95">catalog（目录服务）</text>
+  <text x="84" y="166" font-size="14" fill="#334155">表名 db.orders → 指向当前 metadata 的完整路径；提交点 = 带条件地替换这个指针（CAS）</text>
+  <text x="790" y="154" text-anchor="end" font-size="14" font-weight="600" fill="#4c1d95">当前：v3.metadata.json</text>
+
+  <!-- metadata -->
+  <rect x="60" y="204" width="760" height="74" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="84" y="234" font-size="17" font-weight="700" fill="#0c4a6e">metadata（元数据文件，如 v3.metadata.json）</text>
+  <text x="84" y="260" font-size="14" fill="#334155">表结构（每列一个稳定 field-id）· 分区规范（days(ts)）· 快照列表 · 当前快照 s2</text>
+
+  <!-- snapshot -->
+  <rect x="60" y="298" width="760" height="74" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="84" y="328" font-size="17" font-weight="700" fill="#14532d">snapshot s2（一次提交的完整视图）</text>
+  <text x="84" y="354" font-size="14" fill="#334155">parent = s1 · operation = append · 只读它自己的 manifest-list，不看目录里现在有什么文件</text>
+
+  <!-- manifest list -->
+  <rect x="60" y="392" width="760" height="74" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="84" y="422" font-size="17" font-weight="700" fill="#78350f">manifest-list（清单的清单，Avro）</text>
+  <text x="84" y="448" font-size="14" fill="#334155">列出这次快照包含哪些 manifest 文件，以及每个 manifest 描述哪个分区</text>
+
+  <!-- manifest -->
+  <rect x="60" y="486" width="760" height="86" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="84" y="516" font-size="17" font-weight="700" fill="#0f172a">manifest（数据文件清单，Avro）</text>
+  <text x="84" y="540" font-size="14" fill="#334155">每个数据文件的路径、分区、行数、每列 min/max（查询裁剪用）</text>
+  <text x="84" y="560" font-size="13" fill="#64748b">f1：dt=2026-10-01，3 行　　f2：dt=2026-10-02，2 行</text>
+
+  <!-- data files -->
+  <rect x="60" y="592" width="760" height="86" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+  <text x="84" y="622" font-size="17" font-weight="700" fill="#0f172a">data files（对象存储上的 Parquet 文件，不可变）</text>
+  <text x="84" y="646" font-size="14" fill="#334155">只追加、不覆盖旧文件：写入方永远写新文件，旧快照仍指向旧文件</text>
+  <text x="84" y="666" font-size="13" fill="#64748b">data/dt=2026-10-01/part-…parquet　　data/dt=2026-10-02/part-…parquet</text>
+
+  <!-- arrows from catalog down -->
+  <path d="M440,184 L440,202" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M440,278 L440,296" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M440,372 L440,390" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M440,466 L440,484" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M440,572 L440,590" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- right panel: history / time travel -->
+  <rect x="860" y="110" width="290" height="270" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="1005" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">历史快照还在</text>
+  <text x="1005" y="170" text-anchor="middle" font-size="14" fill="#334155">时间旅行 / 回滚读这里</text>
+  <rect x="884" y="190" width="242" height="46" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="1005" y="219" text-anchor="middle" font-size="14" fill="#334155">s1：f1（3 行）</text>
+  <path d="M1005,238 L1005,250" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="884" y="252" width="242" height="46" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="1005" y="281" text-anchor="middle" font-size="14" fill="#14532d">s2：f1 + f2（5 行）</text>
+  <text x="884" y="326" font-size="13" fill="#475569">读者拿着 s1 就只读 f1，</text>
+  <text x="884" y="346" font-size="13" fill="#475569">写入方提交 s2 不影响他。</text>
+  <text x="884" y="366" font-size="13" fill="#475569">旧快照过期清理前都能读。</text>
+
+  <rect x="860" y="410" width="290" height="250" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="1005" y="442" text-anchor="middle" font-size="17" font-weight="700" fill="#7c2d12">一次提交做四步</text>
+  <text x="880" y="474" font-size="14" fill="#334155">① 写新的不可变数据文件</text>
+  <text x="880" y="502" font-size="14" fill="#334155">② 写新的 manifest 清单</text>
+  <text x="880" y="530" font-size="14" fill="#334155">③ 写新的 snapshot / metadata</text>
+  <text x="880" y="558" font-size="14" font-weight="700" fill="#9a3412">④ 原子替换 catalog 指针</text>
+  <text x="880" y="590" font-size="13" fill="#475569">前 3 步失败：读者看不到，</text>
+  <text x="880" y="610" font-size="13" fill="#475569">文件变孤儿等清理任务回收。</text>
+  <text x="880" y="636" font-size="13" fill="#475569">第 4 步成功 = 提交成功。</text>
+</svg>

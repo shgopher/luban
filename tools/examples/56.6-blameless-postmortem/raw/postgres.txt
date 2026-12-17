@@ -1,0 +1,23 @@
+# 生产版：远程 Ubuntu 24.04.1 / Docker 29.10.2 / postgres:16-alpine
+# 服务端：PostgreSQL 16.16 on x86_64-pc-linux-musl
+# 命令：
+#   docker run -d --name luban566-pg -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=postmortem \
+#     -v /opt/luban566/56.6-blameless-postmortem/production:/work postgres:16-alpine
+#   docker exec -w /work luban566-pg sh run-all.sh
+# 日期：2026-12-17
+# 退出码：0
+== 建表与写入 5 条行动项 ==
+5
+== 失败路径 1：空话行动项被 CHECK 拦下 ==
+psql:bad-action.sql:2: ERROR:  new row for relation "action_item" violates check constraint "action_item_action_check"
+DETAIL:  Failing row contains (6, 支付回调超时, 加强值班培训, order, 2026-12-24, 培训签到, process, f).
+BLOCK exit 1
+== 失败路径 2：逾期行动项被视图查出 ==
+   incident   |       action       |  owner   |  due_date  |  verify  
+--------------+--------------------+----------+------------+----------
+ 支付回调超时 | 补一条重复回调演练 | platform | 2026-12-16 | 演练报告
+(1 row)
+
+overdue=1 -> BLOCK exit 1
+== 可退：回滚迁移 ==
+已删除

@@ -1,0 +1,7 @@
+### 场景 A：持续故障（pod-failure, mode=all, duration=3m）
+基线：3/3 次 HTTP 200
+CR 状态：drill-outage Selected=True AllInjected=True
+T+0.50s 首个非 200 响应（发现）
+T+22.34s 指挥中止：删除 CR
+中止后 0.57s 恢复 HTTP 200（T+22.91s）
+exit=0

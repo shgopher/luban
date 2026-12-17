@@ -1,0 +1,41 @@
+--- go work ---
+go 1.27.1
+
+use (
+	./api
+	./shared
+)
+{
+	"Go": "1.27.1",
+	"Use": [
+		{
+			"DiskPath": "./api"
+		},
+		{
+			"DiskPath": "./shared"
+		}
+	]
+}
+hello from shared
+--- compose ---
+NAME                        IMAGE                     COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+1516-go-engineering-api-1   1516-go-engineering-api   "air -c .air.toml"       api       57 seconds ago   Up 53 seconds             0.0.0.0:18089->18088/tcp, [::]:18089->18088/tcp
+1516-go-engineering-db-1    postgres:16-alpine        "docker-entrypoint.s…"   db        57 seconds ago   Up 56 seconds (healthy)   5432/tcp
+{"built_at":"unknown","commit":"unknown","version":"0.1.0"}
+
+--- air rebuild ---
+building...
+running...
+time=2026-12-18T00:33:18.522+08:00 level=INFO msg=listening addr=127.0.0.1:18117 env=dev version=0.1.0 commit=unknown built_at=unknown
+time=2026-12-18T00:33:19.870+08:00 level=INFO msg=request trace_id=trace-1 method=GET path=/version status=200 ms=0
+building...
+running...
+time=2026-12-18T00:33:21.051+08:00 level=INFO msg=listening addr=127.0.0.1:18117 env=dev version=0.1.0 commit=unknown built_at=unknown
+time=2026-12-18T00:33:24.904+08:00 level=INFO msg=request trace_id=trace-1 method=GET path=/version status=200 ms=0
+--- devcontainer ---
+[2026-12-17T16:37:52.866Z] go: downloading github.com/pelletier/go-toml v1.9.5
+[2026-12-17T16:37:55.200Z] go: downloading golang.org/x/sys v0.46.0
+go: downloading github.com/mattn/go-isatty v0.0.22
+go: downloading github.com/mattn/go-colorable v0.1.14
+[2026-12-17T16:38:15.013Z] generated internal/version/version.go with 0.1.0
+{"outcome":"success","containerId":"bcbf5627a6553640ef810622f8db98d303faa4a9c731bdf131a575c6cc976b4a","remoteUser":"root","remoteWorkspaceFolder":"/workspaces/luban/tools/examples/15.16-go-engineering","ociAuthDiagnostics":{"authLookupWouldBeBlocked":false,"authLookupBlockedKinds":[],"authLookupBlockedReasons":[],"registryRedirectWouldPreventCredentialForwarding":false,"authServerRedirect":false}}

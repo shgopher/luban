@@ -1,0 +1,22 @@
+2026/12/17 10:39:35 [notice] 60#60: signal process started
+== 失败路径一：基线轮询（proxy_next_upstream error timeout），停 backend-a ==
+server=B session=NEW http=200
+server=C session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200
+== 访问日志 ==
+172.22.0.1 "/" 200 up=172.22.0.2:8080, 172.22.0.3:8080 ust=504, 200
+172.22.0.1 "/" 200 up=172.22.0.4:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.4:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.4:8080 ust=200
+== backend-a 起来并等过 fail_timeout=5s 后 ==
+server=B session=NEW http=200
+server=C session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200
+server=A session=NEW http=200
+server=B session=NEW http=200

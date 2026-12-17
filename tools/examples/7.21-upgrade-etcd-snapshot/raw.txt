@@ -1,0 +1,220 @@
+# 7.21 原理版（main.go）真实输出 · 2026-12-17 · go1.27.1 darwin/arm64
+
+rev 1 PUT /demo/key=v4 -> key=v4 newkey=""
+SNAPSHOT rev=1 key=v4 newkey=""
+rev 2 PUT /demo/key=after-snapshot -> key=after-snapshot newkey=""
+rev 3 PUT /demo/newkey=新增 -> key=after-snapshot newkey="新增"
+RESTORE rev=1 key=v4 newkey=""
+
+# 7.21 生产版 A：真实集群（kind v1.31.0）升级 · 远程 Ubuntu 24.04.1 / Docker 29.10.2
+# 2026-12-17 实测
+
+=== kubeadm upgrade plan（升级前，kubeadm v1.31.0）===
+[preflight] Running pre-flight checks.
+[upgrade/config] Reading configuration from the cluster...
+[upgrade/config] FYI: You can look at this config file with 'kubectl -n kube-system get cm kubeadm-config -o yaml'
+[upgrade] Running cluster health checks
+[upgrade] Fetching available versions to upgrade to
+[upgrade/versions] Cluster version: 1.31.0
+[upgrade/versions] kubeadm version: v1.31.0
+I1217 14:07:53.195258    1503 version.go:261] remote version is much newer: v1.38.0; falling back to: stable-1.31
+[upgrade/versions] Target version: v1.31.14
+[upgrade/versions] Latest version in the v1.31 series: v1.31.14
+
+Components that must be upgraded manually after you have upgraded the control plane with 'kubeadm upgrade apply':
+COMPONENT   NODE                     CURRENT   TARGET
+kubelet     luban721-control-plane   v1.31.0   v1.31.14
+
+Upgrade to the latest version in the v1.31 series:
+
+COMPONENT                 NODE                     CURRENT    TARGET
+kube-apiserver            luban721-control-plane   v1.31.0    v1.31.14
+kube-controller-manager   luban721-control-plane   v1.31.0    v1.31.14
+kube-scheduler            luban721-control-plane   v1.31.0    v1.31.14
+kube-proxy                                         1.31.0     v1.31.14
+CoreDNS                                            v1.11.1    v1.11.1
+etcd                      luban721-control-plane   3.5.15-0   3.5.15-0
+
+You can now apply the upgrade by executing the following command:
+
+	kubeadm upgrade apply v1.31.14
+
+Note: Before you can perform this upgrade, you have to update kubeadm to v1.31.14.
+
+=== 失败路径：kubeadm 还是 v1.31.0 就直接 apply ===
+[upgrade/versions] Cluster version: v1.31.0
+[upgrade/versions] kubeadm version: v1.31.0
+[upgrade/version] FATAL: the --version argument is invalid due to these errors:
+
+	- Specified version to upgrade to "v1.31.14" is higher than the kubeadm version "v1.31.0". Upgrade kubeadm first using the tool you used to install kubeadm
+
+Can be bypassed if you pass the --force flag
+To see the stack trace of this error execute with --v=5 or higher
+EXIT=1
+
+=== 把 kubeadm 升到 v1.31.14 后：kubeadm upgrade apply v1.31.14 --yes（尾部） ===
+[upgrade/staticpods] Component "etcd" upgraded successfully!
+[upgrade/etcd] Waiting for etcd to become available
+[upgrade/staticpods] Preparing for "kube-apiserver" upgrade
+[upgrade/staticpods] Renewing apiserver certificate
+[upgrade/staticpods] Renewing apiserver-kubelet-client certificate
+[upgrade/staticpods] Renewing front-proxy-client certificate
+[upgrade/staticpods] Renewing apiserver-etcd-client certificate
+[upgrade/staticpods] Moving new manifest to "/etc/kubernetes/manifests/kube-apiserver.yaml" and backing up old manifest to "/etc/kubernetes/tmp/kubeadm-backup-manifests-2026-12-17-14-09-11/kube-apiserver.yaml"
+[upgrade/staticpods] Waiting for the kubelet to restart the component
+[upgrade/staticpods] This can take up to 5m0s
+[apiclient] Found 1 Pods for label selector component=kube-apiserver
+[upgrade/staticpods] Component "kube-apiserver" upgraded successfully!
+[upgrade/staticpods] Preparing for "kube-controller-manager" upgrade
+[upgrade/staticpods] Renewing controller-manager.conf certificate
+[upgrade/staticpods] Moving new manifest to "/etc/kubernetes/manifests/kube-controller-manager.yaml" and backing up old manifest to "/etc/kubernetes/tmp/kubeadm-backup-manifests-2026-12-17-14-09-11/kube-controller-manager.yaml"
+[apiclient] Found 1 Pods for label selector component=kube-controller-manager
+[upgrade/staticpods] Component "kube-controller-manager" upgraded successfully!
+[upgrade/staticpods] Preparing for "kube-scheduler" upgrade
+[upgrade/staticpods] Renewing scheduler.conf certificate
+[upgrade/staticpods] Moving new manifest to "/etc/kubernetes/manifests/kube-scheduler.yaml" and backing up old manifest to "/etc/kubernetes/tmp/kubeadm-backup-manifests-2026-12-17-14-09-11/kube-scheduler.yaml"
+[apiclient] Found 1 Pods for label selector component=kube-scheduler
+[upgrade/staticpods] Component "kube-scheduler" upgraded successfully!
+[upload-config] Storing the configuration used in ConfigMap "kubeadm-config" in the "kube-system" Namespace
+[kubelet] Creating a ConfigMap "kubelet-config" in namespace kube-system with the configuration for the kubelets in the cluster
+[upgrade] Backing up kubelet config file to /etc/kubernetes/tmp/kubeadm-kubelet-config3244588969/config.yaml
+[kubelet-start] Writing kubelet configuration to file "/var/lib/kubelet/config.yaml"
+[addons] Applied essential addon: CoreDNS
+[addons] Applied essential addon: kube-proxy
+
+[upgrade/successful] SUCCESS! Your cluster was upgraded to "v1.31.14". Enjoy!
+
+[upgrade/kubelet] Now that your control plane is upgraded, please proceed with upgrading your kubelets if you haven't already done so.
+
+=== 升级后：控制面已是 v1.31.14，节点 kubelet 还是 v1.31.0 ===
+$ kubectl version
+Client Version: v1.31.0
+Kustomize Version: v5.4.2
+Server Version: v1.31.14
+
+$ kubectl get nodes -o wide
+NAME                     STATUS   ROLES           AGE     VERSION   INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+luban721-control-plane   Ready    control-plane   5m14s   v1.31.0   172.22.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-48-generic   containerd://1.7.18
+
+$ kubectl -n kube-system get pods -o jsonpath=...（控制面镜像）
+etcd-luban721-control-plane	registry.k8s.io/etcd:3.5.24-0
+kube-apiserver-luban721-control-plane	registry.k8s.io/kube-apiserver:v1.31.14
+kube-controller-manager-luban721-control-plane	registry.k8s.io/kube-controller-manager:v1.31.14
+kube-scheduler-luban721-control-plane	registry.k8s.io/kube-scheduler:v1.31.14
+
+$ kubectl -n kube-system get cm kubeadm-config -o jsonpath="{.data.ClusterConfiguration}" | grep kubernetesVersion
+kubernetesVersion: v1.31.14
+
+$ kubectl -n kube-system get ds kube-proxy -o jsonpath="{.spec.template.spec.containers[0].image}"
+registry.k8s.io/kube-proxy:v1.31.14
+
+$ docker exec luban721-control-plane ls -1 /etc/kubernetes/tmp/
+kubeadm-backup-etcd-2026-12-17-14-09-11
+kubeadm-backup-manifests-2026-12-17-14-09-11
+kubeadm-kubelet-config3244588969
+
+$ docker exec luban721-control-plane kubelet --version
+Kubernetes v1.31.0
+
+=== 替换 kubelet 二进制并重启后 ===
+Kubernetes v1.31.14
+NAME                     STATUS   ROLES           AGE    VERSION    INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                         KERNEL-VERSION     CONTAINER-RUNTIME
+luban721-control-plane   Ready    control-plane   6m2s   v1.31.14   172.22.0.2    <none>        Debian GNU/Linux 12 (bookworm)   6.8.0-48-generic   containerd://1.7.18
+
+=== kubectl drain（正常）===
+node/luban721-control-plane cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-wflxw, kube-system/kube-proxy-877hk
+evicting pod local-path-storage/local-path-provisioner-ccc7bf7fc-bzxt7
+evicting pod kube-system/coredns-7c65d6cfc9-vrnm8
+evicting pod kube-system/coredns-7c65d6cfc9-zvgjv
+pod/coredns-7c65d6cfc9-vrnm8 evicted
+pod/coredns-7c65d6cfc9-zvgjv evicted
+pod/local-path-provisioner-ccc7bf7fc-bzxt7 evicted
+node/luban721-control-plane drained
+$ kubectl get nodes
+NAME                     STATUS                     ROLES           AGE     VERSION
+luban721-control-plane   Ready,SchedulingDisabled   control-plane   6m46s   v1.31.14
+$ kubectl uncordon luban721-control-plane
+node/luban721-control-plane uncordoned
+
+=== 失败路径：节点上有裸 Pod（没有控制器管），drain 被拒 ===
+node/luban721-control-plane cordoned
+error: unable to drain node "luban721-control-plane" due to error: cannot delete cannot delete Pods that declare no controller (use --force to override): default/bare-sleeper, continuing command...
+There are pending nodes to be drained:
+ luban721-control-plane
+cannot delete cannot delete Pods that declare no controller (use --force to override): default/bare-sleeper
+EXIT=1
+
+# 7.21 生产版 B：真实集群 etcd 快照 + 三成员 etcd 快照恢复 · 2026-12-17
+
+=== 在三成员 etcd（v3.5.17）上拍快照 ===
+$ etcdctl --endpoints=http://172.30.0.11:2379,http://172.30.0.12:2379,http://172.30.0.13:2379 snapshot save /etcd-data/snap.db
+Error: snapshot must be requested to one selected node, not multiple [http://172.30.0.11:2379 http://172.30.0.12:2379 http://172.30.0.13:2379]
+
+$ etcdctl --endpoints=http://172.30.0.11:2379 snapshot save /etcd-data/snap.db
+Snapshot saved at /etcd-data/snap.db
+{"level":"info","ts":"2026-12-17T13:59:24.502449Z","caller":"snapshot/v3_snapshot.go:97","msg":"saved","path":"/etcd-data/snap.db"}
+
+$ etcdctl snapshot status /backup/snap.db -w table
++----------+----------+------------+------------+
+|   HASH   | REVISION | TOTAL KEYS | TOTAL SIZE |
++----------+----------+------------+------------+
+| f185a780 |        4 |         11 |      20 kB |
++----------+----------+------------+------------+
+（etcd 3.5.17 同时打印提示：Deprecated: Use `etcdutl snapshot status` instead.）
+
+=== 快照之后又写了两笔 ===
+$ etcdctl get /demo/key
+/demo/key
+v4
+$ etcdctl put /demo/key after-snapshot
+$ etcdctl put /demo/newkey 新增
+$ etcdctl get /demo/key
+/demo/key
+after-snapshot
+$ etcdctl get /demo/newkey
+/demo/newkey
+新增
+
+=== 恢复到新目录并起一个单成员 etcd ===
+$ etcdctl snapshot restore /backup/snap.db --data-dir=/backup/restore
+（尾部）restored snapshot {"path": "/backup/snap.db", "wal-dir": "/backup/restore/member/wal", "data-dir": "/backup/restore", "snap-dir": "/backup/restore/member/snap", "initial-memory-map-size": 0}
+$ etcd ... --force-new-cluster
+$ etcdctl get /demo/key
+/demo/key
+v4
+$ etcdctl get /demo/newkey
+（空）
+$ etcdctl member list -w table
++------------------+---------+---------------+-----------------------+-------------------------+------------+
+|        ID        | STATUS  |     NAME      |      PEER ADDRS       |      CLIENT ADDRS       | IS LEARNER |
++------------------+---------+---------------+-----------------------+-------------------------+------------+
+| 8e9e05c52164694d | started | etcd-restored | http://localhost:2380 | http://172.30.0.20:2379 |      false |
++------------------+---------+---------------+-----------------------+-------------------------+------------+
+
+=== 失败路径：对非空目录重复 restore ===
+$ etcdctl snapshot restore /backup/snap.db --data-dir=/backup/restore
+Error: data-dir "/backup/restore" not empty or could not be read
+EXIT=1
+
+=== 真实 kubeadm 集群（kind v1.31.0）的 etcd 快照 ===
+# 在 kind 节点的 etcd 容器里（etcdctl v3.5.15）：
+$ crictl exec $CID etcdctl --endpoints=https://127.0.0.1:2379 \
+    --cacert=/etc/kubernetes/pki/etcd/ca.crt \
+    --cert=/etc/kubernetes/pki/etcd/server.crt \
+    --key=/etc/kubernetes/pki/etcd/server.key \
+    snapshot save /var/lib/etcd/snap.db
+Snapshot saved at /var/lib/etcd/snap.db
+{"level":"info","ts":"2026-12-17T14:00:16.371653Z","caller":"snapshot/v3_snapshot.go:88","msg":"fetched snapshot","endpoint":"https://127.0.0.1:2379","size":"1.3 MB","took":"now"}
+$ etcdctl snapshot status /var/lib/etcd/snap.db -w table
++----------+----------+------------+------------+
+|   HASH   | REVISION | TOTAL KEYS | TOTAL SIZE |
++----------+----------+------------+------------+
+| f3765e5b |      805 |        814 |     1.3 MB |
++----------+----------+------------+------------+
+
+# 把该快照 restore 到新目录、起单成员 etcd 后查键：
+$ etcdctl get --prefix --keys-only /registry/configmaps/default/snap-demo
+/registry/configmaps/default/snap-demo
+$ etcdctl get --prefix --keys-only /registry/ | grep -c .
+334

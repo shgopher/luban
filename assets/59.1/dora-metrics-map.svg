@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="600" fill="#f8fafc"/>
+  <text x="600" y="46" text-anchor="middle" font-size="26" font-weight="700" fill="#0f172a">DORA 五指标：一条数据链、两个因子</text>
+  <text x="600" y="76" text-anchor="middle" font-size="15" fill="#475569">从 git 与部署记录出发，先算五个数，再按「吞吐 / 不稳定」两个因子读组合</text>
+
+  <rect x="30" y="110" width="220" height="180" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="140" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">① 两样输入</text>
+  <text x="48" y="176" font-size="14" fill="#334155">git 提交时间线</text>
+  <text x="48" y="198" font-size="14" fill="#334155">commits.tsv：sha + 时间</text>
+  <text x="48" y="228" font-size="14" fill="#334155">部署记录 deploy.jsonl</text>
+  <text x="48" y="250" font-size="14" fill="#334155">ts / sha / status /</text>
+  <text x="48" y="272" font-size="14" fill="#334155">planned / recovered_at</text>
+
+  <rect x="290" y="110" width="250" height="180" rx="12" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <text x="415" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#0c4a6e">② 三个计数与三个时间</text>
+  <text x="308" y="176" font-size="14" fill="#334155">部署次数 ÷ 窗口周数</text>
+  <text x="308" y="198" font-size="14" fill="#334155">= 部署频率</text>
+  <text x="308" y="228" font-size="14" fill="#334155">批内首个提交 → 部署 = 前置时间</text>
+  <text x="308" y="250" font-size="14" fill="#334155">失败部署 → 恢复 = 恢复时长</text>
+  <text x="308" y="272" font-size="14" fill="#334155">失败数 / 总数、计划外 / 总数</text>
+
+  <rect x="580" y="96" width="300" height="96" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="730" y="124" text-anchor="middle" font-size="16" font-weight="700" fill="#14532d">吞吐（Throughput）</text>
+  <text x="598" y="150" font-size="14" fill="#334155">变更前置时间 · 部署频率</text>
+  <text x="598" y="174" font-size="14" fill="#334155">失败部署恢复时长</text>
+
+  <rect x="580" y="206" width="300" height="86" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="730" y="234" text-anchor="middle" font-size="16" font-weight="700" fill="#78350f">不稳定（Instability）</text>
+  <text x="598" y="260" font-size="14" fill="#334155">变更失败率 · 部署返工率</text>
+
+  <rect x="930" y="110" width="240" height="180" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="1050" y="142" text-anchor="middle" font-size="17" font-weight="700" fill="#0f172a">③ 组合起来读</text>
+  <text x="948" y="176" font-size="14" fill="#334155">频率骤降 + 恢复变慢</text>
+  <text x="948" y="196" font-size="14" fill="#64748b">→ 冻结期、批量变大</text>
+  <text x="948" y="222" font-size="14" fill="#334155">频率上升 + CFR 上升</text>
+  <text x="948" y="242" font-size="14" fill="#64748b">→ 带病快跑、门禁被绕</text>
+  <text x="948" y="268" font-size="14" fill="#334155">CFR 降 + 返工率升</text>
+  <text x="948" y="286" font-size="14" fill="#64748b" dy="0">→ 失败被换了分类</text>
+
+  <path d="M250,200 L288,200" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M540,170 L578,150" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M540,230 L578,245" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M880,200 L928,200" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="30" y="330" width="1140" height="96" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="50" y="360" font-size="16" font-weight="700" fill="#0f172a">口径演进（别把某一年的版本当教科书）</text>
+  <text x="50" y="388" font-size="14" fill="#334155">2014–2015　四个变量收敛为「吞吐 + 稳定」两因子：部署频率、变更前置时间、恢复时长（原叫 MTTR）、变更失败率</text>
+  <text x="50" y="412" font-size="14" fill="#334155">2023　MTTR → 失败部署恢复时长（只算变更引起、需立即介入的失败）　｜　2024　新增部署返工率，并把它与 CFR 归入「不稳定」</text>
+
+  <rect x="30" y="446" width="1140" height="126" rx="12" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+  <text x="50" y="476" font-size="16" font-weight="700" fill="#0f172a">样例数据（本节同源输入）</text>
+  <text x="50" y="504" font-size="14" fill="#334155">窗口 2026-09-02 ~ 2026-09-24（3.2 周）· 提交 120 · 部署 46（计划内 40、计划外 6、失败 4）</text>
+  <text x="50" y="528" font-size="14" fill="#334155">部署频率 12.6/周 · 前置时间 中位 23.5h、P85 64.0h · CFR 9% · 恢复 65m · 返工率 13%</text>
+  <text x="50" y="552" font-size="14" fill="#64748b">同一份数据按变更集去重（18 个不同 sha）时，部署频率是 5.7/周——口径要写死，对比才成立</text>
+</svg>

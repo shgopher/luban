@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" width="720" height="430">
+  <rect width="720" height="430" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:17px;fill:#111827;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:14px;fill:#111827;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;font-size:12px;fill:#4b5563}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.6;rx:8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.6;rx:8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.6;rx:8}
+    .line{stroke:#64748b;stroke-width:1.8;fill:none;marker-end:url(#a3)}
+  </style>
+  <defs>
+    <marker id="a3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <text x="24" y="32" class="h">三种退出路线：信号怎么交给框架，决定退出能控到什么程度</text>
+
+  <text x="40" y="66" class="t">① 内联（fastgo）</text>
+  <rect x="40" y="78" width="110" height="46" rx="8" class="box"/>
+  <text x="95" y="106" text-anchor="middle" class="s">signal.Notify</text>
+  <line x1="152" y1="101" x2="176" y2="101" class="line"/>
+  <rect x="178" y="78" width="100" height="46" rx="8" class="box"/>
+  <text x="228" y="106" text-anchor="middle" class="s">&lt;-quit 阻塞</text>
+  <line x1="280" y1="101" x2="304" y2="101" class="line"/>
+  <rect x="306" y="78" width="150" height="46" rx="8" class="box"/>
+  <text x="381" y="106" text-anchor="middle" class="s">srv.Shutdown(ctx 10s)</text>
+  <text x="476" y="94" class="s">代价：每个服务自己写一遍；</text>
+  <text x="476" y="112" class="s">fastgo 只关了 HTTP，DB 没进退出链</text>
+
+  <text x="40" y="166" class="t">② 回调（iam）</text>
+  <rect x="40" y="178" width="110" height="46" rx="8" class="amber"/>
+  <text x="95" y="206" text-anchor="middle" class="s">posixsignal</text>
+  <line x1="152" y1="201" x2="176" y2="201" class="line"/>
+  <rect x="178" y="178" width="112" height="46" rx="8" class="amber"/>
+  <text x="234" y="199" text-anchor="middle" class="s">ShutdownManager</text>
+  <text x="234" y="215" text-anchor="middle" class="s">回调并发 go func</text>
+  <line x1="292" y1="201" x2="316" y2="201" class="line"/>
+  <rect x="318" y="178" width="138" height="46" rx="8" class="amber"/>
+  <text x="387" y="199" text-anchor="middle" class="s">wg.Wait()</text>
+  <text x="387" y="215" text-anchor="middle" class="s">→ os.Exit(0)</text>
+  <text x="476" y="192" class="s">三个坑：并发的回调无序；</text>
+  <text x="476" y="209" class="s">没有超时；os.Exit 跳过 defer</text>
+
+  <text x="40" y="266" class="t">③ 上下文（onex）</text>
+  <rect x="40" y="278" width="110" height="46" rx="8" class="blue"/>
+  <text x="95" y="299" text-anchor="middle" class="s">SetupSignal</text>
+  <text x="95" y="315" text-anchor="middle" class="s">Handler()</text>
+  <line x1="152" y1="301" x2="176" y2="301" class="line"/>
+  <rect x="178" y="278" width="112" height="46" rx="8" class="blue"/>
+  <text x="234" y="299" text-anchor="middle" class="s">关闭 stopCh</text>
+  <text x="234" y="315" text-anchor="middle" class="s">（&lt;-chan struct{}）</text>
+  <line x1="292" y1="301" x2="316" y2="301" class="line"/>
+  <rect x="318" y="278" width="138" height="46" rx="8" class="blue"/>
+  <text x="387" y="299" text-anchor="middle" class="s">k8s server 生命周期</text>
+  <text x="387" y="315" text-anchor="middle" class="s">停监听 / 等请求 / 关存储</text>
+  <text x="476" y="292" class="s">代价：依赖 component-base；</text>
+  <text x="476" y="309" class="s">第二次信号直接 os.Exit(1) 兜底</text>
+
+  <rect x="40" y="352" width="640" height="54" rx="8" class="box"/>
+  <text x="56" y="373" class="t">选型一句话</text>
+  <text x="56" y="392" class="s">单服务、组件少：内联即可，但要列清所有要关的东西；组件多且互相独立：可以用回调，但必须补顺序与超时；组件有依赖、想自动回滚：用上下文或带 Lifecycle 的框架（如 fx）。</text>
+</svg>

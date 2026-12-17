@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: Order API
+  version: 2.0.0
+paths:
+  /orders/{id}:
+    get:
+      summary: 查询订单
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: tenant
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+components:
+  schemas:
+    Order:
+      type: object
+      required: [id, amount, currency]
+      properties:
+        id:
+          type: string
+        amount:
+          type: integer
+          format: int32
+        currency:
+          type: string
+        note:
+          type: string

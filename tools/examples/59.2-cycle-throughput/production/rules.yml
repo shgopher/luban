@@ -1,0 +1,18 @@
+groups:
+  - name: delivery-cycle
+    interval: 15s
+    rules:
+      - record: effort:delivery_cycle_p85_seconds
+        expr: histogram_quantile(0.85, sum by (le) (increase(delivery_cycle_seconds_bucket[95d])))
+      - record: effort:delivery_throughput_per_week
+        expr: sum(increase(delivery_cycle_seconds_count[95d])) / 95 * 7
+      - record: effort:delivery_wip_avg
+        expr: sum(increase(delivery_wip_seconds_total[95d])) / (95 * 86400)
+      - record: effort:delivery_cycle_predicted_hours
+        expr: effort:delivery_wip_avg / (effort:delivery_throughput_per_week / 7) * 24
+      - alert: DeliveryCycleSloBreach
+        expr: effort:delivery_cycle_p85_seconds > 6 * 86400
+        labels:
+          severity: warning
+        annotations:
+          summary: "P85 交付周期超过 6 天"

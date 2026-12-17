@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420" width="900" height="420" role="img" aria-label="消费者驱动契约闭环：消费者测试生成契约，发布到 Broker，生产者 CI 拉取并回放，结果发布回 Broker，can-i-deploy 查询生产中的消费者版本后放行发布">
+  <rect width="900" height="420" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="15" fill="#1f2937">
+    <text x="30" y="38" font-size="20" font-weight="700" fill="#0f766e">契约测试的闭环：谁写、谁存、谁验、谁放行</text>
+
+    <rect x="40" y="75" width="180" height="90" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="130" y="105" text-anchor="middle" font-weight="700" fill="#0f766e">① 消费者 web</text>
+    <text x="130" y="128" text-anchor="middle" font-size="13">写测试：我需要</text>
+    <text x="130" y="148" text-anchor="middle" font-size="13">id / status / total</text>
+
+    <rect x="290" y="75" width="180" height="90" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="380" y="105" text-anchor="middle" font-weight="700" fill="#b45309">② 契约文件</text>
+    <text x="380" y="128" text-anchor="middle" font-size="13">可执行期望</text>
+    <text x="380" y="148" text-anchor="middle" font-size="13">v1 → v2 版本化</text>
+
+    <rect x="540" y="75" width="180" height="90" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="630" y="105" text-anchor="middle" font-weight="700" fill="#1d4ed8">③ Pact Broker</text>
+    <text x="630" y="128" text-anchor="middle" font-size="13">存谁依赖谁</text>
+    <text x="630" y="148" text-anchor="middle" font-size="13">存验证结果矩阵</text>
+
+    <rect x="290" y="245" width="180" height="90" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="380" y="275" text-anchor="middle" font-weight="700" fill="#1d4ed8">④ 生产者 CI</text>
+    <text x="380" y="298" text-anchor="middle" font-size="13">拉契约 → 真实 handler</text>
+    <text x="380" y="318" text-anchor="middle" font-size="13">回放 → 发布结果</text>
+
+    <rect x="540" y="245" width="180" height="90" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="630" y="275" text-anchor="middle" font-weight="700" fill="#0f766e">⑤ can-i-deploy</text>
+    <text x="630" y="298" text-anchor="middle" font-size="13">查生产里的消费者</text>
+    <text x="630" y="318" text-anchor="middle" font-size="13">兼容才放行发布</text>
+
+    <rect x="40" y="245" width="180" height="90" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="130" y="275" text-anchor="middle" font-weight="700" fill="#b45309">⑥ 生产环境</text>
+    <text x="130" y="298" text-anchor="middle" font-size="13">web v1 / v2 并存</text>
+    <text x="130" y="318" text-anchor="middle" font-size="13">老客户端不能断</text>
+
+    <g stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M220 120 L285 120"/>
+      <path d="M470 120 L535 120"/>
+      <path d="M630 165 L630 240"/>
+      <path d="M540 290 L475 290"/>
+      <path d="M290 290 L225 290"/>
+      <path d="M130 245 L130 170"/>
+    </g>
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#64748b"/>
+      </marker>
+    </defs>
+    <text x="255" y="112" text-anchor="middle" font-size="12" fill="#64748b">生成</text>
+    <text x="505" y="112" text-anchor="middle" font-size="12" fill="#64748b">发布</text>
+    <text x="640" y="208" text-anchor="middle" font-size="12" fill="#64748b">拉取</text>
+    <text x="505" y="282" text-anchor="middle" font-size="12" fill="#64748b">回放结果</text>
+    <text x="255" y="282" text-anchor="middle" font-size="12" fill="#64748b">门禁</text>
+    <text x="112" y="210" text-anchor="middle" font-size="12" fill="#64748b">部署</text>
+    <text x="30" y="390" font-size="13" fill="#64748b">箭头方向 = 信息怎么流动；少了第 ③ 步的 Broker，就没人知道“生产里还有谁在依赖这个字段”。</text>
+  </g>
+</svg>

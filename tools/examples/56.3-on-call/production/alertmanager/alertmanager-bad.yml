@@ -1,0 +1,15 @@
+global:
+  resolve_timeout: 5s
+
+# 故意写错：route 指向一个不存在的 receiver
+route:
+  receiver: no-such-receiver
+  group_by: [alertname, service]
+  group_wait: 0s
+  repeat_interval: 10m
+
+receivers:
+  - name: oncall-webhook
+    webhook_configs:
+      - url: http://luban563-pager:9102/webhook
+        send_resolved: true

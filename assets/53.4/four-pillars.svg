@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-labelledby="t d">
+  <title id="t">稳定性的四根柱子：选择器、等待、数据、环境</title>
+  <desc id="d">四根柱子撑起一条稳定的 E2E。选择器用角色语义和 data-testid 而非 CSS 第几个；等待用等条件而非固定 sleep；数据每条 API 造数加唯一前缀并清理；环境用固定镜像加健康检查加依赖隔离。每根柱子下写反模式与正确做法。</desc>
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="15" fill="#1f2937" font-weight="bold">撑住一条稳定 E2E 的四根柱子（缺一根就开始 flaky）</text>
+
+  <g font-family="sans-serif">
+    <rect x="24" y="48" width="306" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="74" font-size="14" fill="#0f766e" font-weight="bold">① 选择器</text>
+    <text x="40" y="98" font-size="12" fill="#b45309">反：div:nth-child(3)、复制 XPath</text>
+    <text x="40" y="122" font-size="12" fill="#374151">正：getByRole('button',{name:'支付'})</text>
+    <text x="40" y="144" font-size="12" fill="#374151">　　getByTestId('status')（用户语义）</text>
+    <text x="40" y="176" font-size="11" fill="#6b7280">改版挪动 DOM 顺序也不挂</text>
+
+    <rect x="350" y="48" width="306" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="366" y="74" font-size="14" fill="#1d4ed8" font-weight="bold">② 等待</text>
+    <text x="366" y="98" font-size="12" fill="#b45309">反：waitForTimeout(3000) 固定睡</text>
+    <text x="366" y="122" font-size="12" fill="#374151">正：expect(locator).toHaveText()</text>
+    <text x="366" y="144" font-size="12" fill="#374151">　　等条件、等网络响应</text>
+    <text x="366" y="176" font-size="11" fill="#6b7280">网络快不白等，慢也能等到</text>
+
+    <rect x="24" y="214" width="306" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="40" y="240" font-size="14" fill="#0f766e" font-weight="bold">③ 数据</text>
+    <text x="40" y="264" font-size="12" fill="#b45309">反：共享 staging 账号、依赖上一条</text>
+    <text x="40" y="288" font-size="12" fill="#374151">正：API 造数 + 唯一前缀 + 清理</text>
+    <text x="40" y="310" font-size="12" fill="#374151">　　t.Cleanup / afterEach 回收</text>
+    <text x="40" y="342" font-size="11" fill="#6b7280">并行不冲突，顺序无依赖</text>
+
+    <rect x="350" y="214" width="306" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="366" y="240" font-size="14" fill="#1d4ed8" font-weight="bold">④ 环境</text>
+    <text x="366" y="264" font-size="12" fill="#b45309">反：手工部署、依赖本地服务</text>
+    <text x="366" y="288" font-size="12" fill="#374151">正：固定镜像 + 健康检查</text>
+    <text x="366" y="310" font-size="12" fill="#374151">　　依赖隔离（见 53.3 集成测试）</text>
+    <text x="366" y="342" font-size="11" fill="#6b7280">新人拉起就能跑</text>
+  </g>
+  <rect x="24" y="382" width="632" height="34" rx="8" fill="#fef3c7" stroke="#b45309"/>
+  <text x="36" y="404" font-family="sans-serif" font-size="12" fill="#92400e">第一大 flaky 来源是等待；"偶发失败"先查固定 sleep 和等错元素，别先加重试。</text>
+</svg>

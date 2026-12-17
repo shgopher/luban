@@ -1,0 +1,20 @@
+# checks: [all]
+$ staticcheck -checks all ./...
+coupon.go:1:1: at least one file in a package should have a package comment (ST1000)
+coupon.go:5:35: error parsing regexp: missing closing ]: `[A-Z0-9-{2,16}$` (SA1000)
+coupon.go:9:2: assignment to nil map (SA5000)
+EXIT=1
+
+$ golangci-lint run ./...
+coupon.go:1:1: ST1000: at least one file in a package should have a package comment (staticcheck)
+package checkout
+^
+coupon.go:5:35: SA1000: error parsing regexp: missing closing ]: `[A-Z0-9-{2,16}$` (staticcheck)
+var couponRE = regexp.MustCompile("^[A-Z0-9-{2,16}$") // 量词写错位置
+                                  ^
+coupon.go:9:2: SA5000: assignment to nil map (staticcheck)
+	local[code] = true // nil map 写入：第一次调用就 panic
+	^
+3 issues:
+* staticcheck: 3
+EXIT=1

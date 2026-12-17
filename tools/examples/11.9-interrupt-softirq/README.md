@@ -33,3 +33,12 @@
 - 生产版数字来自真实机器，随宿主负载与 SSH 流量变化；复跑时以「相对关系」为判据：`busy` 场景 `user` 明显涨、`st` 可能非零；ping 场景 `NET_RX` 增量远大于空闲。
 - `/proc/softirqs` 是开机以来累计值，必须取两次做差；`probe.go` 已内置两读与做差。
 - 生产脚本只写自建目录 `/root/luban-11.9-20261214/prod/`，只结束自己启动的 `busy` 进程，`rps_cpus` 写完立即恢复原值；没有删除远程任何文件或配置。
+
+
+## 本轮补充：系统调用入口快照
+
+对应正文新增小节「中断与异常的入口」「系统调用的入口」。
+
+- 脚本：`extra/syscall-snapshot.sh`（Ubuntu 24.04 容器内运行）。它让 `cat` 阻塞在无写端 FIFO 的 `read` 上，再读 `/proc/<pid>/syscall`。
+- 回显：`raw-syscall-snapshot.txt`。第一列 `63` 是 aarch64 的 `read` 系统调用号（x86-64 是 0），后面六个值是入口 6 个参数寄存器快照（`x0=0`、`x1=缓冲区`、`x2=0x20000`，`read` 只用前三个，后三个是残留值），最后两个是用户栈指针与 PC；`State: S (sleeping)`。数值随每次运行变化，判据是调用号 63、`State: S` 与参数个数。
+- 未验证：逐次 syscall 事件（需要 `perf trace`/`bpftrace` 与 tracefs/BPF 权限，本次容器没有跑）。

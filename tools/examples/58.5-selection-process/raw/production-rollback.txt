@@ -1,0 +1,20 @@
+== 改坏策略：把候选长名单的门槛从 >= 3 放宽成 >= 1 ==
+23:	{"candidates": object.get(input, "candidates", 0) >= 1},
+
+== 改坏后跑测试（期望：FAIL，改坏的策略过不了测试）==
+gate_test.rego:26:
+data.selection.test_bad_blocks_with_7_days: FAIL (4.144368ms)
+gate_test.rego:32:
+data.selection.test_bad_lists_blocked_gates: FAIL (4.778088ms)
+gate_test.rego:37:
+data.selection.test_candidates_below_3_blocks: FAIL (2.675757ms)
+--------------------------------------------------------------------------------
+PASS: 4/7
+FAIL: 3/7
+测试失败，退出码=2
+
+== 从 gate.rego.bak 回滚 ==
+23:	{"candidates": object.get(input, "candidates", 0) >= 3},
+
+== 回滚后跑测试（期望：PASS）==
+PASS: 7/7

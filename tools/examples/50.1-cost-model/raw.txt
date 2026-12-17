@@ -1,0 +1,114 @@
+50.1 三支柱与成本模型 —— 实测原始输出（raw.txt）
+实测环境：macOS 15.6 / arm64 / Docker 29.9.2 / Go 1.27.1
+实测日期：2026-12-18
+镜像与依赖：prom/prometheus:v3.5.0、victoriametrics/victoria-metrics:v1.127.0、prometheus/client_golang v1.25.0
+所有输出逐字复制自本机真实执行，未做修饰（时区为 CST）。
+
+==================================================
+一、原理版（principle/main.go）：三条成本公式跑成一张表
+运行：go run ./principle
+==================================================
+稳态 1000 QPS = 每天 0.86 亿请求
+
+| 数据形状 | 每请求写入 | 倍数 | 每天原始量 |
+|---|---|---|---|
+| 指标（2 万活跃序列） | 3 B | 1× | 0.3 GB |
+| 日志（2 条 × 500B） | 1000 B | 341× | 86.4 GB |
+| 链路（10 span × 500B，全采样） | 5000 B | 1705× | 432.0 GB |
+| 链路（同上，1% 采样） | 50 B | 17× | 4.3 GB |
+
+| 30 天存储（压缩 + 副本后） | 量 |
+|---|---|
+| 日志（压缩 5×、2 副本） | 1.04 TB |
+| 链路全采样（压缩 3×） | 4.32 TB |
+| 链路 1% 采样（压缩 3×） | 43.2 GB |
+| 指标 2 万序列 | 7.6 GB |
+| 指标 200 万序列（多一个只有 100 取值的标签） | 760.3 GB |
+
+（指标按 Prometheus 3.5.0 实测 2.2 B/样本；日志按 2 条×500B、压缩 5×；链路按 10 span×500B、压缩 3×。后两者的常数是量级假设。）
+
+==================================================
+二、生产版：一个基数可控的 Go 指标服务
+==================================================
+$ go run ./service -addr :9101
+serving :9101 series=200 (route=5 code=4 region=10 tenant=1)
+$ go run ./service -addr :9102 -tenant-count 100
+serving :9102 series=20000 (route=5 code=4 region=10 tenant=100)
+$ go run ./service -addr :9103 -tenant-count 1000
+serving :9103 series=200000 (route=5 code=4 region=10 tenant=1000)
+
+$ curl -s localhost:9101/metrics | grep -c '^order_requests_total'
+200
+$ curl -s localhost:9102/metrics | grep -c '^order_requests_total'
+20000
+$ curl -s localhost:9103/metrics | wc -c
+15676170
+
+==================================================
+三、Prometheus 3.5.0：保留期、基数与占用（抓取约 13 分钟后）
+启动参数：--storage.tsdb.retention.time=15d --storage.tsdb.retention.size=200GB
+==================================================
+$ curl -s localhost:9090/api/v1/status/flags | tr ',' '\n' | grep retention
+"storage.agent.retention.max-time":"0s"
+"storage.agent.retention.min-time":"0s"
+"storage.tsdb.retention.size":"200GiB"
+"storage.tsdb.retention.time":"15d"
+
+$ curl -s localhost:9090/api/v1/status/tsdb | python3 -c 'import json,sys; d=json.load(sys.stdin)["data"]; print(*d["seriesCountByMetricName"][:10], sep="\n")'
+{'name': 'order_requests_total', 'value': 20200}
+{'name': 'prometheus_http_requests_total', 'value': 56}
+{'name': 'prometheus_http_request_duration_seconds_bucket', 'value': 40}
+{'name': 'prometheus_http_response_size_bytes_bucket', 'value': 36}
+{'name': 'prometheus_sd_kubernetes_events_total', 'value': 18}
+{'name': 'net_conntrack_dialer_conn_failed_total', 'value': 16}
+{'name': 'prometheus_tsdb_compaction_duration_seconds_bucket', 'value': 15}
+{'name': 'prometheus_target_sync_length_seconds', 'value': 15}
+{'name': 'prometheus_tsdb_compaction_chunk_samples_bucket', 'value': 13}
+{'name': 'prometheus_tsdb_compaction_chunk_size_bytes_bucket', 'value': 13}
+
+$ curl -s 'localhost:9090/api/v1/query?query=prometheus_tsdb_head_series'
+（结果）20873
+$ curl -s 'localhost:9090/api/v1/query?query=prometheus_tsdb_head_samples_appended_total'
+（结果）[('float', '1020806'), ('histogram', '0')]
+$ docker exec prom501 du -sh /prometheus
+6.6M	/prometheus
+$ docker exec vm501 du -sh /victoria-metrics-data
+5.2M	/victoria-metrics-data
+
+（order_requests_total 20200 条 = 低基数目标 200 + 高基数目标 20000；其余约 670 条为 Prometheus 自身与抓取元数据。）
+
+==================================================
+四、后端成本对比：同一批样本分别压进 Prometheus 块与 VictoriaMetrics
+工具：scripts/gen_dataset.py 生成同一批样本；Prometheus 用
+promtool tsdb create-blocks-from openmetrics 建块后 du；VM 用
+POST /api/v1/import/prometheus 导入、/internal/force_flush 刷盘后 du。
+==================================================
+数据集 A：200 条序列 × 5760 个点（15s×1 天，整数计数器）= 1,152,000 样本
+  Prometheus 块：2436 KB = 2,494,464 B → 2.17 B/样本（chunks 2,106,279 B + index 235,860 B）
+  VictoriaMetrics：664 KB = 679,936 B → 0.59 B/样本
+数据集 B：20,000 条序列 × 96 个点（900s×1 天，整数计数器）= 1,920,000 样本
+  Prometheus 块：23732 KB = 24,301,568 B → 12.66 B/样本（chunks 9,528,203 B + index 14,621,698 B）
+  VictoriaMetrics：4456 KB = 4,562,944 B → 2.38 B/样本
+
+读法：数据集 A 每条序列样本多，2.17 B/样本就是正文算例里“2.2 B/样本”的来源；
+数据集 B 每条序列只有 96 个点，Prometheus 的 14.6 MB 索引占了 60%，说明高基数
+先贵在索引；稳态长时间保留时索引会摊薄，但序列数 ×100 的结论不变。
+
+==================================================
+五、失败路径：20 万序列 + 100ms 抓取超时
+（configs/prometheus-timeout.yml，scripts/timeout-demo.sh）
+==================================================
+$ curl -s localhost:9103/metrics | wc -c
+15676170
+$ curl -s 'localhost:9091/api/v1/targets' | python3 ...
+health: down
+lastError: Get "http://host.docker.internal:9103/metrics": context deadline exceeded
+lastScrapeDuration: 0.117732625
+$ curl -s 'localhost:9091/api/v1/query?query=up'
+up= 0
+
+==================================================
+六、收回（scripts/down.sh）
+==================================================
+$ bash scripts/down.sh
+cleaned: containers and volumes removed

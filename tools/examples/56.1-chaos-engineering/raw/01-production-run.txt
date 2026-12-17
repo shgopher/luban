@@ -1,0 +1,64 @@
+### env
+docker=29.9.2
+NAME                                       READY   STATUS    RESTARTS   AGE     IP          NODE           NOMINATED NODE   READINESS GATES
+chaos-controller-manager-966b5b966-f8qkd   1/1     Running   0          8m55s   10.42.0.7   6bdad3d3cfe9   <none>           <none>
+chaos-daemon-bnbv2                         1/1     Running   0          8m54s   10.42.0.8   6bdad3d3cfe9   <none>           <none>
+NAME      	NAMESPACE 	REVISION	UPDATED                             	STATUS  	CHART           	APP VERSION
+chaos-mesh	chaos-mesh	2       	2026-12-17 16:29:05.548105 +0800 CST	deployed	chaos-mesh-2.8.8	2.8.8      
+
+### run
+namespace/prod created
+deployment.apps/nginx created
+service/nginx created
+deployment.apps/nginx condition met
+pod/curl created
+pod/curl condition met
+== 1. 基线 ==
+0.001329
+0.001549
+0.001084
+0.001002
+0.001435
+0.000926
+0.000809
+0.001096
+0.001185
+0.001001
+== 2. 注入 200ms 延迟 ==
+networkchaos.chaos-mesh.org/order-delay created
+[{"status":"True","type":"Selected"},{"status":"True","type":"AllInjected"},{"status":"False","type":"AllRecovered"},{"status":"False","type":"Paused"}]
+0.403247
+0.351029
+0.437871
+0.366695
+0.442185
+0.379711
+0.441207
+0.383894
+0.420544
+0.411346
+== 3. 删 CR 恢复 ==
+networkchaos.chaos-mesh.org "order-delay" deleted from chaos-mesh namespace
+0.001247
+0.001289
+0.000898
+0.001168
+0.000839
+0.000686
+0.000951
+0.001750
+0.001080
+0.000906
+== 4. 错 selector：没有选中 Pod ==
+networkchaos.chaos-mesh.org/order-delay created
+[{"status":"False","type":"Selected"},{"status":"False","type":"AllInjected"},{"status":"False","type":"AllRecovered"},{"status":"False","type":"Paused"}]
+  Normal   FinalizerInited  5s    initFinalizers  Finalizer has been inited
+  Normal   Started          5s    desiredphase    Experiment has started
+  Normal   Updated          5s    initFinalizers  Successfully update finalizer of resource
+  Normal   Updated          5s    desiredphase    Successfully update desiredPhase of resource
+  Warning  Failed           5s    records         Failed to select targets: no pod is selected
+  Warning  Failed           5s    records         Failed to select targets: no pod is selected
+0.003653
+0.002451
+0.001450
+networkchaos.chaos-mesh.org "order-delay" deleted from chaos-mesh namespace

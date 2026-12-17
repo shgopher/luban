@@ -1,0 +1,27 @@
+go version go1.24.13 linux/amd64
+① expand：加新列（可空）+ 部署双写代码
+   schema=expanded old=true new=true dualWrite=true
+   新写入会同时写两列；历史 8 行仍是 NULL，等下一步回填
+
+② migrate：分批回填历史行（batch=3，可重入、可断点续跑）
+   batch 1-3 写入 3 行，累计 3/8
+   batch 4-6 写入 3 行，累计 6/8
+   batch 7-8 写入 2 行，累计 8/8
+   重跑第一批写入 0 行（幂等）；校验 null_new=0 mismatch=0
+
+③ 非法顺序：回填后、切读前就想 contract
+   REFUSED：旧代码仍在读/写 email 列，删列会让它立刻报 1054 Unknown column
+
+④ 切读：读走新列，双写继续（仍可退回到读旧列）
+   schema=read-new read=new dualWrite=true
+
+⑤ 停旧写：旧列不再写入（回滚开始变贵的点）
+   ⚠ 此后新写入的行旧列为 NULL，回退到旧代码前必须先把新列补回旧列
+
+⑥ contract：删旧列（不可逆，必须等旧代码下线 + 回滚窗口结束 + 有备份）
+   schema=contracted old=false new=true
+
+回填耗时估算（按 5,000 行/秒）：
+   1000000 行 → 3.3 分钟
+   100000000 行 → 5.6 小时
+   1000000000 行 → 55.6 小时

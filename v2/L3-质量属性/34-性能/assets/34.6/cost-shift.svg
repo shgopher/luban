@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="960" height="460" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="24" font-weight="700" fill="#172033">性能反模式的总纲：局部优化，账单转给别处</text>
+  <text x="40" y="80" font-size="14" fill="#667085">不要只问「这段代码快不快」，要问「成本被转去哪了」；左边每一行都是优化，右边都是账单</text>
+  <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#172033"/></marker></defs>
+  <text x="60" y="118" font-size="12" fill="#667085" font-weight="400" text-anchor="start">局部看起来</text>
+  <text x="360" y="118" font-size="12" fill="#667085" font-weight="400" text-anchor="start">成本实际转给谁</text>
+  <text x="690" y="118" font-size="12" fill="#667085" font-weight="400" text-anchor="start">你在报表上看到</text>
+  <rect x="40" y="136" width="260" height="48" rx="10" fill="#0f766e" fill-opacity="0.08" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="170" y="165" font-size="13" fill="#0f766e" font-weight="500" text-anchor="middle">少查一行 / 少算一次</text>
+  <rect x="350" y="136" width="270" height="48" rx="10" fill="#b45309" fill-opacity="0.08" stroke="#b45309" stroke-width="1.5"/>
+  <text x="485" y="165" font-size="13" fill="#b45309" font-weight="500" text-anchor="middle">下游多查 100 次</text>
+  <rect x="680" y="136" width="240" height="48" rx="10" fill="#1d4ed8" fill-opacity="0.08" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="800" y="165" font-size="13" fill="#1d4ed8" font-weight="500" text-anchor="middle">本服务 5ms，DB 50%</text>
+  <line x1="304" y1="160" x2="344" y2="160" stroke="#667085" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="624" y1="160" x2="674" y2="160" stroke="#667085" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="40" y="202" width="260" height="48" rx="10" fill="#0f766e" fill-opacity="0.08" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="170" y="231" font-size="13" fill="#0f766e" font-weight="500" text-anchor="middle">加一层缓存</text>
+  <rect x="350" y="202" width="270" height="48" rx="10" fill="#b45309" fill-opacity="0.08" stroke="#b45309" stroke-width="1.5"/>
+  <text x="485" y="231" font-size="13" fill="#b45309" font-weight="500" text-anchor="middle">下一次请求读到旧值</text>
+  <rect x="680" y="202" width="240" height="48" rx="10" fill="#1d4ed8" fill-opacity="0.08" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="800" y="231" font-size="13" fill="#1d4ed8" font-weight="500" text-anchor="middle">命中率 95%，一致性投诉</text>
+  <line x1="304" y1="226" x2="344" y2="226" stroke="#667085" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="624" y1="226" x2="674" y2="226" stroke="#667085" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="40" y="268" width="260" height="48" rx="10" fill="#0f766e" fill-opacity="0.08" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="170" y="297" font-size="13" fill="#0f766e" font-weight="500" text-anchor="middle">失败就重试</text>
+  <rect x="350" y="268" width="270" height="48" rx="10" fill="#b45309" fill-opacity="0.08" stroke="#b45309" stroke-width="1.5"/>
+  <text x="485" y="297" font-size="13" fill="#b45309" font-weight="500" text-anchor="middle">最内层挨 27 倍流量</text>
+  <rect x="680" y="268" width="240" height="48" rx="10" fill="#1d4ed8" fill-opacity="0.08" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="800" y="297" font-size="13" fill="#1d4ed8" font-weight="500" text-anchor="middle">成功率 99.9%，然后雪崩</text>
+  <line x1="304" y1="292" x2="344" y2="292" stroke="#667085" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="624" y1="292" x2="674" y2="292" stroke="#667085" stroke-width="1.8" marker-end="url(#arr)"/>
+  <rect x="40" y="334" width="260" height="48" rx="10" fill="#0f766e" fill-opacity="0.08" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="170" y="363" font-size="13" fill="#0f766e" font-weight="500" text-anchor="middle">把循环拆成并发</text>
+  <rect x="350" y="334" width="270" height="48" rx="10" fill="#b45309" fill-opacity="0.08" stroke="#b45309" stroke-width="1.5"/>
+  <text x="485" y="363" font-size="13" fill="#b45309" font-weight="500" text-anchor="middle">下游连接池被瞬间打满</text>
+  <rect x="680" y="334" width="240" height="48" rx="10" fill="#1d4ed8" fill-opacity="0.08" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="800" y="363" font-size="13" fill="#1d4ed8" font-weight="500" text-anchor="middle">QPS 涨了，错误率也涨了</text>
+  <line x1="304" y1="358" x2="344" y2="358" stroke="#667085" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="624" y1="358" x2="674" y2="358" stroke="#667085" stroke-width="1.8" marker-end="url(#arr)"/>
+  <text x="40" y="428" font-size="12" fill="#0f766e" font-weight="400" text-anchor="start">三问：成本去哪了？谁来还？什么时候还？——答得出来，改法通常也跟着出来了。</text>
+</svg>

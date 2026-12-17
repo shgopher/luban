@@ -1,0 +1,30 @@
+== A: amtool config routes test (good) ==
+incident-bot
+== A: 4 条 critical 告警（service=payment） ==
+200
+200
+200
+200
+== A: Alertmanager 收到的告警 ==
+"state":"active"}
+"labels":{"alertname":"PayQueueBacklog"
+"service":"payment"
+"state":"active"}
+"labels":{"alertname":"PaySuccessLow"
+"service":"payment"
+"state":"active"}
+"labels":{"alertname":"PayDBTimeout"
+"service":"payment"
+"state":"active"}
+"labels":{"alertname":"PayLatencyHigh"
+"service":"payment"
+== A: bot 日志 ==
+事故编排器启动 addr=:8080 data=/data/incidents.jsonl 已有事故=0
+[08:25:27] 创建事故 INC-20261217-001 级别=S1 service=payment 告警数=1
+【S1 事故】影响：40% 用户支付失败（10:02 起）｜当前动作：回滚 10:00 的发布｜下次更新：T+15 分钟
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=2 alert=PayLatencyHigh
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=3 alert=PayQueueBacklog
+[08:25:27] 重复告警并入 INC-20261217-001 service=payment 告警数=4 alert=PaySuccessLow
+== A: bot 状态页 ==
+{"incidents":[{"id":"INC-20261217-001","severity":"S1","service":"payment","ic":"oncall-payment","comms_min":15,"status_page":true,"impact":"40% 用户支付失败（10:02 起）","action":"回滚 10:00 的发布","next_update":"T+15 分钟","alerts":["PayDBTimeout","PayLatencyHigh","PayQueueBacklog","PaySuccessLow"],"created_at":"08:25:27"}]}
+

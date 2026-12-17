@@ -1,0 +1,19 @@
+TAG_SORT_GIT=v1.4.0-rc.2 TAG_SORT_SEMVER=v1.4.0（按 semver 取正式版）
+COMMITS=7 BREAKING=1 FEAT=3 FIX=2
+VERSION=v1.4.0 -> v2.0.0
+DRY_RUN=1 未写文件（-apply 才写）
+## [2.0.0]
+
+### Added
+- 支持批量导出 CSV
+- 支持异步任务取消
+- 删除 /v1/export 旧接口（迁移：改用 POST /v2/exports）
+
+### Fixed
+- 修复中文文件名乱码
+- 令牌刷新失败时不再强退
+
+### Changed (BREAKING)
+- 删除 /v1/export 旧接口（迁移：改用 POST /v2/exports）
+VERDICT=PASS EXIT=0
+EXIT=0

@@ -1,0 +1,41 @@
+# 环境：远程 Ubuntu 24.04.1 / Go 1.24.5 linux/amd64
+# 目录：/root/luban515-20261216/mvs/app
+# GOPROXY=file:///root/luban515-20261216/mvs/proxy  GOSUMDB=off
+
+$ go version
+go version go1.24.5 linux/amd64
+
+$ go mod tidy        # go.mod 初始 require a v1.2.0 / b v1.1.0
+go: downloading example.com/a v1.2.0
+go: downloading example.com/b v1.1.0
+
+$ cat go.mod
+module example.com/app
+
+go 1.21
+
+require (
+	example.com/a v1.2.0
+	example.com/b v1.1.0
+	example.com/c v1.4.0
+)
+
+$ go list -m all
+example.com/app
+example.com/a v1.2.0
+example.com/b v1.1.0
+example.com/c v1.4.0
+example.com/d v1.0.0
+
+$ go mod graph | grep -v "go@" | grep -v toolchain
+example.com/app example.com/a@v1.2.0
+example.com/app example.com/b@v1.1.0
+example.com/app example.com/c@v1.4.0
+example.com/a@v1.2.0 example.com/c@v1.3.0
+example.com/b@v1.1.0 example.com/c@v1.4.0
+example.com/c@v1.4.0 example.com/d@v1.0.0
+
+$ go build -o /tmp/app515 . && /tmp/app515
+app built with MVS-selected modules
+
+# 结论：a 要 c@1.3.0、b 要 c@1.4.0，最终选中 c@1.4.0（取最大值），符合 MVS。

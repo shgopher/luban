@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="t d">
+  <title id="t">流水线平台与垂直业务平台的边界：平台只编排，专业能力由原子接入</title>
+  <desc id="d">中间是流水线平台，负责编排、执行、可视化、记录；左右是垂直业务平台（测试、代码质量、发布、数据库变更），以原子的形式接入平台。平台不实现垂直能力，只提供原子与接口规范。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="28" font-family="sans-serif" font-size="14" fill="#b45309">平台只编排，不替代——一旦平台开始实现某个垂直能力，接入生态就开始萎缩</text>
+
+  <rect x="200" y="52" width="280" height="256" rx="14" fill="#ecfdf5" stroke="#0f766e" stroke-width="2"/>
+  <text x="222" y="78" font-family="sans-serif" font-size="15" fill="#0f766e" font-weight="bold">流水线平台</text>
+  <g font-family="sans-serif" font-size="13" fill="#065f46">
+    <rect x="222" y="92" width="236" height="40" rx="8" fill="#0f766e"/>
+    <text x="234" y="117" fill="#ffffff">编排：阶段 / 步骤怎么跑</text>
+    <rect x="222" y="140" width="236" height="40" rx="8" fill="#0f766e"/>
+    <text x="234" y="165" fill="#ffffff">执行：调度资源池跑原子</text>
+    <rect x="222" y="188" width="236" height="40" rx="8" fill="#0f766e"/>
+    <text x="234" y="213" fill="#ffffff">可视化：看板显示真实执行</text>
+    <rect x="222" y="236" width="236" height="40" rx="8" fill="#0f766e"/>
+    <text x="234" y="261" fill="#ffffff">记录：快照 / 日志 / 结果</text>
+  </g>
+
+  <g font-family="sans-serif" font-size="13" fill="#ffffff">
+    <rect x="24" y="80" width="132" height="46" rx="9" fill="#1d4ed8"/>
+    <text x="38" y="100">测试平台</text><text x="38" y="117" fill="#dbeafe" font-size="11">执行测试</text>
+    <rect x="24" y="150" width="132" height="46" rx="9" fill="#1d4ed8"/>
+    <text x="38" y="170">代码质量平台</text><text x="38" y="187" fill="#dbeafe" font-size="11">静态扫描</text>
+    <rect x="24" y="220" width="132" height="46" rx="9" fill="#1d4ed8"/>
+    <text x="38" y="240">发布平台</text><text x="38" y="257" fill="#dbeafe" font-size="11">部署上线</text>
+    <rect x="524" y="80" width="132" height="46" rx="9" fill="#1d4ed8"/>
+    <text x="538" y="100">数据库变更</text><text x="538" y="117" fill="#dbeafe" font-size="11">DDL 执行</text>
+    <rect x="524" y="150" width="132" height="46" rx="9" fill="#1d4ed8"/>
+    <text x="538" y="170">安全扫描</text><text x="538" y="187" fill="#dbeafe" font-size="11">漏洞检测</text>
+    <rect x="524" y="220" width="132" height="46" rx="9" fill="#1d4ed8"/>
+    <text x="538" y="240">自定义系统</text><text x="538" y="257" fill="#dbeafe" font-size="11">三个接口接入</text>
+  </g>
+  <g stroke="#b45309" stroke-width="2" stroke-dasharray="5 3" fill="none">
+    <path d="M156 103 L200 130"/>
+    <path d="M156 173 L200 160"/>
+    <path d="M156 243 L200 220"/>
+    <path d="M480 130 L524 103"/>
+    <path d="M480 160 L524 173"/>
+    <path d="M480 220 L524 243"/>
+  </g>
+  <text x="150" y="318" font-family="sans-serif" font-size="12" fill="#b45309">「原子」= 一次独立任务：输入参数 → 输出结果，无隐式上下文</text>
+  <text x="150" y="338" font-family="sans-serif" font-size="12" fill="#57534e">接入方式：垂直平台以插件或接口把能力暴露成原子，平台提供原子规范</text>
+</svg>

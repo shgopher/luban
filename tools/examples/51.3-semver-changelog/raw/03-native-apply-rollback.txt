@@ -1,0 +1,30 @@
+### NATIVE APPLY (fresh dir apply-1797421845)
+TAG_SORT_GIT=v1.4.0-rc.2 TAG_SORT_SEMVER=v1.4.0（按 semver 取正式版）
+COMMITS=7 BREAKING=1 FEAT=3 FIX=2
+VERSION=v1.4.0 -> v2.0.0
+APPLY=ok CHANGELOG.sha256_12=ab81754a1d6f
+## [2.0.0]
+
+### Added
+- 支持批量导出 CSV
+- 支持异步任务取消
+- 删除 /v1/export 旧接口（迁移：改用 POST /v2/exports）
+
+### Fixed
+- 修复中文文件名乱码
+- 令牌刷新失败时不再强退
+
+### Changed (BREAKING)
+- 删除 /v1/export 旧接口（迁移：改用 POST /v2/exports）
+
+VERDICT=PASS EXIT=0
+EXIT=0
+### CHANGELOG SHA
+ab81754a1d6f74d0158b81e2b906ce649d6e6a6d5f8c06b55641a7b4e1d7498f  CHANGELOG.md
+### ROLLBACK
+ROLLBACK=ok REMOVED=1（回到 apply 前没有 CHANGELOG.md 的状态）
+VERDICT=PASS EXIT=0
+EXIT=0
+### AFTER ROLLBACK
+ls: cannot access 'CHANGELOG.md': No such file or directory
+CHANGELOG.md 不存在，已回到 apply 前状态

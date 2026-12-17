@@ -1,0 +1,28 @@
+# Go go version go1.27.1 linux/amd64
+# staticcheck staticcheck 2026.2.2 (0.8.2)
+# golangci-lint golangci-lint has version 2.15.0 built with go1.27.0 from 25c5369a on 2026-10-16T11:03:09Z
+
+$ go vet ./...
+EXIT=0
+
+$ staticcheck -f stylish ./...
+/work/checkout/coupon.go
+  (5, 35)  SA1000  error parsing regexp: missing closing ]: `[A-Z0-9-{2,16}$`
+  (9, 2)   SA5000  assignment to nil map
+
+ ✖ 2 problems (2 errors, 0 warnings, 0 ignored)
+EXIT=1
+
+$ golangci-lint config verify
+EXIT=0
+
+$ golangci-lint run ./...
+checkout/coupon.go:5:35: SA1000: error parsing regexp: missing closing ]: `[A-Z0-9-{2,16}$` (staticcheck)
+var couponRE = regexp.MustCompile("^[A-Z0-9-{2,16}$") // 量词写错位置
+                                  ^
+checkout/coupon.go:9:2: SA5000: assignment to nil map (staticcheck)
+	local[code] = true // nil map 写入：第一次调用就 panic
+	^
+2 issues:
+* staticcheck: 2
+EXIT=1

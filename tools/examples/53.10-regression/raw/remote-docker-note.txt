@@ -1,0 +1,9 @@
+# 远程 Docker 验证尝试记录（2026-12-16）
+
+按用户优先级，先在远程 Ubuntu 24.04.1（Docker 29.10.2）用 golang:1.24.5-alpine 跑生产版门禁交叉验证。
+
+- 远程原生 Go 1.24.5 已完整跑通（见 remote-native.txt）。
+- 远程容器 `luban5310-docker`（`docker run --rm --network none`，挂载 /root/luban5310-20261216）启动后卡在第一步 `go test -json ./order` 的标准库首次编译（进程停在 `/usr/local/go/pkg/tool/linux_amd64/compile ... syscall`）。
+- 当时宿主 `uptime` load average 18.47→21.05，可用内存 915MB，15 users——宿主被其他任务抢占，容器 CPU 12% 但编译停滞超过 4 分钟。一次等待 SSH 命令被 OOM 杀掉（exit 137）。
+- 结论：远程 Docker 在本时段无法完成编译，非代码问题（同一份代码在远程原生与本地 Docker 均逐字通过）。已只删除本次自建容器 `luban5310-docker`，未动远程既有容器、镜像、目录或数据。
+- 按用户授权退路，改在本地 Docker 29.9.2 / `golang:1.24.5-alpine` 完成交叉验证（见 local-docker.txt），退出码序列 1/0/1/0/1/2 与远程原生逐字一致。

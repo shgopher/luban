@@ -1,0 +1,21 @@
+== 失败路径一：脏数据被 CHECK 约束拦下 ==
+Error: stepping, CHECK constraint failed: principal > 0 (19)
+Error: stepping, CHECK constraint failed: exposure BETWEEN 1 AND 5 (19)
+Error: stepping, CHECK constraint failed: kind IN ('code','arch','test','ops','doc') (19)
+
+== 失败路径二：账龄由 opened_at 现算，换 as_of 分数自动涨 ==
+as_of       age_months  score
+----------  ----------  -----
+2026-12-17  18          3.28 
+2027-06-17  24          3.75 
+
+== 失败路径三：利息填 0 的债排在最后 ==
+id        title       principal  interest  exposure  age_months  score  decision
+--------  ----------  ---------  --------  --------  ----------  -----  --------
+DEBT-014  支付回调重复扣款    8.0        3.0       5         18          3.28   本季度还    
+DEBT-021  集成测试 flaky  5.0        2.0       4         12          2.4    本季度还    
+DEBT-027  配置漂移        3.0        1.5       3         6           1.88   本季度还    
+DEBT-009  鉴权模型双轨      20.0       4.0       4         30          1.8    本季度还    
+DEBT-018  缺少 runbook  4.0        1.0       2         20          0.92   本季度还    
+DEBT-003  单体模块边界混乱    60.0       6.0       3         40          0.8    下季度再做   
+DEBT-099  利息没量化的债     5.0        0.0       5         6           0.0    下季度再做   

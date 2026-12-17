@@ -1,0 +1,51 @@
+=== 1. 三节点安装插件、写入 MGR 配置并清空初始化 GTID ===
+mgr1 configured
+mgr2 configured
+mgr3 configured
+=== 2. 引导 mgr1，再加入 mgr2/mgr3 ===
+--- mgr1 members ---
+mgr1	3306	ONLINE	PRIMARY
+mgr2	3306	ONLINE	SECONDARY
+mgr3	3306	ONLINE	SECONDARY
+--- mgr2 members ---
+mgr1	3306	ONLINE	PRIMARY
+mgr2	3306	ONLINE	SECONDARY
+mgr3	3306	ONLINE	SECONDARY
+--- mgr3 members ---
+mgr1	3306	ONLINE	PRIMARY
+mgr2	3306	ONLINE	SECONDARY
+mgr3	3306	ONLINE	SECONDARY
+=== 3. 主节点写入，从节点只读复制 ===
+1	a
+2	b
+--- mgr2 ---
+1	2
+--- mgr3 ---
+1	2
+--- mgr2 写（预期被 super_read_only 拒绝） ---
+ERROR 1290 (HY000) at line 1: The MySQL server is running with the --super-read-only option so it cannot execute this statement
+=== 4. 杀掉主节点 mgr1，观察选主 ===
+elect new primary after ~22s
+--- mgr2 members ---
+mgr2	3306	ONLINE	PRIMARY
+mgr3	3306	ONLINE	SECONDARY
+--- mgr3 members ---
+mgr2	3306	ONLINE	PRIMARY
+mgr3	3306	ONLINE	SECONDARY
+new primary = mgr2
+1	a
+2	b
+3	after-failover
+--- mgr3 读到 ---
+1	a
+2	b
+3	after-failover
+=== 5. 重启 mgr1 并重新加入 ===
+--- mgr2 看到的成员 ---
+mgr1	3306	ONLINE	SECONDARY
+mgr2	3306	ONLINE	PRIMARY
+mgr3	3306	ONLINE	SECONDARY
+--- mgr1 重入后读取 ---
+1	a
+2	b
+3	after-failover

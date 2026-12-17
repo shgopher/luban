@@ -1,0 +1,6 @@
+# 失败路径1：GOPROXY=off + 空 cache（GOMODCACHE=/root/luban515-20261216/mvs/offcache）
+
+$ GOMODCACHE=$CACHE2 GOPROXY=off go mod download example.com/a@v1.2.0
+go: example.com/a@v1.2.0: module lookup disabled by GOPROXY=off
+
+# 结论：代理关掉且本地无缓存时，构建在下载阶段就失败，不会静默用旧版本。

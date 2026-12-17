@@ -1,0 +1,11 @@
+① 加字段：旧客户端读 v2 默认忽略未知字段 → 兼容
+  old 读 v2: {ID:A1 Amount:100} err=<nil>
+② 加字段 + 严格模式：旧客户端 DisallowUnknownFields → 不兼容
+  strict old 读 v2: err=json: unknown field "currency"
+③ 新客户端读 v1：缺 currency → 反序列化不报错，但值不完整
+  new 读 v1: {ID:A1 Amount:100 Currency:} err=<nil> → 需要应用层校验 currency 非空
+④ 改字段名：旧客户端读不到值，静默变 0 → 最危险
+  old 读改名后的 JSON: {ID:A1 Amount:0} err=<nil>
+⑤ 可移植性：业务代码只依赖 objectStore 接口，换存储实现不改业务
+  本地实现: ok
+  云端实现: enc:ok

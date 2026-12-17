@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-labelledby="t d">
+  <title id="t">门禁位置：PR 只跑 2 分钟冒烟，全量 e2e 放到主分支定时跑</title>
+  <desc id="d">左侧是 PR 路径：lint、build、unit 之后只跑 2 分钟冒烟；右侧是主分支路径：每 30 分钟跑一次 10 分钟全量 e2e，失败就回滚兜底。机时从 1530 分钟每天降到 466 分钟每天。</desc>
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <text x="18" y="26" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#0f766e">同一个 e2e，放的位置不同，账单完全不同</text>
+
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#1d4ed8">
+    <rect x="18" y="50" width="300" height="212" rx="8" fill="#1d4ed8" opacity="0.06"/>
+    <text x="32" y="72" font-weight="700">PR 路径（每个 PR 都要快）</text>
+    <rect x="32" y="86" width="60" height="26" rx="5" fill="#1d4ed8" opacity="0.2"/>
+    <text x="42" y="103">lint 1.5</text>
+    <path d="M94 99 H110" stroke="#1d4ed8" marker-end="url(#a)"/>
+    <rect x="112" y="86" width="60" height="26" rx="5" fill="#1d4ed8" opacity="0.2"/>
+    <text x="122" y="103">build 4</text>
+    <path d="M174 99 H190" stroke="#1d4ed8" marker-end="url(#a)"/>
+    <rect x="192" y="86" width="60" height="26" rx="5" fill="#1d4ed8" opacity="0.2"/>
+    <text x="202" y="103">unit 6</text>
+    <path d="M254 99 H270" stroke="#1d4ed8" marker-end="url(#a)"/>
+    <rect x="272" y="84" width="34" height="28" rx="5" fill="#0f766e" opacity="0.25"/>
+    <text x="277" y="102">冒烟</text>
+    <text x="32" y="140">只跑「坏了就一定红」的三条：登录、下单、支付</text>
+    <text x="32" y="164" font-size="14" font-weight="700" fill="#0f766e">≈ 11.0 分钟/PR 反馈</text>
+    <text x="32" y="190">机时：153 × 2 = 306 分钟/天</text>
+    <text x="32" y="222" fill="#b45309">代价：冒烟覆盖有限，主分支可能带病</text>
+  </g>
+
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#b45309">
+    <rect x="346" y="50" width="316" height="212" rx="8" fill="#b45309" opacity="0.06"/>
+    <text x="360" y="72" font-weight="700">主分支路径（守住合并后的结果）</text>
+    <rect x="360" y="88" width="120" height="28" rx="5" fill="#b45309" opacity="0.2"/>
+    <text x="370" y="106">每 30 分钟全量 e2e</text>
+    <path d="M482 102 H500" stroke="#b45309" marker-end="url(#ab)"/>
+    <rect x="502" y="88" width="140" height="28" rx="5" fill="#b45309" opacity="0.2"/>
+    <text x="512" y="106">失败 → 回滚兜底</text>
+    <text x="360" y="146">8 小时里 16 次 × 10 分钟 = 160 分钟/天</text>
+    <text x="360" y="170" font-size="14" font-weight="700" fill="#0f766e">合计 306 + 160 = 466 分钟/天</text>
+    <text x="360" y="198" fill="#b45309">对比：每个 PR 全量 e2e = 1530 分钟/天</text>
+    <text x="360" y="228" fill="#1d4ed8">合并队列另算：它买「各自绿、合起来也绿」</text>
+  </g>
+
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#1d4ed8"/></marker>
+    <marker id="ab" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#b45309"/></marker>
+  </defs>
+
+  <text x="18" y="292" font-family="system-ui,sans-serif" font-size="12" fill="#0f766e">机时降约 70%，PR 反馈从 17 分钟降到 11 分钟；代价是主分支最多带病 30 分钟</text>
+  <text x="18" y="314" font-family="system-ui,sans-serif" font-size="10" fill="#1d4ed8">数字来自 tools/examples/52.4-pipeline-time/principle/main.go（seed 42）</text>
+</svg>

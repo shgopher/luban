@@ -1,0 +1,28 @@
+go version go1.24.13 linux/amd64
+原理版：升级路径是时间盒（每层 5 分钟，超时无人 ack 就叫下一层）
+输入：4 层 primary → secondary → manager → director；ackTimeout=5 分钟
+
+== INC-1 P1 开始（02:00）==
+  + 0min  page primary(order)         首轮
+  + 3min  primary(order) ack，停止升级
+
+== INC-2 P0 开始（02:00）==
+  + 0min  page primary(order)         首轮
+  + 5min  page secondary(platform)    上一位未 ack，升级
+  +10min  page manager                上一位未 ack，升级
+  +12min  secondary(platform) ack，停止升级
+
+== INC-3 P0 开始（03:20）==
+  + 0min  page primary(order)         首轮
+  + 5min  page secondary(platform)    上一位未 ack，升级
+  +10min  page manager                上一位未 ack，升级
+  +15min  page director               上一位未 ack，升级
+  无人 ack：四层都叫过，仍未接 → 触发备用流程（二线负责人/事故响应）
+
+== 值班负荷 ==
+  primary(order)         3 次
+  secondary(platform)    2 次
+  manager                2 次
+  director               1 次
+  本班次共 8 次呼叫（3 起事故，5 次升级）
+  判据：夜班 >1 次/班、或 >20% 的呼叫无人立即接，就要改路由/阈值/排班

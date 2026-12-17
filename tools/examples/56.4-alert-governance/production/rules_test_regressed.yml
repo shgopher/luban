@@ -1,0 +1,36 @@
+rule_files:
+  - rules-regressed.yml
+
+evaluation_interval: 10s
+
+tests:
+  # 该响：10% 的 5xx 持续 30 秒，第 30 秒时 CheckoutHighErrorRate 应为 firing
+  - interval: 10s
+    input_series:
+      - series: 'http_requests_total{service="checkout",code="500"}'
+        values: '0+10x10'
+      - series: 'http_requests_total{service="checkout",code="200"}'
+        values: '0+90x10'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: CheckoutHighErrorRate
+        exp_alerts:
+          - exp_labels:
+              severity: P1
+              team: checkout
+              runbook: https://runbooks.example.com/checkout
+            exp_annotations:
+              summary: 结算接口 5xx 比例超过 5%
+              description: 结算服务 5xx 占比已超过 5%，先看最近发布和结算依赖。
+
+  # 不该响：1% 的 5xx 低于 5% 阈值，任何时刻都不应触发
+  - interval: 10s
+    input_series:
+      - series: 'http_requests_total{service="checkout",code="500"}'
+        values: '0+1x10'
+      - series: 'http_requests_total{service="checkout",code="200"}'
+        values: '0+99x10'
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: CheckoutHighErrorRate
+        exp_alerts: []

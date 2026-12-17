@@ -1,0 +1,24 @@
+== 1. 备份 rules.yml -> rules.yml.bak.3846436 ==
+32657d88ece7d99662a701a29c8555956f40e7a3  rules.yml.bak.3846436
+== 2. 改坏：告警阈值 6 天 -> 10 天（想悄悄消警）==
+14:        expr: effort:delivery_cycle_p85_seconds > 10 * 86400
+== 3. 跑规则单测（预期 FAIL）==
+  FAILED:
+    alertname: DeliveryCycleSloBreach, time: 2m, 
+        exp:[
+            0:
+              Labels:{alertname="DeliveryCycleSloBreach", severity="warning"}
+              Annotations:{summary="P85 交付周期超过 6 天"}
+            ], 
+        got:[]
+
+
+promtool test rules 退出码 = 1
+== 4. 恢复 .bak ==
+14:        expr: effort:delivery_cycle_p85_seconds > 6 * 86400
+== 5. 再跑规则单测（预期 PASS）==
+  SUCCESS
+
+promtool test rules 退出码 = 0
+== 可退闭环：FAIL(1) -> 恢复 -> PASS(0) ==
+rollback_rc=0

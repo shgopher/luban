@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="680" height="360" role="img" aria-labelledby="t d">
+  <title id="t">四层并发检测工具的分工：每次 PR 跑轻量层，夜间跑压力层</title>
+  <desc id="d">从下到上四层：数据竞争用 -race 抓读写冲突放在每次 PR；调度压力用 -count 与 -cpu 放大偶发交错放在夜间；确定性并发用 testing/synctest 用假时钟测超时放在每次 PR；泄漏与死锁用 goleak 和 -timeout 抓残留 goroutine 与永久阻塞，PR 加夜间。</desc>
+  <rect width="680" height="360" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="16" fill="#b45309" font-weight="bold">四层并发检测各抓什么：按反馈频率分层放置</text>
+
+  <rect x="24" y="48" width="632" height="60" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="72" font-family="sans-serif" font-size="13" fill="#0f766e" font-weight="bold">① 数据竞争 · go test -race ./...</text>
+  <text x="40" y="94" font-family="sans-serif" font-size="12" fill="#334155">抓：同一变量被两个 goroutine 读写且无 happens-before ｜ 放：每次 PR ｜ 成本：约 2–20 倍时间</text>
+
+  <rect x="24" y="116" width="632" height="60" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="40" y="140" font-family="sans-serif" font-size="13" fill="#1d4ed8" font-weight="bold">② 调度压力 · -count=100 -cpu=1,2,4 -shuffle=on</text>
+  <text x="40" y="162" font-family="sans-serif" font-size="12" fill="#334155">抓：偶发交错、测试间顺序依赖 ｜ 放：夜间 ｜ 成本：分钟到小时</text>
+
+  <rect x="24" y="184" width="632" height="60" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="208" font-family="sans-serif" font-size="13" fill="#0f766e" font-weight="bold">③ 确定性并发 · testing/synctest（Go 1.25+）</text>
+  <text x="40" y="230" font-family="sans-serif" font-size="12" fill="#334155">抓：时间/超时/竞态窗口 ｜ 放：每次 PR ｜ 成本：毫秒级（假时钟不真等）</text>
+
+  <rect x="24" y="252" width="632" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="40" y="276" font-family="sans-serif" font-size="13" fill="#b45309" font-weight="bold">④ 泄漏与死锁 · goleak + -timeout</text>
+  <text x="40" y="298" font-family="sans-serif" font-size="12" fill="#334155">抓：残留 goroutine、永久阻塞 ｜ 放：PR + 夜间 ｜ 成本：低</text>
+
+  <text x="24" y="340" font-family="sans-serif" font-size="11" fill="#64748b">原则：高频门禁要快（①③④），低频门禁可重（②）；全塞进 PR 会被 || true 绕过</text>
+</svg>

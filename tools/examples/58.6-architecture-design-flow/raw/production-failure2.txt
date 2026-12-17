@@ -1,0 +1,16 @@
+2026/12/17 10:39:52 [notice] 73#73: signal process started
+== 失败路径二：只对 http_500 重试（连接失败不重试），停 backend-a ==
+<html><head><title>504 Gateway Time-out</title></head><body><center><h1>504 Gateway Time-out</h1></center><hr><center>nginx/1.27.5</center></body></html> http=504
+server=B session=NEW http=200
+server=C session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200
+server=B session=NEW http=200
+== 访问日志 ==
+2026/12/17 10:39:54 [error] 79#79: *62 upstream timed out (110: Operation timed out) while connecting to upstream, client: 172.22.0.1, server: , request: "GET / HTTP/1.1", upstream: "http://172.22.0.2:8080/", host: "127.0.0.1:18086"
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.4:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.4:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+2026/12/17 10:40:02 [notice] 87#87: signal process started

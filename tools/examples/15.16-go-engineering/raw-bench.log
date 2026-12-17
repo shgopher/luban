@@ -1,0 +1,72 @@
+# Go 1.27.1 darwin/arm64 (Apple M1), benchstat v0.0.0-20261209194708-331cfee220ce
+
+## 1) test correctness
+$ go test -run TestJoinEqual ./internal/benchdemo
+ok  	example.com/goeng/internal/benchdemo	0.287s
+
+## 2) old: out += id
+$ BENCH_IMPL=old go test -bench=BenchmarkJoin -benchmem -count=5 ./internal/benchdemo
+goos: darwin
+goarch: arm64
+pkg: example.com/goeng/internal/benchdemo
+cpu: Apple M1
+BenchmarkJoin-8   	   10000	    115573 ns/op	  640579 B/op	     398 allocs/op
+BenchmarkJoin-8   	   16120	     78993 ns/op	  640579 B/op	     398 allocs/op
+BenchmarkJoin-8   	   18028	     70366 ns/op	  640579 B/op	     398 allocs/op
+BenchmarkJoin-8   	   17642	     67469 ns/op	  640579 B/op	     398 allocs/op
+BenchmarkJoin-8   	   18362	    106279 ns/op	  640579 B/op	     398 allocs/op
+PASS
+ok  	example.com/goeng/internal/benchdemo	9.805s
+
+## 3) new: strings.Builder
+$ BENCH_IMPL=new go test -bench=BenchmarkJoin -benchmem -count=5 ./internal/benchdemo
+goos: darwin
+goarch: arm64
+pkg: example.com/goeng/internal/benchdemo
+cpu: Apple M1
+BenchmarkJoin-8   	  611937	      2590 ns/op	    8432 B/op	      10 allocs/op
+BenchmarkJoin-8   	  617648	      2552 ns/op	    8432 B/op	      10 allocs/op
+BenchmarkJoin-8   	  623884	      1941 ns/op	    8432 B/op	      10 allocs/op
+BenchmarkJoin-8   	  481364	      2257 ns/op	    8432 B/op	      10 allocs/op
+BenchmarkJoin-8   	  651594	      1899 ns/op	    8432 B/op	      10 allocs/op
+PASS
+ok  	example.com/goeng/internal/benchdemo	7.847s
+
+## 4) benchstat
+$ benchstat /tmp/bench-old.txt /tmp/bench-new.txt
+goos: darwin
+goarch: arm64
+pkg: example.com/goeng/internal/benchdemo
+cpu: Apple M1
+       │ /tmp/bench-old.txt │         /tmp/bench-new.txt          │
+       │       sec/op       │    sec/op     vs base               │
+Join-8        78.993µ ± ∞ ¹   2.257µ ± ∞ ¹  -97.14% (p=0.008 n=5)
+¹ need >= 6 samples for confidence interval at level 0.95
+
+       │ /tmp/bench-old.txt │          /tmp/bench-new.txt          │
+       │        B/op        │     B/op       vs base               │
+Join-8      625.565Ki ± ∞ ¹   8.234Ki ± ∞ ¹  -98.68% (p=0.008 n=5)
+¹ need >= 6 samples for confidence interval at level 0.95
+
+       │ /tmp/bench-old.txt │         /tmp/bench-new.txt         │
+       │     allocs/op      │  allocs/op   vs base               │
+Join-8         398.00 ± ∞ ¹   10.00 ± ∞ ¹  -97.49% (p=0.008 n=5)
+¹ need >= 6 samples for confidence interval at level 0.95
+
+## 5) benchstat -format csv (gate parsing)
+$ benchstat -format csv /tmp/bench-old.txt /tmp/bench-new.txt
+goos: darwin
+goarch: arm64
+pkg: example.com/goeng/internal/benchdemo
+cpu: Apple M1
+,/tmp/bench-old.txt,,/tmp/bench-new.txt,,,
+,sec/op,CI,sec/op,CI,vs base,P
+Join-8,7.899300000000001e-05,∞,2.257e-06,∞,-97.14%,p=0.008 n=5
+geomean,7.899299999999998e-05,,2.2569999999999985e-06,,-97.14%,
+
+,/tmp/bench-old.txt,,/tmp/bench-new.txt,,,
+# stderr:
+B7: need >= 6 samples for confidence interval at level 0.95
+D7: need >= 6 samples for confidence interval at level 0.95
+B12: need >= 6 samples for confidence interval at level 0.95
+D12: need >= 6 samples for confidence interval at level 0.95

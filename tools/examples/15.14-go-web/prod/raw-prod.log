@@ -1,0 +1,56 @@
+--- health ---
+HTTP/1.1 200 OK
+Content-Type: application/json
+X-Request-Id: req-1
+Date: Thu, 17 Dec 2026 15:55:05 GMT
+Content-Length: 16
+
+--- unauthorized ---
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json
+X-Request-Id: req-2
+Date: Thu, 17 Dec 2026 15:55:05 GMT
+Content-Length: 25
+--- login ---
+{"token":"e23afb708435ed81f4b7ac946ac0a64d"}
+--- create order ---
+Content-Length: 120
+
+{"id":1,"user_id":1,"sku":"book-1","amount":350,"idempotency_key":"k1","created_at":"2026-12-17T23:55:05.204903+08:00"}
+--- idempotent repeat ---
+{"id":1,"user_id":1,"sku":"book-1","amount":350,"idempotency_key":"k1","created_at":"2026-12-17T23:55:05.204903+08:00"}
+
+--- stats ---
+{"orders":1}
+
+--- bad json ---
+{"error":"invalid json"}
+
+--- upload ---
+{"bytes":12,"file":"webnote.txt","sha256":"2d119f1cd272958a492a144af600b9dc36531f73027b34073967345b027021b1"}
+
+--- sse ---
+id: 1
+data: order-updated-1
+
+id: 2
+data: order-updated-2
+
+--- pprof ---
+pprof http=200
+--- server log ---
+2026/12/17 23:55:04 INFO listening addr=127.0.0.1:18087
+2026/12/17 23:55:05 INFO request id=req-1 method=GET path=/healthz status=200 ms=0
+2026/12/17 23:55:05 INFO request id=req-2 method=GET path=/api/stats status=401 ms=1
+2026/12/17 23:55:05 INFO request id=req-3 method=POST path=/api/login status=200 ms=1
+
+2026/12/17 23:55:05 [31;1m/Users/shgopher/Desktop/family/luban/tools/examples/87.2-go-web/prod/main.go:176 [35;1mrecord not found
+[0m[33m[0.146ms] [34;1m[rows:0][0m SELECT * FROM `orders` WHERE idempotency_key = "k1" ORDER BY `orders`.`id` LIMIT 1
+2026/12/17 23:55:05 INFO request id=req-4 method=POST path=/api/orders status=201 ms=2
+2026/12/17 23:55:05 INFO request id=req-5 method=POST path=/api/orders status=201 ms=0
+2026/12/17 23:55:05 INFO request id=req-6 method=GET path=/api/stats status=200 ms=0
+2026/12/17 23:55:05 INFO request id=req-7 method=POST path=/api/orders status=400 ms=0
+2026/12/17 23:55:05 INFO request id=req-8 method=POST path=/api/upload status=201 ms=0
+2026/12/17 23:55:05 INFO request id=req-9 method=GET path=/api/events status=200 ms=21
+2026/12/17 23:55:05 INFO request id=req-10 method=GET path=/debug/pprof/ status=200 ms=0
+2026/12/17 23:55:05 INFO shutdown complete

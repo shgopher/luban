@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" width="820" height="470">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="820" height="470" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.8}
+    .green{fill:#f0fdf4;stroke:#15803d;stroke-width:1.8}
+    .red{fill:#fef2f2;stroke:#b91c1c;stroke-width:1.8}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+    .loop{stroke:#b45309;stroke-width:1.6;fill:none;stroke-dasharray:6 4;marker-end:url(#arr)}
+  </style>
+  <text x="24" y="32" class="h">遗留系统现代化：先织网 → 画地图 → 再动刀 → 判重写</text>
+  <text x="24" y="52" class="xs">例：旧计费服务 12 条黄金快照；nginx 门面 100% legacy → 50% modern → 100% modern，每一步快照 12/12 一致</text>
+
+  <rect x="24" y="80" width="180" height="150" rx="10" class="box"/>
+  <text x="40" y="106" class="t">① 先织网</text>
+  <text x="40" y="130" class="s">特征测试 / 黄金快照</text>
+  <text x="40" y="148" class="s">从旧系统原样录 12 条</text>
+  <text x="40" y="166" class="s">满减 100 元边界 9999/10000/10001</text>
+  <text x="40" y="184" class="s">+ 棘轮：基线只许升</text>
+  <text x="40" y="210" class="xs">跑快照：6/6、12/12 一致</text>
+
+  <rect x="232" y="80" width="180" height="150" rx="10" class="blue"/>
+  <text x="248" y="106" class="t">② 画地图</text>
+  <text x="248" y="130" class="s">/teach 立课程</text>
+  <text x="248" y="148" class="s">/understand 逐段看改动</text>
+  <text x="248" y="166" class="s">/insight-diagram 三张骨架图</text>
+  <text x="248" y="184" class="s">问：这段在防什么？</text>
+  <text x="248" y="210" class="xs">文档会过期，代码是事实来源</text>
+
+  <rect x="440" y="80" width="180" height="150" rx="10" class="amber"/>
+  <text x="456" y="106" class="t">③ 再动刀</text>
+  <text x="456" y="130" class="s">长芽：新逻辑长在外面</text>
+  <text x="456" y="148" class="s">绞杀者：门面按流量切</text>
+  <text x="456" y="166" class="s">棘轮：覆盖 43.5% 不降</text>
+  <text x="456" y="184" class="s">每次只改一个行为</text>
+  <text x="456" y="210" class="xs">diff 小、可回滚、跑快照</text>
+
+  <rect x="648" y="80" width="148" height="150" rx="10" class="green"/>
+  <text x="664" y="106" class="t">④ 判重写</text>
+  <text x="664" y="130" class="s">先挖规格：行为、规则、边界</text>
+  <text x="664" y="148" class="s">规格能完整复述</text>
+  <text x="664" y="166" class="s">才谈带着规格重写</text>
+  <text x="664" y="184" class="s">不然先别重写</text>
+  <text x="664" y="210" class="xs">Spolsky：别从零重写</text>
+
+  <path d="M204,155 L228,155" class="line"/>
+  <path d="M412,155 L436,155" class="line"/>
+  <path d="M620,155 L644,155" class="line"/>
+
+  <path d="M200,244 L200,300 L580,300 L580,244" class="loop"/>
+  <text x="300" y="292" class="xs">每次改动跑一遍快照：不变才继续；变了就停下、回退、解释原因</text>
+
+  <rect x="24" y="325" width="250" height="118" rx="10" class="box"/>
+  <text x="40" y="350" class="t">快照抓住的漂移</text>
+  <text x="40" y="370" class="s">把 &gt;= 写成 &gt;：10000 分这一档</text>
+  <text x="40" y="388" class="s">r02 8000 → 10000</text>
+  <text x="40" y="406" class="s">r03 7200 → 9000</text>
+  <text x="40" y="428" class="xs">回放退出码 1：10/12 一致，拒绝合入</text>
+
+  <rect x="294" y="325" width="250" height="118" rx="10" class="red"/>
+  <text x="310" y="350" class="t">棘轮抓住的降级</text>
+  <text x="310" y="370" class="s">删掉边界测试 buggy_test.go</text>
+  <text x="310" y="388" class="s">覆盖率 43.5% → 21.7%</text>
+  <text x="310" y="406" class="s">基线是 43.5%</text>
+  <text x="310" y="428" class="xs">退出码 1：覆盖率下降，禁止合入</text>
+
+  <rect x="564" y="325" width="232" height="118" rx="10" class="blue"/>
+  <text x="580" y="350" class="t">可退：门面切回</text>
+  <text x="580" y="370" class="s">cp v1-100-legacy.conf</text>
+  <text x="580" y="388" class="s">nginx -s reload（不停旧系统）</text>
+  <text x="580" y="406" class="s">快照回到 12/12 一致</text>
+  <text x="580" y="428" class="xs">回滚是第一等公民，不是补救</text>
+</svg>

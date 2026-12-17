@@ -1,0 +1,13 @@
+groups:
+  - name: order
+    rules:
+      - alert: OrderErrorRateHigh
+        expr: order_error_ratio > 0.05
+        labels:
+          severity: critical
+          service: order
+          team: order
+          drill: A
+        annotations:
+          summary: "订单接口错误率超过 5%"
+          runbook_url: "http://wiki.example/runbooks/order-error-rate"

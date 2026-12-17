@@ -1,0 +1,13 @@
+# 失败路径3 + 私有库配置
+
+# GOSUMDB 校验一个不在官方校验库的模块（example.com 是演示用私有域）：
+$ GOMODCACHE=$CACHE4 GOSUMDB=sum.golang.org go mod download example.com/b@v1.2.0
+go: example.com/b@v1.2.0: verifying go.mod: example.com/b@v1.2.0/go.mod: reading https://sum.golang.org/lookup/example.com/b@v1.2.0: 404 Not Found
+	server response: not found: example.com/b@v1.2.0: unrecognized import path "example.com/b": reading https://example.com/b?go-get=1: 404 Not Found
+
+# 配 GOPRIVATE 后同时设置 GONOPROXY/GONOSUMDB，私有库跳过代理与校验：
+$ GOPRIVATE=example.com/* GOSUMDB=sum.golang.org go env GONOSUMDB GONOPROXY
+example.com/*
+example.com/*
+
+# 结论：私有模块必须进 GOPRIVATE，否则 GOSUMDB 找不到记录会 404；配了以后代理和校验都跳过。

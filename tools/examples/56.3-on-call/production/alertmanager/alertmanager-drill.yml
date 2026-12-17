@@ -1,0 +1,23 @@
+global:
+  resolve_timeout: 5s
+
+# 演练专用：group_by 多一个 drill 标签，让每个场景都成为一个新告警组，
+# 从而立刻收到一次新的 firing 通知（线上配置见 alertmanager.yml，不含 drill）。
+route:
+  receiver: blackhole
+  group_by: [alertname, service, drill]
+  group_wait: 0s
+  group_interval: 5s
+  repeat_interval: 10m
+  routes:
+    - matchers:
+        - service="order"
+      receiver: oncall-webhook
+      continue: false
+
+receivers:
+  - name: blackhole
+  - name: oncall-webhook
+    webhook_configs:
+      - url: http://luban563-pager:9102/webhook
+        send_resolved: true

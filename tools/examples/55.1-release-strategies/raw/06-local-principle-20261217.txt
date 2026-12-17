@@ -1,0 +1,32 @@
+== 稳定分桶 ==
+quinn  bucket= 2
+mia    bucket= 6
+ken    bucket=13
+victor bucket=14
+ivan   bucket=21
+erin   bucket=25
+grace  bucket=27
+alice  bucket=79
+== 金丝雀放量（同一用户重复调用，结果不变）==
+ 10%  v2=2/8  quinn:v2 mia:v2 ken:v1 victor:v1 ivan:v1 erin:v1 grace:v1 alice:v1 
+ 25%  v2=5/8  quinn:v2 mia:v2 ken:v2 victor:v2 ivan:v2 erin:v1 grace:v1 alice:v1 
+100%  v2=8/8  quinn:v2 mia:v2 ken:v2 victor:v2 ivan:v2 erin:v2 grace:v2 alice:v2 
+== 滚动替换 8 个副本 ==
+start   old=8 new=0 total=8
+add     old=8 new=1 total=9
+remove  old=7 new=1 total=8
+add     old=7 new=2 total=9
+remove  old=6 new=2 total=8
+add     old=6 new=3 total=9
+remove  old=5 new=3 total=8
+add     old=5 new=4 total=9
+remove  old=4 new=4 total=8
+add     old=4 new=5 total=9
+remove  old=3 new=5 total=8
+add     old=3 new=6 total=9
+remove  old=2 new=6 total=8
+add     old=2 new=7 total=9
+remove  old=1 new=7 total=8
+add     old=1 new=8 total=9
+remove  old=0 new=8 total=8
+done    old=0 new=8 total=8

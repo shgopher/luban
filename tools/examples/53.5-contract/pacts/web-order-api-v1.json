@@ -1,0 +1,17 @@
+{
+  "consumer": { "name": "web" },
+  "provider": { "name": "order-api" },
+  "interactions": [
+    {
+      "description": "查询已支付订单",
+      "providerStates": [{ "name": "订单 42 存在且已支付" }],
+      "request": { "method": "GET", "path": "/orders/42" },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "body": { "id": 42, "status": "paid", "total": 1999 }
+      }
+    }
+  ],
+  "metadata": { "pactSpecification": { "version": "3.0.0" } }
+}

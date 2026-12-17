@@ -1,0 +1,342 @@
+
+===== 版本与清理 =====
+
+$ curl --noproxy '*' -sS http://127.0.0.1:9200/ | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["version"]["number"], d["version"]["build_flavor"])'
+8.15.3 default
+
+
+$ curl --noproxy '*' -sS -X DELETE http://127.0.0.1:9200/orders,orders_nodv,ticket?pretty >/dev/null || true
+
+
+===== 建索引：三主分片、字段映射、嵌套 items =====
+
+$ curl --noproxy '*' -sS -X PUT http://127.0.0.1:9200/orders -H 'Content-Type: application/json' --data-binary @mapping.json
+{"acknowledged":true,"shards_acknowledged":true,"index":"orders"}
+
+$ python3 gen.py && curl --noproxy '*' -sS -X POST "http://127.0.0.1:9200/orders/_bulk?refresh=true" -H 'Content-Type: application/x-ndjson' --data-binary @orders.ndjson | python3 -c 'import sys,json; d=json.load(sys.stdin); print("errors=", d["errors"], "items=", len(d["items"]))'
+errors= False items= 30000
+
+
+$ curl --noproxy '*' -sS http://127.0.0.1:9200/_cat/count/orders?v
+epoch      timestamp count
+1797528058 17:20:58  30000
+
+
+===== 聚合一：terms 桶 + 误差上界（3 个分片各自先算） =====
+
+$ curl --noproxy '*' -sS -X POST http://127.0.0.1:9200/orders/_search -H 'Content-Type: application/json' --data-binary @agg_terms.json | python3 -m json.tool
+{
+    "took": 31,
+    "timed_out": false,
+    "_shards": {
+        "total": 3,
+        "successful": 3,
+        "skipped": 0,
+        "failed": 0
+    },
+    "hits": {
+        "total": {
+            "value": 10000,
+            "relation": "gte"
+        },
+        "max_score": null,
+        "hits": []
+    },
+    "aggregations": {
+        "by_category": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+                {
+                    "key": "beauty",
+                    "doc_count": 3750
+                },
+                {
+                    "key": "books",
+                    "doc_count": 3750
+                },
+                {
+                    "key": "clothes",
+                    "doc_count": 3750
+                },
+                {
+                    "key": "food",
+                    "doc_count": 3750
+                },
+                {
+                    "key": "games",
+                    "doc_count": 3750
+                },
+                {
+                    "key": "home",
+                    "doc_count": 3750
+                },
+                {
+                    "key": "sports",
+                    "doc_count": 3750
+                },
+                {
+                    "key": "toys",
+                    "doc_count": 3750
+                }
+            ]
+        },
+        "by_user": {
+            "doc_count_error_upper_bound": 20,
+            "sum_other_doc_count": 29970,
+            "buckets": [
+                {
+                    "key": "u0366",
+                    "doc_count": 11,
+                    "doc_count_error_upper_bound": 14
+                },
+                {
+                    "key": "u4202",
+                    "doc_count": 10,
+                    "doc_count_error_upper_bound": 13
+                },
+                {
+                    "key": "u1317",
+                    "doc_count": 9,
+                    "doc_count_error_upper_bound": 13
+                }
+            ]
+        }
+    }
+}
+
+
+===== 聚合二：cardinality 精度阈值（精确 5000 个 user_id） =====
+
+$ curl --noproxy '*' -sS -X POST http://127.0.0.1:9200/orders/_search -H 'Content-Type: application/json' --data-binary @agg_card.json | python3 -m json.tool
+{
+    "took": 21,
+    "timed_out": false,
+    "_shards": {
+        "total": 3,
+        "successful": 3,
+        "skipped": 0,
+        "failed": 0
+    },
+    "hits": {
+        "total": {
+            "value": 10000,
+            "relation": "gte"
+        },
+        "max_score": null,
+        "hits": []
+    },
+    "aggregations": {
+        "high": {
+            "value": 4988
+        },
+        "default": {
+            "value": 4994
+        },
+        "low": {
+            "value": 3584
+        }
+    }
+}
+
+
+===== 聚合三：日期直方图 + 子聚合 =====
+
+$ curl --noproxy '*' -sS -X POST http://127.0.0.1:9200/orders/_search -H 'Content-Type: application/json' --data-binary @agg_hist.json | python3 -c 'import sys,json; b=json.load(sys.stdin)["aggregations"]["per_day"]["buckets"]; print("buckets=", len(b)); [print(x["key_as_string"], x["doc_count"], round(x["avg_amount"]["value"],2)) for x in b[:3]]'
+buckets= 30
+2026-11-01T00:00:00.000Z 958 503.78
+2026-11-02T00:00:00.000Z 1034 508.94
+2026-11-03T00:00:00.000Z 1026 496.97
+
+
+===== 聚合四：nested 聚合（对象数组必须走 nested，否则跨对象串台） =====
+
+$ curl --noproxy '*' -sS -X POST http://127.0.0.1:9200/orders/_search -H 'Content-Type: application/json' --data-binary @agg_nested.json | python3 -c 'import sys,json; b=json.load(sys.stdin)["aggregations"]["items"]["top_sku"]["buckets"]; [print(x["key"], x["doc_count"]) for x in b]'
+sku-000 1573
+sku-005 1569
+sku-012 1567
+sku-009 1521
+sku-024 1056
+
+
+===== doc_values：文本字段不能排序聚合，keyword 关掉 doc_values 也不能 =====
+
+$ curl --noproxy '*' -sS -X POST http://127.0.0.1:9200/orders/_search -H 'Content-Type: application/json' -d '{"size":0,"aggs":{"by_note":{"terms":{"field":"note"}}}}' | python3 -m json.tool
+{
+    "error": {
+        "root_cause": [
+            {
+                "type": "illegal_argument_exception",
+                "reason": "Fielddata is disabled on [note] in [orders]. Text fields are not optimised for operations that require per-document field data like aggregations and sorting, so these operations are disabled by default. Please use a keyword field instead. Alternatively, set fielddata=true on [note] in order to load field data by uninverting the inverted index. Note that this can use significant memory."
+            }
+        ],
+        "type": "search_phase_execution_exception",
+        "reason": "all shards failed",
+        "phase": "query",
+        "grouped": true,
+        "failed_shards": [
+            {
+                "shard": 0,
+                "index": "orders",
+                "node": "d-gcg6ngRiCvpKbcUfPKTQ",
+                "reason": {
+                    "type": "illegal_argument_exception",
+                    "reason": "Fielddata is disabled on [note] in [orders]. Text fields are not optimised for operations that require per-document field data like aggregations and sorting, so these operations are disabled by default. Please use a keyword field instead. Alternatively, set fielddata=true on [note] in order to load field data by uninverting the inverted index. Note that this can use significant memory."
+                }
+            }
+        ],
+        "caused_by": {
+            "type": "illegal_argument_exception",
+            "reason": "Fielddata is disabled on [note] in [orders]. Text fields are not optimised for operations that require per-document field data like aggregations and sorting, so these operations are disabled by default. Please use a keyword field instead. Alternatively, set fielddata=true on [note] in order to load field data by uninverting the inverted index. Note that this can use significant memory.",
+            "caused_by": {
+                "type": "illegal_argument_exception",
+                "reason": "Fielddata is disabled on [note] in [orders]. Text fields are not optimised for operations that require per-document field data like aggregations and sorting, so these operations are disabled by default. Please use a keyword field instead. Alternatively, set fielddata=true on [note] in order to load field data by uninverting the inverted index. Note that this can use significant memory."
+            }
+        }
+    },
+    "status": 400
+}
+
+
+$ curl --noproxy '*' -sS -X PUT http://127.0.0.1:9200/orders_nodv -H 'Content-Type: application/json' -d '{"settings":{"number_of_shards":1,"number_of_replicas":0},"mappings":{"properties":{"category":{"type":"keyword","doc_values":false}}}}'
+{"acknowledged":true,"shards_acknowledged":true,"index":"orders_nodv"}
+
+$ curl --noproxy '*' -sS -X POST 'http://127.0.0.1:9200/orders_nodv/_doc/1?refresh=true' -H 'Content-Type: application/json' -d '{"category":"books"}'
+{"_index":"orders_nodv","_id":"1","_version":1,"result":"created","forced_refresh":true,"_shards":{"total":1,"successful":1,"failed":0},"_seq_no":0,"_primary_term":1}
+
+$ curl --noproxy '*' -sS -X POST http://127.0.0.1:9200/orders_nodv/_search -H 'Content-Type: application/json' -d '{"size":0,"aggs":{"by_cat":{"terms":{"field":"category"}}}}' | python3 -m json.tool
+{
+    "error": {
+        "root_cause": [
+            {
+                "type": "illegal_argument_exception",
+                "reason": "Can't load fielddata on [category] because fielddata is unsupported on fields of type [keyword]. Use doc values instead."
+            }
+        ],
+        "type": "search_phase_execution_exception",
+        "reason": "all shards failed",
+        "phase": "query",
+        "grouped": true,
+        "failed_shards": [
+            {
+                "shard": 0,
+                "index": "orders_nodv",
+                "node": "d-gcg6ngRiCvpKbcUfPKTQ",
+                "reason": {
+                    "type": "illegal_argument_exception",
+                    "reason": "Can't load fielddata on [category] because fielddata is unsupported on fields of type [keyword]. Use doc values instead."
+                }
+            }
+        ],
+        "caused_by": {
+            "type": "illegal_argument_exception",
+            "reason": "Can't load fielddata on [category] because fielddata is unsupported on fields of type [keyword]. Use doc values instead.",
+            "caused_by": {
+                "type": "illegal_argument_exception",
+                "reason": "Can't load fielddata on [category] because fielddata is unsupported on fields of type [keyword]. Use doc values instead."
+            }
+        }
+    },
+    "status": 400
+}
+
+
+===== 写入后的真相：更新 = 标记删除 + 新段 =====
+
+$ curl --noproxy '*' -sS -X PUT http://127.0.0.1:9200/ticket -H 'Content-Type: application/json' -d '{"settings":{"number_of_shards":1,"number_of_replicas":0}}' >/dev/null
+
+
+$ curl --noproxy '*' -sS -X PUT 'http://127.0.0.1:9200/ticket/_doc/1?refresh=true' -H 'Content-Type: application/json' -d '{"status":"open","rev":1}' | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["_version"], d["_seq_no"], d["_primary_term"], d["result"])'
+1 0 1 created
+
+
+$ curl --noproxy '*' -sS -X PUT 'http://127.0.0.1:9200/ticket/_doc/1?refresh=true' -H 'Content-Type: application/json' -d '{"status":"open","rev":2}' | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["_version"], d["_seq_no"], d["_primary_term"], d["result"])'
+2 1 1 updated
+
+
+$ curl --noproxy '*' -sS -X PUT 'http://127.0.0.1:9200/ticket/_doc/1?refresh=true' -H 'Content-Type: application/json' -d '{"status":"open","rev":3}' | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["_version"], d["_seq_no"], d["_primary_term"], d["result"])'
+3 2 1 updated
+
+
+$ curl --noproxy '*' -sS -X PUT 'http://127.0.0.1:9200/ticket/_doc/1?refresh=true' -H 'Content-Type: application/json' -d '{"status":"open","rev":4}' | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["_version"], d["_seq_no"], d["_primary_term"], d["result"])'
+4 3 1 updated
+
+
+$ curl --noproxy '*' -sS -X PUT 'http://127.0.0.1:9200/ticket/_doc/1?refresh=true' -H 'Content-Type: application/json' -d '{"status":"open","rev":5}' | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["_version"], d["_seq_no"], d["_primary_term"], d["result"])'
+5 4 1 updated
+
+
+$ curl --noproxy '*' -sS 'http://127.0.0.1:9200/ticket/_stats/docs,store?pretty' | python3 -c 'import sys,json; d=json.load(sys.stdin)["indices"]["ticket"]["primaries"]; print("docs.count=", d["docs"]["count"], "docs.deleted=", d["docs"]["deleted"], "total_size_in_bytes=", d["docs"]["total_size_in_bytes"])'
+docs.count= 1 docs.deleted= 4 total_size_in_bytes= 28584
+
+
+$ curl --noproxy '*' -sS 'http://127.0.0.1:9200/_cat/segments/ticket?v&h=segment,docs.count,docs.deleted,size'
+segment docs.count docs.deleted  size
+_0               0            1 5.8kb
+_1               0            1 5.8kb
+_2               0            1 5.8kb
+_3               0            1 5.8kb
+_4               1            0 4.6kb
+
+
+$ curl --noproxy '*' -sS -X POST 'http://127.0.0.1:9200/ticket/_forcemerge?max_num_segments=1&pretty'
+{
+  "_shards" : {
+    "total" : 1,
+    "successful" : 1,
+    "failed" : 0
+  }
+}
+
+
+$ curl --noproxy '*' -sS -X POST 'http://127.0.0.1:9200/ticket/_refresh' >/dev/null; curl --noproxy '*' -sS 'http://127.0.0.1:9200/_cat/segments/ticket?v&h=segment,docs.count,docs.deleted,size'
+segment docs.count docs.deleted  size
+_5               1            4 5.1kb
+
+
+$ curl --noproxy '*' -sS 'http://127.0.0.1:9200/ticket/_stats/docs,store?pretty' | python3 -c 'import sys,json; d=json.load(sys.stdin)["indices"]["ticket"]["primaries"]; print("after forcemerge: docs.count=", d["docs"]["count"], "docs.deleted=", d["docs"]["deleted"], "total_size_in_bytes=", d["docs"]["total_size_in_bytes"])'
+after forcemerge: docs.count= 1 docs.deleted= 4 total_size_in_bytes= 5239
+
+
+===== 乐观并发：旧 _seq_no 再写一次 → 409 =====
+
+$ curl --noproxy '*' -sS 'http://127.0.0.1:9200/ticket/_doc/1' | python3 -c 'import sys,json; d=json.load(sys.stdin); print("_seq_no=", d["_seq_no"], "_primary_term=", d["_primary_term"], "_source=", d["_source"])'
+_seq_no= 4 _primary_term= 1 _source= {'status': 'open', 'rev': 5}
+
+
+$ curl --noproxy '*' -sS -X PUT "http://127.0.0.1:9200/ticket/_doc/1?if_seq_no=4&if_primary_term=1&refresh=true" -H 'Content-Type: application/json' -d '{"status":"done","rev":6}' | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["result"], d["_version"], d["_seq_no"])'
+updated 6 5
+
+
+$ curl --noproxy '*' -sS -X PUT "http://127.0.0.1:9200/ticket/_doc/1?if_seq_no=4&if_primary_term=1&refresh=true" -H 'Content-Type: application/json' -d '{"status":"done","rev":6}' | python3 -m json.tool
+{
+    "error": {
+        "root_cause": [
+            {
+                "type": "version_conflict_engine_exception",
+                "reason": "[1]: version conflict, required seqNo [4], primary term [1]. current document has seqNo [5] and primary term [1]",
+                "index_uuid": "uWVA3iMVRo6dxMgq1a_4kA",
+                "shard": "0",
+                "index": "ticket"
+            }
+        ],
+        "type": "version_conflict_engine_exception",
+        "reason": "[1]: version conflict, required seqNo [4], primary term [1]. current document has seqNo [5] and primary term [1]",
+        "index_uuid": "uWVA3iMVRo6dxMgq1a_4kA",
+        "shard": "0",
+        "index": "ticket"
+    },
+    "status": 409
+}
+
+
+===== 删除与 update_by_query 的版本冲突 =====
+
+$ curl --noproxy '*' -sS -X DELETE 'http://127.0.0.1:9200/ticket/_doc/1?refresh=true' | python3 -c 'import sys,json; d=json.load(sys.stdin); print(d["result"], d["_version"])'
+deleted 7
+
+
+
+$ curl --noproxy '*' -sS 'http://127.0.0.1:9200/ticket/_stats/docs?pretty' | python3 -c 'import sys,json; d=json.load(sys.stdin)["indices"]["ticket"]["primaries"]["docs"]; print(d)'
+{'count': 0, 'deleted': 7, 'total_size_in_bytes': 15645}
+

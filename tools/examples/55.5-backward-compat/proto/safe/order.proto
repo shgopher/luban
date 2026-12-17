@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package shop.order.v1;
+
+message OrderEvent {
+  string id = 1;
+  int32 amount = 2;
+  string status = 3;
+  string coupon = 4; // 只加可选字段：安全
+}

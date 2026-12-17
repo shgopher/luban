@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400" role="img" aria-label="三个不确定源与驯服方法：时间注入固定时钟，随机注入带种子的随机源或只断言不变量，ID 由 factory 生成唯一前缀加序号；三个源都从测试代码里消失，测试的断言才稳定">
+  <rect width="900" height="400" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="15" fill="#1f2937">
+    <text x="30" y="38" font-size="20" font-weight="700" fill="#0f766e">确定性：把三个「每次都不一样」的源换成可控输入</text>
+
+    <rect x="40" y="65" width="255" height="270" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="167" y="97" text-anchor="middle" font-weight="700" fill="#b45309">时间</text>
+    <text x="167" y="124" text-anchor="middle" font-size="13">time.Now() 每次都变</text>
+    <text x="167" y="150" text-anchor="middle" font-size="13">跨天/时区/月末出 flake</text>
+    <line x1="70" y1="168" x2="265" y2="168" stroke="#b45309" stroke-width="1.5"/>
+    <text x="167" y="196" text-anchor="middle" font-size="13" fill="#0f766e">注入 now() func</text>
+    <text x="167" y="220" text-anchor="middle" font-size="13" fill="#0f766e">测试里固定到某一刻</text>
+    <rect x="70" y="245" width="195" height="62" rx="8" fill="#eefaf6"/>
+    <text x="167" y="270" text-anchor="middle" font-size="13" font-family="monospace" fill="#0f766e">2026-10-29</text>
+    <text x="167" y="291" text-anchor="middle" font-size="13" font-family="monospace" fill="#0f766e">12:00:00 UTC</text>
+
+    <rect x="322" y="65" width="255" height="270" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="449" y="97" text-anchor="middle" font-weight="700" fill="#b45309">随机</text>
+    <text x="449" y="124" text-anchor="middle" font-size="13">每次 rand 结果不同</text>
+    <text x="449" y="150" text-anchor="middle" font-size="13">断言具体值必然 flake</text>
+    <line x1="352" y1="168" x2="547" y2="168" stroke="#b45309" stroke-width="1.5"/>
+    <text x="449" y="196" text-anchor="middle" font-size="13" fill="#0f766e">注入固定 seed 的随机源</text>
+    <text x="449" y="220" text-anchor="middle" font-size="13" fill="#0f766e">或只断言不变量</text>
+    <rect x="352" y="245" width="195" height="62" rx="8" fill="#eefaf6"/>
+    <text x="449" y="272" text-anchor="middle" font-size="13" font-family="monospace" fill="#0f766e">rand.NewSource</text>
+    <text x="449" y="291" text-anchor="middle" font-size="13" font-family="monospace" fill="#0f766e">(seed=42)</text>
+
+    <rect x="604" y="65" width="255" height="270" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="731" y="97" text-anchor="middle" font-weight="700" fill="#b45309">ID</text>
+    <text x="731" y="124" text-anchor="middle" font-size="13">硬编码 id=1 / 自增顺序</text>
+    <text x="731" y="150" text-anchor="middle" font-size="13">并行跑就撞、换库就错位</text>
+    <line x1="634" y1="168" x2="829" y2="168" stroke="#b45309" stroke-width="1.5"/>
+    <text x="731" y="196" text-anchor="middle" font-size="13" fill="#0f766e">factory 生成唯一 ID</text>
+    <text x="731" y="220" text-anchor="middle" font-size="13" fill="#0f766e">前缀 + 原子递增</text>
+    <rect x="634" y="245" width="195" height="62" rx="8" fill="#eefaf6"/>
+    <text x="731" y="272" text-anchor="middle" font-size="13" font-family="monospace" fill="#0f766e">run-id-0001</text>
+    <text x="731" y="291" text-anchor="middle" font-size="13" font-family="monospace" fill="#0f766e">run-id-0002</text>
+
+    <text x="450" y="372" text-anchor="middle" font-size="14" fill="#1d4ed8">共同点：测试不直接依赖会变的东西，而是依赖一个能写死的输入。</text>
+  </g>
+</svg>

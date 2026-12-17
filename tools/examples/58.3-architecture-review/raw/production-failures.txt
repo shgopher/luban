@@ -1,0 +1,15 @@
+== 失败路径 1：weak.yaml 缺 NFR 数字 / 备选 / 回滚 ==
+[33mWARN[0m - weak.yaml - review - 负责人：没有明确 owner，评审后无人跟进
+[31mFAIL[0m - weak.yaml - review - 回滚方案：没有回滚或降级路径
+[31mFAIL[0m - weak.yaml - review - 备选方案：只有 1 个备选，至少 2 个
+[31mFAIL[0m - weak.yaml - review - 非功能指标：带数字的指标只有 0 个，至少 3 个
+
+[31m6 tests, 2 passed, 1 warning, 3 failures, 0 exceptions[0m
+exit=1
+== 失败路径 2：broken.yaml 缩进写坏，YAML 解析报错 ==
+Error: running test: parse configurations: parser unmarshal: unmarshal yaml: error converting YAML to JSON: yaml: line 3: mapping values are not allowed in this context, path: broken.yaml
+exit=1
+== 失败路径 3：忘加 --namespace review，0 条规则静默放行 ==
+
+[32m0 tests, 0 passed, 0 warnings, 0 failures, 0 exceptions[0m
+exit=0

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 340" width="680" height="340" role="img" aria-labelledby="t d">
+  <title id="t">单元测试的隔离边界：只测纯逻辑，外部依赖交给替身与集成测试</title>
+  <desc id="d">中心是被测函数 ParseAmount，输入字符串输出分。围绕它的外部依赖——数据库、HTTP、时钟、文件——被一道虚线挡在外面。左侧标注该测：纯逻辑、分支、边界、错误路径。右侧标注不该测：数据库、HTTP、时钟、框架自身行为。底部说明外部依赖交给测试替身与集成测试。</desc>
+  <rect width="680" height="340" fill="#fcfbf8"/>
+  <text x="24" y="28" font-family="sans-serif" font-size="15" fill="#b45309" font-weight="bold">隔离依赖：单元测试只碰函数本身，不碰外部世界</text>
+
+  <rect x="24" y="48" width="176" height="210" rx="10" fill="#f0fdf4" stroke="#0f766e" stroke-width="2"/>
+  <text x="38" y="74" font-family="sans-serif" font-size="13" fill="#0f766e" font-weight="bold">✅ 该测</text>
+  <g font-family="sans-serif" font-size="12" fill="#334155">
+    <text x="38" y="104">纯逻辑（计算/校验）</text>
+    <text x="38" y="132">分支与边界</text>
+    <text x="38" y="160">空值 / 零值 / 极值</text>
+    <text x="38" y="188">错误路径</text>
+    <text x="38" y="216">给输入，看输出</text>
+  </g>
+
+  <rect x="252" y="92" width="176" height="120" rx="14" fill="#0f766e"/>
+  <text x="268" y="126" font-family="sans-serif" font-size="14" fill="#ffffff" font-weight="bold">被测函数</text>
+  <text x="268" y="150" font-family="monospace" font-size="12" fill="#d1fae5">ParseAmount</text>
+  <text x="268" y="174" font-family="sans-serif" font-size="12" fill="#d1fae5">"19.90" → 1990</text>
+  <text x="268" y="196" font-family="sans-serif" font-size="11" fill="#a7f3d0">不碰任何外部依赖</text>
+
+  <line x1="240" y1="152" x2="252" y2="152" stroke="#64748b" stroke-width="2"/>
+  <line x1="428" y1="152" x2="440" y2="152" stroke="#64748b" stroke-width="2"/>
+
+  <rect x="440" y="48" width="216" height="210" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <text x="454" y="74" font-family="sans-serif" font-size="13" fill="#b45309" font-weight="bold">❌ 不该在单测里碰</text>
+  <g font-family="sans-serif" font-size="12" fill="#334155">
+    <text x="454" y="104">数据库 / 文件</text>
+    <text x="454" y="132">HTTP / RPC</text>
+    <text x="454" y="160">真实时钟 / 随机数</text>
+    <text x="454" y="188">框架 / 库自身行为</text>
+    <text x="454" y="216">私有实现细节</text>
+  </g>
+
+  <rect x="24" y="278" width="632" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1"/>
+  <text x="40" y="298" font-family="sans-serif" font-size="12" fill="#1e3a8a">外部依赖不是不测，而是换个地方测：</text>
+  <text x="40" y="316" font-family="sans-serif" font-size="12" fill="#1e3a8a" font-weight="bold">能用 fake 就注入替身；要验证真拼接，交给集成测试（53.3）与测试替身（53.6）。</text>
+</svg>

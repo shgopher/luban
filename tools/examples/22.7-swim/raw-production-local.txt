@@ -1,0 +1,29 @@
+===== crash =====
+event: join A (127.0.0.1:27946)
+event: join B (127.0.0.1:27947)
+event: join C (127.0.0.1:27948)
+cluster: members=3 ok=true names=A,B,C
+failure: shutdown C (simulate crash)
+event: leave C
+after crash: members=2 names=A,B
+rollback: all nodes Shutdown()，无持久化文件、无残留监听
+===== rejoin =====
+event: join A (127.0.0.1:27946)
+event: join B (127.0.0.1:27947)
+event: join C (127.0.0.1:27948)
+cluster: members=3 ok=true names=A,B,C
+failure: shutdown C (simulate crash)
+event: leave C
+after crash: members=2 names=A,B
+event: join C (127.0.0.1:27948)
+event: join A (127.0.0.1:27946)
+event: join B (127.0.0.1:27947)
+event: join C (127.0.0.1:27948)
+rejoin: ok=true members=3 names=A,B,C
+rollback: all nodes Shutdown()，无持久化文件、无残留监听
+===== bad-join =====
+bad-join: unreachable peer -> error=true
+rollback: all nodes Shutdown()，无持久化文件、无残留监听
+===== bad-bind =====
+bad-bind: second bind on 27946 -> cannot bind: true
+rollback: all nodes Shutdown()，无持久化文件、无残留监听

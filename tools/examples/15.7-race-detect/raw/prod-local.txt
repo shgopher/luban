@@ -1,0 +1,88 @@
+=== env ===
+go version go1.27.1 darwin/arm64
+Darwin 24.6.0 arm64
+
+=== 1) counter（无 -race）：1000 goroutine x 1000 次 ++，无同步 ===
+counter = 222197 期望 1000000
+
+=== 2) racepair：G1 写 x，G2 读 x，中间没有同步；go run -race ===
+==================
+WARNING: DATA RACE
+Read at 0x00010294fac8 by goroutine 6:
+  main.main.func2()
+      /Users/shgopher/Desktop/family/luban/tools/examples/15.7-race-detect/prod/racepair/main.go:13 +0x68
+
+Previous write at 0x00010294fac8 by goroutine 5:
+  main.main.func1()
+      /Users/shgopher/Desktop/family/luban/tools/examples/15.7-race-detect/prod/racepair/main.go:12 +0x68
+
+Goroutine 6 (running) created at:
+  main.main()
+      /Users/shgopher/Desktop/family/luban/tools/examples/15.7-race-detect/prod/racepair/main.go:13 +0x108
+
+Goroutine 5 (finished) created at:
+  main.main()
+      /Users/shgopher/Desktop/family/luban/tools/examples/15.7-race-detect/prod/racepair/main.go:12 +0xa8
+==================
+Found 1 data race(s)
+exit status 66
+(go run 把子进程退出码 66 包成 exit status 66，并返回非零)
+
+=== 3) counter 加 -race：结果仍丢更新，并报 2 条 data race ===
+==================
+counter = 496101 期望 1000000
+Found 2 data race(s)
+exit status 66
+
+=== 4) maprace：并发写 map，运行时 fatal error，recover 拦不住 ===
+fatal error: concurrent map writes
+
+goroutine 17 [running]:
+internal/runtime/maps.fatal({0x102a87a00?, 0x0?})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/panic.go:1195 +0x20
+main.main.func1(0x0)
+	/Users/shgopher/Desktop/family/luban/tools/examples/15.7-race-detect/prod/maprace/main.go:15 +0x64
+created by main.main in goroutine 1
+
+=== 5) 失败路径：交叉编译且 CGO_ENABLED=0 时开 -race ===
+go: -race requires cgo
+exit=2
+
+=== 6) 开销：go test -bench . -benchmem -benchtime=500ms -count=3 ./bench ===
+goos: darwin
+goarch: arm64
+pkg: racedemo/bench
+cpu: Apple M1
+BenchmarkMutexAdd-8    	 6106165	        84.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMutexAdd-8    	 7250850	        83.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMutexAdd-8    	 7150645	        83.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAtomicAdd-8   	14197878	        42.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAtomicAdd-8   	14641064	        41.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAtomicAdd-8   	14464598	        39.00 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	racedemo/bench	4.066s
+
+=== 6b) 同一个 bench 加 -race ===
+goos: darwin
+goarch: arm64
+pkg: racedemo/bench
+cpu: Apple M1
+BenchmarkMutexAdd-8    	 1291873	       435.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMutexAdd-8    	 1380906	       435.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkMutexAdd-8    	 1380127	       436.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAtomicAdd-8   	 2585066	       268.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAtomicAdd-8   	 2158147	       281.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAtomicAdd-8   	 2130751	       274.0 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	racedemo/bench	6.800s
+
+=== 7) 峰值内存：/usr/bin/time -l 跑 counter（普通 vs -race）===
+-- plain
+counter = 207121 期望 1000000
+        0.17 real         0.00 user         0.00 sys
+             5488640  maximum resident set size
+-- race
+counter = 608287 期望 1000000
+Found 2 data race(s)
+        1.18 real         0.07 user         0.03 sys
+            27983872  maximum resident set size

@@ -1,0 +1,11 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: drill-kill
+  namespace: drill
+spec:
+  action: pod-kill
+  mode: all
+  selector:
+    namespaces: [drill]
+    labelSelectors: {app: order-svc}

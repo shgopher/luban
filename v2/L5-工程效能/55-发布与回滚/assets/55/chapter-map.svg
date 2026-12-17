@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 560" width="760" height="560" role="img" aria-labelledby="t d">
+  <title id="t">第 55 章发布与回滚的八件事</title>
+  <desc id="d">问题：新版本怎么上去、出事怎么下来。上半截怎么上去：55.1 发布策略到 55.2 特性开关，再分到 55.6 灰度与染色和 55.4 数据库变更；下半截怎么下来：55.3 回滚设计与 55.5 向后兼容；底部由 55.7 优雅停机接住退出窗口、55.8 应用框架固定启动七步与退出三步。</desc>
+  <rect width="760" height="560" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" fill="#1f2937">
+    <rect x="200" y="16" width="360" height="44" rx="8" fill="#0f766e"/>
+    <text x="380" y="44" text-anchor="middle" fill="#ffffff" font-size="15">问题：新版本怎么上去？出事怎么下来？</text>
+
+    <text x="24" y="92" fill="#0f766e" font-size="13">怎么上去（部署与放量）</text>
+
+    <rect x="24" y="104" width="220" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="134" y="128" text-anchor="middle" fill="#0f766e">55.1 发布策略</text>
+    <text x="134" y="148" text-anchor="middle" font-size="12">停机 / 滚动 / 蓝绿 / 金丝雀 / AB</text>
+
+    <rect x="272" y="104" width="216" height="56" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="380" y="128" text-anchor="middle" fill="#0f766e">55.2 特性开关</text>
+    <text x="380" y="148" text-anchor="middle" font-size="12">部署与发布解耦；开关债</text>
+
+    <rect x="516" y="104" width="220" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="626" y="128" text-anchor="middle" fill="#1d4ed8">55.6 灰度与染色</text>
+    <text x="626" y="148" text-anchor="middle" font-size="12">入口打标 / 链路透传 / 出口隔离</text>
+
+    <rect x="272" y="196" width="216" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="380" y="220" text-anchor="middle" fill="#1d4ed8">55.4 数据库变更</text>
+    <text x="380" y="240" text-anchor="middle" font-size="12">Expand-Contract：先加、再迁、最后删</text>
+
+    <text x="24" y="300" fill="#b45309" font-size="13">怎么下来（回退与兼容）</text>
+
+    <rect x="120" y="312" width="240" height="56" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="240" y="336" text-anchor="middle" fill="#b45309">55.3 回滚设计</text>
+    <text x="240" y="356" text-anchor="middle" font-size="12">流量 → 功能 → 制品 → 数据</text>
+
+    <rect x="400" y="312" width="240" height="56" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="520" y="336" text-anchor="middle" fill="#b45309">55.5 向后兼容</text>
+    <text x="520" y="356" text-anchor="middle" font-size="12">旧消费者不改代码也能工作</text>
+
+    <rect x="90" y="420" width="270" height="56" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+    <text x="225" y="444" text-anchor="middle" fill="#374151">55.7 优雅停机</text>
+    <text x="225" y="464" text-anchor="middle" font-size="12">等摘除→停收→排空→关资源→超时兜底</text>
+
+    <rect x="400" y="420" width="270" height="56" rx="8" fill="#ffffff" stroke="#6b7280" stroke-width="2"/>
+    <text x="535" y="444" text-anchor="middle" fill="#374151">55.8 应用框架</text>
+    <text x="535" y="464" text-anchor="middle" font-size="12">启动七步 / 退出三步，业务只填 RunFunc</text>
+
+    <text x="380" y="512" text-anchor="middle" fill="#374151" font-size="12">越往下代价越大：策略选错只是放量慢，库表不兼容则回滚无路</text>
+    <text x="380" y="534" text-anchor="middle" fill="#0f766e" font-size="13">一条链：策略管怎么换，开关管何时放，染色管谁先碰，回滚管能不能退</text>
+
+    <path d="M244 132 H272 M488 132 H516 M380 160 V196 M626 160 V280 H520 V312 M380 252 V312 M240 368 V420 M520 368 V420" stroke="#6b7280" fill="none" stroke-width="1.6" marker-end="url(#a)"/>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/>
+    </marker>
+  </defs>
+</svg>

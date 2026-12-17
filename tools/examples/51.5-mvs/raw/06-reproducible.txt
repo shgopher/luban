@@ -1,0 +1,19 @@
+# 可复现构建：同一份 go.mod/go.sum，两个空的 GOMODCACHE 各装一次
+
+$ GOMODCACHE=$CACHEA go list -m all > tree1.txt
+$ GOMODCACHE=$CACHEB go list -m all > tree2.txt
+$ cat tree1.txt
+example.com/app
+example.com/a v1.2.0
+example.com/b v1.1.0
+example.com/c v1.4.0
+example.com/d v1.0.0
+
+$ diff tree1.txt tree2.txt
+IDENTICAL                      # 无输出差异
+
+$ sha1sum tree1.txt tree2.txt
+a842f06512147801acf7b16a7fec7d935c41da1b  tree1.txt
+a842f06512147801acf7b16a7fec7d935c41da1b  tree2.txt
+
+# 结论：换机器、空缓存，同一提交装出的依赖树逐字相同 —— 这就是可复现构建。

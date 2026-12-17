@@ -1,0 +1,30 @@
+===== ENV =====
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+Docker version 29.10.2, build 57d3ebd
+go version go1.24.5 linux/amd64
+
+===== 1. 原理版：mock 通过、真实 HTTP 契约失败 =====
+mock: UserName()="张三"
+real: HTTP 200, user_name="" (want 张三)
+mock 通过，真实协议失败：这就是集成测试要抓的缺口
+PRINCIPLE_EXIT=0
+
+===== 2. 生产版：真实 Postgres 容器（本次新建 luban533-pg-verify） =====
+PG_READY after 3s
+CONNECT: 真实 Postgres 已连上
+PASS: INSERT $1 + 读回 name=张三
+DIALECT_REJECT: 真实 Postgres 拒绝了 SQLite 方言
+ERROR: ERROR: syntax error at or near "OR" (SQLSTATE 42601)
+PLACEHOLDER_REJECT: 真实 Postgres 拒绝 ? 占位符
+ERROR: ERROR: syntax error at or near ")" (SQLSTATE 42601)
+ALL_DONE: exit 0
+PROD_EXIT=0
+
+===== 3. 失败路径：DB 未启动（错误端口） =====
+CONNECT_FAIL: failed to connect to `user=postgres database=app`: 127.0.0.1:15434 (127.0.0.1): dial error: dial tcp 127.0.0.1:15434: connect: connection refused
+exit status 1
+FAILPATH_EXIT=1
+
+===== 4. 可退：删除本次容器 =====
+luban533-pg-verify
+REMOVED

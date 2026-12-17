@@ -1,0 +1,38 @@
+fatal error: all goroutines are asleep - deadlock!
+
+goroutine 1 [sync.WaitGroup.Wait]:
+sync.runtime_SemacquireWaitGroup(0x7d670?, 0x40?)
+	/usr/local/go/src/runtime/sema.go:114 +0x38
+sync.(*WaitGroup).Wait(0x67776b780a0)
+	/usr/local/go/src/sync/waitgroup.go:206 +0xa4
+main.main()
+	/work/main.go:9 +0x110
+
+goroutine 5 [sync.Mutex.Lock]:
+internal/sync.runtime_SemacquireMutex(0x0?, 0x20?, 0x67776bac6d6?)
+	/usr/local/go/src/runtime/sema.go:95 +0x28
+internal/sync.(*Mutex).lockSlow(0x67776b78098)
+	/usr/local/go/src/internal/sync/mutex.go:149 +0x174
+internal/sync.(*Mutex).Lock(...)
+	/usr/local/go/src/internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	/usr/local/go/src/sync/mutex.go:46
+main.main.func1()
+	/work/main.go:7 +0xf4
+created by main.main in goroutine 1
+	/work/main.go:7 +0xa8
+
+goroutine 6 [sync.Mutex.Lock]:
+internal/sync.runtime_SemacquireMutex(0x0?, 0x0?, 0x0?)
+	/usr/local/go/src/runtime/sema.go:95 +0x28
+internal/sync.(*Mutex).lockSlow(0x67776b78090)
+	/usr/local/go/src/internal/sync/mutex.go:149 +0x174
+internal/sync.(*Mutex).Lock(...)
+	/usr/local/go/src/internal/sync/mutex.go:70
+sync.(*Mutex).Lock(...)
+	/usr/local/go/src/sync/mutex.go:46
+main.main.func2()
+	/work/main.go:8 +0xf4
+created by main.main in goroutine 1
+	/work/main.go:8 +0x108
+exit status 2

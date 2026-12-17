@@ -1,0 +1,150 @@
+=== dev restarts ===
+devlake-1  | panic: attached stack trace
+devlake-1  | 	  | runtime.goexit
+devlake-1  | 	Wraps: (2) dial tcp 172.18.0.2:3306: connect: connection refused
+devlake-1  | 	Wraps: (4) connect
+devlake-1  | 	Wraps: (5) connection refused
+devlake-1  | 	Error types: (1) *withstack.withStack (2) *errutil.withPrefix (3) *net.OpError (4) *os.SyscallError (5) syscall.Errno
+devlake-1  | panic: attached stack trace
+devlake-1  | 	  | runtime.goexit
+devlake-1  | 	Wraps: (2) dial tcp 172.18.0.2:3306: connect: connection refused
+devlake-1  | 	Wraps: (4) connect
+devlake-1  | 	Wraps: (5) connection refused
+devlake-1  | 	Error types: (1) *withstack.withStack (2) *errutil.withPrefix (3) *net.OpError (4) *os.SyscallError (5) syscall.Errno
+devlake-1  | panic: attached stack trace
+devlake-1  | 	  | runtime.goexit
+devlake-1  | 	Wraps: (2) dial tcp 172.18.0.2:3306: connect: connection refused
+devlake-1  | 	Wraps: (4) connect
+devlake-1  | 	Wraps: (5) connection refused
+devlake-1  | 	Error types: (1) *withstack.withStack (2) *errutil.withPrefix (3) *net.OpError (4) *os.SyscallError (5) syscall.Errno
+devlake-1  | panic: attached stack trace
+devlake-1  | 	  | runtime.goexit
+devlake-1  | 	Wraps: (2) dial tcp 172.18.0.2:3306: connect: connection refused
+devlake-1  | 	Wraps: (4) connect
+devlake-1  | 	Wraps: (5) connection refused
+devlake-1  | 	Error types: (1) *withstack.withStack (2) *errutil.withPrefix (3) *net.OpError (4) *os.SyscallError (5) syscall.Errno
+devlake-1  | panic: attached stack trace
+devlake-1  | 	  | runtime.goexit
+devlake-1  | 	Wraps: (2) dial tcp 172.18.0.2:3306: connect: connection refused
+devlake-1  | 	Wraps: (4) connect
+devlake-1  | 	Wraps: (5) connection refused
+devlake-1  | 	Error types: (1) *withstack.withStack (2) *errutil.withPrefix (3) *net.OpError (4) *os.SyscallError (5) syscall.Errno
+devlake-1  | panic: attached stack trace
+devlake-1  | 	  | runtime.goexit
+devlake-1  | 	Wraps: (2) dial tcp 172.18.0.2:3306: connect: connection refused
+devlake-1  | 	Wraps: (4) connect
+devlake-1  | 	Wraps: (5) connection refused
+devlake-1  | 	Error types: (1) *withstack.withStack (2) *errutil.withPrefix (3) *net.OpError (4) *os.SyscallError (5) syscall.Errno
+devlake-1  | panic: attached stack trace
+devlake-1  | 	  | runtime.goexit
+devlake-1  | 	Wraps: (2) dial tcp 172.18.0.2:3306: connect: connection refused
+devlake-1  | 	Wraps: (4) connect
+=== first 40 lines ===
+time="2026-11-22T16:59:12Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+Version:  v1.0.3-beta19@210dcd4
+time="2026-11-22T16:55:10Z" level=info msg="no [.env] file, devlake will read configuration from environment, please make sure you have set correct environment variable."
+panic: attached stack trace
+	  -- stack trace:
+	  | github.com/apache/devlake/core/runner.NewGormDbEx
+	  | 	github.com/apache/devlake/core/runner/db.go:90
+	  | github.com/apache/devlake/core/runner.NewGormDb
+	  | 	github.com/apache/devlake/core/runner/db.go:44
+	  | github.com/apache/devlake/core/runner.CreateAppBasicRes
+	  | 	github.com/apache/devlake/core/runner/basic_res.go:48
+	  | github.com/apache/devlake/server/services.InitResources
+	  | 	github.com/apache/devlake/server/services/init.go:63
+	  | github.com/apache/devlake/server/services.Init
+	  | 	github.com/apache/devlake/server/services/init.go:117
+	  | github.com/apache/devlake/server/api.Init
+	  | 	github.com/apache/devlake/server/api/api.go:57
+	  | github.com/apache/devlake/server/api.CreateAndRunApiServer
+	  | 	github.com/apache/devlake/server/api/api.go:74
+	  | main.main
+	  | 	github.com/apache/devlake/server/main.go:36
+	  | runtime.main
+	  | 	runtime/proc.go:302
+	  | runtime.goexit
+	  | 	runtime/asm_amd64.s:1264
+	Wraps: (2) dial tcp 172.18.0.2:3306: connect: connection refused
+	Wraps: (3) dial tcp 172.18.0.2:3306
+	Wraps: (4) connect
+	Wraps: (5) connection refused
+	Error types: (1) *withstack.withStack (2) *errutil.withPrefix (3) *net.OpError (4) *os.SyscallError (5) syscall.Errno
+
+goroutine 1 [running]:
+github.com/apache/devlake/core/runner.CreateAppBasicRes()
+	github.com/apache/devlake/core/runner/basic_res.go:50 +0x20b
+github.com/apache/devlake/server/services.InitResources()
+	github.com/apache/devlake/server/services/init.go:63 +0x78
+github.com/apache/devlake/server/services.Init()
+	github.com/apache/devlake/server/services/init.go:117 +0x17
+github.com/apache/devlake/server/api.Init()
+	github.com/apache/devlake/server/api/api.go:57 +0x13
+
+=== memory ===
+=== E. blueprints (real route) ===
+GET /blueprints -> HTTP 200
+{"blueprints":[],"count":0}
+=== pipelines ===
+{"count":0,"pipelines":[]}
+=== plugins count ===
+50 plugins
+
+=== swagger ===
+HTTP 200
+=== C. config-ui follow ===
+HTTP 200 final=http://localhost:4000/
+=== D. grafana follow ===
+HTTP 200 final=http://localhost:4000/grafana/login
+=== DORA dashboards count ===
+11
+ - DORA
+ - DORA (by Team)
+ - DORA Details - Change Failure Rate
+ - DORA Details - Deployment Frequency
+ - DORA Details - Failed Deployment Recovery Time
+ - DORA Details - Lead Time for Changes
+ - DORA Details - Time to Restore Service
+ - DORA Validation
+ - GitHub Copilot + DORA Correlation
+ - Kiro + DORA Correlation
+ - Kiro Credits + DORA Correlation
+=== MEMORY PEAK (cgroup) ===
+/devlake-config-ui-1 peak=16MB current=16MB
+/devlake-grafana-1 peak=256MB current=255MB
+/devlake-devlake-1 peak=194MB current=164MB
+/devlake-mysql-1 peak=448MB current=447MB
+=== docker stats --no-stream ===
+CONTAINER ID   NAME                  CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O         PIDS
+ca71ec723204   devlake-config-ui-1   0.00%     16.21MiB / 128MiB   12.66%    69.4kB / 70.7kB   13.9MB / 8.19kB   3
+91c98dbe3867   devlake-grafana-1     0.69%     181MiB / 256MiB     70.70%    175MB / 1.18MB    2.9GB / 1.79GB    80
+589ce34e63e1   devlake-devlake-1     0.10%     98.98MiB / 512MiB   19.33%    10.8MB / 2.98MB   81.7MB / 35.8MB   5
+221b2fbd8e02   devlake-mysql-1       0.60%     379.3MiB / 448MiB   84.66%    2.96MB / 10.8MB   214MB / 2.1GB     36
+=== free -m now ===
+               total        used        free      shared  buff/cache   available
+Mem:            1968        1066         125           2         970         902
+Swap:           4095         463        3632
+
+=== oom check ===
+--- /devlake-config-ui-1 ---
+restartcount=0 started=2026-11-22T16:55:09.98879124Z
+memory.max=134217728 swap.max=134217728
+memory.peak=17752064
+events: low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+--- /devlake-grafana-1 ---
+restartcount=0 started=2026-11-22T16:55:08.982636228Z
+memory.max=268435456 swap.max=268435456
+memory.peak=269438976
+events: low 0 high 0 max 20565 oom 0 oom_kill 0 oom_group_kill 0 
+--- /devlake-devlake-1 ---
+restartcount=8 started=2026-11-22T16:55:45.408533249Z
+memory.max=536870912 swap.max=536870912
+memory.peak=203722752
+events: low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 
+--- /devlake-mysql-1 ---
+restartcount=0 started=2026-11-22T16:55:08.596740801Z
+memory.max=469762048 swap.max=469762048
+memory.peak=469766144
+events: low 0 high 0 max 1504 oom 0 oom_kill 0 oom_group_kill 0 
+=== docker events oom (last) ===
+=== dmesg oom ===

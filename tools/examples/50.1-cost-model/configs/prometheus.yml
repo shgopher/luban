@@ -1,0 +1,14 @@
+# 50.1 生产版：Prometheus 3.5.0 抓低基数（:9101，200 序列）、高基数（:9102，20 000 序列）和它自己
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+scrape_configs:
+  - job_name: order-low
+    static_configs:
+      - targets: ['host.docker.internal:9101']
+  - job_name: order-high
+    static_configs:
+      - targets: ['host.docker.internal:9102']
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']

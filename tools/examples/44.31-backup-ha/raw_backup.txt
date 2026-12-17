@@ -1,0 +1,27 @@
+=== 1. 基础数据（全量备份前） ===
+1	100.00	new
+2	200.00	new
+=== 2. 全量逻辑备份 mysqldump（--single-transaction，记录位点） ===
+backup.sql size: 2134 bytes
+-- CHANGE MASTER TO MASTER_LOG_FILE='mysql-bin.000007', MASTER_LOG_POS=3451;
+=== 3. 切一个新 binlog，记录 PITR 起点 ===
+mysql-bin.000008	197			f5333e34-fa3e-11f1-b072-66b4a3594152:1-66
+=== 4. 备份之后的业务写入与变更（记下灾难前终点） ===
+1	150.00	paid
+3	300.00	new
+4	400.00	new
+mysql-bin.000008	1127			f5333e34-fa3e-11f1-b072-66b4a3594152:1-69
+=== 5. 模拟误操作：DROP TABLE orders ===
+ERROR 1146 (42S02) at line 1: Table 'shop.orders' doesn't exist
+=== 6. 恢复全量备份 ===
+after full restore:
+1	100.00	new
+2	200.00	new
+=== 7. 用 mysqlbinlog 重放备份后增量（PITR） ===
+replay: mysqlbinlog --skip-gtids --start-position=197 mysql-bin.000008
+stop at: mysql-bin.000008 1127 (灾难发生前)
+after PITR:
+1	150.00	paid
+3	300.00	new
+4	400.00	new
+3	850.00

@@ -1,0 +1,27 @@
+# 原理版三端输出（新增失败才阻断）
+
+程序：principle/main.go，Go 1.24（本机 go1.27.1、远程原生 go1.24.5、本地 Docker golang:1.24.5-alpine 三端口径一致）。
+
+## 本机（macOS，go1.27.1）
+
+```
+$ cd principle && go run .
+新增失败 [TestCart] / 仍失败 [TestPay] / 已修复 [TestCoupon]
+门禁阻断：exit 1
+exit status 1
+rc=1
+```
+
+## 远程 Ubuntu 24.04.1（原生 go1.24.5）
+
+```
+$ cd /root/luban5310-20261216/principle && go run .; echo "rc=$?"
+新增失败 [TestCart] / 仍失败 [TestPay] / 已修复 [TestCoupon]
+门禁阻断：exit 1
+exit status 1
+rc=1
+```
+
+## 本地 Docker（golang:1.24.5-alpine）
+
+容器内 `go run .` 输出的样例行与上面逐字一致：`新增失败 [TestCart] / 仍失败 [TestPay] / 已修复 [TestCoupon]`，退出码 1。

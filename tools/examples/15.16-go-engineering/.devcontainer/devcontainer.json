@@ -1,0 +1,11 @@
+{
+  "name": "goeng",
+  "image": "golang:1.27.1-bookworm",
+  "forwardPorts": [18088],
+  "postCreateCommand": "go install github.com/air-verse/air@v1.67.7 && go generate ./...",
+  "customizations": {
+    "vscode": {
+      "extensions": ["golang.go"]
+    }
+  }
+}

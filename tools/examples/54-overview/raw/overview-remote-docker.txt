@@ -1,0 +1,8 @@
+=== [A] 远程 Docker golang:1.24-alpine ===
+[1] 制品：tag=1.2.0 先是 f29d7f70 后被覆盖成 1020dfab；同名=false，同字节=false
+[2] 仓库：按 tag 拉→1020dfab（会变）；按 digest f29d7f70 拉→f29d7f70（锁死）
+[3] 编排：期望3 实际1 → 收敛后3，已一致=true，收敛前漂移=true；失败沿历史版本退
+[4] 一致性：FATAL=2 WARN=2；有 FATAL → 默认 exit1，报告模式 exit0
+[5] 注入 build：改值→重建制品=true，重启进程=true
+[5] 注入 start：改值→重建制品=false，重启进程=true
+[5] 注入 run  ：改值→重建制品=false，重启进程=false

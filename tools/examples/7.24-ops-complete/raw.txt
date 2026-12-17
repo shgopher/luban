@@ -1,0 +1,123 @@
+# 7.24 生产运维补全：Gateway API、临时调试容器、cordon 与 drain、API 审计日志 原始输出
+# 环境：本地 macOS go1.27.1（原理版）；远程 Ubuntu 24.04.1 / Docker 29.10.2 / kind v0.24.0 / kubectl v1.31.0 / kindest/node:v1.31.0
+# Gateway API CRD v1.2.1；NGINX Gateway Fabric 2.9.2；helm v3.16.2
+# 采集日期：2026-12-17
+
+=================== 原理版：go run main.go ===================
+—— Gateway API：按 host + path 选后端 ——
+Host=demo.luban.local Path=/            -> web:80   (命中 HTTPRoute web-route)
+Host=demo.luban.local Path=/api/orders  -> api:8080 (命中 HTTPRoute api-route)
+Host=other.luban.local Path=/            -> 404      (没有 HTTPRoute 同时匹配 host 与 path，网关返回 404)
+—— API 审计：同一条规则顺序不同，落盘级别就不同 ——
+verb=create resource=secrets    旧策略=RequestResponse 修后=Metadata       
+verb=create resource=configmaps 旧策略=Request         修后=Request        
+verb=get    resource=configmaps 旧策略=Metadata        修后=Metadata       
+verb=create resource=pods/exec  旧策略=RequestResponse 修后=RequestResponse
+提醒：RequestResponse 会把 Secret 的 requestObject.data 写进日志；敏感值用 base64 存，不是加密。
+
+=================== 生产版：Gateway API + NGINX Gateway Fabric 2.9.2 ===================
+$ kubectl apply --server-side -f gwapi-crds.yaml   # Gateway API v1.2.1 standard-install.yaml
+$ kubectl apply --server-side -f ngf-crds.yaml     # NGF 2.9.2 deploy/crds.yaml
+$ kubectl apply --server-side -f ngf-nodeport.yaml # NGF 2.9.2 deploy/nodeport/deploy.yaml
+$ kubectl get gatewayclass
+NAME    CONTROLLER                                   ACCEPTED   AGE
+nginx   gateway.nginx.org/nginx-gateway-controller   True       21s
+$ kubectl -n nginx-gateway get pods
+NAME                             READY   STATUS    RESTARTS      AGE
+nginx-gateway-7b4744d5f8-b87cz   1/1     Running   3 (31s ago)   54s
+
+$ kubectl -n gw-demo get gateway,httproute
+NAME                                        CLASS   ADDRESS       PROGRAMMED   AGE
+gateway.gateway.networking.k8s.io/demo-gw   nginx   10.96.10.15   True         13s
+NAME                                            HOSTNAMES              AGE
+httproute.gateway.networking.k8s.io/web-route   ["demo.luban.local"]   13s
+$ kubectl -n gw-demo get svc
+NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+demo-gw-nginx   NodePort    10.96.10.15    <none>        80:31942/TCP   15s
+web             ClusterIP   10.96.64.154   <none>        80/TCP         15s
+$ kubectl -n gw-demo get httproute web-route -o jsonpath='{range .status.parents[*].conditions[*]}{.type}={.status} {end}'
+Accepted=True ResolvedRefs=True 
+
+# 正常路径：带上匹配的 Host 访问 NodePort（从节点容器里打节点 IP 172.22.0.2:31942）
+$ curl -sS -H "Host: demo.luban.local" http://172.22.0.2:31942/
+hello from Gateway API
+# 失败路径 A：Host 不匹配（直接访问 ClusterIP 10.96.10.15，Host 变成 IP）
+$ curl -sS http://10.96.10.15/
+<html>
+<head><title>404 Not Found</title></head> ... nginx 404 ...
+# 失败路径 B：HTTPRoute 指向不存在的 Service missing-svc
+$ kubectl -n gw-demo get httproute broken-route -o jsonpath='{range .status.parents[*].conditions[*]}{.type}={.status}({.reason}) {end}'
+Accepted=True(Accepted) ResolvedRefs=False(BackendNotFound) 
+      Message: spec.rules[0].backendRefs[0].name: Not found: "missing-svc"
+
+=================== 生产版：临时调试容器 kubectl debug ===================
+# 失败路径：--target 写不存在的容器名
+$ kubectl -n gw-demo debug web-676fc58796-bc86v --image=busybox:1.36 --target=nope -- true
+The Pod "web-676fc58796-bc86v" is invalid: spec.ephemeralContainers[0].targetContainerName: Not found: "nope"
+# 正常路径：在运行中的 nginx 容器旁发起临时容器，共享网络，访问本 Pod 的 127.0.0.1:80
+$ kubectl -n gw-demo debug web-676fc58796-bc86v --image=busybox:1.36 --target=web --container=debugger -- sh -c "echo from-ephemeral; wget -qO- http://127.0.0.1/ | head -1"
+Targeting container "web". ...
+$ kubectl -n gw-demo logs web-676fc58796-bc86v -c debugger
+from-ephemeral
+hello from Gateway API
+$ kubectl -n gw-demo get pod web-676fc58796-bc86v -o jsonpath='{range .spec.ephemeralContainers[*]}{.name} target={.targetContainerName}{"\n"}{end}'
+debugger target=web
+$ ...ephemeralContainerStatuses...
+debugger exit=0 reason=Completed
+
+=================== 生产版：cordon / drain / PDB ===================
+$ kubectl cordon luban723-control-plane
+node/luban723-control-plane cordoned
+$ kubectl get node
+NAME                     STATUS                     ROLES           AGE   VERSION
+luban723-control-plane   Ready,SchedulingDisabled   control-plane   15m   v1.31.0
+$ kubectl -n gw-demo get pod pending-demo -o wide
+NAME           READY   STATUS    RESTARTS   AGE   IP       NODE     NOMINATED NODE   READINESS GATES
+pending-demo   0/1     Pending   0          4s    <none>   <none>   <none>           <none>
+$ kubectl -n gw-demo describe pod pending-demo | tail -3
+Events:
+  Warning  FailedScheduling  13s   default-scheduler  0/1 nodes are available: 1 node(s) were unschedulable. preemption: 0/1 nodes are available: 1 Preemption is not helpful for scheduling.
+$ kubectl uncordon luban723-control-plane
+node/luban723-control-plane uncordoned
+# uncordon 后 pending-demo 变为 Running
+
+# 失败路径 A：裸 Pod（没有控制器管理）阻断 drain
+$ kubectl drain luban723-control-plane --ignore-daemonsets --delete-emptydir-data --timeout=12s
+node/luban723-control-plane cordoned
+error: unable to drain node "luban723-control-plane" due to error: cannot delete cannot delete Pods that declare no controller (use --force to override): gw-demo/pending-demo, continuing command...
+There are pending nodes to be drained:
+ luban723-control-plane
+cannot delete cannot delete Pods that declare no controller (use --force to override): gw-demo/pending-demo
+
+# 失败路径 B：PDB minAvailable=1 保护单副本 web，drain 被卡住（加 --force 仍受 PDB 限制）
+$ kubectl drain luban723-control-plane --ignore-daemonsets --delete-emptydir-data --force --timeout=15s
+... evicting pod gw-demo/web-... ...
+error when evicting pods/"web-676fc58796-bc86v" -n "gw-demo" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+# 删掉 PDB 后再 drain：
+$ kubectl -n gw-demo delete pdb web-pdb
+$ kubectl drain luban723-control-plane --ignore-daemonsets --delete-emptydir-data --force --timeout=45s
+node/luban723-control-plane already cordoned
+Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-8vjpk, kube-system/kube-proxy-9jlsw
+evicting pod gw-demo/web-676fc58796-bc86v
+pod/web-676fc58796-bc86v evicted
+node/luban723-control-plane drained
+$ kubectl uncordon luban723-control-plane
+node/luban723-control-plane uncordoned
+
+=================== 生产版：API 审计日志 ===================
+# kind 集群创建时用 extraMounts 把 /opt/luban723/policies 挂进节点，并在 kube-apiserver extraArgs 指定：
+#   audit-log-path: /var/log/kubernetes/audit.log
+#   audit-policy-file: /etc/kubernetes/policies/audit-policy.yaml
+$ docker exec luban723-control-plane sh -c "ls -l /var/log/kubernetes/audit.log; wc -l /var/log/kubernetes/audit.log"
+-rw------- 1 root root 8419265 Dec 17 14:46 /var/log/kubernetes/audit.log
+7005 /var/log/kubernetes/audit.log
+$ kubectl create configmap audit-demo -n gw-demo --from-literal=hello=world
+# 取 audit-demo 的一条 get（默认规则 Metadata）：
+{"level": "Metadata", "verb": "get", "user": {"username": "kubernetes-admin", "groups": ["kubeadm:cluster-admins", "system:authenticated"]}, "objectRef": {"resource": "configmaps", "namespace": "gw-demo", "name": "audit-demo", "apiVersion": "v1"}, "responseStatus": {"metadata": {}, "code": 200}, "requestReceivedTimestamp": "2026-12-17T14:46:10.311032Z"}
+$ kubectl create secret generic audit-secret -n gw-demo --from-literal=password=super-secret-demo
+# 把 secrets 设为 RequestResponse 后，审计日志里的 create secret 记录：
+level= RequestResponse verb= create name= audit-secret code= 201
+requestObject keys: ['kind', 'apiVersion', 'metadata', 'data', 'type']
+data= {'password': 'c3VwZXItc2VjcmV0LWRlbW8='}
+# echo c3VwZXItc2VjcmV0LWRlbW8= | base64 -d  =>  super-secret-demo
+# 结论：RequestResponse 会把 Secret 的 data（base64，可逆）写进审计日志，策略里 secrets 应降到 Metadata / Request。

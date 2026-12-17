@@ -1,0 +1,16 @@
+# 环境：远程 Ubuntu 24.04.1 / Go 1.24.5；同上 proxy/cache
+
+$ go get example.com/b@v1.2.0     # b v1.2.0 的 go.mod 要求 c v1.5.0
+go: downloading example.com/b v1.2.0
+go: downloading example.com/c v1.5.0
+go: upgraded example.com/b v1.1.0 => v1.2.0
+go: upgraded example.com/c v1.4.0 => v1.5.0
+
+$ go list -m all
+example.com/app
+example.com/a v1.2.0
+example.com/b v1.2.0
+example.com/c v1.5.0
+example.com/d v1.0.0
+
+# 结论：只改了 b 一行，c 被连带从 1.4.0 升到 1.5.0 —— 影响面是传递闭包。

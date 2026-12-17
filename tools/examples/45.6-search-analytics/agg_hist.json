@@ -1,0 +1,9 @@
+{
+  "size": 0,
+  "aggs": {
+    "per_day": {
+      "date_histogram": {"field": "created_at", "calendar_interval": "day"},
+      "aggs": {"avg_amount": {"avg": {"field": "amount"}}}
+    }
+  }
+}

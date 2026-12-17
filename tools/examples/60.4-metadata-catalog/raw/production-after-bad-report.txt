@@ -1,0 +1,24 @@
+=== 数据集与列 ===
+  datasets 7，columns 22
+
+=== 表级血缘 ===
+  dwd_orders -> dws_sales
+  dwd_users -> dws_sales
+  dws_sales -> ads_gmv
+  ods_orders -> dwd_orders
+  ods_users -> dwd_users
+
+=== 改 ods_orders 的影响面 ===
+  3 个下游：dwd_orders → dws_sales → ads_gmv
+
+=== 改 ods_orders.amount 的列级影响 ===
+  3 个下游：dwd_orders.amount → dws_sales.gmv → ads_gmv.gmv
+
+=== 覆盖率 ===
+  owner 7/7；描述 7/7；分级 7/7；列分级 8/22；血缘覆盖 6/7（孤立表：tmp_export）
+
+=== 解析失败（fail-closed，不发布该任务血缘）===
+  无
+
+=== 新鲜度 ===
+  0.0 小时前采集（阈值 24h） OK

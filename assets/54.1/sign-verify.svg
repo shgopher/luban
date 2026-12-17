@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-labelledby="t d">
+  <title id="t">签名与验签：CI 用私钥签 digest，部署前用公钥验</title>
+  <desc id="d">构建侧：digest 经过 cosign 用私钥签名得到签名文件，和制品一起进仓库。部署侧：拉取制品与签名，用公钥验签，字节没被改则输出 Verified OK；一旦制品被篡改，验签失败退出码 1，部署被挡住。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#0f766e"/></marker>
+    <marker id="r" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#b45309"/></marker>
+  </defs>
+  <text x="30" y="28" font-size="16" font-weight="bold" fill="#334155">签名绑住 digest：字节一改，签名就对不上</text>
+
+  <!-- build side -->
+  <text x="30" y="58" font-size="12" font-weight="bold" fill="#0f766e">构建侧（CI）</text>
+  <rect x="30" y="68" width="120" height="38" rx="5" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="90" y="92" font-size="12" fill="#0f766e" text-anchor="middle">制品 digest</text>
+  <line x1="150" y1="87" x2="210" y2="87" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="210" y="68" width="150" height="38" rx="5" fill="#e2e8f0" stroke="#475569"/>
+  <text x="285" y="86" font-size="11" fill="#334155" text-anchor="middle">cosign sign-blob</text>
+  <text x="285" y="100" font-size="9" fill="#64748b" text-anchor="middle">私钥签名</text>
+  <line x1="360" y1="87" x2="420" y2="87" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="420" y="68" width="220" height="38" rx="5" fill="#fef3c7" stroke="#b45309"/>
+  <text x="530" y="92" font-size="11" fill="#b45309" text-anchor="middle">签名文件 + 制品 → 进仓库</text>
+
+  <!-- deploy side -->
+  <text x="30" y="140" font-size="12" font-weight="bold" fill="#1d4ed8">部署侧（门）</text>
+  <rect x="30" y="150" width="160" height="40" rx="5" fill="#dbeafe" stroke="#1d4ed8"/>
+  <text x="110" y="175" font-size="11" fill="#1d4ed8" text-anchor="middle">拉制品 + 签名 + 公钥</text>
+  <line x1="190" y1="170" x2="250" y2="170" stroke="#1d4ed8" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="250" y="150" width="170" height="40" rx="5" fill="#e2e8f0" stroke="#475569"/>
+  <text x="335" y="168" font-size="11" fill="#334155" text-anchor="middle">cosign verify-blob</text>
+  <text x="335" y="182" font-size="9" fill="#64748b" text-anchor="middle">公钥验签</text>
+
+  <!-- two outcomes -->
+  <line x1="420" y1="165" x2="490" y2="120" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="490" y="100" width="170" height="36" rx="5" fill="#ccfbf1" stroke="#0f766e"/>
+  <text x="575" y="123" font-size="11" font-weight="bold" fill="#0f766e" text-anchor="middle">Verified OK · exit 0</text>
+
+  <line x1="420" y1="178" x2="490" y2="222" stroke="#b45309" stroke-width="2" marker-end="url(#r)"/>
+  <rect x="490" y="204" width="170" height="40" rx="5" fill="#fee2e2" stroke="#b45309"/>
+  <text x="575" y="221" font-size="10" font-weight="bold" fill="#b45309" text-anchor="middle">字节被改 / 公钥错</text>
+  <text x="575" y="235" font-size="10" fill="#7f1d1d" text-anchor="middle">验签失败 · exit 1 → 挡住部署</text>
+
+  <text x="30" y="278" font-size="11" fill="#334155">真实回显见示例区：正确制品 Verified OK；追加一个字节后 invalid signature，退出码 1。</text>
+</svg>

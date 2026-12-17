@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" width="680" height="380" role="img" aria-label="race detector 工作三步：影子内存为每个内存字记最近一次访问的 goroutine 时钟，向量时钟在同步时合并，冲突检查比较两个时钟是否可比，不可比且至少一次写就报 WARNING">
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <text x="340" y="30" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" fill="#1f2937">race detector 的三件事：记、并、比</text>
+  <text x="340" y="52" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6b7280">每次读写在影子内存里留一条记录；同步操作合并时钟；访问时比较两边时钟</text>
+
+  <!-- 1 影子内存 -->
+  <rect x="24" y="74" width="200" height="270" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+  <rect x="24" y="74" width="200" height="30" rx="10" fill="#eff6ff"/>
+  <text x="124" y="95" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">① 影子内存</text>
+  <text x="40" y="128" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">每个内存字配一份记录：</text>
+  <rect x="40" y="140" width="168" height="52" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="52" y="160" font-family="ui-monospace, monospace" font-size="11" fill="#334155">addr 0xc0…38</text>
+  <text x="52" y="180" font-family="monospace" font-size="11" fill="#334155">G1 写 · 时钟 [2 1]</text>
+  <text x="40" y="216" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">G1 又访问时：</text>
+  <text x="40" y="236" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">用自己的时钟覆盖这条记录</text>
+  <text x="40" y="266" font-family="system-ui, sans-serif" font-size="11" fill="#6b7280">历史有限：默认只有几轮，</text>
+  <text x="40" y="284" font-family="system-ui, sans-serif" font-size="11" fill="#6b7280">旧的会被盖掉（GORACE=</text>
+  <text x="40" y="302" font-family="monospace" font-size="11" fill="#6b7280">history_size 可调大）</text>
+
+  <!-- 2 向量时钟 -->
+  <rect x="240" y="74" width="200" height="270" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+  <rect x="240" y="74" width="200" height="30" rx="10" fill="#ecfdf5"/>
+  <text x="340" y="95" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#047857">② 向量时钟</text>
+  <text x="256" y="128" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">每个 goroutine 一个两位时钟：</text>
+  <text x="256" y="154" font-family="monospace" font-size="11.5" fill="#334155">G1 = [2 1]   G2 = [1 3]</text>
+  <text x="256" y="188" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">同步发生时（channel、锁、</text>
+  <text x="256" y="206" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">atomic、WaitGroup）：</text>
+  <rect x="256" y="220" width="168" height="40" rx="6" fill="#ecfdf5"/>
+  <text x="340" y="245" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#065f46">G2 = max(G2, G1)</text>
+  <text x="256" y="284" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">这一下就把「之前发生</text>
+  <text x="256" y="302" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">过的事」带给了对方</text>
+
+  <!-- 3 冲突检查 -->
+  <rect x="456" y="74" width="200" height="270" rx="10" fill="#ffffff" stroke="#e5e7eb"/>
+  <rect x="456" y="74" width="200" height="30" rx="10" fill="#fef2f2"/>
+  <text x="556" y="95" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b91c1c">③ 冲突检查</text>
+  <text x="472" y="128" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">G2 读 0xc0…38 时，拿出</text>
+  <text x="472" y="146" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">影子里的 G1 [2 1] 来比：</text>
+  <rect x="472" y="162" width="168" height="64" rx="6" fill="#fef2f2"/>
+  <text x="556" y="186" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#7c2d12">[2 1] ≤ [1 3] ? 否</text>
+  <text x="556" y="206" text-anchor="middle" font-family="monospace" font-size="11.5" fill="#7c2d12">[1 3] ≤ [2 1] ? 否</text>
+  <text x="472" y="252" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">不可比 + 至少一次写</text>
+  <text x="472" y="272" font-family="system-ui, sans-serif" font-size="11.5" fill="#374151">→ 打印 WARNING: DATA RACE</text>
+  <text x="472" y="304" font-family="system-ui, sans-serif" font-size="11" fill="#6b7280">和墙上时间是否错开无关</text>
+
+  <!-- 箭头 -->
+  <path d="M224 210 L238 210" stroke="#9ca3af" stroke-width="2" marker-end="url(#a2)"/>
+  <path d="M440 210 L454 210" stroke="#9ca3af" stroke-width="2" marker-end="url(#a2)"/>
+  <defs>
+    <marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#9ca3af"/>
+    </marker>
+  </defs>
+</svg>

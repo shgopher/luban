@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" role="img" aria-labelledby="t d">
+  <title id="t">strict 重跑风暴与合并队列对比</title>
+  <desc id="d">上半部显示 strict 模式下每合入一个 PR，其余在途 PR 全部过期重跑；下半部显示合并队列把 PR 排成一批，在最新主干上顺序一次性验证，每个 PR 只测一次。</desc>
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#b45309"/></marker>
+    <marker id="g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#0f766e"/></marker>
+  </defs>
+  <!-- strict row -->
+  <text x="40" y="30" font-size="15" font-weight="bold" fill="#b45309">strict：合一个，其余全部过期重跑</text>
+  <g font-size="11" fill="#334155">
+    <text x="40" y="62" fill="#b45309">主干</text>
+    <line x1="90" y1="58" x2="620" y2="58" stroke="#b45309" stroke-width="2"/>
+    <circle cx="150" cy="58" r="5" fill="#b45309"/><circle cx="300" cy="58" r="5" fill="#b45309"/><circle cx="470" cy="58" r="4" fill="#94a3b8"/>
+  </g>
+  <g font-size="10" fill="#b45309">
+    <rect x="130" y="78" width="40" height="22" rx="4" fill="#b45309" opacity=".15" stroke="#b45309"/><text x="136" y="93">PR1✓</text>
+    <rect x="280" y="78" width="40" height="22" rx="4" fill="#b45309" opacity=".15" stroke="#b45309"/><text x="286" y="93">PR2✓</text>
+  </g>
+  <path d="M150 100 C150 118 250 118 300 100" stroke="#b45309" stroke-width="1.5" fill="none" marker-end="url(#a)"/>
+  <text x="180" y="118" font-size="10" fill="#b45309">PR1 合入 → PR2 过期重跑</text>
+  <text x="40" y="138" font-size="12" fill="#b45309">N=20、每天合 8 次、CI 15 分钟 → 19×8 = 152 次无效重跑 ≈ 38 小时/天</text>
+  <!-- divider -->
+  <line x1="40" y1="152" x2="640" y2="152" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+  <!-- queue row -->
+  <text x="40" y="180" font-size="15" font-weight="bold" fill="#0f766e">合并队列：一批人排队，顺序验证，各测一次</text>
+  <text x="40" y="206" font-size="11" fill="#0f766e">队列</text>
+  <g font-size="11">
+    <rect x="90" y="192" width="70" height="28" rx="5" fill="#0f766e" opacity=".15" stroke="#0f766e"/><text x="100" y="210" fill="#0f766e">PR1 验证</text>
+    <rect x="172" y="192" width="70" height="28" rx="5" fill="#0f766e" opacity=".15" stroke="#0f766e"/><text x="182" y="210" fill="#0f766e">PR2 验证</text>
+    <rect x="254" y="192" width="70" height="28" rx="5" fill="#94a3b8" opacity=".15" stroke="#94a3b8"/><text x="264" y="210" fill="#64748b">PR3 等待</text>
+    <rect x="336" y="192" width="70" height="28" rx="5" fill="#94a3b8" opacity=".15" stroke="#94a3b8"/><text x="346" y="210" fill="#64748b">PR4 等待</text>
+    <text x="420" y="210" fill="#64748b">…</text>
+  </g>
+  <path d="M420 206 H510" stroke="#0f766e" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="516" y="188" width="124" height="36" rx="6" fill="#0f766e" opacity=".15" stroke="#0f766e"/>
+  <text x="526" y="211" font-size="12" font-weight="bold" fill="#0f766e">批末统一入主干</text>
+  <text x="40" y="252" font-size="12" fill="#0f766e">每个 PR 只在最新主干上验证一次；代价是队列本身成单点，要监控队列深度。</text>
+  <text x="40" y="278" font-size="11" fill="#64748b">判据：在途 PR &lt; 5 用 strict 够；≥ 10 上合并队列（GitHub merge queue / GitLab merge trains）。</text>
+</svg>

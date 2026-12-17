@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="360" viewBox="0 0 1060 360" font-family="-apple-system, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif">
+  <rect width="1060" height="360" fill="#fcfbf8"/>
+  <text x="40" y="52" font-size="24" font-weight="700" fill="#172033">一次请求的六级分流：越靠左越便宜，也越不由你控制</text>
+  <text x="40" y="80" font-size="14" fill="#667085">每一级的「结束」位置不同：①②④ 减请求数，③ 减每个请求的价格，⑤⑥ 改请求落到哪</text>
+  <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 z" fill="#172033"/></marker></defs>
+  <rect x="26" y="140" width="92" height="62" rx="8" fill="#667085" fill-opacity="0.1" stroke="#667085" stroke-width="1.5"/>
+  <text x="72" y="176" font-size="12" fill="#667085" font-weight="600" text-anchor="middle">浏览器</text>
+  <line x1="120" y1="171" x2="138" y2="171" stroke="#667085" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="140" y="140" width="92" height="62" rx="8" fill="#0f766e" fill-opacity="0.1" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="186" y="176" font-size="12" fill="#0f766e" font-weight="600" text-anchor="middle">① 客户端缓存</text>
+  <text x="186" y="224" font-size="10" fill="#667085" font-weight="400" text-anchor="middle">本地命中即结束</text>
+  <line x1="234" y1="171" x2="252" y2="171" stroke="#667085" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="254" y="140" width="92" height="62" rx="8" fill="#0f766e" fill-opacity="0.1" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="300" y="176" font-size="12" fill="#0f766e" font-weight="600" text-anchor="middle">② DNS</text>
+  <text x="300" y="224" font-size="10" fill="#667085" font-weight="400" text-anchor="middle">选哪个机房</text>
+  <line x1="348" y1="171" x2="366" y2="171" stroke="#667085" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="368" y="140" width="92" height="62" rx="8" fill="#1d4ed8" fill-opacity="0.1" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="414" y="176" font-size="12" fill="#1d4ed8" font-weight="600" text-anchor="middle">③ 传输链路</text>
+  <text x="414" y="224" font-size="10" fill="#667085" font-weight="400" text-anchor="middle">更快、更省字节</text>
+  <line x1="462" y1="171" x2="480" y2="171" stroke="#667085" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="482" y="140" width="92" height="62" rx="8" fill="#0f766e" fill-opacity="0.1" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="528" y="176" font-size="12" fill="#0f766e" font-weight="600" text-anchor="middle">④ CDN / 边缘</text>
+  <text x="528" y="224" font-size="10" fill="#667085" font-weight="400" text-anchor="middle">静态资源在此结束</text>
+  <line x1="576" y1="171" x2="594" y2="171" stroke="#667085" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="596" y="140" width="92" height="62" rx="8" fill="#667085" fill-opacity="0.1" stroke="#667085" stroke-width="1.5"/>
+  <text x="642" y="176" font-size="12" fill="#667085" font-weight="600" text-anchor="middle">⑤ 负载均衡</text>
+  <text x="642" y="224" font-size="10" fill="#667085" font-weight="400" text-anchor="middle">选哪台机器</text>
+  <line x1="690" y1="171" x2="708" y2="171" stroke="#667085" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="710" y="140" width="92" height="62" rx="8" fill="#667085" fill-opacity="0.1" stroke="#667085" stroke-width="1.5"/>
+  <text x="756" y="176" font-size="12" fill="#667085" font-weight="600" text-anchor="middle">⑥ 服务端缓存</text>
+  <text x="756" y="224" font-size="10" fill="#667085" font-weight="400" text-anchor="middle">动态读在此结束</text>
+  <line x1="804" y1="171" x2="822" y2="171" stroke="#667085" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="824" y="140" width="92" height="62" rx="8" fill="#667085" fill-opacity="0.1" stroke="#667085" stroke-width="1.5"/>
+  <text x="870" y="176" font-size="12" fill="#667085" font-weight="600" text-anchor="middle">应用</text>
+  <line x1="918" y1="171" x2="936" y2="171" stroke="#667085" stroke-width="1.4" marker-end="url(#arr)"/>
+  <rect x="938" y="140" width="92" height="62" rx="8" fill="#b45309" fill-opacity="0.1" stroke="#b45309" stroke-width="1.5"/>
+  <text x="984" y="176" font-size="12" fill="#b45309" font-weight="600" text-anchor="middle">数据库</text>
+  <text x="40" y="272" font-size="12" fill="#0f766e" font-weight="400" text-anchor="start">边缘卸载（①–④）：命中的请求在到达你的机房前就结束</text>
+  <text x="40" y="298" font-size="12" fill="#1d4ed8" font-weight="400" text-anchor="start">集群内（⑤⑥）：负载均衡只换方向不减请求；服务端缓存挡掉动态读</text>
+  <text x="40" y="324" font-size="12" fill="#b45309" font-weight="400" text-anchor="start">应用 → 数据库：真正要保护的单点，也最贵、最可靠——越往右越听你的。</text>
+</svg>

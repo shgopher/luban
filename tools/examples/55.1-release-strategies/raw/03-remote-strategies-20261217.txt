@@ -1,0 +1,48 @@
+spawn ssh -o StrictHostKeyChecking=no root@189.24.91.75 cd /root/luban551-20261217/prod; cp blue.conf nginx.conf; docker exec luban551-router nginx -s reload; sleep 1; echo ==blue-green==; echo -n before:; curl -s http://127.0.0.1:18081/; echo; cp green.conf nginx.conf; docker exec luban551-router nginx -s reload; sleep 1; echo -n after:; curl -s http://127.0.0.1:18081/; echo; cp blue.conf nginx.conf; docker exec luban551-router nginx -s reload; sleep 1; echo -n rollback:; curl -s http://127.0.0.1:18081/; echo; echo ==canary10==; for u in quinn mia ken victor ivan erin grace alice; do printf "%-7s " $u; curl -s -H "X-User: $u" http://127.0.0.1:18081/canary; done; echo ==sticky==; for i in 1 2 3; do curl -s -H "X-User: quinn" http://127.0.0.1:18081/canary; done; echo ==ab50==; for u in quinn mia ken victor ivan erin grace alice; do printf "%-7s " $u; curl -s -H "X-User: $u" http://127.0.0.1:18081/ab; done; echo ==bad-config==; cp bad.conf nginx.conf; docker exec luban551-router nginx -t 2>&1; echo rc=$?; echo ==upstream-down==; cp down.conf nginx.conf; docker exec luban551-router nginx -s reload; sleep 1; curl -s -o /dev/null -w HTTP=%{http_code}\\n http://127.0.0.1:18081/; echo rc=$?; echo ==final-rollback==; cp blue.conf nginx.conf; docker exec luban551-router nginx -t 2>&1; docker exec luban551-router nginx -s reload; sleep 1; echo -n final:; curl -s http://127.0.0.1:18081/; echo
+2026/12/17 05:55:27 [notice] 83#83: signal process started
+==blue-green==
+before:blue v1
+
+2026/12/17 05:55:28 [notice] 90#90: signal process started
+after:green v2
+
+2026/12/17 05:55:29 [notice] 97#97: signal process started
+rollback:blue v1
+
+==canary10==
+quinn   blue v1
+mia     blue v1
+ken     blue v1
+victor  blue v1
+ivan    blue v1
+erin    blue v1
+grace   blue v1
+alice   blue v1
+==sticky==
+blue v1
+blue v1
+blue v1
+==ab50==
+quinn   green v2
+mia     blue v1
+ken     blue v1
+victor  blue v1
+ivan    green v2
+erin    blue v1
+grace   blue v1
+alice   green v2
+==bad-config==
+2026/12/17 05:55:31 [emerg] 104#104: unexpected "}" in /etc/nginx/nginx.conf:5
+nginx: [emerg] unexpected "}" in /etc/nginx/nginx.conf:5
+nginx: configuration file /etc/nginx/nginx.conf test failed
+rc=1
+==upstream-down==
+2026/12/17 05:55:32 [notice] 110#110: signal process started
+HTTP=502
+rc=0
+==final-rollback==
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/17 05:55:33 [notice] 123#123: signal process started
+final:blue v1
+

@@ -1,0 +1,28 @@
+=== 1) go run ./counter（无 -race） ===
+counter = 266680 期望 1000000
+=== 2) go run ./racepair（无 -race） ===
+exit=0
+=== 3) go run -race ./racepair ===
+==================
+WARNING: DATA RACE
+Read at 0x000102dd3ac8 by goroutine 6:
+  main.main.func2()
+      /Users/shgopher/Desktop/family/luban/tools/examples/15.7-race-detect/prod/racepair/main.go:13 +0x68
+
+Previous write at 0x000102dd3ac8 by goroutine 5:
+  main.main.func1()
+      /Users/shgopher/Desktop/family/luban/tools/examples/15.7-race-detect/prod/racepair/main.go:12 +0x68
+
+Goroutine 6 (running) created at:
+  main.main()
+      /Users/shgopher/Desktop/family/luban/tools/examples/15.7-race-detect/prod/racepair/main.go:13 +0x108
+
+Goroutine 5 (finished) created at:
+  main.main()
+      /Users/shgopher/Desktop/family/luban/tools/examples/15.7-race-detect/prod/racepair/main.go:12 +0xa8
+==================
+Found 1 data race(s)
+exit status 66
+exit=1
+=== 4) CGO_ENABLED=0 go build -race ./counter ===
+exit=0

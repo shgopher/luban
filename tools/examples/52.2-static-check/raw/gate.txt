@@ -1,0 +1,11 @@
+# lintgate ratchet 实测（Go go version go1.27.1 linux/amd64）
+# baseline: 2 条; report.txt: 2 条; report2.txt: 3 条（多 S1002）
+
+$ ./lintgate -baseline baseline.txt -report report.txt
+基线 2 条，本次 2 条，新增 0 条，已修复 0 条
+EXIT=0
+
+$ ./lintgate -baseline baseline.txt -report report2.txt
+基线 2 条，本次 3 条，新增 1 条，已修复 0 条
+  NEW pkg/c.go:3 S1002 should omit comparison to bool constant
+EXIT=1

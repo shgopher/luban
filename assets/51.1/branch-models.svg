@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" role="img" aria-labelledby="t d">
+  <title id="t">四种分支模型的分叉宽度对比</title>
+  <desc id="d">从主干开发到 git-flow，分叉宽度与分支寿命依次增大：主干开发短分支当天合，GitHub flow 每条功能一两条，GitLab flow 加环境分支，git-flow 多版本并行维护。</desc>
+  <rect width="680" height="320" fill="#fcfbf8"/>
+  <defs>
+    <marker id="g" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="36" y="32" font-size="16" font-weight="bold" fill="#334155">四种模型：分叉越宽，你需要付的钱越多</text>
+  <!-- rows -->
+  <g font-size="13">
+    <!-- trunk -->
+    <text x="36" y="72" fill="#0f766e" font-weight="bold">主干开发</text>
+    <line x1="130" y1="68" x2="600" y2="68" stroke="#0f766e" stroke-width="3" marker-end="url(#g)"/>
+    <g fill="#0f766e"><circle cx="180" cy="68" r="3"/><circle cx="240" cy="68" r="3"/><circle cx="300" cy="68" r="3"/><circle cx="360" cy="68" r="3"/><circle cx="420" cy="68" r="3"/><circle cx="480" cy="68" r="3"/></g>
+    <text x="610" y="72" font-size="11" fill="#334155">&lt;1天</text>
+    <!-- github flow -->
+    <text x="36" y="124" fill="#1d4ed8" font-weight="bold">GitHub flow</text>
+    <line x1="130" y1="120" x2="600" y2="120" stroke="#1d4ed8" stroke-width="3" marker-end="url(#g)"/>
+    <path d="M240 120 C260 98 300 98 320 120" stroke="#1d4ed8" stroke-width="2" fill="none"/>
+    <path d="M420 120 C440 98 480 98 500 120" stroke="#1d4ed8" stroke-width="2" fill="none"/>
+    <text x="610" y="124" font-size="11" fill="#334155">1-3天</text>
+    <!-- gitlab flow -->
+    <text x="36" y="176" fill="#b45309" font-weight="bold">GitLab flow</text>
+    <line x1="130" y1="172" x2="600" y2="172" stroke="#b45309" stroke-width="3" marker-end="url(#g)"/>
+    <line x1="300" y1="172" x2="470" y2="172" stroke="#b45309" stroke-width="2" stroke-dasharray="3 2"/>
+    <text x="330" y="162" font-size="10" fill="#b45309">main → pre → prod 逐级</text>
+    <text x="610" y="176" font-size="11" fill="#334155">1-7天</text>
+    <!-- git-flow -->
+    <text x="36" y="232" fill="#7c3aed" font-weight="bold">git-flow</text>
+    <line x1="130" y1="228" x2="600" y2="228" stroke="#7c3aed" stroke-width="3" marker-end="url(#g)"/>
+    <path d="M200 228 C220 205 260 205 280 228" stroke="#7c3aed" stroke-width="2" fill="none"/>
+    <path d="M340 228 C360 205 400 205 420 228" stroke="#7c3aed" stroke-width="2" fill="none"/>
+    <path d="M470 228 C490 205 530 205 550 228" stroke="#7c3aed" stroke-width="2" fill="none"/>
+    <text x="330" y="210" font-size="10" fill="#7c3aed">release/hotfix 多版本并行</text>
+    <text x="610" y="232" font-size="11" fill="#334155">数周-月</text>
+  </g>
+  <!-- axis note -->
+  <line x1="130" y1="264" x2="600" y2="264" stroke="#94a3b8" stroke-width="1" marker-end="url(#g)"/>
+  <text x="130" y="284" font-size="11" fill="#64748b">冲突量、CI 重跑量、评审排队时间 → 都随分叉宽度上升</text>
+  <text x="36" y="308" font-size="11" fill="#334155">分支模型不是团队成熟度的奖杯，而是自动化水平的函数：测试越可信、回滚越快，分支就越短。</text>
+</svg>

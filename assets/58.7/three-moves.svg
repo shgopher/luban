@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 470" width="820" height="470">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="820" height="470" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.8}
+    .green{fill:#f0fdf4;stroke:#15803d;stroke-width:1.8}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+  </style>
+  <text x="24" y="32" class="h">重构三式：先筛问题 → 再换语言 → 最后分段</text>
+  <text x="24" y="52" class="xs">例：10 条候选问题 → 打回 1 条、保留 9 条 → 排成 5 个阶段，最长 11 周（上限 12 周）</text>
+
+  <rect x="24" y="78" width="240" height="168" rx="10" class="box"/>
+  <text x="40" y="104" class="t">① 有的放矢（筛）</text>
+  <text x="40" y="128" class="s">从 0 设计，新老架构差不多？</text>
+  <text x="40" y="146" class="s">差不多 → 只做系统优化（周级）</text>
+  <text x="40" y="164" class="s">差很多 → 才值得重构（季度级）</text>
+  <text x="40" y="188" class="s">100 行问题清单 → 砍掉一半</text>
+  <text x="40" y="206" class="s">只留“不重构就解决不了”的</text>
+  <text x="40" y="230" class="xs">产出：削减后的清单 + 每条量级收益</text>
+
+  <rect x="290" y="78" width="240" height="168" rx="10" class="blue"/>
+  <text x="306" y="104" class="t">② 合纵连横（翻译）</text>
+  <text x="306" y="128" class="s">“可扩展性差” → “改都改不动：</text>
+  <text x="306" y="146" class="s">一个需求要动 5 个模块”</text>
+  <text x="306" y="164" class="s">“3 个 9” → “上月 4 次大故障，</text>
+  <text x="306" y="182" class="s">累计 6 小时，按 GMV 折 XX 万”</text>
+  <text x="306" y="206" class="s">时间写死：3 个月后 / 6 月上线</text>
+  <text x="306" y="230" class="xs">不写“以后”，不说“公司利益”</text>
+
+  <rect x="556" y="78" width="240" height="168" rx="10" class="amber"/>
+  <text x="572" y="104" class="t">③ 运筹帷幄（分段）</text>
+  <text x="572" y="128" class="s">救火 → 优化 → 重构，顺序不能反</text>
+  <text x="572" y="146" class="s">每段 1–3 个月，可交付、可验收</text>
+  <text x="572" y="164" class="s">每条有 owner，每段有截止日</text>
+  <text x="572" y="182" class="s">每段结束有可量化收益</text>
+  <text x="572" y="206" class="s">规划超过 2 年 → 不如直接重写</text>
+  <text x="572" y="230" class="xs">算例：5 段 = 7 / 11 / 10 / 8 / 6 周</text>
+
+  <rect x="24" y="282" width="772" height="150" rx="10" class="green"/>
+  <text x="40" y="308" class="t">缺一式的后果</text>
+  <text x="40" y="332" class="s">缺①：100 个问题一起上 → 半年后每个都做了一半，没有一个可验收</text>
+  <text x="40" y="352" class="s">缺②：讲“可扩展性、耦合度” → 拿不到排期，时间一拖再拖，最后变成事故驱动</text>
+  <text x="40" y="372" class="s">缺③：一个阶段排 6 个月，或把重构塞进业务版本“顺手做” → 需求一变就全盘重排、白干</text>
+  <text x="40" y="402" class="xs">三式分别回答三个问题：做什么（筛）、凭什么拿到人（翻译）、怎么做完（分段）</text>
+
+  <path class="line" d="M264,162 L286,162"/>
+  <path class="line" d="M530,162 L552,162"/>
+  <path class="line" d="M676,246 L676,278"/>
+</svg>

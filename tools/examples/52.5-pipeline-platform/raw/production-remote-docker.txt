@@ -1,0 +1,52 @@
+$ docker run --rm --network none -v /root/luban525-20261216/production:/w -w /w golang:1.24.5-alpine sh -c '...'
+GO=go version go1.24.5 linux/amd64
+========A-STRICT-BLOCK========
+[1/3] go test 产出覆盖率
+ok  	example.com/ci-gate-demo/app	0.006s	coverage: 35.7% of statements
+unit.line_coverage=35.7
+[2/3] 合成 report.json（ sonar.blocker 由扫描平台上报，这里固定 0 做演示）
+{"unit.line_coverage":35.7,"sonar.blocker":0,"diff.coverage":88.0}
+[3/3] 跑门禁
+FAIL unit_line_cov  35.7   >= 50.0 
+PASS blocker        0.0    <= 0.0  
+PASS diff_cov       88.0   >= 80.0 
+结果：1 条失败、0 条告警 → 门禁阻断
+EXIT=1
+========B-RELAXED-PASS========
+[1/3] go test 产出覆盖率
+ok  	example.com/ci-gate-demo/app	0.006s	coverage: 35.7% of statements
+unit.line_coverage=35.7
+[2/3] 合成 report.json（ sonar.blocker 由扫描平台上报，这里固定 0 做演示）
+{"unit.line_coverage":35.7,"sonar.blocker":0,"diff.coverage":88.0}
+[3/3] 跑门禁
+PASS unit_line_cov  35.7   >= 30.0 
+PASS blocker        0.0    <= 0.0  
+PASS diff_cov       88.0   >= 80.0 
+结果：0 条失败、0 条告警 → 放行
+EXIT=0
+========C-MISS-BLOCK========
+[1/3] go test 产出覆盖率
+ok  	example.com/ci-gate-demo/app	0.008s	coverage: 35.7% of statements
+unit.line_coverage=35.7
+[2/3] 合成 report.json（ sonar.blocker 由扫描平台上报，这里固定 0 做演示）
+（故意不报 sonar.blocker，演示 MISS）
+{"unit.line_coverage":35.7,"diff.coverage":88.0}
+[3/3] 跑门禁
+FAIL unit_line_cov  35.7   >= 50.0 
+MISS blocker        指标 sonar.blocker 未上报，按失败处理
+PASS diff_cov       88.0   >= 80.0 
+结果：2 条失败、0 条告警 → 门禁阻断
+EXIT=1
+========D-SKIP-GATE-ROLLBACK========
+[1/3] go test 产出覆盖率
+ok  	example.com/ci-gate-demo/app	0.010s	coverage: 35.7% of statements
+unit.line_coverage=35.7
+[2/3] 合成 report.json（ sonar.blocker 由扫描平台上报，这里固定 0 做演示）
+{"unit.line_coverage":35.7,"sonar.blocker":0,"diff.coverage":88.0}
+[3/3] 跑门禁
+SKIP_GATE=1，跳过门禁（仅演示可退；生产上应配合审批）
+EXIT=0
+
+环境：远程 root@189.24.91.75（Ubuntu, x86_64），Docker 29.10.2，镜像 golang:1.24.5-alpine（go1.24.5），--network none，容器 --rm。
+浮动说明：`go test` 的耗时（0.006s / 0.008s / 0.010s）每次会变，判定看的覆盖率 35.7% 与退出码 1/0/1/0 稳定。
+产物 cover.out / report.json / gate 二进制在演示目录内生成，未在仓库提交。

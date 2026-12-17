@@ -1,0 +1,26 @@
+# 远程 Ubuntu 24.04 + Docker 29.10.2，unleashorg/unleash-server:6 + postgres:16-alpine，2026-12-17
+== server version ==
+{"id":"1c83dbba-4bd8-4561-8705-7182394a5c12","name":"NotFoundError","message":"The path you were looking for (/api/admin/version) is not available.","details":[{"message":"The path you were looking fo
+== health ==
+health=200
+== 1 create flag ==
+create_http=409
+   (checkout.v2 已存在时 create=409；已在上一步创建成功为 201)
+== 2 original toggle endpoint (should 404) ==
+toggle_http=404
+== 3 /on production ==
+on_http=200
+== 4 nonexistent env /on (should 404) ==
+nonexist_env_on=404
+== 5 env states after on ==
+[('development', False), ('production', True)]
+== 6 client token created for production ==
+   POST /api/admin/projects/default/api-tokens  body={"tokenName":"client-read","environment":"production","type":"client","projects":["default"]}
+   -> secret=default:production.<redacted>  (type=client)
+== 7 client /api/client/features with production token, ON ==
+on=200
+[('checkout.v2', True)]
+== 8 /off production ==
+off_http=200
+== 9 client features after off (revision updated) ==
+[('checkout.v2', False)] rev= 19

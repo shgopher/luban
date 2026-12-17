@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" width="720" height="430">
+  <rect width="720" height="430" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+    .red{fill:#fef2f2;stroke:#b91c1c;stroke-width:2;rx:10}
+    .line{stroke:#64748b;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#64748b"/></marker></defs>
+  <text x="24" y="34" class="h">入口打标：外部标签作废，由入口重写，沿途只读不改</text>
+
+  <rect x="24" y="66" width="170" height="84" class="red"/>
+  <text x="38" y="92" class="t" font-weight="bold">客户端请求</text>
+  <text x="38" y="114" class="s">可自带 x-canary: true</text>
+  <text x="38" y="132" class="s">（不可信，只是输入）</text>
+
+  <line x1="194" y1="108" x2="238" y2="108" class="line"/>
+
+  <rect x="242" y="56" width="228" height="106" class="amber"/>
+  <text x="256" y="82" class="t" font-weight="bold">入口网关 gateway</text>
+  <text x="256" y="104" class="s">① 覆盖写 x-canary</text>
+  <text x="256" y="122" class="s">② 按可信规则决定版本链</text>
+  <text x="256" y="142" class="s">canary-20261217 / baseline</text>
+
+  <line x1="470" y1="88" x2="514" y2="88" class="line"/>
+  <line x1="470" y1="128" x2="514" y2="128" class="line"/>
+
+  <rect x="518" y="58" width="178" height="60" class="box"/>
+  <text x="532" y="82" class="t" font-weight="bold">order（v1 / v2）</text>
+  <text x="532" y="102" class="s">收到可信 x-canary：只读</text>
+
+  <rect x="518" y="130" width="178" height="60" class="box"/>
+  <text x="532" y="154" class="t" font-weight="bold">inventory（v1 / v2）</text>
+  <text x="532" y="174" class="s">原样再传给下一跳</text>
+
+  <line x1="607" y1="118" x2="607" y2="128" class="line"/>
+
+  <rect x="24" y="206" width="672" height="66" class="blue"/>
+  <text x="40" y="232" class="t" font-weight="bold">四种载体：同一份标签跟着请求走</text>
+  <text x="40" y="256" class="s">HTTP header　·　gRPC metadata　·　消息 header / property　·　Trace baggage</text>
+
+  <rect x="24" y="292" width="324" height="112" class="box"/>
+  <text x="40" y="318" class="t" font-weight="bold">规矩一：标签由入口生成</text>
+  <text x="40" y="342" class="s">只有网关知道「这个请求被抽中灰度」</text>
+  <text x="40" y="362" class="s">内部服务只读，不重新判断</text>
+  <text x="40" y="382" class="s">否则同一请求在不同服务里答案不同</text>
+
+  <rect x="370" y="292" width="326" height="112" class="amber"/>
+  <text x="386" y="318" class="t" font-weight="bold">规矩二：外部头一律覆盖</text>
+  <text x="386" y="342" class="s">入口每条路由都写 x-canary</text>
+  <text x="386" y="362" class="s">append_action: OVERWRITE_IF_EXISTS_OR_ADD</text>
+  <text x="386" y="382" class="s">客户端伪造的值到不了上游</text>
+</svg>

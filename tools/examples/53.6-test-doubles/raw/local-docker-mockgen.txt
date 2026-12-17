@@ -1,0 +1,14 @@
+v0.5.0
+MOCKGEN_RC=0
+===生成文件方法签名===
+func (m *MockStore) EXPECT() *MockStoreMockRecorder {
+func (m *MockStore) Get(id string) (Order, error) {
+func (mr *MockStoreMockRecorder) Get(id any) *gomock.Call {
+func (m *MockStore) Save(o Order) error {
+func (mr *MockStoreMockRecorder) Save(o any) *gomock.Call {
+func (m *MockNotifier) EXPECT() *MockNotifierMockRecorder {
+func (m *MockNotifier) Notify(userID, msg string) error {
+func (mr *MockNotifierMockRecorder) Notify(userID, msg any) *gomock.Call {
+===与手写版签名规范化比对===
+NORMALIZED_IDENTICAL（8 个方法签名逐字一致，仅文件头注释空格不同）
+生成文件 zz_gen_check.go 已删除，无残留。

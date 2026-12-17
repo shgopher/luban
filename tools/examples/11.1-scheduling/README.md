@@ -81,3 +81,11 @@ cpu.max=max 100000
 ## 原始输出
 
 `raw.txt` 汇总了原理版双端输出与生产版完整回显，便于复核正文里的每个数字。
+
+
+## 本轮补充：进程生命周期、信号与 EEVDF 模型
+
+对应正文新增小节「进程的一生与信号」「调度进阶：EEVDF、负载均衡与实时任务」。Docker 镜像 `golang:1.27.1-bookworm`，容器内核 `7.0.14-linuxkit`，架构 `aarch64`，`GO111MODULE=off`。
+
+- `extra/life/main.go` + `run.sh`：fork/exit 后父进程先睡 3 秒、再 `Wait`，中间看僵尸 `STAT=Z`；捕获 `SIGTERM` 正常退出；忽略 `SIGTERM` 后只能 `SIGKILL`（退出码 137）；`setsid` 与孤儿进程的 `PPID/PGID/SID=1`。完整回显 `raw-life.txt`。PID 每次运行都变，判据是 `STAT=Z`、`term_exit=0`、`alive_after_TERM=yes`、`kill_exit=137`、`child_gone`。
+- `extra/eevdf/main.go`：3 个任务权重 1024/2048/512 的 EEVDF 简化模型，回显 `raw-eevdf.txt`。合格条件简化为 `vruntime <= 三人平均`，在合格者中取 `vruntime + 1ms*1024/权重` 最小者；真实内核的 lag、唤醒插队与时间片调整没有建模，只用于解释「先合格、再看截止期」。

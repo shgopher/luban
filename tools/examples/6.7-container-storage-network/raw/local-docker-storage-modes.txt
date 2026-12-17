@@ -1,0 +1,19 @@
+=== 1 named volume create + write + read after container removed
+luban67-cmp-vol
+/data
+volume-data
+volume-data
+=== volume inspect
+Name=luban67-cmp-vol Driver=local Mountpoint=/var/lib/docker/volumes/luban67-cmp-vol/_data
+=== 2 bind mount write -> host reads
+bind-data
+host sees: bind-data
+=== 3 tmpfs write inside container
+tmpfs-data
+tmpfs                     1.0M      4.0K   1020.0K   0% /data
+=== 4 --mount syntax + inspect Type
+Type=volume Source=luban67-cmp-vol Target=/data
+=== 5 backup volume to bind dir, restore into new volume
+-rw-r--r--  1 shgopher  wheel  140 Dec 17 22:53 /tmp/luban67-cmp-bind/vol.tgz
+volume-data
+=== cleanup

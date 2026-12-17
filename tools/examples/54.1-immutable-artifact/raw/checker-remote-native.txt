@@ -1,0 +1,20 @@
+① 同一份源码，三次构建
+   build-a sha256:ea90f7db73081064e7b163f3092e51c900e3d6ed1134afb0cede79e818612e54
+   build-b sha256:ea90f7db73081064e7b163f3092e51c900e3d6ed1134afb0cede79e818612e54
+   build-c sha256:8721d3d1020458176f6af08f57c30791eea2af587440d665dbff47d7170b9551（app.yaml 改了一行）
+   a == b ？true；a == c ？false
+
+② tag 1.2.0 的推送历史
+   push #1 → sha256:ea90f7db73081064e7b163f3092e51c900e3d6ed1134afb0cede79e818612e54
+   push #2 → sha256:8721d3d1020458176f6af08f57c30791eea2af587440d665dbff47d7170b9551
+   同一个 tag，两个 digest：回滚时拿到哪个取决于时间
+
+③ 环境核对（基准 = staging 测试过的 digest）
+   ENV      DIGEST               VERDICT
+   dev      sha256:ea90f7db7308  ok
+   staging  sha256:ea90f7db7308  ok
+   prod     sha256:8721d3d10204  NOT THE TESTED BYTES
+
+   需要重新测试的环境：1（用 digest 晋升时恒为 0）
+exit status 1
+exit=1

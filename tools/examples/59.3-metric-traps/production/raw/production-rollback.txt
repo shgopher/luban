@@ -1,0 +1,18 @@
+== 演练：先把规则改坏（阈值从 -10% 放松到 -90%）==
+Unit Testing:  rules_test.yml
+  FAILED:
+    alertname: DefectCountDownButEscapedUp, time: 1h, 
+        exp:[
+            0:
+              Labels:{alertname="DefectCountDownButEscapedUp", guard="paired-metric", severity="warning"}
+              Annotations:{runbook="核对严重度重分类记录，并独立抽查 5% 工单", summary="缺陷报表下降但逃逸缺陷上升：检查是否在改口径"}
+            ], 
+        got:[]
+
+
+改坏后的 promtool 退出码=1
+
+== 回滚：从 rules.yml.bak 恢复，再跑一次 ==
+Unit Testing:  rules_test.yml
+  SUCCESS
+

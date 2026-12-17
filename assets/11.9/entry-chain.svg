@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="三种进入内核的入口：外设中断经中断控制器与 IDT 进入中断处理，异常由 CPU 根据 IDT 派发，系统调用由 syscall 指令查 MSR 直接跳到内核入口；返回用户态前统一检查信号与重调度">
+  <rect width="760" height="380" fill="#fcfbf8"/>
+  <text x="380" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">进入内核的三条门：中断、异常、系统调用</text>
+  <text x="380" y="60" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">三者都要保存现场、进入内核处理；返回用户态前统一检查信号与是否需要重调度</text>
+
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#292524">
+    <rect x="30" y="95" width="150" height="56" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="105" y="119" text-anchor="middle" font-weight="700" fill="#1d4ed8">外设中断</text>
+    <text x="105" y="138" text-anchor="middle">网卡 / 定时器 / 磁盘</text>
+
+    <rect x="230" y="95" width="150" height="56" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="305" y="119" text-anchor="middle" font-weight="700" fill="#0f766e">中断控制器</text>
+    <text x="305" y="138" text-anchor="middle">IOAPIC / LAPIC / MSI</text>
+
+    <rect x="430" y="95" width="130" height="56" rx="10" fill="#ffffff" stroke="#57534e" stroke-width="2"/>
+    <text x="495" y="119" text-anchor="middle">IDT 向量</text>
+    <text x="495" y="138" text-anchor="middle">0–31 异常，32+ 外设</text>
+
+    <rect x="610" y="95" width="120" height="56" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+    <text x="670" y="119" text-anchor="middle" font-weight="700" fill="#b91c1c">入口汇编</text>
+    <text x="670" y="138" text-anchor="middle">保存寄存器 / pt_regs</text>
+
+    <rect x="30" y="190" width="150" height="56" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="105" y="214" text-anchor="middle" font-weight="700" fill="#1d4ed8">异常</text>
+    <text x="105" y="233" text-anchor="middle">#PF / #DE / #BP / #UD</text>
+
+    <rect x="230" y="190" width="150" height="56" rx="10" fill="#ffffff" stroke="#57534e" stroke-width="2"/>
+    <text x="305" y="214" text-anchor="middle">CPU 按向量查 IDT</text>
+    <text x="305" y="233" text-anchor="middle">fault / trap / abort</text>
+
+    <rect x="430" y="190" width="130" height="56" rx="10" fill="#ffffff" stroke="#57534e" stroke-width="2"/>
+    <text x="495" y="214" text-anchor="middle">信号或内核处理</text>
+    <text x="495" y="233" text-anchor="middle">用户态 → SIGSEGV</text>
+
+    <rect x="30" y="285" width="150" height="56" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="105" y="309" text-anchor="middle" font-weight="700" fill="#1d4ed8">系统调用</text>
+    <text x="105" y="328" text-anchor="middle">syscall 指令</text>
+
+    <rect x="230" y="285" width="150" height="56" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="305" y="309" text-anchor="middle" font-weight="700" fill="#0f766e">MSR_LSTAR</text>
+    <text x="305" y="328" text-anchor="middle">直接跳到内核入口</text>
+
+    <rect x="430" y="285" width="130" height="56" rx="10" fill="#ffffff" stroke="#57534e" stroke-width="2"/>
+    <text x="495" y="309" text-anchor="middle">sys_call_table</text>
+    <text x="495" y="328" text-anchor="middle">rax 是调用号</text>
+
+    <rect x="610" y="220" width="120" height="80" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="670" y="248" text-anchor="middle" font-weight="700" fill="#0f766e">返回用户态</text>
+    <text x="670" y="268" text-anchor="middle">检查信号</text>
+    <text x="670" y="286" text-anchor="middle">检查重调度</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M180 123 L220 123"/>
+    <path d="M380 123 L420 123"/>
+    <path d="M560 123 L600 123"/>
+    <path d="M180 218 L220 218"/>
+    <path d="M380 218 L420 218"/>
+    <path d="M180 313 L220 313"/>
+    <path d="M380 313 L420 313"/>
+    <path d="M670 151 L670 210"/>
+    <path d="M560 246 L600 246"/>
+    <path d="M560 318 C600 300 640 300 655 292"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+</svg>

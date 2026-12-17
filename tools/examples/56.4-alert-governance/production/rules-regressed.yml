@@ -1,0 +1,49 @@
+groups:
+  - name: alert-governance-demo
+    rules:
+      - alert: CheckoutHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{service="checkout",code=~"5.."}[10s]))
+          /
+          sum(rate(http_requests_total{service="checkout"}[10s])) > 0.50
+        for: 5s
+        labels:
+          severity: P1
+          team: checkout
+          runbook: https://runbooks.example.com/checkout
+        annotations:
+          summary: 结算接口 5xx 比例超过 5%
+          description: 结算服务 5xx 占比已超过 5%，先看最近发布和结算依赖。
+
+      - alert: NodeCPUHigh
+        expr: node_cpu_usage_ratio > 0.8
+        for: 15s
+        labels:
+          severity: P3
+          team: infra
+          runbook: https://runbooks.example.com/node-cpu
+        annotations:
+          summary: 节点 CPU 使用率超过 80%
+          description: CPU 是原因类信号，默认不叫人；伴随症状告警时用于定位。
+
+      - alert: OrderMQConsumerLagHigh
+        expr: order_mq_lag_messages{queue="order-create"} > 10000
+        for: 10s
+        labels:
+          severity: P2
+          team: order
+          runbook: https://runbooks.example.com/mq-lag
+        annotations:
+          summary: 订单创建队列堆积超过 1 万条
+          description: 排查消费者是否卡住，或上游流量是否突增。
+
+      - alert: CertExpirySoon
+        expr: cert_days_left{service="gateway"} < 14
+        for: 10m
+        labels:
+          severity: P2
+          team: infra
+          runbook: https://runbooks.example.com/cert-expiry
+        annotations:
+          summary: 网关证书 14 天内过期
+          description: 预约变更窗口续签，不要等到过期当天。

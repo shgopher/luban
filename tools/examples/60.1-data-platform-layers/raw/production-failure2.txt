@@ -1,0 +1,22 @@
+== docker stop luban601-pg ==
+luban601-pg
+== 门禁（元数据库不可达，应 exit 2） ==
+[E] 读取元数据库失败：failed to connect to `user=postgres database=platform`: hostname resolving error: lookup luban601-pg on 127.0.0.11:53: server misbehaving
+结论：门禁失败关闭（exit 2），不静默放行
+exit=2
+== 重启 postgres 并等待就绪 ==
+luban601-pg
+127.0.0.1:5432 - accepting connections
+== 门禁恢复（6 条硬错误、exit 1） ==
+数据集 7 个，任务 6 个，检查项 34 条
+硬错误 6 条，告警 1 条，平台分层健康分 74
+  ✗ [R2] finance_report: ODS 跳过 DWD 直写 ADS（无例外工单）
+  ✗ [R1] ops_backfill: ads_finance_report(ADS) -> dwd_user_profile(DWD) 反向依赖
+  ✗ [R1] share_feature: ml_churn_feature(APP) -> ads_finance_report(ADS) 反向依赖
+  ✗ [R4] share_feature: APP 数据集 ml_churn_feature 被当作输入
+  ✗ [R3] dws_user_value_1d(DWS) 缺：owner
+  ✗ [R3] ods_payments(ODS) 缺：SLA, 留存期
+  ⚠ [W] 任务 ops_backfill 没有 owner
+
+结论：门禁阻断（exit 1），请先修违规或走带到期日的例外工单
+exit=1

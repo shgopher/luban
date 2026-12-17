@@ -1,0 +1,28 @@
+### plan-dryrun
+luban574-app：3 个样本，内存峰值 49.4 MiB / 上限 512 MiB，CPU 峰值 0.58% / 上限 1.00 核
+推荐规格：内存 128 MiB（峰值 ×1.5 向上取整 64MiB），CPU 0.50 核（下限 0.50）
+月成本：135.00 元 → 63.75 元，省 71.25 元（52.8%）
+按 500000 单摊：每万单 2.70 元 → 1.28 元
+护栏：单次降幅 52.8% ≤ 60.0% → PASS
+dry-run：只出方案，未改动任何容器
+rc=0
+
+### fail-missing-file
+读统计失败：open production/raw/nope.jsonl: no such file or directory
+rc=1
+
+### fail-empty-samples
+REFUSED: 没有可用样本（0 条）
+rc=1
+
+### fail-guardrail-max-cut-40
+luban574-app：3 个样本，内存峰值 49.4 MiB / 上限 512 MiB，CPU 峰值 0.58% / 上限 1.00 核
+推荐规格：内存 128 MiB（峰值 ×1.5 向上取整 64MiB），CPU 0.50 核（下限 0.50）
+月成本：135.00 元 → 63.75 元，省 71.25 元（52.8%）
+按 500000 单摊：每万单 2.70 元 → 1.28 元
+REFUSED: 单次降配 52.8% 超过护栏 40.0%（-max-cut），需二次评审
+rc=1
+
+### fail-zero-memory
+REFUSED: 内存采样无效（峰值 0 B，上限 536870912 B）
+rc=1

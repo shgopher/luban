@@ -1,0 +1,179 @@
+### 来源：远程 Ubuntu 24.04.1 LTS（1 vCPU / 1968MB / 4GB swap）实测日志 2026-11-22
+
+=== compose up ===
+time="2026-11-22T16:55:11Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+=== FREE BEFORE UP ===
+               total        used        free      shared  buff/cache   available
+Mem:            1968         487         154           1        1520        1480
+Swap:           4095         123        3972
+=== UP START 2026-11-22T16:55:06Z ===
+time="2026-11-22T16:55:06Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Network devlake_default  Creating
+ Network devlake_default  Created
+ Volume devlake_devlake-log  Creating
+ Volume devlake_devlake-log  Created
+ Volume devlake_mysql-storage  Creating
+ Volume devlake_mysql-storage  Created
+ Volume devlake_grafana-storage  Creating
+ Volume devlake_grafana-storage  Created
+ Container devlake-mysql-1  Creating
+ Container devlake-mysql-1  Created
+ Container devlake-grafana-1  Creating
+ Container devlake-devlake-1  Creating
+ Container devlake-devlake-1  Created
+ Container devlake-config-ui-1  Creating
+ Container devlake-grafana-1  Created
+ Container devlake-config-ui-1  Created
+ Container devlake-mysql-1  Starting
+ Container devlake-mysql-1  Started
+ Container devlake-grafana-1  Starting
+ Container devlake-devlake-1  Starting
+ Container devlake-devlake-1  Started
+ Container devlake-config-ui-1  Starting
+ Container devlake-grafana-1  Started
+ Container devlake-config-ui-1  Started
+=== COMPOSE UP RETURNED after 5s at 2026-11-22T16:55:11Z ===
+=== PS immediately ===
+NAME                  IMAGE                                                            COMMAND                  SERVICE     CREATED         STATUS         PORTS
+devlake-config-ui-1   devlake.docker.scarf.sh/apache/devlake-config-ui:v1.0.3-beta19   "/docker-entrypoint.…"   config-ui   4 seconds ago   Up 1 second    4443/tcp, 0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp, 8080/tcp
+devlake-devlake-1     devlake.docker.scarf.sh/apache/devlake:v1.0.3-beta19             "/usr/bin/tini -- la…"   devlake     4 seconds ago   Up 2 seconds   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+devlake-grafana-1     devlake.docker.scarf.sh/apache/devlake-dashboard:v1.0.3-beta19   "/entrypoint.sh"         grafana     4 seconds ago   Up 2 seconds   0.0.0.0:3002->3000/tcp, [::]:3002->3000/tcp
+devlake-mysql-1       mysql:8                                                          "docker-entrypoint.s…"   mysql       6 seconds ago   Up 3 seconds   0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp, 33060/tcp
+
+=== readiness ===
+time="2026-11-22T16:55:33Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:55:49Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:56:05Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:56:20Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:56:36Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:56:51Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:57:07Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:57:23Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:57:39Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:57:54Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:58:10Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+time="2026-11-22T16:58:25Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+--- t=15s 16:55:33 ---
+config-ui Up 23 seconds
+devlake Restarting (2) 1 second ago
+grafana Up 25 seconds
+mysql Up 25 seconds
+root8080: 000
+--- t=30s 16:55:49 ---
+config-ui Up 39 seconds
+devlake Up 4 seconds
+grafana Up 40 seconds
+mysql Up 41 seconds
+root8080: 000
+--- t=45s 16:56:04 ---
+config-ui Up 55 seconds
+devlake Up 19 seconds
+grafana Up 56 seconds
+mysql Up 56 seconds
+root8080: 000
+--- t=60s 16:56:20 ---
+config-ui Up About a minute
+devlake Up 35 seconds
+grafana Up About a minute
+mysql Up About a minute
+root8080: 000
+--- t=75s 16:56:36 ---
+config-ui Up About a minute
+devlake Up 50 seconds
+grafana Up About a minute
+mysql Up About a minute
+root8080: 000
+--- t=90s 16:56:51 ---
+config-ui Up About a minute
+devlake Up About a minute
+grafana Up About a minute
+mysql Up About a minute
+root8080: 000
+--- t=105s 16:57:07 ---
+config-ui Up About a minute
+devlake Up About a minute
+grafana Up About a minute
+mysql Up About a minute
+root8080: 000
+--- t=120s 16:57:23 ---
+config-ui Up 2 minutes
+devlake Up About a minute
+grafana Up 2 minutes
+mysql Up 2 minutes
+root8080: 000
+--- t=135s 16:57:38 ---
+config-ui Up 2 minutes
+devlake Up About a minute
+grafana Up 2 minutes
+mysql Up 2 minutes
+root8080: 000
+--- t=150s 16:57:54 ---
+config-ui Up 2 minutes
+devlake Up 2 minutes
+grafana Up 2 minutes
+mysql Up 2 minutes
+root8080: 000
+--- t=165s 16:58:09 ---
+config-ui Up 3 minutes
+devlake Up 2 minutes
+grafana Up 3 minutes
+mysql Up 3 minutes
+root8080: 000
+--- t=180s 16:58:25 ---
+config-ui Up 3 minutes
+devlake Up 2 minutes
+grafana Up 3 minutes
+mysql Up 3 minutes
+root8080: 404
+
+=== verify ===
+time="2026-11-22T16:58:36Z" level=warning msg="/opt/devlake/docker-compose.yml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+=== A. compose ps ===
+NAME                  IMAGE                                                            COMMAND                  SERVICE     CREATED         STATUS         PORTS
+devlake-config-ui-1   devlake.docker.scarf.sh/apache/devlake-config-ui:v1.0.3-beta19   "/docker-entrypoint.…"   config-ui   3 minutes ago   Up 3 minutes   4443/tcp, 0.0.0.0:4000->4000/tcp, [::]:4000->4000/tcp, 8080/tcp
+devlake-devlake-1     devlake.docker.scarf.sh/apache/devlake:v1.0.3-beta19             "/usr/bin/tini -- la…"   devlake     3 minutes ago   Up 2 minutes   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+devlake-grafana-1     devlake.docker.scarf.sh/apache/devlake-dashboard:v1.0.3-beta19   "/entrypoint.sh"         grafana     3 minutes ago   Up 3 minutes   0.0.0.0:3002->3000/tcp, [::]:3002->3000/tcp
+devlake-mysql-1       mysql:8                                                          "docker-entrypoint.s…"   mysql       3 minutes ago   Up 3 minutes   0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp, 33060/tcp
+
+=== B. DevLake API ===
+/ping              200  
+/ready             200  {"code":0,"success":true,"message":"ready","causes":null,"data":null}
+/health            200  {"code":0,"success":true,"message":"good","causes":null,"data":null}
+/version           200  {"version":"v1.0.3-beta19@210dcd4"}
+/api/version       404  404 page not found
+/api/blueprints    404  404 page not found
+/api/plugins       404  404 page not found
+
+=== C. Config UI 4000 ===
+HTTP 200 size=1506
+<!--
+Licensed to the Apache Software Foundation (ASF) under one or more
+contributor license agreements.  See the NOTICE file distributed with
+this work for additional information regarding copyright o
+=== D. Grafana 3000 / 3002 ===
+3000: 000
+3002: HTTP 301
+grafana /api/health: {
+  "database": "ok",
+  "version": "13.2.4",
+  "commit": "0e79aef9d91abf3bdadae9af15763029072fb45b"
+}
+=== DORA search ===
+[{"id":3352069355319296,"uid":"qNo8_0M4z","orgId":1,"title":"DORA","uri":"db/dora","url":"/grafana/d/qNo8_0M4z/dora","slug":"","type":"dash-db","tags":["DORA","Engineering Leads Dashboard","Highlights"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3352115614298112,"uid":"66YkL8y4z","orgId":1,"title":"DORA (by Team)","uri":"db/dora-by-team","url":"/grafana/d/66YkL8y4z/dora-by-team","slug":"","type":"dash-db","tags":["Engineering Leads Dashboard"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3352139379224576,"uid":"Change-failure-rate","orgId":1,"title":"DORA Details - Change Failure Rate","uri":"db/dora-details-change-failure-rate","url":"/grafana/d/Change-failure-rate/dora-details-change-failure-rate","slug":"","type":"dash-db","tags":["DORA"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3352089517338624,"uid":"Deployment-frequency","orgId":1,"title":"DORA Details - Deployment Frequency","uri":"db/dora-details-deployment-frequency","url":"/grafana/d/Deployment-frequency/dora-details-deployment-frequency","slug":"","type":"dash-db","tags":["DORA"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3352206177710080,"uid":"Failed-deployment-recovery-time","orgId":1,"title":"DORA Details - Failed Deployment Recovery Time","uri":"db/dora-details-failed-deployment-recovery-time","url":"/grafana/d/Failed-deployment-recovery-time/dora-details-failed-deployment-recovery-time","slug":"","type":"dash-db","tags":["DORA"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3352217468776448,"uid":"Lead-time-for-changes","orgId":1,"title":"DORA Details - Lead Time for Changes","uri":"db/dora-details-lead-time-for-changes","url":"/grafana/d/Lead-time-for-changes/dora-details-lead-time-for-changes","slug":"","type":"dash-db","tags":["DORA"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3352056856293376,"uid":"Time-to-restore-service","orgId":1,"title":"DORA Details - Time to Restore Service","uri":"db/dora-details-time-to-restore-service","url":"/grafana/d/Time-to-restore-service/dora-details-time-to-restore-service","slug":"","type":"dash-db","tags":["DORA"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3351991429345280,"uid":"KGkUnV-Vz","orgId":1,"title":"DORA Validation","uri":"db/dora-validation","url":"/grafana/d/KGkUnV-Vz/dora-validation","slug":"","type":"dash-db","tags":["Engineering Leads Dashboard"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3352073125998592,"uid":"copilot_impact","orgId":1,"title":"GitHub Copilot + DORA Correlation","uri":"db/github-copilot-2b-dora-correlation","url":"/grafana/d/copilot_impact/github-copilot-2b-dora-correlation","slug":"","type":"dash-db","tags":["copilot","devlake","dora","impact"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3352127626784768,"uid":"kiro_dora_correlation","orgId":1,"title":"Kiro + DORA Correlation","uri":"db/kiro-2b-dora-correlation","url":"/grafana/d/kiro_dora_correlation/kiro-2b-dora-correlation","slug":"","type":"dash-db","tags":["AI","DORA","correlation","kiro"],"isStarred":false,"sortMeta":0,"isDeleted":false},{"id":3352140704624640,"uid":"kiro_credits_dora","orgId":1,"title":"Kiro Credits + DORA Correlation","uri":"db/kiro-credits-2b-dora-correlation","url":"/grafana/d/kiro_credits_dora/kiro-credits-2b-dora-correlation","slug":"","type":"dash-db","tags":["correlation","dora","kiro"],"isStarred":false,"sortMeta":0,"isDeleted":false}]
+
+=== routes ===
+/blueprints              200  {"blueprints":[],"count":0}
+/pipelines               200  {"count":0,"pipelines":[]}
+/plugins                 200  [{"plugin":"bitbucket","metric":{"requiredDataEntities":null,"runAfter":null,"isProjectMetric":false}},{"plugin":"bitbuc
+/connections             404  404 page not found
+/api/blueprints          404  404 page not found
+/api/pipelines           404  404 page not found
+/api/plugins             404  404 page not found
+/api/connections         404  404 page not found
+/api/integrations        404  404 page not found
+/api/tasks               404  404 page not found
+/api/lake                404  404 page not found
+/api/swagger/index.html  404  404 page not found
+/swagger/index.html      200  <!DOCTYPE html><html lang="en"><head>  <meta charset="UTF-8">  <title>Swagger UI</title>  <link rel="stylesheet" t
+/api/blueprints/1        404  404 page not found
+/api/blueprints/all      404  404 page not found

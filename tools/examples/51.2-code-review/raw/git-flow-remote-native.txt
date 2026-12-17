@@ -1,0 +1,25 @@
+=== 折叠前：历史里留着 fixup ===
+ab49a24 test(order): 补空输入用例
+3708d74 fixup! feat(order): 实现 Total
+2a01708 test(order): 覆盖 Total 基础用例
+f794d3e feat(order): 实现 Total
+7a6f894 chore: 初始化仓库
+
+=== 错误写法：从上一轮 tip rebase（目标提交不在范围内） ===
+ab49a24 test(order): 补空输入用例
+3708d74 fixup! feat(order): 实现 Total
+2a01708 test(order): 覆盖 Total 基础用例
+f794d3e feat(order): 实现 Total
+7a6f894 chore: 初始化仓库
+
+=== 正确写法：从上游 main rebase（目标提交进入范围） ===
+7111d96 test(order): 补空输入用例
+1a4eb76 test(order): 覆盖 Total 基础用例
+56ff80c feat(order): 实现 Total
+7a6f894 chore: 初始化仓库
+
+=== 第二轮只看增量：git range-diff main..$OLD main..HEAD ===
+1:  f794d3e < -:  ------- feat(order): 实现 Total
+-:  ------- > 1:  56ff80c feat(order): 实现 Total
+2:  2a01708 = 2:  1a4eb76 test(order): 覆盖 Total 基础用例
+-:  ------- > 3:  7111d96 test(order): 补空输入用例

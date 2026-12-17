@@ -1,0 +1,17 @@
+name: 'warehouse_layers'
+version: '1.0.0'
+config-version: 2
+profile: 'warehouse_layers'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # 演示数据固定在 2026-10；生产中由迟到窗口/影响面算出，不能写死
+  lookback_from: '2026-10-01'
+
+models:
+  warehouse_layers:
+    +materialized: table

@@ -1,0 +1,42 @@
+== 失败路径一：脏数据与悬空外键 ==
+$ INSERT INTO items(id,name,wave_no,effort,value) VALUES ('I-99','拆错的项目',1,0,3);
+Error: stepping, CHECK constraint failed: effort > 0 (19)
+$ INSERT INTO items(id,name,wave_no,effort,value) VALUES ('I-98','非法价值',1,2,9);
+Error: stepping, CHECK constraint failed: value BETWEEN 1 AND 5 (19)
+$ INSERT INTO deps(item_id,dep_id) VALUES ('I-03','I-404');
+Error: stepping, FOREIGN KEY constraint failed (19)
+
+== 失败路径二：把依赖项提前到第 1 波 ==
+$ UPDATE items SET wave_no = 1 WHERE id = 'I-04';
+-- 重跑检查：
+check_name  violations
+----------  ----------
+依赖顺序违例      2         
+check_name  violations
+----------  ----------
+容量超标波次      1         
+check_name  violations
+----------  ----------
+成环或不可达项     0         
+$ UPDATE items SET wave_no = 2 WHERE id = 'I-04';
+
+== 失败路径三：退出标准没达标就想开第 2 波 ==
+$ UPDATE waves SET status = 'done' WHERE wave_no = 1;
+Error: stepping, 退出标准未全部达标，禁止把这一波标成 done (19)
+$ UPDATE waves SET status = 'active' WHERE wave_no = 2;
+Error: stepping, 上一波还没完成，禁止开新波 (19)
+-- 第 1 波先标 active，再跑门禁：
+$ UPDATE waves SET status = 'active' WHERE wave_no = 1;
+wave_no  status   met  total  gate        
+-------  -------  ---  -----  ------------
+1        active   4    6      进行中：退出标准未全达标
+2        planned  0    1      阻塞：上一波未完成   
+3        planned  0    1      阻塞：上一波未完成   
+wave_no  dim       target           actual     met
+-------  --------  ---------------  ---------  ---
+1        data      对账差异 = 0         0          1  
+1        debt      新增债已登记           已登记 2 条    1  
+1        deps      旧接口调用量 = 0       230 次/天    0  
+1        quality   错误率 <= 基线+0.1pp  基线+0.05pp  1  
+1        rollback  回滚演练 <= 5 分钟     3 分钟       1  
+1        traffic   >=20% 生产流量       0%         0  

@@ -1,0 +1,117 @@
+=== 0. 环境 ===
+Docker version 29.10.2, build 57d3ebd
+/usr/sbin/mysqld  Ver 8.4.3 for Linux on x86_64 (MySQL Community Server - GPL)
+4.18.3
+
+=== 1. 清理旧资源并启动 MySQL 8.4.3 ===
+b9d7fd9f041fd333627de92fb00803be90fee885e308b1d1da7c2ce8151ab019
+mysql tcp ready after 32s
+
+=== 2. release N：baseline 建表（migrate up 1）===
+1/u create_orders (684.516056ms)
+version	dirty
+1	0
+Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	
+email	varchar(255)	NO		NULL	
+
+=== 3. 写入 8 行旧数据 ===
+total
+8
+id	email
+1	A@Example.com
+2	b@example.com
+3	C@EXAMPLE.COM
+4	d@example.com
+5	E@Example.com
+6	f@example.com
+7	G@Example.com
+8	h@example.com
+
+=== 4. release N：expand 加可空新列（migrate up 1）===
+2/u expand_email_norm (395.816618ms)
+version	dirty
+2	0
+Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	
+email	varchar(255)	NO		NULL	
+email_norm	varchar(255)	YES		NULL	
+
+=== 5. 双写演示：新代码在同一事务里写两列，再回滚掉演示行 ===
+id	email	email_norm
+9	I@Example.com	i@example.com
+rows_after_rollback
+8
+
+=== 6. 分批回填：每批 3 行，记录 last_id ===
+batch 1: changed=3 last_id=0 -> 3
+batch 2: changed=3 last_id=3 -> 6
+batch 3: changed=2 last_id=6 -> 8
+batch 4: changed=0 last_id=8 -> 8
+total	null_new	mismatch
+8	0	0
+id	email	email_norm
+1	A@Example.com	a@example.com
+2	b@example.com	b@example.com
+3	C@EXAMPLE.COM	c@example.com
+4	d@example.com	d@example.com
+5	E@Example.com	e@example.com
+6	f@example.com	f@example.com
+7	G@Example.com	g@example.com
+8	h@example.com	h@example.com
+
+=== 7. 切读：只读新列，写仍双写 ===
+id	email_norm
+1	a@example.com
+2	b@example.com
+3	c@example.com
+4	d@example.com
+5	e@example.com
+6	f@example.com
+7	g@example.com
+8	h@example.com
+
+=== 8. 可退演示：独立库 shop_rb 上 expand 后 migrate down 1 ===
+1/u create_orders (295.434109ms)
+2/u expand_email_norm (290.644687ms)
+version	dirty
+2	0
+Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	
+email	varchar(255)	NO		NULL	
+email_norm	varchar(255)	YES		NULL	
+2/d expand_email_norm (167.63498ms)
+version	dirty
+1	0
+Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	
+email	varchar(255)	NO		NULL	
+
+=== 9. 失败路径 A：旧代码还没下线就 contract ===
+3/u contract_drop_email (178.445716ms)
+version	dirty
+3	0
+Field	Type	Null	Key	Default	Extra
+id	bigint	NO	PRI	NULL	
+email_norm	varchar(255)	YES		NULL	
+--- 旧代码 v1 的查询 SELECT id, email FROM orders WHERE id=1 ---
+ERROR 1054 (42S22) at line 1: Unknown column 'email' in 'field list'
+--- down 1 想把 email 加回来 ---
+3/d contract_drop_email (202.928067ms)
+version	dirty
+2	0
+id	email
+1	NULL
+2	NULL
+3	NULL
+
+=== 10. 失败路径 B：NOT NULL 且无默认值 ===
+--- 给有数据的表加 NOT NULL 列 ---
+--- 空表加 NOT NULL 列后，旧代码 INSERT 只写 id,email ---
+ERROR 1364 (HY000) at line 1: Field 'phone' doesn't have a default value
+
+=== 11. 失败路径 C：有长事务时 ALTER 等元数据锁 ===
+ERROR 1205 (HY000) at line 1: Lock wait timeout exceeded; try restarting transaction
+
+=== 12. 清理（只删本节创建的容器与网络）===
+cleaned: luban554-mysql / luban554-net

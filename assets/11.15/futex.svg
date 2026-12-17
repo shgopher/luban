@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" role="img" aria-label="futex 快慢路径：用户态 CAS 成功直接拿锁；失败时 futex_wait 挂起；解锁方写回 0 并 futex_wake 唤醒">
+  <rect width="760" height="390" fill="#fcfbf8"/>
+  <text x="380" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">futex：无竞争不进内核，有竞争才睡眠</text>
+  <text x="380" y="60" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">共享的 32 位整数 + futex_wait / futex_wake 两个系统调用</text>
+
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#292524">
+    <rect x="40" y="100" width="150" height="58" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="115" y="124" text-anchor="middle" font-weight="700" fill="#1d4ed8">用户态</text>
+    <text x="115" y="144" text-anchor="middle">CAS(0 → 1)</text>
+
+    <rect x="40" y="220" width="150" height="58" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="115" y="244" text-anchor="middle" font-weight="700" fill="#0f766e">内核</text>
+    <text x="115" y="264" text-anchor="middle">futex 等待队列</text>
+
+    <rect x="300" y="100" width="160" height="58" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="380" y="124" text-anchor="middle">CAS 成功？</text>
+    <text x="380" y="144" text-anchor="middle">拿到锁，直接返回</text>
+
+    <rect x="300" y="220" width="160" height="58" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+    <text x="380" y="244" text-anchor="middle">futex_wait(addr, 期望值)</text>
+    <text x="380" y="264" text-anchor="middle">值仍相等则睡眠</text>
+
+    <rect x="560" y="100" width="160" height="58" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="640" y="124" text-anchor="middle">解锁：Store 0</text>
+    <text x="640" y="144" text-anchor="middle">再 futex_wake</text>
+
+    <rect x="560" y="220" width="160" height="58" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="640" y="244" text-anchor="middle">被唤醒后重试 CAS</text>
+    <text x="640" y="264" text-anchor="middle">成功即进入临界区</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M190 129 L290 129"/>
+    <path d="M380 158 L380 210"/>
+    <path d="M190 250 L290 250"/>
+    <path d="M460 250 L550 250"/>
+    <path d="M640 158 L640 210"/>
+  </g>
+  <g stroke="#b91c1c" stroke-width="2" fill="none" marker-end="url(#arrowRed)">
+    <path d="M380 158 C380 190 115 180 115 210"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#57534e">
+    <text x="250" y="118" text-anchor="middle">无竞争</text>
+    <text x="420" y="190">失败，进慢路径</text>
+    <text x="500" y="240" text-anchor="middle">唤醒一个等待者</text>
+    <text x="700" y="190">新持有者</text>
+  </g>
+</svg>

@@ -1,0 +1,16 @@
+== 基线：轮询，6 次请求 ==
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+server=A session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200
+server=A session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200
+== nginx 访问日志（最后 6 行）==
+172.22.0.1 "/" 200 up=172.22.0.2:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.4:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.2:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.4:8080 ust=200

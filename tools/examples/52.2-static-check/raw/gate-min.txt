@@ -1,0 +1,12 @@
+# 原理版 ratchet（Go go version go1.27.1 linux/amd64，只依赖标准库）
+# report 的 a.go 行号从 12 漂到 20，key 不含行号
+$ go run gate-min.go
+新增 0 条
+EXIT=0
+
+# 新增 pkg/c.go 的 S1002
+$ go run gate-min.go
+NEW pkg/c.go:3:1: should omit comparison to bool constant (S1002)
+新增 1 条
+exit status 1
+EXIT=1

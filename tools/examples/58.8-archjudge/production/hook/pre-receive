@@ -1,0 +1,18 @@
+#!/bin/sh
+# 装在裸仓库的 hooks/pre-receive：推送时对每个新提交算一次 core/ 的伤害值。
+# 行为由 hooks/archjudge.env 控制：MODE=warn（默认只打印）或 block（超阈值拒绝）。
+set -u
+REPO="$(cd "$(dirname "$0")/.." && pwd)"
+[ -f "$REPO/hooks/archjudge.env" ] && . "$REPO/hooks/archjudge.env"
+ARCHJUDGE_BIN="${ARCHJUDGE_BIN:-/opt/luban588/archjudge}"
+MODE="${ARCHJUDGE_MODE:-warn}"
+THRESHOLD="${ARCHJUDGE_THRESHOLD:-5.0}"
+
+ZERO=0000000000000000000000000000000000000000
+while read old new ref; do
+  [ "$old" = "$ZERO" ] && continue # 新建分支没有旧提交，没得比
+  for c in $(git -C "$REPO" rev-list --reverse --first-parent "$old..$new"); do
+    parent="$(git -C "$REPO" rev-parse --verify -q "$c^")" || continue
+    "$ARCHJUDGE_BIN" -repo "$REPO" -old "$parent" -new "$c" -path core -mode "$MODE" -threshold "$THRESHOLD" || exit 1
+  done
+done

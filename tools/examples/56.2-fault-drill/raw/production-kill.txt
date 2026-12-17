@@ -1,0 +1,7 @@
+### 场景 B：杀 Pod 自愈（pod-kill, mode=all）
+基线：3/3 次 HTTP 200
+CR 状态：drill-kill Selected=True AllInjected=True
+T+0.84s 首个非 200 响应（发现）
+T+2.45s 自愈恢复 200（注入→恢复 2.45s，无人工干预）
+T+2.46s 指挥中止：删除 CR
+exit=0

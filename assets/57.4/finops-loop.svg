@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 430" width="780" height="430">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+    <marker id="arrRed" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+  <rect width="780" height="430" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.8}
+    .red{fill:#fef2f2;stroke:#b91c1c;stroke-width:1.8}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+    .lineRed{stroke:#b91c1c;stroke-width:1.6;fill:none;marker-end:url(#arrRed)}
+  </style>
+  <text x="24" y="32" class="h">FinOps 三步闭环：可见 → 可比 → 优化</text>
+  <text x="24" y="52" class="xs">顺序不能反：没有可见性就优化，等于蒙眼砍预算（例子：月账单 270,000 元，月订单 500,000 单）</text>
+
+  <rect x="24" y="78" width="220" height="150" rx="10" class="box"/>
+  <text x="40" y="104" class="t">① 可见</text>
+  <text x="40" y="128" class="s">给资源打标签：team / env /</text>
+  <text x="40" y="144" class="s">service / owner</text>
+  <text x="40" y="166" class="s">账单按标签分摊，共享资源</text>
+  <text x="40" y="182" class="s">（网络 / DB）按用量摊</text>
+  <text x="40" y="208" class="xs">产出：每条业务线的真实成本</text>
+
+  <rect x="280" y="78" width="220" height="150" rx="10" class="blue"/>
+  <text x="296" y="104" class="t">② 可比</text>
+  <text x="296" y="128" class="s">单位成本 = 总成本 ÷ 业务量</text>
+  <text x="296" y="148" class="s">270,000 ÷ 500,000</text>
+  <text x="296" y="166" class="s">= 0.540 元/单</text>
+  <text x="296" y="208" class="xs">产出：“这个功能值不值”的依据</text>
+
+  <rect x="536" y="78" width="220" height="150" rx="10" class="amber"/>
+  <text x="552" y="104" class="t">③ 优化</text>
+  <text x="552" y="128" class="s">rightsizing（降配）</text>
+  <text x="552" y="146" class="s">承诺折扣（RI/SP）</text>
+  <text x="552" y="164" class="s">闲置回收 / 存储分层 /</text>
+  <text x="552" y="182" class="s">日志采样与保留期</text>
+  <text x="552" y="208" class="xs">产出：降本清单 + 预算</text>
+
+  <line x1="244" y1="153" x2="274" y2="153" class="line"/>
+  <line x1="500" y1="153" x2="530" y2="153" class="line"/>
+
+  <rect x="24" y="256" width="732" height="66" rx="8" class="red"/>
+  <text x="40" y="282" class="t">反着来会怎样？</text>
+  <text x="40" y="304" class="s">直接跳过 ①② 砍 30%：砍掉的可能是核心链路，留下的却是闲置资源；单位成本还说不清是变好还是变差。</text>
+
+  <path d="M 750 246 L 750 244" class="lineRed" opacity="0"/>
+  <text x="24" y="352" class="t">每一步的产出都是下一步的输入</text>
+  <text x="24" y="374" class="s">可见 → 标签与分摊口径；可比 → 单位成本基线（0.540 元/单）；优化 → 顺序作用后的新基线（0.320 元/单）。</text>
+  <text x="24" y="398" class="xs">注：数字来自本节原理版程序；比例与单价是示例参数，换一组账单要按自身数据重算。</text>
+</svg>

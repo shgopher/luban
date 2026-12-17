@@ -1,0 +1,12 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: drill-typo
+  namespace: drill
+spec:
+  action: pod-failure
+  mode: all
+  duration: "3m"
+  selector:
+    namespaces: [drill]
+    labelSelectors: {app: order-svc-typo}

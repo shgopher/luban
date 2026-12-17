@@ -1,0 +1,50 @@
+=== docker compose -p luban68 up -d
+ Network luban68_default Creating 
+ Volume luban68_luban68-pgdata Creating 
+ Volume luban68_luban68-pgdata Creating 
+ Network luban68_default Creating 
+ Volume luban68_luban68-pgdata Created 
+ Volume luban68_luban68-pgdata Created 
+ Network luban68_default Created 
+ Network luban68_default Created 
+ Container luban68-db-1 Creating 
+ Container luban68-db-1 Created 
+ Container luban68-web-1 Creating 
+ Container luban68-web-1 Created 
+ Container luban68-db-1 Starting 
+ Container luban68-db-1 Started 
+ Container luban68-db-1 Waiting 
+ Container luban68-db-1 Healthy 
+ Container luban68-web-1 Starting 
+ Container luban68-web-1 Started 
+=== ps
+NAME            IMAGE                COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+luban68-db-1    postgres:16-alpine   "docker-entrypoint.s…"   db        3 seconds ago   Up 2 seconds (healthy)   5432/tcp
+luban68-web-1   nginx:1.27-alpine    "/docker-entrypoint.…"   web       3 seconds ago   Up Less than a second    0.0.0.0:18080->80/tcp, [::]:18080->80/tcp
+=== config --services
+db
+web
+=== curl
+<!doctype html>
+<meta charset="utf-8">
+<title>luban 6.8 compose demo</title>
+<h1>hello from compose web</h1>
+=== exec web getent hosts db
+172.18.0.2        db  db
+=== down
+ Container luban68-web-1 Stopping 
+ Container luban68-web-1 Stopped 
+ Container luban68-web-1 Removing 
+ Container luban68-web-1 Removed 
+ Container luban68-db-1 Stopping 
+ Container luban68-db-1 Stopped 
+ Container luban68-db-1 Removing 
+ Container luban68-db-1 Removed 
+ Network luban68_default Removing 
+ Network luban68_default Removed 
+=== volume after down
+luban68_luban68-pgdata
+=== down -v
+ Volume luban68_luban68-pgdata Removing 
+ Volume luban68_luban68-pgdata Removed 
+=== volume after down -v

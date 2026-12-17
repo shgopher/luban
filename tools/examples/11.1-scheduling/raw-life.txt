@@ -1,0 +1,26 @@
+== parent_alive ==
+    PID    PPID STAT COMMAND
+    766     765 Sl   life
+== zombie_child ==
+child_pid=773
+    PID    PPID STAT COMMAND
+    773     766 Z    life
+== after_parent_wait ==
+    PID    PPID STAT COMMAND
+child_gone
+== signal_term ==
+term_exit=0
+ready
+caught=SIGTERM
+== signal_kill ==
+alive_after_TERM=yes
+kill_exit=137
+Killed
+ready
+== process_group ==
+    PID    PPID    PGID     SID COMMAND
+    801     765     801     801 sleep
+== orphan ==
+orphan_pid=805
+    PID    PPID    PGID     SID COMMAND
+    805       1       1       1 sleep

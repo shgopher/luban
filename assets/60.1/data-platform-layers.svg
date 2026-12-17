@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 490" width="780" height="490">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="780" height="490" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.8}
+    .green{fill:#f0fdf4;stroke:#15803d;stroke-width:1.8}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+  </style>
+
+  <text x="24" y="32" class="h">数据平台五层：每层只回答一个问题；治理层横跨四层</text>
+  <text x="24" y="52" class="xs">一条订单数据：23:59 下单 → 09:00 看昨日 GMV，示例预算合计 85 分钟（不是实测值）</text>
+
+  <rect x="24" y="72" width="168" height="164" rx="10" class="box"/>
+  <text x="38" y="98" class="t">① 接入层</text>
+  <text x="38" y="120" class="s">回答：数据怎么进来</text>
+  <text x="38" y="142" class="s">输入：业务库 / 日志 / API</text>
+  <text x="38" y="160" class="s">输出：原始数据（ODS）</text>
+  <text x="38" y="184" class="s">典型失败：漏采、重复投递</text>
+  <text x="38" y="202" class="s">schema 漂移</text>
+  <text x="38" y="224" class="xs">预算：CDC → ODS 5 min</text>
+
+  <rect x="210" y="72" width="168" height="164" rx="10" class="blue"/>
+  <text x="224" y="98" class="t">② 存储层</text>
+  <text x="224" y="120" class="s">回答：放哪、怎么组织</text>
+  <text x="224" y="142" class="s">输入：原始 / 明细 / 汇总</text>
+  <text x="224" y="160" class="s">输出：可查询数据集</text>
+  <text x="224" y="184" class="s">典型失败：小文件、元数据</text>
+  <text x="224" y="202" class="s">瓶颈、冷热错配</text>
+  <text x="224" y="224" class="xs">对象存储 / 文件 / 表格式 / 列存库</text>
+
+  <rect x="396" y="72" width="168" height="164" rx="10" class="amber"/>
+  <text x="410" y="98" class="t">③ 计算层</text>
+  <text x="410" y="120" class="s">回答：怎么算</text>
+  <text x="410" y="142" class="s">输入：数据集</text>
+  <text x="410" y="160" class="s">输出：数据集</text>
+  <text x="410" y="184" class="s">典型失败：数据倾斜、失败</text>
+  <text x="410" y="202" class="s">重跑、资源争抢</text>
+  <text x="410" y="224" class="xs">预算：15 + 30 + 30 min</text>
+
+  <rect x="582" y="72" width="174" height="164" rx="10" class="green"/>
+  <text x="596" y="98" class="t">④ 服务层</text>
+  <text x="596" y="120" class="s">回答：怎么给出去</text>
+  <text x="596" y="142" class="s">输入：数据集</text>
+  <text x="596" y="160" class="s">输出：API / 报表 / 特征</text>
+  <text x="596" y="184" class="s">典型失败：慢查询拖垮集群</text>
+  <text x="596" y="202" class="s">同名指标两个值</text>
+  <text x="596" y="224" class="xs">预算：ADS → BI / API 5 min</text>
+
+  <path d="M192,154 L206,154" class="line"/>
+  <path d="M378,154 L392,154" class="line"/>
+  <path d="M564,154 L578,154" class="line"/>
+
+  <rect x="24" y="252" width="732" height="56" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6"/>
+  <text x="40" y="276" class="t">⑤ 治理层（横跨四层，属于控制面）：元数据 · 权限 · 质量规则 · 成本账本</text>
+  <text x="40" y="296" class="xs">回答「谁负责、能不能信」；典型失败：元数据过期、有规则没执行——用一套告警覆盖五层等于没有告警</text>
+
+  <rect x="24" y="326" width="356" height="112" rx="10" fill="#fff7ed" stroke="#b45309" stroke-width="1.6"/>
+  <text x="40" y="350" class="t">控制面：变更的来源</text>
+  <text x="40" y="372" class="s">调度 · 元数据 · 权限 · 质量规则 · 成本配额</text>
+  <text x="40" y="392" class="s">低频写、高频读、强一致；可审计、灰度、回滚</text>
+  <text x="40" y="414" class="xs">故障影响：不能调度新任务 / 新策略不生效；已跑任务可继续</text>
+
+  <rect x="396" y="326" width="360" height="112" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="412" y="350" class="t">数据面：流量的通道</text>
+  <text x="412" y="372" class="s">存储 · 计算 · 网络 · 查询执行</text>
+  <text x="412" y="392" class="s">高频读写、可容忍短暂不一致；可限流、降级、隔离</text>
+  <text x="412" y="414" class="xs">故障影响：业务直接查不到数；两者 SLO 分开定、事故分开复盘</text>
+
+  <text x="24" y="468" class="xs">判断一层是否成立只问三件事：有没有独立输入输出？有没有独立 SLA？有没有明确的 owner？三问缺一，这一层就是架构图上的装饰。</text>
+</svg>

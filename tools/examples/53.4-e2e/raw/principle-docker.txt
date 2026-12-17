@@ -1,0 +1,10 @@
+[flake 乘法] 单条 flake 率 p=5%，n 条套件一次全绿的概率 = (1-p)^n
+  n= 3  全绿 85.7%  至少红一条 14.3%
+  n=10  全绿 59.9%  至少红一条 40.1%
+  n=20  全绿 35.8%  至少红一条 64.2%
+  n=30  全绿 21.5%  至少红一条 78.5%
+[E2E 旅程] 跨服务：用户下单 → 订单服务 → 库存预留 → 回读订单
+  [PASS] POST /orders → 201     got=201 want=201  body=total=2000
+  [PASS] GET 回读 total           got=2000 want=2000  body=qty=2
+  [PASS] qty=0 → 400            got=400 want=400  body=bad request
+  [PASS] qty=6 → 409            got=409 want=409  body=out of stock

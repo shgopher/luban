@@ -1,0 +1,19 @@
+# 52 概论六把尺子：远程 Ubuntu 原生 + 远程 Docker
+$ go version
+go version go1.24.5 linux/amd64
+$ go build -o overview-static main.go
+== REMOTE NATIVE ==
+[1] 复用：19.5 分钟 → 6.5 分钟；命中 90% 时 7.2 分钟
+[2] 分层：L0 5ms → L2 4000ms（800 倍）；vet 0 条，staticcheck 2 条
+[3] 降噪：17 条模块告警 → 0 条可达；exit 0 vs 3
+[4] 排队：λ=25/h，8 台，理论 ρ=0.89；500 测试 flake 0.1% → 39.4% 随机红
+[5] 门禁：cov=35.7，门槛50→FAIL(exit1)，门槛30→PASS(exit0)，漏报→MISS(exit1)
+[6] 复现：10 条规范生成 2 个文件；-check 0 / 手改 1 / 重生成 0
+== REMOTE DOCKER alpine:3.20 ==
+docker 29.10.2
+[1] 复用：19.5 分钟 → 6.5 分钟；命中 90% 时 7.2 分钟
+[2] 分层：L0 5ms → L2 4000ms（800 倍）；vet 0 条，staticcheck 2 条
+[3] 降噪：17 条模块告警 → 0 条可达；exit 0 vs 3
+[4] 排队：λ=25/h，8 台，理论 ρ=0.89；500 测试 flake 0.1% → 39.4% 随机红
+[5] 门禁：cov=35.7，门槛50→FAIL(exit1)，门槛30→PASS(exit0)，漏报→MISS(exit1)
+[6] 复现：10 条规范生成 2 个文件；-check 0 / 手改 1 / 重生成 0

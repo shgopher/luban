@@ -1,0 +1,95 @@
+# 7.20 原理版（main.go）真实输出 · 2026-12-17 · go1.27.1 darwin/arm64
+
+—— 成员数与容错 ——
+成员=3 quorum=2 存活=3 容忍坏=1 -> 可以读写
+成员=3 quorum=2 存活=2 容忍坏=1 -> 可以读写
+成员=3 quorum=2 存活=1 容忍坏=1 -> 没有多数派，读写都被拒
+成员=5 quorum=3 存活=5 容忍坏=2 -> 可以读写
+成员=5 quorum=3 存活=3 容忍坏=2 -> 可以读写
+成员=5 quorum=3 存活=2 容忍坏=2 -> 没有多数派，读写都被拒
+成员=2 quorum=2 存活=2 容忍坏=0 -> 可以读写
+成员=2 quorum=2 存活=1 容忍坏=0 -> 没有多数派，读写都被拒
+成员=4 quorum=3 存活=3 容忍坏=1 -> 可以读写
+成员=4 quorum=3 存活=2 容忍坏=1 -> 没有多数派，读写都被拒
+—— 网络分区：每个分区只按自己看得见的成员算票 ——
+3 台分成 [2 1]（quorum=2）：2 台一侧可读写 / 1 台一侧拒绝
+5 台分成 [3 2]（quorum=3）：3 台一侧可读写 / 2 台一侧拒绝
+5 台分成 [2 2 1]（quorum=3）：2 台一侧拒绝 / 2 台一侧拒绝 / 1 台一侧拒绝
+
+# 7.20 生产版真实输出 · 2026-12-17
+# 远程 Ubuntu 24.04.1 / Docker 29.10.2 / quay.io/coreos/etcd:v3.5.17
+# 三成员 etcd：etcd1=172.30.0.11  etcd2=172.30.0.12  etcd3=172.30.0.13
+
+=== member list (3/3 alive) ===
++------------------+---------+-------+-------------------+-------------------+------------+
+|        ID        | STATUS  | NAME  |    PEER ADDRS     |   CLIENT ADDRS    | IS LEARNER |
++------------------+---------+-------+-------------------+-------------------+------------+
+|  3e30690b6aa4962 | started | etcd3 | http://etcd3:2380 | http://etcd3:2379 |      false |
+| 953f79ca32b7bfe2 | started | etcd1 | http://etcd1:2380 | http://etcd1:2379 |      false |
+| e009dcb18899b691 | started | etcd2 | http://etcd2:2380 | http://etcd2:2379 |      false |
++------------------+---------+-------+-------------------+-------------------+------------+
+
+=== endpoint health (3/3 alive) ===
+etcd2:2379 is healthy: successfully committed proposal: took = 19.489268ms
+etcd3:2379 is healthy: successfully committed proposal: took = 18.213617ms
+http://etcd1:2379 is healthy: successfully committed proposal: took = 20.630907ms
+
+=== put /demo/key v1 ===
+OK
+/demo/key
+v1
+
+=== docker stop luban720-etcd3  (1 down) ===
+--- member list
++------------------+---------+-------+-------------------+-------------------+------------+
+|        ID        | STATUS  | NAME  |    PEER ADDRS     |   CLIENT ADDRS    | IS LEARNER |
++------------------+---------+-------+-------------------+-------------------+------------+
+|  3e30690b6aa4962 | started | etcd3 | http://etcd3:2380 | http://etcd3:2379 |      false |
+| 953f79ca32b7bfe2 | started | etcd1 | http://etcd1:2380 | http://etcd1:2379 |      false |
+| e009dcb18899b691 | started | etcd2 | http://etcd2:2380 | http://etcd2:2379 |      false |
++------------------+---------+-------+-------------------+-------------------+------------+
+--- endpoint health（etcdctl 会用 --command-timeout=6s）
+http://172.30.0.12:2379 is healthy: successfully committed proposal: took = 13.282666ms
+http://172.30.0.11:2379 is healthy: successfully committed proposal: took = 22.046241ms
+http://172.30.0.11:2379 is healthy: successfully committed proposal: took = 25.910022ms
+http://172.30.0.12:2379 is healthy: successfully committed proposal: took = 25.991595ms
+--- put /demo/key v2
+{"level":"warn","ts":"2026-12-17T13:58:14.409957Z","logger":"client","caller":"v3@v3.5.17/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0003a45a0/172.30.0.13:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = context deadline exceeded"}
+{"level":"warn","ts":"2026-12-17T13:58:14.410065Z","logger":"client","caller":"v3@v3.5.17/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0003a4000/172.30.0.13:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = context deadline exceeded"}
+http://172.30.0.13:2379 is unhealthy: failed to commit proposal: context deadline exceeded
+http://172.30.0.13:2379 is unhealthy: failed to commit proposal: context deadline exceeded
+Error: unhealthy cluster
+OK
+--- get /demo/key
+/demo/key
+v2
+
+=== docker stop luban720-etcd2  (2 down) ===
+--- put /demo/key v3
+{"level":"warn","ts":"2026-12-17T13:58:23.196984Z","logger":"etcd-client","caller":"v3@v3.5.17/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0002665a0/172.30.0.11:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = context deadline exceeded"}
+Error: context deadline exceeded
+EXIT=1
+--- get /demo/key
+EXIT=1
+--- endpoint health
+{"level":"warn","ts":"2026-12-17T13:58:35.989959Z","logger":"client","caller":"v3@v3.5.17/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0003a23c0/172.30.0.12:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = context deadline exceeded"}
+{"level":"warn","ts":"2026-12-17T13:58:35.990051Z","logger":"client","caller":"v3@v3.5.17/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0003a21e0/172.30.0.11:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = context deadline exceeded"}
+{"level":"warn","ts":"2026-12-17T13:58:35.990073Z","logger":"client","caller":"v3@v3.5.17/retry_interceptor.go:63","msg":"retrying of unary invoker failed","target":"etcd-endpoints://0xc0003a2000/172.30.0.13:2379","attempt":0,"error":"rpc error: code = DeadlineExceeded desc = context deadline exceeded"}
+http://172.30.0.12:2379 is unhealthy: failed to commit proposal: context deadline exceeded
+http://172.30.0.13:2379 is unhealthy: failed to commit proposal: context deadline exceeded
+http://172.30.0.11:2379 is unhealthy: failed to commit proposal: context deadline exceeded
+Error: unhealthy cluster
+EXIT=1
+
+=== docker start luban720-etcd3  (2 alive) ===
+--- put /demo/key v4
+OK
+--- get /demo/key
+/demo/key
+v4
+
+=== docker start luban720-etcd2  (3 alive) ===
+--- endpoint health
+http://172.30.0.11:2379 is healthy: successfully committed proposal: took = 5.010881ms
+http://172.30.0.12:2379 is healthy: successfully committed proposal: took = 5.368673ms
+http://172.30.0.13:2379 is healthy: successfully committed proposal: took = 4.990372ms

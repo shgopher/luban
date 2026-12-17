@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" role="img" aria-labelledby="t d">
+  <title id="t">第 51 章六笔账的骨架图</title>
+  <desc id="d">一个人的代码变成一个团队敢发的版本，要过六笔账：等待、拦截、承诺、边界、复现、证据。前两笔管时间，中间两笔管对外承诺与仓库边界，最后两笔管依赖复现与审查证据。底部虚线提示每笔账都能改一个输入重跑。</desc>
+  <rect width="680" height="380" fill="#fcfbf8"/>
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 z" fill="#0f766e"/></marker>
+  </defs>
+  <text x="40" y="38" font-size="17" font-weight="bold" fill="#334155">一个人的代码 → 一个团队敢发的版本：六笔账</text>
+
+  <rect x="40" y="62" width="270" height="80" rx="9" fill="#0f766e" opacity=".10" stroke="#0f766e"/>
+  <text x="56" y="90" font-size="14" font-weight="bold" fill="#0f766e">51.1 等待</text>
+  <text x="56" y="112" font-size="12" fill="#334155">分支挂多久 · 74 对 326 人时/月</text>
+  <text x="56" y="132" font-size="12" fill="#334155">只看寿命，不看规范数量</text>
+
+  <line x1="340" y1="102" x2="368" y2="102" stroke="#0f766e" stroke-width="2.5" marker-end="url(#a)"/>
+
+  <rect x="372" y="62" width="268" height="80" rx="9" fill="#0f766e" opacity=".10" stroke="#0f766e"/>
+  <text x="388" y="90" font-size="14" font-weight="bold" fill="#0f766e">51.2 拦截</text>
+  <text x="388" y="112" font-size="12" fill="#334155">缺陷在哪关被拦 · 150 对 12.5 分钟</text>
+  <text x="388" y="132" font-size="12" fill="#334155">先拆小 PR，再谈 SLA</text>
+
+  <path d="M340 142 L340 182" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#a)"/>
+  <text x="70" y="172" font-size="12" fill="#64748b">合入主干，准备对外发版</text>
+
+  <rect x="40" y="190" width="280" height="88" rx="9" fill="#1d4ed8" opacity=".10" stroke="#1d4ed8"/>
+  <text x="56" y="216" font-size="14" font-weight="bold" fill="#1d4ed8">51.3 承诺 · 版本号三句话</text>
+  <text x="56" y="238" font-size="12" fill="#334155">major 会不会坏 / minor 多了什么 / patch 只修错</text>
+  <text x="56" y="260" font-size="12" fill="#334155">删公开函数 → major；写错承诺，升级脚本就踩坑</text>
+
+  <rect x="360" y="190" width="280" height="88" rx="9" fill="#b45309" opacity=".10" stroke="#b45309"/>
+  <text x="376" y="216" font-size="14" font-weight="bold" fill="#b45309">51.4 边界 · 一次改动跨几个仓库</text>
+  <text x="376" y="238" font-size="12" fill="#334155">单仓内部化协调，多仓外部化独立性</text>
+  <text x="376" y="260" font-size="12" fill="#334155">拆仓顺序：先拆发布，再拆仓库</text>
+
+  <rect x="40" y="300" width="280" height="54" rx="9" fill="#0f766e" opacity=".10" stroke="#0f766e"/>
+  <text x="56" y="322" font-size="14" font-weight="bold" fill="#0f766e">51.5 复现 · 同一提交装出同一棵树</text>
+  <text x="56" y="342" font-size="12" fill="#334155">go.mod + go.sum + 三个环境变量锁死依赖</text>
+
+  <rect x="360" y="300" width="280" height="54" rx="9" fill="#1d4ed8" opacity=".10" stroke="#1d4ed8"/>
+  <text x="376" y="322" font-size="14" font-weight="bold" fill="#1d4ed8">51.6 证据 · 每条意见凭什么算数</text>
+  <text x="376" y="342" font-size="12" fill="#334155">范围 → 在途 → 证据 → 类型，四出口</text>
+
+  <text x="40" y="372" font-size="11" fill="#64748b">每笔账都能改一个输入重跑：结论的形状不变，数值随输入变。</text>
+</svg>

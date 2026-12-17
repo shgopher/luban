@@ -1,0 +1,17 @@
+== experiment: merge feature into main@dayD via git merge-tree ==
+dayD  main-hot-files  conflict-files  merge-tree-exit
+   1   0              0              0
+   2   1              1              1
+   3   1              1              1
+   5   2              2              1
+  10   2              2              1
+  20   6              6              1
+
+== CI gate: merge-tree never touches worktree / never commits ==
+merge-tree d20 feature -> exit=1, first-line(tree)=afd14aa0de2cb595dc457ff38c80c94f604903ca
+worktree status before=[] after=[] (both empty => no side effect)
+
+== rollback: merge (fast-forward-able, no conflict) then git revert ==
+git merge feature -> exit=0, Merge made by the 'ort' strategy.
+git revert -m 1 HEAD -> exit=0, [gate-demo 9444a36] Revert "merge feature for demo"
+HEAD 457c15f -> 9444a36 (two different commits: history keeps both, rollback is a new commit)

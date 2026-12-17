@@ -1,0 +1,7 @@
+FROM golang:1.27.1-bookworm
+
+WORKDIR /src
+RUN go install github.com/air-verse/air@v1.67.7
+ENV PATH="/go/bin:${PATH}"
+
+CMD ["air", "-c", ".air.toml"]

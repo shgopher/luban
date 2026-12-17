@@ -1,0 +1,39 @@
+=== env ===
+PRETTY_NAME="Ubuntu 24.04.1 LTS" NAME="Ubuntu" 
+6.8.0-48-generic
+Docker version 29.10.2, build 57d3ebd
+envoy  version: b0f43d67aa25c1b03c97186a200cc187f4c22db3/1.33.0/Clean/RELEASE/BoringSSL
+
+=== running containers ===
+luban556-envoy  envoyproxy/envoy:v1.33.0  Up 4 seconds
+luban556-inventory-v2  alpine:3.20  Up 5 seconds
+luban556-inventory-v1  alpine:3.20  Up 6 seconds
+luban556-order-broken  alpine:3.20  Up 7 seconds
+luban556-order-v2  alpine:3.20  Up 8 seconds
+luban556-order-v1  alpine:3.20  Up 9 seconds
+
+=== 1 baseline (no header) ===
+{"downstream":{"recv":"baseline","service":"inventory","version":"v1"},"forwarded":"baseline","recv":"baseline","service":"order","version":"v1"}
+
+=== 2 canary (x-beta: 1) ===
+{"downstream":{"recv":"canary-20261217","service":"inventory","version":"v2"},"forwarded":"canary-20261217","recv":"canary-20261217","service":"order","version":"v2"}
+
+=== 3 forged x-canary on edge (18086) ===
+{"downstream":{"recv":"baseline","service":"inventory","version":"v1"},"forwarded":"baseline","recv":"baseline","service":"order","version":"v1"}
+
+=== 4 forged x-canary on unsafe listener without overwrite (18088) ===
+{"downstream":{"recv":"canary-20261217","service":"inventory","version":"v2"},"forwarded":"canary-20261217","recv":"canary-20261217","service":"order","version":"v2"}
+
+=== 5 order v2 forgets to forward x-canary (x-beta: broken) ===
+{"downstream":{"recv":"","service":"inventory","version":"v1"},"forwarded":"","recv":"canary-20261217","service":"order","version":"v2"}
+
+=== failure path A: stop inventory-v2 ===
+http=502 body=downstream 503: upstream connect error or disconnect/reset before headers. reset reason: connection timeout
+after restart: {"downstream":{"recv":"canary-20261217","service":"inventory","version":"v2"},"forwarded":"canary-20261217","recv":"canary-20261217","service":"order","version":"v2"}
+
+=== failure path B: stop order-v2 ===
+http=503 body=upstream connect error or disconnect/reset before headers. reset reason: connection timeout
+after restart: {"downstream":{"recv":"canary-20261217","service":"inventory","version":"v2"},"forwarded":"canary-20261217","recv":"canary-20261217","service":"order","version":"v2"}
+
+=== rollback: edge routes all traffic to baseline ===
+x-beta: 1 => {"downstream":{"recv":"baseline","service":"inventory","version":"v1"},"forwarded":"baseline","recv":"baseline","service":"order","version":"v1"}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 350" width="680" height="350" role="img" aria-labelledby="t d">
+  <title id="t">测行为与测实现的区别：改实现不该让测试挂，改行为才该</title>
+  <desc id="d">左侧是测行为：给定输入 19.90，调用 ParseAmount，断言输出 1990，内部怎么换都不影响测试。右侧是测实现：断言内部调用了 save、计数器变成 true，一重构测试就挂。底部结论：改实现不该让测试挂，改行为才该。</desc>
+  <rect width="680" height="350" fill="#fcfbf8"/>
+  <text x="24" y="28" font-family="sans-serif" font-size="15" fill="#b45309" font-weight="bold">同一个函数 ParseAmount("19.90")，两种测法</text>
+
+  <rect x="24" y="46" width="308" height="240" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="40" y="74" font-family="sans-serif" font-size="14" fill="#0f766e" font-weight="bold">测行为（该写）</text>
+  <g font-family="sans-serif" font-size="12" fill="#334155">
+    <text x="40" y="104">输入   "19.90"</text>
+    <text x="40" y="130">调用   ParseAmount(in)</text>
+    <text x="40" y="156">断言   got == 1990</text>
+    <text x="40" y="182">断言   err == nil</text>
+  </g>
+  <rect x="40" y="206" width="276" height="62" rx="8" fill="#d1fae5"/>
+  <text x="52" y="228" font-family="sans-serif" font-size="12" fill="#065f46">内部换成查表 / 换库 / 重命名</text>
+  <text x="52" y="252" font-family="sans-serif" font-size="12" fill="#065f46" font-weight="bold">测试照样绿 —— 行为没变</text>
+
+  <rect x="348" y="46" width="308" height="240" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+  <text x="364" y="74" font-family="sans-serif" font-size="14" fill="#b45309" font-weight="bold">测实现（别写）</text>
+  <g font-family="sans-serif" font-size="12" fill="#334155">
+    <text x="364" y="104">断言   saveCalled == true</text>
+    <text x="364" y="130">断言   内部走了 branchA</text>
+    <text x="364" y="156">断言   调用了 helper()</text>
+  </g>
+  <rect x="364" y="206" width="276" height="62" rx="8" fill="#fef3c7"/>
+  <text x="376" y="228" font-family="sans-serif" font-size="12" fill="#92400e">把 save 改名 / 内联 helper</text>
+  <text x="376" y="252" font-family="sans-serif" font-size="12" fill="#92400e" font-weight="bold">测试红一片 —— 行为其实没变</text>
+
+  <rect x="24" y="302" width="632" height="36" rx="8" fill="#1d4ed8"/>
+  <text x="40" y="326" font-family="sans-serif" font-size="13" fill="#ffffff" font-weight="bold">🔑 改实现不该让测试挂，改行为才该。测试一旦绑住内部细节，就成了重构的人质。</text>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="进程生命周期：fork 创建、exec 换程序、运行与睡眠、退出成僵尸、父进程 wait 回收；孤儿被 1 号进程接管">
+  <rect width="760" height="360" fill="#fcfbf8"/>
+  <text x="380" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">进程的一生：创建、换程序、运行、退出、被回收</text>
+  <text x="380" y="60" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">fork 复制资源表，exec 换掉地址空间，exit 留一个僵尸等父进程 wait</text>
+
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#292524">
+    <rect x="30" y="95" width="130" height="56" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="95" y="119" text-anchor="middle" font-weight="700" fill="#1d4ed8">fork / clone</text>
+    <text x="95" y="138" text-anchor="middle">复制 task_struct</text>
+
+    <rect x="210" y="95" width="130" height="56" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="275" y="119" text-anchor="middle">execve</text>
+    <text x="275" y="138" text-anchor="middle">PID 不变，换 mm</text>
+
+    <rect x="390" y="95" width="130" height="56" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="455" y="119" text-anchor="middle">运行 / 睡眠</text>
+    <text x="455" y="138" text-anchor="middle">R / S / D</text>
+
+    <rect x="570" y="95" width="130" height="56" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+    <text x="635" y="119" text-anchor="middle">exit</text>
+    <text x="635" y="138" text-anchor="middle">释放资源，留僵尸</text>
+
+    <rect x="390" y="230" width="150" height="56" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+    <text x="465" y="254" text-anchor="middle" font-weight="700" fill="#b91c1c">Zombie（Z）</text>
+    <text x="465" y="273" text-anchor="middle">只剩 pid 与退出码</text>
+
+    <rect x="600" y="230" width="130" height="56" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+    <text x="665" y="254" text-anchor="middle" font-weight="700" fill="#0f766e">父进程 wait()</text>
+    <text x="665" y="273" text-anchor="middle">回收，PID 释放</text>
+
+    <rect x="200" y="230" width="150" height="56" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="275" y="254" text-anchor="middle" font-weight="700" fill="#1d4ed8">孤儿 → PID 1</text>
+    <text x="275" y="273" text-anchor="middle">被 1 号进程接管</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M160 123 L200 123"/>
+    <path d="M340 123 L380 123"/>
+    <path d="M520 123 L560 123"/>
+    <path d="M635 151 L470 220"/>
+    <path d="M540 258 L590 258"/>
+  </g>
+  <g stroke="#1d4ed8" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#arrowBlue)">
+    <path d="M635 151 C635 300 420 340 320 292"/>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#1d4ed8"/>
+    </marker>
+  </defs>
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#57534e">
+    <text x="380" y="310" text-anchor="middle">父进程先去退出：子进程变成孤儿，由 PID 1 收养并负责 wait</text>
+  </g>
+</svg>

@@ -1,0 +1,9 @@
+### B 升级路径：primary 不接 → +5s secondary → +10s manager → +12s secondary ack
+--- 值班网关收到 ack ---
+ack ok: secondary(platform)
+--- 网关日志（本次新增）---
+收到 firing：OrderErrorRateHigh（1 条 alert）
++0s  page primary(order)         首轮
++5s  page secondary(platform)    上一位未 ack，升级
++10s  page manager                上一位未 ack，升级
++12s  secondary(platform) ack，停止升级

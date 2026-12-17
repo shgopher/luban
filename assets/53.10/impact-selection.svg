@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-labelledby="t d">
+  <title id="t">影响面选择：三条线索叠加出一个小选择集，全量留给夜间</title>
+  <desc id="d">左侧三条线索：源码依赖图、历史失败关联、owner 标注，各自指向中间的选择集（约 80 条、2 分钟）；全量 1200 条在下方用虚线标为夜间与发布前兜底，不进 PR 门禁。底部标注：每条被选中的用例都要能说出为什么选中。</desc>
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="15" fill="#1f2937" font-weight="bold">PR 门禁：三条线索叠加出约 80 条选择集，2 分钟跑完</text>
+
+  <!-- 三条线索 -->
+  <rect x="24" y="52" width="200" height="56" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="36" y="74" font-family="sans-serif" font-size="12" fill="#0f766e" font-weight="bold">线索 1 · 源码依赖图</text>
+  <text x="36" y="94" font-family="monospace" font-size="10" fill="#374151">改 order/ → 依赖它的测试</text>
+
+  <rect x="24" y="120" width="200" height="56" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="36" y="142" font-family="sans-serif" font-size="12" fill="#b45309" font-weight="bold">线索 2 · 历史失败关联</text>
+  <text x="36" y="162" font-family="monospace" font-size="10" fill="#374151">这个文件过去常坏</text>
+
+  <rect x="24" y="188" width="200" height="56" rx="8" fill="#ffffff" stroke="#1d4ed8"/>
+  <text x="36" y="210" font-family="sans-serif" font-size="12" fill="#1d4ed8" font-weight="bold">线索 3 · owner 标注</text>
+  <text x="36" y="230" font-family="monospace" font-size="10" fill="#374151">负责人标记的关键用例</text>
+
+  <!-- 箭头 -->
+  <line x1="224" y1="80" x2="292" y2="146" stroke="#6b7280" stroke-width="2"/>
+  <line x1="224" y1="148" x2="292" y2="148" stroke="#6b7280" stroke-width="2"/>
+  <line x1="224" y1="216" x2="292" y2="150" stroke="#6b7280" stroke-width="2"/>
+
+  <!-- 选择集 -->
+  <rect x="296" y="100" width="180" height="96" rx="10" fill="#0f766e"/>
+  <text x="386" y="130" font-family="sans-serif" font-size="13" fill="#ffffff" text-anchor="middle" font-weight="bold">影响面选择集</text>
+  <text x="386" y="154" font-family="monospace" font-size="12" fill="#ffffff" text-anchor="middle">约 80 条 / 2 min</text>
+  <text x="386" y="176" font-family="sans-serif" font-size="11" fill="#d1fae5" text-anchor="middle">每个 PR 都跑</text>
+
+  <!-- 结果 -->
+  <line x1="476" y1="148" x2="520" y2="148" stroke="#6b7280" stroke-width="2"/>
+  <rect x="524" y="112" width="132" height="72" rx="8" fill="#f0fdf4" stroke="#0f766e"/>
+  <text x="590" y="140" font-family="sans-serif" font-size="12" fill="#0f766e" text-anchor="middle" font-weight="bold">快速反馈</text>
+  <text x="590" y="162" font-family="sans-serif" font-size="11" fill="#374151" text-anchor="middle">新回归几分钟见</text>
+
+  <!-- 全量兜底 -->
+  <line x1="24" y1="276" x2="656" y2="276" stroke="#d1d5db" stroke-width="1" stroke-dasharray="6 4"/>
+  <rect x="24" y="292" width="632" height="64" rx="8" fill="#fffbeb" stroke="#b45309" stroke-dasharray="6 4"/>
+  <text x="40" y="316" font-family="sans-serif" font-size="12" fill="#b45309" font-weight="bold">全量回归 1200 条 / 25 min —— 夜间、发布前兜底，不挡 PR</text>
+  <text x="40" y="338" font-family="sans-serif" font-size="11" fill="#374151">度量「夜间抓到、影响面没选中」的缺陷占比：超过 5% 修规则或临时回退全量</text>
+
+  <rect x="24" y="372" width="632" height="40" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+  <text x="40" y="397" font-family="sans-serif" font-size="12" fill="#1d4ed8">判据：选择集里每条用例都能回答「我为什么在这」，否则就是随机抽样换了层皮</text>
+</svg>

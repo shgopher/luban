@@ -1,0 +1,70 @@
+===== 环境与镜像 =====
+docker: 29.10.2
+go version go1.24.13 linux/amd64
+git version 2.39.5
+
+===== 原理版：覆盖率与门禁 =====
+--- go test -coverprofile=cover.out . ---
+ok  	example.com/coverdemo	0.005s	coverage: 70.0% of statements
+--- go tool cover -func=cover.out ---
+example.com/coverdemo/discount.go:5:	Discount	66.7%
+example.com/coverdemo/discount.go:12:	validate	66.7%
+example.com/coverdemo/discount.go:19:	apply		75.0%
+total:					(statements)	70.0%
+--- go run ./cmd/covergate 80 ---
+TOTAL 70.0% (7/10)
+gate: FAIL (70.0% < 80%)
+exit status 1
+rc=1
+--- 补两个分支用例 ---
+ok  	example.com/coverdemo	0.032s	coverage: 100.0% of statements
+TOTAL 100.0% (10/10)
+gate: PASS (>= 80%)
+--- 变异体数值 ---
+total=2000 original=1800 mutant=1800
+total=1999 original=1799 mutant=1710
+
+===== 生产版：diff 覆盖门禁 =====
+--- git diff -U0 HEAD~1 HEAD -- *.go ---
+diff --git a/pricing.go b/pricing.go
+index 0d9123d..f77ae6b 100644
+--- a/pricing.go
++++ b/pricing.go
+@@ -8,0 +9,7 @@ func Shipping(fee int, vip bool) int {
++
++func Rush(fee int, rush bool) int {
++	if rush {
++		return fee * 2
++	}
++	return fee
++}
+--- go test -covermode=atomic -coverprofile=cover.out . ---
+ok  	example.com/coverdemo	0.062s	coverage: 33.3% of statements
+--- go tool cover -func=cover.out | tail -1 ---
+total:					(statements)	33.3%
+--- 新增代码门禁（未补测试，应 FAIL） ---
+diff hunks: 1
+pricing.go         0.0% (0/3)
+NEW  0.0% (0/3)
+gate: FAIL (0.0% < 80%)
+rc=1
+--- 补上新增分支测试 ---
+exit status 1
+ok  	example.com/coverdemo	0.005s	coverage: 100.0% of statements
+--- 新增代码门禁（补测后，应 PASS） ---
+diff hunks: 1
+pricing.go       100.0% (3/3)
+NEW  100.0% (3/3)
+gate: PASS (>= 80%)
+--- 失败路径一：路径前缀写错，必须 fail closed ---
+diff hunks: 1
+gate: FAIL (0 matched statements; diff/coverprofile 对不上，按失败处理)
+rc=1
+--- 可退：report-only 只报告、不返回失败码 ---
+exit status 1
+diff hunks: 1
+gate: FAIL (0 matched statements; diff/coverprofile 对不上，按失败处理)
+rc=0
+--- 回滚这次提交 ---
+66a5916 Revert "add rush branch"
+146bd94 add rush branch

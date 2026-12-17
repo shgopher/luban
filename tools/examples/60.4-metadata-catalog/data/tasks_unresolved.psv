@@ -1,0 +1,4 @@
+dwd_orders_daily|INSERT INTO dwd_orders SELECT id,user_id,amount,status,dt FROM ods_orders
+dwd_users_daily|INSERT INTO dwd_users SELECT id,phone,city FROM ods_users
+dws_sales_daily|INSERT INTO dws_sales SELECT o.dt, SUM(o.amount), COUNT(*) FROM dwd_orders o JOIN dwd_users u ON o.user_id = u.user_id GROUP BY o.dt
+ads_gmv_daily|WITH s AS (SELECT dt,gmv FROM dws_sales) INSERT INTO ads_gmv SELECT * FROM s

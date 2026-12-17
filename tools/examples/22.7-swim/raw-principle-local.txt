@@ -1,0 +1,10 @@
+== 场景 1：A-C 直连丢包，B-C 正常 ==
+direct=timeout indirectOK=true msgs=5
+A 对 C 的判定：alive（不是 suspect）
+== 场景 2：C 只是慢，收到 suspect 后自证 ==
+suspect 扩散前：C:suspect@1
+C 广播 alive@2 后：C:alive@2 msgs=9
+A 接受更高 incarnation，把 C 改回 alive
+== 场景 3：C 崩溃，suspicion 窗口内无人澄清 ==
+超时前：A:alive@1 B:alive@1 C:suspect@1 D:alive@1 view=1
+超时后：A:alive@1 B:alive@1 C:dead@1 D:alive@1 view=2 alive=A,B,D msgs=8

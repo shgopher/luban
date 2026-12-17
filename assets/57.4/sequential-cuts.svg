@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520">
+  <rect width="780" height="520" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .w{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;fill:#ffffff;font-weight:bold}
+    .teal{fill:#0f766e}
+    .red{fill:#dc2626}
+    .gray{fill:#cbd5e1}
+    .amber{fill:#d97706}
+    .blue{fill:#2563eb}
+  </style>
+  <text x="24" y="32" class="h">同一笔计算费上的三把刀：按顺序作用，不能把比例相加</text>
+  <text x="24" y="52" class="xs">计算基数 120,000 元：rightsizing 30% → 承诺折扣 40% → 闲置回收 5%；红段是本步省下的钱</text>
+
+  <!-- 计算费瀑布 -->
+  <text x="24" y="88" class="t">初始计算费</text>
+  <rect x="220" y="74" width="480" height="20" rx="3" class="teal"/>
+  <text x="228" y="88" class="w">120,000</text>
+
+  <text x="24" y="126" class="t">① rightsizing 30%</text>
+  <rect x="220" y="112" width="336" height="20" rx="3" class="teal"/>
+  <rect x="556" y="112" width="144" height="20" rx="3" class="red"/>
+  <text x="228" y="126" class="w">剩 84,000</text>
+  <text x="566" y="126" class="w">省 36,000</text>
+
+  <text x="24" y="164" class="t">② 承诺折扣 40%</text>
+  <rect x="220" y="150" width="201.6" height="20" rx="3" class="teal"/>
+  <rect x="421.6" y="150" width="134.4" height="20" rx="3" class="red"/>
+  <text x="226" y="164" class="w">剩 50,400</text>
+  <text x="430" y="164" class="w">省 33,600</text>
+
+  <text x="24" y="202" class="t">③ 闲置回收 5%</text>
+  <rect x="220" y="188" width="191.5" height="20" rx="3" class="teal"/>
+  <rect x="411.5" y="188" width="10.1" height="20" rx="3" class="red"/>
+  <text x="226" y="202" class="w">剩 47,880</text>
+  <text x="430" y="202" class="s">省 2,520（基数只剩 50,400，5% 不再是 6,000）</text>
+
+  <!-- 另外两把刀 -->
+  <text x="24" y="246" class="t">存储分层 50%</text>
+  <rect x="220" y="232" width="120" height="20" rx="3" class="teal"/>
+  <rect x="340" y="232" width="120" height="20" rx="3" class="amber"/>
+  <text x="228" y="246" class="w">剩 30,000</text>
+  <text x="348" y="246" class="w">省 30,000</text>
+
+  <text x="24" y="284" class="t">日志采样 40%</text>
+  <rect x="220" y="270" width="48" height="20" rx="3" class="teal"/>
+  <rect x="268" y="270" width="32" height="20" rx="3" class="blue"/>
+  <text x="226" y="284" class="w">剩 12,000</text>
+  <text x="308" y="284" class="s">省 8,000</text>
+
+  <!-- 对比 -->
+  <line x1="24" y1="310" x2="756" y2="310" stroke="#d1d5db" stroke-width="1"/>
+  <text x="24" y="338" class="t">按顺序作用（正确）</text>
+  <rect x="220" y="324" width="248" height="22" rx="3" class="teal"/>
+  <text x="228" y="340" class="w">省 110,120 元（40.8%）</text>
+  <text x="478" y="340" class="s">优化后单位成本 0.320 元/单</text>
+
+  <text x="24" y="378" class="t">比例直接相加（错误）</text>
+  <rect x="220" y="364" width="288" height="22" rx="3" class="red"/>
+  <text x="228" y="380" class="w">省 128,000 元（47.4%）</text>
+  <text x="518" y="380" class="s">高估 17,880 元</text>
+
+  <rect x="24" y="410" width="732" height="86" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="40" y="436" class="t">为什么会高估？</text>
+  <text x="40" y="458" class="s">三把刀作用在同一个基数上：rightsizing 把 120,000 降到 84,000 后，RI 的 40% 只能按 84,000 算（33,600），</text>
+  <text x="40" y="478" class="s">不是按原始 120,000 算（48,000）。每一项都必须拿“上一步剩下的钱”当基数，预算才不会落空。</text>
+</svg>

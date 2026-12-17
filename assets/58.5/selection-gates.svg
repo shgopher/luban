@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 452" width="780" height="452">
+  <defs>
+    <marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="780" height="452" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#374151}
+    .b{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11.5px;fill:#0f766e;font-weight:bold}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:10.5px;fill:#6b7280}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:1.8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:1.8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:1.8}
+    .green{fill:#f0fdf4;stroke:#15803d;stroke-width:1.8}
+    .note{fill:#f8fafc;stroke:#94a3b8;stroke-width:1.6;stroke-dasharray:6 4}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arr)}
+  </style>
+
+  <text x="24" y="32" class="h">技术选型七道门：每道门都要交东西，上一道没过下一道不开</text>
+  <text x="24" y="52" class="xs">例：缓存中间件选型 · 评估日 2026-12-17 · 走完全部七道门通常 6–12 周</text>
+
+  <rect x="24" y="76" width="228" height="100" rx="10" class="box"/>
+  <text x="40" y="100" class="t">① 问题与约束</text>
+  <text x="40" y="122" class="s">1 周 · 发起人 + 技术 lead</text>
+  <text x="40" y="140" class="s">业务问题、NFR、预算、合规</text>
+  <text x="40" y="162" class="b">产出：一页问题说明</text>
+
+  <rect x="276" y="76" width="228" height="100" rx="10" class="box"/>
+  <text x="292" y="100" class="t">② 候选长名单</text>
+  <text x="292" y="122" class="s">3–5 天 · 技术 lead</text>
+  <text x="292" y="140" class="s">列 3–6 个，含「自建 / 不选」</text>
+  <text x="292" y="162" class="b">产出：候选清单</text>
+
+  <rect x="528" y="76" width="228" height="100" rx="10" class="box"/>
+  <text x="544" y="100" class="t">③ 否决项</text>
+  <text x="544" y="122" class="s">1–3 天 · 安全 / 法务 / 架构</text>
+  <text x="544" y="140" class="s">合规、许可证、维护性、可导出</text>
+  <text x="544" y="162" class="b">产出：否决结论（过 / 不过）</text>
+
+  <path class="line" d="M252,126 L272,126"/>
+  <path class="line" d="M504,126 L524,126"/>
+
+  <rect x="528" y="208" width="228" height="100" rx="10" class="box"/>
+  <text x="544" y="232" class="t">④ 短名单 + 评分</text>
+  <text x="544" y="254" class="s">1 周 · 技术 lead + 评审组</text>
+  <text x="544" y="272" class="s">按 4.3 的维度与权重打分</text>
+  <text x="544" y="294" class="b">产出：打分表</text>
+
+  <rect x="276" y="208" width="228" height="100" rx="10" class="amber"/>
+  <text x="292" y="232" class="t">⑤ POC</text>
+  <text x="292" y="254" class="s">2–4 周 · 技术 lead</text>
+  <text x="292" y="272" class="s">只验证最贵的 3 个假设</text>
+  <text x="292" y="294" class="b">产出：POC 报告（含未验证项）</text>
+
+  <rect x="24" y="208" width="228" height="100" rx="10" class="blue"/>
+  <text x="40" y="232" class="t">⑥ 决策会 + ADR</text>
+  <text x="40" y="254" class="s">1 天 · 决策者</text>
+  <text x="40" y="272" class="s">拍板，写清背景 / 备选 / 后果</text>
+  <text x="40" y="294" class="b">产出：ADR + 落地计划</text>
+
+  <path class="line" d="M642,176 L642,204"/>
+  <path class="line" d="M528,258 L508,258"/>
+  <path class="line" d="M276,258 L256,258"/>
+
+  <rect x="24" y="340" width="228" height="100" rx="10" class="green"/>
+  <text x="40" y="364" class="t">⑦ 采购与落地</text>
+  <text x="40" y="386" class="s">2–6 周 · 采购 / 法务 / 团队</text>
+  <text x="40" y="404" class="s">合同、SLA、迁移、验收指标</text>
+  <text x="40" y="426" class="b">产出：合同 + 上线 + 12 个月回看</text>
+
+  <path class="line" d="M138,308 L138,336"/>
+
+  <rect x="276" y="340" width="480" height="100" rx="10" class="note"/>
+  <text x="292" y="364" class="t">决策会门口的门禁（原理版 Go / 生产版 OPA 1.23.3）</text>
+  <text x="292" y="386" class="s">九项证据：问题定义、长名单≥3、否决项、POC、安全评审、</text>
+  <text x="292" y="404" class="s">法务与采购、退出计划、决策记录、预算</text>
+  <text x="292" y="426" class="s">缺一项就 BLOCK；只有没过期的书面豁免才放行</text>
+</svg>

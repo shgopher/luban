@@ -25,3 +25,13 @@
 - 生产版中 `iostat -x` 的 `await` / `%util` / `aqu-sz` 是采样值，会随机器负载变化；正文只把它们当字段解释，不给固定阈值。
 - 调度器一行随设备而变：远程 `loop0` 是 `[none] mq-deadline`，本机 Docker linuxkit 内核是 `[none] mq-deadline kyber`，正文明确标为不同设备样本。
 - 未验证项：`io_uring` 最小程序、`fio` 基线、云盘性能上限——环境缺相应程序或盘型，正文标「未验证 + 缺什么条件」。
+
+
+## 本轮补充：fd 三层模型
+
+对应正文新增小节「fd 的三层模型：描述符、打开文件描述与 inode」。
+
+- 源码：`extra/fd/main.go`
+- 跑法：`docker run --rm -v "$PWD/extra/fd:/work" -w /work golang:1.27.1-bookworm sh -c 'GO111MODULE=off go run main.go'`
+- 回显：`raw-fd.txt`：两次独立 `open` 偏移各自为 1/2；`dup` 共享描述后写一次两者偏移都变 2；新 `open` 从 0 读。判据是不变量：共享描述共享偏移，独立打开各有偏移。
+- 未验证：文件锁（`flock` 与 `fcntl`/OFD 锁）对照实验，正文只写模型与差异。

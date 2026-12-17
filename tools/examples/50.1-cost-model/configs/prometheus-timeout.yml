@@ -1,0 +1,8 @@
+# 50.1 生产版失败路径：20 万序列的目标 + 100ms 抓取超时 → 目标直接 down
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: order-200k
+    scrape_timeout: 100ms
+    static_configs:
+      - targets: ['host.docker.internal:9103']

@@ -1,0 +1,165 @@
+spawn ssh -o StrictHostKeyChecking=no -o ConnectTimeout=20 root@189.24.91.75 sh /root/luban558-20261217/run-principle.sh
+go version go1.24.5 linux/amd64
+=== 1. version short-circuit ===
+[   0.0ms] phase 1/7 parse flags ok
+order-api v1.8.0
+rc=0
+=== 2. validate aggregate errors ===
+[   0.0ms] phase 1/7 parse flags ok
+[   0.2ms] phase 2/7 version check ok (order-api v1.8.0)
+[   0.2ms] phase 3/7 read config ok
+[   0.3ms] phase 4/7 complete defaults ok (addr=127.0.0.1:70000 timeout=1ms)
+[   0.4ms] phase 5/7 validate failed: addr "127.0.0.1:70000" 的端口必须在 1-65535
+log-level "verbose" 只能是 debug/info/warn/error
+timeout 1ms 必须在 10ms-5s 之间
+rc=1
+=== parallel mode=[] rc=0 ===
+[   0.0ms] phase 1/7 parse flags ok
+[   0.1ms] phase 2/7 version check ok (order-api v1.8.0)
+[   3.2ms] phase 3/7 read config ok
+[   3.3ms] phase 4/7 complete defaults ok (addr=127.0.0.1:18088 timeout=1.5s)
+[   3.3ms] phase 5/7 validate ok
+[   3.3ms] phase 6/7 init logger ok (level=info)
+[   3.3ms] phase 7/7 assemble db -> store -> http server
+[   3.3ms] phase 7/7 business running, pid=399; send SIGTERM to stop
+[ 430.1ms] received terminated; shutdown mode=parallel timeout=1.5s
+[ 430.2ms] hook 2 start close-db
+[ 430.2ms] hook 0 start drain-http
+[ 430.2ms] hook 1 start sync-log
+[ 627.6ms] hook 0 done drain-http (cost=80ms)
+[ 627.6ms] hook 2 done close-db (cost=30ms)
+[ 830.8ms] hook 1 done sync-log (cost=400ms)
+[ 830.9ms] shutdown=ok hooks_done=3/3 elapsed=400.7ms exit=0
+=== parallel mode=[] rc=0 ===
+[   0.0ms] phase 1/7 parse flags ok
+[   0.1ms] phase 2/7 version check ok (order-api v1.8.0)
+[   2.2ms] phase 3/7 read config ok
+[   2.2ms] phase 4/7 complete defaults ok (addr=127.0.0.1:18088 timeout=1.5s)
+[   2.2ms] phase 5/7 validate ok
+[   2.2ms] phase 6/7 init logger ok (level=info)
+[   2.2ms] phase 7/7 assemble db -> store -> http server
+[   2.2ms] phase 7/7 business running, pid=407; send SIGTERM to stop
+[ 400.1ms] received terminated; shutdown mode=parallel timeout=1.5s
+[ 400.2ms] hook 2 start close-db
+[ 400.2ms] hook 0 start drain-http
+[ 400.2ms] hook 1 start sync-log
+[ 430.9ms] hook 2 done close-db (cost=30ms)
+[ 491.9ms] hook 0 done drain-http (cost=80ms)
+[ 843.7ms] hook 1 done sync-log (cost=400ms)
+[ 843.7ms] shutdown=ok hooks_done=3/3 elapsed=443.6ms exit=0
+=== parallel mode=[] rc=0 ===
+[   0.0ms] phase 1/7 parse flags ok
+[   0.1ms] phase 2/7 version check ok (order-api v1.8.0)
+[   0.2ms] phase 3/7 read config ok
+[   0.2ms] phase 4/7 complete defaults ok (addr=127.0.0.1:18088 timeout=1.5s)
+[   0.2ms] phase 5/7 validate ok
+[   0.2ms] phase 6/7 init logger ok (level=info)
+[   0.2ms] phase 7/7 assemble db -> store -> http server
+[   0.2ms] phase 7/7 business running, pid=416; send SIGTERM to stop
+[ 496.0ms] received terminated; shutdown mode=parallel timeout=1.5s
+[ 496.0ms] hook 2 start close-db
+[ 496.1ms] hook 0 start drain-http
+[ 496.1ms] hook 1 start sync-log
+[ 526.3ms] hook 2 done close-db (cost=30ms)
+[ 724.4ms] hook 0 done drain-http (cost=80ms)
+[ 954.4ms] hook 1 done sync-log (cost=400ms)
+[ 955.4ms] shutdown=ok hooks_done=3/3 elapsed=458.4ms exit=0
+=== serial mode=[-serial] rc=0 ===
+[   0.0ms] phase 1/7 parse flags ok
+[   1.0ms] phase 2/7 version check ok (order-api v1.8.0)
+[   1.1ms] phase 3/7 read config ok
+[   1.1ms] phase 4/7 complete defaults ok (addr=127.0.0.1:18088 timeout=1.5s)
+[   1.1ms] phase 5/7 validate ok
+[   1.1ms] phase 6/7 init logger ok (level=info)
+[   1.1ms] phase 7/7 assemble db -> store -> http server
+[   1.1ms] phase 7/7 business running, pid=424; send SIGTERM to stop
+[ 396.1ms] received terminated; shutdown mode=serial timeout=1.5s
+[ 396.2ms] hook 0 start drain-http
+[ 476.4ms] hook 0 done drain-http (cost=80ms)
+[ 476.4ms] hook 1 start sync-log
+[ 913.9ms] hook 1 done sync-log (cost=400ms)
+[ 913.9ms] hook 2 start close-db
+[1011.0ms] hook 2 done close-db (cost=30ms)
+[1011.0ms] shutdown=ok hooks_done=3/3 elapsed=614.8ms exit=0
+=== serial mode=[-serial] rc=0 ===
+[   0.0ms] phase 1/7 parse flags ok
+[   0.1ms] phase 2/7 version check ok (order-api v1.8.0)
+[   0.5ms] phase 3/7 read config ok
+[   0.5ms] phase 4/7 complete defaults ok (addr=127.0.0.1:18088 timeout=1.5s)
+[   0.5ms] phase 5/7 validate ok
+[   0.5ms] phase 6/7 init logger ok (level=info)
+[   0.5ms] phase 7/7 assemble db -> store -> http server
+[   0.5ms] phase 7/7 business running, pid=432; send SIGTERM to stop
+[ 401.4ms] received terminated; shutdown mode=serial timeout=1.5s
+[ 401.5ms] hook 0 start drain-http
+[ 491.3ms] hook 0 done drain-http (cost=80ms)
+[ 491.4ms] hook 1 start sync-log
+[ 892.4ms] hook 1 done sync-log (cost=400ms)
+[ 892.4ms] hook 2 start close-db
+[ 922.9ms] hook 2 done close-db (cost=30ms)
+[ 922.9ms] shutdown=ok hooks_done=3/3 elapsed=521.5ms exit=0
+=== serial mode=[-serial] rc=0 ===
+[   0.1ms] phase 1/7 parse flags ok
+[   0.1ms] phase 2/7 version check ok (order-api v1.8.0)
+[   0.2ms] phase 3/7 read config ok
+[   0.3ms] phase 4/7 complete defaults ok (addr=127.0.0.1:18088 timeout=1.5s)
+[   0.3ms] phase 5/7 validate ok
+[   0.3ms] phase 6/7 init logger ok (level=info)
+[   0.3ms] phase 7/7 assemble db -> store -> http server
+[   0.3ms] phase 7/7 business running, pid=441; send SIGTERM to stop
+[ 428.8ms] received terminated; shutdown mode=serial timeout=1.5s
+[ 428.9ms] hook 0 start drain-http
+[ 529.3ms] hook 0 done drain-http (cost=80ms)
+[ 529.4ms] hook 1 start sync-log
+[ 983.0ms] hook 1 done sync-log (cost=400ms)
+[ 983.0ms] hook 2 start close-db
+[1030.1ms] hook 2 done close-db (cost=30ms)
+[1030.1ms] shutdown=ok hooks_done=3/3 elapsed=601.3ms exit=0
+=== parallel-timeout100 mode=[-timeout=100ms] rc=1 ===
+[   0.0ms] phase 1/7 parse flags ok
+[   0.1ms] phase 2/7 version check ok (order-api v1.8.0)
+[   0.2ms] phase 3/7 read config ok
+[   0.2ms] phase 4/7 complete defaults ok (addr=127.0.0.1:18088 timeout=100ms)
+[   0.2ms] phase 5/7 validate ok
+[   0.2ms] phase 6/7 init logger ok (level=info)
+[   0.2ms] phase 7/7 assemble db -> store -> http server
+[   0.2ms] phase 7/7 business running, pid=449; send SIGTERM to stop
+[ 399.1ms] received terminated; shutdown mode=parallel timeout=100ms
+[ 399.2ms] hook 2 start close-db
+[ 399.2ms] hook 0 start drain-http
+[ 399.2ms] hook 1 start sync-log
+[ 459.5ms] hook 2 done close-db (cost=30ms)
+[ 479.7ms] hook 0 done drain-http (cost=80ms)
+[ 500.0ms] shutdown=timeout hooks_done=2/3 elapsed=100.8ms exit=1
+=== parallel-timeout100 mode=[-timeout=100ms] rc=1 ===
+[   0.0ms] phase 1/7 parse flags ok
+[   0.1ms] phase 2/7 version check ok (order-api v1.8.0)
+[   0.2ms] phase 3/7 read config ok
+[   0.2ms] phase 4/7 complete defaults ok (addr=127.0.0.1:18088 timeout=100ms)
+[   0.2ms] phase 5/7 validate ok
+[   0.2ms] phase 6/7 init logger ok (level=info)
+[   0.2ms] phase 7/7 assemble db -> store -> http server
+[   0.2ms] phase 7/7 business running, pid=457; send SIGTERM to stop
+[ 458.1ms] received terminated; shutdown mode=parallel timeout=100ms
+[ 458.2ms] hook 2 start close-db
+[ 458.2ms] hook 0 start drain-http
+[ 458.2ms] hook 1 start sync-log
+[ 503.8ms] hook 2 done close-db (cost=30ms)
+[ 554.5ms] hook 0 done drain-http (cost=80ms)
+[ 562.2ms] shutdown=timeout hooks_done=2/3 elapsed=104.0ms exit=1
+=== parallel-timeout100 mode=[-timeout=100ms] rc=1 ===
+[   0.0ms] phase 1/7 parse flags ok
+[   0.1ms] phase 2/7 version check ok (order-api v1.8.0)
+[   1.8ms] phase 3/7 read config ok
+[   1.8ms] phase 4/7 complete defaults ok (addr=127.0.0.1:18088 timeout=100ms)
+[   1.8ms] phase 5/7 validate ok
+[   1.8ms] phase 6/7 init logger ok (level=info)
+[   1.8ms] phase 7/7 assemble db -> store -> http server
+[   1.8ms] phase 7/7 business running, pid=465; send SIGTERM to stop
+[ 407.3ms] received terminated; shutdown mode=parallel timeout=100ms
+[ 407.4ms] hook 2 start close-db
+[ 407.4ms] hook 0 start drain-http
+[ 407.4ms] hook 1 start sync-log
+[ 439.1ms] hook 2 done close-db (cost=30ms)
+[ 710.2ms] shutdown=timeout hooks_done=1/3 elapsed=302.8ms exit=1
+EXIT=0

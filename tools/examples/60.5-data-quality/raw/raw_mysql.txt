@@ -1,0 +1,61 @@
+== 环境 ==
+Ubuntu 24.04.1 LTS / Docker 29.10.2 / 镜像 mysql:8.4.3（MySQL Community Server 8.4.3）
+命令：docker run -d --name luban605-mysql -e MYSQL_ROOT_PASSWORD=root -e MYSQL_DATABASE=shop mysql:8.4.3
+
+=== seed ===
++----+---------+--------+
+| id | shop_id | amount |
++----+---------+--------+
+|  1 |      10 |  99.50 |
+|  2 |      10 |  20.00 |
+|  3 |      20 |  50.00 |
+|  4 |      30 |  10.00 |
+|  5 |      30 |  15.00 |
+|  6 |      30 |   5.00 |
++----+---------+--------+
+
+=== 1093: direct self-subquery update ===
+ERROR 1093 (HY000) at line 1: You can't specify target table 'orders' for update in FROM clause
+
+=== workaround: derived table ===
++----------+
+| affected |
++----------+
+|        3 |
++----------+
++----+---------+--------+
+| id | shop_id | amount |
++----+---------+--------+
+|  1 |      10 |  99.50 |
+|  2 |      10 |  20.00 |
+|  3 |      20 |  50.00 |
+|  4 |      30 |   0.00 |
+|  5 |      30 |   0.00 |
+|  6 |      30 |   0.00 |
++----+---------+--------+
+
+=== column facts from information_schema ===
++------------+-------------+---------------+-------------+----------------+
+| TABLE_NAME | COLUMN_NAME | COLUMN_TYPE   | IS_NULLABLE | COLUMN_DEFAULT |
++------------+-------------+---------------+-------------+----------------+
+| orders     | id          | int           | NO          | NULL           |
+| orders     | shop_id     | int           | YES         | NULL           |
+| orders     | amount      | decimal(10,2) | YES         | NULL           |
++------------+-------------+---------------+-------------+----------------+
+
+=== widen id INT -> BIGINT via shadow table ===
++----------+
+| new_rows |
++----------+
+|        6 |
++----------+
++------------+-------------+-------------+
+| TABLE_NAME | COLUMN_NAME | COLUMN_TYPE |
++------------+-------------+-------------+
+| orders     | id          | bigint      |
++------------+-------------+-------------+
+
+=== dynamic SQL: generated check statements for nullable amount ===
+SELECT 'orders' AS tbl, COUNT(*) AS null_amount FROM orders WHERE amount IS NULL
+SELECT 'orders_old' AS tbl, COUNT(*) AS null_amount FROM orders_old WHERE amount IS NULL
+MYSQLDONE

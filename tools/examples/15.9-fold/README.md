@@ -54,3 +54,14 @@ sync.(*Mutex).Unlock                   1   11.1%
 ## 清理
 
 `go run` 的编译缓存在 `$GOCACHE`，本目录不产生其它文件，删不删都行。
+
+## 原理版（正文 40 行版本）
+
+正文「原理版：40 行折叠器」贴的是 `principle/main.go`：同样的 9 个样本，输入换成每行一个样本的等价写法，代码压到 40 行，输出与上面的折叠结果完全一致。跑法：
+
+```bash
+cd principle
+go run .
+```
+
+本机回显见 `raw/principle-local.txt`。

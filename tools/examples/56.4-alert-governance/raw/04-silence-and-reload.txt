@@ -1,0 +1,25 @@
+== 可退 1：amtool silence add（2 分钟、带 author 与 comment）==
+b191e1a5-73f0-416f-99e9-f58e7cdf9966
+RC=0
+
+== 静默列表 ==
+ID                                    Matchers                           Ends At                  Created By  Comment                   
+b191e1a5-73f0-416f-99e9-f58e7cdf9966  alertname="CheckoutHighErrorRate"  2026-12-17 08:42:15 UTC  luban564    owner=checkout: 演练临时静默误报  
+
+== 可退 2：规则改坏（阈值 0.5）-> reload -> 漏报 ==
+reload_http=200
+PROM_ALERT alertname=NodeCPUHigh state=firing severity=P3 team=infra
+
+== 回滚规则（恢复 rules.yml）-> reload -> 告警回来 ==
+reload_http=200
+PROM_ALERT alertname=CheckoutHighErrorRate state=firing severity=P1 team=checkout
+PROM_ALERT alertname=NodeCPUHigh state=firing severity=P3 team=infra
+
+== 若规则文件有语法错，reload 会失败（非 200）且保留上一份好规则 ==
+reload_http=500
+failed to reload config: one or more errors occurred while applying the new configuration (--config.file="/etc/prometheus/prometheus.yml")
+
+-- 失败后活跃告警（旧规则仍生效，P1 还在）--
+PROM_ALERT alertname=CheckoutHighErrorRate state=firing severity=P1 team=checkout
+PROM_ALERT alertname=NodeCPUHigh state=firing severity=P3 team=infra
+reload_http=200

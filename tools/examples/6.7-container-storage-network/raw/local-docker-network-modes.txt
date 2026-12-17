@@ -1,0 +1,25 @@
+=== network ls
+bridge	bridge	local
+host	host	local
+none	null	local
+=== none
+lo  
+lo  
+=== custom bridge DNS + IP
+172.18.0.2        luban67-net-a  luban67-net-a
+172.18.0.3
+=== container mode shares netns
+172.18.0.2
+=== connect second network
+eth0 172.18.0.2/16
+eth1 172.19.0.2/16
+=== disconnect
+eth0 172.18.0.2/16
+
+eth1 
+=== port + container IP/gateway
+80/tcp -> 127.0.0.1:18081
+IP=172.17.0.2 Gateway=172.17.0.1
+=== host.docker.internal
+fdc4:f303:9324::254  host.docker.internal  host.docker.internal
+=== cleanup

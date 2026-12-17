@@ -1,0 +1,21 @@
+# 远程 Docker：golang:1.27.1-bookworm（go1.27.1 / git 2.39.5），Ubuntu 24.04.1 LTS
+
+== 环境 ==
+go version go1.27.1 linux/amd64
+git version 2.39.5
+
+== 编译计分器 ==
+go build ./production OK
+
+== 建真实 Git 仓库（1 个初始提交 + 4 个功能提交）==
+5f2bf55 core: 最小订单核心（34 行）
+ca7c8ea feat: f1 优惠券
+2d52b47 feat: f2 税
+cac9284 feat: f3 物流费
+8e4a2e4 feat: f4 风控打点
+
+== 对 4 个提交逐个数（与原理版同一组改动）==
+feat: f1 优惠券 | HEAD~3^..HEAD~3 | 处数=2 修改行=2 伤害值=2.00 | 阈值=5.0 模式=warn
+feat: f2 税 | HEAD~2^..HEAD~2 | 处数=2 修改行=4 伤害值=3.00 | 阈值=5.0 模式=warn
+feat: f3 物流费 | HEAD~1^..HEAD~1 | 处数=1 修改行=15 伤害值=4.00 | 阈值=5.0 模式=warn
+feat: f4 风控打点 | HEAD^..HEAD | 处数=6 修改行=10 伤害值=7.58 | 阈值=5.0 模式=warn

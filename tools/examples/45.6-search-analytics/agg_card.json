@@ -1,0 +1,8 @@
+{
+  "size": 0,
+  "aggs": {
+    "low": {"cardinality": {"field": "user_id", "precision_threshold": 10}},
+    "default": {"cardinality": {"field": "user_id"}},
+    "high": {"cardinality": {"field": "user_id", "precision_threshold": 40000}}
+  }
+}

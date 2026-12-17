@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="430" viewBox="0 0 900 430" font-family="Helvetica, Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="900" height="430" fill="#f8fafc"/>
+  <text x="450" y="32" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">折叠 = 翻转（叶子在前 → 根在前）+ 按栈聚合计数</text>
+  <!-- left: leaf first -->
+  <text x="28" y="66" font-size="14" font-weight="bold" fill="#1e3a8a">perf script 的栈：叶子在前</text>
+  <g font-size="13" font-family="Menlo, Consolas, monospace">
+    <rect x="28" y="78" width="250" height="142" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="42" y="100" fill="#1e3a8a">样本 1：</text>
+    <text x="42" y="120" fill="#111827">main.hotHash        ← 叶子</text>
+    <text x="42" y="140" fill="#111827">main.BenchmarkHash</text>
+    <text x="42" y="160" fill="#111827">testing.(*B).runN</text>
+    <text x="42" y="180" fill="#111827">runtime.goexit       ← 根</text>
+    <text x="42" y="204" fill="#64748b">样本 2、3 与它完全相同</text>
+  </g>
+  <!-- arrow 1 -->
+  <line x1="290" y1="150" x2="352" y2="150" stroke="#475569" stroke-width="2.5" marker-end="url(#m)"/>
+  <text x="322" y="138" text-anchor="middle" font-size="12" fill="#334155">倒序 + 分号</text>
+  <!-- right: root first -->
+  <text x="368" y="66" font-size="14" font-weight="bold" fill="#166534">翻转后的一行（根在前）</text>
+  <rect x="368" y="78" width="504" height="58" rx="6" fill="#f0fdf4" stroke="#86efac"/>
+  <text x="384" y="102" font-size="13" font-family="Menlo, Consolas, monospace" fill="#14532d">runtime.goexit;testing.(*B).runN;</text>
+  <text x="384" y="122" font-size="13" font-family="Menlo, Consolas, monospace" fill="#14532d">main.BenchmarkHash;main.hotHash</text>
+  <!-- arrow 2 -->
+  <line x1="620" y1="142" x2="620" y2="184" stroke="#475569" stroke-width="2.5" marker-end="url(#m)"/>
+  <text x="632" y="168" font-size="12" fill="#334155">三条相同的行合并 → 计数 3</text>
+  <!-- bottom result -->
+  <rect x="368" y="192" width="504" height="66" rx="6" fill="#fefce8" stroke="#facc15"/>
+  <text x="384" y="216" font-size="13" font-family="Menlo, Consolas, monospace" fill="#713f12">runtime.goexit;testing.(*B).runN;</text>
+  <text x="384" y="238" font-size="13" font-family="Menlo, Consolas, monospace" fill="#713f12">main.BenchmarkHash;main.hotHash      3</text>
+  <!-- unknown -->
+  <rect x="28" y="250" width="844" height="66" rx="6" fill="#fef2f2" stroke="#fca5a5"/>
+  <text x="44" y="274" font-size="13" font-weight="bold" fill="#7f1d1d">符号缺失时：帧行只有地址 0x409abc → 记作 [unknown]，并统计占比</text>
+  <text x="44" y="298" font-size="13" font-family="Menlo, Consolas, monospace" fill="#7f1d1d">[unknown]     1        （9 个样本里 1 个 → 11.1%，超过 10% 先修符号，不读图）</text>
+  <!-- key point -->
+  <rect x="28" y="336" width="844" height="68" rx="6" fill="#f1f5f9" stroke="#cbd5e1"/>
+  <text x="44" y="360" font-size="13" fill="#0f172a">为什么值得单独做「折叠」这一步：folded 是纯文本，能 grep、能 diff、能比对总计数；</text>
+  <text x="44" y="384" font-size="13" fill="#0f172a">如果 perf 直接吐一张 SVG，采样错了、符号丢了、顺序反了，都只能靠肉眼猜。</text>
+  <defs>
+    <marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+</svg>

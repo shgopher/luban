@@ -1,0 +1,18 @@
+=== RabbitMQ 3.13.7：四种 exchange 路由实测 ===
+--- direct：routing_key=a 命中，routing_key=b 不命中 ---
+publish a: {"routed":true}
+publish b: {"routed":false}
+q.direct.a: ['direct-a']
+--- fanout：同一消息复制到所有绑定队列 ---
+publish: {"routed":true}
+q.fanout.1: ['fanout-msg']
+q.fanout.2: ['fanout-msg']
+--- topic：order.* 只匹配一个词，order.# 匹配多层 ---
+publish order.created: {"routed":true}
+publish order.created.v1: {"routed":true}
+q.topic.star: ['topic-created']
+q.topic.hash: ['topic-created', 'topic-v1']
+--- headers：x-match=all，要求 format=pdf 且 type=report ---
+headers match: {"routed":true}
+headers missing one: {"routed":false}
+q.headers: ['headers-match']

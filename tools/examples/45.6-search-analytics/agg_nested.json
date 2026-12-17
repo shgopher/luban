@@ -1,0 +1,9 @@
+{
+  "size": 0,
+  "aggs": {
+    "items": {
+      "nested": {"path": "items"},
+      "aggs": {"top_sku": {"terms": {"field": "items.sku", "size": 5}}}
+    }
+  }
+}

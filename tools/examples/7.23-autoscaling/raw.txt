@@ -1,0 +1,93 @@
+# 7.23 自动扩缩：HPA、VPA、cluster-autoscaler 原始输出
+# 环境：本地 macOS go1.27.1（原理版）；远程 Ubuntu 24.04.1 / Docker 29.10.2 / kind v0.24.0 / kubectl v1.31.0 / kindest/node:v1.31.0（生产版）
+# 采集日期：2026-12-17
+
+=================== 原理版：go run main.go ===================
+—— HPA：副本数随 CPU 利用率变化 ——
+当前=1 利用率=220% 目标=50% 比例=4.40 1×4.40=4.4 ceil=5 -> 4 （原始值 5 超过 max=4，封顶）
+当前=4 利用率=30% 目标=50% 比例=0.60 4×0.60=2.4 ceil=3 -> 3 
+当前=3 利用率=52% 目标=50% 比例=1.04 在容差内 -> 保持 3
+—— VPA：用分位抵抗尖峰，另一组 CPU 样本（单位 m）——
+样本=[5 6 7 8 9 10 12 14 16 90] -> 下限(P50)=9m 目标(P90)=16m 上限(P95)=90m
+—— cluster-autoscaler：HPA 加了 Pod，节点装不下时谁来加机器 ——
+待调度=800m 现有余量=700m 剩余=100m 每节点可分配=800m -> 新增 1 台 => 加节点数 1
+待调度=200m 现有余量=500m -> 装得下，不加节点 => 加节点数 0
+节点已用=200m / 可分配=800m = 25% < 50% -> 空闲候选，持续 10 分钟才缩容
+
+=================== 生产版：metrics-server v0.9.1 + HPA ===================
+$ kubectl top nodes
+NAME                     CPU(cores)   CPU%   MEMORY(bytes)   MEMORY%   
+luban723-control-plane   72m          7%     715Mi           36%       
+
+# 失败路径 A：Deployment 的容器没写 resources.requests.cpu，HPA 目标写 50%
+$ kubectl -n auto-demo get hpa no-request
+NAME         REFERENCE               TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+no-request   Deployment/no-request   cpu: <unknown>/50%   1         3         1          50s
+$ kubectl -n auto-demo describe hpa no-request | tail -12
+  AbleToScale    True    SucceededGetScale        the HPA controller was able to get the target's current scale
+  ScalingActive  False   FailedGetResourceMetric  the HPA was unable to compute the replica count: failed to get cpu utilization: missing request for cpu in container app of Pod no-request-8864f6c-9dh6c
+Events:
+  Warning  FailedGetResourceMetric       6s    horizontal-pod-autoscaler  failed to get cpu utilization: missing request for cpu in container app of Pod no-request-8864f6c-9dh6c
+  Warning  FailedComputeMetricsReplicas  6s    horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: missing request for cpu in container app of Pod no-request-8864f6c-9dh6c
+
+# 失败路径 B：metrics-server 刚装好、指标还没出全时
+$ kubectl -n auto-demo describe hpa cpu-burner | tail -4
+  Warning  FailedGetResourceMetric       7s (x3 over 37s)  horizontal-pod-autoscaler  failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+  Warning  FailedComputeMetricsReplicas  7s (x3 over 37s)  horizontal-pod-autoscaler  invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: unable to get metrics for resource cpu: no metrics returned from resource metrics API
+
+# 正常路径：busybox 死循环容器，requests.cpu=5m，limits.cpu=10m，HPA min=1 max=4，target=50%
+$ kubectl -n auto-demo get hpa
+NAME         REFERENCE               TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+cpu-burner   Deployment/cpu-burner   cpu: 220%/50%        1         4         1          2m13s
+$ kubectl -n auto-demo get deploy
+NAME         READY   UP-TO-DATE   AVAILABLE   AGE
+cpu-burner   4/4     4            4           56s
+$ kubectl -n auto-demo describe hpa cpu-burner | tail -18
+Reference:                                             Deployment/cpu-burner
+Metrics:                                               ( current / target )
+  resource cpu on pods  (as a percentage of request):  220% (11m) / 50%
+Min replicas:                                          1
+Max replicas:                                          4
+Deployment pods:                                       1 current / 4 desired
+Conditions:
+  Type            Status  Reason            Message
+  ----            ------  ------            -------
+  AbleToScale     True    SucceededRescale  the HPA controller was able to update the target scale to 4
+  ScalingActive   True    ValidMetricFound  the HPA was able to successfully calculate a replica count from cpu resource utilization (percentage of request)
+  ScalingLimited  True    TooManyReplicas   the desired replica count is more than the maximum replica count
+Events:
+  Normal   SuccessfulRescale             15s               horizontal-pod-autoscaler  New size: 4; reason: cpu resource utilization (percentage of request) above target
+
+# 说明：首次实验用 requests.cpu=100m、limits.cpu=200m，单核 kind 节点剩余请求不够，Pod 一直 Pending
+# （FailedScheduling: 0/1 nodes are available: 1 Insufficient cpu）；把 request 改成 5m 后才真正跑出上面的扩容。
+
+=================== 生产版：VPA chart vpa-5.2.2（app 1.7.1）===================
+$ kubectl -n vpa-demo get vpa
+NAME         MODE   CPU   MEM     PROVIDED   AGE
+vpa-target   Off    93m   100Mi   True       75s
+$ kubectl -n vpa-demo describe vpa vpa-target | sed -n '/Recommendation:/,/Conditions:/p'
+  Recommendation:
+    Container Recommendations:
+      Container Name:  app
+      Lower Bound:
+        Cpu:     15m
+        Memory:  100Mi
+      Target:
+        Cpu:     93m
+        Memory:  100Mi
+      Uncapped Target:
+        Cpu:     93m
+        Memory:  100Mi
+      Upper Bound:
+        Cpu:     100G
+        Memory:  97656250000Ki
+# Deployment 当前写的 requests: cpu=5m memory=32Mi，limits: cpu=80m memory=64Mi。
+# VPA Off 只给建议，不改 Pod；推荐 CPU 目标 93m 已经高于当前 limit 80m，若切到 Auto 会被重建。
+# 测试机只有 1 核，VPA chart 默认三个组件各 50m request 排不下；实跑时只起了 recommender（20m request）。
+
+=================== cluster-autoscaler：未在 kind 实跑 ====================
+# kind 没有云厂商节点组 API（AWS ASG / GCP MIG / Azure VMSS），cluster-autoscaler 无法直接把节点加出来。
+# 真实集群的证据形态是 Pending Pod 的调度事件，例如：
+#   Warning  FailedScheduling  0/3 nodes are available: 3 Insufficient cpu. preemption: 0/3 nodes are available: 3 No preemption victims found for incoming pod.
+# 以及 cluster-autoscaler 日志中的 Scale-up: setting group <node-group> size to <N>。
+# 这部分在正文标明「未在 kind 验证 + 缺云厂商 NodeGroup 条件」，只给架构与配置边界。

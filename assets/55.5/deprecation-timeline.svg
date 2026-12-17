@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" width="780" height="360">
+  <rect width="780" height="360" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:18px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+    .line{stroke:#64748b;stroke-width:2;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#64748b"/></marker></defs>
+  <text x="24" y="36" class="h">弃用流程：给时间表，不给突然死亡</text>
+
+  <rect x="24" y="60" width="112" height="72" class="blue"/>
+  <text x="36" y="86" class="t" font-weight="bold">① 标记</text>
+  <text x="36" y="106" class="s">Deprecation 头</text>
+  <text x="36" y="122" class="s">代码注解 + 文档</text>
+
+  <rect x="154" y="60" width="112" height="72" class="box"/>
+  <text x="166" y="86" class="t" font-weight="bold">② 观测</text>
+  <text x="166" y="106" class="s">按 client/version</text>
+  <text x="166" y="122" class="s">统计调用量</text>
+
+  <rect x="284" y="60" width="112" height="72" class="box"/>
+  <text x="296" y="86" class="t" font-weight="bold">③ 通知</text>
+  <text x="296" y="106" class="s">替代方案 + 截止日</text>
+  <text x="296" y="122" class="s">Sunset 头</text>
+
+  <rect x="414" y="60" width="112" height="72" class="amber"/>
+  <text x="426" y="86" class="t" font-weight="bold">④ 双跑</text>
+  <text x="426" y="106" class="s">旧接口转发到新实现</text>
+  <text x="426" y="122" class="s">或返回适配数据</text>
+
+  <rect x="544" y="60" width="112" height="72" class="amber"/>
+  <text x="556" y="86" class="t" font-weight="bold">⑤ 灰度下线</text>
+  <text x="556" y="106" class="s">小流量先返 410</text>
+  <text x="556" y="122" class="s">观察后再放量</text>
+
+  <rect x="674" y="60" width="82" height="72" class="box"/>
+  <text x="684" y="86" class="t" font-weight="bold">⑥ 删除</text>
+  <text x="684" y="106" class="s">代码 + 文档</text>
+  <text x="684" y="122" class="s">一起清理</text>
+
+  <rect x="24" y="176" width="732" height="132" class="blue"/>
+  <text x="40" y="202" class="t" font-weight="bold">时间表按消费者升级速度定（经验区间，按自己数据校准）</text>
+  <text x="40" y="228" class="s">内部服务：2–4 周（能跟发布节奏对齐）　　Web 前端：1–2 个发布周期（刷新即生效，注意缓存）</text>
+  <text x="40" y="252" class="s">移动端：12–24 个月（应用商店版本长尾）　　开放平台：6–12 个月 + 合同约定（客户节奏不受你控）</text>
+  <text x="40" y="280" class="s">两个响应头：Deprecation 表示已弃用；Sunset（RFC 8594）表示计划下线时间。没有头，公告栏没人看。</text>
+
+  <text x="24" y="338" class="s">缺任何一步，下线当天都会变成事故：先观测再定日期，先灰度再删代码。</text>
+</svg>

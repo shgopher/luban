@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 340" width="880" height="340" role="img" aria-label="仓库边界与部署边界不重合：单仓里三个服务各自部署，多仓里一次跨服务改动要提三次 PR">
+  <rect width="880" height="340" fill="#fcfbf8"/>
+  <text x="440" y="34" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="700" fill="#1f2937">仓库边界 ≠ 部署边界：同样三个服务，改动要提几次单</text>
+
+  <g font-family="sans-serif">
+    <rect x="24" y="62" width="400" height="248" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="224" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">单仓 monorepo</text>
+    <rect x="48" y="108" width="352" height="84" rx="8" fill="#f0fdfa" stroke="#0f766e"/>
+    <text x="64" y="132" font-size="13" fill="#374151">repo/mono/</text>
+    <rect x="66" y="144" width="92" height="34" rx="6" fill="#ffffff" stroke="#0f766e"/>
+    <text x="112" y="166" text-anchor="middle" font-size="12" fill="#0f766e">订单服务</text>
+    <rect x="176" y="144" width="92" height="34" rx="6" fill="#ffffff" stroke="#0f766e"/>
+    <text x="222" y="166" text-anchor="middle" font-size="12" fill="#0f766e">支付服务</text>
+    <rect x="286" y="144" width="92" height="34" rx="6" fill="#ffffff" stroke="#0f766e"/>
+    <text x="332" y="166" text-anchor="middle" font-size="12" fill="#0f766e">财务服务</text>
+    <text x="64" y="216" font-size="13" fill="#b45309">一次改动：1 个提交 · 1 个 PR · 1 次 CI</text>
+    <text x="64" y="244" font-size="13" fill="#374151">三个服务仍可独立部署：按目录打 tag</text>
+    <text x="64" y="274" font-size="12" fill="#6b7280">协调成本内部化，依赖只有一份锁文件</text>
+
+    <rect x="456" y="62" width="400" height="248" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="656" y="90" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">多仓 polyrepo</text>
+    <rect x="480" y="108" width="106" height="84" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="533" y="136" text-anchor="middle" font-size="12" fill="#1d4ed8">repo/订单</text>
+    <text x="533" y="164" text-anchor="middle" font-size="11" fill="#374151">服务 1</text>
+    <rect x="598" y="108" width="106" height="84" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="651" y="136" text-anchor="middle" font-size="12" fill="#1d4ed8">repo/支付</text>
+    <text x="651" y="164" text-anchor="middle" font-size="11" fill="#374151">服务 2</text>
+    <rect x="716" y="108" width="106" height="84" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
+    <text x="769" y="136" text-anchor="middle" font-size="12" fill="#1d4ed8">repo/财务</text>
+    <text x="769" y="164" text-anchor="middle" font-size="11" fill="#374151">服务 3</text>
+    <text x="480" y="222" font-size="13" fill="#b45309">同一改动：3 个提交 · 3 个 PR · 3 次 CI</text>
+    <text x="480" y="250" font-size="13" fill="#374151">还要约定谁先合、三个版本号怎么对齐</text>
+    <text x="480" y="280" font-size="12" fill="#6b7280">独立性外部化：每仓想发就发、想给谁看就给谁看</text>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+### C 失败路径 1：规则标签写成 service=payment，路由匹配不到 service=order
+prometheus_reload_http=200
+wait_alert_in_alertmanager_seconds=46
+--- Alertmanager 里的告警（drill=C 已在 firing，但路由到了默认 receiver：blackhole）---
+Alertname           Starts At                Summary       State   
+OrderErrorRateHigh  2026-12-17 08:36:48 UTC  订单接口错误率超过 5%  active  
+--- 网关本次新增日志有没有 firing ---
+gateway_firing_count=0

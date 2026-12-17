@@ -1,0 +1,46 @@
+
+===== 1) 生成 baseline.xml（上次快照：TestPay/TestCoupon 是已知失败） =====
+2
+
+===== 2) 生成 current.xml（TestPay 已修复、TestCoupon 仍失败、TestCart 新增失败） =====
+2
+
+===== 3) 生成 current-green.xml（全绿，用于单独验缺陷闭环） =====
+0
+
+===== 3b) 编译门禁二进制（保留真实退出码） =====
+build ok
+
+===== 4) 主路径：四类结果 + 缺陷未守住 → BLOCK exit 1 =====
+新增失败 1 [TestCart] / 仍失败 1 [TestCoupon] / 已修复 1 [TestPay] / 跳过 0 []
+标 Fixed 却无回归用例守住: 1 [BUG-102()]
+门禁: BLOCK exit 1
+rc=1
+
+===== 5) report-only：只报告不阻断（可退） =====
+新增失败 1 [TestCart] / 仍失败 1 [TestCoupon] / 已修复 1 [TestPay] / 跳过 0 []
+标 Fixed 却无回归用例守住: 1 [BUG-102()]
+门禁: REPORT-ONLY exit 0 (仅告警，不阻断)
+rc=0
+
+===== 6) 缺陷闭环单独验：用例全绿，但 BUG-102 标 Fixed 无用例 → BLOCK exit 1 =====
+新增失败 0 [] / 仍失败 0 [] / 已修复 2 [TestCoupon TestPay] / 跳过 0 []
+标 Fixed 却无回归用例守住: 1 [BUG-102()]
+门禁: BLOCK exit 1
+rc=1
+
+===== 7) BUG-102 补上回归用例 TestPay 后，全绿快照 → PASS exit 0 =====
+新增失败 0 [] / 仍失败 0 [] / 已修复 2 [TestCoupon TestPay] / 跳过 0 []
+标 Fixed 却无回归用例守住: 0 []
+门禁: PASS exit 0
+rc=0
+
+===== 8) 缺陷已补齐但 TestCart 新增失败仍在 → 仍 BLOCK exit 1（新增失败独立阻断） =====
+新增失败 1 [TestCart] / 仍失败 1 [TestCoupon] / 已修复 1 [TestPay] / 跳过 0 []
+标 Fixed 却无回归用例守住: 0 []
+门禁: BLOCK exit 1
+rc=1
+
+===== 9) 失败路径：基线文件不存在 → exit 2 =====
+读取基线失败: open no-such-file.xml: no such file or directory
+rc=2

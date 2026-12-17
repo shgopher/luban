@@ -1,0 +1,28 @@
+== 可退一：语法错误的配置被 nginx -t 拦下，自动恢复上一份 ==
+nginx -t 失败，已恢复上一份配置：
+2026/12/17 10:40:28 [emerg] 120#120: unexpected "}" in /etc/nginx/conf.d/app.conf:12
+nginx: [emerg] unexpected "}" in /etc/nginx/conf.d/app.conf:12
+nginx: configuration file /etc/nginx/nginx.conf test failed
+swap 退出码=1
+== 拦截后服务照常 ==
+server=A session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200
+== 可退二：切到加权轮询后再 rollback ==
+2026/12/17 10:40:29 [notice] 132#132: signal process started
+已切换到 app-weighted.conf
+server=A session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200
+server=A session=NEW http=200
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+2026/12/17 10:40:30 [notice] 146#146: signal process started
+已回退到上一份配置
+== 回退后恢复轮询 ==
+server=A session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200
+server=A session=NEW http=200
+server=B session=NEW http=200
+server=C session=NEW http=200

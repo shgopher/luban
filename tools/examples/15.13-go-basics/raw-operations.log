@@ -1,0 +1,25 @@
+$ go run .
+sum ints = 10
+sum floats = 3.5
+notify = email: ops@example.com -> order-1 created
+errors.Is = true; err = load user 2: not found
+normalize = "go web wasm"
+platform = darwin/other build tag
+$ go test ./...
+ok  	example.com/gobasics	0.283s
+$ go test -run=^$ -bench=. -benchtime=100x
+goos: darwin
+goarch: arm64
+pkg: example.com/gobasics
+cpu: Apple M1
+BenchmarkSum-8   	     100	        15.83 ns/op
+PASS
+ok  	example.com/gobasics	0.193s
+$ go test -run=^$ -fuzz=FuzzNormalize -fuzztime=1x
+fuzz: elapsed: 0s, gathering baseline coverage: 0/1 completed
+fuzz: elapsed: 0s, gathering baseline coverage: 1/1 completed, now fuzzing with 1 workers
+fuzz: elapsed: 0s, execs: 1 (74/sec), new interesting: 0 (total: 1)
+PASS
+ok  	example.com/gobasics	0.300s
+$ GOOS=linux GOARCH=amd64 go build -o /tmp/gobasics-linux .
+/tmp/gobasics-linux: ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=ZqhxwVfowC6Qcom6RLno/egJJC3Xz0mXtu7qLhqUu/cvvTKQVmM2plQ9vSdxkw/TetPO5G0zIu_oFNJffeN, BuildID[sha1]=728b2b5d621241870b0bd38e4d08a6b9adf91daf, with debug_info, not stripped

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-label="MESI 四状态：Invalid 无效、Shared 共享只读、Exclusive 独占干净、Modified 独占已改；读请求把其他副本降为 Shared，写请求把其他副本变为 Invalid">
+  <rect width="760" height="330" fill="#fcfbf8"/>
+  <text x="380" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" font-weight="700" fill="#0f766e">一致性协议 MESI：一行数据在每核手里的四种状态</text>
+  <text x="380" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#57534e">读可以多核共享；写必须先让其他核的副本失效，再改自己这份</text>
+
+  <g font-family="system-ui, sans-serif" font-size="13" fill="#292524">
+    <rect x="40" y="120" width="150" height="76" rx="12" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+    <text x="115" y="148" text-anchor="middle" font-weight="700" fill="#b91c1c">I · Invalid</text>
+    <text x="115" y="170" text-anchor="middle" font-size="12">没有可用副本</text>
+
+    <rect x="230" y="120" width="150" height="76" rx="12" fill="#ffffff" stroke="#57534e" stroke-width="2"/>
+    <text x="305" y="148" text-anchor="middle" font-weight="700" fill="#57534e">S · Shared</text>
+    <text x="305" y="170" text-anchor="middle" font-size="12">多核都可读，干净</text>
+
+    <rect x="420" y="120" width="150" height="76" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="495" y="148" text-anchor="middle" font-weight="700" fill="#0f766e">E · Exclusive</text>
+    <text x="495" y="170" text-anchor="middle" font-size="12">只有本核有，未改</text>
+
+    <rect x="610" y="120" width="130" height="76" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="675" y="148" text-anchor="middle" font-weight="700" fill="#1d4ed8">M · Modified</text>
+    <text x="675" y="170" text-anchor="middle" font-size="12">独占且已改，脏</text>
+  </g>
+
+  <g stroke="#0f766e" stroke-width="2" fill="none" marker-end="url(#a)">
+    <path d="M190 145 L220 145"/>
+    <path d="M190 172 C210 210 440 210 450 200"/>
+    <path d="M420 145 C400 105 330 100 320 110"/>
+    <path d="M570 145 L600 145"/>
+    <path d="M420 170 C370 185 250 200 195 180"/>
+    <path d="M610 155 C560 200 300 225 190 160"/>
+  </g>
+  <defs>
+    <marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <g font-family="system-ui, sans-serif" font-size="12" fill="#57534e">
+    <text x="205" y="134" text-anchor="middle">读未命中</text>
+    <text x="330" y="88" text-anchor="middle">其他核读：降为 S</text>
+    <text x="585" y="134" text-anchor="middle">本核写</text>
+    <text x="330" y="236" text-anchor="middle">其他核要写：本核降为 I</text>
+    <text x="430" y="275" text-anchor="middle">关键：写之前先拿独占权；拿不到就让别人的副本失效，而不是各写各的</text>
+    <text x="640" y="215" text-anchor="middle">写回主存后变 E/S</text>
+    <text x="80" y="255" text-anchor="middle">读本地未命中</text>
+  </g>
+</svg>

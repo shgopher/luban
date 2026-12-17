@@ -1,0 +1,48 @@
+== 0. 环境 ==
+Docker version 29.9.2, build a82e528
+golang:1.27.1-bookworm 8d48e12ec567
+nginx:1.27-alpine 65645c7bb6a0
+
+== 1. 构建旧/新服务镜像（运行层都是 scratch 空镜像） ==
+sha256:05bc3226b443f737a28e80181302182be1b0aab8b41264fcb58e4c6e78c257f4
+sha256:5f2e9fe887efc56df82809a2daf56d8b94881fb8f5ba06a3935db4ca011e54ad
+luban589-legacy:1.0 14.1MB
+luban589-modern:1.0 14.1MB
+
+== 2. 起网络 + 旧系统 + 新系统 + nginx 门面（v1：100% 走旧系统） ==
+luban589-edge  nginx:1.27-alpine  Up Less than a second
+luban589-legacy  luban589-legacy:1.0  Up 3 seconds
+luban589-modern  luban589-modern:1.0  Up 1 second
+
+== 3. 织网：从旧系统原样录 12 条黄金快照 ==
+{"req":"r01","amount":5000,"vip":false,"price":5000}
+{"req":"r02","amount":10000,"vip":false,"price":8000}
+{"req":"r03","amount":10000,"vip":true,"price":7200}
+{"req":"r04","amount":15000,"vip":true,"price":11700}
+{"req":"r05","amount":9999,"vip":true,"price":8999}
+{"req":"r06","amount":0,"vip":false,"price":0}
+{"req":"r07","amount":9999,"vip":false,"price":9999}
+{"req":"r08","amount":10001,"vip":false,"price":8001}
+{"req":"r09","amount":10001,"vip":true,"price":7200}
+{"req":"r10","amount":20000,"vip":false,"price":18000}
+{"req":"r11","amount":20000,"vip":true,"price":16200}
+{"req":"r12","amount":500,"vip":true,"price":450}
+已从旧系统录下 12 条黄金快照 -> /work/out/golden.jsonl
+
+== 4. 织网核对：门面 100% 旧系统，回放 12 条快照 ==
+快照核对: 12/12 一致 (legacy=12 modern=0)
+
+== 5. 绞杀者灰度：门面切 50% 流量到新系统（reload，不停机） ==
+2026/12/17 11:08:04 [notice] 21#21: signal process started
+门面配置已切到 nginx/v2-50-canary.conf 并 reload
+快照核对: 12/12 一致 (legacy=5 modern=7)
+
+== 6. 绞杀者收尾：门面切 100% 新系统 ==
+2026/12/17 11:08:16 [notice] 28#28: signal process started
+门面配置已切到 nginx/v3-100-modern.conf 并 reload
+快照核对: 12/12 一致 (legacy=0 modern=12)
+
+== 7. 棘轮门禁：覆盖率只许升不许降 ==
+ok  	luban589/modern	0.004s	coverage: 43.5% of statements
+覆盖率基线 43.5% / 当前 43.5%
+棘轮通过：覆盖率没有下降

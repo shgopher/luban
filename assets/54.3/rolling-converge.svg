@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430" role="img" aria-labelledby="t d">
+  <title id="t">滚动收敛四轮时序：旧实例 3/3 → 新实例起来 → 门禁通过删旧 → 幂等</title>
+  <desc id="d">四列时间线，每列标出旧实例与新实例的 ready 数。第一轮先起 3 个新实例，旧的仍在服务；第二轮新实例全 ready，门禁通过删掉 3 个旧实例；第三轮再跑没有动作。下方另一条路径显示门禁失败时删新留旧，服务仍 3/3。</desc>
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <text x="340" y="30" font-family="sans-serif" font-size="16" font-weight="bold" fill="#0f766e" text-anchor="middle">场景 A：新版本健康时的四次 reconcile</text>
+
+  <!-- 四个阶段卡片 -->
+  <g font-family="sans-serif">
+    <!-- 卡片 1 初始 -->
+    <rect x="20" y="52" width="152" height="150" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="96" y="74" font-size="13" fill="#1d4ed8" text-anchor="middle">初始</text>
+    <text x="96" y="100" font-size="12" fill="#555">旧 3/3 ready</text>
+    <text x="96" y="120" font-size="12" fill="#555">新 0/3 ready</text>
+    <rect x="46" y="134" width="26" height="22" rx="4" fill="#1d4ed8"/>
+    <rect x="83" y="134" width="26" height="22" rx="4" fill="#1d4ed8"/>
+    <rect x="120" y="134" width="26" height="22" rx="4" fill="#1d4ed8"/>
+    <text x="96" y="180" font-size="11" fill="#1d4ed8" text-anchor="middle">期望：3 副本 / 新镜像</text>
+
+    <!-- 卡片 2 round1 -->
+    <rect x="182" y="52" width="152" height="150" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="258" y="74" font-size="13" fill="#b45309" text-anchor="middle">round 1</text>
+    <text x="258" y="100" font-size="12" fill="#555">旧 3/3 ready</text>
+    <text x="258" y="120" font-size="12" fill="#555">新 0/3（刚起，未就绪）</text>
+    <rect x="208" y="134" width="26" height="22" rx="4" fill="#1d4ed8"/>
+    <rect x="245" y="134" width="26" height="22" rx="4" fill="#1d4ed8"/>
+    <rect x="282" y="134" width="26" height="22" rx="4" fill="#1d4ed8"/>
+    <rect x="208" y="162" width="26" height="18" rx="4" fill="#fde68a" stroke="#b45309"/>
+    <rect x="245" y="162" width="26" height="18" rx="4" fill="#fde68a" stroke="#b45309"/>
+    <rect x="282" y="162" width="26" height="18" rx="4" fill="#fde68a" stroke="#b45309"/>
+    <text x="258" y="194" font-size="11" fill="#b45309" text-anchor="middle">create ×3，旧的仍扛流量</text>
+
+    <!-- 卡片 3 round2 -->
+    <rect x="344" y="52" width="152" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="420" y="74" font-size="13" fill="#0f766e" text-anchor="middle">round 2</text>
+    <text x="420" y="100" font-size="12" fill="#555">旧 0/3（门禁后删）</text>
+    <text x="420" y="120" font-size="12" fill="#555">新 3/3 ready</text>
+    <rect x="370" y="140" width="26" height="22" rx="4" fill="#0f766e"/>
+    <rect x="407" y="140" width="26" height="22" rx="4" fill="#0f766e"/>
+    <rect x="444" y="140" width="26" height="22" rx="4" fill="#0f766e"/>
+    <text x="420" y="194" font-size="11" fill="#0f766e" text-anchor="middle">门禁通过：delete 3 old</text>
+
+    <!-- 卡片 4 再跑一轮 -->
+    <rect x="506" y="52" width="152" height="150" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="582" y="74" font-size="13" fill="#0f766e" text-anchor="middle">再跑一轮</text>
+    <text x="582" y="100" font-size="12" fill="#555">旧 0/3</text>
+    <text x="582" y="120" font-size="12" fill="#555">新 3/3 ready</text>
+    <rect x="532" y="140" width="26" height="22" rx="4" fill="#0f766e"/>
+    <rect x="569" y="140" width="26" height="22" rx="4" fill="#0f766e"/>
+    <rect x="606" y="140" width="26" height="22" rx="4" fill="#0f766e"/>
+    <text x="582" y="194" font-size="11" fill="#0f766e" text-anchor="middle">actions=[]（幂等）</text>
+  </g>
+
+  <!-- 箭头 -->
+  <g stroke="#0f766e" stroke-width="2" fill="none">
+    <path d="M174 127 L180 127"/><path d="M336 127 L342 127"/><path d="M498 127 L504 127"/>
+    <path d="M176 122 L181 127 L176 132"/><path d="M338 122 L343 127 L338 132"/><path d="M500 122 L505 127 L500 132"/>
+  </g>
+
+  <!-- 门禁条件 -->
+  <rect x="182" y="218" width="314" height="34" rx="8" fill="#ecfdf5" stroke="#0f766e"/>
+  <text x="339" y="239" font-family="sans-serif" font-size="12" fill="#0f766e" text-anchor="middle">门禁条件：新实例全部 ready，才允许删旧实例</text>
+
+  <!-- 失败路径 -->
+  <text x="20" y="292" font-family="sans-serif" font-size="14" font-weight="bold" fill="#b45309">场景 B：新版本永远不 ready</text>
+  <rect x="20" y="306" width="638" height="76" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="2"/>
+  <g font-family="sans-serif" font-size="12" fill="#555">
+    <text x="36" y="330">round 1–3：新 0/3，旧始终 3/3 → 门禁超时</text>
+    <text x="36" y="352">→ 删 3 个新，留 3 个旧，服务仍 ready=3/3，旧版本没被推平</text>
+  </g>
+  <g fill="#1d4ed8">
+    <rect x="560" y="322" width="24" height="18" rx="4"/>
+    <rect x="592" y="322" width="24" height="18" rx="4"/>
+    <rect x="624" y="322" width="24" height="18" rx="4"/>
+  </g>
+  <text x="604" y="368" font-family="sans-serif" font-size="11" fill="#1d4ed8" text-anchor="middle">旧 3/3 仍在服务</text>
+</svg>

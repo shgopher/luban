@@ -1,0 +1,39 @@
+response={"message":"hello gopher"}
+downstream_traceparent=00-4bf92f3577b34da6a3ce929d0e0e4736-ed1843ab48aa0b33-01
+span name=GET trace_id=4bf92f3577b34da6a3ce929d0e0e4736 parent_span_id=a20b03efdf4dc336 status=Unset
+span name=GET /hello/{name} trace_id=4bf92f3577b34da6a3ce929d0e0e4736 parent_span_id=00f067aa0ba902b7 status=Unset
+span name=GET trace_id=3ebef69817decf58344762ec380fff76 parent_span_id=0000000000000000 status=Unset
+# HELP http_request_duration_seconds HTTP request latency in seconds.
+# TYPE http_request_duration_seconds histogram
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="0.005"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="0.01"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="0.025"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="0.05"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="0.1"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="0.25"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="0.5"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="1"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="2.5"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="5"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="10"} 1
+http_request_duration_seconds_bucket{method="GET",route="/hello/{name}",status="200",le="+Inf"} 1
+http_request_duration_seconds_sum{method="GET",route="/hello/{name}",status="200"} 0.001254042
+http_request_duration_seconds_count{method="GET",route="/hello/{name}",status="200"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="0.005"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="0.01"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="0.025"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="0.05"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="0.1"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="0.25"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="0.5"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="1"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="2.5"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="5"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="10"} 1
+http_request_duration_seconds_bucket{method="GET",route="unmatched",status="404",le="+Inf"} 1
+http_request_duration_seconds_sum{method="GET",route="unmatched",status="404"} 1e-05
+http_request_duration_seconds_count{method="GET",route="unmatched",status="404"} 1
+# HELP http_requests_total Total HTTP requests.
+# TYPE http_requests_total counter
+http_requests_total{method="GET",route="/hello/{name}",status="200"} 1
+http_requests_total{method="GET",route="unmatched",status="404"} 1

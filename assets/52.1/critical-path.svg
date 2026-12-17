@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-label="CI 流水线 DAG：关键路径经过 checkout、deps、compile、integration、package，unit 并行但不决定总时长">
+  <rect width="960" height="360" fill="#fcfbf8"/>
+  <style>
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .hot{fill:#fff7ed;stroke:#b45309;stroke-width:3;rx:10}
+    .cool{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+    .t{font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#1f2937}
+    .m{font:13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#4b5563}
+    .h{font:20px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;fill:#0f766e;font-weight:600}
+    .a{stroke:#0f766e;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    .ha{stroke:#b45309;stroke-width:3;fill:none;marker-end:url(#arrowHot)}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arrowHot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <text x="40" y="46" class="h">一次构建是有向无环图（DAG），耗时看最长那条路</text>
+  <text x="40" y="72" class="m">括号内是分钟；橙色路径是关键路径，蓝色分支并行但不决定总时长</text>
+
+  <rect x="40" y="140" width="130" height="58" class="hot"/>
+  <text x="105" y="165" class="t" text-anchor="middle">checkout</text>
+  <text x="105" y="186" class="m" text-anchor="middle">0.5 min</text>
+
+  <rect x="220" y="140" width="130" height="58" class="hot"/>
+  <text x="285" y="165" class="t" text-anchor="middle">deps</text>
+  <text x="285" y="186" class="m" text-anchor="middle">3 min</text>
+
+  <rect x="400" y="140" width="130" height="58" class="hot"/>
+  <text x="465" y="165" class="t" text-anchor="middle">compile</text>
+  <text x="465" y="186" class="m" text-anchor="middle">4 min</text>
+
+  <rect x="590" y="80" width="140" height="58" class="cool"/>
+  <text x="660" y="105" class="t" text-anchor="middle">unit</text>
+  <text x="660" y="126" class="m" text-anchor="middle">6 min → 分片 1.8</text>
+
+  <rect x="590" y="200" width="140" height="58" class="hot"/>
+  <text x="660" y="225" class="t" text-anchor="middle">integration</text>
+  <text x="660" y="246" class="m" text-anchor="middle">5 min</text>
+
+  <rect x="790" y="140" width="130" height="58" class="hot"/>
+  <text x="855" y="165" class="t" text-anchor="middle">package</text>
+  <text x="855" y="186" class="m" text-anchor="middle">1 min</text>
+
+  <path d="M170 169 H214" class="ha"/>
+  <path d="M350 169 H394" class="ha"/>
+  <path d="M530 169 C560 169 560 109 584 109" class="a"/>
+  <path d="M530 169 C560 169 560 229 584 229" class="ha"/>
+  <path d="M730 109 C760 109 760 169 784 169" class="a"/>
+  <path d="M730 229 C760 229 760 169 784 169" class="ha"/>
+
+  <text x="40" y="300" class="t">串行总耗时：0.5 + 3 + 4 + 6 + 5 + 1 = 19.5 min</text>
+  <text x="40" y="326" class="t">并行关键路径：0.5 + 3 + 4 + max(1.8, 5) + 1 = 13.5 min（再加缓存后降到 6.5 min）</text>
+</svg>

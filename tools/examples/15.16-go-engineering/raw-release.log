@@ -1,0 +1,20 @@
+--- build with -ldflags -X ---
+-s -w -X example.com/goeng/internal/version.Version=0.1.0 -X example.com/goeng/internal/version.Commit=e2103cc5 -X example.com/goeng/internal/version.BuiltAt=2026-12-18T00:00:00Z
+--- file ---
+/tmp/goeng-release/api-darwin-arm64: Mach-O 64-bit executable arm64
+/tmp/goeng-release/api-linux-amd64:  ELF 64-bit LSB executable, x86-64, version 1 (SYSV), statically linked, Go BuildID=eXcOXWZ-5eahXOCOVmY7/-B4l7qUP8kusODy1HrqR/GI2YK2s6QLCcp_36HT3e/11iWcKYBo88_zS8_PSTX, BuildID[sha1]=476c58f467bfebe1a378c7efb56310c404208b88, stripped
+--- size ---
+-rwxr-xr-x@ 1 shgopher  staff   6.7M Dec 18 00:48 /tmp/goeng-release/api-darwin-arm64
+-rwxr-xr-x@ 1 shgopher  staff   7.1M Dec 18 00:49 /tmp/goeng-release/api-linux-amd64
+--- sha256 ---
+4f9049c5d059f11fd9e531c29f2e8dc1b408f79d35c25668276bf6cc21eb543d  api-darwin-arm64
+c144b8d4f7d3b3f190c5e93d1c65a038c399391c028a5a533dbcfa34689f5435  api-linux-amd64
+--- darwin binary /version ---
+{"built_at":"2026-12-18T00:00:00Z","commit":"e2103cc5","version":"0.1.0"}
+--- test ---
+?   	example.com/goeng	[no test files]
+?   	example.com/goeng/cmd/api	[no test files]
+ok  	example.com/goeng/internal/app	0.347s
+?   	example.com/goeng/internal/config	[no test files]
+?   	example.com/goeng/internal/gen	[no test files]
+?   	example.com/goeng/internal/version	[no test files]

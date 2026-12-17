@@ -1,0 +1,21 @@
+=== 环境 ===
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+Docker version 29.10.2, build 57d3ebd
+k6 v0.57.0 (commit/50afd82c18, go1.23.6, linux/amd64)
+prometheus, version 2.55.1 (branch: HEAD, revision: 6d7569113f1ca814f1e149f74176656540043b8d)
+=== Prometheus 峰值查询 ===
+query: max_over_time((sum(rate(http_requests_total[10s])))[2m:2s]) @ time=1797498798
+236.125
+=== Prometheus 120 秒平均查询 ===
+query: sum(rate(http_requests_total[120s])) @ time=1797498798
+51.08111814971751
+=== Prometheus 拒绝速率峰值 ===
+100.49849812265332
+=== Prometheus 成功速率峰值 ===
+167.44047440699123
+=== Prometheus 目标状态 ===
+order-svc health=up
+=== dockerstats top ===
+1797498778 8.98% 9.855MiB / 256MiB 1.02MB / 1.24MB
+1797498768 7.62% 8.602MiB / 256MiB 511kB / 597kB
+1797498785 7.28% 9.98MiB / 256MiB 1.31MB / 1.61MB

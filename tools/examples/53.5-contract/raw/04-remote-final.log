@@ -1,0 +1,195 @@
+===== ENV =====
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+docker=29.10.2
+go version go1.24.5 linux/amd64
+===== BUILD STATIC BINARIES =====
+contract.test built
+verify built
+===== PRINCIPLE native PASS =====
+=== RUN   TestConsumerCanParse
+    contract_test.go:85: 消费者解析成功: id=42 total=1999
+--- PASS: TestConsumerCanParse (0.01s)
+=== RUN   TestProviderHonorsContract
+    contract_test.go:124: 查询已支付订单: 子集匹配通过（多返回的 trace_id 不算破坏）
+--- PASS: TestProviderHonorsContract (0.00s)
+PASS
+rc=0
+===== PRINCIPLE native FAIL (字段改名) =====
+=== RUN   TestConsumerCanParse
+    contract_test.go:85: 消费者解析成功: id=42 total=1999
+--- PASS: TestConsumerCanParse (0.00s)
+=== RUN   TestProviderHonorsContract
+    contract_test.go:122: 契约破坏: 查询已支付订单.total: 缺少字段
+--- FAIL: TestProviderHonorsContract (0.01s)
+FAIL
+rc=1
+===== PRINCIPLE docker alpine:3.20 =====
+=== RUN   TestConsumerCanParse
+    contract_test.go:85: 消费者解析成功: id=42 total=1999
+--- PASS: TestConsumerCanParse (0.00s)
+=== RUN   TestProviderHonorsContract
+    contract_test.go:124: 查询已支付订单: 子集匹配通过（多返回的 trace_id 不算破坏）
+--- PASS: TestProviderHonorsContract (0.00s)
+PASS
+rc=0
+===== PUBLISH PACTS =====
+
+📨 Attempting to publish pact for consumer: web against provider: order-api
+✅ Updated web version v1 with branch main
+Pact successfully republished for web version v1 and provider order-api with no content changes.
+View the published pact at http://luban5353-broker:9292/pacts/provider/order-api/consumer/web/version/v1
+Events detected: contract_published
+Next steps:
+* Configure separate order-api pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+rc=0
+
+📨 Attempting to publish pact for consumer: web against provider: order-api
+✅ Updated web version v2 with branch main
+Pact successfully republished for web version v2 and provider order-api with no content changes.
+View the published pact at http://luban5353-broker:9292/pacts/provider/order-api/consumer/web/version/v2
+Events detected: contract_published
+Next steps:
+* Configure separate order-api pact verification build and webhook to trigger it when the pact content changes. See https://docs.pact.io/go/webhooks
+rc=0
+===== VERIFY p1 vs v1 (success) =====
+PASS 查询已支付订单
+已发布验证结果: success=true provider=p1 HTTP 201
+rc=0
+===== VERIFY p1 vs v2 (failure) =====
+FAIL 查询已支付订单（前端改为读 total_cents）: 查询已支付订单（前端改为读 total_cents）.total_cents: 缺少字段
+已发布验证结果: success=false provider=p1 HTTP 201
+rc=1
+===== VERIFY p2 vs v2 (success) =====
+PASS 查询已支付订单（前端改为读 total_cents）
+已发布验证结果: success=true provider=p2 HTTP 201
+rc=0
+===== VERIFY p2 vs v1 (failure) =====
+FAIL 查询已支付订单: 查询已支付订单.total: 缺少字段
+已发布验证结果: success=false provider=p2 HTTP 201
+rc=1
+===== VERIFY in Docker (broker network name) =====
+PASS 查询已支付订单（前端改为读 total_cents）
+已发布验证结果: success=true provider=p2 HTTP 201
+rc=0
+===== ENVIRONMENTS =====
+┌──────────────────────────────────────┬────────────┬──────────────┬────────────┐
+│ UUID                                 ┆ NAME       ┆ DISPLAY NAME ┆ PRODUCTION │
+╞══════════════════════════════════════╪════════════╪══════════════╪════════════╡
+│ c3a8d435-8389-4003-b47d-49c8d4ff05a5 ┆ production ┆ Production   ┆ true       │
+├╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌┤
+│ a35f5b9d-f11f-456d-90d5-56ab9f17bae0 ┆ test       ┆ Test         ┆ false      │
+└──────────────────────────────────────┴────────────┴──────────────┴────────────┘
+===== DEPLOY web v1 =====
+✅ Recorded deployment of web version v1 to production environment in the Pact Broker.
+rc=0
+===== CAN-I-DEPLOY p1 (expect 0) =====
+┌──────────┬───────────┬───────────┬───────────┬──────────┬────────┐
+│ CONSUMER ┆ C.VERSION ┆ PROVIDER  ┆ P.VERSION ┆ SUCCESS? ┆ RESULT │
+╞══════════╪═══════════╪═══════════╪═══════════╪══════════╪════════╡
+│ web      ┆ v1        ┆ order-api ┆ p1        ┆ true     ┆ 1      │
+└──────────┴───────────┴───────────┴───────────┴──────────┴────────┘
+
+VERIFICATION RESULTS
+--------------------
+1. http://luban5353-broker:9292/pacts/provider/order-api/consumer/web/pact-version/4c1f41e2c7b90eb6eaa3cea99e28354734010bd3/metadata/Y3ZuPXYx/verification-results/202 (success)
+
+
+All required verification results are published and successful
+
+
+✅ Computer says yes \o/
+rc=0
+===== DEPLOY web v2 =====
+✅ Recorded deployment of web version v2 to production environment in the Pact Broker.
+rc=0
+===== CAN-I-DEPLOY p1 after consumer upgrade (expect 1) =====
+┌──────────┬───────────┬───────────┬───────────┬──────────┬────────┐
+│ CONSUMER ┆ C.VERSION ┆ PROVIDER  ┆ P.VERSION ┆ SUCCESS? ┆ RESULT │
+╞══════════╪═══════════╪═══════════╪═══════════╪══════════╪════════╡
+│ web      ┆ v2        ┆ order-api ┆ p1        ┆ false    ┆ 1      │
+└──────────┴───────────┴───────────┴───────────┴──────────┴────────┘
+
+VERIFICATION RESULTS
+--------------------
+1. http://luban5353-broker:9292/pacts/provider/order-api/consumer/web/pact-version/7c511b7c233055093942044fdb27ea0871a4ac7f/metadata/Y3ZuPXYy/verification-results/203 (failure)
+
+
+The verification for the pact between the version of web currently in production (v2) and version p1 of order-api failed
+
+
+❌ Computer says no ¯\_(ツ)_/¯
+❌ No deployable version found
+rc=1
+===== CAN-I-DEPLOY p2 after consumer upgrade (expect 0) =====
+┌──────────┬───────────┬───────────┬───────────┬──────────┬────────┐
+│ CONSUMER ┆ C.VERSION ┆ PROVIDER  ┆ P.VERSION ┆ SUCCESS? ┆ RESULT │
+╞══════════╪═══════════╪═══════════╪═══════════╪══════════╪════════╡
+│ web      ┆ v2        ┆ order-api ┆ p2        ┆ true     ┆ 1      │
+└──────────┴───────────┴───────────┴───────────┴──────────┴────────┘
+
+VERIFICATION RESULTS
+--------------------
+1. http://luban5353-broker:9292/pacts/provider/order-api/consumer/web/pact-version/7c511b7c233055093942044fdb27ea0871a4ac7f/metadata/Y3ZuPXYy/verification-results/206 (success)
+
+
+All required verification results are published and successful
+
+
+✅ Computer says yes \o/
+rc=0
+===== CAN-I-DEPLOY p2 dry-run (expect 0, no state change) =====
+┌──────────┬───────────┬───────────┬───────────┬──────────┬────────┐
+│ CONSUMER ┆ C.VERSION ┆ PROVIDER  ┆ P.VERSION ┆ SUCCESS? ┆ RESULT │
+╞══════════╪═══════════╪═══════════╪═══════════╪══════════╪════════╡
+│ web      ┆ v2        ┆ order-api ┆ p2        ┆ true     ┆ 1      │
+└──────────┴───────────┴───────────┴───────────┴──────────┴────────┘
+
+VERIFICATION RESULTS
+--------------------
+1. http://luban5353-broker:9292/pacts/provider/order-api/consumer/web/pact-version/7c511b7c233055093942044fdb27ea0871a4ac7f/metadata/Y3ZuPXYy/verification-results/206 (success)
+
+
+All required verification results are published and successful
+rc=0
+===== ROLLBACK: consumer web 退回 v1（重新 record-deployment 会自动下线 v2） =====
+✅ Recorded deployment of web version v1 to production environment in the Pact Broker.
+rc=0
+===== CAN-I-DEPLOY p2 after rollback (expect 1) =====
+┌──────────┬───────────┬───────────┬───────────┬──────────┬────────┐
+│ CONSUMER ┆ C.VERSION ┆ PROVIDER  ┆ P.VERSION ┆ SUCCESS? ┆ RESULT │
+╞══════════╪═══════════╪═══════════╪═══════════╪══════════╪════════╡
+│ web      ┆ v1        ┆ order-api ┆ p2        ┆ false    ┆ 1      │
+└──────────┴───────────┴───────────┴───────────┴──────────┴────────┘
+
+VERIFICATION RESULTS
+--------------------
+1. http://luban5353-broker:9292/pacts/provider/order-api/consumer/web/pact-version/4c1f41e2c7b90eb6eaa3cea99e28354734010bd3/metadata/Y3ZuPXYx/verification-results/205 (failure)
+
+
+The verification for the pact between the version of web currently in production (v1) and version p2 of order-api failed
+
+
+❌ Computer says no ¯\_(ツ)_/¯
+❌ No deployable version found
+rc=1
+===== CAN-I-DEPLOY p1 after rollback (expect 0) =====
+┌──────────┬───────────┬───────────┬───────────┬──────────┬────────┐
+│ CONSUMER ┆ C.VERSION ┆ PROVIDER  ┆ P.VERSION ┆ SUCCESS? ┆ RESULT │
+╞══════════╪═══════════╪═══════════╪═══════════╪══════════╪════════╡
+│ web      ┆ v1        ┆ order-api ┆ p1        ┆ true     ┆ 1      │
+└──────────┴───────────┴───────────┴───────────┴──────────┴────────┘
+
+VERIFICATION RESULTS
+--------------------
+1. http://luban5353-broker:9292/pacts/provider/order-api/consumer/web/pact-version/4c1f41e2c7b90eb6eaa3cea99e28354734010bd3/metadata/Y3ZuPXYx/verification-results/202 (success)
+
+
+All required verification results are published and successful
+
+
+✅ Computer says yes \o/
+rc=0
+===== FAILURE: broker unreachable =====
+❌ Failed to access pact broker path '' - error sending request for url (http://127.0.0.1:1/). URL: 'http://127.0.0.1:1'
+rc=0
+===== DONE =====

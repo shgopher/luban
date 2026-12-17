@@ -1,0 +1,8 @@
+spawn ssh -o StrictHostKeyChecking=no root@189.24.91.75 echo ==kubectl-dry-run==; docker run --rm -v /root/luban551-20261217/prod/rolling.yaml:/rolling.yaml:ro registry.k8s.io/kubectl:v1.28.2 apply --dry-run=client -f /rolling.yaml -o name; echo rc=$?; echo ==no-validate==; docker run --rm -v /root/luban551-20261217/prod/rolling.yaml:/rolling.yaml:ro registry.k8s.io/kubectl:v1.28.2 apply --dry-run=client --validate=false -f /rolling.yaml -o name; echo rc=$?
+==kubectl-dry-run==
+The connection to the server localhost:8080 was refused - did you specify the right host or port?
+rc=1
+==no-validate==
+E1217 05:57:28.625022       1 memcache.go:265] couldn't get current server API group list: Get "http://localhost:8080/api?timeout=32s": dial tcp [::1]:8080: connect: connection refused
+error: unable to recognize "/rolling.yaml": Get "http://localhost:8080/api?timeout=32s": dial tcp [::1]:8080: connect: connection refused
+rc=1

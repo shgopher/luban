@@ -1,0 +1,25 @@
+=== remote docker: actionlint valid workflow ===
+RC=0
+=== remote docker: actionlint broken workflow ===
+workflow-broken.yml:13:3: job "smoke" needs job "lintt" which does not exist in this workflow [job-needs]
+   |
+13 |   smoke:
+   |   ^~~~~~
+RC=1
+=== remote native: 门禁阻断（固定失败用例）===
+--- FAIL: TestGate (0.00s)
+    app_test.go:7: 模拟：新门禁规则误杀了本来正常的路径
+FAIL
+FAIL	example.com/gate-demo	0.005s
+FAIL
+RC=1
+=== remote native: report-only 降级（保留红灯不阻断）===
+--- FAIL: TestGate (0.00s)
+    app_test.go:7: 模拟：新门禁规则误杀了本来正常的路径
+FAIL
+FAIL	example.com/gate-demo	0.009s
+FAIL
+report-only: 记录红灯并继续，下一迭代修规则
+RC=0
+=== remote docker: 可退（恢复正确 workflow 后复验）===
+RC=0

@@ -1,0 +1,14 @@
+go version go1.27.1 linux/amd64
+gofmt_begin
+gofmt_end
+订单数=5, min_support=0.40
+support(牛奶) = 4/5 = 0.80
+support(面包) = 3/5 = 0.60
+support(啤酒) = 3/5 = 0.60
+频繁 1 项集: [牛奶 面包 啤酒]
+support(牛奶,面包) = 3/5 = 0.60  保留
+support(牛奶,啤酒) = 2/5 = 0.40  保留
+support(面包,啤酒) = 1/5 = 0.20  剪掉
+3 项候选: 0 个（面包,啤酒 0.20 被剪，含它的超集不再生成）
+confidence(牛奶→啤酒) = 0.40/0.80 = 0.50
+confidence(啤酒→牛奶) = 0.40/0.60 = 0.67

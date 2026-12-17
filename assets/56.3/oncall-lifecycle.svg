@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" width="720" height="430">
+  <rect width="720" height="430" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2}
+    .red{fill:#fef2f2;stroke:#b91c1c;stroke-width:2}
+    .line{stroke:#64748b;stroke-width:1.8;fill:none;marker-end:url(#arrow)}
+    .dash{stroke:#b91c1c;stroke-width:1.5;stroke-dasharray:5 4;fill:none;marker-end:url(#arrowRed)}
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#b91c1c"/>
+    </marker>
+  </defs>
+  <text x="24" y="32" class="h">一次 on-call 的闭环：从告警产生到下一班接手</text>
+
+  <rect x="24" y="58" width="140" height="62" rx="8" class="amber"/>
+  <text x="34" y="82" class="t" font-weight="bold">① 告警产生</text>
+  <text x="34" y="101" class="s">Prometheus 规则 firing</text>
+
+  <rect x="204" y="58" width="150" height="62" rx="8" class="box"/>
+  <text x="214" y="82" class="t" font-weight="bold">② 路由</text>
+  <text x="214" y="101" class="s">Alertmanager：哪类找谁</text>
+
+  <rect x="394" y="58" width="140" height="62" rx="8" class="blue"/>
+  <text x="404" y="82" class="t" font-weight="bold">③ page</text>
+  <text x="404" y="101" class="s">叫 primary（首轮）</text>
+
+  <rect x="574" y="58" width="122" height="62" rx="8" class="box"/>
+  <text x="584" y="82" class="t" font-weight="bold">④ ack</text>
+  <text x="584" y="101" class="s">谁开始处理</text>
+
+  <line x1="164" y1="89" x2="200" y2="89" class="line"/>
+  <line x1="354" y1="89" x2="390" y2="89" class="line"/>
+  <line x1="534" y1="89" x2="570" y2="89" class="line"/>
+
+  <rect x="24" y="182" width="140" height="62" rx="8" class="red"/>
+  <text x="34" y="206" class="t" font-weight="bold">超时未 ack</text>
+  <text x="34" y="225" class="s">时间盒到点就升级</text>
+
+  <rect x="204" y="182" width="150" height="62" rx="8" class="red"/>
+  <text x="214" y="206" class="t" font-weight="bold">⑤ 升级</text>
+  <text x="214" y="225" class="s">secondary → manager</text>
+
+  <rect x="394" y="182" width="140" height="62" rx="8" class="box"/>
+  <text x="404" y="206" class="t" font-weight="bold">⑥ 止血</text>
+  <text x="404" y="225" class="s">按 runbook 执行</text>
+
+  <rect x="574" y="182" width="122" height="62" rx="8" class="blue"/>
+  <text x="584" y="206" class="t" font-weight="bold">⑦ 交接</text>
+  <text x="584" y="225" class="s">在途 / 风险 / 待办</text>
+
+  <line x1="164" y1="213" x2="200" y2="213" class="line"/>
+  <line x1="354" y1="213" x2="390" y2="213" class="line"/>
+  <line x1="534" y1="213" x2="570" y2="213" class="line"/>
+  <path d="M576 132 C 640 140, 660 170, 630 196" class="dash"/>
+  <text x="602" y="165" class="s" fill="#b91c1c">到点没接</text>
+  <path d="M510 120 C 510 160, 510 160, 510 178" class="line"/>
+
+  <rect x="24" y="300" width="672" height="88" rx="8" class="box"/>
+  <text x="40" y="326" class="t" font-weight="bold">两件容易漏的隐形件：runbook（怎么止血） + 权限（能不能执行）</text>
+  <text x="40" y="350" class="s">没有 runbook：ack 了也不知道先关哪个开关；没有权限：只能看着 MTTR 被审批流程拉长。</text>
+  <text x="40" y="372" class="s">图里 ④⑤⑥ 的顺序不是固定的：如果 primary ack 了，⑤ 不发生，直接走到 ⑥ 止血。</text>
+</svg>

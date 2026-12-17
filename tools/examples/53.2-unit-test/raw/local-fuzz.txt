@@ -1,0 +1,32 @@
+fuzz: elapsed: 0s, gathering baseline coverage: 0/3 completed
+failure while testing seed corpus entry: FuzzFirstByte/5838cdfae7b16cde
+fuzz: elapsed: 0s, gathering baseline coverage: 2/3 completed
+--- FAIL: FuzzFirstByte (0.02s)
+    --- FAIL: FuzzFirstByte (0.00s)
+        testing.go:2076: panic: runtime error: index out of range [0] with length 0
+            goroutine 30 [running]:
+            runtime/debug.Stack()
+            	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/debug/stack.go:26 +0xc4
+            testing.tRunner.func1()
+            	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2076 +0x1c8
+            panic({0x104bde6a8?, 0x75b68b5aa090?})
+            	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/panic.go:859 +0x120
+            example.com/unitdemo.FirstByte(...)
+            	/Users/shgopher/Desktop/family/luban/tools/examples/53.2-unit-test/production/crash_test.go:11
+            example.com/unitdemo.FuzzFirstByte.func1(0x75b68b41c7a8?, {0x0?, 0x0?})
+            	/Users/shgopher/Desktop/family/luban/tools/examples/53.2-unit-test/production/crash_test.go:18 +0x60
+            reflect.Value.call({0x104bad1f0?, 0x104bed5d8?, 0x13?}, {0x1049dc4dd, 0x4}, {0x75b68b58eae0, 0x2, 0x2?})
+            	/opt/homebrew/Cellar/go/1.27.1/libexec/src/reflect/value.go:586 +0xa88
+            reflect.Value.Call({0x104bad1f0?, 0x104bed5d8?, 0x104917d90?}, {0x75b68b58eae0?, 0x104be9ed0?, 0x104bd9720?})
+            	/opt/homebrew/Cellar/go/1.27.1/libexec/src/reflect/value.go:369 +0x94
+            testing.(*F).Fuzz.func1.1(0x75b68b5ae908?)
+            	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/fuzz.go:341 +0x254
+            testing.tRunner(0x75b68b5ae908, 0x75b68b5ac360)
+            	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2193 +0xc4
+            created by testing.(*F).Fuzz.func1 in goroutine 6
+            	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/fuzz.go:328 +0x4b8
+            
+    
+FAIL
+exit status 1
+FAIL	example.com/unitdemo	0.210s

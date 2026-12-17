@@ -1,0 +1,33 @@
+=== RUN   FuzzFirstByte
+=== RUN   FuzzFirstByte/seed#0
+=== RUN   FuzzFirstByte/seed#1
+=== RUN   FuzzFirstByte/5838cdfae7b16cde
+--- FAIL: FuzzFirstByte (0.00s)
+    --- PASS: FuzzFirstByte/seed#0 (0.00s)
+    --- PASS: FuzzFirstByte/seed#1 (0.00s)
+    --- FAIL: FuzzFirstByte/5838cdfae7b16cde (0.00s)
+panic: runtime error: index out of range [0] with length 0 [recovered, repanicked]
+
+goroutine 37 [running]:
+testing.tRunner.func1.2({0x1005c66a8, 0x5d1c077a0078})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2123 +0x1a0
+testing.tRunner.func1()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2126 +0x2c8
+panic({0x1005c66a8?, 0x5d1c077a0078?})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/panic.go:859 +0x120
+example.com/unitdemo.FirstByte(...)
+	/Users/shgopher/Desktop/family/luban/tools/examples/53.2-unit-test/production/crash_test.go:11
+example.com/unitdemo.FuzzFirstByte.func1(0x5d1c0771a7a8?, {0x0?, 0x0?})
+	/Users/shgopher/Desktop/family/luban/tools/examples/53.2-unit-test/production/crash_test.go:18 +0x34
+reflect.Value.call({0x1005951f0?, 0x1005d55d8?, 0x13?}, {0x1003d6d2d, 0x4}, {0x5d1c0778d0e0, 0x2, 0x2?})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/reflect/value.go:586 +0xa88
+reflect.Value.Call({0x1005951f0?, 0x1005d55d8?, 0x100313600?}, {0x5d1c0778d0e0?, 0x1005d1ed0?, 0x1005c1720?})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/reflect/value.go:369 +0x94
+testing.(*F).Fuzz.func1.1(0x5d1c077fa6c8?)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/fuzz.go:341 +0x254
+testing.tRunner(0x5d1c077fa6c8, 0x5d1c07812240)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2193 +0xc4
+created by testing.(*F).Fuzz.func1 in goroutine 34
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/fuzz.go:328 +0x4b8
+FAIL	example.com/unitdemo	0.291s
+FAIL

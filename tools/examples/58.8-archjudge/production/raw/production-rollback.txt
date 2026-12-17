@@ -1,0 +1,33 @@
+# 远程 Docker：golang:1.27.1-bookworm（go1.27.1 / git 2.39.5）
+
+钩子配置：
+ARCHJUDGE_BIN=/tmp/luban588-archjudge
+ARCHJUDGE_MODE=warn
+ARCHJUDGE_THRESHOLD=2.0
+
+== 可退一：默认 warn，超阈值也只打印，不拦推送 ==
+remote: feat: 积分抵扣 | 443d560..c34ec70 | 处数=1 修改行=8 伤害值=3.17 | 阈值=2.0 模式=warn
+To /tmp/run/core-order.git
+   443d560..c34ec70  HEAD -> main
+push 退出码=0
+
+== 切成 block 模式后，下一个同样大小的提交被拒绝 ==
+remote: feat: 礼金券 | c34ec70..ceed3bf | 处数=1 修改行=8 伤害值=3.17 | 阈值=2.0 模式=block
+remote: 拒绝推送：伤害值 3.17 超过阈值 2.0（改回 warn 或把改动拆小）
+To /tmp/run/core-order.git
+ ! [remote rejected] HEAD -> main (pre-receive hook declined)
+error: failed to push some refs to '/tmp/run/core-order.git'
+push 退出码=1
+
+== 可退二：改回 warn，同一提交重新推送成功 ==
+remote: feat: 礼金券 | c34ec70..ceed3bf | 处数=1 修改行=8 伤害值=3.17 | 阈值=2.0 模式=warn
+To /tmp/run/core-order.git
+   c34ec70..ceed3bf  HEAD -> main
+push 退出码=0
+
+== 可退三：把钩子改名即彻底停用 ==
+To /tmp/run/core-order.git
+   ceed3bf..85997eb  HEAD -> main
+push 退出码=0
+pre-receive.off
+pre-receive.sample

@@ -1,0 +1,18 @@
+== A. push rumor：fanout 与去重/老化 ==
+push fanout=2 dedup=true  rounds=13 msgs=200 covered=100/100
+push fanout=3 dedup=true  rounds=8 msgs=300 covered=100/100
+push fanout=4 dedup=true  rounds=7 msgs=400 covered=100/100
+push fanout=3 ttl=1  rounds=2 msgs=3 covered=4/100
+push fanout=3 ttl=2  rounds=3 msgs=12 covered=13/100
+push fanout=3 ttl=4  rounds=5 msgs=105 covered=68/100
+push fanout=3 ttl=8  rounds=8 msgs=300 covered=100/100
+push fanout=3 dedup=false rounds=200 msgs=58695 covered=100/100 (重复转发)
+== B. pull：每轮未收到者随机向 1 个邻居拉摘要 ==
+pull fanout=1 rounds=10 msgs=1540
+== C. push-pull：每轮交换摘要，双向补齐 ==
+push-pull fanout=3 rounds=4 msgs=2400
+== D. 双向数据：A 有新 k1，B 有新 k2，只有 A 主动联系 B 一次 ==
+初始：A={true false} B={false true}
+push 1 轮后：A={true false} B={true true}（B 收到了 k1，但 A 没问 B 的 k2）
+pull 1 轮后：A={true true} B={false true}（A 收到了 k2，但 B 没收到 k1）
+push-pull 1 轮后：A={true true} B={true true}（两条都要，双向补齐）

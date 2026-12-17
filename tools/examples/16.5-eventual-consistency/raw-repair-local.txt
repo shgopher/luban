@@ -1,0 +1,15 @@
+== 场景 1：读修复（R=2，读到旧副本） ==
+读 A: ver=3 val=paid
+读 B: ver=1 val=created
+返回最新：paid@v3（来自 A）
+回写旧副本：repaired=2  A=v3 B=v3 C=v3
+== 场景 2：hinted handoff（目标宕机，代存再转移） ==
+B down：写 user:9@v4 不能直送，A 代存 hint(B)=new-name@v4
+第一次重试 B 仍失败：hint 保留（剩余 key=1）
+B 恢复：补发 user:9@v4 -> B 现在 new-name@v4，hints=0
+迟到 hint v4 重放：B 仍为 new-name@v4（版本比较拒绝旧写）
+== 场景 3：Merkle 反熵（只传差异块） ==
+根哈希相同？false（A=ac4a B=90fe）
+逐层比较节点数=13（整棵树 15 个节点，未全量传输 8 个叶子）
+定位差异 key=[k2 k5 k7]
+只补 3 个 key 后根哈希相同？true

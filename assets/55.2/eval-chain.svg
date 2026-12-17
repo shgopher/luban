@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 430" width="680" height="430">
+  <rect width="680" height="430" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:10}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:10}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:10}
+    .line{stroke:#64748b;stroke-width:1.8;fill:none;marker-end:url(#a)}
+  </style>
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#64748b"/></marker></defs>
+  <text x="24" y="34" class="h">求值顺序：先白名单，再兜底，再总闸，最后放量</text>
+
+  <rect x="40" y="56" width="600" height="60" class="blue"/>
+  <text x="56" y="80" class="t" font-weight="bold">① 白名单 / override</text>
+  <text x="56" y="102" class="s">内部账号、租户强制值；命中就直接返回，后面都不看</text>
+
+  <line x1="340" y1="116" x2="340" y2="136" class="line"/>
+  <rect x="40" y="138" width="600" height="60" class="box"/>
+  <text x="56" y="162" class="t" font-weight="bold">② 开关服务不可用</text>
+  <text x="56" y="184" class="s">用本地缓存最后一次值；没有缓存就用默认值（安全侧）</text>
+
+  <line x1="340" y1="198" x2="340" y2="218" class="line"/>
+  <rect x="40" y="220" width="600" height="60" class="amber"/>
+  <text x="56" y="244" class="t" font-weight="bold">③ kill switch 关闭</text>
+  <text x="56" y="266" class="s">总闸拉下 → false，并记录原因；紧急关闭必须还能生效</text>
+
+  <line x1="340" y1="280" x2="340" y2="300" class="line"/>
+  <rect x="40" y="302" width="600" height="60" class="box"/>
+  <text x="56" y="326" class="t" font-weight="bold">④ 分桶比例</text>
+  <text x="56" y="348" class="s">桶号 &lt; rollout 命中 true，否则 false；同一用户永远同一桶</text>
+
+  <rect x="40" y="382" width="600" height="34" class="amber"/>
+  <text x="56" y="404" class="s">顺序错了：override 放在 kill switch 之后 → 紧急关不掉白名单；兜底放最后 → 服务一挂就抛异常</text>
+</svg>

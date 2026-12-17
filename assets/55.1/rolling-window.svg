@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" width="680" height="300">
+  <rect width="680" height="300" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:15px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .old{fill:#ffffff;stroke:#64748b;stroke-width:2}
+    .new{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2}
+    .tmp{fill:#fff7ed;stroke:#b45309;stroke-width:2;stroke-dasharray:4 3}
+    .ln{stroke:#0f766e;stroke-width:2;fill:none;marker-end:url(#ar)}
+  </style>
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#0f766e"/></marker></defs>
+  <text x="24" y="30" class="t" font-weight="bold">滚动发布的共存窗口：8 副本，maxSurge=1，maxUnavailable=0</text>
+  <text x="24" y="72" class="s">第 0 步：8 个旧副本</text>
+  <g transform="translate(190,58)">
+    <rect x="0" y="0" width="46" height="34" class="old" rx="5"/><rect x="52" y="0" width="46" height="34" class="old" rx="5"/><rect x="104" y="0" width="46" height="34" class="old" rx="5"/><rect x="156" y="0" width="46" height="34" class="old" rx="5"/><rect x="208" y="0" width="46" height="34" class="old" rx="5"/><rect x="260" y="0" width="46" height="34" class="old" rx="5"/><rect x="312" y="0" width="46" height="34" class="old" rx="5"/><rect x="364" y="0" width="46" height="34" class="old" rx="5"/>
+  </g>
+  <path class="ln" d="M340,102 L340,132"/>
+  <text x="24" y="155" class="s">第 1 步：先加 1 个新副本 → 总共 9 个，服务不中断</text>
+  <g transform="translate(190,140)">
+    <rect x="0" y="0" width="46" height="34" class="old" rx="5"/><rect x="52" y="0" width="46" height="34" class="old" rx="5"/><rect x="104" y="0" width="46" height="34" class="old" rx="5"/><rect x="156" y="0" width="46" height="34" class="old" rx="5"/><rect x="208" y="0" width="46" height="34" class="old" rx="5"/><rect x="260" y="0" width="46" height="34" class="old" rx="5"/><rect x="312" y="0" width="46" height="34" class="old" rx="5"/><rect x="364" y="0" width="46" height="34" class="old" rx="5"/><rect x="416" y="0" width="46" height="34" class="new" rx="5"/>
+  </g>
+  <path class="ln" d="M340,182 L340,212"/>
+  <text x="24" y="235" class="s">第 2 步：停 1 个旧副本 → 回到 8 个，其中 7 旧 + 1 新</text>
+  <g transform="translate(190,220)">
+    <rect x="0" y="0" width="46" height="34" class="old" rx="5"/><rect x="52" y="0" width="46" height="34" class="old" rx="5"/><rect x="104" y="0" width="46" height="34" class="old" rx="5"/><rect x="156" y="0" width="46" height="34" class="old" rx="5"/><rect x="208" y="0" width="46" height="34" class="old" rx="5"/><rect x="260" y="0" width="46" height="34" class="old" rx="5"/><rect x="312" y="0" width="46" height="34" class="old" rx="5"/><rect x="364" y="0" width="46" height="34" class="new" rx="5"/>
+  </g>
+  <text x="24" y="284" class="s">灰色 = 旧版本；蓝色 = 新版本；虚线橙框 = 临时多出的那一个。窗口里两种版本一起服务。</text>
+</svg>

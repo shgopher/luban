@@ -1,0 +1,19 @@
+### 环境
+$ kubectl version --client
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+$ helm version --short
+v3.16.3+gcfd0749
+$ kubectl -n chaos-testing get pods
+NAME                                        READY   STATUS    RESTARTS   AGE
+chaos-controller-manager-556fb6595f-d58d6   1/1     Running   0          10m
+chaos-controller-manager-556fb6595f-cz77h   1/1     Running   0          10m
+chaos-controller-manager-556fb6595f-dmmfv   1/1     Running   0          10m
+chaos-daemon-zq9kh                          1/1     Running   0          10m
+$ kubectl get nodes
+NAME           STATUS   ROLES                  AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE   KERNEL-VERSION    CONTAINER-RUNTIME
+a007b5fc0e1a   Ready    control-plane,master   10m   v1.28.2+k3s1   172.18.0.2    <none>        K3s dev    7.0.14-linuxkit   containerd://1.7.6-k3s1
+$ kubectl -n chaos-testing get deployment -o jsonpath=image
+chaos-controller-manager ghcr.io/chaos-mesh/chaos-mesh:v2.8.8
+$ docker ps
+luban562-k3s rancher/k3s:v1.28.2-k3s1 Up 10 minutes

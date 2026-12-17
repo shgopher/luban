@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 390" width="900" height="390" role="img" aria-label="隔离方案按速度与隔离强度排成阶梯：唯一前缀加清理最快最常用，事务回滚次之，独立 schema 居中，每测试一个容器最慢最强；越往下隔离越彻底、代价越高，按测试类型选">
+  <rect width="900" height="390" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="15" fill="#1f2937">
+    <text x="30" y="38" font-size="20" font-weight="700" fill="#0f766e">隔离强度与代价：从「够用就好」往上挑</text>
+
+    <rect x="40" y="62" width="560" height="60" rx="8" fill="#eefaf6" stroke="#0f766e" stroke-width="2"/>
+    <text x="60" y="88" font-weight="700" fill="#0f766e">① 唯一前缀 + cleanup</text>
+    <text x="60" y="110" font-size="13">最快 · 大多数单元测试够用 · 依赖清理纪律</text>
+    <text x="830" y="98" text-anchor="end" font-size="13" fill="#0f766e">毫秒级</text>
+
+    <rect x="80" y="135" width="520" height="60" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="100" y="161" font-weight="700" fill="#1d4ed8">② 事务回滚</text>
+    <text x="100" y="183" font-size="13">包在一个事务里，结束 rollback · 有 COMMIT/DDL 就不适用</text>
+    <text x="830" y="171" text-anchor="end" font-size="13" fill="#1d4ed8">快</text>
+
+    <rect x="120" y="208" width="480" height="60" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="140" y="234" font-weight="700" fill="#b45309">③ 独立 schema</text>
+    <text x="140" y="256" font-size="13">每测试建 schema、结束 drop · 迁移/权限要适配</text>
+    <text x="830" y="244" text-anchor="end" font-size="13" fill="#b45309">中</text>
+
+    <rect x="160" y="281" width="440" height="60" rx="8" fill="#fff5e8" stroke="#b45309" stroke-width="2"/>
+    <text x="180" y="307" font-weight="700" fill="#b45309">④ 每测试一个容器</text>
+    <text x="180" y="329" font-size="13">testcontainers 起新库 · 最彻底，秒级、吃资源</text>
+    <text x="830" y="317" text-anchor="end" font-size="13" fill="#b45309">秒级</text>
+
+    <path d="M40 372 L820 372" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="430" y="368" text-anchor="middle" font-size="13" fill="#0f766e">隔离越来越彻底，代价越来越高 —— 按测试类型选，不是越高级越好</text>
+
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

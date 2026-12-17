@@ -1,0 +1,96 @@
+### 环境 ###
+go version go1.24.5 linux/amd64
+git version 2.43.0
+### 原理版 ###
+F1 [high/high/measured/blocker] diff=true -> BLOCKER
+F2 [medium/low/unverified/blocker] diff=true -> 拒绝(噪音)
+F3 [high/high/inferred/followup] diff=true -> 跟进
+F4 [critical/high/measured/escalate] diff=true -> 停上报
+F5 [low/high/measured/blocker] diff=false -> 拒绝(范围外)
+合计 BLOCKER=1 跟进=1 停上报=1 拒绝=0 建议=0
+### 生产版 ###
+HEAD=ba0e709
+DIFF=handler.go,
+===== 场景1 ok：无 blocker/越界，可合 =====
+CHANGED_GO=1
+FORMAT_GATE PASS
+TEST_GATE PASS
+ok  	example.com/review516	(cached)
+FIND F2 [medium/low/blocker] file=handler.go:99 diff=true evidence=未验证 commit=- -> 拒绝(噪音) (git blame 定位失败(行不存在或文件不在头文件))
+FIND F3 [high/high/followup] file=util.go:3 diff=false evidence=代码推断 commit=402bf33 -> 拒绝(范围外) (git blame 定位到该行)
+SUMMARY blocker=false escalate=false formatFail=false testFail=false
+OBSERVE_ONLY (add -apply to write REVIEW.md)
+EXIT=0
+===== 场景2 blocker：已实测 blocker 打回 =====
+CHANGED_GO=1
+FORMAT_GATE PASS
+TEST_GATE PASS
+ok  	example.com/review516	(cached)
+FIND F1 [high/high/blocker] file=handler.go:12 diff=true evidence=已实测 commit=402bf33 -> BLOCKER (git blame 定位到该行)
+SUMMARY blocker=true escalate=false formatFail=false testFail=false
+OBSERVE_ONLY (add -apply to write REVIEW.md)
+EXIT=5
+===== 场景3 escalate：越界需改公共 API，停上报 =====
+CHANGED_GO=1
+FORMAT_GATE PASS
+TEST_GATE PASS
+ok  	example.com/review516	(cached)
+FIND F1 [high/high/blocker] file=handler.go:12 diff=true evidence=已实测 commit=402bf33 -> BLOCKER (git blame 定位到该行)
+FIND F2 [medium/low/blocker] file=handler.go:99 diff=true evidence=未验证 commit=- -> 拒绝(噪音) (git blame 定位失败(行不存在或文件不在头文件))
+FIND F3 [high/high/followup] file=handler.go:8 diff=true evidence=已实测 commit=402bf33 -> 跟进 (git blame 定位到该行)
+FIND F4 [critical/high/escalate] file=db.go:5 diff=false evidence=代码推断 commit=402bf33 -> 停上报 (git blame 定位到该行)
+SUMMARY blocker=true escalate=true formatFail=false testFail=false
+OBSERVE_ONLY (add -apply to write REVIEW.md)
+EXIT=6
+===== 场景4 noloc：finding 无 file:line，降级为建议 =====
+CHANGED_GO=1
+FORMAT_GATE PASS
+TEST_GATE PASS
+ok  	example.com/review516	(cached)
+FIND F9 [critical/high/blocker] file=:0 diff=false evidence=未验证 commit=- -> 拒绝(范围外) (无 file:line 落点)
+SUMMARY blocker=false escalate=false formatFail=false testFail=false
+OBSERVE_ONLY (add -apply to write REVIEW.md)
+EXIT=0
+===== 场景5 bad-format：gofmt 门禁拦下格式问题 =====
+CHANGED_GO=1
+FORMAT_GATE FAIL files=handler.go
+TEST_GATE PASS
+ok  	example.com/review516	(cached)
+FIND F2 [medium/low/blocker] file=handler.go:99 diff=true evidence=未验证 commit=- -> 拒绝(噪音) (git blame 定位失败(行不存在或文件不在头文件))
+FIND F3 [high/high/followup] file=util.go:3 diff=false evidence=代码推断 commit=402bf33 -> 拒绝(范围外) (git blame 定位到该行)
+SUMMARY blocker=false escalate=false formatFail=true testFail=false
+OBSERVE_ONLY (add -apply to write REVIEW.md)
+EXIT=3
+===== 场景6 bad-test：测试门禁拦下失败用例 =====
+CHANGED_GO=1
+FORMAT_GATE PASS
+TEST_GATE FAIL code=1
+--- FAIL: TestServe (<T>)
+    handler_test.go:8: got="x:1" want WRONG
+FAIL
+FAIL	example.com/review516	<T>
+FAIL
+FIND F2 [medium/low/blocker] file=handler.go:99 diff=true evidence=未验证 commit=- -> 拒绝(噪音) (git blame 定位失败(行不存在或文件不在头文件))
+FIND F3 [high/high/followup] file=util.go:3 diff=false evidence=代码推断 commit=402bf33 -> 拒绝(范围外) (git blame 定位到该行)
+SUMMARY blocker=false escalate=false formatFail=false testFail=true
+OBSERVE_ONLY (add -apply to write REVIEW.md)
+EXIT=4
+===== 场景7 apply→rollback：写报告再回滚 =====
+CHANGED_GO=1
+FORMAT_GATE PASS
+TEST_GATE PASS
+ok  	example.com/review516	(cached)
+FIND F2 [medium/low/blocker] file=handler.go:99 diff=true evidence=未验证 commit=- -> 拒绝(噪音) (git blame 定位失败(行不存在或文件不在头文件))
+FIND F3 [high/high/followup] file=util.go:3 diff=false evidence=代码推断 commit=402bf33 -> 拒绝(范围外) (git blame 定位到该行)
+SUMMARY blocker=false escalate=false formatFail=false testFail=false
+APPLY_OK wrote REVIEW.md (backup REVIEW.md.bak)
+EXIT=0
+REVIEW_FILE:
+# 审查报告（AI 代码审查门禁生成）
+
+- formatGate=true testGate=true blocker=false escalate=false
+
+- F2 medium evidence=未验证 commit=- -> 拒绝(噪音)
+- F3 high evidence=代码推断 commit=402bf33 -> 拒绝(范围外)
+ROLLBACK_OK restored REVIEW.md from REVIEW.md.bak
+EXIT=7

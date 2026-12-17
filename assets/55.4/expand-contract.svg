@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" width="720" height="400">
+  <rect width="720" height="400" fill="#fcfbf8"/>
+  <style>
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2;rx:8}
+    .amber{fill:#fff7ed;stroke:#b45309;stroke-width:2;rx:8}
+    .blue{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2;rx:8}
+  </style>
+  <text x="24" y="34" class="h">同一张表在六个阶段的样子</text>
+
+  <rect x="24" y="58" width="208" height="96" class="blue"/>
+  <text x="38" y="82" class="t" font-weight="bold">① baseline</text>
+  <text x="38" y="104" class="s">列：id, email</text>
+  <text x="38" y="124" class="s">v1 读 email</text>
+
+  <rect x="248" y="58" width="208" height="96" class="box"/>
+  <text x="262" y="82" class="t" font-weight="bold">② expand</text>
+  <text x="262" y="104" class="s">列：id, email, email_norm</text>
+  <text x="262" y="124" class="s">email_norm 可空，历史行 NULL</text>
+
+  <rect x="472" y="58" width="224" height="96" class="box"/>
+  <text x="486" y="82" class="t" font-weight="bold">③ 双写 + 回填</text>
+  <text x="486" y="104" class="s">新写入同时写两列</text>
+  <text x="486" y="124" class="s">按主键分批把旧列搬到新列</text>
+
+  <rect x="24" y="176" width="208" height="96" class="blue"/>
+  <text x="38" y="200" class="t" font-weight="bold">④ 切读</text>
+  <text x="38" y="222" class="s">读：email_norm</text>
+  <text x="38" y="242" class="s">写：仍是两列</text>
+
+  <rect x="248" y="176" width="208" height="96" class="amber"/>
+  <text x="262" y="200" class="t" font-weight="bold">⑤ 停旧写</text>
+  <text x="262" y="222" class="s">只写 email_norm</text>
+  <text x="262" y="242" class="s">新行 email 为 NULL</text>
+
+  <rect x="472" y="176" width="224" height="96" class="amber"/>
+  <text x="486" y="200" class="t" font-weight="bold">⑥ contract</text>
+  <text x="486" y="222" class="s">列：id, email_norm</text>
+  <text x="486" y="242" class="s">旧代码查询报 1054</text>
+
+  <rect x="24" y="300" width="672" height="78" class="box"/>
+  <text x="38" y="324" class="t" font-weight="bold">每一步都有一句判据</text>
+  <text x="38" y="346" class="s">expand：旧代码不认新列也必须能跑 ｜ 回填：新列空值数 = 0 且比对不一致数 = 0</text>
+  <text x="38" y="366" class="s">切读：旧列仍在双写，随时可切回 ｜ contract：旧代码下线 + 回滚窗口结束 + 有备份</text>
+</svg>

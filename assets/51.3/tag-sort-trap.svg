@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="git 字符串排序把预发布版 v1.4.0-rc.2 当成最新 tag，而 semver 结论是正式版 v1.4.0">
+  <rect width="680" height="330" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="17" font-weight="bold" fill="#0f766e">同一个 tag 列表，两种排序给出两个「最新版」</text>
+  <text x="24" y="50" font-family="sans-serif" font-size="12" fill="#57534e">仓库里同时有 v1.4.0 和 v1.4.0-rc.1 / rc.2（git 2.43.0 实测）</text>
+
+  <rect x="24" y="66" width="308" height="212" rx="8" fill="#fff" stroke="#b45309" stroke-width="2"/>
+  <text x="36" y="90" font-family="sans-serif" font-size="13" font-weight="bold" fill="#b45309">git 的 v:refname（字符串序）</text>
+  <text x="36" y="112" font-family="sans-serif" font-size="11" fill="#57534e">git tag --sort=v:refname 输出：</text>
+  <text x="36" y="134" font-family="monospace" font-size="11" fill="#57534e">v1.0.0</text>
+  <text x="36" y="154" font-family="monospace" font-size="11" fill="#57534e">v1.3.0</text>
+  <text x="36" y="174" font-family="monospace" font-size="11" fill="#57534e">v1.4.0</text>
+  <text x="36" y="194" font-family="monospace" font-size="11" fill="#57534e">v1.4.0-rc.1</text>
+  <text x="36" y="214" font-family="monospace" font-size="11" fill="#57534e">v1.4.0-rc.2</text>
+  <rect x="36" y="228" width="284" height="36" rx="5" fill="#fef3e2"/>
+  <text x="46" y="251" font-family="sans-serif" font-size="11" font-weight="bold" fill="#b45309">取反序 head -1 → v1.4.0-rc.2（错）</text>
+
+  <rect x="348" y="66" width="308" height="212" rx="8" fill="#fff" stroke="#0f766e" stroke-width="2"/>
+  <text x="360" y="90" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f766e">semver 优先级（按规则比）</text>
+  <text x="360" y="112" font-family="sans-serif" font-size="11" fill="#57534e">先比三段数字，再比预发布标识符：</text>
+  <text x="360" y="134" font-family="monospace" font-size="11" fill="#57534e">1.4.0-rc.1 &lt; 1.4.0-rc.2</text>
+  <text x="360" y="154" font-family="monospace" font-size="11" fill="#57534e">1.4.0-rc.2 &lt; 1.4.0（正式版最大）</text>
+  <text x="360" y="178" font-family="sans-serif" font-size="11" fill="#57534e">数字标识符按数值比：beta.2 &lt; beta.11</text>
+  <text x="360" y="198" font-family="sans-serif" font-size="11" fill="#57534e">数字标识符 &lt; 字母标识符</text>
+  <text x="360" y="218" font-family="sans-serif" font-size="11" fill="#57534e">build metadata 不参与比较</text>
+  <rect x="360" y="228" width="284" height="36" rx="5" fill="#f6faf9"/>
+  <text x="370" y="251" font-family="sans-serif" font-size="11" font-weight="bold" fill="#0f766e">取最大 → v1.4.0（对）</text>
+
+  <rect x="24" y="292" width="632" height="28" rx="5" fill="#fff" stroke="#cbd5d1"/>
+  <text x="36" y="311" font-family="sans-serif" font-size="11" fill="#57534e">门禁默认走 semver；加 -trust-git-sort 模拟字符串序时真实退出码 3：TAG_SORT_TRAP</text>
+</svg>

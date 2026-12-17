@@ -1,0 +1,39 @@
+version: 2
+
+project_name: goeng
+
+before:
+  hooks:
+    - go generate ./...
+
+builds:
+  - id: api
+    main: ./cmd/api
+    binary: api
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X example.com/goeng/internal/version.Version={{ .Version }} -X example.com/goeng/internal/version.Commit={{ .Commit }} -X example.com/goeng/internal/version.BuiltAt={{ .Date }}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+release:
+  draft: false

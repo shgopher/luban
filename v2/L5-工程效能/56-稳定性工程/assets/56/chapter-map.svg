@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 600" width="760" height="600" role="img" aria-labelledby="t d">
+  <title id="t">第 56 章稳定性工程的六件事</title>
+  <desc id="d">主线：系统一定会坏。事前验证它会怎么坏：56.1 混沌工程（假设→注入→判定）与 56.2 故障演练（按发现、决策、执行、验证四段打分）。事中要让有权限、有上下文的人接住：56.3 on-call（排班、路由、认领、升级时间盒）与 56.4 告警治理（存量清理、增量准入、定期审计）。真出事了由 56.5 事故响应分级、定角色、通报、止血优先、确认恢复；事后 56.6 无指责复盘把追问从谁干的换成什么条件让它容易发生，产出可验证的行动项，行动项回到下一次注入再验。</desc>
+  <rect width="760" height="600" fill="#fcfbf8"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" fill="#1f2937">
+    <rect x="170" y="16" width="420" height="44" rx="8" fill="#0f766e"/>
+    <text x="380" y="44" text-anchor="middle" fill="#ffffff" font-size="15">前提：系统一定会坏，你靠什么把损失压到最小？</text>
+
+    <text x="24" y="92" fill="#0f766e" font-size="13">事前：它会怎么坏（56.1–56.2）</text>
+
+    <rect x="24" y="104" width="330" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="189" y="128" text-anchor="middle" fill="#0f766e">56.1 混沌工程</text>
+    <text x="189" y="148" text-anchor="middle" font-size="12">稳态假设 → 注入 → 判定 / 中止</text>
+    <text x="189" y="163" text-anchor="middle" font-size="11" fill="#4b5563">10,000 QPS × 5% × 60s → 30,000 请求上限</text>
+
+    <rect x="406" y="104" width="330" height="62" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="571" y="128" text-anchor="middle" fill="#0f766e">56.2 故障演练</text>
+    <text x="571" y="148" text-anchor="middle" font-size="12">发现 → 决策 → 执行 → 验证；按四段打分</text>
+    <text x="571" y="163" text-anchor="middle" font-size="11" fill="#4b5563">总耗时 1490s ≤ RTO 1800s，仍因 FAIL 不通过</text>
+
+    <line x1="380" y1="172" x2="380" y2="204" stroke="#6b7280" stroke-width="2"/>
+    <polygon points="380,208 374,198 386,198" fill="#6b7280"/>
+    <text x="392" y="196" font-size="12" fill="#374151">要在可接受时间内动手</text>
+
+    <text x="24" y="230" fill="#1d4ed8" font-size="13">事中：谁接、接得准吗（56.3–56.4）</text>
+
+    <rect x="24" y="242" width="330" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="189" y="266" text-anchor="middle" fill="#1d4ed8">56.3 on-call</text>
+    <text x="189" y="286" text-anchor="middle" font-size="12">排班 · 路由 · 认领 · 升级时间盒 · runbook</text>
+    <text x="189" y="301" text-anchor="middle" font-size="11" fill="#4b5563">每层等 5 分钟；+12 分钟 secondary 接手</text>
+
+    <rect x="406" y="242" width="330" height="62" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="571" y="266" text-anchor="middle" fill="#1d4ed8">56.4 告警治理</text>
+    <text x="571" y="286" text-anchor="middle" font-size="12">存量清理 · 增量准入 · 定期审计</text>
+    <text x="571" y="301" text-anchor="middle" font-size="11" fill="#4b5563">348 次/周 → 噪声比 80.3%；看可行动率与盲区</text>
+
+    <line x1="380" y1="312" x2="380" y2="344" stroke="#6b7280" stroke-width="2"/>
+    <polygon points="380,348 374,338 386,338" fill="#6b7280"/>
+    <text x="392" y="336" font-size="12" fill="#374151">真出事了，信息不全</text>
+
+    <text x="24" y="370" fill="#b45309" font-size="13">事中：先把用户影响止住（56.5）</text>
+
+    <rect x="120" y="382" width="520" height="62" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="380" y="406" text-anchor="middle" fill="#b45309">56.5 事故响应：分级 → 定角色 → 通报 → 止血 → 确认恢复</text>
+    <text x="380" y="426" text-anchor="middle" font-size="12">S1–S4 先定多大；IC / OL / CL / Scribe / SME 各守一件事</text>
+    <text x="380" y="441" text-anchor="middle" font-size="11" fill="#4b5563">2000 笔/分 × 40% = 800 笔/分；止血 53 分钟约 42,400 笔失败</text>
+
+    <line x1="380" y1="452" x2="380" y2="486" stroke="#6b7280" stroke-width="2"/>
+    <polygon points="380,490 374,480 386,480" fill="#6b7280"/>
+    <text x="392" y="478" font-size="12" fill="#374151">用户不再受损之后</text>
+
+    <text x="24" y="512" fill="#7c3aed" font-size="13">事后：不白疼（56.6）</text>
+
+    <rect x="24" y="524" width="560" height="60" rx="8" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+    <text x="304" y="548" text-anchor="middle" fill="#7c3aed">56.6 无指责复盘：“谁干的” → “什么条件让它容易发生”</text>
+    <text x="304" y="570" text-anchor="middle" font-size="12">五段结构；行动项 3–5 条，有 owner / 截止 / 验证 / 类型；低于 70 分退回</text>
+
+    <path d="M 584 554 C 700 554, 728 480, 728 135 C 728 96, 700 85, 646 85" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 4"/>
+    <polygon points="640,85 652,79 652,91" fill="#7c3aed"/>
+    <text x="712" y="330" font-size="12" fill="#7c3aed" transform="rotate(90 712 330)" text-anchor="middle">行动项回到下一次注入再验</text>
+  </g>
+</svg>

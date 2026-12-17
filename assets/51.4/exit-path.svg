@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" width="880" height="330" role="img" aria-label="从单仓拆出子项目的四步台阶：独立打 tag、目录级权限与独立 CI、抽仓库保留历史、改版本化引用，每一步都可以停">
+  <rect width="880" height="330" fill="#fcfbf8"/>
+  <text x="440" y="34" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="700" fill="#1f2937">拆仓的四步台阶：每一步都停得住，不必一次做完</text>
+
+  <g font-family="sans-serif">
+    <rect x="36" y="216" width="178" height="82" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="125" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">1 · 独立打 tag</text>
+    <text x="125" y="268" text-anchor="middle" font-size="11" fill="#374151">仍在单仓内发布</text>
+    <text x="125" y="288" text-anchor="middle" font-size="10" fill="#6b7280">判据：能单独回滚</text>
+
+    <rect x="242" y="166" width="178" height="132" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="331" y="194" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">2 · 目录权限 + CI</text>
+    <text x="331" y="218" text-anchor="middle" font-size="11" fill="#374151">CODEOWNERS 与独立触发</text>
+    <text x="331" y="242" text-anchor="middle" font-size="10" fill="#6b7280">判据：改它不触发全仓</text>
+    <text x="331" y="274" text-anchor="middle" font-size="10" fill="#b45309">停在这里也值得</text>
+
+    <rect x="448" y="116" width="178" height="182" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="537" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">3 · 抽成独立仓库</text>
+    <text x="537" y="168" text-anchor="middle" font-size="11" fill="#374151">git filter-repo 保留历史</text>
+    <text x="537" y="192" text-anchor="middle" font-size="10" fill="#6b7280">判据：克隆构建不被拖累</text>
+    <text x="537" y="232" text-anchor="middle" font-size="10" fill="#b45309">动手前先 git bundle</text>
+
+    <rect x="654" y="66" width="190" height="232" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="749" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">4 · 版本化引用</text>
+    <text x="749" y="118" text-anchor="middle" font-size="11" fill="#374151">发布制品 + 锁版本</text>
+    <text x="749" y="142" text-anchor="middle" font-size="10" fill="#6b7280">判据：不再指向本地</text>
+    <text x="749" y="182" text-anchor="middle" font-size="10" fill="#b45309">全剧终：真正解耦</text>
+    <text x="749" y="248" text-anchor="middle" font-size="10" fill="#6b7280">反向合并：先发后仓后 CI</text>
+
+    <path d="M214 250 L238 214" stroke="#374151" stroke-width="2" marker-end="url(#step)"/>
+    <path d="M420 200 L444 150" stroke="#374151" stroke-width="2" marker-end="url(#step)"/>
+    <path d="M626 150 L650 100" stroke="#374151" stroke-width="2" marker-end="url(#step)"/>
+  </g>
+  <defs>
+    <marker id="step" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#374151"/>
+    </marker>
+  </defs>
+</svg>

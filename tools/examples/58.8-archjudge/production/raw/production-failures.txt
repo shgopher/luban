@@ -1,0 +1,17 @@
+# 远程 Docker：golang:1.27.1-bookworm（go1.27.1 / git 2.39.5）
+
+== 失败路径一：同一个提交混了两个相邻功能 ==
+feat: 随机立减和满减放在一个提交 | HEAD^..HEAD | 处数=1 修改行=2 伤害值=1.58 | 阈值=5.0 模式=warn
+feat: 随机立减 | HEAD^..HEAD | 处数=1 修改行=1 伤害值=1.00 | 阈值=5.0 模式=warn
+feat: 满减 | HEAD^..HEAD | 处数=1 修改行=1 伤害值=1.00 | 阈值=5.0 模式=warn
+
+== 失败路径二：纯注释提交也计分 ==
+改动行数：6 0 core/order.go
+docs: 只补了 6 行注释 | HEAD^..HEAD | 处数=1 修改行=6 伤害值=2.81 | 阈值=5.0 模式=warn
+
+== 失败路径三：把逻辑挪到 peripheral/ 绕过 core 路径过滤 ==
+本次提交的改动统计：
+ core/order.go        |  1 +
+ peripheral/coupon.go | 13 +++++++++++++
+ 2 files changed, 14 insertions(+)
+feat: 优惠券逻辑挪到周边 | HEAD^..HEAD | 处数=1 修改行=1 伤害值=1.00 | 阈值=5.0 模式=warn

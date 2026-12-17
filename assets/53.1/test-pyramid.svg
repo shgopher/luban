@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 420" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <rect width="680" height="420" fill="#fcfbf8"/>
+  <text x="340" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2937">测试金字塔：同一批 100 条检查，两种分配方式</text>
+  <text x="340" y="60" text-anchor="middle" font-size="13" fill="#6b7280">三角形面积 = 检查条数；颜色 = 层次；数字来自 principle/main.go 的固定输入</text>
+
+  <!-- 左：金字塔 -->
+  <g>
+    <text x="180" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#0f766e">A 金字塔（底大顶小）</text>
+    <polygon points="180,108 156,168 204,168" fill="#b45309"/>
+    <polygon points="150,172 126,238 234,238 210,172" fill="#1d4ed8"/>
+    <polygon points="120,242 84,326 276,326 240,242" fill="#0f766e"/>
+    <text x="180" y="140" text-anchor="middle" font-size="12" fill="#fff">端到端 5 条</text>
+    <text x="180" y="210" text-anchor="middle" font-size="12" fill="#fff">集成 25 条</text>
+    <text x="180" y="290" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">单元 70 条</text>
+    <text x="180" y="352" text-anchor="middle" font-size="12" fill="#374151">耗时 162.85s · 全绿 56.1%</text>
+  </g>
+
+  <!-- 中：箭头 -->
+  <text x="340" y="220" text-anchor="middle" font-size="30" fill="#9ca3af">→</text>
+
+  <!-- 右：冰淇淋圆锥 -->
+  <g>
+    <text x="510" y="92" text-anchor="middle" font-size="15" font-weight="700" fill="#b45309">B 倒金字塔（冰淇淋圆锥）</text>
+    <polygon points="510,108 432,326 588,326" fill="#b45309"/>
+    <polygon points="510,170 478,238 542,238" fill="#1d4ed8"/>
+    <polygon points="510,108 494,166 526,166" fill="#0f766e"/>
+    <text x="510" y="150" text-anchor="middle" font-size="11" fill="#fff">单元 5</text>
+    <text x="510" y="215" text-anchor="middle" font-size="11" fill="#fff">集成 25</text>
+    <text x="510" y="292" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">端到端 70 条</text>
+    <text x="510" y="352" text-anchor="middle" font-size="12" fill="#374151">耗时 2112.53s · 全绿 2.1%</text>
+  </g>
+
+  <!-- 底部结论 -->
+  <rect x="60" y="374" width="560" height="32" rx="6" fill="#ecfdf5" stroke="#0f766e" stroke-width="1"/>
+  <text x="340" y="395" text-anchor="middle" font-size="13" fill="#0f766e" font-weight="600">检查总数一样，分层方式不同：耗时差约 13 倍，一次全绿概率从 56.1% 掉到 2.1%</text>
+</svg>

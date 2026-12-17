@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: dwd_trade_order_di
+    description: "DWD 明细层：一行是一个订单的最新状态。"
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['created', 'paid', 'canceled', 'refunded']
+      - name: amount_cents
+        data_tests: [not_null]
+
+  - name: dws_trade_sales_1d
+    description: "DWS 汇总层：一行是一天的已支付/退款汇总。"
+    columns:
+      - name: dt
+        data_tests: [unique, not_null]
+      - name: gmv_cents
+        data_tests: [not_null]
+
+  - name: ads_trade_gmv_1d
+    description: "ADS 应用层：一行是一天的业务口径指标。"
+    columns:
+      - name: dt
+        data_tests: [unique, not_null]
+      - name: refund_rate
+        data_tests: [not_null]

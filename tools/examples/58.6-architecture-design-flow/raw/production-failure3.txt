@@ -1,0 +1,18 @@
+2026/12/17 10:40:10 [notice] 100#100: signal process started
+== 失败路径三：ip_hash 下粘住的后端宕机 ==
+-- 先在固定后端上建立会话 --
+server=C session=NEW http=200
+server=C session=HIT http=200
+粘住的后端：C
+-- 停掉 backend-c 后，带同一个 cookie 再请求 4 次 --
+server=B session=MISS http=200
+server=B session=MISS http=200
+server=B session=MISS http=200
+server=B session=MISS http=200
+== 访问日志 ==
+2026/12/17 10:40:13 [error] 106#106: *80 upstream timed out (110: Operation timed out) while connecting to upstream, client: 172.22.0.1, server: , request: "GET / HTTP/1.1", upstream: "http://172.22.0.4:8080/", host: "127.0.0.1:18086"
+172.22.0.1 "/" 200 up=172.22.0.4:8080, 172.22.0.3:8080 ust=504, 200
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+172.22.0.1 "/" 200 up=172.22.0.3:8080 ust=200
+2026/12/17 10:40:20 [notice] 113#113: signal process started

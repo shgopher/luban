@@ -1,0 +1,7 @@
+$ go run . ../guest/guest.wasm
+args=[42] greeting=hello wasi square=1764
+wazero done
+$ SKIP_WASI=1 go run . ../guest/guest.wasm
+instantiate error: module[wasi_snapshot_preview1] not instantiated
+exit status 1
+rc=1

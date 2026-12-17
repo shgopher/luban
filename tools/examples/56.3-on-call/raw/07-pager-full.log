@@ -1,0 +1,25 @@
+pager gateway listening on :9102, step=5s (演示压缩：5s 代表 5 分钟), tiers=[primary(order) secondary(platform) manager director]
+reset：清空当前事故（演练用）
+收到 firing：OrderErrorRateHigh（1 条 alert）
++0s  page primary(order)         首轮
++0s  primary(order) ack，停止升级
+reset：清空当前事故（演练用）
+收到 firing：OrderErrorRateHigh（1 条 alert）
++0s  page primary(order)         首轮
++5s  page secondary(platform)    上一位未 ack，升级
++10s  page manager                上一位未 ack，升级
++12s  secondary(platform) ack，停止升级
+reset：清空当前事故（演练用）
+reset：清空当前事故（演练用）
+收到 firing：OrderErrorRateHigh（1 条 alert）
++0s  page primary(order)         首轮
++5s  page secondary(platform)    上一位未 ack，升级
++10s  page manager                上一位未 ack，升级
++15s  page director               上一位未 ack，升级
++20s  无人 ack：四层都叫过，仍未接 → 触发备用流程（二线负责人/事故响应）
+reset：清空当前事故（演练用）
+收到 firing：OrderErrorRateHigh（1 条 alert）
++0s  page primary(order)         首轮
++1s  page secondary(platform)    手动升级（不等超时）
+reset：清空当前事故（演练用）
+reset：清空当前事故（演练用）

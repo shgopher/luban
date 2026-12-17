@@ -1,0 +1,18 @@
+== 失败路径 1：changes_per_deploy 整套消失，缺失告警必须响 ==
+Unit Testing:  failure_missing_pair.yml
+  SUCCESS
+
+
+== 失败路径 2：把 -10% 阈值放松成 -90%，配对告警应被回归测试拦住 ==
+Unit Testing:  rules_test.yml
+  FAILED:
+    alertname: DefectCountDownButEscapedUp, time: 1h, 
+        exp:[
+            0:
+              Labels:{alertname="DefectCountDownButEscapedUp", guard="paired-metric", severity="warning"}
+              Annotations:{runbook="核对严重度重分类记录，并独立抽查 5% 工单", summary="缺陷报表下降但逃逸缺陷上升：检查是否在改口径"}
+            ], 
+        got:[]
+
+
+promtool 退出码=1（非 0 表示回归被拦住；规则已恢复）

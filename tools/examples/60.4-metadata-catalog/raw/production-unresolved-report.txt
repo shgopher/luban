@@ -1,0 +1,23 @@
+=== 数据集与列 ===
+  datasets 7，columns 22
+
+=== 表级血缘 ===
+  dwd_orders -> dws_sales
+  dwd_users -> dws_sales
+  ods_orders -> dwd_orders
+  ods_users -> dwd_users
+
+=== 改 ods_orders 的影响面 ===
+  2 个下游：dwd_orders → dws_sales
+
+=== 改 ods_orders.amount 的列级影响 ===
+  2 个下游：dwd_orders.amount → dws_sales.gmv
+
+=== 覆盖率 ===
+  owner 7/7；描述 7/7；分级 7/7；列分级 8/22；血缘覆盖 5/7（孤立表：ads_gmv,tmp_export）
+
+=== 解析失败（fail-closed，不发布该任务血缘）===
+  ads_gmv_daily: 含 WITH/子查询，当前解析器不支持
+
+=== 新鲜度 ===
+  0.0 小时前采集（阈值 24h） OK

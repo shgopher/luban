@@ -1,0 +1,9 @@
+① 审计链校验：ok=true broken_at=0
+   第3条 hash=19a38be869a48de8...
+② 篡改第2条 result 后：ok=false broken_at=2（从被改那条起链断）
+③ 检测：60 秒窗口内同一 actor 失败登录 >=3 次告警
+   actor=alice fails=3 alert=true
+④ 漏洞 SLA：按严重度算修复期限与逾期天数（扫描日 2026-12-01，今天 2026-12-18）
+   CVE-2026-1001 严重 期限7天 due=2026-12-08 overdue=10天
+   CVE-2026-1002 高 期限14天 due=2026-12-15 overdue=3天
+   CVE-2026-1003 高 期限30天 due=2026-12-31 overdue=0天

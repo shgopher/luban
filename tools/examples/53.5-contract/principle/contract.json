@@ -1,0 +1,14 @@
+{
+  "consumer": "web",
+  "provider": "order-api",
+  "interactions": [
+    {
+      "description": "查询已支付订单",
+      "request": { "method": "GET", "path": "/orders/42" },
+      "response": {
+        "status": 200,
+        "body": { "id": 42, "status": "paid", "total": 1999 }
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420" viewBox="0 0 960 420">
+  <title>事故响应从发现到确认恢复的五个动作</title>
+  <desc>时间线：发现、认领、宣布事故、止血、确认恢复五个里程碑，以及每个阶段的目标时间与超时后的代价。</desc>
+  <rect width="960" height="420" fill="#f7f9fc"/>
+  <text x="30" y="38" font-family="sans-serif" font-size="22" font-weight="bold" fill="#1f2d3d">从发现到确认恢复：五个动作与时间盒（S1 示例）</text>
+  <text x="30" y="64" font-family="sans-serif" font-size="14" fill="#5a6b7b">示例：10:02 发现支付成功率掉到 90%，10:17 宣布 S1，12:30 确认恢复（共 148 分钟）</text>
+
+  <!-- 时间轴线 -->
+  <line x1="50" y1="140" x2="910" y2="140" stroke="#9aa8b6" stroke-width="3"/>
+  <polygon points="910,140 894,132 894,148" fill="#9aa8b6"/>
+
+  <!-- 节点 1 发现 -->
+  <circle cx="90" cy="140" r="12" fill="#2f80ed"/>
+  <text x="60" y="112" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2d3d">① 发现</text>
+  <text x="52" y="180" font-family="sans-serif" font-size="13" fill="#1f2d3d">告警路由到值班</text>
+  <text x="52" y="200" font-family="sans-serif" font-size="13" fill="#5a6b7b">10:02（超时 5 分钟）</text>
+  <text x="52" y="224" font-family="sans-serif" font-size="12" fill="#c0392b">断在这里：没人看见</text>
+
+  <!-- 节点 2 认领 -->
+  <circle cx="250" cy="140" r="12" fill="#2f80ed"/>
+  <text x="220" y="112" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2d3d">② 认领</text>
+  <text x="208" y="180" font-family="sans-serif" font-size="13" fill="#1f2d3d">ack 并报出影响面</text>
+  <text x="208" y="200" font-family="sans-serif" font-size="13" fill="#5a6b7b">10:08（目标 ≤5 分钟）</text>
+  <text x="208" y="224" font-family="sans-serif" font-size="12" fill="#c0392b">断在这里：告警沉底</text>
+
+  <!-- 节点 3 宣布 -->
+  <circle cx="430" cy="140" r="12" fill="#f2994a"/>
+  <text x="398" y="112" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2d3d">③ 宣布事故</text>
+  <text x="388" y="180" font-family="sans-serif" font-size="13" fill="#1f2d3d">定级、拉群、指定角色</text>
+  <text x="388" y="200" font-family="sans-serif" font-size="13" fill="#5a6b7b">10:17（目标 ≤5 分钟）</text>
+  <text x="388" y="224" font-family="sans-serif" font-size="12" fill="#c0392b">断在这里：各查各的</text>
+
+  <!-- 节点 4 止血 -->
+  <circle cx="640" cy="140" r="12" fill="#eb5757"/>
+  <text x="608" y="112" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2d3d">④ 止血</text>
+  <text x="594" y="180" font-family="sans-serif" font-size="13" fill="#1f2d3d">回滚 / 降级 / 限流 / 切流</text>
+  <text x="594" y="200" font-family="sans-serif" font-size="13" fill="#5a6b7b">10:55（目标 ≤30 分钟）</text>
+  <text x="594" y="224" font-family="sans-serif" font-size="12" fill="#c0392b">断在这里：用户继续受损</text>
+
+  <!-- 节点 5 确认恢复 -->
+  <circle cx="860" cy="140" r="12" fill="#27ae60"/>
+  <text x="826" y="112" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1f2d3d">⑤ 确认恢复</text>
+  <text x="812" y="180" font-family="sans-serif" font-size="13" fill="#1f2d3d">冒烟 + 数据校验</text>
+  <text x="812" y="200" font-family="sans-serif" font-size="13" fill="#5a6b7b">12:30（目标 ≤30 分钟）</text>
+  <text x="812" y="224" font-family="sans-serif" font-size="12" fill="#c0392b">断在这里：二次故障</text>
+
+  <!-- 目标条 -->
+  <rect x="50" y="280" width="860" height="1" fill="#d0d7de"/>
+  <text x="30" y="312" font-family="sans-serif" font-size="14" font-weight="bold" fill="#1f2d3d">每个时间盒超了，都是流程问题，不是“大家不够努力”</text>
+  <text x="30" y="340" font-family="sans-serif" font-size="13" fill="#5a6b7b">发现→认领 ≤5 分钟　｜　认领→宣布 ≤5 分钟　｜　宣布→止血 ≤30 分钟　｜　止血→确认恢复 ≤30 分钟</text>
+  <text x="30" y="368" font-family="sans-serif" font-size="13" fill="#5a6b7b">恢复之后进无指责复盘：止血与定位分开，复盘在 5 个工作日内完成（见 56.6）。</text>
+  <text x="30" y="400" font-family="sans-serif" font-size="12" fill="#8a97a6">图中数字是本书示例阈值，必须按业务规模与 SLO 改写；S2/S3 的节奏见分级表。</text>
+</svg>

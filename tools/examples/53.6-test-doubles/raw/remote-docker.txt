@@ -1,0 +1,12 @@
+远程 Docker 尝试（2026-12-16）：OOM，未取得回显，如实记录。
+
+环境：远程 Ubuntu 24.04.1 / Docker 29.10.2 / golang:1.24.5-alpine（镜像已存在）。
+命令形态：docker run --rm -v /root/luban536-20261216:/work -w /work \
+  -e GOPATH=/tmp/gopath -e GOCACHE=/tmp/gocache golang:1.24.5-alpine sh -c "go test ..."
+结果：客户端 exit 137（SIGTERM/OOM），stdout 为空，无任何测试输出返回。
+当时远程宿主状态：uptime load average 19.19, 11.39, 11.35；
+  free -m 显示总内存 1968MB、可用 776MB。宿主被其他任务占用，
+  容器内 go 编译期被 OOM killer 终止（与 53.1/53.2 章同日的现象一致）。
+处理：按验证优先级退到本地 Docker 29.9.2 / golang:1.24.5-alpine，
+  六条路径全部跑通，见 raw/local-docker.txt；远程原生六路径见 raw/remote-native.txt。
+远程只写入 /root/luban536-20261216/，容器全部 --rm，未删除远程任何既有内容。

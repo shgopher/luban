@@ -1,0 +1,25 @@
+$ docker run --rm --network none -v /root/luban525-20261216/principle:/w -w /w golang:1.24.5-alpine sh -c '...'
+GO=go version go1.24.5 linux/amd64
+---rules-strict---
+FAIL unit_line_cov  47.3   >= 50.0 
+PASS blocker        0.0    <= 0.0  
+PASS diff_cov       91.2   >= 80.0 
+结果：1 条失败、0 条告警 → 门禁阻断
+exit status 1
+exit=1
+---rules-relaxed---
+PASS unit_line_cov  47.3   >= 45.0 
+PASS blocker        0.0    <= 0.0  
+PASS diff_cov       91.2   >= 80.0 
+结果：0 条失败、0 条告警 → 放行
+exit=0
+---rules-warn-miss---
+PASS unit_line_cov  47.3   >= 40.0 
+WARN diff_cov       91.2   >= 95.0  （只告警，不阻断）
+MISS sonar_major    指标 sonar.major 未上报，按失败处理
+结果：1 条失败、1 条告警 → 门禁阻断
+exit status 1
+exit=1
+
+环境：远程 root@189.24.91.75（Ubuntu 24.04, x86_64），Docker 29.10.2，镜像 golang:1.24.5-alpine（go1.24.5），--network none，容器 --rm。
+本机 go1.27.1 darwin/arm64 与远程原生 go1.24.5 linux/amd64 逐字一致。

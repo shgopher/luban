@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" width="760" height="500">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="760" height="500" fill="#fcfbf8"/>
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:12px;fill:#4b5563}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:11px;fill:#6b7280}
+    .box{fill:#ffffff;stroke:#0f766e;stroke-width:2}
+    .clean{fill:#fff7ed;stroke:#b45309;stroke-width:2}
+    .admit{fill:#eff6ff;stroke:#1d4ed8;stroke-width:2}
+    .audit{fill:#f5f3ff;stroke:#6d28d9;stroke-width:2}
+    .line{stroke:#475569;stroke-width:1.8;fill:none;marker-end:url(#arrow)}
+  </style>
+  <text x="24" y="34" class="h">告警治理：让一套告警长期不腐烂的三个动作</text>
+  <text x="24" y="56" class="xs">告警不是"设完就完了"的配置，而是一份会随服务下线、人员轮换、阈值过期而腐烂的资产</text>
+
+  <rect x="40" y="90" width="300" height="120" rx="8" class="clean"/>
+  <text x="56" y="116" class="t">① 存量清理（月度）</text>
+  <text x="56" y="140" class="s">先删"没人认领"和"从不行动"的</text>
+  <text x="56" y="160" class="s">再补缺 runbook 的，最后才调阈值</text>
+  <text x="56" y="180" class="s">产出：告警清单变短、噪声下降</text>
+  <text x="56" y="198" class="xs">例：node-cpu-high 200 次/周、5% 可行动 → 删或降看板</text>
+
+  <rect x="420" y="90" width="300" height="120" rx="8" class="admit"/>
+  <text x="436" y="116" class="t">② 增量准入（每次新增）</text>
+  <text x="436" y="140" class="s">新告警必须过清单：owner、级别、症状信号</text>
+  <text x="436" y="160" class="s">阈值来源、runbook、promtool 单测、静默策略</text>
+  <text x="436" y="180" class="s">产出：不把新债写进系统</text>
+  <text x="436" y="198" class="xs">默认答案是"不加"：多一条告警 = 给值班多一次打扰</text>
+
+  <rect x="230" y="300" width="300" height="120" rx="8" class="audit"/>
+  <text x="246" y="326" class="t">③ 定期审计（季度）</text>
+  <text x="246" y="350" class="s">全量盘点四个指标：可行动率、噪声比</text>
+  <text x="246" y="370" class="s">无 owner 数、超过 180 天未评审比例</text>
+  <text x="246" y="390" class="s">产出：记分卡 + 下一轮行动项</text>
+  <text x="246" y="408" class="xs">辅助：盲区数（复盘里"当时没有告警"的事故）</text>
+
+  <path d="M340,120 L420,120" class="line"/>
+  <text x="352" y="112" class="xs">清理后的规则</text>
+  <path d="M570,210 L430,300" class="line"/>
+  <text x="500" y="246" class="xs">准入后的清单</text>
+  <path d="M230,340 L180,210" class="line"/>
+  <text x="150" y="270" class="xs">审计结论回流</text>
+
+  <rect x="560" y="300" width="176" height="120" rx="8" class="box"/>
+  <text x="574" y="324" class="t">告警资产</text>
+  <text x="574" y="346" class="s">规则文件（git）</text>
+  <text x="574" y="364" class="s">告警清单（owner）</text>
+  <text x="574" y="382" class="s">runbook 链接</text>
+  <text x="574" y="400" class="s">历史触发记录</text>
+
+  <rect x="40" y="300" width="160" height="120" rx="8" class="box"/>
+  <text x="54" y="324" class="t">最终只看两个</text>
+  <text x="54" y="348" class="s">可行动率 ≥ 80%</text>
+  <text x="54" y="368" class="s">噪声比 ≤ 30%</text>
+  <text x="54" y="388" class="s">盲区数 = 0</text>
+  <text x="54" y="408" class="xs">数量多 ≠ 安全</text>
+
+  <text x="24" y="466" class="xs">三个动作缺一不可：只清理不准入，新债会把清单重新撑大；只准入不审计，老债永远没人认领。</text>
+  <text x="24" y="484" class="xs">没有节奏的治理，三个月后一定回到原样。</text>
+</svg>

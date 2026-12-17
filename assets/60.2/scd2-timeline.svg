@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 320" width="880" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">拉链表（SCD-2）怎样关闭旧版本并插入新版本</title>
+  <desc id="desc">用户 u1 的等级在 2026-10-01 从普通变为金卡，在 2026-10-05 变为黑卡；拉链表保留三行，每行有 start_date、end_date、is_current，同一时刻只有一行 is_current=1。</desc>
+  <rect width="880" height="320" fill="#fcfbf8"/>
+  <text x="36" y="42" font-family="sans-serif" font-size="22" font-weight="700" fill="#0f766e">拉链表：同一用户，三行历史，时刻只有一行“当前有效”</text>
+  <text x="36" y="68" font-family="sans-serif" font-size="13" fill="#1f2937">每次变化 = 同一事务里“关闭旧行 + 插入新行”；查询某天状态要带 日期 between start_date and end_date。</text>
+
+  <g font-family="sans-serif">
+    <!-- timeline -->
+    <line x1="80" y1="110" x2="800" y2="110" stroke="#4b5563" stroke-width="2"/>
+    <text x="80" y="96" font-size="12" fill="#4b5563">2026-09-01</text>
+    <text x="320" y="96" font-size="12" fill="#b45309">2026-10-01（升金卡）</text>
+    <text x="560" y="96" font-size="12" fill="#b45309">2026-10-05（升黑卡）</text>
+    <text x="760" y="96" font-size="12" fill="#4b5563">至今</text>
+    <circle cx="80" cy="110" r="5" fill="#0f766e"/>
+    <circle cx="320" cy="110" r="5" fill="#b45309"/>
+    <circle cx="560" cy="110" r="5" fill="#b45309"/>
+    <circle cx="800" cy="110" r="5" fill="#0f766e"/>
+
+    <!-- row 1 -->
+    <rect x="60" y="140" width="760" height="40" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="76" y="165" font-size="13" fill="#0f766e" font-weight="700">u1 · 普通</text>
+    <text x="250" y="165" font-size="13" fill="#1f2937">start_date = 2026-09-01</text>
+    <text x="480" y="165" font-size="13" fill="#1f2937">end_date = 2026-09-30</text>
+    <text x="680" y="165" font-size="13" fill="#4b5563">is_current = 0</text>
+
+    <!-- row 2 -->
+    <rect x="60" y="190" width="760" height="40" rx="8" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="1.5"/>
+    <text x="76" y="215" font-size="13" fill="#1d4ed8" font-weight="700">u1 · 金卡</text>
+    <text x="250" y="215" font-size="13" fill="#1f2937">start_date = 2026-10-01</text>
+    <text x="480" y="215" font-size="13" fill="#1f2937">end_date = 2026-10-04</text>
+    <text x="680" y="215" font-size="13" fill="#4b5563">is_current = 0</text>
+
+    <!-- row 3 -->
+    <rect x="60" y="240" width="760" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+    <text x="76" y="265" font-size="13" fill="#b45309" font-weight="700">u1 · 黑卡</text>
+    <text x="250" y="265" font-size="13" fill="#1f2937">start_date = 2026-10-05</text>
+    <text x="480" y="265" font-size="13" fill="#1f2937">end_date = 9999-12-31</text>
+    <text x="680" y="265" font-size="13" fill="#b45309" font-weight="700">is_current = 1</text>
+  </g>
+  <text x="36" y="304" font-family="sans-serif" font-size="12" fill="#4b5563">先插后关会同时出现两行 is_current=1；关闭条件漏了 is_current=1 会把历史行全改成同一天结束。</text>
+</svg>

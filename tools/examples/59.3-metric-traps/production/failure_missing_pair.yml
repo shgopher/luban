@@ -1,0 +1,27 @@
+rule_files:
+  - rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1h
+    input_series:
+      - series: 'defect_reported_total'
+        values: '120 106'
+      - series: 'escaped_defects_total'
+        values: '8 12'
+      - series: 'deploys_per_week'
+        values: '12 34'
+    alert_rule_test:
+      - eval_time: 1h
+        alertname: PairedMetricMissing
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              guard: missing-data
+            exp_annotations:
+              summary: "配对指标缺失：告警可能已静默失效"
+              runbook: "检查 Exporter 指标名与采集配置；补齐前不要相信旧图表"
+      - eval_time: 1h
+        alertname: DeployFrequencyUpButBatchShrunk
+        exp_alerts: []

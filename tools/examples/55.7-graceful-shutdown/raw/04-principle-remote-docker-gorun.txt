@@ -1,0 +1,11 @@
+go version go1.24.13 linux/amd64
+原理版：真实 net/http + SIGTERM（时间缩到毫秒）
+输入：6 个请求 t=0..250ms 每 50ms 一个；每个处理 100ms；SIGTERM 在 t=60ms；D=250ms
+
+模式           请求   成功   失败   失败构成
+立即退出         6    0    6    EOF=2, connection refused=4
+等摘除+排空       6    6    0    -
+
+读法：立即退出时，[0,60ms) 内进来的 2 个在途请求被掐断（EOF），
+之后 4 个连不上已关闭的 listener（connection refused）；
+等摘除 250ms 后停收，最后 1 个请求在 350ms 完成，Shutdown 只多等了 40ms。

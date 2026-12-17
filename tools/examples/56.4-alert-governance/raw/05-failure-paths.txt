@@ -1,0 +1,27 @@
+== 失败路径 A：规则缺 team / runbook 标签，labelcheck 拦住 ==
+FAIL alert=CheckoutHighErrorRate missing=runbook
+PASS alert=NodeCPUHigh severity=P3 team=infra
+FAIL alert=OrderMQConsumerLagHigh missing=team
+PASS alert=CertExpirySoon severity=P2 team=infra
+RESULT: 2/4 alerts failed metadata gate
+RC=1
+
+== 失败路径 B：阈值被改坏（0.05 -> 0.50），promtool test rules 拦住 ==
+  FAILED:
+    alertname: CheckoutHighErrorRate, time: 30s, 
+        exp:[
+            0:
+              Labels:{alertname="CheckoutHighErrorRate", runbook="https://runbooks.example.com/checkout", severity="P1", team="checkout"}
+              Annotations:{description="结算服务 5xx 占比已超过 5%，先看最近发布和结算依赖。", summary="结算接口 5xx 比例超过 5%"}
+            ], 
+        got:[]
+
+
+RC=1
+
+== 失败路径 C：路由引用不存在的 receiver，amtool check-config 拦住 ==
+Checking 'alertmanager-bad.yml'  FAILED: undefined receiver "oncall-pager" used in route
+
+amtool: error: failed to validate 1 file(s)
+
+RC=1

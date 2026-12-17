@@ -1,0 +1,19 @@
+### cosign version
+GitVersion:    v2.4.1
+### 1 generate-key-pair
+Private key written to cosign.key
+Public key written to cosign.pub
+### 2 sha256sum artifact.bin
+a8348e155ec82a5d67342f89b361416da6130978965f7d21a25460fd69af8d3a  artifact.bin
+### 3 sign-blob (--tlog-upload=false)
+Using payload from: artifact.bin
+Wrote signature to file artifact.sig
+sig bytes: 96
+### 4a verify 正确制品
+WARNING: Skipping tlog verification is an insecure practice that lacks of transparency and auditability verification for the blob.
+Verified OK
+VERIFY_GOOD_EXIT=0
+### 4b verify 篡改制品
+Error: invalid signature when validating ASN.1 encoded signature
+main.go:74: error during command execution: invalid signature when validating ASN.1 encoded signature
+VERIFY_TAMPER_EXIT=1

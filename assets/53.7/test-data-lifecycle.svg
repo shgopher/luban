@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" width="900" height="430" role="img" aria-label="测试数据生命周期闭环：测试声明需要的字段，factory 注入固定时钟并生成唯一 ID，写入数据库，测试结束按 LIFO 清理，数据库回到干净基线；共享库、硬编码 ID、生产数据是三条污染源">
+  <rect width="900" height="430" fill="#fcfbf8"/>
+  <g font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="15" fill="#1f2937">
+    <text x="30" y="38" font-size="20" font-weight="700" fill="#0f766e">一份健康的测试数据：造得出、认得准、清得掉</text>
+
+    <rect x="40" y="70" width="180" height="92" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="130" y="100" text-anchor="middle" font-weight="700" fill="#0f766e">① 测试声明</text>
+    <text x="130" y="123" text-anchor="middle" font-size="13">只写它关心的字段</text>
+    <text x="130" y="144" text-anchor="middle" font-size="13">plan=pro</text>
+
+    <rect x="265" y="70" width="190" height="92" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="360" y="100" text-anchor="middle" font-weight="700" fill="#1d4ed8">② factory 造数</text>
+    <text x="360" y="123" text-anchor="middle" font-size="13">唯一 ID + 固定时钟</text>
+    <text x="360" y="144" text-anchor="middle" font-size="13">默认值可局部覆盖</text>
+
+    <rect x="500" y="70" width="180" height="92" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="2"/>
+    <text x="590" y="100" text-anchor="middle" font-weight="700" fill="#b45309">③ 写入数据库</text>
+    <text x="590" y="123" text-anchor="middle" font-size="13">带 run-id 前缀</text>
+    <text x="590" y="144" text-anchor="middle" font-size="13">跑多少份都不撞</text>
+
+    <rect x="725" y="70" width="135" height="92" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+    <text x="792" y="100" text-anchor="middle" font-weight="700" fill="#0f766e">④ 断言</text>
+    <text x="792" y="123" text-anchor="middle" font-size="13">读回</text>
+    <text x="792" y="144" text-anchor="middle" font-size="13">检查输出</text>
+
+    <rect x="500" y="225" width="360" height="86" rx="10" fill="#eefaf6" stroke="#0f766e" stroke-width="2"/>
+    <text x="680" y="255" text-anchor="middle" font-weight="700" fill="#0f766e">⑤ 清理：LIFO 删自己造的那几行</text>
+    <text x="680" y="280" text-anchor="middle" font-size="13">只删自己的前缀，不碰别人的数据</text>
+    <text x="680" y="299" text-anchor="middle" font-size="13">结束后数据库回到干净基线（残留 = 0）</text>
+
+    <path d="M792 162 L792 215 L680 215 L680 225" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M500 268 L130 268 L130 162" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+    <text x="300" y="258" font-size="13" fill="#0f766e">下次测试从干净基线开始</text>
+
+    <rect x="40" y="340" width="820" height="70" rx="10" fill="#fff5e8" stroke="#b45309" stroke-width="2"/>
+    <text x="60" y="366" font-weight="700" fill="#b45309">三条污染源（碰到就要停下想想）：</text>
+    <text x="60" y="392" font-size="13">共享库：A 改的数据影响 B　·　硬编码 ID：并行/重复就撞　·　生产数据：PII + 不可复现 + 合规风险</text>
+
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L0,6 L9,3 z" fill="#0f766e"/>
+      </marker>
+    </defs>
+  </g>
+</svg>

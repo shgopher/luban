@@ -1,0 +1,16 @@
+rule_files:
+  - rules.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'effort:delivery_cycle_p85_seconds'
+        values: '600000 625600 650000'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: DeliveryCycleSloBreach
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+            exp_annotations:
+              summary: "P85 交付周期超过 6 天"

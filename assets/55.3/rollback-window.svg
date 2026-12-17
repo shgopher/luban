@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" width="880" height="380" role="img" aria-labelledby="title desc">
+  <title id="title">回滚窗口时间轴</title>
+  <desc id="desc">数据库变更经历 expand、migrate、contract 三段；contract 之前可以回，之后旧代码读不了新结构。制品与配置的保留天数必须覆盖回滚窗口。</desc>
+  <rect width="880" height="380" fill="#fcfbf8"/>
+  <text x="40" y="48" font-family="sans-serif" font-size="23" font-weight="700" fill="#0f766e">回滚窗口：过了 contract 这条线，旧版本就回不来了</text>
+  <text x="40" y="76" font-family="sans-serif" font-size="14" fill="#1f2937">图中的 30 天是示例窗口；换成你的业务时，按最长的可容忍故障恢复时间重算。</text>
+
+  <g font-family="sans-serif">
+    <rect x="60" y="110" width="230" height="66" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+    <text x="175" y="138" font-size="17" font-weight="700" text-anchor="middle" fill="#0f766e">Expand 加列</text>
+    <text x="175" y="161" font-size="13" text-anchor="middle" fill="#1f2937">schema 41 → 42，旧列还在</text>
+
+    <rect x="310" y="110" width="230" height="66" rx="10" fill="#e8f0fe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="425" y="138" font-size="17" font-weight="700" text-anchor="middle" fill="#1d4ed8">Migrate 回填</text>
+    <text x="425" y="161" font-size="13" text-anchor="middle" fill="#1f2937">双写、切读，旧代码仍能跑</text>
+
+    <rect x="560" y="110" width="260" height="66" rx="10" fill="#fff1e7" stroke="#b45309" stroke-width="2"/>
+    <text x="690" y="138" font-size="17" font-weight="700" text-anchor="middle" fill="#b45309">Contract 删旧列</text>
+    <text x="690" y="161" font-size="13" text-anchor="middle" fill="#1f2937">旧代码读不到，回退即 500</text>
+
+    <line x1="60" y1="200" x2="820" y2="200" stroke="#0f766e" stroke-width="3"/>
+    <polygon points="820,200 808,194 808,206" fill="#0f766e"/>
+    <text x="60" y="224" font-size="13" fill="#0f766e">可回退</text>
+    <text x="660" y="224" font-size="13" font-weight="700" fill="#b45309">NO-GO</text>
+    <line x1="560" y1="100" x2="560" y2="240" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
+    <text x="570" y="98" font-size="13" fill="#b45309">contract 线</text>
+
+    <text x="60" y="268" font-size="14" font-weight="700" fill="#1f2937">资源保留要跨过这条线</text>
+    <text x="60" y="298" font-size="13" fill="#4b5563">digest 保留 45 天</text>
+    <rect x="210" y="286" width="360" height="18" rx="9" fill="#0f766e"/>
+    <text x="590" y="300" font-size="13" fill="#0f766e">≥ 30 天窗口：PASS</text>
+    <text x="60" y="330" font-size="13" fill="#4b5563">digest 保留 5 天</text>
+    <rect x="210" y="318" width="40" height="18" rx="9" fill="#b45309"/>
+    <text x="270" y="332" font-size="13" fill="#b45309">&lt; 30 天窗口：NO-GO</text>
+  </g>
+</svg>

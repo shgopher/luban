@@ -1,0 +1,8 @@
+① 可复用性：同一个 withRetry 被 order/payment 复用，各自尝试次数如下
+   calls=map[order:2 payment:2] reuse_sites=2 duplicate_retry_impl=0
+② 技术债账本：年利息 = 本金×年化利率；偿还优先级按 年利息/修复成本 降序
+   #1 支付模块缺测试    本金30人日 年利息12.0人日 修复12人日 利息/成本=1.00 回本月数=12.0
+   #2 前端重复组件     本金15人日 年利息2.2人日 修复4人日 利息/成本=0.56 回本月数=21.3
+   #3 订单服务上帝类    本金40人日 年利息10.0人日 修复20人日 利息/成本=0.50 回本月数=24.0
+③ 可分析性：结构化日志带 trace_id / order_id / error_code，排查不用靠猜
+{"time":"2026-12-18T00:47:42.558734+08:00","level":"INFO","msg":"order failed","trace_id":"t-7f3a","order_id":"A1","error_code":"E5001","attempt":2}

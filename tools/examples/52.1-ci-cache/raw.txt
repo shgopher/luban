@@ -1,0 +1,95 @@
+验证环境（远程 Ubuntu 24.04.1 x86_64，2026-12-16）
+$ uname -a
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+$ docker version --format '{{.Server.Version}}'
+29.10.2
+$ docker buildx version
+github.com/docker/buildx v0.39.1 334b63fe2bb0f0e89a8fd067704a0d113f57ec25
+$ docker buildx ls | sed -n '1,3p'
+NAME/NODE     DRIVER/ENDPOINT   STATUS    BUILDKIT   PLATFORMS
+default*      docker
+ \_ default    \_ default       running   v0.35.2    linux/amd64 (+3)
+
+────────────────────────────────────────────────────────────
+原理版：远程 Docker 中的 Go 1.24.5
+$ docker exec -w / luban521-go sh -c 'GO111MODULE=off go version && GO111MODULE=off go run main.go'
+go version go1.24.5 linux/amd64
+冷构建(串行,无缓存)                19.5 min
+缓存+分片+并行                    6.5 min
+命中率 90%                     7.2 min
+命中率 99%                     6.6 min
+边际节省：
+    50% → 相比上一档省  3.5 min
+    80% → 相比上一档省  2.1 min
+    90% → 相比上一档省  0.7 min
+    99% → 相比上一档省  0.6 min
+
+本机 go1.27.1 复跑同一份 main.go，输出逐字一致（除上面的 go version 行）。
+
+────────────────────────────────────────────────────────────
+生产版第一次构建：无缓存导入，导出 cache-a
+$ cd /root/luban521-ci-cache-20261216/production && CACHE_DST=../cache-a sh build.sh
+#11 [build 3/6] COPY go.mod go.sum ./
+#11 DONE 1.1s
+#12 [build 4/6] RUN --mount=type=cache,target=/go/pkg/mod go mod download
+#12 DONE 3.6s
+#13 [build 5/6] COPY main.go .
+#13 DONE 0.9s
+#14 [build 6/6] RUN --mount=type=cache,target=/go/pkg/mod     --mount=type=cache,target=/root/.cache/go-build     CGO_ENABLED=0 go build -o /out/app .
+#14 DONE 190.0s
+#17 exporting cache to client directory
+#17 DONE 30.9s
+
+────────────────────────────────────────────────────────────
+生产版第二次构建：从 cache-a 导入，命中后导出 cache-b
+$ cd /root/luban521-ci-cache-20261216/production && CACHE_SRC=../cache-a CACHE_DST=../cache-b TAG=luban521-app:warm sh build.sh
+#7 importing cache manifest from local:14385972902327718171
+#7 inferred cache manifest type: application/vnd.oci.image.manifest.v1+json done
+#12 [build 3/6] COPY go.mod go.sum ./
+#12 CACHED
+#13 [build 4/6] RUN --mount=type=cache,target=/go/pkg/mod go mod download
+#13 CACHED
+#14 [build 5/6] COPY main.go .
+#14 CACHED
+#15 [build 6/6] RUN --mount=type=cache,target=/go/pkg/mod     --mount=type=cache,target=/root/.cache/go-build     CGO_ENABLED=0 go build -o /out/app .
+#15 CACHED
+#17 exporting to image
+#17 DONE 2.0s
+
+────────────────────────────────────────────────────────────
+运行产物
+$ docker run --name luban521-app-run luban521-app:warm
+build ok 9be54b79-3e96-4384-b4a9-6f632efab07d
+（UUID 每次不同，属于预期浮动。）
+
+────────────────────────────────────────────────────────────
+失败路径一：源码变化，依赖仍命中、编译重跑
+$ printf '\n// source changed to test cache key\n' >> main.go
+$ cd prod-src-change && CACHE_SRC=../cache-b CACHE_DST=../cache-c TAG=luban521-app:srcchange sh build.sh
+#12 [build 3/6] COPY go.mod go.sum ./
+#12 CACHED
+#13 [build 4/6] RUN --mount=type=cache,target=/go/pkg/mod go mod download
+#13 CACHED
+#14 [build 5/6] COPY main.go .
+#14 DONE 1.3s
+#15 [build 6/6] RUN --mount=type=cache,target=/go/pkg/mod     --mount=type=cache,target=/root/.cache/go-build     CGO_ENABLED=0 go build -o /out/app .
+#15 DONE 35.0s
+
+────────────────────────────────────────────────────────────
+失败路径二：缓存不可用（--no-cache），构建仍成功
+$ cd production && NO_CACHE=1 TAG=luban521-app:nocache2 sh build.sh
+#11 [build 3/6] COPY go.mod go.sum ./
+#11 DONE 0.8s
+#12 [build 4/6] RUN --mount=type=cache,target=/go/pkg/mod go mod download
+#12 DONE 6.5s
+#13 [build 5/6] COPY main.go .
+#13 DONE 0.6s
+#14 [build 6/6] RUN --mount=type=cache,target=/go/pkg/mod     --mount=type=cache,target=/root/.cache/go-build     CGO_ENABLED=0 go build -o /out/app .
+#14 DONE 135.6s
+#16 naming to docker.io/library/luban521-app:nocache2 done
+$ echo $?
+0
+
+────────────────────────────────────────────────────────────
+远程侧只新建了 /root/luban521-ci-cache-20261216/ 和以 luban521- 开头的容器/镜像；
+没有删除远程既有容器、镜像、文件或目录。

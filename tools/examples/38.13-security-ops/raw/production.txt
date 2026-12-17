@@ -1,0 +1,15 @@
+== 1. 写入 5 条审计事件，再校验哈希链 ==
+{"ok":true,"count":5}
+== 2. 检测：同一 actor 失败登录 >=3 次 ==
+{"window":"all","threshold":3,"fails":{"alice":3}}
+== 3. 漏洞 SLA ==
+[{"id":"CVE-2026-1001","sev":"严重","due":"2026-12-08","overdue_days":10},{"id":"CVE-2026-1002","sev":"高","due":"2026-12-15","overdue_days":3},{"id":"CVE-2026-1003","sev":"高","due":"2026-12-31","overdue_days":0}]
+== 4. 失败路径：篡改审计日志第 2 条 result（fail→ok）==
+HTTP/1.1 409 Conflict
+Content-Type: application/json
+Date: Thu, 17 Dec 2026 16:46:42 GMT
+Content-Length: 37
+
+{"ok":false,"broken_at":2,"count":5}
+== 5. 回滚：从备份恢复审计文件后再校验 ==
+{"ok":true,"count":5}

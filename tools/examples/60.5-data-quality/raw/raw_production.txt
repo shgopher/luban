@@ -1,0 +1,62 @@
+=== 1 baseline ok ===
+checkpoint success=True data=data/orders_ok.csv mode=block
+GATE PASS: published sha256=a0c76a9ef99e025f6a951ddece3c8ba4b19ca12c36ffd5e5d77caa30f3dd72c9
+exit=0
+--- manifest ---
+sha256=a0c76a9ef99e025f6a951ddece3c8ba4b19ca12c36ffd5e5d77caa30f3dd72c9
+label=orders_ok.csv
+=== 2 publish v2 ===
+checkpoint success=True data=data/orders_ok_v2.csv mode=block
+GATE PASS: published sha256=9b6d920e2971a63bfc40ac31afa411444df239984e988771f33f2f7f3b9e41ff
+exit=0
+--- manifest ---
+sha256=9b6d920e2971a63bfc40ac31afa411444df239984e988771f33f2f7f3b9e41ff
+label=orders_ok_v2.csv
+9b6d920e2971a63bfc40ac31afa411444df239984e988771f33f2f7f3b9e41ff  published/current.csv
+a0c76a9ef99e025f6a951ddece3c8ba4b19ca12c36ffd5e5d77caa30f3dd72c9  published/prev.csv
+=== 3 dup block ===
+checkpoint success=False data=data/orders_dup.csv mode=block
+  FAIL expect_column_values_to_be_unique(order_id) unexpected=6 observed=-
+GATE BLOCK: downstream stopped (exit 1); sha256=9b6d920e2971a63bfc40ac31afa411444df239984e988771f33f2f7f3b9e41ff
+exit=1
+=== 4 bad_status block ===
+checkpoint success=False data=data/orders_bad_status.csv mode=block
+  FAIL expect_column_values_to_be_in_set(status) unexpected=2 observed=-
+GATE BLOCK: downstream stopped (exit 1); sha256=9b6d920e2971a63bfc40ac31afa411444df239984e988771f33f2f7f3b9e41ff
+exit=1
+=== 5 null block ===
+checkpoint success=False data=data/orders_null.csv mode=block
+  FAIL expect_column_values_to_not_be_null(order_id) unexpected=2 observed=-
+GATE BLOCK: downstream stopped (exit 1); sha256=9b6d920e2971a63bfc40ac31afa411444df239984e988771f33f2f7f3b9e41ff
+exit=1
+=== 6 short block ===
+checkpoint success=False data=data/orders_short.csv mode=block
+  FAIL expect_table_row_count_to_be_between(table) unexpected=- observed=600
+GATE BLOCK: downstream stopped (exit 1); sha256=9b6d920e2971a63bfc40ac31afa411444df239984e988771f33f2f7f3b9e41ff
+exit=1
+=== 7 missing_col block ===
+checkpoint success=False data=data/orders_missing_col.csv mode=block
+  ERROR MetricResolutionError: Error: The column "amount" in BatchData does not exist.
+GATE BLOCK: downstream stopped (exit 1); sha256=9b6d920e2971a63bfc40ac31afa411444df239984e988771f33f2f7f3b9e41ff
+exit=1
+=== 8 dup warn ===
+checkpoint success=False data=data/orders_dup.csv mode=warn
+  FAIL expect_column_values_to_be_unique(order_id) unexpected=6 observed=-
+GATE WARN: failures logged, downstream continues (exit 0); published snapshot unchanged
+exit=0
+--- published files ---
+BLOCKED
+DEGRADED
+current.csv
+manifest.txt
+prev.csv
+status.json
+9b6d920e2971a63bfc40ac31afa411444df239984e988771f33f2f7f3b9e41ff  published/current.csv
+=== 9 rollback ===
+ROLLBACK OK sha256=a0c76a9ef99e025f6a951ddece3c8ba4b19ca12c36ffd5e5d77caa30f3dd72c9
+exit=0
+--- manifest ---
+sha256=a0c76a9ef99e025f6a951ddece3c8ba4b19ca12c36ffd5e5d77caa30f3dd72c9
+label=rollback
+a0c76a9ef99e025f6a951ddece3c8ba4b19ca12c36ffd5e5d77caa30f3dd72c9  published/current.csv
+ALLDONE

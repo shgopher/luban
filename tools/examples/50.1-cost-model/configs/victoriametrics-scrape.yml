@@ -1,0 +1,10 @@
+# 50.1 生产版：VictoriaMetrics 用同一份抓取配置抓同两个目标，用于后端成本对比
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: order-low
+    static_configs:
+      - targets: ['host.docker.internal:9101']
+  - job_name: order-high
+    static_configs:
+      - targets: ['host.docker.internal:9102']

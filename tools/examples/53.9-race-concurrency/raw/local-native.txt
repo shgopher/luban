@@ -1,0 +1,118 @@
+=== 环境 ===
+go version go1.27.1 darwin/arm64
+1
+darwin
+arm64
+nproc=8
+
+=== 路径1：有竞态版本 -race（期望 rc=1 + DATA RACE）===
+==================
+WARNING: DATA RACE
+Read at 0x00c0001161c8 by goroutine 15:
+  example.com/luban539/counter.(*Counter).Inc()
+      /Users/shgopher/Desktop/family/luban/tools/examples/53.9-race-concurrency/counter/counter.go:11 +0xa8
+  example.com/luban539/counter.TestCounterParallel.func1()
+      /Users/shgopher/Desktop/family/luban/tools/examples/53.9-race-concurrency/counter/counter_test.go:21 +0xa4
+
+Previous write at 0x00c0001161c8 by goroutine 9:
+  example.com/luban539/counter.(*Counter).Inc()
+      /Users/shgopher/Desktop/family/luban/tools/examples/53.9-race-concurrency/counter/counter.go:11 +0xb8
+  example.com/luban539/counter.TestCounterParallel.func1()
+      /Users/shgopher/Desktop/family/luban/tools/examples/53.9-race-concurrency/counter/counter_test.go:21 +0xa4
+
+Goroutine 15 (running) created at:
+  example.com/luban539/counter.TestCounterParallel()
+      /Users/shgopher/Desktop/family/luban/tools/examples/53.9-race-concurrency/counter/counter_test.go:17 +0x84
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2193 +0x164
+  testing.(*T).Run.gowrap1()
+PATH1_RC=1
+
+=== 路径1b：有竞态版本，不带 -race（看是否丢更新）===
+--- FAIL: TestCounterParallel (0.00s)
+    counter_test.go:29: 计数=7228，期望 8000：发生了丢更新
+FAIL
+FAIL	example.com/luban539/counter	0.168s
+FAIL
+PATH1B_RC=1
+
+=== 路径2：atomic 修复版 -race -count=10（期望 rc=0）===
+ok  	example.com/luban539/counterfixed	1.260s
+PATH2_RC=0
+
+=== 路径3：synctest 假时钟（期望 0.0x 秒 + rc=0）===
+=== RUN   TestBubbleTimeWarp
+--- PASS: TestBubbleTimeWarp (0.00s)
+=== RUN   TestDebounceFiresOnce
+--- PASS: TestDebounceFiresOnce (0.00s)
+PASS
+ok  	example.com/luban539/synctest	1.327s
+PATH3_RC=0
+
+=== 路径3b：真实时钟对照（1000 倍缩小版，期望 ~60ms）===
+=== RUN   TestDebounceRealWait
+    debounce_test.go:26: 真实等待墙钟耗时=60.700875ms（30s/1min 的 1000 倍缩小版）
+--- PASS: TestDebounceRealWait (0.06s)
+PASS
+ok  	example.com/luban539/realtime	0.356s
+PATH3B_RC=0
+
+=== 路径4：压力组合 -count=20 -cpu=1,2,4 -shuffle=on（修复版 rc=0）===
+ok  	example.com/luban539/counterfixed	1.263s
+PATH4_RC=0
+
+=== 路径5：死锁 -timeout=2s（期望 rc=1 + goroutine dump）===
+panic: test timed out after 2s
+	running tests:
+		TestDeadlock (2s)
+
+goroutine 6 [running]:
+testing.(*M).startAlarm.func1()
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2959 +0x2c4
+created by time.goFunc
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/time/sleep.go:182 +0x38
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x37a046374008, {0x1025269c6?, 0x37a04636fa88?}, 0x10268f408)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2266 +0x3cc
+testing.runTests.func1(0x37a046374008)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2742 +0x38
+testing.tRunner(0x37a046374008, 0x37a04636fbb8)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2193 +0xc4
+testing.runTests({0x102529035, 0x14}, {0x10252b938, 0x1d}, 0x37a04629e108, {0x1026a95e8, 0x1, 0x1}, {0x37a04639ac58?, 0x37a04633a1c0?, ...})
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2740 +0x400
+testing.(*M).Run(0x37a04632e280)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/testing/testing.go:2600 +0x578
+main.main()
+	_testmain.go:46 +0x80
+
+goroutine 5 [sleep]:
+time.Sleep(0x12a05f200)
+	/opt/homebrew/Cellar/go/1.27.1/libexec/src/runtime/time.go:368 +0x150
+example.com/luban539/deadlock.TestDeadlock(0x37a046374248)
+	/Users/shgopher/Desktop/family/luban/tools/examples/53.9-race-concurrency/deadlock/deadlock_test.go:16 +0x7c
+testing.tRunner(0x37a046374248, 0x10268f408)
+PATH5_RC=1
+
+=== 路径6：goleak 抓泄漏（期望 rc=1）===
+=== RUN   TestWorkerLeaks
+--- PASS: TestWorkerLeaks (0.00s)
+PASS
+goleak: Errors on successful test run: found unexpected goroutines:
+[Goroutine 20 in state chan receive, with example.com/luban539/leak.StartWorker.func1 on top of the stack:
+example.com/luban539/leak.StartWorker.func1()
+	/Users/shgopher/Desktop/family/luban/tools/examples/53.9-race-concurrency/leak/leak.go:12 +0x74
+created by example.com/luban539/leak.StartWorker in goroutine 19
+	/Users/shgopher/Desktop/family/luban/tools/examples/53.9-race-concurrency/leak/leak.go:9 +0x24
+]
+FAIL	example.com/luban539/leak	0.729s
+FAIL
+PATH6_RC=1
+
+=== 路径7：可退——PR 只跑核心包（期望 rc=0）===
+ok  	example.com/luban539/counterfixed	1.197s
+ok  	example.com/luban539/synctest	1.186s
+ok  	example.com/luban539/realtime	1.371s
+PATH7_RC=0
+
+=== ALL DONE ===

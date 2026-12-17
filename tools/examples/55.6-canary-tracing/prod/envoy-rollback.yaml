@@ -1,0 +1,115 @@
+# 55.6 生产版回退配置：把 edge 的灰度路由删掉，所有入口请求都走 baseline
+# 三个 listener：
+#   10080 edge       —— 入口：先删掉外部带来的 x-canary，再按可信规则（这里用 x-beta 模拟“抽中灰度”）重打标
+#   10081 eastwest   —— 东西向：按 x-canary 的值把请求送给 inventory v1 / v2
+#   10082 unsafe     —— 反面教材：不清洗 x-canary 的入口，仅用于对照实验，不要照抄
+static_resources:
+  listeners:
+    - name: edge
+      address: {socket_address: {address: 0.0.0.0, port_value: 10080}}
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: edge
+                route_config:
+                  name: edge_routes
+                  virtual_hosts:
+                    - name: order
+                      domains: ["*"]
+                      routes:
+                        - match: {prefix: "/"}
+                          route: {cluster: order_baseline}
+                          request_headers_to_add:
+                            - header: {key: x-canary, value: baseline}
+                              append_action: OVERWRITE_IF_EXISTS_OR_ADD
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+    - name: eastwest
+      address: {socket_address: {address: 0.0.0.0, port_value: 10081}}
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: eastwest
+                route_config:
+                  name: eastwest_routes
+                  virtual_hosts:
+                    - name: inventory
+                      domains: ["*"]
+                      routes:
+                        - match:
+                            prefix: "/"
+                            headers:
+                              - name: x-canary
+                                string_match: {exact: canary-20261217}
+                          route: {cluster: inventory_canary}
+                        - match: {prefix: "/"}
+                          route: {cluster: inventory_baseline}
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+    - name: unsafe_no_strip
+      address: {socket_address: {address: 0.0.0.0, port_value: 10082}}
+      filter_chains:
+        - filters:
+            - name: envoy.filters.network.http_connection_manager
+              typed_config:
+                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+                stat_prefix: unsafe
+                route_config:
+                  name: unsafe_routes
+                  virtual_hosts:
+                    - name: order
+                      domains: ["*"]
+                      routes:
+                        - match:
+                            prefix: "/"
+                            headers:
+                              - name: x-canary
+                                string_match: {exact: canary-20261217}
+                          route: {cluster: order_canary}
+                        - match: {prefix: "/"}
+                          route: {cluster: order_baseline}
+                http_filters:
+                  - name: envoy.filters.http.router
+                    typed_config:
+                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+  clusters:
+    - name: order_baseline
+      connect_timeout: 1s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: order_baseline
+        endpoints: [{lb_endpoints: [{endpoint: {address: {socket_address: {address: luban556-order-v1, port_value: 8080}}}}]}]
+    - name: order_canary
+      connect_timeout: 1s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: order_canary
+        endpoints: [{lb_endpoints: [{endpoint: {address: {socket_address: {address: luban556-order-v2, port_value: 8080}}}}]}]
+    - name: order_broken
+      connect_timeout: 1s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: order_broken
+        endpoints: [{lb_endpoints: [{endpoint: {address: {socket_address: {address: luban556-order-broken, port_value: 8080}}}}]}]
+    - name: inventory_baseline
+      connect_timeout: 1s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: inventory_baseline
+        endpoints: [{lb_endpoints: [{endpoint: {address: {socket_address: {address: luban556-inventory-v1, port_value: 8080}}}}]}]
+    - name: inventory_canary
+      connect_timeout: 1s
+      type: STRICT_DNS
+      load_assignment:
+        cluster_name: inventory_canary
+        endpoints: [{lb_endpoints: [{endpoint: {address: {socket_address: {address: luban556-inventory-v2, port_value: 8080}}}}]}]
+admin:
+  address: {socket_address: {address: 127.0.0.1, port_value: 19901}}

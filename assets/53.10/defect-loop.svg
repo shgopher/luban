@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" width="680" height="440" role="img" aria-labelledby="t d">
+  <title id="t">缺陷闭环：关闭前检查回归用例是否守住缺陷</title>
+  <desc id="d">上方一条缺陷状态流水线 New 到 Triaged 到 In Progress 到 Fixed 到 Verified 到 Closed。Fixed 阶段标出「代码合并 + 新增回归用例 TestBUG102（先红后绿）」。Closed 前有一道菱形检查：回归用例在回归集里且通过；不通过就打回。底部标注严重程度与优先级要分开评审。</desc>
+  <rect width="680" height="440" fill="#fcfbf8"/>
+  <text x="24" y="30" font-family="sans-serif" font-size="15" fill="#1f2937" font-weight="bold">缺陷生命周期：关单前多一道「用例守住」的检查</text>
+
+  <!-- 状态链 -->
+  <g font-family="monospace" font-size="11" fill="#1f2937" text-anchor="middle">
+    <rect x="24" y="60" width="88" height="44" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="68" y="87">New</text>
+    <rect x="132" y="60" width="88" height="44" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="176" y="87">Triaged</text>
+    <rect x="240" y="60" width="104" height="44" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="292" y="87">In Progress</text>
+    <rect x="364" y="60" width="88" height="44" rx="8" fill="#ffffff" stroke="#b45309"/>
+    <text x="408" y="87">Fixed</text>
+    <rect x="472" y="60" width="96" height="44" rx="8" fill="#ffffff" stroke="#0f766e"/>
+    <text x="520" y="87">Verified</text>
+    <rect x="588" y="60" width="68" height="44" rx="8" fill="#0f766e"/>
+    <text x="622" y="87" fill="#ffffff">Closed</text>
+  </g>
+  <g stroke="#6b7280" stroke-width="2">
+    <line x1="112" y1="82" x2="130" y2="82"/>
+    <line x1="220" y1="82" x2="238" y2="82"/>
+    <line x1="344" y1="82" x2="362" y2="82"/>
+    <line x1="452" y1="82" x2="470" y2="82"/>
+    <line x1="568" y1="82" x2="586" y2="82"/>
+  </g>
+
+  <!-- Fixed 说明 -->
+  <rect x="300" y="124" width="216" height="56" rx="8" fill="#fffbeb" stroke="#b45309"/>
+  <text x="312" y="146" font-family="sans-serif" font-size="11" fill="#b45309" font-weight="bold">Fixed = 代码合并 + 回归用例</text>
+  <text x="312" y="167" font-family="monospace" font-size="10" fill="#374151">TestBUG102：修复前红、修复后绿</text>
+
+  <!-- 检查关 -->
+  <path d="M622 104 L622 210 L540 250 L622 290 L704 250 Z" fill="#eff6ff" stroke="#1d4ed8" transform="translate(-40,0)"/>
+  <text x="574" y="228" font-family="sans-serif" font-size="10" fill="#1d4ed8" text-anchor="middle">关单前检查</text>
+  <text x="574" y="246" font-family="sans-serif" font-size="10" fill="#1d4ed8" text-anchor="middle">用例守住？</text>
+
+  <!-- 打回箭头 -->
+  <path d="M534 250 C420 250 420 200 408 116" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="430" y="214" font-family="sans-serif" font-size="11" fill="#dc2626">没用例 → 打回 Fixed</text>
+
+  <!-- 通过箭头 -->
+  <text x="624" y="318" font-family="sans-serif" font-size="11" fill="#0f766e" text-anchor="middle">用例在回归集且通过 → 可关单</text>
+
+  <!-- 两组概念分开 -->
+  <rect x="24" y="344" width="308" height="72" rx="8" fill="#ffffff" stroke="#0f766e"/>
+  <text x="40" y="368" font-family="sans-serif" font-size="12" fill="#0f766e" font-weight="bold">严重程度 severity（影响多大）</text>
+  <text x="40" y="390" font-family="sans-serif" font-size="11" fill="#374151">S1 资损/不可用 → S4 文案；描述影响</text>
+  <text x="40" y="408" font-family="sans-serif" font-size="11" fill="#374151">有缓解时 S1 也可降级排期</text>
+
+  <rect x="348" y="344" width="308" height="72" rx="8" fill="#ffffff" stroke="#b45309"/>
+  <text x="364" y="368" font-family="sans-serif" font-size="12" fill="#b45309" font-weight="bold">优先级 priority（何时修）</text>
+  <text x="364" y="390" font-family="sans-serif" font-size="11" fill="#374151">P0 立即 → P2 排期；描述时间</text>
+  <text x="364" y="408" font-family="sans-serif" font-size="11" fill="#374151">S4 对外承诺也可能插队到 P1</text>
+</svg>

@@ -1,0 +1,59 @@
+### REMOTE DOCKER golang:1.24-alpine
+go version go1.24.13 linux/amd64
+VET_OK
+1. 1.0.0-alpha
+2. 1.0.0-alpha.1
+3. 1.0.0-alpha.beta
+4. 1.0.0-beta
+5. 1.0.0-beta.2
+6. 1.0.0-beta.11
+7. 1.0.0-rc.1
+8. 1.0.0
+
+build 不参与比较：1.0.0+build.1 == 1.0.0+build.999 -> true
+### DOCKER GATE good
+TAG_SORT_GIT=v1.4.0-rc.2 TAG_SORT_SEMVER=v1.4.0（按 semver 取正式版）
+COMMITS=7 BREAKING=1 FEAT=3 FIX=2
+VERSION=v1.4.0 -> v2.0.0
+DRY_RUN=1 未写文件（-apply 才写）
+## [2.0.0]
+
+### Added
+- 支持批量导出 CSV
+- 支持异步任务取消
+- 删除 /v1/export 旧接口（迁移：改用 POST /v2/exports）
+
+### Fixed
+- 修复中文文件名乱码
+- 令牌刷新失败时不再强退
+
+### Changed (BREAKING)
+- 删除 /v1/export 旧接口（迁移：改用 POST /v2/exports）
+VERDICT=PASS EXIT=0
+EXIT=0
+### DOCKER GATE bad
+BAD_COMMIT line=3 raw=wip|xx||随便改改|
+VERDICT=REJECT EXIT=2
+EXIT=2
+### DOCKER GATE no-migration
+BREAKING_NO_MIGRATION line=2
+VERDICT=REJECT EXIT=3
+EXIT=3
+### DOCKER GATE trust-git-sort
+TAG_SORT_GIT=v1.4.0-rc.2 TAG_SORT_SEMVER=v1.4.0
+TAG_SORT_TRAP 字符串序把预发布版当成最新：v1.4.0-rc.2
+VERDICT=REJECT EXIT=3
+EXIT=3
+### DOCKER GATE expect
+TAG_SORT_GIT=v1.4.0-rc.2 TAG_SORT_SEMVER=v1.4.0（按 semver 取正式版）
+COMMITS=7 BREAKING=1 FEAT=3 FIX=2
+VERSION=v1.4.0 -> v2.0.0
+EXPECT_MISMATCH expect=v1.5.0 got=v2.0.0
+VERDICT=REJECT EXIT=4
+EXIT=4
+### DOCKER GATE docs-only
+TAG_SORT_GIT=v1.4.0-rc.2 TAG_SORT_SEMVER=v1.4.0（按 semver 取正式版）
+COMMITS=2 BREAKING=0 FEAT=0 FIX=0
+NO_RELEASE 只有 docs/chore/refactor：跳过发布
+VERDICT=REJECT EXIT=7
+EXIT=7
