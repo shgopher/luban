@@ -1,0 +1,59 @@
+=== 0) 版本与初始状态 ===
+redis_version:8.10.2
+online riders: 17
+=== 1) 原子占位：同一订单重复派单被拦、忙碌骑手被拦、离线骑手被拦 ===
+o1 派给 r1（ttl 30s）→ 1
+o1 再派给 r2 → -1
+o2 派给 r2 → 1
+r1（已忙于 o1）再领 o3 → -3
+o4 派给离线的 r5? （先下线 r5）→ -4
+o1 owner=r1:pending  lock_ttl=28008ms
+o1 由 r1 接单 → 1
+o1 重复接单 → -1
+o1 owner=r1:accepted lock_exists=0
+o2 由 r2 接单 → 1
+=== 2) 接单超时回收：r3 未接单 → 释放回池 → 改派 r4 ===
+o3 派给 r3（生产 ttl=30s，这里用 1500ms 便于演示）→ 1
+立即扫描超时（锁还在，未超时）→ -1
+r3_busy_exists=1 o3_lock_exists=0
+锁定过期后再扫描超时 → 1
+pending=o3 
+o3 改派 r4 → 1
+o3 由 r4 接单 → 1
+=== 3) 骑手离线：已接单的 r5 中途下线 → 订单回池 → 改派 r6 ===
+o4 派给 r5 → 1
+o4 由 r5 接单 → 1
+o4 owner=r5:accepted
+r5 离线（带单）→ 1
+r5_online_exists=0 r5_busy_exists=0 pending=o4 
+o4 改派 r6 → 1
+o4 由 r6 接单 → 1
+=== 4) 暂停开关：dispatch:paused 存在时新单全部拦下，移除后恢复 ===
+暂停中 o5 派给 r7 → -2
+o5 owner_exists=0 pending=o5 
+已移除 dispatch:paused
+恢复后 o5 派给 r7 → 1
+o5 由 r7 接单 → 1
+pending_len=0
+=== 5) 回滚/人工改派：撤销 r6 已接的 o4 → 改派 r3 ===
+release o4 from r6 → 1
+o4 owner_exists=0 r6_busy_exists=0
+o4 改派 r3 → 1
+o4 由 r3 接单 → 1
+=== 6) 并发抢单：10 个空闲骑手同时抢 o6，只有 1 个成功 ===
+各骑手返回码：-1 -1 -1 -1 -1 -1 -1 -1 -1 1 
+统计（返回码 次数）：   9 -1;   1 1;
+o6 owner=c9:pending lock_exists=1
+=== 7) 履约闭环指标 ===
+accept_ok	7
+claim_ok	9
+offline_reassign	1
+rollback	1
+timeout_reassign	1
+各订单状态：
+  o1 owner=r1:accepted
+  o2 owner=r2:accepted
+  o3 owner=r4:accepted
+  o4 owner=r3:accepted
+  o5 owner=r7:accepted
+  o6 owner=c9:pending

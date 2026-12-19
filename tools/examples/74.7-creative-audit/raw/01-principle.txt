@@ -1,0 +1,43 @@
+go version go1.27.1 linux/arm64
+=== 74.7 创意审核：规则 + 状态机 ===
+规则: 图片>=600x300 且 <=5MB；视频 5-60s；敏感词[最好 国家级 根治 第一]；域名白名单[shop.example.com www.example.com]；医疗需医疗广告审查证明、金融需金融许可证
+
+1. C-1001 v1：图片 1200x628 2048KB 文案「换季清仓 限时 8 折」域名 shop.example.com
+   机审 C-1001 v1: machine_pass 
+   人工审核 C-1001 v1: approved → active=v1
+
+2. C-1001 v2：只改文案为「全网最好用的手机」
+   机审 C-1001 v2: rejected 敏感词[最好]
+   人工审核 C-1001 v2 被拒: 状态为 rejected，只有 machine_pass 可进入人工审核
+   当前 active 仍是 C-1001 v1
+
+3. C-1001 v3：图片 1080x1080 文案「周末上新 满 200 减 30」域名 www.example.com
+   机审 C-1001 v3: machine_pass 
+   人工审核 C-1001 v3: approved → active=v3
+   当前 active=C-1001 v3，v1 变 superseded
+
+4. C-1002 v1 复用 C-1001 v1 的素材文件
+   提交结果: rejected 素材重复：已被 C-1001 v1 使用
+
+5. C-1002 医疗行业：先无资质，补资质后再提交
+   机审 C-1002 v2: rejected 缺少行业资质:医疗广告审查证明
+   机审 C-1002 v3: machine_pass 
+   人工审核 C-1002 v3: approved → active=v3
+
+6. 回滚 C-1001：到 v1 成功，到已驳回的 v2 被拒
+   回滚 C-1001 → v1: 成功，active=v1
+   回滚 C-1001 → v2 被拒: 该版本状态为 rejected，只能回滚到已通过版本
+   当前 C-1001 active=v1
+
+7. 线上违规处置：暂停 C-1001，申诉通过后恢复
+   违规暂停: C-1001 state=paused
+   申诉通过: C-1001 state=running
+
+=== 最终状态 ===
+  C-1001 v1 approved     sha=4d551611 reason= ← active
+  C-1001 v2 rejected     sha=e78c1278 reason=敏感词[最好]
+  C-1001 v3 superseded   sha=a9ff51ea reason=
+  C-1002 v1 rejected     sha=4d551611 reason=素材重复：已被 C-1001 v1 使用
+  C-1002 v2 rejected     sha=44b940e2 reason=缺少行业资质:医疗广告审查证明
+  C-1002 v3 approved     sha=44b940e2 reason= ← active
+  C-1001 状态=running active=v1；C-1002 状态=running active=v3

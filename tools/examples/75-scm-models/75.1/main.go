@@ -21,7 +21,7 @@ func demand(n int, seed int64) []float64 {
 	return d
 }
 
-// kind：ma=4 周移动平均，ses=指数平滑 α=0.3，sn=季节朴素（上周同日）
+// kind：ma=4 天移动平均，ses=指数平滑 α=0.3，sn=季节朴素（上周同日）
 func forecast(d []float64, kind string) []float64 {
 	f := make([]float64, len(d))
 	for i := range d {
@@ -39,13 +39,16 @@ func forecast(d []float64, kind string) []float64 {
 	return f
 }
 
-func score(d, f []float64) (m, b float64) {
-	for i := 7; i < len(d); i++ { // 前 7 天预热，不评分
-		m += math.Abs(d[i]-f[i]) / d[i]
-		b += d[i] - f[i]
+// score 返回 MAPE（平均绝对百分比误差）与偏差（带符号的平均百分比误差，
+// 负值 = 预测偏高、正值 = 预测偏低）；前 7 天是预热期，不评分。
+func score(d, f []float64) (mape, bias float64) {
+	var sumAbs, sumSigned float64
+	for i := 7; i < len(d); i++ {
+		sumAbs += math.Abs(d[i]-f[i]) / d[i]
+		sumSigned += (d[i] - f[i]) / d[i]
 	}
 	n := float64(len(d) - 7)
-	return 100 * m / n, 100 * b / n
+	return 100 * sumAbs / n, 100 * sumSigned / n
 }
 
 // kind=sQ：库存位置 ≤ s 时订 Q；kind=rs：每 R 天补到 S。lost sales 口径
@@ -165,6 +168,15 @@ func main() {
 	} {
 		fill, inv, stock, orders := sim(c.kind, c.s, c.Q, c.S, c.R, d, lt)
 		fmt.Printf("%-20s %5.1f%%  %6.0f 件  %5d 天   %d 次\n", c.name, fill, inv, stock, orders)
+	}
+
+	fmt.Println("\n服务水平系数 z 的影响（(s,Q) 策略，Q=700）：")
+	for _, zz := range []float64{1.28, 1.65, 2.33} {
+		ss := zz * sdD * math.Sqrt(float64(lt))
+		sz := meanD*float64(lt) + ss
+		fill, inv, stock, _ := sim("sQ", sz, 700, 0, 0, d, lt)
+		fmt.Printf("  z=%.2f  安全库存 %5.1f 件  s=%4.0f  满足率 %5.1f%%  平均库存 %3.0f 件  缺货 %d 天\n",
+			zz, ss, sz, fill, inv, stock)
 	}
 
 	fmt.Println("\n牛鞭效应（4 级链，MA(12)，提前期 2）：")

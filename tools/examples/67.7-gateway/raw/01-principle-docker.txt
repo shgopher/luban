@@ -1,0 +1,13 @@
+go version go1.27.1 linux/amd64
+[路由] O1 30000 → wechat fee=114 成功 dayUsed=30000
+[路由] O2 30000 → wechat fee=114 成功 dayUsed=60000
+[路由] O3 30000 → alipay fee=135 成功 dayUsed=30000
+[路由] O4 60000 → alipay 超时，查单=NOT_FOUND → PAY_FAILED 不重复扣款 failCount=1
+[路由] O5 60000 → alipay 超时，查单=SUCCESS → 置 PAID 不再重扣 fee=270 failCount=2 openUntil=8
+[路由] O6 60000 → unionpay fee=330 成功 dayUsed=60000
+[路由] O7 400000 → unionpay fee=2200 成功 dayUsed=460000
+汇总：成功=6 笔 总手续费=3163 分；渠道 微信=2 笔/60000 分 支付宝=2 笔/90000 分 银联=2 笔/460000 分；支付宝熔断 openUntil=8
+[回调] CB1 验签=接受
+[回调] CB2 验签=重放
+[回调] CB3 验签=验签失败
+[回调] CB4 验签=时间戳过期

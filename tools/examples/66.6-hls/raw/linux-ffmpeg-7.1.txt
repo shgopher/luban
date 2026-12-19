@@ -1,0 +1,114 @@
+=== 0. 环境 ===
+Linux 6.8.0-48-generic x86_64
+Docker version 29.10.2, build 57d3ebd
+nproc=1  uptime=load average: 20.98, 16.30, 14.57
+ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers
+ffprobe version 7.1 Copyright (c) 2007-2024 the FFmpeg developers
+
+=== 1. 生成 12s / 640x360 / 30fps / 2s GOP 源 ===
+frame=  360 fps= 49 q=23.0 Lsize=    2486KiB time=00:00:12.00 bitrate=1696.8kbits/s speed=1.65x    
+bench: utime=1.128s stime=0.054s rtime=7.361s
+源生成耗时: 11s
+codec_name=h264
+width=640
+height=360
+avg_frame_rate=30/1
+nb_frames=360
+codec_name=aac
+avg_frame_rate=0/0
+nb_frames=564
+duration=12.000000
+size=2545259
+bit_rate=1696839
+关键帧时间(前 8 个): 0.000000 2.000000 4.000000 6.000000 8.000000 10.000000 
+
+=== 2. GOP 与切片对齐：g1 2s / g2 1s / g3 1.5s / g4 抖动源 copy ===
+g1-g3 转码耗时: 23s
+强制关键帧时间点: 0 2.70 4.18 5.94 8.11 9.85 11.06
+--- 抖动源关键帧（ffprobe）---
+/root/luban666/exp_ffmpeg.sh: line 61: /work/gop/g4_keyframes.txt: No such file or directory
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/work/gop/g4_keyframes.txt'
+--- 四组 EXTINF 统计（目标都是 2s）---
+g1/index.m3u8            切片数=  6 min=2.000s max=2.000s 均值=2.000s 标准差=0.000 总时长=12.0s TARGETDURATION=2
+    时长序列: 2 2 2 2 2 2
+g2/index.m3u8            切片数=  6 min=2.000s max=2.000s 均值=2.000s 标准差=0.000 总时长=12.0s TARGETDURATION=2
+    时长序列: 2 2 2 2 2 2
+g3/index.m3u8            切片数=  6 min=1.500s max=3.000s 均值=2.000s 标准差=0.707 总时长=12.0s TARGETDURATION=3
+    时长序列: 3 1.5 1.5 3 1.5 1.5
+g4/index.m3u8            切片数=  6 min=0.167s max=3.767s 均值=2.000s 标准差=1.192 总时长=12.0s TARGETDURATION=4
+    时长序列: 2 2.2 3.76667 0.166667 2.93333 0.933333
+--- 各组 TARGETDURATION 与首 4 片 ---
+g1: #EXT-X-TARGETDURATION:2 #EXTINF:2.000000, #EXTINF:2.000000, #EXTINF:2.000000, #EXTINF:2.000000, 
+g2: #EXT-X-TARGETDURATION:2 #EXTINF:2.000000, #EXTINF:2.000000, #EXTINF:2.000000, #EXTINF:2.000000, 
+g3: #EXT-X-TARGETDURATION:3 #EXTINF:3.000000, #EXTINF:1.500000, #EXTINF:1.500000, #EXTINF:3.000000, 
+g4: #EXT-X-TARGETDURATION:4 #EXTINF:2.000000, #EXTINF:2.200000, #EXTINF:3.766667, #EXTINF:0.166667, 
+抖动源切片与关键帧对拍（Python 复算切点）:
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+FileNotFoundError: [Errno 2] No such file or directory: '/root/luban666/work/ffmpeg/gop/g4_keyframes.txt'
+
+=== 3. TS vs fMP4 ===
+--- fMP4 播放列表前 9 行 ---
+#EXTM3U
+#EXT-X-VERSION:7
+#EXT-X-TARGETDURATION:2
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-PLAYLIST-TYPE:VOD
+#EXT-X-MAP:URI="init.mp4"
+#EXTINF:2.000000,
+seg_000.m4s
+#EXTINF:2.000000,
+--- TS 播放列表前 3 行 ---
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:2
+fMP4 目录文件数: 8
+ffprobe init.mp4: duration=N/A size=828 
+init.mp4 大小: 828 字节
+--- cat init.mp4 seg_000.m4s → joined.mp4 ---
+codec_name=h264
+width=640
+height=360
+duration=2.000000
+size=83476
+
+=== 4. 一次解码两档输出（360p 400k + 180p 150k，HLS TS 2s）===
+[hls @ 0x73fb4482fd40] Invalid keyval name=360p
+[hls @ 0x73fb4482fd40] Variant stream info update failed with status ffffffea
+[out#0/hls @ 0x73fb449fbe80] Could not write header (incorrect codec parameters ?): Invalid argument
+[fc#0 @ 0x73fb44a15800] Error sending frames to consumers: Invalid argument
+[fc#0 @ 0x73fb44a15800] Task finished with error code: -22 (Invalid argument)
+[fc#0 @ 0x73fb44a15800] Terminating thread with return code -22 (Invalid argument)
+[out#0/hls @ 0x73fb449fbe80] Nothing was written into output file, because at least one of its streams received no packets.
+两档转码耗时: 3s
+--- master playlist ---
+cat: /root/luban666/work/ffmpeg/ladder/master.m3u8: No such file or directory
+Traceback (most recent call last):
+  File "/root/luban666/parse_hls.py", line 34, in <module>
+    stats(p, p.split("/")[-2] + "/" + p.split("/")[-1], show_seq)
+  File "/root/luban666/parse_hls.py", line 13, in stats
+    text = open(path, encoding="utf-8").read()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/luban666/work/ffmpeg/ladder/360p/index.m3u8'
+--- 首片 ffprobe（360p / 180p）---
+360p: /work/ladder/360p/seg_000.ts: No such file or directory
+
+180p: /work/ladder/180p/seg_000.ts: No such file or directory
+
+
+=== 5. 编码器预读延迟：默认 vs -tune zerolatency（-re 实时输入 8s，320x180 veryfast）===
+[default] rc_lookahead=10 bframes=3 speed=0.942x
+[default] 没测到切片
+[zerolatency] rc_lookahead=0 bframes=0 speed=1.29x
+[zerolatency] 没测到切片
+Traceback (most recent call last):
+  File "/root/luban666/parse_hls.py", line 34, in <module>
+    stats(p, p.split("/")[-2] + "/" + p.split("/")[-1], show_seq)
+  File "/root/luban666/parse_hls.py", line 13, in stats
+    text = open(path, encoding="utf-8").read()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/root/luban666/work/ffmpeg/live/default/index.m3u8'
+
+=== DONE 2026-12-18T07:36:50Z ===

@@ -1,0 +1,74 @@
+### 0. broker 版本
+$ docker exec luban691-mqtt mosquitto -h
+mosquitto version 2.0.18
+
+mosquitto is an MQTT v5.0/v3.1.1/v3.1 broker.
+
+Usage: mosquitto [-c config_file] [-d] [-h] [-p port]
+
+ -c : specify the broker config file.
+ -d : put the broker into the background after starting.
+ -h : display this help.
+ -p : start the broker listening on the specified port.
+      Not recommended in conjunction with the -c option.
+ -v : verbose mode - enable all logging types. This overrides
+      any logging options given in the config file.
+
+See https://mosquitto.org/ for more information.
+
+rc=3
+
+### 1. 基础收发：订阅通配符 dev/+/temp，发布 dev/1001/temp
+$ docker exec luban691-mqtt mosquitto_pub -h 127.0.0.1 -t dev/1001/temp -m {"t":23.5} -q 1
+rc=0
+$ cat /tmp/basic.out
+dev/1001/temp {"t":23.5}
+
+### 2. clean session=false (-c)：设备离线期间发布 QoS 1，重连后补发
+$ docker exec luban691-mqtt sh -c mosquitto_sub -h 127.0.0.1 -c -i gw-1001 -q 1 -t dev/1001/cmd -v -W 2
+Timed out
+rc=27
+$ docker exec luban691-mqtt mosquitto_pub -h 127.0.0.1 -t dev/1001/cmd -m {"op":"reboot"} -q 1
+rc=0
+$ docker exec luban691-mqtt sh -c mosquitto_sub -h 127.0.0.1 -c -i gw-1001 -q 1 -t dev/1001/cmd -v -W 2
+dev/1001/cmd {"op":"reboot"}
+Timed out
+rc=27
+
+### 3. clean session=true（默认）：同样操作，重连后什么都收不到
+$ docker exec luban691-mqtt sh -c mosquitto_sub -h 127.0.0.1 -i gw-2002 -q 1 -t dev/2002/cmd -v -W 2
+Timed out
+rc=27
+$ docker exec luban691-mqtt mosquitto_pub -h 127.0.0.1 -t dev/2002/cmd -m offline -q 1
+rc=0
+$ docker exec luban691-mqtt sh -c mosquitto_sub -h 127.0.0.1 -i gw-2002 -q 1 -t dev/2002/cmd -v -W 2
+Timed out
+rc=27
+
+### 4. QoS 0 + clean session=false：离线期间发布 QoS 0，重连收不到
+$ docker exec luban691-mqtt sh -c mosquitto_sub -h 127.0.0.1 -c -i gw-q0 -q 0 -t dev/q0/cmd -v -W 2
+Timed out
+rc=27
+$ docker exec luban691-mqtt mosquitto_pub -h 127.0.0.1 -t dev/q0/cmd -m q0-offline -q 0
+rc=0
+$ docker exec luban691-mqtt sh -c mosquitto_sub -h 127.0.0.1 -c -i gw-q0 -q 0 -t dev/q0/cmd -v -W 2
+Timed out
+rc=27
+
+### 5. 对照：QoS 1 + clean session=false 能收到
+$ docker exec luban691-mqtt sh -c mosquitto_sub -h 127.0.0.1 -c -i gw-q1 -q 1 -t dev/q1/cmd -v -W 2
+Timed out
+rc=27
+$ docker exec luban691-mqtt mosquitto_pub -h 127.0.0.1 -t dev/q1/cmd -m q1-offline -q 1
+rc=0
+$ docker exec luban691-mqtt sh -c mosquitto_sub -h 127.0.0.1 -c -i gw-q1 -q 1 -t dev/q1/cmd -v -W 2
+dev/q1/cmd q1-offline
+Timed out
+rc=27
+
+### 6. retain：新订阅者立刻拿到最后一条
+$ docker exec luban691-mqtt mosquitto_pub -h 127.0.0.1 -t dev/3003/state -m {"on":true} -q 1 -r
+rc=0
+$ docker exec luban691-mqtt mosquitto_sub -h 127.0.0.1 -t dev/3003/state -C 1 -W 2 -v
+dev/3003/state {"on":true}
+rc=0

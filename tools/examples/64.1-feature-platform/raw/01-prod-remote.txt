@@ -1,0 +1,118 @@
+luban641-redis
+redis_version:7.4.12
+os:Linux 6.8.0-48-generic x86_64
+tcp_port:6379
+=== 0. 版本与离线数据 ===
+Feast SDK Version: "0.40.0"
+写入 data/user_level.parquet，共 9 行，bad_u4=False
+user_id    level  level_rank           event_timestamp         created_timestamp
+     u1    basic           1 2026-07-30 00:00:00+00:00 2026-07-30 00:00:00+00:00
+     u1     gold           3 2026-10-18 00:00:00+00:00 2026-11-02 00:00:00+00:00
+     u2   silver           2 2026-08-09 00:00:00+00:00 2026-08-09 00:00:00+00:00
+     u2 platinum           4 2026-10-18 00:00:00+00:00 2026-10-18 00:00:00+00:00
+     u3    basic           1 2026-11-27 00:00:00+00:00 2026-11-27 00:00:00+00:00
+     u4     gold           3 2026-10-08 00:00:00+00:00 2026-10-08 00:00:00+00:00
+     u5    basic           1 2026-07-25 00:00:00+00:00 2026-07-25 00:00:00+00:00
+     u5     gold           3 2026-09-08 00:00:00+00:00 2026-09-08 00:00:00+00:00
+     u5 platinum           4 2026-12-17 00:00:00+00:00 2026-12-17 00:00:00+00:00
+=== 1. feast apply ===
+Deploying infrastructure for user_level
+Deploying infrastructure for user_level_by_event
+NAME    DESCRIPTION    TYPE
+user                   ValueType.UNKNOWN
+NAME                 ENTITIES    TYPE
+user_level           {'user'}    FeatureView
+user_level_by_event  {'user'}    FeatureView
+=== 2. 历史拼接 / 物化 / 在线读取 / 失败路径 / 回滚 ===
+=== 1. 离线历史拼接：label_time = 2026-10-28（第 100 天）===
+user user_level(可用时点轴)      user_level_by_event(事件时间轴)   leak?
+u1   basic(1)               gold(3)                      True
+u2   platinum(4)            platinum(4)                  False
+u3   none                   none                         False
+u4   gold(3)                gold(3)                      False
+u5   gold(3)                gold(3)                      False
+按事件时间轴拼接，5 个样本中 1 个把未来才产出的行拼了进来
+
+=== 2. 物化到在线存储（2026-07-01 → 2026-11-07），再读在线特征 ===
+Materializing [1m[32m2[0m feature views from [1m[32m2026-07-01 00:00:00+00:00[0m to [1m[32m2026-11-07 00:00:00+00:00[0m into the [1m[32mredis[0m online store.
+
+[1m[32muser_level[0m:
+  0%|                                                                         | 0/4 [00:00<?, ?it/s]8it [00:00, 277.54it/s]                                                                             
+[1m[32muser_level_by_event[0m:
+  0%|                                                                         | 0/4 [00:00<?, ?it/s]8it [00:00, 6095.26it/s]                                                                            
+  0%|                                                                         | 0/2 [00:00<?, ?it/s]4it [00:00, 1480.91it/s]                                                                            
+Redis DBSIZE = 4，key TTL 范围 = [3600, 3600] 秒
+user offline@2026-11-07   online
+u1   gold(3)              gold(3)
+u2   platinum(4)          platinum(4)
+u3   none                 none
+u4   gold(3)              gold(3)
+u5   gold(3)              gold(3)
+离线按同一时刻重放 vs 在线：不一致 0/5
+
+=== 3. 失败路径 A：在线同步没跟上（serving_time 推进到 2026-12-17）===
+-- 只跑离线、没跑在线同步时，日志回放：
+  u1: offline=gold(3)      online=gold(3)      match=True
+  u2: offline=platinum(4)  online=platinum(4)  match=True
+  u3: offline=basic(1)     online=none         match=False
+  u4: offline=gold(3)      online=gold(3)      match=True
+  u5: offline=platinum(4)  online=gold(3)      match=False
+不一致 2/5（40%）→ 判定在线值陈旧，触发 materialize-incremental
+Materializing [1m[32m2[0m feature views to [1m[32m2026-12-17 12:00:00+00:00[0m into the [1m[32mredis[0m online store.
+
+[1m[32muser_level[0m from [1m[32m2026-11-07 00:00:00+00:00[0m to [1m[32m2026-12-17 12:00:00+00:00[0m:
+  0%|                                                                         | 0/2 [00:00<?, ?it/s]4it [00:00, 1749.08it/s]                                                                            
+[1m[32muser_level_by_event[0m from [1m[32m2026-11-07 00:00:00+00:00[0m to [1m[32m2026-12-17 12:00:00+00:00[0m:
+-- materialize-incremental 之后，日志回放：
+  u1: offline=gold(3)      online=gold(3)      match=True
+  u2: offline=platinum(4)  online=platinum(4)  match=True
+  u3: offline=basic(1)     online=basic(1)     match=True
+  u4: offline=gold(3)      online=gold(3)      match=True
+  u5: offline=platinum(4)  online=platinum(4)  match=True
+不一致 0/5
+
+=== 4. 失败路径 B：在线 key 过期/缺失 ===
+u2 在线值 = none（key 已过期）
+服务降级：u2 缺失 → level=unknown level_rank=0 reason=missing_online_feature
+Materializing [1m[32m2[0m feature views from [1m[32m2026-07-01 00:00:00+00:00[0m to [1m[32m2026-12-17 12:00:00+00:00[0m into the [1m[32mredis[0m online store.
+
+[1m[32muser_level[0m:
+  0%|                                                                         | 0/5 [00:00<?, ?it/s]6it [00:00, 1209.43it/s]                                                                            
+  0%|                                                                         | 0/5 [00:00<?, ?it/s]6it [00:00, 1396.01it/s]                                                                            
+[1m[32muser_level_by_event[0m:
+  0%|                                                                         | 0/5 [00:00<?, ?it/s]6it [00:00, 2282.82it/s]                                                                            
+重新物化后 u2 在线值 = platinum(4)，在线回放不一致 0/5
+
+=== 5. 可退：坏批次回填后，怎么退回去 ===
+坏批次写入 u4 basic(1) 事件时间 2026-12-07，执行物化：
+Materializing [1m[32m2[0m feature views from [1m[32m2026-07-01 00:00:00+00:00[0m to [1m[32m2026-12-17 15:00:00+00:00[0m into the [1m[32mredis[0m online store.
+
+[1m[32muser_level[0m:
+[1m[32muser_level_by_event[0m:
+  0%|                                                                         | 0/5 [00:00<?, ?it/s]6it [00:00, 1706.39it/s]                                                                            
+在线值变化：[('u4', 'gold(3)', 'basic(1)')]
+对照上一版好快照：不一致 1/5 → 触发回滚
+Materializing [1m[32m2[0m feature views from [1m[32m2026-07-01 00:00:00+00:00[0m to [1m[32m2026-12-17 15:00:00+00:00[0m into the [1m[32mredis[0m online store.
+
+[1m[32muser_level[0m:
+  0%|                                                                         | 0/5 [00:00<?, ?it/s]100%|███████████████████████████████████████████████████████████████| 5/5 [00:00<00:00, 1998.81it/s]
+[1m[32muser_level_by_event[0m:
+  0%|                                                                         | 0/5 [00:00<?, ?it/s]100%|███████████████████████████████████████████████████████████████| 5/5 [00:00<00:00, 2099.46it/s]
+直接恢复旧快照再物化后 u4 = basic(1)（Feast 跳过事件时间不新于在线值的行，没退回）
+Materializing [1m[32m2[0m feature views from [1m[32m2026-07-01 00:00:00+00:00[0m to [1m[32m2026-12-17 15:00:00+00:00[0m into the [1m[32mredis[0m online store.
+
+[1m[32muser_level[0m:
+  0%|                                                                         | 0/5 [00:00<?, ?it/s]6it [00:00, 1999.51it/s]                                                                            
+  0%|                                                                         | 0/5 [00:00<?, ?it/s]6it [00:00, 2273.13it/s]                                                                            
+[1m[32muser_level_by_event[0m:
+删除 u4 在线 key 后再物化，u4 = gold(3)
+与回滚前的好快照比对：不一致 0/5
+
+完成：历史拼接 / 物化 / 同步滞后 / key 过期 / 坏批次回滚 全部实跑。
+=== 3. Redis 现场（验证后清理前）===
+5
+3593
+3595
+3591
+3586
+3591

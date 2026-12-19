@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="760" viewBox="0 0 1180 760" role="img" aria-labelledby="title desc">
+  <title id="title">第 75 章 供应链与物流架构：一单货要过的五道账</title>
+  <desc id="desc">一单货依次经过五道账：75.1 供应链计划与库存（需求均值 108.5、σ 17.8、LT 14 天、z 1.65 → 安全库存 110.0 件、再订货点 1,629 件；4 级牛鞭 10.18x，共享末端需求后 4.96x）；75.2 履约与订单路由（ATP=100−30−0=70 件 → 放行 23 单余 1 件，按现存量放行 33 单超卖 10 单；200 单仿真 A 62.2 / B 66.7 / C 66.0 元，A 未履约 16 单，B 运费只贵 0.7 元）；75.3 仓储 WMS（随机库位 20.4 单/人时 → ABC+8 单波次 87.0 单/人时，行走 168.8→31.0m/单，盘点发现延迟 15→1 天）；75.4 运输 TMS 与轨迹 ETA（800 单 94% 达成、48 单超时；M1 MAE 30.8h / 95% 承诺 100.1h → M3 7.2h / 79.7h）；75.5 逆向与异常（800 单全回中心仓净损失 61,200 元 → 分级处置 44,282 元，少损失 28%；仅退款分界线 42 元）。右侧三条纪律：所有环节共用同一库存位置口径；每一笔扣减、处置、退款都可退可对账；每个橙色数字都能在 tools/examples/75-overview 的五笔账里复算。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .side { fill: #f0fdf4; stroke: #86efac; stroke-width: 1.5; }
+      .user { fill: #fef9c3; stroke: #fde047; stroke-width: 1.5; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1180" height="760" rx="14"/>
+  <text class="t" x="24" y="40">第 75 章 供应链与物流架构：一单货要过的五道账</text>
+  <text class="st" x="24" y="64">竖看是因果：备多少 → 从哪发 → 怎么拣 → 何时到 → 退回怎么算账；横看是同一条纪律——同一个库存位置口径，每个数字能复算</text>
+
+  <rect class="top" x="20" y="80" width="1140" height="52" rx="10"/>
+  <text class="head" x="38" y="112">一条主线：备多少、从哪发、怎么拣、何时到，再加一条「退回来怎么算账」</text>
+
+  <line class="line" x1="560" y1="132" x2="560" y2="152"/>
+
+  <rect class="card" x="40" y="156" width="860" height="86" rx="10"/>
+  <text class="head" x="58" y="182">75.1 供应链计划与库存 · 备多少</text>
+  <text class="body" x="58" y="206">安全库存 = z × σ × √LT：108.5 件/天、σ 17.8、LT 14 天、z 1.65 → 110.0 件；再订货点 1,629 件</text>
+  <text class="numtext" x="58" y="228">预测 MAPE 16.7% → 11.8%；4 级牛鞭 10.18x，共享末端需求后 4.96x（降约 51%）</text>
+
+  <line class="line" x1="470" y1="242" x2="470" y2="256"/>
+
+  <rect class="card" x="40" y="260" width="860" height="86" rx="10"/>
+  <text class="head" x="58" y="286">75.2 履约与订单路由 · 从哪发</text>
+  <text class="body" x="58" y="310">ATP = 库存位置 − 预占 − 安全库存：100 − 30 − 0 = 70 件 → 每单 3 件 → 23 单余 1 件</text>
+  <text class="numtext" x="58" y="332">只看现存量：放行 33 单、超卖 10 单（30 件）；200 单仿真 A 62.2 / B 66.7 / C 66.0 元，A 未履约 16 单</text>
+
+  <line class="line" x1="470" y1="346" x2="470" y2="360"/>
+
+  <rect class="card" x="40" y="364" width="860" height="86" rx="10"/>
+  <text class="head" x="58" y="390">75.3 仓储 WMS · 怎么拣</text>
+  <text class="body" x="58" y="414">随机库位 + 单订单拣选：168.8 m/单 → 20.4 单/人时；ABC 库位 + 8 单波次：31.0 m/单 → 87.0 单/人时</text>
+  <text class="numtext" x="58" y="436">ABC +26%；波次削减行走 82%、人效 4.3 倍；盘点发现延迟 全盘 15 天 / 循环 9.1 天 / 动碰 1 天</text>
+
+  <line class="line" x1="470" y1="450" x2="470" y2="464"/>
+
+  <rect class="card" x="40" y="468" width="860" height="86" rx="10"/>
+  <text class="head" x="58" y="494">75.4 运输 TMS 与轨迹 ETA · 何时到</text>
+  <text class="body" x="58" y="518">800 单：平均 67.1h、P90 82.2h、94% 达成（48 单超时）；M1 固定 96h：MAE 30.8h、95% 承诺 100.1h</text>
+  <text class="numtext" x="58" y="540">M3 分位初值 + 到分拨后更新：MAE 7.2h、95% 承诺 79.7h（少 20.4h），预警召回 50%</text>
+
+  <line class="line" x1="470" y1="554" x2="470" y2="568"/>
+
+  <rect class="card" x="40" y="572" width="860" height="86" rx="10"/>
+  <text class="head" x="58" y="598">75.5 逆向与异常 · 退回怎么算账</text>
+  <text class="body" x="58" y="622">800 单退货（8%、货值 100 元）：全回中心仓净损失 61,200 元（回收率 40.5%）</text>
+  <text class="numtext" x="58" y="644">分级处置净损失 44,282 元（回收率 51.7%）→ 少损失 16,918 元（28%）；仅退款分界线 17 ÷ 0.405 ≈ 42 元</text>
+
+  <rect class="side" x="925" y="156" width="235" height="502" rx="10"/>
+  <text class="head" x="943" y="184">三条纪律</text>
+  <text class="body" x="943" y="214">① 同一口径</text>
+  <text class="body" x="943" y="234">所有环节共用</text>
+  <text class="body" x="943" y="254">库存位置：</text>
+  <text class="body" x="943" y="274">在手 + 在途</text>
+  <text class="body" x="943" y="294">− 已分配</text>
+  <text class="body" x="943" y="328">② 账本可退</text>
+  <text class="body" x="943" y="348">扣减有行锁</text>
+  <text class="body" x="943" y="368">/幂等/CHECK</text>
+  <text class="body" x="943" y="388">退款可冲正</text>
+  <text class="body" x="943" y="422">③ 数字可复算</text>
+  <text class="body" x="943" y="442">橙色数字在</text>
+  <text class="body" x="943" y="462">tools/examples/</text>
+  <text class="body" x="943" y="482">75-overview</text>
+  <text class="body" x="943" y="502">五行程序里</text>
+  <text class="body" x="943" y="522">逐项断言</text>
+  <text class="body" x="943" y="562">五节各有原理版</text>
+  <text class="body" x="943" y="582">+ 生产版，</text>
+  <text class="body" x="943" y="602">概论只做地图</text>
+  <text class="body" x="943" y="622">与数字对拍。</text>
+
+  <text class="st" x="40" y="692">读图：先看一条主线，再看五个环节各自的「输入 → 判据 → 真实数字」；每个橙色数字都能在 75-overview 程序回显或对应小节的 raw-75.N.txt 里找到出处。</text>
+  <text class="st" x="40" y="718">排产/采购寻源/报关等不在本章范围；本章只讲「计划 → 履约 → 仓储 → 运输 → 逆向」五道账。</text>
+</svg>

@@ -1,0 +1,75 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 税率版本初始数据（真实税率，日期可查）==
+DE|VAT|1900|t|2007-01-01|2020-06-30|19%
+DE|VAT|1600|t|2020-07-01|2020-12-31|16%（2020 临时降税）
+DE|VAT|1900|t|2021-01-01||19%
+FR|VAT|2000|t|2014-01-01||20%
+JP|GST|800|t|1997-04-01|2019-09-30|8%
+JP|GST|1000|t|2019-10-01||10%
+SG|GST|900|t|2024-01-01||9%
+US-CA|SALES|825|f|2019-10-01||8.25%
+US-OR|SALES|0|f|2019-10-01||0%
+== 1. 含税价倒算：德国 19.99 EUR（2026）==
+DE|1900|inclusive|1680|319|1999|DE/VAT 19% @2021-01-01
+== 2. 价外税正算：美国加州 100.00 USD（8.25%）==
+US-CA|825|exclusive|10000|825|10825|US-CA/SALES 8.25% @2019-10-01
+== 3. 税率版本：日本 2019-10-01 切换 + 德国 2020 临时降税 ==
+2019-09-30|800|926|74|1000|JP/GST 8% @1997-04-01
+2019-10-01|1000|909|91|1000|JP/GST 10% @2019-10-01
+2020-06-30|1900|10000|1900|11900|DE/VAT 19% @2007-01-01
+2020-08-01|1600|10000|1600|11600|DE/VAT 16%（2020 临时降税） @2020-07-01
+2021-01-01|1900|10000|1900|11900|DE/VAT 19% @2021-01-01
+== 4. 分币舍入：3 行 33.33 EUR 的按行舍 vs 合计舍 ==
+633|1900
+== 5. 开票 + 幂等：德国含税 19.99 ==
+INV-DE-0001
+psql:<stdin>:35: NOTICE:  幂等命中：订单 ORD-DE-1 已由发票 INV-DE-0001 覆盖，不重复开
+INV-DE-0001
+INV-DE-0001|1680|319|1999|1900|inclusive|issued
+== 6. 跨境 B2C（法国 20%）与 B2B reverse charge ==
+INV-FR-0001
+INV-FR-0002
+INV-FR-0001|1666|333|1999|inclusive|FR
+INV-FR-0002|10000|0|10000|reverse_charge|FR
+== 7. 失败路径：无税率拒绝 / 缺买方名称 / reverse charge 缺税号 ==
+psql:<stdin>:46: ERROR:  没有生效税率: XX/standard/2026-12-19（mode=enforce 拒绝开票）
+CONTEXT:  PL/pgSQL function issue_invoice(text,text,text,text,text,bigint,boolean,date,text,text,text,boolean) line 34 at RAISE
+psql:<stdin>:47: ERROR:  发票要素缺失: 买方名称（订单 ORD-DE-9）
+CONTEXT:  PL/pgSQL function issue_invoice(text,text,text,text,text,bigint,boolean,date,text,text,text,boolean) line 6 at RAISE
+psql:<stdin>:48: ERROR:  发票要素缺失: reverse charge 必须有买方税号（订单 ORD-FR-3）
+CONTEXT:  PL/pgSQL function issue_invoice(text,text,text,text,text,bigint,boolean,date,text,text,text,boolean) line 20 at RAISE
+== 8. 已开票不可改：UPDATE / DELETE 被触发器拦下 ==
+psql:<stdin>:51: ERROR:  已开票发票不可修改（只能红冲重开）: INV-DE-0001
+CONTEXT:  PL/pgSQL function invoice_immutable() line 10 at RAISE
+psql:<stdin>:52: ERROR:  已开票发票不可删除（只能红冲）: INV-DE-0001
+CONTEXT:  PL/pgSQL function invoice_immutable() line 4 at RAISE
+== 9. 红冲重开：生成负数发票；重复红冲被拒；同一订单可重开新票 ==
+INV-DE-0001-R
+psql:<stdin>:56: ERROR:  重复红冲被拒: INV-DE-0001 已经红冲过
+CONTEXT:  PL/pgSQL function red_flush(text,text,date) line 9 at RAISE
+INV-DE-0001-N
+INV-DE-0001|ORD-DE-1|1680|319|1999|red_flushed|-
+INV-DE-0001-N|ORD-DE-1|1680|319|1999|issued|-
+INV-DE-0001-R|ORD-DE-1|-1680|-319|-1999|issued|INV-DE-0001
+== 10. 税率版本可退：错误的新版本在引用前可撤销；已引用的只能红冲 ==
+发布后|9999|99%（误录入）
+
+撤销后|900|9%
+psql:<stdin>:71: ERROR:  税率 19% 已被 1 张发票引用，不能撤销，只能红冲重开
+CONTEXT:  PL/pgSQL function revoke_tax_rate(integer,boolean) line 13 at RAISE
+== 11. 区间重叠被拒：试图在 DE 18% 与 19% 之间插一段重叠版本 ==
+psql:<stdin>:75: ERROR:  税率版本区间重叠: DE/VAT/standard [2025-01-01 起]
+CONTEXT:  PL/pgSQL function tax_rate_no_overlap() line 11 at RAISE
+== 12. 影子模式可退：enforce → shadow 后无税率不再拦开票 ==
+psql:<stdin>:79: NOTICE:  shadow 模式：XX/standard/2026-12-19 没有生效税率，已按 0 税率落票待补
+INV-XX-0002
+INV-XX-0002|1999|0|shadow-missing-rate
+== 最终发票表 ==
+INV-DE-0001|ORD-DE-1|1680|319|1999|1900|inclusive|red_flushed|-
+INV-DE-0001-N|ORD-DE-1|1680|319|1999|1900|inclusive|issued|-
+INV-DE-0001-R|ORD-DE-1|-1680|-319|-1999|1900|inclusive|issued|INV-DE-0001
+INV-FR-0001|ORD-FR-1|1666|333|1999|2000|inclusive|issued|-
+INV-FR-0002|ORD-FR-2|10000|0|10000|2000|reverse_charge|issued|-
+INV-XX-0002|ORD-XX-2|1999|0|1999|0|inclusive|issued|-

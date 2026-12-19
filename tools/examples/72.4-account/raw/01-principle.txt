@@ -1,0 +1,20 @@
+go version go1.27.1 linux/arm64
+== 1. 登录路由：从美国登录，仍回 home=eu ==
+  客户端在 us 登录 → 路由到 eu（就近不等于归属）
+== 2. 区域权限：EU 账号读 US 资源被拒 ==
+   区域权限拒绝: 账号 A-EU 归属 eu，不能访问 us 资源
+  读 eu 资源： <nil>
+== 3. 迁移校验失败保持原归属 ==
+  冻结期写： 迁移冻结期间拒绝写: 账号 A-EU
+  校验 1198 行： 复制校验失败: 行数 1198/1200 checksumOK=true，保持原归属 eu
+  重跑复制并校验 1200 行： <nil>
+== 4. 切换 + 挡旧缓存 + 可回滚 ==
+  cutover： <nil>
+  当前 home=us gen=2
+  旧缓存 gen=1： stale generation: 客户端 gen=1 已是旧值，当前 2
+  新缓存 gen=2：路由到 us
+  rollback： <nil>
+  回滚后 home=eu gen=3（先前 role=eu）
+== 5. 新区域写入后不可回滚 ==
+  新区域写 1 次后 rollback： 不能回滚: 新区域已有 1 次写入，只能向前修
+  最终 home=us gen=4

@@ -1,0 +1,61 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1. 建数据：10 条广告（ad8 下架）+ 5000 条填充广告，共 5010 条 ==
+== 2. 倒排索引：terms && ARRAY[手机,数码] 走 GIN 索引（5010 行里只取 8 行）==
+Sort (actual rows=8 loops=1)
+  Sort Key: ad_id
+  Sort Method: quicksort  Memory: 25kB
+  ->  Bitmap Heap Scan on ad (actual rows=8 loops=1)
+        Recheck Cond: (terms && '{手机,数码}'::text[])
+        Heap Blocks: exact=1
+        ->  Bitmap Index Scan on ad_terms_gin (actual rows=8 loops=1)
+              Index Cond: (terms && '{手机,数码}'::text[])
+== 3. 三路召回并集（关键词 + 人群 A1 + 向量 Top2）= 8 条 ==
+8|ad1,ad2,ad3,ad4,ad5,ad6,ad7,ad9
+7
+3
+ad1|1.000
+ad2|0.990
+== 4. 粗排前 4（2*词命中 + 1*人群 + 20*历史CTR）==
+ad1|5.60
+ad2|3.40
+ad4|2.50
+ad6|2.44
+== 5. 精排：粗排 Top4 的 pCTR 与 eCPM ==
+ad1|0.0431|34.49
+ad4|0.0064|9.55
+ad2|0.0100|5.97
+ad6|0.0058|4.08
+== 6. 粗排截断检查：把 8 条候选全部精排，ad3 本来排第 2（CPM 12 元）却被粗排截掉 ==
+ad1|0.0431|34.49
+ad3|0.0041|12.00
+ad7|0.0043|10.00
+ad4|0.0064|9.55
+ad2|0.0100|5.97
+ad6|0.0058|4.08
+ad9|0.0052|3.36
+ad5|0.0026|1.30
+== 7. 失败路径一：召回忘写 status=1，已下架的 ad8 被放进来（候选 8 → 9）==
+9|t
+== 8. 失败路径二：没有 GIN 索引，查询退化为 Seq Scan（扫 5010 行只为找 8 行）==
+Sort (actual rows=8 loops=1)
+  Sort Key: ad_id
+  Sort Method: quicksort  Memory: 25kB
+  ->  Seq Scan on ad (actual rows=8 loops=1)
+        Filter: (terms && '{手机,数码}'::text[])
+        Rows Removed by Filter: 5002
+== 9. 失败路径三与可退：切换到校准错误的 v2 → pCTR 翻倍 → 回滚 v1；未知版本被拒 ==
+v2
+ad1|0.1091|87.28
+ad4|0.0171|25.69
+ad2|0.0266|15.96
+ad6|0.0157|10.97
+v1
+ad1|0.0431|34.49
+psql:<stdin>:82: NOTICE:  未知模型版本被拒: 模型版本不存在: v9
+== 10. 最终确认：只有一个 active 模型，在线广告 5009 条 ==
+v1|t
+v2|f
+0|1
+1|5009

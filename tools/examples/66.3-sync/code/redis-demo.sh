@@ -1,12 +1,13 @@
 #!/bin/bash
 # Redis 8.10.2 真实操作：每设备游标（Hash）+ 用户变更流水（Stream，MAXLEN≈ + 7 天 TTL）
+# 前置：本机 16383 端口已有一个 Redis（例如
+#   docker run -d --rm --name luban663-redis -p 127.0.0.1:16383:6379 redis:8.10.2 redis-server --port 6379 --save '' --appendonly no）
 set -u
-R="redis-cli -h ::1 -p 16383"   # 本机沙箱下 IPv4 回环新建连接被拒，用 IPv6 回环 ::1（Redis 默认 bind 127.0.0.1 -::1）
+R="redis-cli -p 16383"
 run() { echo "\$ $*"; "$@" 2>&1; echo; }
 
-echo "=== 0) 启动 Redis 8.10.2（端口 16383，纯内存）==="
-redis-server --port 16383 --save '' --appendonly no --daemonize yes >/dev/null 2>&1
-sleep 0.3
+echo "=== 0) 检查 Redis 8.10.2（端口 16383，纯内存）==="
+run $R INFO server
 run $R PING
 
 echo "=== 1) 写每设备游标：一个 Hash 存 change_cursor + 每会话 conv_cursor ==="
@@ -20,7 +21,7 @@ run $R XADD sync:changes:u1001 '*' kind read conv c1 read_seq 1201
 run $R XLEN sync:changes:u1001
 run $R XRANGE sync:changes:u1001 - +
 
-echo "=== 3) 客户端从 change_cursor=8842 拉增量：XREAD 按游标读、后进先出无意义（Stream 天然有序）==="
+echo "=== 3) 客户端从 change_cursor 拉增量：XREAD 按游标读（Stream 天然有序）==="
 run $R XREAD COUNT 10 STREAMS sync:changes:u1001 0
 
 echo "=== 4) 变更流水限长 + 7 天 TTL：防内存无限增长，过期后客户端回退全量快照 ==="
@@ -33,6 +34,5 @@ run $R TTL sync:cursor:u1001:t_phone
 echo "=== 5) 原子更新：MULTI/EXEC 里同时写游标与变更流水（同实例内不出现半更新）==="
 printf 'MULTI\nHSET sync:cursor:u1001:t_phone change_cursor 8843\nXADD sync:changes:u1001 MAXLEN ~ 10000 * kind msg conv c1 seq 1202 msg_id m_c1_001202\nEXEC\n' | $R
 
-echo "=== 6) 收尾清理：删除演示 key 并关停 Redis ==="
+echo "=== 6) 收尾清理：删除演示 key ==="
 run $R DEL sync:cursor:u1001:t_phone sync:changes:u1001
-run $R SHUTDOWN NOSAVE

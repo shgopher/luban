@@ -1,4 +1,4 @@
-// 内容正排回查 A/B：20 条单条主键查询 vs 1 条 IN 批量查询（MySQL 127.0.0.1:13390，库 ch70_2）
+// 内容正排回查 A/B：20 条单条主键查询 vs 1 条 IN 批量查询（MySQL 127.0.0.1:13392，库 ch70_2）
 // 用途：支撑「Feed 列表只缓存 ID，正文走内容正排批量回查」这一句的落地成本。
 // 运行：go run ./cmd/contentdb
 package main
@@ -15,13 +15,13 @@ import (
 )
 
 const (
-	dsn    = "root@tcp(127.0.0.1:13390)/ch70_2?parseTime=false"
+	dsn    = "root@tcp(127.0.0.1:13392)/ch70_2?parseTime=false"
 	total  = 20000
 	rounds = 500
 )
 
 func main() {
-	admin, err := sql.Open("mysql", "root@tcp(127.0.0.1:13390)/")
+	admin, err := sql.Open("mysql", "root@tcp(127.0.0.1:13392)/")
 	must(err)
 	_, err = admin.Exec("CREATE DATABASE IF NOT EXISTS ch70_2")
 	must(err)
@@ -34,7 +34,7 @@ func main() {
 
 	var ver string
 	must(db.QueryRow("SELECT VERSION()").Scan(&ver))
-	fmt.Printf("实测 D：内容正排批量回查（MySQL %s @127.0.0.1:13390，库 ch70_2）\n", ver)
+	fmt.Printf("实测 D：内容正排批量回查（MySQL %s @127.0.0.1:13392，库 ch70_2）\n", ver)
 
 	seed(db)
 

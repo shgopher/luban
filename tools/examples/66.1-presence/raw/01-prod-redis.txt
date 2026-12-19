@@ -1,0 +1,25 @@
+## 1) 多设备心跳：phone/pad 在线，desktop 离线 → 聚合 online
+第一次心跳 phone -> changed:online:1（状态变了 → changed，广播）
+pad 心跳 -> unchanged:online:2（状态没变，返回 unchanged，不广播）
+聚合状态 -> online，在线设备 -> 2
+## 2) 只有 pad 过期（把它的 score 改到过去）：聚合仍 online，不广播
+手机续期 -> unchanged:online:1
+清理过期后在线设备 -> 1，聚合 -> online
+## 3) 手机也过期：聚合 offline（ZSET 里还留着旧成员，ZCOUNT 过滤）
+过期前 ZCARD -> 1
+清理后 ZCARD -> 0，ZCOUNT -> 0
+聚合状态 -> offline
+## 4) 失败路径 1：只查单设备会误判离线
+错误做法（只看 phone）-> 
+正确做法（聚合所有未过期设备）-> 1 台在线
+## 5) 输入中：旧信号 3s 节流 + 5s TTL
+首次输入中（throttle NX）-> OK
+1 秒内再次输入（throttle NX）-> （空=被节流，不广播）
+节流窗口过后 -> OK
+typing TTL -> 5
+300ms 后（模拟 TTL 到期）exists -> 0
+## 6) 隐私开关与回退：presence:show_online 1 → 0（隐藏在线）→ 1
+展示在线 -> 1
+隐藏在线（回滚） -> 0
+== cleanup check ==
+no luban661p containers

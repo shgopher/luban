@@ -1,0 +1,34 @@
+# 远程 Ubuntu 服务器（1 核 1 GB，Load≈20+，多任务共享）上的复验记录
+# 编译在本地 docker 完成（CGO_ENABLED=0 GOOS=linux GOARCH=amd64），远程只执行与起 Redis 容器。
+# 远程 docker 镜像：golang:1.27.1-bookworm、redis:7.4.1-alpine
+# 远程是 1 核、负载 20 左右，耗时不可用（1 000 000 次扇出 2m24s），只做功能一致性验证。
+
+$ docker run --rm --network none -v /tmp/luban637:/work golang:1.27.1-bookworm bash -c '/work/principle/principle; echo ===; /work/bench/bench'
+push 写收件箱 14 行 | D 的信息流=[202 102 201 101]
+pull 写收件箱  0 行 | D 的信息流=[202 102 201 101]
+mix  写收件箱  6 行 | D 的信息流=[202 102 201 101]
+===
+2000 路归并取前 20: 单次 1238 µs, 单核 0.8k 次/秒
+前 5 条: [999943292 999870318 999619812 999569219 999488511]
+
+$ docker run -d --name luban637-redis --rm -p 127.0.0.1:16379:6379 redis:7.4.1-alpine
+$ docker run --rm --network host -v /tmp/luban637/production:/work -w /work golang:1.27.1-bookworm bash -c '/work/production -addr 127.0.0.1:16379 -outbox /work/outbox.json -storm 1000'
+【连】127.0.0.1:16379 PING=PONG redis_version=7.4.1
+【写】mode=mix threshold=4（上一次实验残留清理 0 个 key）
+  A 发 feed:101 → 扇出进 B、C、D 的收件箱（+3 行）
+  V 发 feed:201 → 达到阈值 4，只写 outbox:V（收件箱 +0 行）
+  A 发 feed:102 → 扇出进 B、C、D 的收件箱（+3 行）
+  V 发 feed:202 → 达到阈值 4，只写 outbox:V（收件箱 +0 行）
+  ZCARD inbox:B=2 inbox:C=2 inbox:D=2 inbox:E=0 outbox:V=2
+【读】
+  D：ZREVRANGE inbox:D 0 19 = [feed:102 feed:101]；再补拉 V 的 outbox:V = [feed:202 feed:201]
+  B 的信息流 → [feed:102 feed:101]
+  D 的信息流 → [feed:202 feed:102 feed:201 feed:101]
+  E 的信息流 → [feed:202 feed:201]
+【裁】inbox:trim 写 1005 条 → ZREMRANGEBYRANK 0 -1001 删 5 条 → ZCARD 1005→1000，最老一条=[feed:t0006]，MEMORY USAGE=94688 B
+【失败1】大 V 同步扇出 1000 个收件箱（pipeline 1000/批）：59ms；切拉后只写 outbox 1 行：8.221ms；扇出后 DBSIZE=1013
+【失败2】连收件箱 Redis(127.0.0.1:16399)：dial tcp 127.0.0.1:16399: connect: connection refused
+  降级为实时拉模式：读本地发件箱快照 /work/outbox.json（生产是 MySQL 发件箱表）→ D 的信息流 [feed:202 feed:102 feed:201 feed:101]
+【判】SADD deleted feed:101 + SREM following:D V（0 次回删）→ 重读 D：[feed:102]，inbox:D 仍有 2 行，outbox:V 仍有 2 行
+【退】-mode=pull：先清掉上一轮 1014 个 key，再发布 → 收件箱写入 0 行 → 读 D（收件箱空，补拉 A、V 两个发件箱）：[feed:202 feed:102 feed:201 feed:101]
+【清】本轮 key 已清理 8 个

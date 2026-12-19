@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560">
+  <style>
+    .h{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;font-size:17px;fill:#1f2937;font-weight:bold}
+    .t{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;font-size:13px;fill:#1f2937;font-weight:bold}
+    .s{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;font-size:12px;fill:#374151}
+    .xs{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;font-size:11px;fill:#6b7280}
+    .cp{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;font-size:11px;fill:#b91c1c}
+  </style>
+  <defs>
+    <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#6b7280"/>
+    </marker>
+    <marker id="arrRed" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#dc2626"/>
+    </marker>
+  </defs>
+  <rect width="960" height="560" fill="#fcfbf8"/>
+  <text x="28" y="34" class="h">61.3 批处理与调度：关键路径决定下界，并行度决定离下界多远</text>
+  <text x="28" y="54" class="xs">10 个任务的 DAG，节点里写「名称 / 时长」；红色是 1→2→4→5→9→10，合计 20 个时间单位</text>
+
+  <!-- Left: DAG -->
+  <rect x="22" y="72" width="520" height="464" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="40" y="98" class="t">DAG 形状：串行链 + 一层 4 个并行分区</text>
+
+  <!-- nodes -->
+  <g>
+    <!-- layer 1 -->
+    <rect x="44" y="260" width="78" height="46" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+    <text x="83" y="280" text-anchor="middle" class="t">1 取数</text>
+    <text x="83" y="297" text-anchor="middle" class="cp">时长 2</text>
+
+    <!-- layer 2 -->
+    <rect x="172" y="150" width="90" height="46" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+    <text x="217" y="170" text-anchor="middle" class="t">2 清洗订单</text>
+    <text x="217" y="187" text-anchor="middle" class="cp">时长 6</text>
+
+    <rect x="172" y="360" width="90" height="46" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.4"/>
+    <text x="217" y="380" text-anchor="middle" class="t">3 清洗退款</text>
+    <text x="217" y="397" text-anchor="middle" class="s">时长 4</text>
+
+    <!-- layer 3 -->
+    <rect x="310" y="235" width="86" height="46" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+    <text x="353" y="255" text-anchor="middle" class="t">4 关联维表</text>
+    <text x="353" y="272" text-anchor="middle" class="cp">时长 5</text>
+
+    <!-- layer 4: 4 branches -->
+    <rect x="442" y="150" width="84" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+    <text x="484" y="168" text-anchor="middle" class="t">5 华北</text>
+    <text x="484" y="183" text-anchor="middle" class="cp">时长 2</text>
+
+    <rect x="442" y="205" width="84" height="40" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.4"/>
+    <text x="484" y="223" text-anchor="middle" class="t">6 华东</text>
+    <text x="484" y="238" text-anchor="middle" class="s">时长 2</text>
+
+    <rect x="442" y="260" width="84" height="40" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.4"/>
+    <text x="484" y="278" text-anchor="middle" class="t">7 华南</text>
+    <text x="484" y="293" text-anchor="middle" class="s">时长 2</text>
+
+    <rect x="442" y="315" width="84" height="40" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.4"/>
+    <text x="484" y="333" text-anchor="middle" class="t">8 西南</text>
+    <text x="484" y="348" text-anchor="middle" class="s">时长 2</text>
+
+    <!-- layer 5: 9 -->
+    <rect x="442" y="400" width="84" height="44" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+    <text x="484" y="419" text-anchor="middle" class="t">9 合并汇总</text>
+    <text x="484" y="435" text-anchor="middle" class="cp">时长 3</text>
+  </g>
+  <!-- edges: 1->2,3; 2,3->4; 4->5..8; 5..8->9; 9->10 -->
+  <line x1="122" y1="272" x2="168" y2="180" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrRed)"/>
+  <line x1="122" y1="294" x2="168" y2="378" stroke="#6b7280" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="262" y1="180" x2="306" y2="248" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrRed)"/>
+  <line x1="262" y1="378" x2="306" y2="272" stroke="#6b7280" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="396" y1="250" x2="438" y2="172" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrRed)"/>
+  <line x1="396" y1="258" x2="438" y2="224" stroke="#6b7280" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="396" y1="266" x2="438" y2="278" stroke="#6b7280" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="396" y1="274" x2="438" y2="332" stroke="#6b7280" stroke-width="1.4" marker-end="url(#arr)"/>
+  <path d="M526 170 H546 V422 H530" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrRed)"/>
+  <path d="M526 225 H552 V422 H530" fill="none" stroke="#9ca3af" stroke-width="1.2" marker-end="url(#arr)"/>
+  <path d="M526 280 H558 V422 H530" fill="none" stroke="#9ca3af" stroke-width="1.2" marker-end="url(#arr)"/>
+  <path d="M526 335 H564 V422 H530" fill="none" stroke="#9ca3af" stroke-width="1.2" marker-end="url(#arr)"/>
+
+  <!-- 9 -> 10 below, put 10 under 9 -->
+  <rect x="348" y="470" width="84" height="40" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="390" y="488" text-anchor="middle" class="t">10 导出报表</text>
+  <text x="390" y="503" text-anchor="middle" class="cp">时长 2</text>
+  <line x1="484" y1="444" x2="436" y2="486" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrRed)"/>
+
+  <text x="44" y="500" class="s">关键路径 = 2+6+5+2+3+2 = 20</text>
+  <text x="44" y="520" class="s">总工作量 = 30；同一层最宽 4 个任务</text>
+
+  <!-- Right: chart -->
+  <rect x="560" y="72" width="378" height="464" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="578" y="98" class="t">并行度 vs makespan</text>
+  <text x="578" y="118" class="xs">柱子越矮越快；红色虚线是下界 20</text>
+
+  <!-- chart area: baseline y=470; scale 8px per time unit => 30*8=240px -->
+  <!-- bars x: 596, 660, 724, 788 ; width 44 -->
+  <g>
+    <line x1="580" y1="470" x2="920" y2="470" stroke="#9ca3af"/>
+    <!-- lower bound line at y=470-20*8=310 -->
+    <line x1="580" y1="310" x2="920" y2="310" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="884" y="303" class="cp">下界 20</text>
+
+    <!-- P=1: 30 -> y=470-240=230, height 240 -->
+    <rect x="596" y="230" width="44" height="240" fill="#fdba74" stroke="#c2410c"/>
+    <text x="618" y="222" text-anchor="middle" class="t">30</text>
+    <text x="618" y="490" text-anchor="middle" class="s">1</text>
+
+    <!-- P=2: 22 -> h=176, y=294 -->
+    <rect x="664" y="294" width="44" height="176" fill="#fdba74" stroke="#c2410c"/>
+    <text x="686" y="286" text-anchor="middle" class="t">22</text>
+    <text x="686" y="490" text-anchor="middle" class="s">2</text>
+
+    <!-- P=4: 20 -> h=160, y=310 -->
+    <rect x="732" y="310" width="44" height="160" fill="#86efac" stroke="#15803d"/>
+    <text x="754" y="302" text-anchor="middle" class="t">20</text>
+    <text x="754" y="490" text-anchor="middle" class="s">4</text>
+
+    <!-- P=8: 20 -->
+    <rect x="800" y="310" width="44" height="160" fill="#86efac" stroke="#15803d"/>
+    <text x="822" y="302" text-anchor="middle" class="t">20</text>
+    <text x="822" y="490" text-anchor="middle" class="s">8</text>
+
+    <text x="618" y="514" text-anchor="middle" class="xs">完全串行</text>
+    <text x="686" y="514" text-anchor="middle" class="xs">两个槽位</text>
+    <text x="754" y="514" text-anchor="middle" class="xs">四个槽位</text>
+    <text x="822" y="514" text-anchor="middle" class="xs">八个槽位</text>
+    <text x="754" y="138" text-anchor="middle" class="xs">并行度 ≥ 4 后贴着下界，机器再加也不快</text>
+  </g>
+</svg>

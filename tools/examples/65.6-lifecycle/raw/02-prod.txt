@@ -1,0 +1,67 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 甲租户 t-001：申请幂等 → 审核 → 开通失败补偿 → 重试 → 试用 → 转付费 ==
+  2026-01-01 t-001 提交申请 req-001（甲公司）→ requested
+  2026-01-01 重复申请 req-001 → 返回已有租户 t-001（state=requested），不新建
+  2026-01-02 t-001 requested → approved（approve）
+  2026-01-03 t-001 approved → provisioning（start_provision）
+  2026-01-03 t-001 开通第 3 步「创建首位管理员」失败 → 已完成的步骤置 compensated
+  2026-01-03 t-001 provisioning → provisioning_failed（fail_provision）
+  -- 失败后的开通步骤台账（前三步：1/2 补偿，3 失败）--
+    step 1 创建租户元数据 status=compensated
+    step 2 初始化默认配置 status=compensated
+    step 3 创建首位管理员 status=failed
+  2026-01-04 t-001 provisioning_failed → provisioning（start_provision）
+  2026-01-04 t-001 provisioning → trial（complete_provision）
+      试用期到 2026-01-18（14 天）
+  2026-01-10 t-001 trial → active（pay）
+  2026-03-01 t-001 active → grace（overdue）
+  2026-03-03 t-001 grace → active（pay）
+== 乙租户 t-002：试用到期未付费 → 停服（保留数据）→ 续费恢复 ==
+  2026-01-05 t-002 提交申请 req-002（乙公司）→ requested
+  2026-01-06 t-002 requested → approved（approve）
+  2026-01-07 t-002 approved → provisioning（start_provision）
+  2026-01-07 t-002 provisioning → trial（complete_provision）
+      试用期到 2026-01-21（14 天）
+  2026-01-22 t-002 trial → suspended（trial_expired）
+  2026-01-25 t-002 suspended → active（pay）
+== 乙租户注销：冷静期、导出交接、不可逆 ==
+  2026-02-01 t-002 active → closing（cancel）
+  2026-02-10 t-002 closing → active（cancel_withdraw）
+  2026-02-20 t-002 active → closing（cancel）
+psql:<stdin>:26: ERROR:  关闭被拒: 冷静期到 2026-03-22 才满
+CONTEXT:  PL/pgSQL function transition_tenant(text,text,timestamp with time zone,text) line 23 at RAISE
+psql:<stdin>:27: ERROR:  关闭被拒: 导出交接还没完成（没有交接回执）
+CONTEXT:  PL/pgSQL function transition_tenant(text,text,timestamp with time zone,text) line 26 at RAISE
+  2026-03-24 t-002 导出交接完成：12347 行，SHA-256=bd27f1b3a9c4… 已签收
+  2026-03-24 t-002 closing → closed（close_confirmed）
+psql:<stdin>:30: ERROR:  动作被拒: t-002 当前 state=closed，不能执行 pay
+CONTEXT:  PL/pgSQL function transition_tenant(text,text,timestamp with time zone,text) line 14 at RAISE
+psql:<stdin>:31: ERROR:  彻底删除被拒: 账务凭证保留期到 2031-03-24
+CONTEXT:  PL/pgSQL function transition_tenant(text,text,timestamp with time zone,text) line 31 at RAISE
+  2031-03-25 t-002 closed → purged（purge_due）
+== 租户最终状态 ==
+  t-001 甲公司 state=active trial_ends=2026-01-18 closing_ends=- closed_at=-
+  t-002 乙公司 state=purged trial_ends=2026-01-21 closing_ends=2026-03-22 closed_at=2026-03-24
+== 状态迁移台账（每条都是 append-only 证据）==
+  2026-01-01 t-001 - -> requested [apply] by customer
+  2026-01-02 t-001 requested -> approved [approve] by sales-approver
+  2026-01-03 t-001 approved -> provisioning [start_provision] by provisioner
+  2026-01-03 t-001 provisioning -> provisioning_failed [fail_provision] by provisioner
+  2026-01-04 t-001 provisioning_failed -> provisioning [start_provision] by provisioner
+  2026-01-04 t-001 provisioning -> trial [complete_provision] by provisioner
+  2026-01-10 t-001 trial -> active [pay] by billing
+  2026-03-01 t-001 active -> grace [overdue] by dunning
+  2026-03-03 t-001 grace -> active [pay] by billing
+  2026-01-05 t-002 - -> requested [apply] by customer
+  2026-01-06 t-002 requested -> approved [approve] by sales-approver
+  2026-01-07 t-002 approved -> provisioning [start_provision] by provisioner
+  2026-01-07 t-002 provisioning -> trial [complete_provision] by provisioner
+  2026-01-22 t-002 trial -> suspended [trial_expired] by scheduler
+  2026-01-25 t-002 suspended -> active [pay] by billing
+  2026-02-01 t-002 active -> closing [cancel] by customer
+  2026-02-10 t-002 closing -> active [cancel_withdraw] by customer
+  2026-02-20 t-002 active -> closing [cancel] by customer
+  2026-03-24 t-002 closing -> closed [close_confirmed] by compliance
+  2031-03-25 t-002 closed -> purged [purge_due] by scheduler

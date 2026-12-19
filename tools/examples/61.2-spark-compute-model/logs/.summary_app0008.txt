@@ -1,0 +1,17 @@
+JOB 0 desc=groupByKey stages=2
+  STAGE 0 name=groupByKey at /work/app/model_demo.py:19 tasks=4 input=20335424B shuffleWrite=17551278B/144rec shuffleRead=0B/0rec taskRunMs=[12, 2, 2, 1] readBytesPerTask=[0, 0, 0, 0]
+  STAGE 1 name=collect at /work/app/model_demo.py:19 tasks=4 input=0B shuffleWrite=0B/0rec shuffleRead=17551278B/144rec taskRunMs=[1, 1, 0, 1] readBytesPerTask=[4554041, 4281757, 4485269, 4230211]
+JOB 1 desc=reduceByKey stages=2
+  STAGE 2 name=reduceByKey at /work/app/model_demo.py:27 tasks=4 input=20335424B shuffleWrite=37723B/144rec shuffleRead=0B/0rec taskRunMs=[3, 1, 1, 2] readBytesPerTask=[0, 0, 0, 0]
+  STAGE 3 name=collect at /work/app/model_demo.py:27 tasks=4 input=0B shuffleWrite=0B/0rec shuffleRead=37723B/144rec taskRunMs=[1, 1, 1, 0] readBytesPerTask=[9704, 9272, 9616, 9131]
+JOB 2 desc=cache-off-1 stages=1
+  STAGE 4 name=count at /work/app/model_demo.py:33 tasks=4 input=20335424B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[2, 1, 1, 1] readBytesPerTask=[0, 0, 0, 0]
+JOB 3 desc=cache-off-2 stages=1
+  STAGE 5 name=count at /work/app/model_demo.py:34 tasks=4 input=20335424B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[2, 1, 1, 1] readBytesPerTask=[0, 0, 0, 0]
+JOB 4 desc=cache-on-1 stages=1
+  STAGE 6 name=count at /work/app/model_demo.py:37 tasks=4 input=20335424B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[2, 2, 1, 2] readBytesPerTask=[0, 0, 0, 0]
+JOB 5 desc=cache-on-2 stages=1
+  STAGE 7 name=count at /work/app/model_demo.py:38 tasks=4 input=759460B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[1, 1, 1, 1] readBytesPerTask=[0, 0, 0, 0]
+JOB 6 desc=skew-groupByKey stages=2
+  STAGE 8 name=groupByKey at /work/app/model_demo.py:45 tasks=4 input=19318992B shuffleWrite=17493301B/64rec shuffleRead=0B/0rec taskRunMs=[4, 3, 3, 2] readBytesPerTask=[0, 0, 0, 0]
+  STAGE 9 name=collect at /work/app/model_demo.py:45 tasks=4 input=0B shuffleWrite=0B/0rec shuffleRead=17493301B/64rec taskRunMs=[3, 1, 1, 0] readBytesPerTask=[16186029, 344500, 494459, 468313]

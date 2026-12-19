@@ -1,0 +1,34 @@
+=== 启动 Redis（可抄：关持久化、限 128MB、只淘汰带 TTL 的 key）===
+redis_version:7.4.12
+os:Linux 6.8.0-48-generic x86_64
+tcp_port:6379
+
+=== gofmt -l . ===
+=== go vet ===
+go vet OK
+=== go run ===
+=== 环境 ===
+Redis 7.4.12 @ luban633-redis:6379
+
+=== 可抄：写入 v1 / v2 两套特征与版本指针 ===
+FLUSHDB → SET feat:{v1,v2}:u1:f01..f30（各 30 个，EX 3600）→ SET cfg:feature_version v2
+DBSIZE = 61
+
+=== 可验：30 次 GET vs 1 次 MGET ===
+30 次 GET ：命中 30/30，耗时 151.106ms，均值 0.245
+1 次 MGET ：命中 30/30，耗时 4.986ms，均值 0.245（默认填充口径 0.245）
+版本指针 cfg:feature_version = v2
+
+=== 失败路径 A：Redis 卡死，取特征超时 30ms ===
+无降级：耗时 31.4ms，MGET 返回错误 → read tcp 127.0.0.1:51380->127.0.0.1:41739: i/o timeout
+有降级：耗时 182.9ms，Redis 错误被吃掉，返回内存快照 avg=0.245 degraded=true → 请求成功
+
+=== 失败路径 B：12 个 key 缺失，nil 被当成 0 ===
+基线（v2 全量）：命中 30/30，均值 0.245
+DEL 掉 f01..f12 后 MGET：命中 18/30
+把 nil 当 0      ：均值 0.183（相对基线 -25.3%）
+按离线口径填 0.20：均值 0.263（相对基线 +7.3%）
+
+=== 可退：版本指针切回 v1 ===
+版本指针 v2 → v1；v1 特征命中 30/30，均值 0.195
+切回 v2 并补回 12 个 key：命中 30/30，均值 0.245

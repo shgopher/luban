@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" role="img" aria-label="GOP 与 HLS 切片对齐示意：2s GOP 切成 2s 每片；1.5s GOP 对准 2s 目标时切成 3.0、1.5、1.5 循环">
+  <rect width="880" height="400" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', sans-serif" fill="#1f2937">
+    <text x="24" y="32" font-size="19" font-weight="700" fill="#0f766e">HLS 切片只能切在关键帧上：目标 2s，1.5s GOP 永远凑不出 2.0s</text>
+    <text x="24" y="56" font-size="12">K = 关键帧（IDR，可独立解码的完整帧）；每片终点 = 第一个时间戳 ≥ 第 i 片目标边界（i × 2s）的关键帧</text>
+
+    <!-- g1: 2s GOP -->
+    <g>
+      <text x="24" y="98" font-size="13" font-weight="700" fill="#0f766e">g1 · GOP = 2.0s（-g 60 @30fps），目标 2s</text>
+      <line x1="60" y1="126" x2="820" y2="126" stroke="#9ca3af" stroke-width="1.5"/>
+      <!-- ticks every 2s: 0,2,4,6,8,10,12 -->
+      <g font-size="10" fill="#6b7280" text-anchor="middle">
+        <text x="60" y="146">0s</text><text x="187" y="146">2</text><text x="313" y="146">4</text>
+        <text x="440" y="146">6</text><text x="567" y="146">8</text><text x="693" y="146">10</text><text x="820" y="146">12</text>
+      </g>
+      <g fill="#0f766e">
+        <circle cx="60" cy="126" r="5"/><circle cx="187" cy="126" r="5"/><circle cx="313" cy="126" r="5"/>
+        <circle cx="440" cy="126" r="5"/><circle cx="567" cy="126" r="5"/><circle cx="693" cy="126" r="5"/><circle cx="820" cy="126" r="5"/>
+      </g>
+      <g fill="#e6f4f1" stroke="#0f766e">
+        <rect x="60" y="156" width="127" height="22"/><rect x="187" y="156" width="126" height="22"/>
+        <rect x="313" y="156" width="127" height="22"/><rect x="440" y="156" width="127" height="22"/>
+        <rect x="567" y="156" width="126" height="22"/><rect x="693" y="156" width="127" height="22"/>
+      </g>
+      <text x="380" y="172" font-size="11" text-anchor="middle" fill="#0f766e">每片 2.000s，TARGETDURATION = 2</text>
+    </g>
+
+    <!-- g2: 1s GOP -->
+    <g>
+      <text x="24" y="214" font-size="13" font-weight="700" fill="#0f766e">g2 · GOP = 1.0s（-g 30），目标 2s</text>
+      <line x1="60" y1="242" x2="820" y2="242" stroke="#9ca3af" stroke-width="1.5"/>
+      <g fill="#0f766e">
+        <circle cx="60" cy="242" r="4"/><circle cx="123" cy="242" r="4"/><circle cx="187" cy="242" r="4"/><circle cx="250" cy="242" r="4"/>
+        <circle cx="313" cy="242" r="4"/><circle cx="377" cy="242" r="4"/><circle cx="440" cy="242" r="4"/><circle cx="503" cy="242" r="4"/>
+        <circle cx="567" cy="242" r="4"/><circle cx="630" cy="242" r="4"/><circle cx="693" cy="242" r="4"/><circle cx="757" cy="242" r="4"/><circle cx="820" cy="242" r="4"/>
+      </g>
+      <g fill="#e6f4f1" stroke="#0f766e">
+        <rect x="60" y="258" width="127" height="20"/><rect x="187" y="258" width="126" height="20"/>
+        <rect x="313" y="258" width="127" height="20"/><rect x="440" y="258" width="127" height="20"/>
+        <rect x="567" y="258" width="126" height="20"/><rect x="693" y="258" width="127" height="20"/>
+      </g>
+      <text x="380" y="273" font-size="11" text-anchor="middle" fill="#0f766e">2 的整数倍：切片仍是 2.000s；1s GOP 不会让 HLS 变快</text>
+    </g>
+
+    <!-- g3: 1.5s GOP -->
+    <g>
+      <text x="24" y="314" font-size="13" font-weight="700" fill="#b45309">g3 · GOP = 1.5s（-g 45 @30fps），目标 2s：非整数倍</text>
+      <line x1="60" y1="342" x2="820" y2="342" stroke="#9ca3af" stroke-width="1.5"/>
+      <!-- keyframes every 1.5s: 0,1.5,3,4.5,6,7.5,9,10.5,12 (x = 60 + t/12*760) -->
+      <g fill="#b45309">
+        <circle cx="60" cy="342" r="5"/><circle cx="155" cy="342" r="5"/><circle cx="250" cy="342" r="5"/>
+        <circle cx="345" cy="342" r="5"/><circle cx="440" cy="342" r="5"/><circle cx="535" cy="342" r="5"/>
+        <circle cx="630" cy="342" r="5"/><circle cx="725" cy="342" r="5"/><circle cx="820" cy="342" r="5"/>
+      </g>
+      <!-- cuts: 3.0 (x=250), 4.5 (345), 6.0 (440), 9.0 (630), 10.5 (725), 12.0 (820) -->
+      <g fill="#fff4e5" stroke="#b45309">
+        <rect x="60" y="358" width="190" height="20"/><rect x="250" y="358" width="95" height="20"/>
+        <rect x="345" y="358" width="95" height="20"/>
+      </g>
+      <text x="155" y="372" font-size="10" text-anchor="middle" fill="#b45309">3.0s</text>
+      <text x="297" y="372" font-size="10" text-anchor="middle" fill="#b45309">1.5s</text>
+      <text x="392" y="372" font-size="10" text-anchor="middle" fill="#b45309">1.5s</text>
+      <text x="560" y="300" font-size="11" fill="#b45309">切点：3.0 → 4.5 → 6.0 → 9.0 → 10.5 → 12.0，每 3 片循环一次；</text>
+      <text x="560" y="318" font-size="11" fill="#b45309">TARGETDURATION 被抬到 3，标准差 0.707</text>
+    </g>
+  </g>
+</svg>

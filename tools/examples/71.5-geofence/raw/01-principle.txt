@@ -1,0 +1,31 @@
+== 逐点处理（设备 d1）==
+pt02 ts= 10 C1-门店200m   → 边界抖动：方向变化第 1/2 点，暂不切换
+pt03 ts= 20 C1-门店200m   → EVENT enter enter（连续 2 点确认）
+pt04 ts= 55 C1-门店200m   → EVENT dwell dwell（已在栏内 35 秒）
+pt06 ts= 75 C1-门店200m   → 边界抖动：方向变化第 1/2 点，暂不切换
+pt07 ts= 85 C1-门店200m   → EVENT leave leave（连续 2 点确认离开）
+pt08 ts= 85 C1-门店200m   → 重复点（同 ts 已处理）忽略
+pt08 ts= 85 P1-园区       → 重复点（同 ts 已处理）忽略
+pt09 ts= 90 P1-园区       → 边界抖动：方向变化第 1/2 点，暂不切换
+pt10 ts=100 P1-园区       → EVENT enter enter（连续 2 点确认）
+pt11 ts=140 P1-园区       → EVENT dwell dwell（已在栏内 40 秒）
+pt13 ts= 70 C1-门店200m   → 迟到点（ts 早于 last_ts）忽略
+pt13 ts= 70 P1-园区       → 迟到点（ts 早于 last_ts）忽略
+pt14 ts=160 P1-园区       → 边界抖动：方向变化第 1/2 点，暂不切换
+pt15 ts=170 P1-园区       → EVENT leave leave（连续 2 点确认离开）
+
+== 事件流水（按产生顺序）==
+enter C1-门店200m   ts= 20 连续 2 点确认
+dwell C1-门店200m   ts= 55 已在栏内 35 秒
+leave C1-门店200m   ts= 85 连续 2 点确认离开
+enter P1-园区       ts=100 连续 2 点确认
+dwell P1-园区       ts=140 已在栏内 40 秒
+leave P1-园区       ts=170 连续 2 点确认离开
+
+== 最终状态 ==
+C1-门店200m   inside=false dwellFired=false last_ts=170
+P1-园区       inside=false dwellFired=false last_ts=170
+
+== 汇总 ==
+enter=2 dwell=2 leave=2 共 6 条事件（输入 15 点 × 2 围栏）
+events.json=[{"Kind":"enter","Fence":"C1-门店200m","TS":20,"Detail":"连续 2 点确认"},{"Kind":"dwell","Fence":"C1-门店200m","TS":55,"Detail":"已在栏内 35 秒"},{"Kind":"leave","Fence":"C1-门店200m","TS":85,"Detail":"连续 2 点确认离开"},{"Kind":"enter","Fence":"P1-园区","TS":100,"Detail":"连续 2 点确认"},{"Kind":"dwell","Fence":"P1-园区","TS":140,"Detail":"已在栏内 40 秒"},{"Kind":"leave","Fence":"P1-园区","TS":170,"Detail":"连续 2 点确认离开"}]

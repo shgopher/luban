@@ -1,0 +1,20 @@
+=== 训练集构造：label_time = 2026-10-28（第 100 天）===
+user label      churn  latest       event<=100   as-of        leakL  leakE
+u1   2026-10-28 true   gold@90      gold@90      basic@10     true   true
+u2   2026-10-28 false  platinum@90  platinum@90  platinum@90  false  false
+u3   2026-10-28 true   basic@130    none         none         true   false
+u4   2026-10-28 true   gold@80      gold@80      gold@80      false  false
+u5   2026-10-28 false  platinum@150 gold@50      gold@50      true   false
+穿越样本：latest 3/5（60%），event<=100 1/5（20%），as-of 0/5
+
+=== 在线服务：serving_time = 2026-11-07（第 110 天）===
+user train@100    online@110   replay   cross    note
+u1   basic@10     gold@90      true     false    时间推进导致变化（非穿越）
+u2   platinum@90  platinum@90  true     true     一致
+u3   none         none         true     true     一致
+u4   gold@80      gold@80      true     true     一致
+u5   gold@50      gold@50      true     true     一致
+离线按 serving_time 重放一致 5/5；跨时刻直接比对一致 4/5
+
+结论：训练按 label_time 做 as-of（event_time 与 available_at 都截断）；
+线上按 serving_time 取最新；验收时用同一时间点重放，而不是拿 100 天前的训练值对 110 天的线上值。

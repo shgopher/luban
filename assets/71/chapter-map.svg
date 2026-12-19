@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="780" viewBox="0 0 1000 780" role="img" aria-labelledby="title desc">
+  <title id="title">第 71 章 地理位置服务：一条 fix 怎么走完四节</title>
+  <desc id="desc">一条定位记录（fix）从设备上传进来，先由 71.1 定坐标系与存储类型（北京同一点 WGS84 与 GCJ-02 差 537.88 米，8 城 265.02–620.97 米；1e-7 度是 1.1 厘米，float32 最大误差 0.69 米；3857 平面 1 000 米在 40°N 只圈到地面 766.0 米，少圈 23.4%），再由 71.2 决定放哪个索引、查几圈格子（p=6 的北京格 938 米 × 611 米，c_min=611 米故 k=2、25 格；9 格候选放大率 1.61 但召回只有 92.65%，25 格放大率 3.75、召回 100%；Redis 每 member 77.6 字节），然后分成两条路：71.3 在线位置槽按城市拆 key（100 万 member 单 key P50 3,038 微秒，拆 20 个城市 key 1,686 微秒；距离必须分档，分档后三角定位可行域仍有 27,242 平方米、最近可行点 0.2 米），71.4 历史轨迹按段打包（delta+zigzag varint 4.38 字节/点，生产 1e-7 精度 4.96 字节/点；回放 1 万点比每点一行快 5.0 倍；区域+时间用段外接矩形放大 112.8 倍，必须补点位级空间索引；静止一小时朴素累加算出 31.28 公里，停留半径 R≥5σ 才归零）。四条边收在同一个三角：精度换成本、成本换隐私。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #fcfbf8; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .goal { fill: #ecfdf5; stroke: #6ee7b7; stroke-width: 1.5; }
+      .num { fill: #0f766e; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="780" rx="14"/>
+  <text class="t" x="24" y="40">第 71 章 地理位置服务：一条 fix 怎么走完四节</text>
+  <text class="st" x="24" y="64">每格一个数，全部能在「四笔账」里复算（与 71.1–71.4 实测同一组输入）</text>
+
+  <!-- 输入 -->
+  <rect class="top" x="20" y="82" width="960" height="58" rx="10"/>
+  <text class="head" x="38" y="106">输入：设备给一对经纬度（GPS / 北斗 / WiFi 定位，精度 5–20 米）</text>
+  <text class="body" x="38" y="128">fix = 坐标 + 时间 + 精度半径 + 来源；没有这四样，后面三步都算不准</text>
+
+  <path class="line" d="M 500 140 L 500 168"/>
+
+  <!-- 71.1 -->
+  <rect class="card" x="20" y="170" width="960" height="96" rx="10"/>
+  <text class="num" x="38" y="194">71.1　坐标系与地理编码：这对经纬度是哪把尺子量的？</text>
+  <text class="body" x="38" y="216">WGS84（GPS 原始）→ GCJ-02（国内底图）→ BD-09（百度系）：北京同一点差 537.88 米，8 城 265.02–620.97 米，方向还不一样</text>
+  <text class="body" x="38" y="236">存储：int32 定点 1e-7 度 = 1.1 厘米；float32 最大误差 0.69 米；3857 平面 1 000 米在 40°N 只圈到地面 766.0 米（少圈 23.4%）</text>
+  <text class="numtext" x="38" y="256">账 1：合成 537.88 m（东 +519.99 / 北 +142.21，方位 74.7°），一次平均向量纠偏仍有 ±177.98 m 残差</text>
+
+  <path class="line" d="M 500 266 L 500 294"/>
+
+  <!-- 71.2 -->
+  <rect class="card" x="20" y="296" width="960" height="96" rx="10"/>
+  <text class="num" x="38" y="320">71.2　空间索引：二维范围怎么压成一维区间扫描？</text>
+  <text class="body" x="38" y="342">GeoHash / S2 / H3 / R 树：选型看候选放大率 A，不看谁的名字新；10 万点 r=1 km 时 A 分别是 4.21 / 2.67 / — / 2.60</text>
+  <text class="body" x="38" y="362">要查几圈格子由 r/c 决定：p=6 的北京格 938×611 m，短边 611 m 所以 r=1 km 要 k=2、25 格；Redis 每 member 77.6 字节</text>
+  <text class="numtext" x="38" y="382">账 2：k=2 → 25 格；9 格 A=1.61 但召回 92.65%（漏 7.35 个百分点），25 格 A=3.75 召回 100%</text>
+
+  <path class="line" d="M 500 392 L 500 412"/>
+  <path class="line" d="M 260 412 L 740 412"/>
+  <path class="line" d="M 260 412 L 260 436"/>
+  <path class="line" d="M 740 412 L 740 436"/>
+
+  <!-- 71.3 -->
+  <rect class="card" x="20" y="438" width="470" height="150" rx="10"/>
+  <text class="num" x="38" y="462">71.3　在线位置槽：现在谁在我附近？</text>
+  <text class="body" x="38" y="484">剔离线 → 按城市召回 → 算准距离 → 分档 → 签名游标翻页</text>
+  <text class="body" x="38" y="504">100 万 member：单 key P50 3,038 µs，拆 20 个城市 key 1,686 µs；每个 key 仍 4.06 MiB，超 1 MB 红线</text>
+  <text class="body" x="38" y="524">隐私：分档后三角定位可行域 27,242 m²，但最近可行点只有 0.2 m</text>
+  <text class="numtext" x="38" y="546">账 3：纯经纬度差把 1 km 算成 1,303.6 m（+30.36%）；</text>
+  <text class="numtext" x="38" y="566">显示只能给档位：「200–300 米」</text>
+
+  <!-- 71.4 -->
+  <rect class="card" x="510" y="438" width="470" height="150" rx="10"/>
+  <text class="num" x="528" y="462">71.4　历史轨迹：昨天那趟怎么走、多远？</text>
+  <text class="body" x="528" y="484">不是一点一行，按段打包：差分 + zigzag + varint，4.38 B/点</text>
+  <text class="body" x="528" y="504">回放 1 万点比每点一行快 5.0 倍；区域+时间查走点位级索引，段外接矩形放大 112.8 倍</text>
+  <text class="body" x="528" y="524">里程：静止 1 小时朴素累加 31.28 km，停留半径 R≥5σ 才归零</text>
+  <text class="numtext" x="528" y="546">账 4：34.2 B/点 × 1 亿点/天 → 90 天 ×3 副本 0.92 TB，</text>
+  <text class="numtext" x="528" y="566">1 年 1.25 TB</text>
+
+  <!-- 收束 -->
+  <rect class="goal" x="20" y="608" width="960" height="86" rx="10"/>
+  <text class="head" x="38" y="632">四条边收在同一个三角：精度 ↔ 成本 ↔ 隐私</text>
+  <text class="body" x="38" y="654">要更准（1e-7 而不是 1e-6）就多花字节；要更快（25 格而不是 9 格）就多算候选；要更安全（分档而不是精确距离）就牺牲筛人能力</text>
+  <text class="note" x="38" y="678">每一节都在这个三角的一条边上做决定，没有一边能免费加码——这就是概论要先把账摆出来的原因</text>
+
+  <!-- 底部注 -->
+  <text class="note" x="24" y="722">图怎么读：竖着看是一条数据流（一条 fix 从坐标到索引到两种用法），横着看是同一个取舍三角。</text>
+  <text class="note" x="24" y="744">图上每个数字的来源：[71.1](71.1-地理编码与坐标系统.md)、[71.2](71.2-GeoHash与空间索引.md)、[71.3](71.3-附近的人与距离计算.md)、[71.4](71.4-轨迹存储与查询.md) 的实测小节与 tools/examples/71.* 的 raw 输出。</text>
+</svg>

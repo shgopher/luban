@@ -1,0 +1,23 @@
+===== 远程环境 =====
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+Docker version 29.10.2, build 57d3ebd
+image golang:1.27.1-bookworm sha256:8d48e12ec56735e9358640898b9d9b9fcca110612ed8a5567438c0a1baa24e66
+1
+               total        used        free      shared  buff/cache   available
+Mem:            1968        1208         537           2         391         759
+/dev/vda1        39G   39G  268M 100% /
+
+===== gofmt / go vet / go run ./principle（远程 Docker）=====
+go version go1.27.1 linux/amd64
+--- gofmt -l principle sim ---
+GOFMT_CLEAN
+--- go vet ./... ---
+VET_OK
+--- go run ./principle ---
+m1   machine_pass         -> published/public（affected rows=1）
+m1   machine_pass         -> 重复回调，跳过
+f1   human_pass           -> 验签失败，丢弃
+r1   post_review_reject   -> rejected/private（affected rows=1）
+m2   machine_pass         -> 当前 rejected 不允许，affected rows=0，丢弃
+最终状态: rejected private
+状态轨迹: machine_reviewing/private -> published/public -> rejected/private

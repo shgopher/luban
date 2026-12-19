@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>frame</title>
+<script>
+  const tag = new URLSearchParams(location.search).get('tag')
+  // 不管对方是谁，先 postMessage 过去
+  parent.postMessage({ tag, secret: 'from-' + location.origin }, '*')
+</script>

@@ -1,0 +1,33 @@
+环境: PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+① 建表：tenant_config + config_revision + v3 CHECK 约束 + 只追加触发器
+   已导入两个 v1 历史租户：T1042（cn-north）、T2211（xx）
+
+② 迁移链 v1→v2→v3（事务 + 行锁；失败停链不写半成品）
+   v1→v2: region 重命名映射 + timeout_s 字符串转数字 + 补 sso=false
+   v2→v3: 新增 retention_days=90（默认值，不覆盖已有值）
+   T1042 迁移后 v3: region=cn timeout_s=45 sso=false retention_days=90，revision 数 2
+   再次迁移（幂等）: 已是 v3，无需迁移，revision 数仍为 2
+   T2211 迁移停链: v1→v2 无法自动迁移：region="xx" 没有映射规则，停链
+   已执行步骤数: 0 → 事务回滚；config_version 仍为 1，revision 数仍为 1，进人工迁移队列
+
+③ 失败路径一：绕过应用校验直接写非法 v3 配置，数据库 CHECK 约束拒绝（fail-closed）
+   拒绝 region=eu-west: ERROR [23514] new row for relation "tenant_config" violates check constraint "tenant_config_v3_region"
+   拒绝 timeout_s=600: ERROR [23514] new row for relation "tenant_config" violates check constraint "tenant_config_v3_timeout"
+   拒绝 sso=true 缺 sso_meta: ERROR [23514] new row for relation "tenant_config" violates check constraint "tenant_config_v3_sso"
+   tenant_config 行数仍为 2：三条非法配置一条都没写进去
+
+④ 失败路径二：旧平台（只认识 config_version ≤ 2）加载 T1042 的 v3 配置
+   拒绝加载: 平台上限 config_version ≤ 2，T1042 是 v3 → 返回错误、租户留在旧平台（当前 region=cn）
+
+⑤ 变更与回滚（回滚不删历史，用旧 revision 生成新 revision）
+   变更 timeout_s 45 → 120: 追加 revision=3，当前 timeout_s=120
+   回滚到 revision 2: 追加 revision=4（未删除任何历史），当前 timeout_s=45，revision 总数 4
+
+⑥ 审计：修订表只追加（谁 / 何时 / 哪项 / 从什么改成什么 / 为什么 / 审批单号）
+   rev  cfg_ver  timeout_s  time      actor  reason              approval_no
+   1    1        45         06:11:41  seed   初始导入                
+   2    3        45         06:11:41  alice  发布 v3 配置结构          CHG-2026-1201
+   3    3        120        06:11:41  bob    压测调高超时              CHG-2026-1202
+   4    3        45         06:11:41  bob    超时引起投诉，回滚           CHG-2026-1203
+   拒绝改写历史修订: ERROR [P0001] config_revision 只追加，不允许 UPDATE
+完成

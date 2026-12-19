@@ -1,0 +1,30 @@
+=== 远程清理记录（2026-12-18，root@189.24.91.75）===
+清理目标只包含本轮资源：容器 luban646-qdrant、目录 /root/luban646-20261218、临时文件 /tmp/luban646-body.json、镜像 qdrant/qdrant:v1.12.4。
+未触碰服务器上其他任务的容器与镜像（例如已有 golang:1.24.5-alpine 保持不动）。
+
+--- 删除容器
+$ docker rm -f luban646-qdrant
+（命令返回后核对：docker ps -a 中无 luban646 容器）
+
+--- 删除临时文件与工作目录
+$ rm -f /tmp/luban646-body.json
+tmp_done
+$ timeout 40 rm -rf /root/luban646-20261218
+rm_exit=0
+
+--- 删除镜像（先确认无其他容器占用）
+$ docker rmi qdrant/qdrant:v1.12.4
+Untagged: qdrant/qdrant:v1.12.4
+Deleted: sha256:241edb9d7778327516ef218f8c74e1bd61b5ea42cd4f193cb8d0896199705636
+rmi_ok
+
+--- 最终残留核对
+$ test ! -e /root/luban646-20261218 && echo DIR_REMOVED; test ! -e /tmp/luban646-body.json && echo TMP_REMOVED
+DIR_REMOVED
+TMP_REMOVED
+$ docker ps -a --format "{{.Names}}" | grep luban646; echo ps_grep_exit=$?
+ps_grep_exit=1
+$ docker images --format "{{.Repository}}:{{.Tag}}" | grep -x "qdrant/qdrant:v1.12.4"; echo img_grep_exit=$?
+img_grep_exit=1
+
+结论：luban646 容器、工作目录、临时文件、qdrant/qdrant:v1.12.4 镜像均已清理，无残留。

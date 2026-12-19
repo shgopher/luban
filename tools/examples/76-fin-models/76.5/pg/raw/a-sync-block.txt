@@ -1,0 +1,58 @@
+### A1 主库建 probe 表并打开同步复制
+CREATE TABLE
+ALTER SYSTEM
+ALTER SYSTEM
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+
+### A2 主库确认备库处于 sync
+-[ RECORD 1 ]----+------------
+application_name | walreceiver
+state            | streaming
+sync_state       | sync
+sync_priority    | 1
+
+### A3 停掉备库
+### A4 同步模式下写入：会话设置 statement_timeout=5s
+ pid | wait_event 
+-----+------------
+ 184 | SyncRep
+(1 row)
+
+ pg_cancel_backend 
+-------------------
+ t
+(1 row)
+
+WARNING:  canceling wait for synchronous replication due to user request
+DETAIL:  The transaction has already committed locally, but might not have been replicated to the standby.
+SET
+INSERT 0 1
+### A5 降级：清空 synchronous_standby_names，改为异步
+ALTER SYSTEM
+ pg_reload_conf 
+----------------
+ t
+(1 row)
+
+INSERT 0 1
+ id |          note          
+----+------------------------
+  1 | sync-with-standby-down
+  2 | after-degrade-async
+(2 rows)
+
+### A6 重新启动备库并追平
+-[ RECORD 1 ]----+------------
+application_name | walreceiver
+state            | streaming
+sync_state       | async
+
+ id |          note          
+----+------------------------
+  1 | sync-with-standby-down
+  2 | after-degrade-async
+(2 rows)
+

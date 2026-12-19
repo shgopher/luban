@@ -3,7 +3,7 @@
 // 分页按关系表的创建序 seq 做快照：snapshot_seq = 开始时最大 seq，分页 seq > cursor AND seq <= snapshot_seq。
 // 为什么不用 max(follower_id)：follower_id 不是创建序——新粉丝是已有用户之后关注作者，
 // 其 id 可以任意（多半落在旧上界之内），id 游标越过就漏写、不设 id 上界又会把新关系写进历史帖。
-// 粉丝源用内存有序切片模拟；收件箱写真实 Redis（127.0.0.1:16393）。
+// 粉丝源用内存有序切片模拟；收件箱写真实 Redis（默认 127.0.0.1:16393，可用 LUBAN703_REDIS_ADDR 改）。
 package main
 
 import (
@@ -19,7 +19,6 @@ import (
 )
 
 const (
-	addr           = "127.0.0.1:16393"
 	userUniverse   = 2000000 // 用户池 1..200 万
 	totalFollowers = 1000000 // 其中 100 万人关注了作者
 	newFollowers   = 500     // 扩散期间新增关注
@@ -27,7 +26,7 @@ const (
 	ratePerSec     = 50000
 	fetchLatency   = 300 * time.Microsecond
 	feedID         = "feed:000000009001" // 与出流侧 member 编码一致：12 位补零
-	bucketMs       = 1000 // 峰值速率取样窗口改成 1s，避免 100ms 桶把令牌桶的突发放大
+	bucketMs       = 1000                // 峰值速率取样窗口改成 1s，避免 100ms 桶把令牌桶的突发放大
 )
 
 type relation struct {
@@ -47,13 +46,21 @@ type runStats struct {
 	unfollowedHit int
 }
 
+func envOr(k, def string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return def
+}
+
 func main() {
 	ctx := context.Background()
+	addr := envOr("LUBAN703_REDIS_ADDR", "127.0.0.1:16393")
 	rdb := redis.NewClient(&redis.Options{Addr: addr, PoolSize: 8})
 	defer rdb.Close()
 	info, _ := rdb.Info(ctx, "server").Result()
-	fmt.Printf("# env: macOS arm64, Go %s, Redis %s, date=%s\n",
-		runtime.Version(), grep(info, "redis_version:"), time.Now().Format("2006-01-02 15:04:05"))
+	fmt.Printf("# env: %s/%s, Go %s, Redis %s, date=%s\n",
+		runtime.GOOS, runtime.GOARCH, runtime.Version(), grep(info, "redis_version:"), time.Now().Format("2006-01-02 15:04:05"))
 	fmt.Printf("# scenario: 粉丝=%d page=%d 限速=%.0f 行/秒 每页拉取=%s 注入失败=0.3%%/批（首次失败后重试一次）\n",
 		totalFollowers, pageSize, float64(ratePerSec), fetchLatency)
 

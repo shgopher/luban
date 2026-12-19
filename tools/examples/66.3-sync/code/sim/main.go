@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"runtime"
 	"sort"
 	"strings"
 )
@@ -696,7 +697,7 @@ func main() {
 	}
 	sort.Slice(lat, func(i, j int) bool { return lat[i] < lat[j] })
 
-	fmt.Printf("环境: macOS 15.6 / Apple M1 / Go 1.27.1 / seed=%d / 虚拟 5 分钟 + 收敛阶段\n", seed)
+	fmt.Printf("环境: %s/%s / %s / seed=%d / 虚拟 5 分钟 + 收敛阶段\n", runtime.GOOS, runtime.GOARCH, runtime.Version(), seed)
 	fmt.Printf("配置: %d 设备 × %d 会话, 消息 %d 条, 推送丢包 %.0f%%, 同步失败 %.0f%%, 通道重复 %.0f%%\n",
 		len(s.devices), len(convIDs), convMsgs, pushLoss*100, syncLoss*100, dupRate*100)
 	fmt.Println()

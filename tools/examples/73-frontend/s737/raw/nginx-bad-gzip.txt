@@ -1,0 +1,17 @@
+== nginx: nginx version: nginx/1.27.4 | config: nginx.bad-gzip.conf
+-- /index.html
+   raw(no Accept-Encoding) wire=1286
+   gzip wire=372
+   encoding=Content-Encoding: gzip
+   cache-control=Cache-Control: no-cache
+-- /static/app.75c8f5bf.js
+   raw(no Accept-Encoding) wire=282990
+   gzip wire=282990
+   encoding=none
+   cache-control=Cache-Control: public, max-age=31536000, immutable
+-- /static/app.dea8731e.css
+   raw(no Accept-Encoding) wire=22106
+   gzip wire=22106
+   encoding=none
+   cache-control=Cache-Control: public, max-age=31536000, immutable
+-- revalidate with ETag: js status=304 html status=304

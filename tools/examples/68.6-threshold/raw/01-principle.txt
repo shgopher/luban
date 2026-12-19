@@ -1,0 +1,10 @@
+== 原理版（远程 Ubuntu Docker / golang:1.27.1-bookworm / --network none）==
+$ docker run --rm --network none -v "$PWD":/w -w /w golang:1.27.1-bookworm \
+    sh -c 'GO111MODULE=on go run ./principle'
+go version go1.27.1 linux/amd64
+阈值=0.30 FP=6 FN=0 通过率=20% 成本=120
+阈值=0.50 FP=4 FN=0 通过率=40% 成本=80
+阈值=0.70 FP=2 FN=1 通过率=70% 成本=340
+阈值=0.90 FP=0 FN=2 通过率=100% 成本=600
+最低成本阈值=0.50 成本=80
+PRINCIPLE_RC=0

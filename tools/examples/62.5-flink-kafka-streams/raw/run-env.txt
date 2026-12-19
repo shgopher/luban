@@ -1,0 +1,19 @@
+# 62.5 验证环境与版本
+
+验证日期：2026-12-18（数据里写死的事件时间是 2026-12-17 10:00:00 +08:00，复跑结果与运行日期无关）
+
+## 原理版（Go）
+
+- 机器：远程 Ubuntu 服务器（Ubuntu 24.04.1 LTS，x86_64，1 核 1.9 GiB，Docker 29.10.2）
+- 镜像：`golang:1.27.1-bookworm`（`go version go1.27.1 linux/amd64`）
+- 原始输出：`raw/principle-output.txt`
+
+## 生产版（Flink SQL + Kafka Streams）
+
+- 机器：本地 Docker Desktop（macOS 15.6，Apple Silicon arm64，Docker 29.9.2，虚拟机 8 CPU / 4 GiB）
+- 镜像（钉死版本）：
+  - `apache/kafka:3.7.0`
+  - `flink:1.20.6-scala_2.12-java11`
+  - `eclipse-temurin:21-jdk`（只用于 `javac` 编译）
+- 连接器：`flink-sql-connector-kafka-3.4.0-1.20.jar`（Maven Central，运行时下载，不入库）
+- 为什么生产版在本地跑：远程服务器只有 1 核，当时与其它任务并行、负载很高，Flink SQL 的 `SELECT 1` 都要约 2.5 分钟；原理版 Go 程序在远程跑通，生产版退到本地 Docker。

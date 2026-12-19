@@ -1,0 +1,8 @@
+== 高基数反例：把 user_id 放进标签（500 个用户） ==
+  /metrics 中 tenant_user_requests_total 序列数: 500
+  Prometheus TSDB head_series 总数: 577
+  关闭标签并回滚配额后 /admin: quota=false userlabel=false
+  回滚说明：quota=0 关闭租户限额只保留共享池；userlabel=0 停止发射 user 标签
+  服务容器状态: Up About a minute
+  -- 服务日志末尾 --
+listening :18080, quota=off, userlabel=off

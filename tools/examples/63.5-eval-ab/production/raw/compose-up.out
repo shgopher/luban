@@ -1,0 +1,23 @@
+$ docker compose up -d
+ Network production_default Creating 
+ Network production_default Created 
+ Container production-redis-1 Creating 
+ Container production-redis-1 Created 
+ Container production-ab-service-1 Creating 
+ Container production-ab-service-1 Created 
+ Container production-prometheus-1 Creating 
+ Container production-prometheus-1 Created 
+ Container production-redis-1 Starting 
+ Container production-redis-1 Started 
+ Container production-ab-service-1 Starting 
+ Container production-ab-service-1 Started 
+ Container production-prometheus-1 Starting 
+ Container production-prometheus-1 Started 
+$ chmod 644 prometheus/*.yml && docker compose restart prometheus
+ Container production-prometheus-1 Restarting 
+ Container production-prometheus-1 Started 
+$ docker compose ps
+NAME                      IMAGE                     COMMAND                  SERVICE      CREATED          STATUS          PORTS
+production-ab-service-1   production-ab-service     "abservice"              ab-service   25 seconds ago   Up 23 seconds   127.0.0.1:38080->8080/tcp
+production-prometheus-1   prom/prometheus:v2.55.1   "/bin/prometheus --c…"   prometheus   25 seconds ago   Up 2 seconds    127.0.0.1:39090->9090/tcp
+production-redis-1        redis:7.4.12-alpine       "docker-entrypoint.s…"   redis        26 seconds ago   Up 24 seconds   127.0.0.1:36379->6379/tcp

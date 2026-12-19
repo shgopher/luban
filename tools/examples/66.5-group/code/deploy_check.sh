@@ -1,6 +1,6 @@
 #!/bin/bash
 # 66.5 生产落地：群聊的 Redis 数据面「可抄 / 可验 / 可退」命令序列
-# 前置：redis-server 8.10.2 已起在 16385 端口（见 run_all.sh 头部）
+# 前置：redis:8.10.2 已起在 16385 端口（见 README 的 docker run 命令）
 set -u
 R="redis-cli -p 16385"
 cd "$(dirname "$0")"
@@ -17,7 +17,7 @@ echo
 
 echo "## 2) 群时间线：单群单 key，score = 群内单调 seq（消息只存一份）"
 $R del tl:g1 >/dev/null
-$R zadd tl:g1 1001 "msg:1001|hello" 1002 "msg:1002|world" 1003 "msg:1003|again"
+$R zadd tl:g1 1001 "msg:1001|hello" 1002 "msg:1002|world" 1003 "msg:1003|again" 1004 "msg:1004|after-join"
 $R zrange tl:g1 0 -1 withscores
 echo
 
@@ -30,9 +30,10 @@ echo -n "zcard="; $R zcard inbox:u1
 echo -n "ttl="; $R ttl inbox:u1
 echo
 
-echo "## 4) join_seq：新成员 u9 入群时记水位，只能看到 1003 之后的消息"
+echo "## 4) join_seq：新成员 u9 入群时记水位 1003，只应看到 seq > 1003 的消息"
 $R hset group:g1:member:u9 join_seq 1003
 $R hget group:g1:member:u9 join_seq
+echo -n "u9 按 join_seq 拉取条数 -> "; $R zrangebyscore tl:g1 "(1003" +inf | wc -l
 echo
 
 echo "## 5) 已读聚合：Lua 去重 + 计数；先算一次 zrange 拿到待读消息"
@@ -43,16 +44,23 @@ echo -n "u2 首次已读 -> "; $R --eval read.lua readset:msg1 cnt:msg1 , u2
 echo -n "发送者看到已读人数 -> "; $R hget cnt:msg1 read
 echo
 
-echo "## 6) 可退：大群阈值开关（扇出 P99 > 200ms 或成员数 > 阈值 → 切读扩散）"
+echo "## 6) 可退：大群阈值开关切读扩散，确认后改回写扩散完成回滚"
 $R set group:g1:strategy read
-echo -n "当前策略 -> "; $R get group:g1:strategy
+echo -n "切读扩散后策略 -> "; $R get group:g1:strategy
+$R set group:g1:strategy write
+echo -n "回滚后策略 -> "; $R get group:g1:strategy
 echo
 
-echo "## 7) 失败形态：对 string 类型 key 做 ZADD 必须报 WRONGTYPE（不是静默失败）"
+echo "## 7) 失败路径 1：对 string 类型 key 做 ZADD 报 WRONGTYPE（不是静默失败）"
 $R set tl:bad "not-a-zset"
 $R zadd tl:bad 1 x
 echo
 
-echo "## 8) 抽样核对：写扩散区里 u1 的收件箱与群时间线尾部"
+echo "## 8) 失败路径 2：回滚/补拉忘了 join_seq，新成员看到入群前历史"
+echo -n "错误做法(不检查 join_seq)可见条数 -> "; $R zrange tl:g1 0 -1 | wc -l
+echo -n "正确做法(只拉 seq > 1003)可见条数 -> "; $R zrangebyscore tl:g1 "(1003" +inf | wc -l
+echo
+
+echo "## 9) 抽样核对：写扩散区里 u1 的收件箱与群时间线尾部"
 $R zrange inbox:u1 0 -1 withscores
 $R zrange tl:g1 -1 -1 withscores

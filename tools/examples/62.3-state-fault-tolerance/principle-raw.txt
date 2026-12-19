@@ -1,0 +1,34 @@
+== 对齐 checkpoint（aligned）==
+1) ch0 送来 e0..e3，处理
+   状态 A=3 B=1 已处理 4 条
+2) ch0 的 barrier 到了：对齐模式堵住 ch0，等 ch1 的 barrier
+3) 等待期间 ch0 又送来 e4、e5：不能处理，放进缓冲
+   状态不变 A=3 B=1 缓冲 2 条
+4) ch1 送来 f0..f3，处理
+   状态 A=5 B=3 已处理 8 条
+5) ch1 的 barrier 也到了：两边到齐，拍快照
+   快照：状态 A=5 B=3 offset=(4,4)，没有在途数据
+6) 快照写完，继续：先处理缓冲 e4、e5，再处理剩下的
+   最终 A=8 B=8 共处理 16 条
+  恢复：状态回到 A=5 B=3 ，再从 offset=(4,4) 重放源里剩下的 8 条，最终 A=8 B=8 
+
+== 非对齐 checkpoint（unaligned）==
+1) ch0 送来 e0..e3，处理
+   状态 A=3 B=1 已处理 4 条
+2) ch0 的 barrier 到了：非对齐不等 ch1，立刻拍快照
+   此刻 ch1 的 f0..f3 已经发出、还没处理 —— 它们就是「在途数据」
+   快照：状态 A=3 B=1 + 在途 4 条（f0..f3），offset=(4,4)
+3) 不堵 ch0，继续处理：先 f0..f3，再 e4..e7、f4..f7
+   ch1 的 barrier 到了：快照已经拍过，只做个标记，不重拍
+   最终 A=8 B=8 共处理 16 条
+  恢复：状态回到 A=3 B=1 ，先补算快照里的在途 4 条 → A=5 B=3 ，再从 offset=(4,4) 重放源里剩下的 8 条，最终 A=8 B=8 
+
+== 无 checkpoint ==
+  崩溃后内存状态归零：A=0 B=0
+  源能倒带：从 0 重算 16 条；socket 这类不能倒带的源：16 条直接丢
+
+== 对比 ==
+mode       snapshot                   from-snap  replay     final
+aligned    A=5 B=3                    0          8          A=8 B=8
+unaligned  A=3 B=1 + inflight 4       4          8          A=8 B=8
+none       -                          0          0          A=0 B=0

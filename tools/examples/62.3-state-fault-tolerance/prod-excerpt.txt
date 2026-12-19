@@ -1,0 +1,69 @@
+# 62.3 生产版实测关键回显（2026-12-17 远程 Ubuntu 24.04 + Docker 29.10.2，Flink 1.20.6）
+# 来源：docker logs luban623-jm / luban623-tm（原日志已随试验目录清理，这里是关键行摘录）
+
+--- JM：checkpoint 完成记录（节选）---
+2026-12-17 20:16:07,594 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Completed checkpoint 1 for job 17b1674dc503f69f0c9bde098cd00b1c (26112 bytes, checkpointDuration=39407 ms, finalizationTime=771 ms).
+2026-12-17 20:16:15,468 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Completed checkpoint 2 for job 17b1674dc503f69f0c9bde098cd00b1c (29688 bytes, checkpointDuration=5313 ms, finalizationTime=1551 ms).
+2026-12-17 20:17:20,614 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Completed checkpoint 14 for job 17b1674dc503f69f0c9bde098cd00b1c (36322 bytes, checkpointDuration=2471 ms, finalizationTime=26 ms).
+2026-12-17 20:21:30,812 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Completed checkpoint 19 for job 17b1674dc503f69f0c9bde098cd00b1c (38031 bytes, checkpointDuration=2268 ms, finalizationTime=18 ms).
+
+--- JM：20:17:53 kill TM 后，20:17:55 从 Checkpoint 14 开始恢复 ---
+2026-12-17 20:17:53,599 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job state-fault-demo-v1 (17b1674dc503f69f0c9bde098cd00b1c) switched from state RUNNING to RESTARTING.
+2026-12-17 20:17:55,795 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Restoring job 17b1674dc503f69f0c9bde098cd00b1c from Checkpoint 14 @ 1797538638117 for 17b1674dc503f69f0c9bde098cd00b1c located at file:/ckp/checkpoints/17b1674dc503f69f0c9bde098cd00b1c/chk-14.
+2026-12-17 20:21:23,311 INFO  org.apache.flink.contrib.streaming.state.restore.RocksDBIncrementalRestoreOperation [] - Restored previous incremental files status in backend with range [0, 127] in operator KeyedProcessOperator_20ba6b65f97481d5570070de90e4e791_(1/1): backend uuid 80d3f001-8e17-4e6b-9065-a01fecf5e342, last checkpoint id 14.
+
+--- TM：杀 TM 前最后几行 ---
+SOURCE emitted lines=170 offset=170
+OUT> STATE A=88
+OUT> COUNT A=89
+SOURCE snapshot offset=177
+OUT> STATE B=88
+OUT> COUNT B=89
+OUT> COUNT A=90
+SOURCE emitted lines=180 offset=180
+OUT> COUNT B=90
+OUT> STATE A=90
+OUT> COUNT A=91
+OUT> STATE B=90
+OUT> COUNT B=91
+
+--- TM：新 TM 注册后，从 Checkpoint 14 恢复 ---
+SOURCE restored offset=177
+OUT> STATE B=88
+OUT> STATE A=89
+OUT> COUNT B=89
+OUT> COUNT A=90
+OUT> COUNT B=90
+OUT> COUNT A=91
+
+--- savepoint 与回滚 ---
+Savepoint completed. Path: file:/ckp/savepoints/v1/savepoint-17b167-e00ac590ed22
+2026-12-17 20:23:51,401 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Starting job c02483d253278741be9ff149c00e03f2 from savepoint file:/ckp/savepoints/v1/savepoint-17b167-e00ac590ed22 ()
+2026-12-17 20:23:51,616 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Restoring job c02483d253278741be9ff149c00e03f2 from Savepoint 31 @ 0 for c02483d253278741be9ff149c00e03f2 located at file:/ckp/savepoints/v1/savepoint-17b167-e00ac590ed22.
+2026-12-17 20:25:39,791 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Starting job 2452781491e232e67bd4dc585ac732f8 from savepoint file:/ckp/savepoints/v1/savepoint-17b167-e00ac590ed22 ()
+2026-12-17 20:25:39,866 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Restoring job 2452781491e232e67bd4dc585ac732f8 from Savepoint 31 @ 0 for 2452781491e232e67bd4dc585ac732f8 located at file:/ckp/savepoints/v1/savepoint-17b167-e00ac590ed22.
+# v2（--version v2，输出 +1000）
+SOURCE restored offset=302
+OUT> STATE A=1151
+OUT> STATE B=1151
+OUT> COUNT A=1152
+OUT> COUNT B=1152
+# v1 回滚（同一 savepoint，--version v1）
+SOURCE restored offset=302
+OUT> STATE A=151
+OUT> STATE B=151
+OUT> COUNT A=152
+OUT> COUNT B=152
+
+--- 失败路径一：checkpoint 目录只读（flink run 退出码 1，完整输出见 fail-readonly.txt）---
+org.apache.flink.client.program.ProgramInvocationException: The main method caused an error: Failed to execute job 'state-fault-demo-v1'.
+Caused by: java.util.concurrent.CompletionException: org.apache.flink.util.FlinkRuntimeException: Failed to create checkpoint storage at checkpoint coordinator side.
+Caused by: org.apache.flink.util.FlinkRuntimeException: Failed to create checkpoint storage at checkpoint coordinator side.
+Caused by: java.io.IOException: Failed to create directory for shared state: file:/ckp/readonly/ckp/2383fa5d66067d8a36fc0f8221d40e8e/shared
+
+--- 失败路径二：checkpoint 目录不共享（换 TM 后恢复失败，完整摘录见 fail-unshared.txt）---
+2026-12-17 20:41:25,595 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Restoring job 564d14a57c0c0d44a4e4f0806015f13d from Checkpoint 22 @ 1797540043098 for 564d14a57c0c0d44a4e4f0806015f13d located at file:/tmp/ckp/564d14a57c0c0d44a4e4f0806015f13d/chk-22.
+Caused by: org.apache.flink.util.FlinkException: Could not restore keyed state backend for KeyedProcessOperator_20ba6b65f97481d5570070de90e4e791_(1/1) from any of the 1 provided restore options.
+Caused by: org.apache.flink.runtime.state.BackendBuildingException: Caught unexpected exception.
+Caused by: java.io.IOException: java.io.FileNotFoundException: /tmp/ckp/564d14a57c0c0d44a4e4f0806015f13d/shared/4a661ba6-f5e7-4f77-9a1b-884813952761 (No such file or directory)
+2026-12-17 20:41:54,007 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job state-fault-demo-v1 (564d14a57c0c0d44a4e4f0806015f13d) switched from state FAILING to FAILED.

@@ -1,0 +1,114 @@
+=== 0. 生产环境 ===
+Docker version 29.10.2, build 57d3ebd
+宿主机: Linux 6.8.0-48-generic  1 vCPU  1968MB
+镜像: mwader/static-ffmpeg:7.1=a8090df5f560  bluenviron/mediamtx:1.22.1=6f34ff2cb70d  nginx:1.26-alpine=1eadbb078203
+
+=== 1. 启动接入层 MediaMTX（RTMP 1935→宿主 39935，自带 HLS 8888→39888）===
+2026/12/18 07:44:34 INF [RTMP] started with listener on :1935 (TCP/RTMP)
+2026/12/18 07:44:34 INF [HLS] started with listener on :8888 (TCP/HTTP)
+
+=== 2. 启动分发层 nginx（39080→80，只读挂 HLS 目录）===
+nginx 版本: nginx version: nginx/1.26.3
+
+=== 3. 推流端：ffmpeg 循环推 640x360 H.264+AAC 到 rtmp://luban666-mtx:1935/live/demo ===
+[07:44:42] MediaMTX 日志（接入成功）:
+2026/12/18 07:44:41 INF [path live/demo] stream is available and online, 2 tracks (H264, MPEG-4 Audio)
+2026/12/18 07:44:41 INF [RTMP] [conn 172.22.0.4:60578] is publishing to path 'live/demo'
+2026/12/18 07:44:41 INF [HLS] [muxer live/demo] created automatically
+2026/12/18 07:44:41 INF [HLS] [muxer live/demo] is converting into HLS, 2 tracks (H264, MPEG-4 Audio)
+
+=== 4. 转码端：MediaMTX 拉流 → 一次解码两档 360p/180p → HLS 切到 nginx 目录 ===
+[07:44:47] 启动转码→nginx 能取到含 2 片的 360p 播放列表: 1（等待 4s）
+--- master.m3u8（经 nginx :39080）---
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-STREAM-INF:BANDWIDTH=510400,RESOLUTION=640x360,CODECS="avc1.42c01e,mp4a.40.2"
+360p/index.m3u8
+
+#EXT-X-STREAM-INF:BANDWIDTH=235400,RESOLUTION=320x180,CODECS="avc1.42c00d,mp4a.40.2"
+180p/index.m3u8
+
+--- 360p/index.m3u8 前 12 行 ---
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-TARGETDURATION:2
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:2.000000,
+#EXT-X-PROGRAM-DATE-TIME:2026-12-18T07:44:47.116+0000
+seg_000.ts
+#EXTINF:2.000000,
+#EXT-X-PROGRAM-DATE-TIME:2026-12-18T07:44:49.116+0000
+seg_001.ts
+--- ffprobe 经 nginx 拉 360p HLS ---
+h264,640,360
+aac
+
+h264,640,360
+--- 首片 360p ffprobe（经 nginx HTTP）---
+h264,640,360
+aac
+
+h264,640,360
+--- 转码端日志（失败/警告若有）---
+HandShake: client signature does not match!
+[vost#0:0/libx264 @ 0x79f4d43d3040] Multiple -pix_fmt options specified for stream 0, only the last option '-pix_fmt yuv420p' will be used.
+[vost#0:2/libx264 @ 0x79f4d4320600] Multiple -pix_fmt options specified for stream 2, only the last option '-pix_fmt yuv420p' will be used.
+--- MediaMTX 自带 HLS（:39888）也可独立播放 ---
+h264,640,360
+aac
+
+=== 5. 失败路径 A：同一路径第二路推流 ===
+第二路推流退出码=255；输出（前 6 行）:
+WriteN, RTMP send error 104 (136 bytes)
+WriteN, RTMP send error 32 (39 bytes)
+WriteN, RTMP send error 9 (42 bytes)
+[aost#0:1/aac @ 0x7570d4584380] Error submitting a packet to the muxer: Operation not permitted
+    Last message repeated 1 times
+[out#0/flv @ 0x7570d4580ac0] Error muxing a packet
+MediaMTX 对重复推流的日志:
+2026/12/18 07:44:41 INF [HLS] [muxer live/demo] created automatically
+2026/12/18 07:44:41 INF [HLS] [muxer live/demo] is converting into HLS, 2 tracks (H264, MPEG-4 Audio)
+2026/12/18 07:44:43 INF [RTMP] [conn 172.22.0.5:35592] opened
+2026/12/18 07:44:43 INF [RTMP] [conn 172.22.0.5:35592] is reading from path 'live/demo', 2 tracks (H264, MPEG-4 Audio)
+2026/12/18 07:44:55 INF [HLS] [session 781ac650] created by 172.22.0.6:47608
+2026/12/18 07:44:55 INF [HLS] [session 781ac650] is reading from muxer 'live/demo'
+2026/12/18 07:44:58 INF [RTMP] [conn 172.22.0.6:35510] opened
+2026/12/18 07:44:59 INF [RTMP] [conn 172.22.0.6:35510] closed: someone is already publishing to path 'live/demo'
+
+=== 6. 失败路径 B：转码进程被杀后，边缘 HLS 停更，接入层自带 HLS 仍可播 ===
+边缘 HLS 4s 前: #EXT-X-MEDIA-SEQUENCE:4 片数=6 末条=seg_009.ts
+边缘 HLS 5s 后: #EXT-X-MEDIA-SEQUENCE:4 片数=6 末条=seg_009.ts
+接入层自带 HLS 5s 后仍可 ffprobe:
+h264,640,360
+aac
+--- nginx 404（不存在的档位）---
+GET /720p/index.m3u8 → HTTP 404
+--- 错误路径 HLS 请求状态码 ---
+GET /live/demo/index.m3u8 (MediaMTX HLS) → HTTP 302
+GET /nosuch/index.m3u8 (MediaMTX HLS) → HTTP 302
+http://luban666-mtx:8888/nosuch/index.m3u8: Server returned 5XX Server Error reply
+
+=== 7. 回退：把转码切成 -c copy 直通，重新出 HLS（/direct） ===
+[07:45:21] 启动直通→边缘能取到含 2 片的播放列表: 1（耗时 6s）
+#EXTM3U
+#EXT-X-VERSION:6
+#EXT-X-TARGETDURATION:2
+#EXT-X-MEDIA-SEQUENCE:0
+#EXT-X-INDEPENDENT-SEGMENTS
+#EXTINF:2.000000,
+seg_000.ts
+#EXTINF:2.000000,
+--- 直通首片 ffprobe ---
+h264,640,360
+aac
+
+--- 直通容器日志 ---
+HandShake: client signature does not match!
+
+=== 8. 容器状态 ===
+luban666-transcode-copy	Up 7 seconds	mwader/static-ffmpeg:7.1
+luban666-push	Up 44 seconds	mwader/static-ffmpeg:7.1
+luban666-nginx	Up 46 seconds	nginx:1.26-alpine
+luban666-mtx	Up 49 seconds	bluenviron/mediamtx:1.22.1
+=== PROD DONE 2026-12-18T07:45:23Z ===

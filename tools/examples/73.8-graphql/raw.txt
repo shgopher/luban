@@ -9,7 +9,7 @@
 --- C1 错误装在 200 里（id=missing）：注意 HTTP 状态行
 {"errors":[{"message":"user not found: missing","path":["user"],"locations":[{"line":1,"column":3}]}],"data":null}
 HTTP=200
---- C2 深度超限（6 层 > 5）
+--- C2 深度超限（8 层 > 5）
 {"errors":[{"message":"query depth 8 exceeds limit 5 at .orders.user.friends.friends.friends.friends.friends.id"}],"data":null}
 HTTP=400
 --- C3 成本超限（first:100 + friends 嵌套）
@@ -18,7 +18,7 @@ HTTP=400
 --- C4 introspection 被拒
 {"errors":[{"message":"introspection (__schema/__type) is disabled in production"}],"data":null}
 HTTP=400
---- C5 未知字段：同样 200 + errors
+--- C5 未知字段：护栏在执行前拦成 400
 {"errors":[{"message":"validate: input:1:25: Cannot query field "bogus" on type "Order".
 "}]}
 

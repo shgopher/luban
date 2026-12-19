@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="780" viewBox="0 0 1000 780" role="img" aria-labelledby="title desc">
+  <title id="title">第 66 章 即时通信与音视频：六节如何连成一条从连上到看见的链路</title>
+  <desc id="desc">六节关系：先让连接挂在网关上（66.1 长连接网关），消息才能经五段接力不丢不重地送达（66.2 消息可靠投递），多台设备才能靠每设备游标对齐（66.3 多端同步）；实时通话把信令和媒体分开并按人数选 P2P/SFU/MCU（66.4 音视频传输）；群聊在单聊之上放大成员数，按规模选写扩散/混合/读扩散（66.5 群聊扩散）；直播把实时画面转码切成 HLS 分发（66.6 流媒体处理）。每格标出能在六笔账程序里复算的数字：路由查询 2 次/3 次，每连接 29,405 B，10 万连接 2.8 GiB；重发幂等 m-1，游标 2→2→3；全量 14.29 MiB 对 1h 增量 415 KiB，分界 63,461 条；9 人 SFU 出口 216 Mbps 是 1v1 的 36 倍；1 万人群写扩散 10,021 条命令、P99 714ms；g3 标准差 0.707、TARGET 3，g4 TARGET 4，预读省 0.89 秒。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="780" rx="14"/>
+  <text class="t" x="24" y="40">第 66 章 即时通信与音视频：六节如何连成一条链路</text>
+  <text class="st" x="24" y="64">从「连上」到「看见」：每格给一个可在六笔账里复算的数（与 66.1–66.6 原理版同一组输入）</text>
+
+  <!-- 约束 -->
+  <rect class="top" x="20" y="82" width="960" height="56" rx="10"/>
+  <text class="head" x="38" y="106">约束：连接有状态 · 网络会丢会重 · 设备不止一台 · 画面要求实时</text>
+  <text class="body" x="38" y="126">先让连接落在网关上，再谈消息、同步、通话、群聊、直播；每往下一步，规模和成本结构就换一次主角</text>
+
+  <!-- Row 1: 66.1 -> 66.2 -> 66.3 -->
+  <g>
+    <rect class="card" x="20" y="162" width="300" height="238" rx="10"/>
+    <text class="num" x="36" y="186">66.1 · 长连接网关</text>
+    <text class="head" x="36" y="210">10 万条连接挂在哪</text>
+    <text class="body" x="36" y="234">三级查找：本机连接 → 本地缓存 → 共享路由表</text>
+    <text class="body" x="36" y="256">10 条消息只查共享表 2 次；失效后多查 1 次</text>
+    <text class="body" x="36" y="278">每连接 29,405 B 堆 + 2 goroutine + 1 fd</text>
+    <text class="numtext" x="36" y="304">10 万连接 2.8 GiB；64KB 缓冲 15 GiB</text>
+    <text class="body" x="36" y="330">重连风暴：固定 1s 1000/s → 退避 526/s</text>
+    <text class="body" x="36" y="352">限速 500/s：收 510/254/2，拒 3 个，2.6s 恢复</text>
+    <text class="body" x="36" y="374">本地缓存 1000 条消息 1 次 Redis GET vs 1000 次</text>
+    <text class="body" x="36" y="392">排空迁移（drain）五步，切流不丢在途消息</text>
+  </g>
+  <path class="line" d="M 320 281 L 338 281"/>
+
+  <g>
+    <rect class="card" x="342" y="162" width="300" height="238" rx="10"/>
+    <text class="num" x="358" y="186">66.2 · 消息可靠投递</text>
+    <text class="head" x="358" y="210">消息怎么不丢不重</text>
+    <text class="body" x="358" y="234">五段接力：上行 → 路由 → 收件箱 → 推送 → 确认</text>
+    <text class="body" x="358" y="256">上行幂等：重发 m-1 返回同一条，rows=2</text>
+    <text class="body" x="358" y="278">连续前缀游标：到 2→0，到 1→2，到 3→3</text>
+    <text class="numtext" x="358" y="304">ACK：逐条 10,521 帧（重复 5.21%）</text>
+    <text class="body" x="358" y="330">批量 562 帧（重复 12.18%）；窗口 127 帧（51.61%）</text>
+    <text class="body" x="358" y="352">收件箱 5000 条 14.629ms vs 扫表 10 万条 56ms</text>
+    <text class="body" x="358" y="374">指针 103 B/条；500 人群全离线 51,500 B/条</text>
+    <text class="body" x="358" y="392">ACK 迟到的取舍：重复可接受，漏不可接受</text>
+  </g>
+  <path class="line" d="M 642 281 L 660 281"/>
+
+  <g>
+    <rect class="card" x="664" y="162" width="316" height="238" rx="10"/>
+    <text class="num" x="680" y="186">66.3 · 多端同步</text>
+    <text class="head" x="680" y="210">三台设备为什么对不上</text>
+    <text class="body" x="680" y="234">每设备游标 + 服务端单调 seq；推叫醒、拉补全</text>
+    <text class="body" x="680" y="256">五条不变量 I1–I5：不丢 / 不重 / 不乱序…</text>
+    <text class="body" x="680" y="278">已读取 max：上报 4 后再报 2，仍是 4</text>
+    <text class="numtext" x="680" y="304">10,000 条 × 3 设备：缺失 0，P99 17,845ms</text>
+    <text class="body" x="680" y="330">全量 14.29 MiB vs 1h 增量 415 KiB（35.3×）</text>
+    <text class="body" x="680" y="352">分界 63,461 条 ≈ 35.3h；3 天 206.31% → 快照</text>
+    <text class="body" x="680" y="374">拉取放大 3.28×，同步失败 42.2%，仍收敛</text>
+    <text class="body" x="680" y="392">游标 7 天过期后，只能全量快照重建</text>
+  </g>
+
+  <!-- 下行箭头 -->
+  <path class="line" d="M 500 400 L 500 422"/>
+
+  <!-- Row 2: 66.4, 66.5, 66.6 -->
+  <g>
+    <rect class="card" x="20" y="428" width="306" height="240" rx="10"/>
+    <text class="num" x="36" y="452">66.4 · 音视频传输</text>
+    <text class="head" x="36" y="476">一通打不通的视频电话</text>
+    <text class="body" x="36" y="500">信令（控制）与媒体（UDP/RTP）分开走</text>
+    <text class="body" x="36" y="522">SDP 协商 → ICE 找路 → TURN 兜底转发</text>
+    <text class="body" x="36" y="544">10 条信令 → 2 通；重复 answer 409</text>
+    <text class="numtext" x="36" y="570">9 人 SFU 出口 216 Mbps（1v1 的 36×）</text>
+    <text class="body" x="36" y="596">9 人 MCU 54 Mbps（8.50 元/h）vs SFU 68.04 元/h</text>
+    <text class="body" x="36" y="618">P2P N=4 每人上行 9 Mbps；16 人 SFU 720 Mbps</text>
+    <text class="body" x="36" y="640">弱网：先降码率 → NACK/FEC → 降分辨率 → 仅音频</text>
+    <text class="body" x="36" y="660">NACK 5% 丢包：381/400 → 399/400</text>
+  </g>
+  <path class="line" d="M 326 548 L 344 548"/>
+
+  <g>
+    <rect class="card" x="348" y="428" width="304" height="240" rx="10"/>
+    <text class="num" x="364" y="452">66.5 · 群聊扩散</text>
+    <text class="head" x="364" y="476">一条群消息要写几份</text>
+    <text class="body" x="364" y="500">群时间线 1 份 + 每人收件箱指针（不存正文）</text>
+    <text class="body" x="364" y="522">写扩散 W / 混合 H / 读扩散 R</text>
+    <text class="body" x="364" y="544">4 成员×3 消息：W=21/15、H=9/3、R=3/3</text>
+    <text class="numtext" x="364" y="570">1 万人群 W 10,021 条命令/条、P99 714ms</text>
+    <text class="body" x="364" y="596">10 万人群 P99 2.91s；H 只随在线人数涨</text>
+    <text class="body" x="364" y="618">N*=0.4/(m×c)≈2350 → 保守 2000 人</text>
+    <text class="body" x="364" y="640">编码悬崖：保留 20→1000 条，内存 226×</text>
+    <text class="body" x="364" y="660">已读：P2 5,001,000 条命令 57.0s vs AGG 1,003/1.27s</text>
+  </g>
+  <path class="line" d="M 652 548 L 670 548"/>
+
+  <g>
+    <rect class="card" x="674" y="428" width="306" height="240" rx="10"/>
+    <text class="num" x="690" y="452">66.6 · 流媒体处理</text>
+    <text class="head" x="690" y="476">直播开播了，观众还黑屏</text>
+    <text class="body" x="690" y="500">五段链路：采集编码 → 推流 → 接入 → 转码 → 切片</text>
+    <text class="body" x="690" y="522">协议定延迟下限：WebRTC &lt;500ms、HLS 3–30s</text>
+    <text class="body" x="690" y="544">g3 1.5s GOP → 1.5/3.0 交替，std 0.707</text>
+    <text class="numtext" x="690" y="570">g3/g4 TARGET 抬到 3/4（目标 2）</text>
+    <text class="body" x="690" y="596">硬编只省编码：67.1 → 33.2 CPU 秒（2.02×）</text>
+    <text class="body" x="690" y="618">预读：2.76s → zerolatency 1.87s（省 0.89s）</text>
+    <text class="body" x="690" y="640">720p@2.5Mbps：1.125 GB/观众·h ≈ 0.22 元</text>
+    <text class="body" x="690" y="660">先定 GOP，再让切片取 GOP 的整数倍</text>
+  </g>
+
+  <!-- 底部说明 -->
+  <text class="note" x="20" y="700">读图两条：越往后走，成本越不从 CPU 出——66.1 看内存与 fd，66.4 看出口带宽，66.6 看 CPU 秒与 CDN 流量；越往右走，规模越大——单聊 → 群聊 → 万人群 → 直播观众。</text>
+  <text class="note" x="20" y="724">数字来源：66.1–66.6 各节 2026-12-18 的实测回显；六行汇总见本章「六笔账：让机器算一遍」（tools/examples/66-overview/main.go）。</text>
+  <text class="note" x="20" y="748">复现：cd tools/examples/66-overview &amp;&amp; go run main.go（或在 Ubuntu + Docker 里用 golang:1.27.1-bookworm，--network none 断网跑）。</text>
+</svg>

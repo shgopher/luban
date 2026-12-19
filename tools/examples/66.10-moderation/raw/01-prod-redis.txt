@@ -1,0 +1,33 @@
+## 1) 审核队列：Redis Stream 收消息，消费组读一条并 ACK
+xlen -> 2；pending -> 1
+## 2) 滑动窗口反垃圾：u2 在 60s 窗口内发同文，阈值 2（第 3 条被拒）
+第 1 条 -> 1
+第 2 条 -> 2
+第 3 条 -> -1
+封禁开关 block:u2 -> 1，ttl -> 86400
+## 3) 举报工单状态机：open → reviewed → acted → appeal=upheld
+工单 -> reviewed action=delete+mute24h appeal=upheld
+## 4) 合规证据链：3 条记录哈希串联，与原理版 h1/h2/h3 同源
+h1=4ce3f9c269a9
+h2=37e3bf3775e6
+h3=4b58d236b39f
+## 5) 篡改检测：改第 2 条记录后重算，在 index=2 断裂
+校验结果 -> 在第 2 条发现不一致
+## 6) 留存与 legal hold：默认 180 天（15552000s），hold 不设过期
+archive:m1 ttl -> 15552000（>0 表示会过期）
+archive:m2 ttl -> -1（-1 表示永不过期，legal_hold=1）
+## 6b) 存储代价：留存记录与审计链键的内存（Redis 8.10.2，MEMORY USAGE 口径）
+MEMORY USAGE archive:m1 -> 48 B；audit:events -> 449 B；rl:u2 -> 57 B
+## 7) E2EE 边界：密文消息跳过明文扫描，只写元数据与举报入口
+m5 e2ee=1 → 明文扫描=跳过，入队原因=用户举报(u3)
+## 8) 失败路径 1：消费者读了一条但没 ACK（崩溃）→ pending 留在队列里
+未 ACK 前 pending -> 1
+认领并 ACK 后 pending -> 0
+## 9) 失败路径 2：审核不可用时 shadow / enforce 两档
+shadow 模式：消息放行但记录（delivered+recorded）
+enforce 模式：命中规则直接拒收（reject）
+## 10) 可退开关：mod:mode enforce → shadow（先影子跑，再放量）
+当前模式 -> enforce
+回滚后模式 -> shadow
+== cleanup check ==
+no luban6610 containers

@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="720" viewBox="0 0 980 720" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0369a1"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="720" fill="#f8fafc"/>
+  <text x="490" y="34" text-anchor="middle" font-size="21" font-weight="700" fill="#0f172a">69.3 海量连接与消息：一条消息从设备到落库，哪里会放大</text>
+  <text x="490" y="56" text-anchor="middle" font-size="13" fill="#64748b">连接数是存量（连了多少台），消息速率是流量（每秒多少条）；放大发生在 broker 之后，不在连接上</text>
+
+  <!-- 设备 -->
+  <rect x="40" y="84" width="210" height="150" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="60" y="110" font-size="15" font-weight="700" fill="#0c4a6e">设备（100 万台）</text>
+  <text x="60" y="134" font-size="12.5" fill="#1e3a5f">遥测：30s 一次 → 3.3 万条/秒</text>
+  <text x="60" y="156" font-size="12.5" fill="#1e3a5f">事件：低频、突发（告警/开门）</text>
+  <text x="60" y="178" font-size="12.5" fill="#1e3a5f">心跳：60s 一次 → 1.7 万包/秒</text>
+  <text x="60" y="200" font-size="12.5" fill="#1e3a5f">命令：下行，等回执（QoS 1）</text>
+  <text x="60" y="222" font-size="12" fill="#475569">三类消息走三条通道，不混一个队列</text>
+
+  <!-- 设备 -> broker -->
+  <line x1="250" y1="130" x2="330" y2="130" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+  <text x="290" y="120" text-anchor="middle" font-size="11.5" fill="#0369a1">上行</text>
+  <line x1="330" y1="190" x2="250" y2="190" stroke="#b45309" stroke-width="1.8" marker-end="url(#arrowOrange)"/>
+  <text x="290" y="208" text-anchor="middle" font-size="11.5" fill="#b45309">下行</text>
+
+  <!-- Broker -->
+  <rect x="332" y="84" width="230" height="150" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="352" y="110" font-size="15" font-weight="700" fill="#4c1d95">broker（Mosquitto / EMQX）</text>
+  <text x="352" y="134" font-size="12.5" fill="#3b1d6e">只做一件事：按主题把消息</text>
+  <text x="352" y="154" font-size="12.5" fill="#3b1d6e">转发给订阅者（topic 匹配）</text>
+  <text x="352" y="178" font-size="12.5" fill="#3b1d6e">普通订阅：每个订阅者一份</text>
+  <text x="352" y="198" font-size="12.5" fill="#3b1d6e">$share/&lt;组&gt;/&lt;主题&gt;：组内只给一个</text>
+  <text x="352" y="220" font-size="12" fill="#475569">$SYS 指标：入站 / 出站 / 每秒负载</text>
+
+  <!-- 上行放大：1 x M -->
+  <line x1="562" y1="120" x2="640" y2="120" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="600" y="108" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">1 条 × M 个</text>
+
+
+  <rect x="642" y="84" width="298" height="150" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="662" y="110" font-size="15" font-weight="700" fill="#78350f">上行 fan-out：1 条入站变成 M 条投递</text>
+  <text x="662" y="134" font-size="12.5" fill="#78350f">规则引擎 · 告警 · 时序库 · App 各订阅一份</text>
+  <text x="662" y="156" font-size="12.5" fill="#78350f">M = 4 → 入站 1 条，投递 4 条（放大 4 倍）</text>
+  <text x="662" y="178" font-size="12.5" fill="#78350f">实测：50 个订阅者 × 2000 条入站</text>
+  <text x="662" y="198" font-size="12.5" fill="#78350f">= 10 万条投递（见实测表）</text>
+  <text x="662" y="220" font-size="12" fill="#475569">对策：能合并的遥测先合并，别让每个消费者各收一份原文</text>
+
+  <!-- broker -> 落库 -->
+  <line x1="791" y1="234" x2="791" y2="292" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="800" y="268" font-size="11.5" fill="#475569">批量写 500–5000 点/批</text>
+
+  <!-- 落库 -->
+  <rect x="642" y="294" width="298" height="92" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="662" y="320" font-size="14.5" font-weight="700" fill="#14532d">落库：把「写多」变成「批量写」</text>
+  <text x="662" y="342" font-size="12.5" fill="#14532d">30s 一次遥测 → 28.8 亿点/天</text>
+  <text x="662" y="362" font-size="12.5" fill="#14532d">压缩后 2–5 B/点 → 5.8–14.4 GB/天</text>
+  <text x="662" y="380" font-size="12" fill="#475569">批越大吞吐越高，崩溃丢得也越多</text>
+
+  <!-- 下行群控 -->
+  <rect x="40" y="290" width="522" height="170" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="60" y="316" font-size="15" font-weight="700" fill="#7f1d1d">下行群控：1 条命令 × N 台设备 = N 条投递（放大 N 倍）</text>
+  <text x="60" y="340" font-size="12.5" fill="#7f1d1d">全量 100 万台：1 条入站 = 100 万条投递；不设预算就会打满 broker 的 CPU</text>
+  <text x="60" y="362" font-size="12.5" fill="#7f1d1d">对策：分批 + 限速（令牌桶）→ 100 台、每拍 40 条 = 40+40+20，共 3 拍</text>
+  <text x="60" y="384" font-size="12.5" fill="#7f1d1d">网关用共享订阅 $share/gw/… 分组：每条只给组内一个实例（实测 8 条 → 4/4）</text>
+  <text x="60" y="406" font-size="12.5" fill="#7f1d1d">失败路径：漏写 $share/ → 16 次投递；主题多一层 → 0 条</text>
+  <text x="60" y="428" font-size="12" fill="#475569">命令通道必须有：命令 ID（幂等键）· 超时时间 · 执行结果上报 · 状态机</text>
+  <text x="60" y="448" font-size="12" fill="#475569">共享订阅只解决「多个消费者分摊」，不解决「每设备一条」的放大</text>
+
+  <!-- 底部：控制放大的三个手段 -->
+  <rect x="40" y="492" width="900" height="120" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+  <text x="60" y="518" font-size="15" font-weight="700" fill="#0f172a">控制放大的三个手段（各管一段，不能互相替代）</text>
+  <text x="60" y="544" font-size="13" fill="#0f172a">① 分路：遥测 / 事件 / 命令 / 群控 四条通道分开（判据：这条消息丢了，谁赔）</text>
+  <text x="60" y="568" font-size="13" fill="#0f172a">② 合并：边缘把 1000 条遥测合并成 1 条（实测 54000 → 18464 字节，省 65.8%）；事件和命令不要合</text>
+  <text x="60" y="592" font-size="13" fill="#0f172a">③ 限放大：共享订阅分摊消费者 · 群控分批 + 令牌桶 · 边缘聚合 / 降采样 · 背压时先定「丢谁」</text>
+
+  <text x="490" y="654" text-anchor="middle" font-size="12.5" fill="#64748b">原理版（Go）：用订阅表 + 共享组轮转 + 每拍预算把这三件事算成 3 / 8 / 40+40+20 条投递；生产版：mosquitto 2.0.18 实测共享订阅、$SYS 指标、失败路径与配置回滚</text>
+  <text x="490" y="678" text-anchor="middle" font-size="12.5" fill="#64748b">先算「峰值条/秒 × 单条成本」，再谈要几台 broker、几个分区、多大的批量</text>
+</svg>

@@ -1,7 +1,7 @@
 #!/bin/bash
 # 73.8 生产版实验矩阵。输出留存到 raw.txt。
-BIN=/tmp/gql738
-cd /Users/shgopher/Desktop/family/luban/tools/examples/73.8-graphql
+cd "$(dirname "$0")"
+BIN="${BIN:-$PWD/gql738}"
 
 start() {  # start <flags...>：起服务
   pkill -f gql738 2>/dev/null; sleep 0.4
@@ -46,13 +46,13 @@ echo "== 实验 C：护栏"
 start -preload=true -latency 1
 echo "--- C1 错误装在 200 里（id=missing）：注意 HTTP 状态行"
 post -d "$Q_MISSING" -w "\nHTTP=%{http_code}\n"
-echo "--- C2 深度超限（6 层 > 5）"
+echo "--- C2 深度超限（8 层 > 5）"
 post -d "$Q_DEEP" -w "\nHTTP=%{http_code}\n"
 echo "--- C3 成本超限（first:100 + friends 嵌套）"
 post -d "$Q_WIDE" -w "\nHTTP=%{http_code}\n"
 echo "--- C4 introspection 被拒"
 post -d "$Q_INTROSPECTION" -w "\nHTTP=%{http_code}\n"
-echo "--- C5 未知字段：同样 200 + errors"
+echo "--- C5 未知字段：护栏在执行前拦成 400"
 post -d "$Q_UNKNOWN_FIELD" -w "\nHTTP=%{http_code}\n"
 stop
 
@@ -83,5 +83,37 @@ echo "REST 请求次数=$((1+N))（1 次 /rest/orders + $N 次 /rest/users/...�
 echo "下游计数=$(curl -s --noproxy '*' 'http://127.0.0.1:18090/downstats')"
 echo "对照：同样 20 条订单 + 20 个下单人，GraphQL 一次请求（实验 A）=${T_A}s / 实验 B=${T_B}s"
 stop
+
+echo
+echo "== 实验 G：墙钟时间为什么不差 —— gqlgen 并发解析列表字段（-latency 30）"
+Q_G='{ "query": "{ orders(first: 20) { id user { name } } }" }'
+start -preload=false -latency 30
+curl -s -o /dev/null --noproxy "*" -X POST -H "content-type: application/json" -d "$Q_G" http://127.0.0.1:18090/graphql
+curl -s -o /dev/null --noproxy "*" "http://127.0.0.1:18090/downstats?reset=1"
+T_G1=$(curl -s -o /dev/null -w "%{time_total}" --noproxy "*" -X POST -H "content-type: application/json" -d "$Q_G" http://127.0.0.1:18090/graphql)
+S_G1=$(curl -s --noproxy "*" "http://127.0.0.1:18090/downstats")
+stop
+start -preload=true -latency 30
+curl -s -o /dev/null --noproxy "*" -X POST -H "content-type: application/json" -d "$Q_G" http://127.0.0.1:18090/graphql
+curl -s -o /dev/null --noproxy "*" "http://127.0.0.1:18090/downstats?reset=1"
+T_G2=$(curl -s -o /dev/null -w "%{time_total}" --noproxy "*" -X POST -H "content-type: application/json" -d "$Q_G" http://127.0.0.1:18090/graphql)
+S_G2=$(curl -s --noproxy "*" "http://127.0.0.1:18090/downstats")
+echo "Q=$Q_G"
+echo "裸 resolver（20 次下游 × 30ms）：time=${T_G1}s   下游计数=$S_G1   ← 20 个 resolver 并发跑，墙钟 ≈ 1 次调用"
+echo "批量合并（1 次下游 × 30ms）：  time=${T_G2}s   下游计数=$S_G2"
+stop
+
+echo
+echo "== 实验 H：gqlgen 默认行为对照（/graphql/raw 直通，无护栏）"
+start -preload=true -latency 1
+rawpost() { curl -s "$@" --noproxy "*" -X POST -H "content-type: application/json" http://127.0.0.1:18090/graphql/raw; }
+echo "未知字段："
+rawpost -d "$Q_UNKNOWN_FIELD" -w "\nHTTP=%{http_code}\n"
+echo "__schema："
+rawpost -d "$Q_INTROSPECTION" -w "\nHTTP=%{http_code}\n"
+echo "执行期业务错误（user not found）："
+rawpost -d "$Q_MISSING" -w "\nHTTP=%{http_code}\n"
+stop
+
 pkill -f gql738 2>/dev/null
 echo done

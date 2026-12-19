@@ -1,0 +1,43 @@
+== 1. 数据驻留路由：有映射的按租户落 region ==
+route tenant=t-001 → region=cn-north-1 residency_class=domestic
+route tenant=t-002 → region=eu-central-1 residency_class=gdpr
+== 2. 无 region 映射的租户：fail-closed 拒绝，不默认落主 region ==
+route tenant=t-404 拒绝（fail-closed）：tenant_region 无映射，不默认落主 region
+== 3. 客服跨租户读取，没带工单号：拒绝并记审计 ==
+cross-read 拒绝：跨租户操作必须带工单号（actor=cs-agent tenant=t-001）
+== 4. 客服跨租户读取，带工单号：放行并记审计 ==
+cross-read 放行：actor=cs-agent tenant=t-001 ticket=T-2026-0099
+读 t-001 id=1（来源 records）→ 成功：email=user-00001@t-001.example amount=200
+== 5. 按租户查审计：t-002 的完整操作链 ==
+id   ts(UTC)   actor    action           ticket         result
+1    06:10:37  ops-a    read                            ok
+6    06:18:01  ops-a    read                            error
+7    06:18:31  ops-a    read                            ok
+8    06:20:31  ops-a    read                            ok
+12   06:24:49  ops-a    shred_plan                      ok
+13   06:24:53  ops-a    shred_request    T-2026-0042    ok
+14   06:24:56  ops-a    read                            denied
+15   06:24:58  ops-a    shred_cancel                    ok
+16   06:24:59  ops-a    read                            ok
+17   06:25:01  ops-a    shred_request    T-2026-0043    ok
+18   06:25:03  ops-a    delete_execute                  ok
+19   06:25:07  ops-a    inspect_backup                  ok
+20   06:26:02  ops-a    shred_finalize                  ok
+21   06:26:06  ops-a    read                            denied
+22   06:26:08  ops-a    inspect_backup                  denied
+25   06:33:56  ops-a    route                           ok
+合计 tenant=t-002 审计事件 16 条（查询按 tenant_id 过滤）
+== 6. 全局审计（最近 12 条） ==
+17   ops-a    t-002   shred_request    T-2026-0043    ok
+18   ops-a    t-002   delete_execute                  ok
+19   ops-a    t-002   inspect_backup                  ok
+20   ops-a    t-002   shred_finalize                  ok
+21   ops-a    t-002   read                            denied
+22   ops-a    t-002   inspect_backup                  denied
+23   ops-a    t-001   read                            ok
+24   ops-a    t-001   route                           ok
+25   ops-a    t-002   route                           ok
+26   ops-a    t-404   route                           denied
+27   cs-agent t-001   cross_read                      denied
+28   cs-agent t-001   cross_read       T-2026-0099    ok
+GOV_DONE

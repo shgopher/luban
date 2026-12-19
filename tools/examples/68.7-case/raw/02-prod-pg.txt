@@ -1,0 +1,196 @@
+== 0. 版本 ==
+                                            version                                             
+------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+
+== 1. 建表 ==
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE INDEX
+CREATE TABLE
+CREATE FUNCTION
+
+== 2. 案件聚合：6 条线索 → 4 个案件（同主体 + 创建后 30 分钟内并入）==
+ c1 
+----
+  1
+(1 row)
+
+ c1_again 
+----------
+        1
+(1 row)
+
+ c2 
+----
+  2
+(1 row)
+
+ c3 
+----
+  3
+(1 row)
+
+ c1_still 
+----------
+        1
+(1 row)
+
+ c4_new 
+--------
+      4
+(1 row)
+
+ id | subject_id | signals | opened | merge_window |  due  
+----+------------+---------+--------+--------------+-------
+  1 | u1001      |       3 | 10:00  | 10:00–10:30  | 14:00
+  2 | u1002      |       1 | 10:05  | 10:05–10:35  | 14:05
+  3 | u1003      |       1 | 10:07  | 10:07–10:37  | 14:07
+  4 | u1001      |       1 | 11:30  | 11:30–12:00  | 15:30
+(4 rows)
+
+
+== 3. 工作台认领：A 认领 C1 成功，B 再认领被拒（0 行）==
+ id | status  | assignee | version 
+----+---------+----------+---------
+  1 | claimed | A        |       1
+(1 row)
+
+UPDATE 1
+INSERT 0 1
+ id | status | assignee 
+----+--------+----------
+(0 rows)
+
+UPDATE 0
+BEGIN
+ id | subject_id | status  
+----+------------+---------
+  2 | u1002      | pending
+(1 row)
+
+ROLLBACK
+
+== 4. 处置：A 对 C1 作出 deny，并执行 2 条动作（freeze_account + lower_limit）==
+ id |      kind      | target | status 
+----+----------------+--------+--------
+  1 | freeze_account | u1001  | active
+  2 | lower_limit    | u1001  | active
+(2 rows)
+
+INSERT 0 2
+ id | status  
+----+---------
+  1 | decided
+(1 row)
+
+UPDATE 1
+INSERT 0 1
+ active_actions 
+----------------
+              2
+(1 row)
+
+
+== 5. 申诉受理：T-1001 建单；同一案件重复申诉被唯一索引拦住 ==
+ id | ticket_no | status 
+----+-----------+--------
+  1 | T-1001    | open
+(1 row)
+
+INSERT 0 1
+ id |  status   
+----+-----------
+  1 | appealing
+(1 row)
+
+UPDATE 1
+INSERT 0 1
+ERROR:  duplicate key value violates unique constraint "appeals_one_open_per_case"
+DETAIL:  Key (case_id)=(1) already exists.
+ ticket_no | status | total_appeals 
+-----------+--------+---------------
+ T-1001    | open   |             1
+(1 row)
+
+
+== 6. 独立复核：原审核员 A 不能复核自己的案件（0 行），B 复核结论=成立 ==
+ ticket_no | status | reviewer 
+-----------+--------+----------
+(0 rows)
+
+UPDATE 0
+ ticket_no | status | reviewer |      resolved_at       
+-----------+--------+----------+------------------------
+ T-1001    | upheld | B        | 2026-12-19 13:30:00+08
+(1 row)
+
+UPDATE 1
+INSERT 0 1
+
+== 7. 处置回滚：先看事务中途失败整笔作废，再正式回滚 2 条动作 ==
+BEGIN
+UPDATE 2
+ERROR:  division by zero
+ROLLBACK
+ status | count 
+--------+-------
+ active |     2
+(1 row)
+
+BEGIN
+ id |      kind      |   status    
+----+----------------+-------------
+  1 | freeze_account | rolled_back
+  2 | lower_limit    | rolled_back
+(2 rows)
+
+UPDATE 2
+INSERT 0 1
+ id | status |       closed_at        
+----+--------+------------------------
+  1 | closed | 2026-12-19 13:30:00+08
+(1 row)
+
+UPDATE 1
+COMMIT
+ id 
+----
+(0 rows)
+
+UPDATE 0
+
+== 8. 统计与 SLA（固定观察时刻 as_of=2026-12-19 15:00+08）==
+ backlog | closed | overdue | overdue_pct 
+---------+--------+---------+-------------
+       3 |      1 |       2 |        66.7
+(1 row)
+
+ handling |    handling_min     
+----------+---------------------
+ 00:40    | 40.0000000000000000
+(1 row)
+
+ ticket_no |      appeal_min      | status | reviewer 
+-----------+----------------------+--------+----------
+ T-1001    | 150.0000000000000000 | upheld | B
+(1 row)
+
+ appeals | upheld | overturn_closed_pct | overturn_all_pct 
+---------+--------+---------------------+------------------
+       1 |      1 |               100.0 |             25.0
+(1 row)
+
+  at   |   actor    |  action  |  ref   |                         detail                         
+-------+------------+----------+--------+--------------------------------------------------------
+ 10:10 | A          | claim    | C1     | 认领成功
+ 10:40 | A          | decide   | C1     | deny；生成 2 条处置动作 active
+ 11:00 | user:u1001 | appeal   | T-1001 | 用户申诉：要求复核冻结
+ 13:30 | B          | uphold   | T-1001 | 复核成立，进入处置回滚
+ 13:30 | B          | rollback | C1     | 撤销 freeze_account、lower_limit 两条动作；工单 T-1001
+(5 rows)
+

@@ -1,0 +1,18 @@
+===ENV===
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+Docker version 29.10.2, build 57d3ebd
+go version go1.24.5 linux/amd64
+===RUN===
+GOFMT_LINES=0
+VET_OK
+第 69 章 物联网 · 五笔账（与 69.0–69.5 每节的原理版同一组输入）
+
+[1]  接入：离线 2 条 qos1 命令 + 1 条 qos0 保留 → 重连后 gw-persist 补发 2 + 保留 1（共 3 条）、gw-clean 0 + 保留 1（共 1 条）、gw-q0 0 + 保留 1（共 1 条）；qos2 发布遇订阅 0/1/2 → 取小 qos0/qos1/qos2
+[2]  影子：写 desired(power=true,target_temp=26) → version=1 delta=[power=true,target_temp=26]；设备上报 power=true,current_temp=23.5 → delta=[target_temp=26]；拿旧 version=1 再写 → 版本冲突：期望 1，实际 2
+[3]  消息：100 万设备 30s 上报=33333 条/s（28.8 亿点/天）；裸连接 886 B×100 万=886 MB（845.0 MiB，不含 TLS 与会话）；全量群控 1,000,000 条投递，按 20 万条/s 预算每分钟最多 12 次；fan-out 50：2,000 条入站→100,000 条投递（50×，405ms）；上行合并 1,000 条 54000 B→1 条 18464 B（34.2%，省 65.8%）；共享订阅 8 条命令→网关 4/4
+[4]  断网续传：fsync 21.2 ms/条 vs 页缓存 26.0 µs/条 → 815×（逐条约 47 条/s）；1000 条组提交 21.2 ms + 1000×26.0 µs = 47.2 ms → 约 21186 条/s；断网 3 天：500 条/s × WAL 约 319 B/条 × 259200 s = 41.3 GB（SQLite 约 274 B/条 → 35.6 GB，省 13.9%）
+[5]  OTA：30 MB=240000 kbit，NB-IoT 100 kbps→2400 s(40.0 min)、10 kbps→24000 s(6.67 h)；首批 1 万×1%=100 台、100 万×0.1%=1000 台；A/B 试启动失败 2 次 → active=A version=2.2.9，再升级成功 active=B version=2.3.0；改 1 字节 SHA256 6b1d4bfe→ff77dd78 不一致=false
+
+五行都来自同一套输入：从设备能不能连上、离线时命令算不算数，到消息放大、断网落盘与固件回滚，连成一条物联网业务链路。
+GO_RUN_RC=0

@@ -1,0 +1,25 @@
+== 1. 版权登记与指纹撞库（标题 vs 正文归一）==
+  登记 content=1 owner=401 指纹=121cd285f7ed
+  按标题算指纹：content2=2469095e3314 vs content1=121cd285f7ed 命中=false
+  按正文归一算指纹：content2=121cd285f7ed 命中=true 原登记 content=1 owner=401
+  尝试为 content2 登记同一指纹：被唯一约束拒绝（Duplicate entry）
+
+== 2. 侵权投诉 → 通知（48h 反通知窗口）→ 反通知通过恢复 ==
+  投诉#1 受理并通知：status=1(1=已通知) 距截止=48 小时 content2.state=1(1=在线)
+  截止前扫描到期投诉：下架 0 条，content2.state=1（反通知窗口内不下架）
+  10 个并发通过反通知：成功=1 次，counter.status=1(1=通过)，投诉#1.status=3(3=已恢复)，restore 日志=1 条，content2.state=1
+
+== 3. 没有反通知：截止后自动下架 ==
+  投诉#2 通知后：status=1，content4.state=1，截止前扫描下架=0 条
+  把截止时间改到 1 分钟前再扫描：到期下架 1 条，投诉#2.status=2(2=已下架)，content4.state=2(2=已下架)，takedown 日志=1 条
+
+== 4. 水印溯源：共享内容水印 vs 一人一码 ==
+  共享水印 wm:content:1 命中 2 个用户，无法唯一定位
+  泄露图水印=3c23fadf161d → 溯源 user=402 content=1（另一用户 code=cc1d76a1811c）
+
+== 5. 可退与处置日志：反通知通过恢复在线，全程可追溯 ==
+  log complaint=1 content=2 action=notice   operator=platform
+  log complaint=1 content=2 action=restore  operator=reviewer
+  log complaint=2 content=4 action=notice   operator=platform
+  log complaint=2 content=4 action=takedown operator=system
+  当前内容状态：content1=1 content2=1 content3=1 content4=2（1=在线 2=已下架）

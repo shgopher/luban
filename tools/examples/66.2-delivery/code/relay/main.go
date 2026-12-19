@@ -412,7 +412,11 @@ func fenwickInversions(a []int64) int64 {
 
 func main() {
 	t0 := time.Now()
-	rdb := redis.NewClient(&redis.Options{Addr: "127.0.0.1:16382"})
+	addr := os.Getenv("REDIS_ADDR")
+	if addr == "" {
+		addr = "127.0.0.1:16382"
+	}
+	rdb := redis.NewClient(&redis.Options{Addr: addr})
 	if err := rdb.Ping(ctx).Err(); err != nil {
 		fmt.Println("redis 不可用:", err)
 		os.Exit(1)

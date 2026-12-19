@@ -1,0 +1,13 @@
+$ docker exec luban636-redis redis-cli DEL luban636:stat:A luban636:stat:B
+2
+$ docker run ... IPS=1 EXPLORE=0.05 POS2_WEIGHT=0.3 RESET=1
+配置：IPS=true EXPLORE=0.05 POS2_WEIGHT=0.30 PREFIX=luban636
+第 1 轮：排序 B>A；累计曝光 A=2300 B=7700；估计 CTR A=10.00% B=5.00%
+第 2 轮：排序 A>B；累计曝光 A=10000 B=10000；估计 CTR A=10.00% B=5.00%
+第 3 轮：排序 A>B；累计曝光 A=17700 B=12300；估计 CTR A=10.00% B=5.00%
+第 4 轮：排序 A>B；累计曝光 A=25400 B=14600；估计 CTR A=10.00% B=5.00%
+第 5 轮：排序 A>B；累计曝光 A=33100 B=16900；估计 CTR A=10.00% B=5.00%
+最终：A 曝光 33100（66.2%），B 曝光 16900（33.8%）
+Redis 回读：A imp1=30800 imp2=2300 clk1=3080.0 clk2=69.0；B imp1=9200 imp2=7700 clk1=460.0 clk2=115.5
+护栏：单一物品曝光占比 66.2%（上限 70%）→ PASS
+EXIT=0

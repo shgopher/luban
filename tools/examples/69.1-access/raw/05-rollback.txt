@@ -1,0 +1,11 @@
+### 0. 回滚：把上一版配置拷回来并重启 broker
+$ cp /tmp/mosquitto.conf.bak /tmp/mosquitto.conf
+
+### 1. 回滚后匿名发布恢复
+$ docker exec luban691-mqtt mosquitto_pub -h 127.0.0.1 -t dev/1001/cmd -m after-rollback -q 1
+rc=0
+
+### 2. broker 日志里的重启与配置行
+1797588695: mosquitto version 2.0.18 starting
+1797588695: Config loaded from /tmp/mosquitto.conf.
+1797588695: mosquitto version 2.0.18 running

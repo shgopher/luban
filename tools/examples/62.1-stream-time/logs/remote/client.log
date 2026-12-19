@@ -1,0 +1,45 @@
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+WARNING: Unknown module: jdk.compiler specified to --add-exports
+Dec 17, 2026 8:04:53 PM org.jline.utils.Log logr
+WARNING: Unable to create a system terminal, creating a dumb terminal (enable debug logging for more information)
+[34;1m[INFO] Executing SQL from file.[0m
+
+Command history file path: /root/.flink-sql-history
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> 
+> CREATE TABLE events (
+>   id STRING,
+>   ts TIMESTAMP(3),
+>   WATERMARK FOR ts AS ts - INTERVAL '30' SECOND
+> ) WITH (
+>   'connector' = 'filesystem',
+>   'path' = '/data/events-30',
+>   'format' = 'csv',
+>   'source.monitor-interval' = '200 ms'
+> )[34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> 
+> CREATE TABLE out (
+>   win_start TIMESTAMP(3),
+>   win_end   TIMESTAMP(3),
+>   cnt       BIGINT
+> ) WITH ('connector' = 'print')[31;1m[ERROR] Could not execute SQL statement. Reason:
+org.apache.flink.sql.parser.impl.ParseException: Encountered "out" at line 2, column 14.
+Was expecting one of:
+    <BRACKET_QUOTED_IDENTIFIER> ...
+    <QUOTED_IDENTIFIER> ...
+    <BACK_QUOTED_IDENTIFIER> ...
+    <BIG_QUERY_BACK_QUOTED_IDENTIFIER> ...
+    <HYPHENATED_IDENTIFIER> ...
+    <IDENTIFIER> ...
+    <UNICODE_QUOTED_IDENTIFIER> ...[0m
+
+Shutting down the session...
+done.
+EXIT=0

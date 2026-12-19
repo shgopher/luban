@@ -1,0 +1,10 @@
+$ docker compose exec -T redis redis-cli SET ab:exp:63.5 \
+    '{"id":"reco-rank-v2","salt":"20261218","traffic_pct":10,"split_pct":50,"enabled":true}'
+OK
+# 约 1 秒后 ab-service 日志：
+config applied: id=reco-rank-v2 salt=20261218 traffic_pct=10 split_pct=50 enabled=true (exposure counters reset)
+
+$ curl -s 'http://127.0.0.1:38080/decide?uid=u000042'
+{"uid":"u000042","bucket":4632,"variation":"baseline","reason":"out_of_experiment","experiment":"reco-rank-v2","salt":"20261218"}
+$ curl -s 'http://127.0.0.1:38080/decide?uid=u000042'
+{"uid":"u000042","bucket":4632,"variation":"baseline","reason":"out_of_experiment","experiment":"reco-rank-v2","salt":"20261218"}

@@ -1,0 +1,11 @@
+== 正常读取 t-001 id=1 ==
+读 t-001 id=1（来源 records）→ 成功：email=user-00001@t-001.example amount=200
+== docker pause luban652-vault ==
+luban652-vault
+== KMS 不可用时读取 t-001 id=1 ==
+读 t-001 id=1（来源 records）→ 失败：解包 DEK 失败：Post "http://luban652-vault:8200/v1/transit/decrypt/tenant-dek-t-001": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+exit=1 elapsed_ms=14556
+== docker unpause luban652-vault ==
+luban652-vault
+== 恢复后读取 t-001 id=1 ==
+读 t-001 id=1（来源 records）→ 成功：email=user-00001@t-001.example amount=200

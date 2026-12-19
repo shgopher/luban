@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="760" viewBox="0 0 960 760" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="760" fill="#f8fafc"/>
+  <text x="480" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#0f172a">70.3 关注关系与扩散：一条发布怎么变成粉丝收件箱里的一行</text>
+  <text x="480" y="58" text-anchor="middle" font-size="12.5" fill="#64748b">关系表按 follower_id 分片；扩散按页做 seq 快照 + keyset 分页 + 幂等 ZADD + 限速；取关/删帖/审核走读时过滤</text>
+
+  <!-- ① 发布 -->
+  <rect x="70" y="82" width="380" height="76" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="90" y="108" font-size="15" font-weight="700" fill="#0c4a6e">① 作者发布：内容落库 + 写发件箱（同一事务）</text>
+  <text x="90" y="130" font-size="12.5" fill="#1e3a5f">事务：要么全成功、要么全回滚，不会出现「内容有了、任务没发」</text>
+  <text x="90" y="148" font-size="12.5" fill="#1e3a5f">返回 feed_id（如 feed:000000009001），后续都按它幂等</text>
+
+  <!-- ② 投递任务 -->
+  <rect x="510" y="82" width="380" height="76" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="530" y="108" font-size="15" font-weight="700" fill="#0c4a6e">② 投递扩散任务到队列</text>
+  <text x="530" y="130" font-size="12.5" fill="#1e3a5f">任务携带 feed_id、作者、发布时间；投递失败可重试</text>
+  <text x="530" y="148" font-size="12.5" fill="#1e3a5f">大 V 不走同步扩散：只写发件箱，读时由粉丝补拉</text>
+
+  <line x1="450" y1="120" x2="508" y2="120" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="700" y1="158" x2="700" y2="204" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- ③ worker -->
+  <rect x="70" y="206" width="820" height="196" rx="10" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.6"/>
+  <text x="90" y="232" font-size="15.5" font-weight="700" fill="#4c1d95">③ 扩散 worker：以「页」为推进单位（页大小 100 条关系）</text>
+
+  <rect x="90" y="248" width="180" height="82" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+  <text x="180" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">1. 拍快照</text>
+  <text x="180" y="291" text-anchor="middle" font-size="11.5" fill="#3b1d6e">snapshot = max(seq)</text>
+  <text x="180" y="309" text-anchor="middle" font-size="11.5" fill="#3b1d6e">发布瞬间的创建序上界</text>
+
+  <rect x="292" y="248" width="200" height="82" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+  <text x="392" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">2. keyset 分页</text>
+  <text x="392" y="291" text-anchor="middle" font-size="11.5" fill="#3b1d6e">seq &gt; cursor</text>
+  <text x="392" y="309" text-anchor="middle" font-size="11.5" fill="#3b1d6e">AND seq &lt;= snapshot</text>
+
+  <rect x="514" y="248" width="172" height="82" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+  <text x="600" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">3. 令牌桶限速</text>
+  <text x="600" y="291" text-anchor="middle" font-size="11.5" fill="#3b1d6e">每行消耗 1 个令牌</text>
+  <text x="600" y="309" text-anchor="middle" font-size="11.5" fill="#3b1d6e">补充 5 万行/秒（上限）</text>
+
+  <rect x="708" y="248" width="162" height="82" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.2"/>
+  <text x="789" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#4c1d95">4. pipeline ZADD</text>
+  <text x="789" y="291" text-anchor="middle" font-size="11.5" fill="#3b1d6e">一批命令一次往返</text>
+  <text x="789" y="309" text-anchor="middle" font-size="11.5" fill="#3b1d6e">同 member 幂等</text>
+
+  <line x1="270" y1="289" x2="290" y2="289" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="492" y1="289" x2="512" y2="289" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="686" y1="289" x2="706" y2="289" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <text x="90" y="358" font-size="12.5" fill="#3b1d6e">• 整页写失败重试 ≤ 3 次；失败仍不停机丢数据：保留游标 cursor，修复后从游标续跑</text>
+  <text x="90" y="378" font-size="12.5" fill="#3b1d6e">• 快照外的关注（seq &gt; snapshot）不补历史帖；期间取关的粉丝照写，出流时按关系状态过滤</text>
+
+  <!-- data stores -->
+  <rect x="70" y="430" width="400" height="102" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="90" y="456" font-size="14.5" font-weight="700" fill="#14532d">MySQL 8.4.3：关系表 follow（按 follower_id 哈希分片）</text>
+  <text x="90" y="478" font-size="12" fill="#14532d">UNIQUE(follower_id, followee_id) 挡重复关注；state=1 / deleted_at 软删</text>
+  <text x="90" y="498" font-size="12" fill="#14532d">seq 是全局创建序：同时做扩散快照与分页游标（不用 created_at）</text>
+  <text x="90" y="518" font-size="12" fill="#14532d">关注列表 = 单分片前缀扫；粉丝列表 = 8 分片散射或双表</text>
+
+  <rect x="510" y="430" width="380" height="102" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="530" y="456" font-size="14.5" font-weight="700" fill="#7f1d1d">Redis 8.10.2：收件箱 ZSET inbox:&lt;follower_id&gt;</text>
+  <text x="530" y="478" font-size="12" fill="#7f1d1d">member = feed:&lt;12 位补零&gt;（同一 member 重复 ZADD 不新增行）</text>
+  <text x="530" y="498" font-size="12" fill="#7f1d1d">score = 时间戳（毫秒）：按时间倒序取最新 Feed</text>
+  <text x="530" y="518" font-size="12" fill="#7f1d1d">ZREMRANGEBYRANK 裁剪到 1000 条，防内存无限涨</text>
+
+  <line x1="200" y1="430" x2="200" y2="404" stroke="#15803d" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+  <text x="208" y="422" font-size="11.5" fill="#15803d">每页查 100 个粉丝</text>
+  <line x1="640" y1="404" x2="640" y2="428" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#arrowRed)"/>
+  <text x="648" y="422" font-size="11.5" fill="#b91c1c">批量写 100 个收件箱</text>
+
+  <!-- ④ 读路径 -->
+  <rect x="70" y="566" width="520" height="96" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="90" y="592" font-size="14.5" font-weight="700" fill="#78350f">④ 出流（读路径）：ZREVRANGE 取收件箱 → 逐条读时过滤</text>
+  <text x="90" y="614" font-size="12" fill="#78350f">过滤三件事：关系是否有效（state=0）、帖子是否已删、审核状态是否可见</text>
+  <text x="90" y="634" font-size="12" fill="#78350f">取关/删帖/审核不回删收件箱：读时一次判断，换写时零删除</text>
+  <text x="90" y="652" font-size="12" fill="#78350f">刚关注立刻可见：读路径合并关注对象的发件箱尾部（或关注后补写最近 N 条）</text>
+
+  <!-- 失败与可退 -->
+  <rect x="620" y="566" width="270" height="96" rx="8" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+  <text x="640" y="590" font-size="14" font-weight="700" fill="#0f172a">失败与可退</text>
+  <text x="640" y="610" font-size="11.5" fill="#334155">WRONGTYPE → 重试 3 次 → 停机保留游标</text>
+  <text x="640" y="627" font-size="11.5" fill="#334155">修复 DEL 坏 key 后从游标续跑（不丢不重）</text>
+  <text x="640" y="644" font-size="11.5" fill="#334155">大 V 突发 → mode=pull，读时合并发件箱</text>
+  <text x="640" y="660" font-size="11.5" fill="#334155">收件箱涨 → 裁剪到 1000 条</text>
+
+  <line x1="640" y1="532" x2="400" y2="564" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 流程箭头 ③->④ -->
+  <line x1="330" y1="532" x2="330" y2="564" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="180" y="552" font-size="11.5" fill="#64748b">读路径不是 worker 的下一步，而是用户刷新时的入口</text>
+</svg>

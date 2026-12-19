@@ -1,0 +1,43 @@
+== broker 版本 ==
+mosquitto version 2.0.18
+
+== 设备代理日志 ==
+$ docker logs luban692-a1
+agent D-1001 已连接，订阅 dev/D-1001/cmd（初始 cfg=v1 busy=false）
+$ docker logs luban692-a2
+agent D-1002 已连接，订阅 dev/D-1002/cmd（初始 cfg=v1 busy=true）
+
+== 运维控制台 ==
+$ /bin/ops -role=ops -broker luban692-mosq:1883
+[69.2-remoteops] 运维控制台启动，已订阅 dev/+/reply
+
+== 1) 远程配置 v2 下发到 3 台在线设备 + 同一 req 重复下发幂等 ==
+  D-1001 cfg-2-D-1001 -> cfg_ack version=v2 duplicate=false ok=true
+  D-1002 cfg-2-D-1002 -> cfg_ack version=v2 duplicate=false ok=true
+  D-1003 cfg-2-D-1003 -> cfg_ack version=v2 duplicate=false ok=true
+  D-1001 重复 cfg-2-D-1001 -> cfg_ack duplicate=true version=v2（未重复应用）
+
+== 2) 远程诊断：D-1001 分 2 片上传并校验；D-1004 离线超时重试仍失败 ==
+  D-1001 diag-1 -> chunks=2 bytes=59 sha256=35619b2a94f9…
+  D-1001 重组校验：收到 2 片，内容="boot ok; rssi=-61; temp=23.5; door=1; reset_reason=power_on"，sha256 一致=true
+  D-1004 diag-2 -> 等待 0 条回复（超时）
+  D-1004 diag-2r 重试 -> 等待 0 条回复（超时，标记 failed 进入重试队列）
+
+== 3) 远程重启：同一 req 幂等，升级中的设备拒绝 ==
+  D-1001 rb-1 第 1 次 -> ok=true executed=true duplicate=false
+  D-1001 rb-1 第 2 次 -> ok=true executed=false duplicate=true
+  D-1002 rb-2 -> ok=false error=busy_ota
+
+== 4) 灰度 v3 到 4 台：1 台离线 → 失败率 25% > 20% → 熔断回滚 v2 ==
+  D-1001 cfg-3-D-1001 -> cfg_ack version=v3 ok=true
+  D-1002 cfg-3-D-1002 -> cfg_ack version=v3 ok=true
+  D-1003 cfg-3-D-1003 -> cfg_ack version=v3 ok=true
+  D-1004 cfg-3-D-1004 -> timeout [FAIL]
+  批次失败率 1/4=25%（阈值 20%）
+  → 熔断：向已成功的 [D-1001 D-1002 D-1003] 回滚到 v2
+  D-1001 rollback-D-1001 -> cfg_ack version=v2（已回滚）
+  D-1002 rollback-D-1002 -> cfg_ack version=v2（已回滚）
+  D-1003 rollback-D-1003 -> cfg_ack version=v2（已回滚）
+
+[69.2-remoteops] 场景结束
+rc=0

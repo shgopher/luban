@@ -1,0 +1,10 @@
+=== 阶段 D（失败路径三）：Redis 卡住（docker pause）→ 150ms 超时降级 ===
+{"instance":"app1","user":"u1","item":"item-04","mode":"fallback","reason":"redis_unavailable","score":0,"degraded":true}
+
+http_code=200 time_total=0.156175s
+{"instance":"app2","user":"u1","item":"item-04","mode":"fallback","reason":"redis_unavailable","score":0,"degraded":true}
+
+http_code=200 time_total=0.175621s
+恢复后: {"instance":"app1","user":"u1","item":"item-02","mode":"exploit","reason":"offline_ctr","score":0.2,"degraded":false}
+app1 日志:
+2026/12/17 22:28:48 WARN redis get cfg: read tcp 172.22.0.3:36860->172.22.0.2:6379: i/o timeout; fallback to hot list

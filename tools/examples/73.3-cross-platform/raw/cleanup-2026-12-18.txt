@@ -1,0 +1,17 @@
+# 73.3 验证环境清理回显（2026-12-18）
+
+## 本地 Docker
+$ docker ps -a --format '{{.Names}} {{.Status}}' | grep 733
+LOCAL_733_CONTAINERS=[]
+
+## 本地临时目录
+$ ls /tmp | grep luban733
+(无输出)
+
+## 远程 Ubuntu（root@189.24.91.75）
+$ docker ps -a --format '{{.Names}}' | grep 733
+REMOTE_733_CONTAINERS=
+$ test -e /root/luban733 && echo exists || echo gone
+REMOTE_DIR=gone
+
+说明：仅清理本次自建的 luban733-taro-local / luban733-taro / luban733-taro3 / luban733-verify 容器与 /root/luban733、/tmp/luban733-*；未删除远程既有容器、镜像或其它任务目录。镜像 node:26.10.0-bookworm 与 zenika/alpine-chrome:with-puppeteer 作为公共缓存保留。

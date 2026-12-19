@@ -1,0 +1,10 @@
+=== 阶段 C（失败路径二）：配额 key 写死成 rec:quota、不设过期 ===
+round1:
+requests=200 explore=10 exploit=190 explore_pct=5.0%
+app1_explore=5 app2_explore=5
+  TTL rec:quota=-1 GET rec:quota=10
+round2（下一分钟，同一个 key 仍然写满）:
+requests=200 explore=0 exploit=200 explore_pct=0.0%
+app1_explore=0 app2_explore=0
+  TTL rec:quota=-1 GET rec:quota=10
+sample_round2={"instance":"app1","user":"u1","item":"item-02","mode":"exploit","reason":"offline_ctr","score":0.2,"degraded":false}

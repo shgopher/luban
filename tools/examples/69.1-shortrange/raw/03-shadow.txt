@@ -1,0 +1,25 @@
+== 重启前先备份网关开关：-mode=shadow（只解析不发布）==
+$ go run ./gateway -mode=shadow -broker luban691s-mosq:1883
+[69.1-shortrange] 协议网关启动 mode=shadow broker=luban691s-mosq:1883
+== 1) BLE 广播：解析 AD 结构 ==
+  ble hex=0201060a094c6f636b2d3130303105ff4c006401 → flags=0x06 name=Lock-1001 company=0x004c battery=100% door=1
+  shadow 只记录不发布 topic=iot/ble/gw-01/adv payload={"adv":{"flags":"0x06","name":"Lock-1001","company_id":"0x004c","battery_pct":100,"door_state":1},"hex":"0201060a094c6f636b2d3130303105ff4c006401","proto":"ble"}
+  ble 失败路径 hex=0201069909 → 拒绝: AD 长度越界: offset=3 len=153 total=5
+== 2) LoRaWAN 1.0.x 上行：AES-CMAC 验 MIC + 解密载荷 ==
+  frame=400403020100070002023e54d4dcf755c3610a13db5bbe4996d8e3af78511ee2（32 B，明文 {"t":23.5,"door":1}）
+  lora mhdr=0x40 dev=0x01020304 fcnt=7 fport=2 mic=78511ee2 valid=true payload={"t":23.5,"door":1}
+  shadow 只记录不发布 topic=iot/lora/gw-01/up payload={"frame":{"mhdr":"0x40","dev_addr":"0x01020304","fcnt":7,"fport":2,"mic":"78511ee2","mic_valid":true,"payload":"{\"t\":23.5,\"door\":1}"},"proto":"lorawan"}
+  lora 失败路径（载荷改 1 bit）→ 丢弃: MIC 校验失败: 收到 78511ee2，期望 cc0ddf47
+  shadow 只记录不发布 topic=iot/lora/gw-01/drop payload={"frame":"400403020100070002023f54d4dcf755c3610a13db5bbe4996d8e3af78511ee2","proto":"lorawan","reason":"mic_mismatch"}
+== 3) Zigbee ZCL 报告帧：解析属性并桥接 ==
+  zigbee hex=182a0a000021fa00 → fc=0x18 cluster=0x0402 seq=42 cmd=0x0a attr=0x0000 type=0x21 value=250（温度 25.0℃）
+  shadow 只记录不发布 topic=iot/zigbee/gw-01/report payload={"hex":"182a0a000021fa00","proto":"zigbee","zcl":{"frame_control":"0x18","cluster":"0x0402","seq":42,"command":"0x0a","attr_id":"0x0000","data_type":"0x21","value":250}}
+== 4) LoRaWAN 1% 占空比预算（EU868，SF7，20 B 载荷）==
+  单帧 ToA=56.6 ms，1 小时预算 36000 ms → 700 次尝试放行 636、拒绝 64（用掉 36.0 s）
+  shadow 只记录不发布 topic=iot/lora/gw-01/duty payload={"accepted":636,"budget_ms":36000,"proto":"lorawan","rejected":64,"sf":7,"toa_ms":56.6,"used_ms":35982.3}
+网关结束：mode=shadow published=0
+rc=0
+
+== 订阅端 4 秒内收到（空即未发布）==
+Timed out
+订阅进程 rc=(超时退出，属预期)

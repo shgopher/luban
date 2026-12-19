@@ -1,0 +1,17 @@
+global:
+  resolve_timeout: 5s
+
+route:
+  receiver: webhook
+  group_by: ["alertname", "gateway"]
+  group_wait: 1s
+  group_interval: 2s
+  repeat_interval: 1h
+
+receivers:
+  - name: webhook
+    webhook_configs:
+      - url: "http://luban697-svc:16972/webhook"
+        send_resolved: true
+
+# 可退回滚版本：去掉 inhibit_rules（网关离线时不再抑制设备告警，通知会被放出来）

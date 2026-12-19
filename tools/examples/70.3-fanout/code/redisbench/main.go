@@ -15,7 +15,6 @@ import (
 )
 
 const (
-	addr   = "127.0.0.1:16393"
 	rows   = 100000
 	rounds = 5
 	seqN   = 20000 // 单条 ZADD 的对照样本（不逐条跑 10 万次，省时）
@@ -28,15 +27,23 @@ type result struct {
 	pipe  int
 }
 
+func envOr(k, def string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return def
+}
+
 func main() {
 	ctx := context.Background()
+	addr := envOr("LUBAN703_REDIS_ADDR", "127.0.0.1:16393")
 	rdb := redis.NewClient(&redis.Options{Addr: addr, PoolSize: 4})
 	defer rdb.Close()
 	info, err := rdb.Info(ctx, "server").Result()
 	must(err)
 	persist := rdb.ConfigGet(ctx, "save").Val()
-	fmt.Printf("# env: macOS arm64, Go %s, Redis %s, save=%v, date=%s\n",
-		runtime.Version(), grep(info, "redis_version:"), persist["save"], time.Now().Format("2006-01-02 15:04:05"))
+	fmt.Printf("# env: %s/%s, Go %s, Redis %s, save=%v, date=%s\n",
+		runtime.GOOS, runtime.GOARCH, runtime.Version(), grep(info, "redis_version:"), persist["save"], time.Now().Format("2006-01-02 15:04:05"))
 	fmt.Printf("# scenario: %d 个粉丝各写 1 条收件箱（%d 个不同 inbox key，ZADD 1 条/ key）\n", rows, rows)
 
 	must(rdb.FlushAll(ctx).Err())

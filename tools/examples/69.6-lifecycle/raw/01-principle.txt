@@ -1,0 +1,49 @@
+go version go1.27.1 linux/arm64
+[69.6] 设备生命周期与台账 · 原理版（纯 Go，固定日期输入）
+
+== 1) 批量导入 5 行（含批内重复与非法序列号）==
+  2026-01-10 import D-1001     新建 → registered（model=door-lock）
+  2026-01-10 import D-1002     新建 → registered（model=temp-sensor）
+  2026-01-10 import D-1003     新建 → registered（model=temp-sensor）
+  2026-01-10 import D-1003     跳过：批内重复
+  2026-01-10 import bad-serial 拒绝：序列号格式不合法（要 D-四位数字）或型号为空
+  批量导入汇总：total=5 created=3 duplicate=1 invalid=1
+
+== 2) 激活：错码拒绝、重复请求幂等 ==
+  2026-02-01 activate D-1001 拒绝：激活码错误
+  2026-02-01 activate D-1001 registered → activated（req=act-1）
+  2026-02-01 activate D-1001 幂等：req=act-1 已用于 D-1001，不重复写台账
+  2026-02-02 activate D-1002 registered → activated（req=act-2）
+
+== 3) 绑定与转责任人 ==
+  2026-02-03 bind D-1001 activated → bound（责任人=老周，位置=华东-3号楼）
+  2026-02-03 bind D-1001 拒绝：当前 state=bound，只有 activated / retired 能绑定（已绑定请用 transfer）
+  2026-02-03 bind D-1002 activated → bound（责任人=阿敏，位置=华东-4号楼）
+  2026-03-01 transfer D-1001 责任人 老周 → 小李（state 仍为 bound）
+
+== 4) D-1001 退役 → 不能激活 → 重新投用（保留期取消）==
+  2026-06-01 retire D-1001 bound → retired（原因=门禁故障停用，遥测保留到 2026-11-28，台账保留到 2031-06-01）
+  2026-06-05 activate D-1001 拒绝：当前 state=retired，只有 registered 能激活
+  2026-06-10 bind D-1001 retired → bound（责任人=小张，位置=华北-1号楼）
+
+== 5) D-1002 退役 → 保留期内拒绝清数据 → 报废 → 期满清数据（台账保留）==
+  2026-06-15 retire D-1002 bound → retired（原因=设备老化，遥测保留到 2026-12-12，台账保留到 2031-06-15）
+  2026-07-01 purge_data D-1002 拒绝：遥测保留期到 2026-12-12 才满（当前 2026-07-01）
+  2026-07-02 scrap D-1002 retired → scrapped（终态，不可再激活 / 绑定）
+  2026-07-03 bind D-1002 拒绝：当前 state=scrapped，只有 activated / retired 能绑定（已绑定请用 transfer）
+  2026-07-03 activate D-1002 拒绝：当前 state=scrapped，只有 registered 能激活
+  2026-12-13 purge_data D-1002 清理遥测 1234567 行（台账保留到 2031-06-15，不随遥测一起删）
+
+== 6) 最终状态 ==
+  D-1001 state=bound owner=小张 site=华北-1号楼
+  D-1002 state=scrapped owner=阿敏 site=华东-4号楼 purged=1234567
+  D-1003 state=registered
+  台账共 13 条（只追加）：activate=2 bind=3 import=3 purge_data=1 retire=2 scrap=1 transfer=1
+
+== 7) D-1002 台账（该设备全部生命周期证据）==
+  #02 2026-01-10 D-1002    import     - -> registered [importer] model=temp-sensor
+  #05 2026-02-02 D-1002    activate   registered -> activated [installer] req=act-2
+  #07 2026-02-03 D-1002    bind       activated -> bound [ops-admin] owner=阿敏 site=华东-4号楼
+  #11 2026-06-15 D-1002    retire     bound -> retired [阿敏] reason=设备老化
+  #12 2026-07-02 D-1002    scrap      retired -> scrapped [阿敏] reason=报废回收
+  #13 2026-12-13 D-1002    purge_data scrapped -> scrapped [scheduler] telemetry rows=1234567 purged; ledger kept until 2031-06-15

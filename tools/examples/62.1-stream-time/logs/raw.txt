@@ -1,0 +1,44 @@
+# 62.1 实测原始回显
+
+环境：Ubuntu 24.04.1 LTS x86_64 / 1 核 / 1.9GiB 内存（4GiB swap）/ Docker 29.10.2
+Go 镜像：golang:1.27.1-bookworm；Flink 镜像：flink:1.20.6-scala_2.12-java11
+
+## 原理版
+命令：docker run --rm -v principle:/app -w /app golang:1.27.1-bookworm sh -c 'go version; echo gofmt=$(gofmt -l .); go vet ./... && go build -o demo . && ./demo'
+
+go version go1.27.1 linux/amd64
+gofmt=
+window true proc et30 et300
+10:00     5    2    3    5
+10:01     2    2    1    2
+10:02     1    2    1    1
+10:03     1    2    1    1
+10:04     1    2    1    1
+dropped: et30=3 et300=0
+
+## 生产版：job-et30.sql（TaskManager 日志中的 print sink 输出）
++I[2026-01-01T10:00, 2026-01-01T10:01, 3]
++I[2026-01-01T10:01, 2026-01-01T10:02, 1]
++I[2026-01-01T10:02, 2026-01-01T10:03, 1]
++I[2026-01-01T10:03, 2026-01-01T10:04, 1]
++I[2026-01-01T10:04, 2026-01-01T10:05, 1]
+
+## 生产版：job-et300.sql
++I[2026-01-01T10:00, 2026-01-01T10:01, 5]
++I[2026-01-01T10:01, 2026-01-01T10:02, 2]
++I[2026-01-01T10:02, 2026-01-01T10:03, 1]
++I[2026-01-01T10:03, 2026-01-01T10:04, 1]
++I[2026-01-01T10:04, 2026-01-01T10:05, 1]
+
+## 失败路径：job-bad.sql（漏写 WATERMARK）
+> FROM TABLE(TUMBLE(TABLE events, DESCRIPTOR(ts), INTERVAL '1' MINUTE))[31;1m[ERROR] Could not execute SQL statement. Reason:
+org.apache.flink.table.api.ValidationException: The window function requires the timecol is a time attribute type, but is TIMESTAMP(3).[0m
+
+## 失败路径：job-noend.sql（无推进行，水位停滞）
++I[2026-01-01T10:00, 2026-01-01T10:01, 3]
++I[2026-01-01T10:01, 2026-01-01T10:02, 1]
++I[2026-01-01T10:02, 2026-01-01T10:03, 1]
+
+## 失败路径：INTERVAL '300' SECOND 精度报错
+> )[31;1m[ERROR] Could not execute SQL statement. Reason:
+org.apache.calcite.sql.validate.SqlValidatorException: Interval field value 300 exceeds precision of SECOND(2) field[0m

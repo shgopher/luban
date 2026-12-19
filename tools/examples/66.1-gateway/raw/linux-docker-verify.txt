@@ -1,0 +1,57 @@
+# 远程 Ubuntu 24.04.1 / Docker 29.10.2 / Redis 8.10.2 / Go 1.27.1（golang:1.27.1-bookworm 容器内构建）
+# 运行于 2026-12-18 07:29 UTC；步骤 0-8 来自同一次运行，步骤 9 来自同一脚本的独立 drain 复跑（drain 重新起了容器，避免前序测试耗掉客户端 12s 保活窗口）
+### 0) 环境
+host: Linux 6.8.0-48-generic
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+docker 29.10.2
+go version go1.27.1 linux/amd64
+host load: 13.41 15.18 14.00 11/599 171758
+### 1) 启动 Redis 8.10.2（容器）
+Redis server v=8.10.2 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=9afb359f90603816
+PONG
+### 2) 启动两台网关（容器，host 网络）
+gw1 up: im_gw_online_conns 0
+gw2 up: im_gw_online_conns 0
+### 3) 发一次性票据 + 客户端连 gw1
+OK
+client: CONNECTED ws://127.0.0.1:18081/ws?ticket=demo-1
+route: gw1
+keys: im:route:u100 
+### 4) 经 gw2 下行投递（gw2 上没有这条连接）
+{"code":"ok","gw":"gw1","receivers":1,"route":"redis"}
+client frames:
+CONNECTED ws://127.0.0.1:18081/ws?ticket=demo-1
+FRAME {"body":"hello","seq":7,"type":"msg"}
+gw1 metrics:
+im_gw_online_conns 1
+im_gw_conn_accepted_total 1
+im_gw_route_lookup_total 0
+im_gw_route_cache_hit_total 0
+im_gw_push_delivered_total 1
+gw2 metrics:
+im_gw_route_lookup_total 1
+im_gw_route_cache_hit_total 0
+im_gw_push_delivered_total 0
+### 5) 失败路径 A：同一张一次性票重放
+DIAL_FAIL status=401 err=websocket: bad handshake
+### 6) 失败路径 B：用户不在线
+{"code":"offline","route":"miss"}
+### 7) 失败路径 C：建连限速 rate=1 burst=1，并发 3 个新连接
+{"burst":1,"rate":1}
+conn1: DIAL_FAIL status=429 err=websocket: bad handshake
+conn2: CONNECTED ws://127.0.0.1:18081/ws?ticket=rl-2
+conn3: DIAL_FAIL status=429 err=websocket: bad handshake
+im_gw_conn_rejected_total 2
+restore: {"burst":0,"rate":0}
+### 8) 失败路径 D：路由指向已死网关（stale）
+{"code":"stale","gw":"gw-dead","receivers":0,"route":"redis"}
+im_gw_route_stale_total 1
+### 9) 优雅下线 drain（独立客户端 u101，独立复跑输出）
+before drain: online=1 route=gw1
+client after redirect:
+CONNECTED ws://127.0.0.1:18081/ws?ticket=demo-2
+FRAME {"peers":["127.0.0.1:18082"],"type":"redirect"}
+drain response: {"drained":0,"redirected":1}
+im_gw_online_conns 0
+im_gw_draining 1
+route keys after drain: [ ]

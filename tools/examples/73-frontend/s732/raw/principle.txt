@@ -1,0 +1,10 @@
+首次启动：入队 4 条（seq 1..4），先落盘，UI 立即成功
+轮次 1：seq1 post-7(like) -> 500，status=pending tries=1
+轮次 1：seq2 post-8(like) -> 200，status=sent tries=1
+轮次 1：seq3 post-7 -> 阻塞（同聚合的更早事件还没完成）
+轮次 1：seq4 post-8(follow) -> 200，status=sent tries=1
+—— 模拟杀进程：清空内存，重新从磁盘加载（pending=2 sent=2）——
+轮次 2：seq1 post-7(like) -> 200，status=sent tries=2
+轮次 2：seq3 post-7(comment) -> 200，status=sent tries=1
+重发：seq2 用同一 key dev1-02 -> duplicate（服务端 applied 仍是 4）
+最终：pending=0 sent=4；服务端 applied=4（post-7=2 post-8=2），duplicates=1

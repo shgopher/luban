@@ -7,6 +7,7 @@ package main
 import (
 	"fmt"
 	"math/rand"
+	"runtime"
 	"sort"
 	"sync"
 	"time"
@@ -73,7 +74,7 @@ func main() {
 	buildData()
 	total := channels[0].take + channels[1].take + channels[2].take + channels[3].take
 	fmt.Println("实测 C：Feed 出流 CPU 段（多路召回 → 过滤 → 混排 → 取 20）的 P50/P99")
-	fmt.Println("环境：macOS arm64 / Apple 芯片 / Go 1.27.1 / 2026-11-21；同机 4 个写作任务并行时测得；单进程，不含网络 RTT")
+	fmt.Printf("环境：%s/%s / Go %s / %s；单进程，不含网络 RTT\n", runtime.GOOS, runtime.GOARCH, runtime.Version(), time.Now().Format("2006-01-02"))
 	fmt.Printf("数据：关注 %d + 推荐 %d + 热门 %d + 同城 %d = %d 个候选槽位；全局正排 %d 条；用户上下文 %d 个\n",
 		channels[0].take, channels[1].take, channels[2].take, channels[3].take, total, globalN, len(users))
 	fmt.Printf("装配：RRF k=%.0f，权重 %.1f/%.1f/%.1f/%.1f；过滤=已读/拉黑/审核态/自己/跨路重复；混排=同作者最多 2 条；取 %d 条；每方案 %d 次\n\n",

@@ -1,6 +1,6 @@
 #!/bin/bash
 # 66.2 MySQL 幂等验证：唯一索引 vs 先查再插（并发抢插同一 client_msg_id）
-MYSQL="mysql -S /tmp/mysql-ch66-2/mysql.sock -uroot"
+MYSQL="${MYSQL_CMD:-mysql -S /tmp/mysql-ch66-2/mysql.sock -uroot}"
 $MYSQL -e "DROP DATABASE IF EXISTS im66; CREATE DATABASE im66;"
 $MYSQL im66 < mysql/schema.sql
 

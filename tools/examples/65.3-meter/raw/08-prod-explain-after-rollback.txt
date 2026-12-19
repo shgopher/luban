@@ -1,0 +1,8 @@
+== 回滚后再下钻（原账单 300 分不变，两张调整单 +50 / -50）==
+第 1 步 账单行 #1（bill#1）：t-001 2026-10 closed qty=300 次 金额=300 分（3.00 元）
+第 2 步 计价明细：300 次 × 1 分/次，价目版本 price-2026-10-v1
+第 3 步 用量事件：e-001 100 次 occurred=2026-10-05 10:00 received=2026-10-05 10:00 → 计入账单
+第 3 步 用量事件：e-002 200 次 occurred=2026-10-20 11:00 received=2026-10-20 11:00 → 计入账单
+第 3 步 用量事件：e-003 50 次 occurred=2026-10-31 23:58 received=2026-11-05 09:00 → 封账后到达 → 走调整单，不进账单
+  调整单 ADJ-1：+50 分 cause=LATE_EVENT approved_by=billing-ops ref_line=1
+  调整单 ADJ-3：-50 分 cause=CUSTOMER_DISPUTE approved_by=finance-lead ref_line=1

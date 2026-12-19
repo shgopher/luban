@@ -1,0 +1,11 @@
+project: churn
+registry: data/registry.db
+provider: local
+entity_key_serialization_version: 3
+offline_store:
+  type: file
+online_store:
+  type: redis
+  connection_string: luban641-redis:6379
+  # 显式给在线 key 设过期时间；不写这一行，实测 Feast 0.40 写出的 key TTL=-1（永不过期）
+  key_ttl_seconds: 3600

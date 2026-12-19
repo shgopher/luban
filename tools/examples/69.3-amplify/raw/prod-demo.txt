@@ -1,0 +1,27 @@
+== 0. 版本 ==
+mosquitto version 2.0.18
+== 1. 可验：共享订阅 2 个实例，8 条命令 4/4 分掉 ==
+网关-1：4 条
+dev/1001/cmd m2
+dev/1001/cmd m4
+dev/1001/cmd m6
+dev/1001/cmd m8
+网关-2：4 条
+dev/1001/cmd m1
+dev/1001/cmd m3
+dev/1001/cmd m5
+dev/1001/cmd m7
+== 2. 可验：broker 级指标（容量规划的输入） ==
+publish/messages/received = 8
+publish/messages/sent = 8
+load/messages/received/1min = 27.41
+== 3. 失败路径 A：漏写 $share/，两个网关都收到全部 8 条 ==
+网关-1：8 条，网关-2：8 条，合计 16 次投递（应为 8）
+== 4. 失败路径 B：主题多一层，网关一条也收不到 ==
+网关收到：0 条（发布到了 dev/1001/cmd/ack，订阅的是 dev/+/cmd）
+== 5. 失败路径 C：sys_interval 0 让 $SYS 静默 ==
+Timed out
+退出码=27
+== 6. 可退：切回上一版配置重启该实例，指标恢复 ==
+mosquitto version 2.0.18
+退出码=0

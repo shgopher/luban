@@ -1,0 +1,12 @@
+{
+ "switch": {
+  "outbox_enabled_true": "queued（写本地队列，UI 立即成功）",
+  "after_set_false": "direct failed: AbortError（500 ms 超时，操作丢了）",
+  "queuedCountAfterBoth": 1,
+  "directRequestsSeenByServer": 1
+ },
+ "version_gate": {
+  "client_v2_3_0_under_2_4_0": "426 强制升级（min_supported=2.4.0）",
+  "after_rollback_min_supported_2_3_0": "200 放行（v=2.3.0 >= 2.3.0）"
+ }
+}

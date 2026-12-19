@@ -1,0 +1,152 @@
+
+########## 02 启动 Prometheus + Alertmanager + 告警服务 ##########
+--- 抓取目标健康状态 ---
+  iot http://luban697-svc:16971/metrics health=up
+
+########## 03 A 正常态：无告警、无通知 ##########
+Prometheus 活跃告警 0 条
+Alertmanager 当前告警 0 条
+台账 0 条 / 通知 0 条
+
+########## 04 B 单设备超温：for=2s 后 firing，同指纹只通知一次 ##########
+{"mode":"high"}
+
+Prometheus 活跃告警 1 条
+  HighTemp     target=s-01   state=firing   value=9.2e+01
+Alertmanager 当前告警 1 条
+  HighTemp     target=s-01   state=active   inhibitedBy=[] silencedBy=[]
+事件台账 1 条
+  I-01 HighTemp/s-01        state=firing   通知=1 
+webhook 收到通知 1 条
+  18:18:55.674 status=firing   alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+--- 继续等 4 秒：仍在 firing，但 repeat_interval=1h，不应有新通知 ---
+台账 1 条 / 通知 1 条
+事件台账 1 条
+  I-01 HighTemp/s-01        state=firing   通知=1 
+
+########## 05 C 网关离线：抑制同网关设备告警通知 ##########
+{"mode":"hot_gw_down"}
+
+Prometheus 活跃告警 2 条
+  GatewayDown  target=gw-01  state=firing   value=0e+00
+  HighTemp     target=s-01   state=firing   value=9.5e+01
+Alertmanager 当前告警 2 条
+  GatewayDown  target=gw-01  state=active   inhibitedBy=[] silencedBy=[]
+  HighTemp     target=s-01   state=suppressed inhibitedBy=['b4f628caf0d97ffd'] silencedBy=[]
+事件台账 2 条
+  I-01 HighTemp/s-01        state=firing   通知=1 
+  I-02 GatewayDown/gw-01    state=firing   通知=1 
+webhook 收到通知 2 条
+  18:18:55.674 status=firing   alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:06.639 status=firing   alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+
+########## 06 D 风暴：gw-03 四台设备同时超温，按组聚成一条通知 ##########
+{"mode":"storm"}
+
+Alertmanager 当前告警 4 条
+  HighTemp     target=s-05   state=active   inhibitedBy=[] silencedBy=[]
+  HighTemp     target=s-07   state=active   inhibitedBy=[] silencedBy=[]
+  HighTemp     target=s-08   state=active   inhibitedBy=[] silencedBy=[]
+  HighTemp     target=s-09   state=active   inhibitedBy=[] silencedBy=[]
+事件台账 6 条
+  I-01 HighTemp/s-01        state=resolved 通知=2 
+  I-02 GatewayDown/gw-01    state=resolved 通知=2 
+  I-03 HighTemp/s-05        state=firing   通知=1 
+  I-04 HighTemp/s-07        state=firing   通知=1 
+  I-05 HighTemp/s-08        state=firing   通知=1 
+  I-06 HighTemp/s-09        state=firing   通知=1 
+webhook 收到通知 5 条
+  18:18:55.674 status=firing   alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:06.639 status=firing   alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+  18:19:12.651 status=resolved alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+  18:19:13.740 status=resolved alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:14.629 status=firing   alerts=4 group={}:{alertname="HighTemp", gateway="gw-03"}
+
+########## 07 E 恢复 + 确认 / 关闭闭环 ##########
+{"mode":"normal"}
+
+Alertmanager 当前告警 0 条
+webhook 收到通知 6 条
+  18:18:55.674 status=firing   alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:06.639 status=firing   alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+  18:19:12.651 status=resolved alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+  18:19:13.740 status=resolved alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:14.629 status=firing   alerts=4 group={}:{alertname="HighTemp", gateway="gw-03"}
+  18:19:20.672 status=resolved alerts=4 group={}:{alertname="HighTemp", gateway="gw-03"}
+--- 未确认就关闭 I-01（应 409）---
+HTTP 409
+{"error":"还没有人确认，必须先 ack 再 close"}
+
+--- 确认不存在的 I-99（应 404）---
+HTTP 404
+--- 老周确认 I-01，再关闭并生成复盘 ---
+{"ack_by":"老周","id":"I-01","ok":true}
+
+{"id":"I-01","ok":true,"postmortem":"持续通知 2 次，确认人=老周，备注=现场复测正常"}
+
+事件台账 6 条
+  I-01 HighTemp/s-01        state=closed   通知=2 ack=老周 复盘=持续通知 2 次，确认人=老周，备注=现场复测正常
+  I-02 GatewayDown/gw-01    state=resolved 通知=2 
+  I-03 HighTemp/s-05        state=resolved 通知=2 
+  I-04 HighTemp/s-07        state=resolved 通知=2 
+  I-05 HighTemp/s-08        state=resolved 通知=2 
+  I-06 HighTemp/s-09        state=resolved 通知=2 
+
+########## 08 F 静默窗口：HighTemp 暂不通知，删除静默后补发 ##########
+静默 ID: a4701d71-acd3-4048-a873-688b390be427
+{"mode":"high"}
+
+Alertmanager 当前告警 1 条
+  HighTemp     target=s-01   state=suppressed inhibitedBy=[] silencedBy=['a4701d71-acd3-4048-a873-688b390be427']
+台账 6 条 / 通知 6 条
+--- 删除静默，等待补发 ---
+Alertmanager 当前告警 1 条
+  HighTemp     target=s-01   state=active   inhibitedBy=[] silencedBy=[]
+事件台账 7 条
+  I-01 HighTemp/s-01        state=closed   通知=2 ack=老周 复盘=持续通知 2 次，确认人=老周，备注=现场复测正常
+  I-02 GatewayDown/gw-01    state=resolved 通知=2 
+  I-03 HighTemp/s-05        state=resolved 通知=2 
+  I-04 HighTemp/s-07        state=resolved 通知=2 
+  I-05 HighTemp/s-08        state=resolved 通知=2 
+  I-06 HighTemp/s-09        state=resolved 通知=2 
+  I-07 HighTemp/s-01        state=firing   通知=1 
+webhook 收到通知 7 条
+  18:18:55.674 status=firing   alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:06.639 status=firing   alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+  18:19:12.651 status=resolved alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+  18:19:13.740 status=resolved alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:14.629 status=firing   alerts=4 group={}:{alertname="HighTemp", gateway="gw-03"}
+  18:19:20.672 status=resolved alerts=4 group={}:{alertname="HighTemp", gateway="gw-03"}
+  18:19:31.815 status=firing   alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+
+########## 09 G 配置退回滚：去掉抑制规则后告警通知被放出，再恢复 ##########
+--- 先回到正常态，所有告警恢复 ---
+Alertmanager 当前告警 0 条
+台账 7 条 / 通知 8 条
+已 reload 去掉 inhibit_rules 的配置
+{"mode":"hot_gw_down"}
+
+Alertmanager 当前告警 2 条
+  GatewayDown  target=gw-01  state=active   inhibitedBy=[] silencedBy=[]
+  HighTemp     target=s-01   state=active   inhibitedBy=[] silencedBy=[]
+webhook 收到通知 10 条
+  18:18:55.674 status=firing   alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:06.639 status=firing   alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+  18:19:12.651 status=resolved alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+  18:19:13.740 status=resolved alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:14.629 status=firing   alerts=4 group={}:{alertname="HighTemp", gateway="gw-03"}
+  18:19:20.672 status=resolved alerts=4 group={}:{alertname="HighTemp", gateway="gw-03"}
+  18:19:31.815 status=firing   alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:39.813 status=resolved alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:49.538 status=firing   alerts=1 group={}:{alertname="HighTemp", gateway="gw-01"}
+  18:19:49.539 status=firing   alerts=1 group={}:{alertname="GatewayDown", gateway="gw-01"}
+台账 9 条 / 通知 10 条
+已恢复带抑制规则的配置并 reload
+Alertmanager 当前告警 2 条
+  GatewayDown  target=gw-01  state=active   inhibitedBy=[] silencedBy=[]
+  HighTemp     target=s-01   state=suppressed inhibitedBy=['b4f628caf0d97ffd'] silencedBy=[]
+台账 9 条 / 通知 10 条
+{"mode":"normal"}
+
+Alertmanager 当前告警 0 条
+台账 9 条 / 通知 12 条

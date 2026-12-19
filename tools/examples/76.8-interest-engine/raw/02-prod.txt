@@ -1,0 +1,81 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1) 利率版本：生效日切段，重叠版本被拒绝 ==
+新增利率版本：CURRENT v1 30 bps 生效 2026-01-01 ~ 2026-03-10
+新增利率版本：CURRENT v2 25 bps 生效 2026-03-11 ~ 长期
+新增利率版本：FIXED v1 150 bps 生效 2026-01-01 ~ 长期
+psql:<stdin>:7: ERROR:  利率版本被拒: 产品 CURRENT 的生效区间 [2026-03-05, 2026-03-15] 与已有版本重叠
+CONTEXT:  PL/pgSQL function rate_version_guard() line 9 at RAISE
+SQL statement "INSERT INTO rate_version(product, version_no, annual_rate_bps, effective_from, effective_to)
+  VALUES (p_product, p_ver, p_bps, p_from, p_to)"
+PL/pgSQL function add_rate_version(text,integer,integer,date,date) line 3 at SQL statement
+== 2) 活期账户 D-0001：3/1 存入 10000，3/11 取出 3000 ==
+2026-03-01 open D-0001 CURRENT：存入 10000.00，期限 - 天，到期日 -
+2026-03-11 D-0001 动账 -3000.00（取现 3000.00）→ 余额 7000.00
+== 3) 每日计提：累计积数法，重跑幂等 ==
+计提 2026-03-01~2026-03-20：新增 20 天，跳过 0 天（幂等），本次计提合计 1.32 元
+计提 2026-03-01~2026-03-20：新增 0 天，跳过 20 天（幂等），本次计提合计 0.00 元
+  2026-03-01 余额  10000.00 利率 30 bps 当日积数   1000000 当日计提 0.08
+  2026-03-10 余额  10000.00 利率 30 bps 当日积数   1000000 当日计提 0.08
+  2026-03-11 余额   7000.00 利率 25 bps 当日积数    700000 当日计提 0.05
+  2026-03-12 余额   7000.00 利率 25 bps 当日积数    700000 当日计提 0.05
+  2026-03-20 余额   7000.00 利率 25 bps 当日积数    700000 当日计提 0.05
+  分段合计：0.30% 段 0.83 元 + 0.25% 段 0.49 元 = 1.32 元
+试算 D-0001 截至 2026-03-21：已计提 20 天，应结息 1.32 元（未入账）
+== 4) 结息入账：按账户+结息日幂等 ==
+2026-03-21 settle D-0001 结息 1.32 元入账（覆盖 20 天，结息单 1）→ 余额 7001.32 元
+2026-03-21 settle D-0001 幂等：结息期 2026-03-21 已入账 1.32 元，不重复计息
+  结息后余额 7001.32 元
+== 5) 定期提前支取：按活期重算，与到期利息对比 ==
+2026-01-10 open D-0002 FIXED：存入 10000.00，期限 360 天，到期日 2027-01-05
+2026-06-10 early_withdraw D-0002：持有 151 天，按活期 0.25% 计息 10.49 元（到期应得 150.00 元，少得 139.51 元），支付本息 10010.49 元，账户关闭
+== 6) 手续费摊销：12 期直线法、按期顺序、幂等、尾期调平 ==
+psql:<stdin>:35: ERROR:  提前支取被拒: 账户 D-0002 状态 CLOSED，不是 ACTIVE
+CONTEXT:  PL/pgSQL function early_withdraw(text,date) line 7 at RAISE
+2026-01-07 fee_plan FEE-001：贷款 L-2026-001 手续费 1000.00 元，分 12 期直线摊销，每期 83.33 元（尾期补齐）
+2026-02-07 fee_amortize FEE-001 第 1/12 期确认收入 83.33 元，累计已确认 83.33 元
+2026-03-07 fee_amortize FEE-001 第 2/12 期确认收入 83.33 元，累计已确认 166.66 元
+2026-04-07 fee_amortize FEE-001 第 3/12 期确认收入 83.33 元，累计已确认 249.99 元
+2026-05-07 fee_amortize FEE-001 第 4/12 期确认收入 83.33 元，累计已确认 333.32 元
+2026-06-07 fee_amortize FEE-001 第 5/12 期确认收入 83.33 元，累计已确认 416.65 元
+2026-07-07 fee_amortize FEE-001 第 6/12 期确认收入 83.33 元，累计已确认 499.98 元
+2026-08-07 fee_amortize FEE-001 第 7/12 期确认收入 83.33 元，累计已确认 583.31 元
+2026-09-07 fee_amortize FEE-001 第 8/12 期确认收入 83.33 元，累计已确认 666.64 元
+2026-10-07 fee_amortize FEE-001 第 9/12 期确认收入 83.33 元，累计已确认 749.97 元
+2026-11-07 fee_amortize FEE-001 第 10/12 期确认收入 83.33 元，累计已确认 833.30 元
+2026-12-07 fee_amortize FEE-001 第 11/12 期确认收入 83.33 元，累计已确认 916.63 元
+2027-01-07 fee_amortize FEE-001 第 12/12 期确认收入 83.37 元，累计已确认 1000.00 元
+2026-02-07 fee_amortize FEE-001 第 1 期 幂等：已确认 83.33 元，不重复入账
+psql:<stdin>:41: ERROR:  摊销被拒: 期次 13 超出计划期数 1..12
+CONTEXT:  PL/pgSQL function amortize_fee(text,integer) line 12 at RAISE
+  摊销合计 1000.00 元，计划总额 1000.00 元；第 1 期 83.33，第 12 期 83.37
+== 7) 汇总 ==
+  账户 D-0001 CURRENT 状态 ACTIVE 余额 7001.32
+  账户 D-0002 FIXED 状态 CLOSED 余额 0.00
+  计提 20 行，合计 1.32 元；结息单 1 张
+psql:<stdin>:58: ERROR:  interest_event 是只追加台账，禁止 UPDATE 操作
+CONTEXT:  PL/pgSQL function deny_interest_event_change() line 3 at RAISE
+    2026-03-01 D-0001 open product=CURRENT amount=10000.00
+    2026-03-11 D-0001 balance_change delta=-3000.00 balance=7000.00 取现 3000.00
+    2026-03-20 D-0001 accrue range=2026-03-01~2026-03-20 new=20 skip=0 accrued=1.32
+    2026-03-20 D-0001 accrue range=2026-03-01~2026-03-20 new=0 skip=20 accrued=0.00
+    2026-03-21 D-0001 settlement settlement=1 period_end=2026-03-21 days=20 amount=1.32
+    2026-01-10 D-0002 open product=FIXED amount=10000.00
+    2026-06-10 D-0002 early_withdraw days=151 demand_bps=25 interest=10.49 payout=10010.49 maturity_interest=150.00
+    2026-02-07 FEE-001 fee_amortize period=1 amount=83.33 recognized=83.33
+    2026-03-07 FEE-001 fee_amortize period=2 amount=83.33 recognized=166.66
+    2026-04-07 FEE-001 fee_amortize period=3 amount=83.33 recognized=249.99
+    2026-05-07 FEE-001 fee_amortize period=4 amount=83.33 recognized=333.32
+    2026-06-07 FEE-001 fee_amortize period=5 amount=83.33 recognized=416.65
+    2026-07-07 FEE-001 fee_amortize period=6 amount=83.33 recognized=499.98
+    2026-08-07 FEE-001 fee_amortize period=7 amount=83.33 recognized=583.31
+    2026-09-07 FEE-001 fee_amortize period=8 amount=83.33 recognized=666.64
+    2026-10-07 FEE-001 fee_amortize period=9 amount=83.33 recognized=749.97
+    2026-11-07 FEE-001 fee_amortize period=10 amount=83.33 recognized=833.30
+    2026-12-07 FEE-001 fee_amortize period=11 amount=83.33 recognized=916.63
+    2027-01-07 FEE-001 fee_amortize period=12 amount=83.37 recognized=1000.00
+== 8) 失败路径与回滚 ==
+2026-03-22 D-0001 动账 -1.00（误扣测试）→ 余额 7000.32
+  事务内余额 7000.32
+  回滚后余额 7001.32

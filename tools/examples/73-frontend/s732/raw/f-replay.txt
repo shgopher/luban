@@ -1,0 +1,25 @@
+{
+ "phase": "replay-heads",
+ "pendingTotal": 8000,
+ "pendingAggs": 200,
+ "eligibleHeads": 50,
+ "queryMs": 0.48,
+ "first": [
+  {
+   "seq": 2001,
+   "event_id": "evt-2000-170c4dd9",
+   "agg_id": "agg-0"
+  },
+  {
+   "seq": 2002,
+   "event_id": "evt-2001-5caaa6b0",
+   "agg_id": "agg-1"
+  },
+  {
+   "seq": 2003,
+   "event_id": "evt-2002-c1d5ee61",
+   "agg_id": "agg-2"
+  }
+ ],
+ "note": "8000 条 pending 分布在 200 个聚合（agg-0..agg-199），每聚合最多取 1 条当队头，所以 50 条一批里全是不同聚合"
+}

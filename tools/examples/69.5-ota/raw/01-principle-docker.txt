@@ -1,0 +1,11 @@
+== 原理版：golang:1.27.1-bookworm --network none ==
+go version go1.27.1 linux/amd64
+固件 4096 B，sha256=6b1d4bfe25f0144686cade6a6f77f222e6ef929b949a9d688e418d56dd3af609
+验签(原清单): true
+验签(改 version): false
+篡改固件: 期望 6b1d4bfe… 实际 ff77dd78… 一致=false
+续传拼接: 1024+3072=4096 哈希一致=true
+Stage(B, 2.3.0): active=A pending=B attempts=0
+第 1 次启动失败: 继续待启动 attempts=1 version=2.3.0
+第 2 次启动失败: 回滚 active=A pending="" version=2.2.9
+再次升级并启动成功: active=B version=2.3.0

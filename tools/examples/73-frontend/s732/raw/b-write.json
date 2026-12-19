@@ -1,27 +1,76 @@
 {
  "env": {
-  "node": "v26.10.0",
-  "sqlite": "node:sqlite DatabaseSync",
-  "cpu": "arm64",
-  "journal_mode": "WAL",
-  "synchronous": "NORMAL"
+  "node": "v24.24.0",
+  "sqlite": "node:sqlite DatabaseSync / SQLite 3.54.1",
+  "platform": "linux x64",
+  "cpu": "AMD EPYC 7K62 48-Core Processor",
+  "cores": 1,
+  "loadavg": "17.29 13.32 14.54",
+  "journal_mode": "wal",
+  "synchronous": 1
  },
+ "rounds": 5,
  "rows": 10000,
- "writeMs": 29.4,
- "writePerRowUs": 2.9,
- "dupCheck1000Ms": 9.5,
+ "writeMs": 633.4,
+ "writePerRowUs": 63.34,
+ "dupCheck1000Ms": 267.1,
  "dupRejected": 1000,
- "dbBytes": 4096,
- "walBytes": 3522632,
- "avgRowBytes": 0.4,
- "payloadBytes": 190,
- "scanLimit500Ms": 0.27,
- "fullScanPendingMs": 6.4,
+ "fullScanPendingMs": 26.6,
  "fullScanRows": 8000,
- "getByEventIdMs": 0.054,
- "hit": {
-  "seq": 7778,
-  "status": "pending"
+ "scanLimit500Ms": 3.35,
+ "getByEventId1000Ms": 16.9,
+ "getByEventIdUs": 16.9,
+ "dbBytes": 2973696,
+ "walBytes": 4120032,
+ "payloadBytes": 166,
+ "memArrayBuildMs": 207.94,
+ "batch50": {
+  "rows": 10000,
+  "batch": 50,
+  "batches": 200,
+  "totalMs": 1207.5,
+  "perRowUs": 120.75
  },
- "memArrayBuildMs": 0.7
+ "singleCommit": {
+  "rows": 1000,
+  "totalMs": 980.5,
+  "perRowUs": 980.5
+ },
+ "allRounds": [
+  {
+   "writeMs": 1169.3,
+   "dupCheck1000Ms": 431.2,
+   "fullScanPendingMs": 120.3,
+   "batch50PerRowUs": 139.65,
+   "singleCommitPerRowUs": 980.5
+  },
+  {
+   "writeMs": 521.4,
+   "dupCheck1000Ms": 246.9,
+   "fullScanPendingMs": 53.5,
+   "batch50PerRowUs": 120.09,
+   "singleCommitPerRowUs": 809.6
+  },
+  {
+   "writeMs": 696.2,
+   "dupCheck1000Ms": 369.9,
+   "fullScanPendingMs": 16.4,
+   "batch50PerRowUs": 120.75,
+   "singleCommitPerRowUs": 1028.6
+  },
+  {
+   "writeMs": 633.4,
+   "dupCheck1000Ms": 238.5,
+   "fullScanPendingMs": 26.6,
+   "batch50PerRowUs": 117.06,
+   "singleCommitPerRowUs": 696.3
+  },
+  {
+   "writeMs": 491,
+   "dupCheck1000Ms": 267.1,
+   "fullScanPendingMs": 17.9,
+   "batch50PerRowUs": 139.19,
+   "singleCommitPerRowUs": 1184.7
+  }
+ ]
 }

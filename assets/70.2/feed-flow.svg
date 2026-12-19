@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="830" viewBox="0 0 1000 830" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0369a1"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="830" fill="#f8fafc"/>
+  <text x="500" y="34" text-anchor="middle" font-size="21" font-weight="700" fill="#0f172a">70.2 Feed 流：发布时决定放哪儿，刷新时按预算取出来</text>
+  <text x="500" y="56" text-anchor="middle" font-size="13" fill="#64748b">写侧：普通作者推、大 V 留给自己被拉；读侧：召回 → 过滤 → 混排 → 游标裁剪 → 分层缓存，全程 100 ms 预算</text>
+
+  <!-- ============ 发布侧 ============ -->
+  <rect x="20" y="74" width="960" height="232" rx="10" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.2"/>
+  <text x="36" y="98" font-size="14" font-weight="700" fill="#0c4a6e">发布侧（写）</text>
+
+  <rect x="44" y="116" width="150" height="56" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="119" y="140" text-anchor="middle" font-size="14" font-weight="700" fill="#0c4a6e">作者发布一条内容</text>
+  <text x="119" y="160" text-anchor="middle" font-size="12" fill="#334155">score = 毫秒时间戳</text>
+
+  <line x1="194" y1="144" x2="232" y2="144" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+
+  <rect x="234" y="116" width="212" height="56" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="340" y="139" text-anchor="middle" font-size="14" font-weight="700" fill="#0c4a6e">内容正排 MySQL（正文）</text>
+  <text x="340" y="159" text-anchor="middle" font-size="12" fill="#334155">id · author_id · status · body</text>
+
+  <line x1="446" y1="144" x2="498" y2="144" stroke="#0369a1" stroke-width="1.8" marker-end="url(#arrowBlue)"/>
+
+  <!-- 判定菱形 -->
+  <polygon points="600,100 700,144 600,188 500,144" fill="#fef9c3" stroke="#a16207" stroke-width="1.5"/>
+  <text x="600" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#713f12">粉丝数 ≥ 50 万？</text>
+  <text x="600" y="158" text-anchor="middle" font-size="12" fill="#713f12">决定推还是拉</text>
+
+  <!-- 否：推，向下 -->
+  <line x1="600" y1="188" x2="600" y2="214" stroke="#15803d" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="612" y="208" font-size="12" font-weight="700" fill="#15803d">否（普通作者：推）</text>
+  <rect x="420" y="220" width="360" height="62" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="600" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">异步扇出：写进每个粉丝的收件箱 ZSET</text>
+  <text x="600" y="264" text-anchor="middle" font-size="12" fill="#166534">ZADD inbox:&lt;uid&gt; score feed:000000002987</text>
+
+  <!-- 是：拉，向右 -->
+  <line x1="700" y1="144" x2="738" y2="144" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="719" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#b91c1c">是：拉</text>
+  <rect x="740" y="116" width="212" height="56" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="846" y="139" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">只写自己的发件箱 ZSET</text>
+  <text x="846" y="159" text-anchor="middle" font-size="12" fill="#991b1b">不扇出，等粉丝读时来拉</text>
+
+  <!-- ============ 读侧 ============ -->
+  <rect x="20" y="320" width="960" height="300" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="36" y="344" font-size="14" font-weight="700" fill="#0f172a">读侧（一次刷新：100 ms 预算，瓶颈在网络往返 RTT）</text>
+
+  <rect x="36" y="360" width="172" height="104" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="122" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">① 召回 30 ms</text>
+  <text x="122" y="404" text-anchor="middle" font-size="12" fill="#1e293b">关注 300 + 推荐 400</text>
+  <text x="122" y="422" text-anchor="middle" font-size="12" fill="#1e293b">热门 250 + 同城 250</text>
+  <text x="122" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">≈ 1200 候选</text>
+
+  <line x1="208" y1="412" x2="226" y2="412" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="228" y="360" width="172" height="104" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="314" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">② 过滤 5 ms</text>
+  <text x="314" y="404" text-anchor="middle" font-size="12" fill="#1e293b">已读 / 拉黑 / 审核态</text>
+  <text x="314" y="422" text-anchor="middle" font-size="12" fill="#1e293b">自己 / 跨路重复</text>
+  <text x="314" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">1200 → 约 820</text>
+
+  <line x1="400" y1="412" x2="418" y2="412" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="420" y="360" width="172" height="104" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="506" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">③ 混排 10 ms</text>
+  <text x="506" y="404" text-anchor="middle" font-size="12" fill="#1e293b">RRF 融合 + 关注配额</text>
+  <text x="506" y="422" text-anchor="middle" font-size="12" fill="#1e293b">同作者最多 2 条</text>
+  <text x="506" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">取 20 条</text>
+
+  <line x1="592" y1="412" x2="610" y2="412" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="612" y="360" width="172" height="104" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="698" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">④ 游标裁剪 2 ms</text>
+  <text x="698" y="404" text-anchor="middle" font-size="12" fill="#1e293b">(score, id) 双游标</text>
+  <text x="698" y="422" text-anchor="middle" font-size="12" fill="#1e293b">严格小于上一页末条</text>
+  <text x="698" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">翻页不重不漏</text>
+
+  <line x1="784" y1="412" x2="802" y2="412" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <rect x="804" y="360" width="160" height="104" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="884" y="383" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">⑤ 分层缓存</text>
+  <text x="884" y="404" text-anchor="middle" font-size="12" fill="#1e293b">本地 → Redis 页缓存</text>
+  <text x="884" y="422" text-anchor="middle" font-size="12" fill="#1e293b">→ 限流回源</text>
+  <text x="884" y="444" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">只缓存 ID</text>
+
+  <!-- ①②③ 下方：关注路 & 自己发件箱 -->
+  <rect x="36" y="492" width="392" height="56" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="232" y="514" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">关注路：收件箱 ZSET（推）+ 大 V 发件箱（拉）+ 自己发件箱</text>
+  <text x="232" y="534" text-anchor="middle" font-size="12" fill="#475569">三路按 (score, member) 降序归并、按 feed_id 去重（读己之写）</text>
+
+  <!-- ⑤ 下方：BFF 回查 -->
+  <line x1="884" y1="464" x2="884" y2="490" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <rect x="612" y="492" width="352" height="56" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.2"/>
+  <text x="788" y="514" text-anchor="middle" font-size="12.5" font-weight="700" fill="#334155">BFF：正文按 20 个 ID 一条 IN 批量回查 MySQL</text>
+  <text x="788" y="534" text-anchor="middle" font-size="12" fill="#475569">再补计数、已赞 / 已关注 / 拉黑状态</text>
+
+  <!-- 读侧注释 -->
+  <text x="36" y="580" font-size="12.5" fill="#475569">刷新：新建游标（从 +inf 开始），可吃首页缓存 TTL 5 分钟；上拉：沿用上次游标，不能整页缓存。</text>
+  <text x="36" y="602" font-size="12.5" fill="#475569">超预算的退路：召回关掉最慢一路 → 过滤只留审核 + 拉黑 → 混排各路截断到 100 条 → 缓存首页列表 → 返回上次快照。</text>
+
+  <!-- ============ 兜底与不变式 ============ -->
+  <rect x="20" y="636" width="960" height="174" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="36" y="662" font-size="14" font-weight="700" fill="#7f1d1d">兜底与不变式：任何一段挂了，出流都要有答案</text>
+  <text x="36" y="690" font-size="12.5" fill="#7f1d1d">• 游标冻结排序键：score 用发布毫秒时间戳，同分用 id 兜底；热门分只当混排权重，绝不当游标键。</text>
+  <text x="36" y="716" font-size="12.5" fill="#7f1d1d">• 出流必复查：审核态、拉黑、已删 / 已下架，每条都在读路径再判一次，不靠发布时的一次性判断。</text>
+  <text x="36" y="742" font-size="12.5" fill="#7f1d1d">• 降级：推荐路超时 → 关推荐路；候选不足 → 10 分钟内榜单快照补位；Redis 不可用 → 限流回源 + 上次快照。</text>
+  <text x="36" y="768" font-size="12.5" fill="#7f1d1d">• 读己之写：发布写发件箱 + 正排，异步扇出；读时把「自己的发件箱」并进候选，刷新才插入新帖。</text>
+  <text x="36" y="794" font-size="12.5" font-weight="700" fill="#7f1d1d">铁律：永远不要返回空列表——空列表和「关注的人真没发内容」无法区分。</text>
+</svg>

@@ -1,6 +1,6 @@
 #!/bin/bash
 # 66.2 可抄/可验：Redis 上行幂等 + 收件箱（本机 Redis 8.10.2，端口 16382）
-R="redis-cli -p 16382"
+R="${REDIS_CLI:-redis-cli -p 16382}"
 INBOX='s662:if:inbox:u1002'
 $R del 's662:if:{c66}:dedupe:cmid-1' 's662:if:{c66}:seq' 's662:if:{c66}:msgs' "$INBOX" >/dev/null
 

@@ -1,0 +1,9 @@
+spawn ssh -n -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=2 root@189.24.91.75 docker rm -f luban664; rm -rf /root/luban664 /root/luban664-raw.tgz /tmp/luban664-gocache /tmp/luban664*; echo "---after---"; docker ps -a --filter name=luban664 --format "{{.Names}} {{.Status}}"; ls -ld /root/luban664 /root/luban664-raw.tgz /tmp/luban664-gocache 2>&1; echo "---image---"; docker images golang:1.27.1-bookworm --format "{{.Repository}}:{{.Tag}} {{.ID}}"
+luban664
+---after---
+ls: cannot access '/root/luban664': No such file or directory
+ls: cannot access '/root/luban664-raw.tgz': No such file or directory
+ls: cannot access '/tmp/luban664-gocache': No such file or directory
+---image---
+golang:1.27.1-bookworm 8d48e12ec567
+EXIT=0

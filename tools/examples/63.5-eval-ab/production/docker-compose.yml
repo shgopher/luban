@@ -1,0 +1,32 @@
+services:
+  redis:
+    image: redis:7.4.12-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:36379:6379"
+
+  ab-service:
+    build: .
+    environment:
+      REDIS_ADDR: redis:6379
+      LISTEN_ADDR: ":8080"
+      EXP_KEY: ab:exp:63.5
+      CONFIG_REFRESH: 1s
+    depends_on:
+      - redis
+    ports:
+      - "127.0.0.1:38080:8080"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=1h"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml:ro
+    depends_on:
+      - ab-service
+    ports:
+      - "127.0.0.1:39090:9090"

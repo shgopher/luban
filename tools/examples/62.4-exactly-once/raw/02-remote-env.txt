@@ -1,0 +1,34 @@
+# 远程服务器资源现状（生产版为何回退本机）
+=== remote host ===
+Ubuntu 24.04.1 LTS
+6.8.0-48-generic
+1
+               total        used        free      shared  buff/cache   available
+Mem:            1968        1499         264           1         368         468
+ 20:24:11 up 26 days, 11:21, 13 users,  load average: 15.82, 24.39, 25.72
+/dev/vda1        39G   32G  7.2G  82% /
+=== docker ===
+Docker version 29.10.2, build 57d3ebd
+wizardly_edison golang:1.27.1-bookworm Up About a minute
+luban621-tm flink:1.20.6-scala_2.12-java11 Up 9 minutes
+luban621-jm flink:1.20.6-scala_2.12-java11 Up 9 minutes
+luban623-tm flink-state:1.20.6 Up 5 minutes
+luban623-jm flink-state:1.20.6 Up 18 minutes
+=== images ===
+apache/kafka:3.7.0
+flink-py:1.20.6
+flink-state:1.20.6
+flink:1.18.1-scala_2.12-java11
+flink:1.20.6-scala_2.12-java11
+golang:1.24-alpine
+golang:1.24-bookworm
+golang:1.24.5-alpine
+golang:1.27.1-bookworm
+luban622-flink:1.20.6
+=== luban624 dir ===
+total 20
+drwxr-xr-x  3 root root 4096 Dec 17 20:20 .
+drwxr-xr-x 14 root root 4096 Dec 17 20:16 ..
+drwxr-xr-x  2 root root 4096 Dec 17 20:20 principle
+-rw-r--r--  1 root root 1313 Dec 17 19:57 pull-flink.log
+-rw-r--r--  1 root root  196 Dec 17 19:50 pull-kafka.log

@@ -1,0 +1,22 @@
+$ docker compose stop redis
+ Container production-redis-1 Stopping 
+ Container production-redis-1 Stopped 
+# 等 5 秒后 ab-service 日志：
+config refresh failed: dial tcp: lookup redis on 127.0.0.11:53: server misbehaving (cached=true)
+config refresh failed: dial tcp: lookup redis on 127.0.0.11:53: server misbehaving (cached=true)
+...
+$ curl -s 'http://127.0.0.1:38080/decide?uid=u000004'
+{"uid":"u000004","bucket":138,"variation":"treatment","reason":"in_experiment","experiment":"reco-rank-v2","salt":"20261218"}
+$ curl -s 'http://127.0.0.1:38080/decide?uid=u000006'
+{"uid":"u000006","bucket":960,"variation":"control","reason":"in_experiment","experiment":"reco-rank-v2","salt":"20261218"}
+
+$ curl -s http://127.0.0.1:38080/metrics | grep -E 'ab_config_last_success|ab_config_errors_total|ab_fallback_total'
+ab_config_last_success_timestamp_seconds 1797544202
+ab_config_errors_total 14
+ab_fallback_total{reason="config_unavailable"} 0
+
+$ curl -s 'http://127.0.0.1:39090/api/v1/query?query=ALERTS'
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"ALERTS","alertname":"ABConfigStale","alertstate":"firing","instance":"ab-service:8080","job":"ab-service","severity":"warning"},"value":[1797544211.525,"1"]},{"metric":{"__name__":"ALERTS","alertname":"SRMTrafficMismatch","alertstate":"firing","severity":"page"},"value":[1797544211.525,"1"]}]}}
+$ curl -s --get 'http://127.0.0.1:39090/api/v1/query' \
+    --data-urlencode 'query=time() - ab_config_last_success_timestamp_seconds'
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"instance":"ab-service:8080","job":"ab-service"},"value":[1797544211.727,"9.726999998092651"]}]}}

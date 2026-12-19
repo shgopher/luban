@@ -1,0 +1,76 @@
+=== 0) 版本与单值字节 ===
+                                            version                                             
+------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+     类型      | 单值字节 
+---------------+----------
+ int32         |        4
+ real(float32) |        4
+ float8        |        8
+ numeric(9,7)  |       12
+ numeric(10,7) |       12
+(5 rows)
+
+--- 100 000 行两张表的真实堆大小 ---
+DROP TABLE
+NOTICE:  table "t_num" does not exist, skipping
+NOTICE:  table "t_int" does not exist, skipping
+CREATE TABLE
+CREATE TABLE
+INSERT 0 100000
+INSERT 0 100000
+              表              | 堆字节  | 每行字节 
+------------------------------+---------+----------
+ numeric(9,7) + numeric(10,7) | 5218304 |    52.18
+ int32 + int32                | 3629056 |    36.29
+(2 rows)
+
+=== 1) 建表：int32 定点 1e-7，坐标系 ID 跟数据走 ===
+DROP TABLE
+NOTICE:  table "fix" does not exist, skipping
+CREATE TABLE
+=== 2) 两个函数：球面距离 / 3857 平面距离（单位都是米）===
+CREATE FUNCTION
+NOTICE:  table "shop" does not exist, skipping
+CREATE FUNCTION
+=== 失败路径 A：门店坐标来自高德，直接当成 WGS84 入库 ===
+DROP TABLE
+CREATE TABLE
+INSERT 0 2
+           入库值           | 与门口距离_m | 五百米围栏判定 
+----------------------------+--------------+----------------
+ 正确：设备 GPS 的 WGS84    |        0.000 | 在围栏内
+ 错误：高德 GCJ-02 当 WGS84 |      537.879 | 不在围栏内
+(2 rows)
+
+=== 失败路径 B：用 3857 平面米做「1 km 内」圈选 ===
+DROP TABLE
+NOTICE:  table "probe" does not exist, skipping
+SELECT 16
+ 地面半径_m | 点数 | 球面最近_m | 球面判在1km内 | 平面最近_m | 平面判在1km内 
+------------+------+------------+---------------+------------+---------------
+      700.0 |    8 |      700.0 |             8 |      914.7 |             8
+      950.0 |    8 |      950.0 |             8 |     1241.4 |             0
+(2 rows)
+
+=== 可退：加 crs_version 做双写，灰度失败就删列 ===
+ALTER TABLE
+ column_name | data_type 
+-------------+-----------
+ uid         | bigint
+ ts          | bigint
+ lat         | integer
+ lng         | integer
+ acc         | smallint
+ crs         | smallint
+ crs_version | smallint
+(7 rows)
+
+ALTER TABLE
+ 回滚后列数 
+------------
+          6
+(1 row)
+

@@ -1,0 +1,17 @@
+$ docker run --rm -v "$PWD/principle:/app" -w /app golang:1.24.5-alpine sh -c "go version && go run ."
+go version go1.24.5 linux/amd64
+入队 cmd-a  → gw-persist qos=1
+丢弃 cmd-a  → gw-clean   会话没保留
+丢弃 cmd-a  → gw-q0      只排 QoS>0
+入队 cmd-b  → gw-persist qos=1
+丢弃 cmd-b  → gw-clean   会话没保留
+丢弃 cmd-b  → gw-q0      只排 QoS>0
+丢弃 on     → gw-persist 只排 QoS>0
+丢弃 on     → gw-clean   会话没保留
+丢弃 on     → gw-q0      只排 QoS>0
+补发 cmd-a  → gw-persist
+补发 cmd-b  → gw-persist
+保留 on     → gw-persist
+保留 on     → gw-clean  
+保留 on     → gw-q0     
+rc=0

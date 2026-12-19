@@ -1,0 +1,16 @@
+v22.12.0
+├── axe-core@4.10.2
+└── playwright@1.49.1
+
+环境: Node v22.12.0 · Playwright 1.49.1 · Chromium 131.0.6778.33 · axe-core 4.10.2
+门禁模式: strict
+
+=== 验收: slop.html ===
+axe(初始): FAIL 3 条 [button-name×1, color-contrast×3, heading-order×1]
+axe(弹层打开): FAIL 4 条 [button-name×2, color-contrast×3, heading-order×1, region×2]
+触控目标: FAIL #open 高度 32px（要求 ≥44）
+键盘弹层: FAIL opened=yes focus_in_dialog=no trapped=no esc_closed=no focus_returned=no
+reduced-motion: FAIL animation=2000ms transition=300ms
+reflow@640: FAIL scrollWidth=816 innerWidth=640
+结论: FAIL（axe / touch / keyboard / motion / reflow 不过）
+exit=1

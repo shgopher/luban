@@ -1,0 +1,14 @@
+spawn ssh -o StrictHostKeyChecking=no -o ConnectTimeout=20 root@189.24.91.75 docker rm -f luban616-mysql; rm -rf /root/luban616-20261218; echo "===AFTER==="; docker ps -a --filter name=luban616 --format "{{.Names}}"; echo "CONTAINER_LEFT=$?"; test -e /root/luban616-20261218 && echo DIR_LEFT || echo DIR_GONE; echo "===ALL_CONTAINERS==="; docker ps -a --format "{{.Names}}"
+luban616-mysql
+===AFTER===
+CONTAINER_LEFT=0
+DIR_GONE
+===ALL_CONTAINERS===
+luban615-hive
+luban613-airflow
+luban613-pg
+frosty_leakey
+spark612-worker
+spark612-master
+luban613-install
+EXIT=0

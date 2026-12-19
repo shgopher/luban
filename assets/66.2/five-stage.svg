@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" width="940" height="560" role="img" aria-label="消息可靠投递的五段接力：① 上行发送与上行 ACK、② 服务端持久化与分配 conv_seq、③ 下行投递与送达 ACK、④ 离线收件箱与 seq 游标补拉、⑤ APNs/FCM 叫醒后客户端再拉取；任何一段没兜住就是丢，端到端只能做到 at-least-once 加幂等">
+  <rect width="940" height="560" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow-teal" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#0f766e"/></marker>
+    <marker id="arrow-amber" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b45309"/></marker>
+    <marker id="arrow-slate" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
+  </defs>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#1f2937">
+    <text x="28" y="36" font-size="21" font-weight="700">消息可靠投递的五段接力：每一段都可能失败，各有各的兜底</text>
+    <text x="28" y="60" font-size="13" fill="#475569">上线顺序：① 上行 → ② 持久化 → ③ 下行；用户不在线走 ④ 收件箱，叫醒走 ⑤ 推送（push 只叫醒，正文靠拉取）</text>
+
+    <!-- 五段卡片 -->
+    <g>
+      <rect x="28" y="86" width="164" height="118" rx="9" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.8"/>
+      <text x="42" y="112" font-size="14" font-weight="700" fill="#0f766e">① 上行</text>
+      <text x="42" y="134" font-size="12">客户端发消息</text>
+      <text x="42" y="154" font-size="12">带 client_msg_id</text>
+      <text x="42" y="176" font-size="11" fill="#b45309">失败：请求丢 / 超时</text>
+      <text x="42" y="194" font-size="11" fill="#0f766e">兜底：同 id 退避重试</text>
+    </g>
+    <path d="M192 145 L224 145" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+
+    <g>
+      <rect x="228" y="86" width="176" height="118" rx="9" fill="#eaf0fb" stroke="#1d4ed8" stroke-width="1.8"/>
+      <text x="242" y="112" font-size="14" font-weight="700" fill="#1d4ed8">② 持久化</text>
+      <text x="242" y="134" font-size="12">唯一索引去重</text>
+      <text x="242" y="154" font-size="12">分配 msg_id + conv_seq</text>
+      <text x="242" y="176" font-size="11" fill="#b45309">失败：写失败 / 主从切换</text>
+      <text x="242" y="194" font-size="11" fill="#1d4ed8">兜底：唯一键兜底 + 重发</text>
+    </g>
+    <path d="M404 145 L436 145" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+
+    <g>
+      <rect x="440" y="86" width="168" height="118" rx="9" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.8"/>
+      <text x="454" y="112" font-size="14" font-weight="700" fill="#0f766e">③ 下行</text>
+      <text x="454" y="134" font-size="12">网关推给在线设备</text>
+      <text x="454" y="154" font-size="12">收端送达 ACK</text>
+      <text x="454" y="176" font-size="11" fill="#b45309">失败：包丢 / ACK 丢</text>
+      <text x="454" y="194" font-size="11" fill="#0f766e">兜底：重传 + 按 msg_id 去重</text>
+    </g>
+    <path d="M608 145 L640 145" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+    <g>
+      <rect x="644" y="86" width="168" height="118" rx="9" fill="#fff5e6" stroke="#b45309" stroke-width="1.8"/>
+      <text x="658" y="112" font-size="14" font-weight="700" fill="#b45309">④ 离线</text>
+      <text x="658" y="134" font-size="12">按人写收件箱</text>
+      <text x="658" y="154" font-size="12">seq 游标分页补拉</text>
+      <text x="658" y="176" font-size="11" fill="#b45309">失败：收件箱写失败 / 过期</text>
+      <text x="658" y="194" font-size="11" fill="#b45309">兜底：时间+条数保留 / 补拉</text>
+    </g>
+    <path d="M812 145 L836 145" fill="none" stroke="#b45309" stroke-width="2.2" marker-end="url(#arrow-amber)"/>
+
+    <g>
+      <rect x="840" y="86" width="76" height="118" rx="9" fill="#fff5e6" stroke="#b45309" stroke-width="1.8"/>
+      <text x="878" y="112" font-size="13" font-weight="700" text-anchor="middle" fill="#b45309">⑤ 推送</text>
+      <text x="878" y="138" font-size="11" text-anchor="middle">叫醒</text>
+      <text x="878" y="158" font-size="11" text-anchor="middle">只带摘要</text>
+      <text x="878" y="180" font-size="10" text-anchor="middle" fill="#b45309">可丢可关</text>
+    </g>
+
+    <!-- 关键回包 -->
+    <path d="M315 208 L315 250 L110 250 L110 210" fill="none" stroke="#1d4ed8" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-teal)"/>
+    <text x="132" y="242" font-size="12" fill="#1d4ed8">上行 ACK 必须由已持久化的服务端发（不是网关发）</text>
+
+    <path d="M524 208 L524 286 L776 286 L776 236" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-teal)"/>
+    <text x="548" y="278" font-size="12" fill="#0f766e">下行送达 ACK：ACK 丢了也会重传，重复是常态</text>
+
+    <!-- 拉取闭环 -->
+    <rect x="190" y="330" width="560" height="84" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+    <text x="210" y="356" font-size="14" font-weight="700">用户重新上线 / 收到 push 叫醒 → 客户端按自己的 seq 游标拉取</text>
+    <text x="210" y="378" font-size="12">拉取以服务端存储为准；push 只带“有新消息”的水位，不带正文</text>
+    <text x="210" y="398" font-size="12">客户端按 msg_id 去重，按 conv_seq 排序；游标只沿连续前缀推进</text>
+    <path d="M728 372 L860 372 L860 208" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arrow-slate)"/>
+    <text x="742" y="364" font-size="12" fill="#475569">从 ④ 收件箱取</text>
+
+    <!-- 底部结论 -->
+    <rect x="28" y="448" width="884" height="86" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="46" y="476" font-size="14" font-weight="700" fill="#0f766e">端到端结论</text>
+    <text x="46" y="500" font-size="13">任意一段只做“尽力而为”，端到端就退化成 at-most-once；五段都兜住，端到端是 at-least-once。</text>
+    <text x="46" y="522" font-size="13">业务上的“恰好一次” = at-least-once + 幂等键（client_msg_id 唯一索引）+ 会话 seq（排序与连续性检测）。</text>
+  </g>
+</svg>

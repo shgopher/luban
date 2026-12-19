@@ -1,0 +1,24 @@
+# env: linux/amd64, Go go1.27.1, MySQL 8.4.3, Redis 8.10.2, date=2026-12-18 11:02:35
+== 1. 关注幂等：1062 / INSERT IGNORE / 软删 / 复活
+首次 INSERT: RowsAffected=1
+重复 INSERT 报错: Error 1062 (23000): Duplicate entry '1001-2002' for key 'follow.uk_follower_followee'
+INSERT IGNORE: RowsAffected=0 表内行数=1
+软删后：有效关系=0
+复活 ON DUPLICATE KEY UPDATE: RowsAffected=2 deleted_at 为 NULL=true
+== 2. 准备：2501 个粉丝（follower 2001..4501），snapshot seq=2501，Redis 已清空
+== 3. 失败路径：inbox:2103 被写成字符串，ZADD 报 WRONGTYPE
+页 2 写失败（第 1/3 次）: WRONGTYPE Operation against a key holding the wrong kind of value
+页 2 写失败（第 2/3 次）: WRONGTYPE Operation against a key holding the wrong kind of value
+页 2 写失败（第 3/3 次）: WRONGTYPE Operation against a key holding the wrong kind of value
+worker 停机：页 2 重试 3 次仍失败（WRONGTYPE Operation against a key holding the wrong kind of value），保留游标 seq=100，已写 100 行
+停机：游标 seq=100，已写=100，积压=2401，耗时=367ms，限速等待=240ms
+== 4. 修复：DEL inbox:2103，从游标 seq=100 续跑
+续跑完成：新增页=25，新增写入=2401，耗时=5.21s，限速等待=4.909s，实测速率=448 行/秒
+合计：写入=2501，总耗时=5.586s（其中限速等待=5.149s），快照 seq=2501 排除新增粉丝 seq=2502
+验证：EXISTS inbox:999999=0；DBSIZE=2501
+== 5. 取关：软删关系，收件箱行仍在（出流按 state=0 过滤）
+inbox:2005 EXISTS=1 ZCARD=1；有效关系=0
+== 6. 裁剪：三个收件箱 1 / 120 / 120 条，ZREMRANGEBYRANK 后 1 / 100 / 100
+裁剪前 ZCARD：1=1 120=120 120=120
+ZREMRANGEBYRANK inbox:2001 0 -101 返回=0；inbox:2002 返回=20；inbox:2003 返回=20
+裁剪后 ZCARD：inbox:2001=1 inbox:2002=100 inbox:2003=100 合计=201

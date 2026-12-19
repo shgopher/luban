@@ -1,0 +1,31 @@
+[34;1m[INFO] Executing SQL from file.[0m
+
+Command history file path: /root/.flink-sql-history
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> 
+> CREATE TABLE events (
+>   id STRING,
+>   ts TIMESTAMP(3)
+> ) WITH (
+>   'connector' = 'filesystem',
+>   'path' = '/data/events-30',
+>   'format' = 'csv',
+>   'source.monitor-interval' = '200 ms'
+> )[34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> 
+> CREATE TABLE window_out (
+>   win_start TIMESTAMP(3),
+>   win_end   TIMESTAMP(3),
+>   cnt       BIGINT
+> ) WITH ('connector' = 'print')[34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> 
+> INSERT INTO window_out
+> SELECT window_start, window_end, COUNT(*) AS cnt
+> FROM TABLE(TUMBLE(TABLE events, DESCRIPTOR(ts), INTERVAL '1' MINUTE))[31;1m[ERROR] Could not execute SQL statement. Reason:
+org.apache.flink.table.api.ValidationException: The window function requires the timecol is a time attribute type, but is TIMESTAMP(3).[0m
+
+Shutting down the session...
+done.

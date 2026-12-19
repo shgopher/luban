@@ -1,0 +1,13 @@
+SET hive.metastore.warehouse.dir=file:///opt/hive/data/warehouse;
+USE luban615;
+SELECT '=== 8. 绕过 Hive 直接拷文件，不注册分区 ===';
+SELECT count(*) AS cnt FROM orders WHERE dt = '2026-10-10';
+SELECT '=== 9. MSCK REPAIR 补登记 ===';
+MSCK REPAIR TABLE orders;
+SHOW PARTITIONS orders;
+SELECT '=== 10. 修复后再查 ===';
+SELECT count(*) AS cnt FROM orders WHERE dt = '2026-10-10';
+SELECT '=== 11. 可退：DROP PARTITION ===';
+ALTER TABLE orders DROP IF EXISTS PARTITION (dt = '2026-10-10');
+SHOW PARTITIONS orders;
+SELECT count(*) AS cnt FROM orders WHERE dt = '2026-10-10';

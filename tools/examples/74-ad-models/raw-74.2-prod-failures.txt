@@ -1,0 +1,66 @@
+环境：远程 Ubuntu（kernel 6.8）Docker；redis:8.10.2 容器（127.0.0.1:16379）；
+生产版 Go 程序由 Go 1.24.5 编译后在 golang:1.27.1-bookworm 容器内运行；
+Redis 服务端版本：redis_version=8.10.2。
+
+### 失败路径 1：两个位图长度不同，BITOP NOT + AND 静默少人
+$ redis-cli STRLEN aud:74.2:union
+125000
+$ redis-cli STRLEN aud:74.2:exclude
+124998
+$ redis-cli BITOP NOT aud:74.2:tmp_not_exclude aud:74.2:exclude
+124998
+$ redis-cli BITOP AND aud:74.2:tmp_deliver aud:74.2:union aud:74.2:tmp_not_exclude
+125000
+$ redis-cli BITCOUNT aud:74.2:tmp_deliver
+170380
+（原理版与 XOR 修复后均为 170384，少 4 人；原实现首次运行的报错：）
+BITCOUNT aud:74.2:deliver     =  170380  MISMATCH（原理版 170384）
+ERROR: 生产版与原理版数字不一致，停止切换
+
+### 失败路径 2：源人群包过期/被删，BITOP 不报错但数字变了
+$ redis-cli DEL aud:74.2:exclude
+1
+$ redis-cli EXISTS aud:74.2:tag aud:74.2:upload aud:74.2:exclude
+2
+$ /app -skip-seed
+连接 Redis 127.0.0.1:16379：PING=PONG，redis_version=8.10.2
+ERROR: 源人群包缺失：EXISTS=2/3（检查 TTL、过期或内存淘汰）
+exit=1
+（绕过 EXISTS 校验直接算：）
+$ redis-cli BITOP XOR aud:74.2:deliver_bad aud:74.2:union aud:74.2:exclude
+125000
+$ redis-cli BITCOUNT aud:74.2:deliver_bad
+190483
+（少了排除包，170384 -> 190483，偏多 20,099，且没有任何报错）
+
+### 失败路径 3：maxmemory 设小 + noeviction，写入报 OOM
+$ redis-cli CONFIG GET maxmemory-policy
+maxmemory-policy
+noeviction
+$ redis-cli CONFIG SET maxmemory-policy noeviction
+OK
+$ redis-cli CONFIG SET maxmemory 1mb
+OK
+$ redis-cli SETBIT aud:74.2:oom_probe 10 1
+OOM command not allowed when used memory > 'maxmemory'.
+$ redis-cli CONFIG SET maxmemory 0
+OK
+
+### 可退：COPY 备份 -> RENAME 切换 -> 校验失败 RENAME 回滚
+$ redis-cli BITCOUNT aud:74.2:deliver
+170384
+$ redis-cli COPY aud:74.2:deliver aud:74.2:deliver:prev
+1
+$ redis-cli BITOP OR aud:74.2:deliver:tmp aud:74.2:tag aud:74.2:upload
+125000
+$ redis-cli BITCOUNT aud:74.2:deliver:tmp
+190483
+（模拟新包漏掉排除逻辑，人数偏离 +11.8%，触发回滚阈值 5%）
+$ redis-cli RENAME aud:74.2:deliver:tmp aud:74.2:deliver
+OK
+$ redis-cli BITCOUNT aud:74.2:deliver
+190483
+$ redis-cli RENAME aud:74.2:deliver:prev aud:74.2:deliver
+OK
+$ redis-cli BITCOUNT aud:74.2:deliver
+170384

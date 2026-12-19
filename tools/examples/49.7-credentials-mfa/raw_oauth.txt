@@ -1,0 +1,29 @@
+=== OAuth2 客户端凭证（client_credentials） ===
+--- 正确 client_id/client_secret ---
+{"access_token":"tok_4f13e477d079f4e30bc338fb","client_id":"billing-service","expires_in":300,"scope":"orders:read","token_type":"Bearer"}
+带 token 访问 /protected：{"message":"protected resource ok","scope":"orders:read","sub":"billing-service"}
+ [HTTP 200]
+--- 错误 secret ---
+{"error":"invalid_client","error_description":"client authentication failed"}
+
+HTTP 401
+--- 不带 token 访问 /protected ---
+{"error":"invalid_token"}
+ [HTTP 401]
+
+=== OAuth2 设备授权流程（RFC 8628 device_code） ===
+--- 1) 设备端申请 device_code / user_code ---
+{"device_code":"dev_82ff87ce42d01c7570011817b963c90a","expires_in":600,"interval":2,"user_code":"B431-230B","verification_uri":"http://127.0.0.1:18090/activate","verification_uri_complete":"http://127.0.0.1:18090/activate?user_code=B431-230B"}
+--- 2) 用户还没批准时轮询 token（预期 authorization_pending） ---
+HTTP 400 {"error":"authorization_pending"}
+
+--- 3) 用户在浏览器输入 user_code 并批准 ---
+{"status":"approved","user_code":"B431-230B"}
+
+--- 4) 再轮询 token（预期拿到 access_token） ---
+{"access_token":"tok_f43394147ad5d2ff4d911e64","client_id":"billing-service","expires_in":300,"scope":"orders:read","token_type":"Bearer"}
+带 token 访问 /protected：{"message":"protected resource ok","scope":"orders:read","sub":"billing-service"}
+ [HTTP 200]
+--- 5) 同一个 device_code 再换一次（预期 invalid_grant） ---
+HTTP 400 {"error":"invalid_grant"}
+

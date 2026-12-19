@@ -1,0 +1,42 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1. 节假日日历：DE 2026-12-23 起 +3 个工作日 ==
+2026-12-29
+2026-12-29
+== 1b. 节日当天与周末判定 ==
+2026-12-25|f|f
+2026-12-26|f|f
+2026-12-28|t|t
+== 2. 周起始：2026-12-19（周六）属于哪一周 ==
+US|2026-12-13
+DE|2026-12-14
+CN|2026-12-14
+== 3. 财年：2026-12-19 与 2026-03-31 落在哪个财年 ==
+US|FY2027
+US|FY2026
+JP|FY2026
+JP|FY2025
+DE|CY2026
+== 4. 月末对齐：1 月 31 日 +1 个月；闰年 ==
+2026-02-28|2024-02-29
+== 5. 失败路径：负工作日、未知地区 ==
+psql:<stdin>:25: ERROR:  只支持非负工作日数: -1
+CONTEXT:  PL/pgSQL function add_business_days(text,date,integer) line 5 at RAISE
+psql:<stdin>:26: ERROR:  未知地区: XX
+CONTEXT:  PL/pgSQL function week_start_of(text,date) line 6 at RAISE
+== 6. 规则表 ==
+CN|1
+DE|1
+JP|0
+US|0
+DE|1|1|CY|0
+JP|4|1|FY|0
+US|10|1|FY|1
+DE|2026-12-25|圣诞
+DE|2026-12-26|节礼日
+DE|2027-01-01|元旦
+JP|2026-11-23|勤労感謝の日
+JP|2027-01-01|元日
+US|2026-12-25|Christmas
+US|2027-01-01|New Year

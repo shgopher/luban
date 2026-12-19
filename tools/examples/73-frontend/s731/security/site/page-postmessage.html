@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>postMessage：只认同源</title>
+<pre id="out">waiting…</pre>
+<script>
+  window.__accepted = []
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin) return          // 关键一行：来源对不上，直接丢
+    window.__accepted.push({ origin: e.origin, data: e.data })
+  })
+</script>
+<iframe id="same" src="/frame.html?tag=same"></iframe>
+<iframe id="cross" src="http://127.0.0.1:PORT/frame.html?tag=cross"></iframe>

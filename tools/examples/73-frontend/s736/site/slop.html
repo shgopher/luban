@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 笔记 · 落地页（AI Slop 对照组）</title>
+<style>
+  * { box-sizing: border-box; }
+  *:focus { outline: none; }
+  body { margin: 0; font-family: Inter, "Noto Sans SC", sans-serif; color: #1e1b4b; }
+  .hero { padding: 96px 24px; text-align: center; color: #fff;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6); animation: pulse 2s ease-in-out infinite; }
+  .hero h1 { font-size: 48px; margin: 0 0 16px; }
+  .hero p { color: #e0e7ff; margin: 0 0 24px; }
+  .btn { display: inline-block; height: 32px; line-height: 32px; padding: 0 12px; margin: 0 4px;
+    border: 0; border-radius: 8px; background: #fff; color: #4f46e5; font: inherit;
+    transition: all .3s; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(3, 320px); gap: 16px; padding: 32px; justify-content: center; }
+  .card { border: 1px solid #e0e7ff; border-radius: 12px; padding: 24px; text-align: center; }
+  .card p { color: #c7d2fe; }
+  .icon { font-size: 32px; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, .4); }
+  .modal.open { display: block; }
+  .panel { width: 320px; margin: 120px auto; background: #fff; padding: 24px; border-radius: 12px; }
+  @keyframes pulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.15); } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>革命性智能笔记</h1>
+  <p>让团队效率提升 10 倍的颠覆性工具</p>
+  <button class="btn" id="menu"><span aria-hidden="true">☰</span></button>
+  <button class="btn" id="open">立即体验</button>
+  <a class="btn" href="#more">了解更多</a>
+</header>
+<main id="more" class="grid">
+  <article class="card"><div class="icon">🚀</div><h3>极速</h3><p>一秒记录</p></article>
+  <article class="card"><div class="icon">✨</div><h3>智能</h3><p>自动整理</p></article>
+  <article class="card"><div class="icon">🔥</div><h3>协作</h3><p>实时同步</p></article>
+</main>
+<div class="modal" id="modal">
+  <div class="panel">
+    <h2>预约演示</h2>
+    <button class="btn" id="close"><span aria-hidden="true">×</span></button>
+    <p>联系我们</p>
+  </div>
+</div>
+<script>
+  const modal = document.getElementById('modal');
+  document.getElementById('open').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('close').addEventListener('click', () => modal.classList.remove('open'));
+</script>
+</body>
+</html>

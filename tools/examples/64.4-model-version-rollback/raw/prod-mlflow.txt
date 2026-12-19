@@ -1,0 +1,42 @@
+### 1) 注册版本、设置别名、失败路径、模拟误发布
+2026/12/18 00:51:46 INFO mlflow.tracking.fluent: Experiment with name 'churn-registry-demo' does not exist. Creating a new experiment.
+Registered model 'churn' already exists. Creating a new version of this model...
+Created version '1' of model 'churn'.
+Registered model 'churn' already exists. Creating a new version of this model...
+Created version '2' of model 'churn'.
+Registered model 'churn' already exists. Creating a new version of this model...
+Created version '3' of model 'churn'.
+=== 注册表里的不可变版本 ===
+version name  auc     data_snapshot  artifact_sha256   run_id
+1       v1    0.6923  8f47bd02a0fb   c21c191abe55      16df4392
+2       v2    0.8985  8f47bd02a0fb   0bc41e247c04      02171b38
+3       v3    0.1612  8f47bd02a0fb   6cfdfcc56bc5      d2be2707
+
+=== 别名指针 ===
+alias stable -> version 2 (run_id=02171b38)
+alias canary -> version 3 (run_id=d2be2707)
+
+=== 按别名加载并预测 age=50, clicks=15 ===
+stable 预测: [1]
+canary 预测: [0]
+
+=== 失败路径 1：别名写错 churn@prod ===
+MlflowException: Registered model alias prod not found.
+
+=== 失败路径 2：请求少一列 clicks ===
+MlflowException: Failed to enforce schema of data ' age 0 50.0' with schema '['age': double (required), 'clicks': double (required)]'. Error: Model is missing inputs ['clicks'].
+
+=== 误发布：把 stable 指向坏版本 v3 ===
+stable -> version 3 (auc=0.1612)
+stable 预测: [0]
+现场留给 rollback.py：把 stable 切回 v2
+
+=== 不动制品校验：别名来回切之后 v2 的制品目录 sha256 ===
+v2 artifact_sha256 = 0bc41e247c04
+
+### 2) 可退：独立命令把 stable 指回 v2
+rollback: churn@stable -> version 2 (切换+读回 25.80 ms)
+
+### 3) 回滚后校验：按别名加载并打分
+churn@stable -> version 2 (run_id=02171b38)
+P(churn | age=50, clicks=15) = 1.0000

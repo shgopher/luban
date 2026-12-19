@@ -1,0 +1,75 @@
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.17.1.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-log4j12-1.7.25.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+
+
+
++---------------------------------+
+|               _c0               |
++---------------------------------+
+| === 8. 绕过 Hive 直接拷文件，不注册分区 ===  |
++---------------------------------+
+
++------+
+| cnt  |
++------+
+| 0    |
++------+
+
++-----------------------------+
+|             _c0             |
++-----------------------------+
+| === 9. MSCK REPAIR 补登记 ===  |
++-----------------------------+
+
+
++----------------+
+|   partition    |
++----------------+
+| dt=2026-10-05  |
+| dt=2026-10-06  |
+| dt=2026-10-07  |
+| dt=2026-10-08  |
+| dt=2026-10-09  |
+| dt=2026-10-10  |
++----------------+
+
++--------------------+
+|        _c0         |
++--------------------+
+| === 10. 修复后再查 ===  |
++--------------------+
+
++------+
+| cnt  |
++------+
+| 30   |
++------+
+
++--------------------------------+
+|              _c0               |
++--------------------------------+
+| === 11. 可退：DROP PARTITION ===  |
++--------------------------------+
+
+
++----------------+
+|   partition    |
++----------------+
+| dt=2026-10-05  |
+| dt=2026-10-06  |
+| dt=2026-10-07  |
+| dt=2026-10-08  |
+| dt=2026-10-09  |
++----------------+
+
++------+
+| cnt  |
++------+
+| 0    |
++------+
+
+[WARN] Failed to create directory: /home/hive/.beeline
+No such file or directory

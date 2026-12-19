@@ -1,0 +1,61 @@
+SLF4J: Class path contains multiple SLF4J bindings.
+SLF4J: Found binding in [jar:file:/opt/hive/lib/log4j-slf4j-impl-2.17.1.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Found binding in [jar:file:/opt/hadoop/share/hadoop/common/lib/slf4j-log4j12-1.7.25.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#multiple_bindings for an explanation.
+SLF4J: Actual binding is of type [org.apache.logging.slf4j.Log4jLoggerFactory]
+
+
+
+
+
+
+
++------------------------------------+
+|                _c0                 |
++------------------------------------+
+| === 12. Hive ACID：建事务表并插入 3 行 ===  |
++------------------------------------+
+
+
+
+
+
+
+
++------------------+
+|       _c0        |
++------------------+
+| === 13. 更新前 ===  |
++------------------+
+
++-----------+---------+
+| order_id  | amount  |
++-----------+---------+
+| o1        | 100     |
+| o2        | 200     |
+| o3        | 300     |
++-----------+---------+
+
++------------------------------+
+|             _c0              |
++------------------------------+
+| === 14. UPDATE + DELETE ===  |
++------------------------------+
+
+
+
++------------------+
+|       _c0        |
++------------------+
+| === 15. 更新后 ===  |
++------------------+
+
++-----------+---------+
+| order_id  | amount  |
++-----------+---------+
+| o1        | 100     |
+| o2        | 150     |
++-----------+---------+
+
+[WARN] Failed to create directory: /home/hive/.beeline
+No such file or directory

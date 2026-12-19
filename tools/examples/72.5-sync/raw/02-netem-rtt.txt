@@ -1,0 +1,15 @@
+$ docker exec pgA ping -c 5 pgB
+PING luban725-b (172.19.0.3): 56 data bytes
+64 bytes from 172.19.0.3: seq=0 ttl=64 time=81.810 ms
+64 bytes from 172.19.0.3: seq=1 ttl=64 time=85.598 ms
+64 bytes from 172.19.0.3: seq=2 ttl=64 time=82.448 ms
+64 bytes from 172.19.0.3: seq=3 ttl=64 time=81.174 ms
+64 bytes from 172.19.0.3: seq=4 ttl=64 time=80.592 ms
+
+--- luban725-b ping statistics ---
+5 packets transmitted, 5 packets received, 0% packet loss
+round-trip min/avg/max = 80.592/82.324/85.598 ms
+$ psql -h pgB -c "select 1"（A 跨区连 B，含 	iming）
+1
+Timing is on.
+$ iperf 类带宽不测；本机只量 RTT

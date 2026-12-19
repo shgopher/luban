@@ -1,0 +1,15 @@
+BEGIN
+UPDATE 1
+ERROR:  new row for relation "deduction" violates check constraint "deduction_amount_cents_check"
+DETAIL:  Failing row contains (c001, 测试负数金额, -100, deducted, 2026-12-18 15:22:29.763217+00).
+ROLLBACK
+ click_id | status 
+----------+--------
+ c001     | billed
+(1 row)
+
+ c001_deduction_rows 
+---------------------
+                   0
+(1 row)
+

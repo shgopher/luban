@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="540" viewBox="0 0 900 540" role="img" aria-labelledby="t d">
+  <title id="t">一条 Accept-Language 头走到内容包的四个阶段，以及两处会静默出错的地方</title>
+  <desc id="d">四段流水线：客户端发来 Accept-Language；解析成 tag 列表与 q 权重；matcher 按语言与文字匹配出内容包和置信度；最后得到内容包 id 并作为缓存键。第二段标注：一个非法的语言段会让整条头被丢弃，合法的备选也一起丢。第三段标注：置信度 Exact 的 zh-Hans 会顶掉置信度 High 的 zh-Hant，用户写 zh-Hant-HK,zh;q=0.8 时拿到简体；sr-Cyrl-RS 只匹配到 Low 的 sr-Latn，拉丁字母塞给西里尔用户。</desc>
+  <style>
+    .h{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;font-weight:600;fill:#1f2328}
+    .lbl{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:12.5px;fill:#24292f}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;fill:#24292f}
+    .small{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:11.5px;fill:#57606a}
+    .box{fill:#f6f8fa;stroke:#afb8c1;stroke-width:1}
+    .bad{fill:#ffebe9;stroke:#cf222e;stroke-width:1.2}
+    .good{fill:#dafbe1;stroke:#1a7f37;stroke-width:1.2}
+    .arrow{stroke:#57606a;stroke-width:1.5;fill:none}
+  </style>
+
+  <rect x="0" y="0" width="900" height="540" fill="#ffffff"/>
+  <text class="h" x="24" y="28">一条请求头走到内容包：四步，两个静默出错点</text>
+  <text class="small" x="24" y="48">数字全部来自 tools/examples/72.1-i18n 的实测输出（18 个真实头、13 个内容包、9 个命中）</text>
+
+  <!-- 第 1 段 -->
+  <rect class="box" x="24" y="64" width="852" height="86" rx="4"/>
+  <text class="lbl" x="40" y="86">① 客户端发来 Accept-Language：一条头里多项，每项后面用 ;q= 标偏好（q 越大越想要，缺省 1）</text>
+  <text class="mono" x="56" y="108">zh-Hant-HK,zh;q=0.8</text>
+  <text class="mono" x="330" y="108">sr-Cyrl-RS</text>
+  <text class="mono" x="500" y="108">xx-YY,zh-Hans;q=0.5</text>
+  <text class="mono" x="760" y="108">en-US;q=0,fr;q=0.9</text>
+  <text class="small" x="56" y="132">港澳繁体，浏览器默认还会追加一项 zh</text>
+  <text class="small" x="330" y="132">语言对、文字是西里尔</text>
+  <text class="small" x="500" y="132">一个非法语言段 + 一个合法备选</text>
+  <text class="small" x="760" y="132">q=0 是「明确拒绝」</text>
+
+  <path class="arrow" d="M450 150 L450 172 M444 166 L450 173 L456 166"/>
+
+  <!-- 第 2 段 -->
+  <rect class="box" x="24" y="176" width="560" height="86" rx="4"/>
+  <text class="lbl" x="40" y="198">② 解析：ParseAcceptLanguage → tag 列表 + q 列表</text>
+  <text class="mono" x="56" y="220">[zh-Hant-HK zh] q=[1 0.8]</text>
+  <text class="mono" x="330" y="220">[sr-Cyrl-RS] q=[1]</text>
+  <text class="mono" x="560" y="220">[] q=[]</text>
+  <text class="small" x="56" y="244">顺序保留：同 q 时靠顺序表达偏好</text>
+  <rect class="bad" x="600" y="176" width="276" height="86" rx="4"/>
+  <text class="lbl" x="616" y="198" fill="#cf222e">坑 1：一个坏 tag 连坐整条头</text>
+  <text class="small" x="616" y="220">xx-YY 非法 → 整条头返回空</text>
+  <text class="small" x="616" y="240">合法备选 zh-Hans;q=0.5 一起丢</text>
+
+  <path class="arrow" d="M450 262 L450 284 M444 278 L450 285 L456 278"/>
+
+  <!-- 第 3 段 -->
+  <rect class="box" x="24" y="288" width="560" height="110" rx="4"/>
+  <text class="lbl" x="40" y="310">③ 匹配：matcher.Match(tags...) → 内容包值 + 置信度（Exact / High / Low）</text>
+  <text class="mono" x="56" y="332">zh-Hant-HK,zh;q=0.8 → zh-Hans（Exact）</text>
+  <text class="mono" x="56" y="352">zh-Hant-HK        → zh-Hant（High）</text>
+  <text class="mono" x="56" y="372">sr-Cyrl-RS        → sr-Latn（Low）</text>
+  <text class="small" x="400" y="332">多带一项 zh，繁体就掉进简体</text>
+  <text class="small" x="400" y="352">同一条头，写法不同结果不同</text>
+  <text class="small" x="400" y="372">Low = 库在告诉你「文字没对上」</text>
+  <rect class="bad" x="600" y="288" width="276" height="110" rx="4"/>
+  <text class="lbl" x="616" y="310" fill="#cf222e">坑 2：置信度最高的那条胜出</text>
+  <text class="small" x="616" y="332">不是「客户端最想要的那条」胜出</text>
+  <text class="small" x="616" y="352">Exact 的 zh-Hans 压过 High 的 zh-Hant</text>
+  <text class="small" x="616" y="372">一次 Match 传多个 tag，就没机会说不</text>
+
+  <path class="arrow" d="M450 398 L450 420 M444 414 L450 421 L456 414"/>
+
+  <!-- 第 4 段 -->
+  <rect class="good" x="24" y="424" width="852" height="86" rx="4"/>
+  <text class="lbl" x="40" y="446">④ 落到内容包 id：缓存键、埋点、计费都取它，不取阶段③那个带 -u-rg- 的 tag 字符串</text>
+  <text class="mono" x="56" y="470">de en es-419 fr ja pt-BR sr-Latn zh-Hans zh-Hant</text>
+  <text class="small" x="56" y="494">9 个包；阶段③的 tag 字符串有 12 种（18 个真实头归一化后）——差出来的 3 种全是无效缓存分片</text>
+</svg>

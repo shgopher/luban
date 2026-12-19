@@ -1,0 +1,39 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1. 地址模板：同一份结构化地址，三个国家三种顺序 ==
+DE|Hauptstraße 12
+10115 Berlin
+US|Market St 1
+San Francisco, CA 94103
+JP|〒100-0001
+Tokyo Chiyoda-ku Chiyoda 1-1
+== 2. 姓名顺序：展示按地区，排序键统一「姓 名」==
+CN|张明|张 明
+US|Ellen Ripley|Ripley Ellen
+== 3. 电话 E.164：去前导 0 + 国家码 + 位数校验 ==
+DE|+493012345678
+US|+14155552671
+JP|+81312345678
+CN|+8613800138000
+== 4. 失败路径：位数不对、未知地区、未知单位 ==
+psql:<stdin>:17: ERROR:  号码位数不符 DE: 国内有效号码 5 位，要求 9-11 位
+CONTEXT:  PL/pgSQL function normalize_phone(text,text) line 14 at RAISE
+psql:<stdin>:18: ERROR:  未知地区: XX
+CONTEXT:  PL/pgSQL function normalize_phone(text,text) line 6 at RAISE
+psql:<stdin>:19: ERROR:  未知单位: kg -> parsec
+CONTEXT:  PL/pgSQL function convert_unit(numeric,text,text) line 7 at RAISE
+== 5. 度量衡：0.5kg 换算为 lb，1 km 换算为 mile ==
+1.1023|0.6214
+11.98|26.41
+== 6. 表内容 ==
+DE|1|{street} {house_no}
+DE|2|{postal} {city}
+JP|1|〒{postal}
+JP|2|{region} {city} {street} {house_no}
+US|1|{street} {house_no}
+US|2|{city}, {region} {postal}
+CN|+86|0|11|11
+DE|+49|0|9|11
+JP|+81|0|9|10
+US|+1||10|10

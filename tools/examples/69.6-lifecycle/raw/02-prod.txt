@@ -1,0 +1,70 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1) 批量导入 5 行（含批内重复与非法序列号）==
+  2026-01-10 import D-1001     新建 → registered（model=door-lock）
+  2026-01-10 import D-1002     新建 → registered（model=temp-sensor）
+  2026-01-10 import D-1003     新建 → registered（model=temp-sensor）
+  2026-01-10 import D-1003     幂等返回已有设备（state=registered），不新建
+  2026-01-10 import D-1001     幂等返回已有设备（state=registered），不新建
+  2026-01-10 import bad-serial 拒绝：序列号格式不合法（要 D-四位数字）或型号为空
+  -- 导入后：registered=3 --
+  D-1001 state=registered
+  D-1002 state=registered
+  D-1003 state=registered
+== 2) 激活：错码拒绝、重复请求幂等 ==
+psql:<stdin>:13: ERROR:  激活被拒: D-1001 激活码错误
+CONTEXT:  PL/pgSQL function activate_device(text,text,text,timestamp with time zone,text) line 16 at RAISE
+  2026-02-01 activate D-1001 registered → activated（req=act-1）
+  2026-02-01 activate D-1001 幂等：req=act-1 已用于 D-1001，不重复写台账
+  2026-02-02 activate D-1002 registered → activated（req=act-2）
+== 3) 绑定与转责任人 ==
+  2026-02-03 bind D-1001 activated → bound（责任人=老周，位置=华东-3号楼）
+psql:<stdin>:20: ERROR:  绑定被拒: D-1001 当前 state=bound，只有 activated / retired 能绑定（已绑定请用 transfer）
+CONTEXT:  PL/pgSQL function bind_device(text,text,text,timestamp with time zone,text) line 7 at RAISE
+  2026-02-03 bind D-1002 activated → bound（责任人=阿敏，位置=华东-4号楼）
+  2026-03-01 transfer D-1001 责任人 老周 → 小李（state 仍为 bound）
+== 4) D-1001 退役 → 不能激活 → 重新投用（保留期取消）==
+  2026-06-01 retire D-1001 bound → retired（原因=门禁故障停用，遥测保留到 2026-11-28，台账保留到 2031-06-01）
+psql:<stdin>:26: ERROR:  激活被拒: D-1001 当前 state=retired，只有 registered 能激活
+CONTEXT:  PL/pgSQL function activate_device(text,text,text,timestamp with time zone,text) line 13 at RAISE
+  2026-06-10 bind D-1001 retired → bound（责任人=小张，位置=华北-1号楼）
+== 5) D-1002 退役 → 保留期内拒绝清数据 → 报废 → 期满清数据（台账保留）==
+  2026-06-15 retire D-1002 bound → retired（原因=设备老化，遥测保留到 2026-12-12，台账保留到 2031-06-15）
+psql:<stdin>:32: ERROR:  清理被拒: 遥测保留期到 2026-12-12 才满（当前 2026-07-01）
+CONTEXT:  PL/pgSQL function purge_data(text,timestamp with time zone,text) line 10 at RAISE
+  2026-07-02 scrap D-1002 retired → scrapped（终态，不可再激活 / 绑定）
+psql:<stdin>:34: ERROR:  绑定被拒: D-1002 当前 state=scrapped，只有 activated / retired 能绑定（已绑定请用 transfer）
+CONTEXT:  PL/pgSQL function bind_device(text,text,text,timestamp with time zone,text) line 7 at RAISE
+psql:<stdin>:35: ERROR:  激活被拒: D-1002 当前 state=scrapped，只有 registered 能激活
+CONTEXT:  PL/pgSQL function activate_device(text,text,text,timestamp with time zone,text) line 13 at RAISE
+  2026-12-13 purge_data D-1002 清理遥测 1234567 行（台账保留到 2031-06-15，不随遥测一起删）
+== 6) 最终状态 ==
+  D-1001 state=bound owner=小张 site=华北-1号楼 purged_rows=0
+  D-1002 state=scrapped owner=阿敏 site=华东-4号楼 purged_rows=1234567
+  D-1003 state=registered owner=- site=- purged_rows=0
+== 7) 台账统计（只追加）==
+  台账共 13 条：activate=2 bind=3 import=3 purge_data=1 retire=2 scrap=1 transfer=1
+== 8) D-1002 台账（该设备全部生命周期证据）==
+  #02 2026-01-10 D-1002     import    - -> registered [importer] model=temp-sensor
+  #05 2026-02-02 D-1002     activate  registered -> activated [installer] req=act-2
+  #07 2026-02-03 D-1002     bind      activated -> bound [ops-admin] owner=阿敏 site=华东-4号楼
+  #11 2026-06-15 D-1002     retire    bound -> retired [阿敏] reason=设备老化
+  #12 2026-07-02 D-1002     scrap     retired -> scrapped [阿敏] reason=报废回收
+  #13 2026-12-13 D-1002     purge_data scrapped -> scrapped [scheduler] telemetry rows=1234567 purged; ledger kept until 2031-06-15
+== 9) 失败路径：台账不可改不可删 ==
+psql:<stdin>:55: ERROR:  device_event 是只追加台账，禁止 UPDATE 操作
+CONTEXT:  PL/pgSQL function deny_device_event_change() line 3 at RAISE
+psql:<stdin>:56: ERROR:  device_event 是只追加台账，禁止 DELETE 操作
+CONTEXT:  PL/pgSQL function deny_device_event_change() line 3 at RAISE
+
+== 10) 可退：迁移前备份 → 错误迁移 → pg_restore 还原 ==
+  备份大小 20889 字节（pg_dump -Fc）
+  -- 模拟一版有问题的迁移：新增 bad_no_bound 约束（NOT VALID）--
+ERROR:  new row for relation "device" violates check constraint "bad_no_bound"
+DETAIL:  Failing row contains (D-1001, door-lock, bound, 小张, 华北-1号楼, 2026-02-01 09:00:00+00, null, null, null, 0, 2026-01-10 09:00:00+00).
+  -- 触发回滚：pg_restore --clean --if-exists 还原到迁移前 --
+  -- 还原后检查 --
+  bound 设备数=1
+  bad_no_bound 约束残留=0
+  台账条数=13

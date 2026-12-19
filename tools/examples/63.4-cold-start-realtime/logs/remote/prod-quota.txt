@@ -1,0 +1,7 @@
+=== 阶段 A：两个实例共享 Redis 7 配额（QUOTA_PER_MIN=10 EPSILON_PCT=10）===
+redis_version=redis_version:7.4.12
+requests=200 explore=10 exploit=190 explore_pct=5.0%
+app1_explore=5 app2_explore=5
+quota_key=rec:quota:29959108 GET=10 PTTL=111200
+sample_explore={"instance":"app2","user":"u1","item":"item-07","mode":"explore","reason":"explore_quota","score":0,"degraded":false}
+sample_exploit={"instance":"app1","user":"u1","item":"item-02","mode":"exploit","reason":"offline_ctr","score":0.2,"degraded":false}

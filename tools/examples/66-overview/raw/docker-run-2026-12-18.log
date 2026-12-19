@@ -1,0 +1,20 @@
+DATE=2026-12-18T08:13:37Z
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+Docker 29.10.2
+go version go1.27.1 linux/amd64
+--- gofmt -l main.go ---
+GOFMT_LINES=0
+VET_OK
+--- go run main.go ---
+第 66 章 即时通信与音视频 · 六笔账（与 66.1–66.6 每节的原理版同一组输入）
+
+[1]  10 条消息查共享路由表 lookups=1,1,2,2,2,2,2,2,2,2，u1 迁到 gw2 失效后 next→gw2 lookups=3（无缓存要查 11 次）；每连接 Go 堆 4KB=29,405 B、64KB=159,697 B（5.4 倍），10 万连接 2.74 GiB→14.87 GiB
+[2]  first=m-1/1 resend=m-1/1 next=m-2/2 seq=2 rows=2；到达 2→cursor=0、到达 1→cursor=2、到达 3→cursor=3（缺口没补上游标不跳）
+[3]  d_phone 游标 2→2→4→5、d_pad 游标 2→2→5；已读上报 4 后回退的 2 被 max 合并，read_seq=4→4；全量 14,979,131 B，1h 增量 424,866 B（236 B/条，35.3×），分界 63,461 条≈35.3h，72h 129,600 条 30,904,066 B=206.31% → 应改走全量快照
+[4]  信令 10 条→2 通（c_1=ENDED(hangup, answered_by=dev-A)、c_2=ENDED(ring_timeout)），重复 answer 409、旧 seq 丢弃；1080p@3Mbps：9 人 SFU 入口 27/出口 216/合计 243 Mbps（1v1 出口 6 的 36.0×，合计 12 的 20.2×，68.04 元/h），MCU 出口 27/合计 54 Mbps（8.50 元/h），P2P 4 人每人上行 9 Mbps
+[5]  4 成员×3 消息：W=21 条命令/15 条记录、H=9/3、R=3/3；重放 m2 后 u1 收件箱 3→3 条（幂等）；上线补齐读放大 3x（W 4 次 vs R 12 次）；N*=0.4/(10×17µs)≈2353→保守取 2000 人
+[6]  g1 2s GOP：6 片 min=2.000 max=2.000 均值=2.000 标准差=0.000 TARGET=2；g2 1s GOP：6 片 min=2.000 max=2.000 均值=2.000 标准差=0.000 TARGET=2；g3 1.5s GOP：6 片 min=1.500 max=3.000 均值=2.000 标准差=0.707 TARGET=3；g4 抖动源：6 片 min=0.167 max=3.767 均值=2.000 标准差=1.192 TARGET=4
+
+六行都来自同一套输入：把它们连起来读，就是从「连接怎么找到人」到「画面怎么按时送到观众眼前」的一条即时通信与音视频链路。
+GO_RUN_RC=0
+SSH_DONE rc=0

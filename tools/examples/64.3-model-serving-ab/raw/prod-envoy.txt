@@ -1,0 +1,27 @@
+===== 2. 构建生产版二进制（静态编译，无外部依赖）=====
+bin/modelserver 与 bin/loadgen 已存在，跳过编译（删掉 bin/ 可强制重建）
+===== 3. 启动 v1 / v2 两个模型服务 =====
+luban643-v2 alpine:3.20 Up 2 seconds
+luban643-v1 alpine:3.20 Up 6 seconds
+===== 4. A/B 50/50：200 次请求 =====
+requests=200 status=map[200:200] models=map[v1:101 v2:99]
+error_rate=0.00% guardrail=0.30% verdict=OK
+===== 5. Canary 95/5：1000 次默认请求 + 定向 header =====
+requests=1000 status=map[200:1000] models=map[v1:947 v2:53]
+error_rate=0.00% guardrail=0.30% verdict=OK
+requests=20 status=map[200:20] models=map[v2:20]
+error_rate=0.00% guardrail=0.30% verdict=OK
+requests=20 status=map[200:20] models=map[v1:19 v2:1]
+error_rate=0.00% guardrail=0.30% verdict=OK
+===== 6. 失败路径一：模型版本写错 v9，启动即失败 =====
+2026/12/18 00:51:09 load model v9: open /models/v9.json: no such file or directory
+exit_code=1
+===== 7. 失败路径二：v2 容器挂了，5% 流量开始 503，护栏越界触发回滚 =====
+requests=200 status=map[200:192 503:8] models=map[v1:192]
+error_rate=4.00% guardrail=0.30% verdict=BREACH -> rollback
+===== 8. 可退：切回 100% v1，再打 200 次请求 =====
+rollback done: envoy 100% -> model_v1
+requests=200 status=map[200:200] models=map[v1:200]
+error_rate=0.00% guardrail=0.30% verdict=OK
+requests=20 status=map[200:20] models=map[v1:20]
+error_rate=0.00% guardrail=0.30% verdict=OK

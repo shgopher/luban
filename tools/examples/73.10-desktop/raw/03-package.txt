@@ -1,0 +1,12 @@
+## 打包（electron-builder 26.18.0，mac dir 目标，未签名）
+$ CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac dir
+• packaging platform=darwin arch=arm64 electron=45.8.2 appOutDir=prod/dist/mac-arm64
+• skipped macOS code signing reason=identity explicitly is set to null
+• default Electron icon is used reason=application icon is not set
+du -sh prod/dist/mac-arm64/LubanDesktopDemo.app  ->  269M
+du -sh prod/dist/mac-arm64/LubanDesktopDemo.app/Contents/Resources/app.asar -> 16K
+du -sh node_modules/electron/dist/Electron.app -> 269M
+du -sm prod/dist/mac-arm64/LubanDesktopDemo.app/Contents/Frameworks/* | sort -rn | head -3
+262	prod/dist/mac-arm64/LubanDesktopDemo.app/Contents/Frameworks/Electron Framework.framework
+1	prod/dist/mac-arm64/LubanDesktopDemo.app/Contents/Frameworks/Squirrel.framework
+1	prod/dist/mac-arm64/LubanDesktopDemo.app/Contents/Frameworks/ReactiveObjC.framework

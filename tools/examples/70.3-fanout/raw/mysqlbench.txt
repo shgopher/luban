@@ -1,0 +1,43 @@
+# env: linux/amd64, Go go1.27.1, NumCPU=1, MySQL 8.4.3, date=2026-12-18 10:58:20
+# data: edges=200000
+# load model a: 200000 rows, 1m14.499s
+# load model b: 200000 rows, 1m9.464s
+# graph: distinct_followers=92560 distinct_followees=19986 max_out_degree=1003(user=77777) max_in_degree=50003(user=9999) rows_per_shard=25105 25831 24830 24917 24844 24877 24926 24670 
+
+# phase 1: 无本地二级索引（只有主键）
+--- A-routed   关注列表 heavy(77777 关注 1000 人) 第 1 页
+EXPLAIN: type=ref key=PRIMARY rows=1003
+结果行数=200  中位耗时=2.415431ms  min=675.591µs max=49.759915ms
+--- A-scatter  粉丝列表 medium(8888 被 5000 人关注) 第 1 页
+EXPLAIN: s0[index key=PRIMARY rows=200] s1[index key=PRIMARY rows=200] s2[index key=PRIMARY rows=200] s3[index key=PRIMARY rows=200] s4[index key=PRIMARY rows=200] s5[index key=PRIMARY rows=200] s6[index key=PRIMARY rows=200] s7[index key=PRIMARY rows=200] rows合计=1600
+结果行数=1600  中位耗时=316.604258ms  min=120.528998ms max=753.399387ms
+--- B-routed   粉丝列表 medium(8888 被 5000 人关注) 第 1 页
+EXPLAIN: type=ref key=PRIMARY rows=9410
+结果行数=200  中位耗时=1.549954ms  min=522.442µs max=77.557602ms
+--- B-scatter  关注列表 heavy(77777 关注 1000 人) 第 1 页
+EXPLAIN: s0[index key=PRIMARY rows=200] s1[index key=PRIMARY rows=200] s2[index key=PRIMARY rows=200] s3[index key=PRIMARY rows=200] s4[index key=PRIMARY rows=200] s5[index key=PRIMARY rows=200] s6[index key=PRIMARY rows=200] s7[index key=PRIMARY rows=200] rows合计=1600
+结果行数=983  中位耗时=438.240002ms  min=316.287454ms max=809.846455ms
+PROBE A-routed   关注列表 heavy(77777 关注 1000 人) 第 1 页 | 实际扫描行数: index_next=203 rnd_next=0 key=1
+PROBE A-scatter  粉丝列表 medium(8888 被 5000 人关注) 第 1 页 | 实际扫描行数: index_next=108058 rnd_next=0 key=8
+PROBE B-routed   粉丝列表 medium(8888 被 5000 人关注) 第 1 页 | 实际扫描行数: index_next=203 rnd_next=0 key=1
+PROBE B-scatter  关注列表 heavy(77777 关注 1000 人) 第 1 页 | 实际扫描行数: index_next=200000 rnd_next=0 key=8
+
+# phase 2: 给反向查询加本地二级索引（分片键不变，仍然要访问全部 8 个分片）
+--- A-scatter  粉丝列表 medium(8888 被 5000 人关注) 第 1 页 [有 idx_followee]
+EXPLAIN: s0[ref key=idx_followee rows=625] s1[ref key=idx_followee rows=625] s2[ref key=idx_followee rows=627] s3[ref key=idx_followee rows=626] s4[ref key=idx_followee rows=627] s5[ref key=idx_followee rows=626] s6[ref key=idx_followee rows=626] s7[ref key=idx_followee rows=625] rows合计=5007
+结果行数=1600  中位耗时=12.337091ms  min=8.479797ms max=299.44949ms
+--- B-scatter  关注列表 heavy(77777 关注 1000 人) 第 1 页 [有 idx_follower]
+EXPLAIN: s0[ref key=idx_follower rows=125] s1[ref key=idx_follower rows=125] s2[ref key=idx_follower rows=126] s3[ref key=idx_follower rows=125] s4[ref key=idx_follower rows=126] s5[ref key=idx_follower rows=125] s6[ref key=idx_follower rows=126] s7[ref key=idx_follower rows=125] rows合计=1003
+结果行数=983  中位耗时=8.856886ms  min=3.452503ms max=58.152302ms
+PROBE A-scatter  粉丝列表 medium(8888 被 5000 人关注) 第 1 页 [有 idx_followee] | 实际扫描行数: index_next=1626 rnd_next=0 key=8
+PROBE B-scatter  关注列表 heavy(77777 关注 1000 人) 第 1 页 [有 idx_follower] | 实际扫描行数: index_next=1003 rnd_next=0 key=8
+
+# phase 3: 大 V 粉丝列表（5 万粉丝）第一页
+--- B-routed   粉丝列表 bigV(9999 被 5 万人关注) 第 1 页
+EXPLAIN: type=ref key=PRIMARY rows=31080
+结果行数=200  中位耗时=1.692102ms  min=849.858µs max=4.662789ms
+--- A-scatter  粉丝列表 bigV(9999 被 5 万人关注) 第 1 页 [有 idx_followee]
+EXPLAIN: s0[ref key=idx_followee rows=6250] s1[ref key=idx_followee rows=6252] s2[ref key=idx_followee rows=6250] s3[ref key=idx_followee rows=6251] s4[ref key=idx_followee rows=6250] s5[ref key=idx_followee rows=6250] s6[ref key=idx_followee rows=6250] s7[ref key=idx_followee rows=6250] rows合计=50003
+结果行数=1600  中位耗时=19.070334ms  min=8.622947ms max=149.163744ms
+PROBE B-routed   粉丝列表 bigV(9999 被 5 万人关注) 第 1 页 | 实际扫描行数: index_next=204 rnd_next=0 key=1
+PROBE A-scatter  粉丝列表 bigV(9999 被 5 万人关注) 第 1 页 [有 idx_followee] | 实际扫描行数: index_next=1626 rnd_next=0 key=8

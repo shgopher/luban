@@ -1,0 +1,8 @@
++ cd /root/luban652/src/prod
++ mkdir -p /root/luban652/gocache
++ docker run --rm -v /root/luban652/src/prod:/src -v /root/luban652/gocache:/gocache -w /src -e GOCACHE=/gocache -e GOPROXY=https://goproxy.cn,https://proxy.golang.org,direct golang:1.27.1-bookworm sh -c 'go mod tidy && gofmt -l . && go vet ./... && CGO_ENABLED=0 go build -trimpath -o saasctl . && ls -lh saasctl'
+go: downloading github.com/lib/pq v1.10.9
+main.go
+-rwxr-xr-x 1 root root 11M Dec 18 06:08 saasctl
++ echo BUILD_RC=0
+BUILD_RC=0

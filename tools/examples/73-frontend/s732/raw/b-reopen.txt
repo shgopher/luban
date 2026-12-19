@@ -1,0 +1,38 @@
+{
+ "phase": "restart-read",
+ "pid": 16,
+ "dbBytes": 2973696,
+ "rowsAfterRestart": 10000,
+ "byStatus": [
+  {
+   "status": "pending",
+   "c": 8000
+  },
+  {
+   "status": "sent",
+   "c": 2000
+  }
+ ],
+ "maxSeq": 10000,
+ "firstPending": [
+  {
+   "seq": 2001,
+   "event_id": "evt-2000-170c4dd9",
+   "status": "pending"
+  },
+  {
+   "seq": 2002,
+   "event_id": "evt-2001-5caaa6b0",
+   "status": "pending"
+  },
+  {
+   "seq": 2003,
+   "event_id": "evt-2002-c1d5ee61",
+   "status": "pending"
+  }
+ ],
+ "integrityCheck": "ok",
+ "memArrayFileExists": true,
+ "memArrayQueryable": false
+}
+mem array in fresh process = undefined（上一进程的 JS 数组不在了；mem-array.json 只是快照文件，不是可查询的队列）

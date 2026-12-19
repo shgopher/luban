@@ -1,0 +1,47 @@
+2026-12-17 20:06:52,100 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Using standard YAML parser to load flink configuration file from /opt/flink/conf/config.yaml.
+2026-12-17 20:06:54,371 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: taskmanager.memory.process.size, 1728m
+2026-12-17 20:06:54,377 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.bind-host, 0.0.0.0
+2026-12-17 20:06:54,377 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: taskmanager.bind-host, 0.0.0.0
+2026-12-17 20:06:54,388 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.execution.failover-strategy, region
+2026-12-17 20:06:54,389 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: parallelism.default, 1
+2026-12-17 20:06:54,389 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: taskmanager.numberOfTaskSlots, 1
+2026-12-17 20:06:54,389 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.rpc.address, localhost
+2026-12-17 20:06:54,389 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: rest.address, 0.0.0.0
+2026-12-17 20:06:54,389 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.memory.process.size, 1600m
+2026-12-17 20:06:54,389 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: env.java.opts.all, --add-exports=java.base/sun.net.util=ALL-UNNAMED --add-exports=java.rmi/sun.rmi.registry=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-exports=java.security.jgss/sun.security.krb5=ALL-UNNAMED --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.io=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED --add-opens=java.base/sun.nio.ch=ALL-UNNAMED --add-opens=java.base/java.lang.reflect=ALL-UNNAMED --add-opens=java.base/java.text=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.locks=ALL-UNNAMED
+2026-12-17 20:06:54,389 INFO  org.apache.flink.configuration.GlobalConfiguration           [] - Loading configuration property: jobmanager.rpc.port, 6123
+2026-12-17 20:06:56,095 INFO  org.apache.flink.client.cli.CliFrontend                      [] - Loading FallbackYarnSessionCli
+2026-12-17 20:06:58,296 INFO  org.apache.flink.core.fs.FileSystem                          [] - Hadoop is not in the classpath/dependencies. The extended set of supported File Systems via Hadoop is not available.
+2026-12-17 20:07:01,407 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-datadog
+2026-12-17 20:07:01,691 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-slf4j
+2026-12-17 20:07:01,703 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-influx
+2026-12-17 20:07:01,703 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-prometheus
+2026-12-17 20:07:01,703 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-graphite
+2026-12-17 20:07:01,704 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-statsd
+2026-12-17 20:07:01,712 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: metrics-jmx
+2026-12-17 20:07:01,712 INFO  org.apache.flink.core.plugin.DefaultPluginManager            [] - Plugin loader with ID not found, creating it: external-resource-gpu
+2026-12-17 20:07:02,998 INFO  org.apache.flink.table.gateway.service.context.DefaultContext [] - Execution config: {execution.state-recovery.claim-mode=NO_CLAIM, execution.attached=true, execution.shutdown-on-attached-exit=false, pipeline.jars=[file:/opt/flink/opt/flink-sql-client-1.20.6.jar], pipeline.classpaths=[], execution.target=remote, execution.state-recovery.ignore-unclaimed-state=false}
+2026-12-17 20:07:14,764 INFO  org.apache.flink.configuration.Configuration                 [] - Config uses fallback configuration key 'rest.port' instead of key 'rest.bind-port'
+2026-12-17 20:07:15,279 INFO  org.apache.flink.table.gateway.rest.SqlGatewayRestEndpoint   [] - Upload directory /tmp/flink-web-upload does not exist. 
+2026-12-17 20:07:15,284 INFO  org.apache.flink.table.gateway.rest.SqlGatewayRestEndpoint   [] - Created directory /tmp/flink-web-upload for file uploads.
+2026-12-17 20:07:15,502 INFO  org.apache.flink.table.gateway.rest.SqlGatewayRestEndpoint   [] - Starting rest endpoint.
+2026-12-17 20:07:26,008 INFO  org.apache.flink.table.gateway.rest.SqlGatewayRestEndpoint   [] - Rest endpoint listening at localhost:43465
+2026-12-17 20:07:28,408 INFO  org.apache.flink.table.shaded.org.quartz.impl.StdSchedulerFactory [] - Using default implementation for ThreadExecutor
+2026-12-17 20:07:28,500 INFO  org.apache.flink.table.shaded.org.quartz.simpl.SimpleThreadPool [] - Job execution threads will use class loader of thread: main
+2026-12-17 20:07:28,879 INFO  org.apache.flink.table.shaded.org.quartz.core.SchedulerSignalerImpl [] - Initialized Scheduler Signaller of type: class org.apache.flink.table.shaded.org.quartz.core.SchedulerSignalerImpl
+2026-12-17 20:07:28,879 INFO  org.apache.flink.table.shaded.org.quartz.core.QuartzScheduler [] - Quartz Scheduler v.2.3.2 created.
+2026-12-17 20:07:28,921 INFO  org.apache.flink.table.shaded.org.quartz.simpl.RAMJobStore   [] - RAMJobStore initialized.
+2026-12-17 20:07:28,974 INFO  org.apache.flink.table.shaded.org.quartz.core.QuartzScheduler [] - Scheduler meta-data: Quartz Scheduler (v2.3.2) 'FlinkQuartzScheduler' with instanceId 'NON_CLUSTERED'
+  Scheduler class: 'org.apache.flink.table.shaded.org.quartz.core.QuartzScheduler' - running locally.
+  NOT STARTED.
+  Currently in standby mode.
+  Number of jobs executed: 0
+  Using thread pool 'org.apache.flink.table.shaded.org.quartz.simpl.SimpleThreadPool' - with 1 threads.
+  Using job-store 'org.apache.flink.table.shaded.org.quartz.simpl.RAMJobStore' - which does not support persistence. and is not clustered.
+
+2026-12-17 20:07:28,982 INFO  org.apache.flink.table.shaded.org.quartz.impl.StdSchedulerFactory [] - Quartz scheduler 'FlinkQuartzScheduler' initialized from an externally provided properties instance.
+2026-12-17 20:07:28,985 INFO  org.apache.flink.table.shaded.org.quartz.impl.StdSchedulerFactory [] - Quartz scheduler version: 2.3.2
+2026-12-17 20:07:28,989 INFO  org.apache.flink.table.shaded.org.quartz.core.QuartzScheduler [] - Scheduler FlinkQuartzScheduler_$_NON_CLUSTERED started.
+2026-12-17 20:07:28,989 INFO  org.apache.flink.table.gateway.workflow.scheduler.EmbeddedQuartzScheduler [] - Start quartz scheduler successfully.
+2026-12-17 20:07:28,989 INFO  org.apache.flink.table.client.SqlClient                      [] - Start embedded gateway on port 43465
+2026-12-17 20:07:35,869 INFO  org.apache.flink.table.client.gateway.ExecutorImpl           [] - Open session to http://localhost:43465 with connection version: V3.

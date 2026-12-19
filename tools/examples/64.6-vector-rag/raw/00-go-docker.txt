@@ -1,0 +1,14 @@
+=== uname ===
+Linux 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64
+=== docker ===
+Docker version 29.10.2, build 57d3ebd
+=== go version (in golang:1.24.5-alpine) ===
+go version go1.24.5 linux/amd64
+=== principle（golang:1.24.5-alpine，--network none）===
+GOFMT_RC=0
+VET_OK
+查询 q=(1.5,0.0)
+q 到簇心距离：A=1.500  B=2.500 → 最近簇=A
+暴力 top-2（全量 6 条）：[1 5]
+nprobe=1 扫描 3 条 → 返回 [1 3]  recall@2=1/2=0.500
+nprobe=2 扫描 6 条 → 返回 [1 5]  recall@2=2/2=1.000

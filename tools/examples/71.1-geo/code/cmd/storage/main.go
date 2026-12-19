@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"math"
 	"os"
-	"strconv"
+	"runtime"
 	"s701/internal/geo"
+	"strconv"
+	"time"
 )
 
 type pt struct {
@@ -47,7 +49,7 @@ func quantizeStr(p geo.Point, digits int) geo.Point {
 func main() {
 	out := os.Stdout
 	fmt.Fprintln(out, "# 实测 C：坐标存储类型的量化误差")
-	fmt.Fprintln(out, "# 环境：macOS arm64 / Apple 芯片 / Go 1.27.1 / 2026-11-21")
+	fmt.Fprintln(out, "# 环境："+runtime.GOOS+"/"+runtime.GOARCH+" · "+runtime.Version()+" · "+time.Now().Format("2006-01-02"))
 	fmt.Fprintln(out, "# 误差 = haversine(原始坐标, 量化后坐标)，单位米")
 	fmt.Fprintln(out, "# 样本 = 10 个城市基准点 + 确定性伪随机抖动 (±0.01°，12 位小数，模拟真实 GPS 输出) + 4 个边界点")
 	fmt.Fprintln(out)

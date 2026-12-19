@@ -1,0 +1,23 @@
+=== 阶段 F：实时 CTR 窗口与最近点击类目 ===
+--- u2 最近点击类目（近线行为特征） ---
+u2_before: {"instance":"app1","user":"u2","item":"item-02","mode":"exploit","reason":"offline_ctr","score":0.2,"degraded":false}
+u2_click_item05: {"instance":"app1","item":"item-05","shown":0,"clicks":1,"live_ctr":0,"recent_cat":"服饰"}
+recent_key=rec:recent:u2:cat:29959109
+服饰
+1
+TTL rec:recent:u2:cat:29959109=599
+u2_after: {"instance":"app1","user":"u2","item":"item-06","mode":"exploit","reason":"recent_cat_boost","score":0.35,"degraded":false}
+--- u1 物品实时 CTR 窗口（20 曝光 15 点击 item-04） ---
+show20: {"instance":"app1","item":"item-04","shown":20,"clicks":0,"live_ctr":0}
+click15: {"instance":"app1","item":"item-04","shown":20,"clicks":15,"live_ctr":0.75,"recent_cat":"家居"}
+live_hash:
+shown
+20
+clicks
+15
+TTL rec:ctr:live:item-04=3600
+u1_after: {"instance":"app1","user":"u1","item":"item-04","mode":"exploit","reason":"live_ctr","score":0.75,"degraded":false}
+offline_snapshot（T+1 快照没变）:
+0.2
+0.15
+0.1

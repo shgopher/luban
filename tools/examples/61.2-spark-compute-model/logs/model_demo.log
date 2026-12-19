@@ -1,0 +1,375 @@
+26/12/17 19:02:22 INFO SparkContext: Running Spark version 3.5.10
+26/12/17 19:02:22 INFO SparkContext: OS info Linux, 6.8.0-48-generic, amd64
+26/12/17 19:02:22 INFO SparkContext: Java version 11.0.33
+26/12/17 19:02:23 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/17 19:02:25 INFO ResourceUtils: ==============================================================
+26/12/17 19:02:25 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 19:02:25 INFO ResourceUtils: ==============================================================
+26/12/17 19:02:25 INFO SparkContext: Submitted application: 61.2-compute-model
+26/12/17 19:02:26 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 512, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 19:02:26 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/12/17 19:02:26 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 19:02:27 INFO SecurityManager: Changing view acls to: spark
+26/12/17 19:02:27 INFO SecurityManager: Changing modify acls to: spark
+26/12/17 19:02:27 INFO SecurityManager: Changing view acls groups to: 
+26/12/17 19:02:27 INFO SecurityManager: Changing modify acls groups to: 
+26/12/17 19:02:27 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/17 19:02:30 INFO Utils: Successfully started service 'sparkDriver' on port 33961.
+26/12/17 19:02:31 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 19:02:31 INFO SparkEnv: Registering BlockManagerMaster
+26/12/17 19:02:31 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/17 19:02:31 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/17 19:02:31 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/17 19:02:31 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-039c4930-6bfd-4ca2-b337-aa07f6930eee
+26/12/17 19:02:31 INFO MemoryStore: MemoryStore started with capacity 117.0 MiB
+26/12/17 19:02:31 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/17 19:02:32 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/17 19:02:32 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/17 19:02:33 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark612-master:31377...
+26/12/17 19:02:34 INFO TransportClientFactory: Successfully created connection to spark612-master/172.22.0.2:31377 after 154 ms (0 ms spent in bootstraps)
+26/12/17 19:02:34 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261217190234-0008
+26/12/17 19:02:34 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 45399.
+26/12/17 19:02:34 INFO NettyBlockTransferService: Server created on b23c596b25a6:45399
+26/12/17 19:02:34 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/17 19:02:34 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261217190234-0008/0 on worker-20261217181658-172.22.0.3-46617 (172.22.0.3:46617) with 1 core(s)
+26/12/17 19:02:34 INFO StandaloneSchedulerBackend: Granted executor ID app-20261217190234-0008/0 on hostPort 172.22.0.3:46617 with 1 core(s), 512.0 MiB RAM
+26/12/17 19:02:34 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, b23c596b25a6, 45399, None)
+26/12/17 19:02:34 INFO BlockManagerMasterEndpoint: Registering block manager b23c596b25a6:45399 with 117.0 MiB RAM, BlockManagerId(driver, b23c596b25a6, 45399, None)
+26/12/17 19:02:34 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, b23c596b25a6, 45399, None)
+26/12/17 19:02:34 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, b23c596b25a6, 45399, None)
+26/12/17 19:02:36 INFO SingleEventLogFileWriter: Logging events to file:/tmp/spark-events/app-20261217190234-0008.inprogress
+26/12/17 19:02:37 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261217190234-0008/0 is now RUNNING
+26/12/17 19:02:39 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+26/12/17 19:02:43 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 221.5 KiB, free 116.7 MiB)
+26/12/17 19:02:44 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 32.6 KiB, free 116.7 MiB)
+26/12/17 19:02:44 INFO BlockManagerInfo: Added broadcast_0_piece0 in memory on b23c596b25a6:45399 (size: 32.6 KiB, free: 116.9 MiB)
+26/12/17 19:02:44 INFO SparkContext: Created broadcast 0 from textFile at NativeMethodAccessorImpl.java:0
+26/12/17 19:02:47 INFO FileInputFormat: Total input files to process : 1
+26/12/17 19:02:49 INFO SparkContext: Starting job: collect at /work/app/model_demo.py:19
+26/12/17 19:02:50 INFO DAGScheduler: Registering RDD 3 (groupByKey at /work/app/model_demo.py:19) as input to shuffle 0
+26/12/17 19:02:51 INFO DAGScheduler: Got job 0 (collect at /work/app/model_demo.py:19) with 4 output partitions
+26/12/17 19:02:51 INFO DAGScheduler: Final stage: ResultStage 1 (collect at /work/app/model_demo.py:19)
+26/12/17 19:02:51 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 0)
+26/12/17 19:02:51 INFO DAGScheduler: Missing parents: List(ShuffleMapStage 0)
+26/12/17 19:02:51 INFO DAGScheduler: Submitting ShuffleMapStage 0 (PairwiseRDD[3] at groupByKey at /work/app/model_demo.py:19), which has no missing parents
+26/12/17 19:02:52 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 12.4 KiB, free 116.7 MiB)
+26/12/17 19:02:52 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 7.6 KiB, free 116.7 MiB)
+26/12/17 19:02:52 INFO BlockManagerInfo: Added broadcast_1_piece0 in memory on b23c596b25a6:45399 (size: 7.6 KiB, free: 116.9 MiB)
+26/12/17 19:02:52 INFO SparkContext: Created broadcast 1 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:02:52 INFO DAGScheduler: Submitting 4 missing tasks from ShuffleMapStage 0 (PairwiseRDD[3] at groupByKey at /work/app/model_demo.py:19) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:02:52 INFO TaskSchedulerImpl: Adding task set 0.0 with 4 tasks resource profile 0
+26/12/17 19:03:07 WARN TaskSchedulerImpl: Initial job has not accepted any resources; check your cluster UI to ensure that workers are registered and have sufficient resources
+26/12/17 19:03:11 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (172.22.0.3:47394) with ID 0,  ResourceProfileId 0
+26/12/17 19:03:12 INFO BlockManagerMasterEndpoint: Registering block manager 172.22.0.3:32911 with 117.0 MiB RAM, BlockManagerId(0, 172.22.0.3, 32911, None)
+26/12/17 19:03:14 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (172.22.0.3, executor 0, partition 0, PROCESS_LOCAL, 9035 bytes) 
+26/12/17 19:03:17 INFO BlockManagerInfo: Added broadcast_1_piece0 in memory on 172.22.0.3:32911 (size: 7.6 KiB, free: 117.0 MiB)
+26/12/17 19:03:19 INFO BlockManagerInfo: Added broadcast_0_piece0 in memory on 172.22.0.3:32911 (size: 32.6 KiB, free: 116.9 MiB)
+26/12/17 19:03:31 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (172.22.0.3, executor 0, partition 1, PROCESS_LOCAL, 9035 bytes) 
+26/12/17 19:03:31 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 17880 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:03:31 INFO PythonAccumulatorV2: Connected to AccumulatorServer at host: 127.0.0.1 port: 35797
+26/12/17 19:03:33 INFO TaskSetManager: Starting task 2.0 in stage 0.0 (TID 2) (172.22.0.3, executor 0, partition 2, PROCESS_LOCAL, 9035 bytes) 
+26/12/17 19:03:33 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 1) in 2198 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:03:35 INFO TaskSetManager: Starting task 3.0 in stage 0.0 (TID 3) (172.22.0.3, executor 0, partition 3, PROCESS_LOCAL, 9035 bytes) 
+26/12/17 19:03:35 INFO TaskSetManager: Finished task 2.0 in stage 0.0 (TID 2) in 2003 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:03:36 INFO TaskSetManager: Finished task 3.0 in stage 0.0 (TID 3) in 1040 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:03:36 INFO TaskSchedulerImpl: Removed TaskSet 0.0, whose tasks have all completed, from pool 
+26/12/17 19:03:36 INFO DAGScheduler: ShuffleMapStage 0 (groupByKey at /work/app/model_demo.py:19) finished in 45.053 s
+26/12/17 19:03:36 INFO DAGScheduler: looking for newly runnable stages
+26/12/17 19:03:36 INFO DAGScheduler: running: Set()
+26/12/17 19:03:36 INFO DAGScheduler: waiting: Set(ResultStage 1)
+26/12/17 19:03:36 INFO DAGScheduler: failed: Set()
+26/12/17 19:03:36 INFO DAGScheduler: Submitting ResultStage 1 (PythonRDD[6] at collect at /work/app/model_demo.py:19), which has no missing parents
+26/12/17 19:03:37 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 11.4 KiB, free 116.7 MiB)
+26/12/17 19:03:37 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 6.6 KiB, free 116.7 MiB)
+26/12/17 19:03:37 INFO BlockManagerInfo: Added broadcast_2_piece0 in memory on b23c596b25a6:45399 (size: 6.6 KiB, free: 116.9 MiB)
+26/12/17 19:03:37 INFO SparkContext: Created broadcast 2 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:03:37 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 1 (PythonRDD[6] at collect at /work/app/model_demo.py:19) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:03:37 INFO TaskSchedulerImpl: Adding task set 1.0 with 4 tasks resource profile 0
+26/12/17 19:03:37 INFO TaskSetManager: Starting task 0.0 in stage 1.0 (TID 4) (172.22.0.3, executor 0, partition 0, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:03:37 INFO BlockManagerInfo: Added broadcast_2_piece0 in memory on 172.22.0.3:32911 (size: 6.6 KiB, free: 116.9 MiB)
+26/12/17 19:03:37 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 0 to 172.22.0.3:47394
+26/12/17 19:03:38 INFO TaskSetManager: Starting task 1.0 in stage 1.0 (TID 5) (172.22.0.3, executor 0, partition 1, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:03:38 INFO TaskSetManager: Finished task 0.0 in stage 1.0 (TID 4) in 1509 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:03:39 INFO TaskSetManager: Starting task 2.0 in stage 1.0 (TID 6) (172.22.0.3, executor 0, partition 2, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:03:39 INFO TaskSetManager: Finished task 1.0 in stage 1.0 (TID 5) in 1156 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:03:40 INFO TaskSetManager: Starting task 3.0 in stage 1.0 (TID 7) (172.22.0.3, executor 0, partition 3, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:03:40 INFO TaskSetManager: Finished task 2.0 in stage 1.0 (TID 6) in 680 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:03:40 INFO TaskSetManager: Finished task 3.0 in stage 1.0 (TID 7) in 663 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:03:40 INFO TaskSchedulerImpl: Removed TaskSet 1.0, whose tasks have all completed, from pool 
+26/12/17 19:03:40 INFO DAGScheduler: ResultStage 1 (collect at /work/app/model_demo.py:19) finished in 3.982 s
+26/12/17 19:03:41 INFO DAGScheduler: Job 0 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/17 19:03:41 INFO TaskSchedulerImpl: Killing all running tasks in stage 1: Stage finished
+26/12/17 19:03:41 INFO DAGScheduler: Job 0 finished: collect at /work/app/model_demo.py:19, took 51.192999 s
+JOB groupByKey elapsed_s=60.9 RESULT ('SUM', 18000000, 'KEYS', 2000)
+26/12/17 19:03:41 INFO MemoryStore: Block broadcast_3 stored as values in memory (estimated size 221.5 KiB, free 116.5 MiB)
+26/12/17 19:03:41 INFO MemoryStore: Block broadcast_3_piece0 stored as bytes in memory (estimated size 32.6 KiB, free 116.4 MiB)
+26/12/17 19:03:41 INFO BlockManagerInfo: Added broadcast_3_piece0 in memory on b23c596b25a6:45399 (size: 32.6 KiB, free: 116.9 MiB)
+26/12/17 19:03:41 INFO SparkContext: Created broadcast 3 from textFile at NativeMethodAccessorImpl.java:0
+26/12/17 19:03:41 INFO FileInputFormat: Total input files to process : 1
+26/12/17 19:03:41 INFO BlockManagerInfo: Removed broadcast_2_piece0 on 172.22.0.3:32911 in memory (size: 6.6 KiB, free: 116.9 MiB)
+26/12/17 19:03:41 INFO BlockManagerInfo: Removed broadcast_2_piece0 on b23c596b25a6:45399 in memory (size: 6.6 KiB, free: 116.9 MiB)
+26/12/17 19:03:41 INFO SparkContext: Starting job: collect at /work/app/model_demo.py:27
+26/12/17 19:03:42 INFO DAGScheduler: Registering RDD 10 (reduceByKey at /work/app/model_demo.py:27) as input to shuffle 1
+26/12/17 19:03:42 INFO DAGScheduler: Got job 1 (collect at /work/app/model_demo.py:27) with 4 output partitions
+26/12/17 19:03:42 INFO DAGScheduler: Final stage: ResultStage 3 (collect at /work/app/model_demo.py:27)
+26/12/17 19:03:42 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 2)
+26/12/17 19:03:42 INFO DAGScheduler: Missing parents: List(ShuffleMapStage 2)
+26/12/17 19:03:42 INFO DAGScheduler: Submitting ShuffleMapStage 2 (PairwiseRDD[10] at reduceByKey at /work/app/model_demo.py:27), which has no missing parents
+26/12/17 19:03:42 INFO MemoryStore: Block broadcast_4 stored as values in memory (estimated size 12.2 KiB, free 116.4 MiB)
+26/12/17 19:03:42 INFO MemoryStore: Block broadcast_4_piece0 stored as bytes in memory (estimated size 7.5 KiB, free 116.4 MiB)
+26/12/17 19:03:42 INFO BlockManagerInfo: Added broadcast_4_piece0 in memory on b23c596b25a6:45399 (size: 7.5 KiB, free: 116.9 MiB)
+26/12/17 19:03:42 INFO SparkContext: Created broadcast 4 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:03:42 INFO DAGScheduler: Submitting 4 missing tasks from ShuffleMapStage 2 (PairwiseRDD[10] at reduceByKey at /work/app/model_demo.py:27) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:03:42 INFO TaskSchedulerImpl: Adding task set 2.0 with 4 tasks resource profile 0
+26/12/17 19:03:42 INFO TaskSetManager: Starting task 0.0 in stage 2.0 (TID 8) (172.22.0.3, executor 0, partition 0, PROCESS_LOCAL, 9035 bytes) 
+26/12/17 19:03:42 INFO BlockManagerInfo: Added broadcast_4_piece0 in memory on 172.22.0.3:32911 (size: 7.5 KiB, free: 116.9 MiB)
+26/12/17 19:03:42 INFO BlockManagerInfo: Added broadcast_3_piece0 in memory on 172.22.0.3:32911 (size: 32.6 KiB, free: 116.9 MiB)
+26/12/17 19:03:45 INFO TaskSetManager: Starting task 1.0 in stage 2.0 (TID 9) (172.22.0.3, executor 0, partition 1, PROCESS_LOCAL, 9035 bytes) 
+26/12/17 19:03:45 INFO TaskSetManager: Finished task 0.0 in stage 2.0 (TID 8) in 3696 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:03:47 INFO TaskSetManager: Starting task 2.0 in stage 2.0 (TID 10) (172.22.0.3, executor 0, partition 2, PROCESS_LOCAL, 9035 bytes) 
+26/12/17 19:03:47 INFO TaskSetManager: Finished task 1.0 in stage 2.0 (TID 9) in 1131 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:03:48 INFO TaskSetManager: Starting task 3.0 in stage 2.0 (TID 11) (172.22.0.3, executor 0, partition 3, PROCESS_LOCAL, 9035 bytes) 
+26/12/17 19:03:48 INFO TaskSetManager: Finished task 2.0 in stage 2.0 (TID 10) in 1171 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:03:49 INFO TaskSetManager: Finished task 3.0 in stage 2.0 (TID 11) in 1708 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:03:49 INFO TaskSchedulerImpl: Removed TaskSet 2.0, whose tasks have all completed, from pool 
+26/12/17 19:03:49 INFO DAGScheduler: ShuffleMapStage 2 (reduceByKey at /work/app/model_demo.py:27) finished in 7.682 s
+26/12/17 19:03:49 INFO DAGScheduler: looking for newly runnable stages
+26/12/17 19:03:49 INFO DAGScheduler: running: Set()
+26/12/17 19:03:49 INFO DAGScheduler: waiting: Set(ResultStage 3)
+26/12/17 19:03:49 INFO DAGScheduler: failed: Set()
+26/12/17 19:03:49 INFO DAGScheduler: Submitting ResultStage 3 (PythonRDD[13] at collect at /work/app/model_demo.py:27), which has no missing parents
+26/12/17 19:03:49 INFO MemoryStore: Block broadcast_5 stored as values in memory (estimated size 9.7 KiB, free 116.4 MiB)
+26/12/17 19:03:49 INFO MemoryStore: Block broadcast_5_piece0 stored as bytes in memory (estimated size 5.8 KiB, free 116.4 MiB)
+26/12/17 19:03:49 INFO BlockManagerInfo: Added broadcast_5_piece0 in memory on b23c596b25a6:45399 (size: 5.8 KiB, free: 116.9 MiB)
+26/12/17 19:03:49 INFO SparkContext: Created broadcast 5 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:03:49 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 3 (PythonRDD[13] at collect at /work/app/model_demo.py:27) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:03:50 INFO TaskSchedulerImpl: Adding task set 3.0 with 4 tasks resource profile 0
+26/12/17 19:03:50 INFO TaskSetManager: Starting task 0.0 in stage 3.0 (TID 12) (172.22.0.3, executor 0, partition 0, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:03:50 INFO BlockManagerInfo: Added broadcast_5_piece0 in memory on 172.22.0.3:32911 (size: 5.8 KiB, free: 116.9 MiB)
+26/12/17 19:03:50 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 1 to 172.22.0.3:47394
+26/12/17 19:03:50 INFO BlockManagerInfo: Removed broadcast_4_piece0 on b23c596b25a6:45399 in memory (size: 7.5 KiB, free: 116.9 MiB)
+26/12/17 19:03:50 INFO BlockManagerInfo: Removed broadcast_4_piece0 on 172.22.0.3:32911 in memory (size: 7.5 KiB, free: 116.9 MiB)
+26/12/17 19:03:50 INFO TaskSetManager: Starting task 1.0 in stage 3.0 (TID 13) (172.22.0.3, executor 0, partition 1, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:03:50 INFO TaskSetManager: Finished task 0.0 in stage 3.0 (TID 12) in 828 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:03:51 INFO TaskSetManager: Finished task 1.0 in stage 3.0 (TID 13) in 888 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:03:51 INFO TaskSetManager: Starting task 2.0 in stage 3.0 (TID 14) (172.22.0.3, executor 0, partition 2, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:03:52 INFO TaskSetManager: Finished task 2.0 in stage 3.0 (TID 14) in 707 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:03:52 INFO TaskSetManager: Starting task 3.0 in stage 3.0 (TID 15) (172.22.0.3, executor 0, partition 3, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:03:52 INFO TaskSetManager: Finished task 3.0 in stage 3.0 (TID 15) in 311 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:03:52 INFO TaskSchedulerImpl: Removed TaskSet 3.0, whose tasks have all completed, from pool 
+26/12/17 19:03:52 INFO DAGScheduler: ResultStage 3 (collect at /work/app/model_demo.py:27) finished in 2.845 s
+26/12/17 19:03:52 INFO DAGScheduler: Job 1 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/17 19:03:52 INFO TaskSchedulerImpl: Killing all running tasks in stage 3: Stage finished
+26/12/17 19:03:52 INFO DAGScheduler: Job 1 finished: collect at /work/app/model_demo.py:27, took 11.008888 s
+JOB reduceByKey elapsed_s=11.9 RESULT ('SUM', 18000000, 'KEYS', 2000)
+26/12/17 19:03:52 INFO MemoryStore: Block broadcast_6 stored as values in memory (estimated size 221.5 KiB, free 116.2 MiB)
+26/12/17 19:03:53 INFO MemoryStore: Block broadcast_6_piece0 stored as bytes in memory (estimated size 32.6 KiB, free 116.2 MiB)
+26/12/17 19:03:53 INFO BlockManagerInfo: Added broadcast_6_piece0 in memory on b23c596b25a6:45399 (size: 32.6 KiB, free: 116.9 MiB)
+26/12/17 19:03:53 INFO SparkContext: Created broadcast 6 from textFile at NativeMethodAccessorImpl.java:0
+26/12/17 19:03:53 INFO FileInputFormat: Total input files to process : 1
+26/12/17 19:03:53 INFO SparkContext: Starting job: count at /work/app/model_demo.py:33
+26/12/17 19:03:53 INFO DAGScheduler: Got job 2 (count at /work/app/model_demo.py:33) with 4 output partitions
+26/12/17 19:03:53 INFO DAGScheduler: Final stage: ResultStage 4 (count at /work/app/model_demo.py:33)
+26/12/17 19:03:53 INFO DAGScheduler: Parents of final stage: List()
+26/12/17 19:03:53 INFO DAGScheduler: Missing parents: List()
+26/12/17 19:03:53 INFO DAGScheduler: Submitting ResultStage 4 (PythonRDD[16] at count at /work/app/model_demo.py:33), which has no missing parents
+26/12/17 19:03:53 INFO MemoryStore: Block broadcast_7 stored as values in memory (estimated size 9.6 KiB, free 116.2 MiB)
+26/12/17 19:03:53 INFO MemoryStore: Block broadcast_7_piece0 stored as bytes in memory (estimated size 5.7 KiB, free 116.2 MiB)
+26/12/17 19:03:53 INFO BlockManagerInfo: Removed broadcast_5_piece0 on b23c596b25a6:45399 in memory (size: 5.8 KiB, free: 116.9 MiB)
+26/12/17 19:03:53 INFO BlockManagerInfo: Added broadcast_7_piece0 in memory on b23c596b25a6:45399 (size: 5.7 KiB, free: 116.9 MiB)
+26/12/17 19:03:53 INFO BlockManagerInfo: Removed broadcast_5_piece0 on 172.22.0.3:32911 in memory (size: 5.8 KiB, free: 116.9 MiB)
+26/12/17 19:03:53 INFO SparkContext: Created broadcast 7 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:03:53 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 4 (PythonRDD[16] at count at /work/app/model_demo.py:33) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:03:53 INFO TaskSchedulerImpl: Adding task set 4.0 with 4 tasks resource profile 0
+26/12/17 19:03:53 INFO TaskSetManager: Starting task 0.0 in stage 4.0 (TID 16) (172.22.0.3, executor 0, partition 0, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:03:53 INFO BlockManagerInfo: Added broadcast_7_piece0 in memory on 172.22.0.3:32911 (size: 5.7 KiB, free: 116.9 MiB)
+26/12/17 19:03:53 INFO BlockManagerInfo: Added broadcast_6_piece0 in memory on 172.22.0.3:32911 (size: 32.6 KiB, free: 116.9 MiB)
+26/12/17 19:03:55 INFO TaskSetManager: Starting task 1.0 in stage 4.0 (TID 17) (172.22.0.3, executor 0, partition 1, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:03:55 INFO TaskSetManager: Finished task 0.0 in stage 4.0 (TID 16) in 2087 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:03:56 INFO TaskSetManager: Starting task 2.0 in stage 4.0 (TID 18) (172.22.0.3, executor 0, partition 2, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:03:56 INFO TaskSetManager: Finished task 1.0 in stage 4.0 (TID 17) in 610 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:03:56 INFO TaskSetManager: Starting task 3.0 in stage 4.0 (TID 19) (172.22.0.3, executor 0, partition 3, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:03:56 INFO TaskSetManager: Finished task 2.0 in stage 4.0 (TID 18) in 591 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:03:57 INFO TaskSetManager: Finished task 3.0 in stage 4.0 (TID 19) in 1241 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:03:57 INFO TaskSchedulerImpl: Removed TaskSet 4.0, whose tasks have all completed, from pool 
+26/12/17 19:03:57 INFO DAGScheduler: ResultStage 4 (count at /work/app/model_demo.py:33) finished in 4.686 s
+26/12/17 19:03:57 INFO DAGScheduler: Job 2 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/17 19:03:57 INFO TaskSchedulerImpl: Killing all running tasks in stage 4: Stage finished
+26/12/17 19:03:57 INFO DAGScheduler: Job 2 finished: count at /work/app/model_demo.py:33, took 4.706725 s
+CACHE_OFF_1 200000
+26/12/17 19:03:58 INFO SparkContext: Starting job: count at /work/app/model_demo.py:34
+26/12/17 19:03:58 INFO DAGScheduler: Got job 3 (count at /work/app/model_demo.py:34) with 4 output partitions
+26/12/17 19:03:58 INFO DAGScheduler: Final stage: ResultStage 5 (count at /work/app/model_demo.py:34)
+26/12/17 19:03:58 INFO DAGScheduler: Parents of final stage: List()
+26/12/17 19:03:58 INFO DAGScheduler: Missing parents: List()
+26/12/17 19:03:58 INFO DAGScheduler: Submitting ResultStage 5 (PythonRDD[17] at count at /work/app/model_demo.py:34), which has no missing parents
+26/12/17 19:03:58 INFO MemoryStore: Block broadcast_8 stored as values in memory (estimated size 9.6 KiB, free 116.2 MiB)
+26/12/17 19:03:58 INFO MemoryStore: Block broadcast_8_piece0 stored as bytes in memory (estimated size 5.7 KiB, free 116.2 MiB)
+26/12/17 19:03:58 INFO BlockManagerInfo: Added broadcast_8_piece0 in memory on b23c596b25a6:45399 (size: 5.7 KiB, free: 116.8 MiB)
+26/12/17 19:03:58 INFO SparkContext: Created broadcast 8 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:03:58 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 5 (PythonRDD[17] at count at /work/app/model_demo.py:34) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:03:58 INFO TaskSchedulerImpl: Adding task set 5.0 with 4 tasks resource profile 0
+26/12/17 19:03:58 INFO TaskSetManager: Starting task 0.0 in stage 5.0 (TID 20) (172.22.0.3, executor 0, partition 0, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:03:58 INFO BlockManagerInfo: Added broadcast_8_piece0 in memory on 172.22.0.3:32911 (size: 5.7 KiB, free: 116.8 MiB)
+26/12/17 19:04:01 INFO TaskSetManager: Starting task 1.0 in stage 5.0 (TID 21) (172.22.0.3, executor 0, partition 1, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:01 INFO TaskSetManager: Finished task 0.0 in stage 5.0 (TID 20) in 2803 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:04:02 INFO TaskSetManager: Starting task 2.0 in stage 5.0 (TID 22) (172.22.0.3, executor 0, partition 2, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:02 INFO TaskSetManager: Finished task 1.0 in stage 5.0 (TID 21) in 1444 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:04:03 INFO TaskSetManager: Starting task 3.0 in stage 5.0 (TID 23) (172.22.0.3, executor 0, partition 3, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:03 INFO TaskSetManager: Finished task 2.0 in stage 5.0 (TID 22) in 982 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:04:04 INFO TaskSetManager: Finished task 3.0 in stage 5.0 (TID 23) in 691 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:04:04 INFO TaskSchedulerImpl: Removed TaskSet 5.0, whose tasks have all completed, from pool 
+26/12/17 19:04:04 INFO DAGScheduler: ResultStage 5 (count at /work/app/model_demo.py:34) finished in 5.999 s
+26/12/17 19:04:04 INFO DAGScheduler: Job 3 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/17 19:04:04 INFO TaskSchedulerImpl: Killing all running tasks in stage 5: Stage finished
+26/12/17 19:04:04 INFO DAGScheduler: Job 3 finished: count at /work/app/model_demo.py:34, took 6.081676 s
+CACHE_OFF_2 200000
+26/12/17 19:04:04 INFO MemoryStore: Block broadcast_9 stored as values in memory (estimated size 221.5 KiB, free 116.0 MiB)
+26/12/17 19:04:04 INFO BlockManagerInfo: Removed broadcast_7_piece0 on b23c596b25a6:45399 in memory (size: 5.7 KiB, free: 116.9 MiB)
+26/12/17 19:04:04 INFO BlockManagerInfo: Removed broadcast_7_piece0 on 172.22.0.3:32911 in memory (size: 5.7 KiB, free: 116.9 MiB)
+26/12/17 19:04:04 INFO MemoryStore: Block broadcast_9_piece0 stored as bytes in memory (estimated size 32.6 KiB, free 115.9 MiB)
+26/12/17 19:04:04 INFO BlockManagerInfo: Added broadcast_9_piece0 in memory on b23c596b25a6:45399 (size: 32.6 KiB, free: 116.8 MiB)
+26/12/17 19:04:04 INFO SparkContext: Created broadcast 9 from textFile at NativeMethodAccessorImpl.java:0
+26/12/17 19:04:04 INFO BlockManagerInfo: Removed broadcast_3_piece0 on b23c596b25a6:45399 in memory (size: 32.6 KiB, free: 116.9 MiB)
+26/12/17 19:04:04 INFO BlockManagerInfo: Removed broadcast_3_piece0 on 172.22.0.3:32911 in memory (size: 32.6 KiB, free: 116.9 MiB)
+26/12/17 19:04:04 INFO BlockManagerInfo: Removed broadcast_8_piece0 on b23c596b25a6:45399 in memory (size: 5.7 KiB, free: 116.9 MiB)
+26/12/17 19:04:04 INFO BlockManagerInfo: Removed broadcast_8_piece0 on 172.22.0.3:32911 in memory (size: 5.7 KiB, free: 116.9 MiB)
+26/12/17 19:04:05 INFO FileInputFormat: Total input files to process : 1
+26/12/17 19:04:05 INFO SparkContext: Starting job: count at /work/app/model_demo.py:37
+26/12/17 19:04:05 INFO DAGScheduler: Got job 4 (count at /work/app/model_demo.py:37) with 4 output partitions
+26/12/17 19:04:05 INFO DAGScheduler: Final stage: ResultStage 6 (count at /work/app/model_demo.py:37)
+26/12/17 19:04:05 INFO DAGScheduler: Parents of final stage: List()
+26/12/17 19:04:05 INFO DAGScheduler: Missing parents: List()
+26/12/17 19:04:05 INFO DAGScheduler: Submitting ResultStage 6 (PythonRDD[21] at count at /work/app/model_demo.py:37), which has no missing parents
+26/12/17 19:04:05 INFO MemoryStore: Block broadcast_10 stored as values in memory (estimated size 10.4 KiB, free 116.2 MiB)
+26/12/17 19:04:05 INFO MemoryStore: Block broadcast_10_piece0 stored as bytes in memory (estimated size 5.9 KiB, free 116.2 MiB)
+26/12/17 19:04:05 INFO BlockManagerInfo: Added broadcast_10_piece0 in memory on b23c596b25a6:45399 (size: 5.9 KiB, free: 116.9 MiB)
+26/12/17 19:04:05 INFO SparkContext: Created broadcast 10 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:04:05 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 6 (PythonRDD[21] at count at /work/app/model_demo.py:37) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:04:05 INFO TaskSchedulerImpl: Adding task set 6.0 with 4 tasks resource profile 0
+26/12/17 19:04:05 INFO TaskSetManager: Starting task 0.0 in stage 6.0 (TID 24) (172.22.0.3, executor 0, partition 0, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:05 INFO BlockManagerInfo: Added broadcast_10_piece0 in memory on 172.22.0.3:32911 (size: 5.9 KiB, free: 116.9 MiB)
+26/12/17 19:04:05 INFO BlockManagerInfo: Added broadcast_9_piece0 in memory on 172.22.0.3:32911 (size: 32.6 KiB, free: 116.9 MiB)
+26/12/17 19:04:06 INFO BlockManagerInfo: Added rdd_20_0 in memory on 172.22.0.3:32911 (size: 185.4 KiB, free: 116.7 MiB)
+26/12/17 19:04:07 INFO TaskSetManager: Starting task 1.0 in stage 6.0 (TID 25) (172.22.0.3, executor 0, partition 1, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:07 INFO TaskSetManager: Finished task 0.0 in stage 6.0 (TID 24) in 1930 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:04:08 INFO BlockManagerInfo: Added rdd_20_1 in memory on 172.22.0.3:32911 (size: 185.4 KiB, free: 116.5 MiB)
+26/12/17 19:04:09 INFO TaskSetManager: Starting task 2.0 in stage 6.0 (TID 26) (172.22.0.3, executor 0, partition 2, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:09 INFO TaskSetManager: Finished task 1.0 in stage 6.0 (TID 25) in 1834 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:04:10 INFO BlockManagerInfo: Added rdd_20_2 in memory on 172.22.0.3:32911 (size: 185.4 KiB, free: 116.3 MiB)
+26/12/17 19:04:10 INFO TaskSetManager: Starting task 3.0 in stage 6.0 (TID 27) (172.22.0.3, executor 0, partition 3, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:10 INFO TaskSetManager: Finished task 2.0 in stage 6.0 (TID 26) in 1576 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:04:12 INFO BlockManagerInfo: Added rdd_20_3 in memory on 172.22.0.3:32911 (size: 185.4 KiB, free: 116.1 MiB)
+26/12/17 19:04:12 INFO TaskSetManager: Finished task 3.0 in stage 6.0 (TID 27) in 2148 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:04:12 INFO TaskSchedulerImpl: Removed TaskSet 6.0, whose tasks have all completed, from pool 
+26/12/17 19:04:12 INFO DAGScheduler: ResultStage 6 (count at /work/app/model_demo.py:37) finished in 7.725 s
+26/12/17 19:04:12 INFO DAGScheduler: Job 4 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/17 19:04:12 INFO TaskSchedulerImpl: Killing all running tasks in stage 6: Stage finished
+26/12/17 19:04:12 INFO DAGScheduler: Job 4 finished: count at /work/app/model_demo.py:37, took 7.822689 s
+CACHE_ON_1 200000
+26/12/17 19:04:13 INFO SparkContext: Starting job: count at /work/app/model_demo.py:38
+26/12/17 19:04:13 INFO DAGScheduler: Got job 5 (count at /work/app/model_demo.py:38) with 4 output partitions
+26/12/17 19:04:13 INFO DAGScheduler: Final stage: ResultStage 7 (count at /work/app/model_demo.py:38)
+26/12/17 19:04:13 INFO DAGScheduler: Parents of final stage: List()
+26/12/17 19:04:13 INFO DAGScheduler: Missing parents: List()
+26/12/17 19:04:13 INFO DAGScheduler: Submitting ResultStage 7 (PythonRDD[22] at count at /work/app/model_demo.py:38), which has no missing parents
+26/12/17 19:04:13 INFO MemoryStore: Block broadcast_11 stored as values in memory (estimated size 10.4 KiB, free 116.2 MiB)
+26/12/17 19:04:13 INFO MemoryStore: Block broadcast_11_piece0 stored as bytes in memory (estimated size 5.9 KiB, free 116.2 MiB)
+26/12/17 19:04:13 INFO BlockManagerInfo: Added broadcast_11_piece0 in memory on b23c596b25a6:45399 (size: 5.9 KiB, free: 116.8 MiB)
+26/12/17 19:04:13 INFO SparkContext: Created broadcast 11 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:04:13 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 7 (PythonRDD[22] at count at /work/app/model_demo.py:38) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:04:13 INFO TaskSchedulerImpl: Adding task set 7.0 with 4 tasks resource profile 0
+26/12/17 19:04:13 INFO TaskSetManager: Starting task 0.0 in stage 7.0 (TID 28) (172.22.0.3, executor 0, partition 0, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:13 INFO BlockManagerInfo: Added broadcast_11_piece0 in memory on 172.22.0.3:32911 (size: 5.9 KiB, free: 116.1 MiB)
+26/12/17 19:04:14 INFO TaskSetManager: Starting task 1.0 in stage 7.0 (TID 29) (172.22.0.3, executor 0, partition 1, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:14 INFO TaskSetManager: Finished task 0.0 in stage 7.0 (TID 28) in 1040 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:04:15 INFO TaskSetManager: Starting task 2.0 in stage 7.0 (TID 30) (172.22.0.3, executor 0, partition 2, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:15 INFO TaskSetManager: Finished task 1.0 in stage 7.0 (TID 29) in 1101 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:04:16 INFO TaskSetManager: Starting task 3.0 in stage 7.0 (TID 31) (172.22.0.3, executor 0, partition 3, PROCESS_LOCAL, 9046 bytes) 
+26/12/17 19:04:16 INFO TaskSetManager: Finished task 2.0 in stage 7.0 (TID 30) in 1037 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:04:17 INFO TaskSetManager: Finished task 3.0 in stage 7.0 (TID 31) in 863 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:04:17 INFO TaskSchedulerImpl: Removed TaskSet 7.0, whose tasks have all completed, from pool 
+26/12/17 19:04:17 INFO DAGScheduler: ResultStage 7 (count at /work/app/model_demo.py:38) finished in 4.105 s
+26/12/17 19:04:17 INFO DAGScheduler: Job 5 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/17 19:04:17 INFO TaskSchedulerImpl: Killing all running tasks in stage 7: Stage finished
+26/12/17 19:04:17 INFO DAGScheduler: Job 5 finished: count at /work/app/model_demo.py:38, took 4.398612 s
+26/12/17 19:04:17 INFO PythonRDD: Removing RDD 20 from persistence list
+CACHE_ON_2 200000
+26/12/17 19:04:17 INFO BlockManager: Removing RDD 20
+26/12/17 19:04:18 INFO MemoryStore: Block broadcast_12 stored as values in memory (estimated size 221.5 KiB, free 116.0 MiB)
+26/12/17 19:04:18 INFO MemoryStore: Block broadcast_12_piece0 stored as bytes in memory (estimated size 32.6 KiB, free 115.9 MiB)
+26/12/17 19:04:18 INFO BlockManagerInfo: Added broadcast_12_piece0 in memory on b23c596b25a6:45399 (size: 32.6 KiB, free: 116.8 MiB)
+26/12/17 19:04:18 INFO SparkContext: Created broadcast 12 from textFile at NativeMethodAccessorImpl.java:0
+26/12/17 19:04:19 INFO BlockManagerInfo: Removed broadcast_11_piece0 on b23c596b25a6:45399 in memory (size: 5.9 KiB, free: 116.8 MiB)
+26/12/17 19:04:19 INFO FileInputFormat: Total input files to process : 1
+26/12/17 19:04:19 INFO BlockManagerInfo: Removed broadcast_11_piece0 on 172.22.0.3:32911 in memory (size: 5.9 KiB, free: 116.9 MiB)
+26/12/17 19:04:19 INFO BlockManagerInfo: Removed broadcast_10_piece0 on 172.22.0.3:32911 in memory (size: 5.9 KiB, free: 116.9 MiB)
+26/12/17 19:04:19 INFO BlockManagerInfo: Removed broadcast_10_piece0 on b23c596b25a6:45399 in memory (size: 5.9 KiB, free: 116.8 MiB)
+26/12/17 19:04:20 INFO SparkContext: Starting job: collect at /work/app/model_demo.py:45
+26/12/17 19:04:20 INFO DAGScheduler: Registering RDD 26 (groupByKey at /work/app/model_demo.py:45) as input to shuffle 2
+26/12/17 19:04:20 INFO DAGScheduler: Got job 6 (collect at /work/app/model_demo.py:45) with 4 output partitions
+26/12/17 19:04:20 INFO DAGScheduler: Final stage: ResultStage 9 (collect at /work/app/model_demo.py:45)
+26/12/17 19:04:20 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 8)
+26/12/17 19:04:20 INFO DAGScheduler: Missing parents: List(ShuffleMapStage 8)
+26/12/17 19:04:20 INFO DAGScheduler: Submitting ShuffleMapStage 8 (PairwiseRDD[26] at groupByKey at /work/app/model_demo.py:45), which has no missing parents
+26/12/17 19:04:20 INFO MemoryStore: Block broadcast_13 stored as values in memory (estimated size 12.5 KiB, free 115.9 MiB)
+26/12/17 19:04:20 INFO MemoryStore: Block broadcast_13_piece0 stored as bytes in memory (estimated size 7.6 KiB, free 115.9 MiB)
+26/12/17 19:04:20 INFO BlockManagerInfo: Added broadcast_13_piece0 in memory on b23c596b25a6:45399 (size: 7.6 KiB, free: 116.8 MiB)
+26/12/17 19:04:20 INFO SparkContext: Created broadcast 13 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:04:20 INFO DAGScheduler: Submitting 4 missing tasks from ShuffleMapStage 8 (PairwiseRDD[26] at groupByKey at /work/app/model_demo.py:45) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:04:20 INFO TaskSchedulerImpl: Adding task set 8.0 with 4 tasks resource profile 0
+26/12/17 19:04:20 INFO TaskSetManager: Starting task 0.0 in stage 8.0 (TID 32) (172.22.0.3, executor 0, partition 0, PROCESS_LOCAL, 9032 bytes) 
+26/12/17 19:04:20 INFO BlockManagerInfo: Added broadcast_13_piece0 in memory on 172.22.0.3:32911 (size: 7.6 KiB, free: 116.9 MiB)
+26/12/17 19:04:20 INFO BlockManagerInfo: Added broadcast_12_piece0 in memory on 172.22.0.3:32911 (size: 32.6 KiB, free: 116.8 MiB)
+26/12/17 19:04:24 INFO TaskSetManager: Starting task 1.0 in stage 8.0 (TID 33) (172.22.0.3, executor 0, partition 1, PROCESS_LOCAL, 9032 bytes) 
+26/12/17 19:04:24 INFO TaskSetManager: Finished task 0.0 in stage 8.0 (TID 32) in 4118 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:04:27 INFO TaskSetManager: Starting task 2.0 in stage 8.0 (TID 34) (172.22.0.3, executor 0, partition 2, PROCESS_LOCAL, 9032 bytes) 
+26/12/17 19:04:27 INFO TaskSetManager: Finished task 1.0 in stage 8.0 (TID 33) in 3188 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:04:30 INFO TaskSetManager: Starting task 3.0 in stage 8.0 (TID 35) (172.22.0.3, executor 0, partition 3, PROCESS_LOCAL, 9032 bytes) 
+26/12/17 19:04:30 INFO TaskSetManager: Finished task 2.0 in stage 8.0 (TID 34) in 3336 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:04:33 INFO TaskSetManager: Finished task 3.0 in stage 8.0 (TID 35) in 2483 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:04:33 INFO DAGScheduler: ShuffleMapStage 8 (groupByKey at /work/app/model_demo.py:45) finished in 13.051 s
+26/12/17 19:04:33 INFO TaskSchedulerImpl: Removed TaskSet 8.0, whose tasks have all completed, from pool 
+26/12/17 19:04:33 INFO DAGScheduler: looking for newly runnable stages
+26/12/17 19:04:33 INFO DAGScheduler: running: Set()
+26/12/17 19:04:33 INFO DAGScheduler: waiting: Set(ResultStage 9)
+26/12/17 19:04:33 INFO DAGScheduler: failed: Set()
+26/12/17 19:04:33 INFO DAGScheduler: Submitting ResultStage 9 (PythonRDD[29] at collect at /work/app/model_demo.py:45), which has no missing parents
+26/12/17 19:04:33 INFO MemoryStore: Block broadcast_14 stored as values in memory (estimated size 11.4 KiB, free 115.9 MiB)
+26/12/17 19:04:33 INFO MemoryStore: Block broadcast_14_piece0 stored as bytes in memory (estimated size 6.6 KiB, free 115.9 MiB)
+26/12/17 19:04:33 INFO BlockManagerInfo: Added broadcast_14_piece0 in memory on b23c596b25a6:45399 (size: 6.6 KiB, free: 116.8 MiB)
+26/12/17 19:04:33 INFO SparkContext: Created broadcast 14 from broadcast at DAGScheduler.scala:1611
+26/12/17 19:04:33 INFO DAGScheduler: Submitting 4 missing tasks from ResultStage 9 (PythonRDD[29] at collect at /work/app/model_demo.py:45) (first 15 tasks are for partitions Vector(0, 1, 2, 3))
+26/12/17 19:04:33 INFO TaskSchedulerImpl: Adding task set 9.0 with 4 tasks resource profile 0
+26/12/17 19:04:33 INFO TaskSetManager: Starting task 0.0 in stage 9.0 (TID 36) (172.22.0.3, executor 0, partition 0, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:04:34 INFO BlockManagerInfo: Added broadcast_14_piece0 in memory on 172.22.0.3:32911 (size: 6.6 KiB, free: 116.8 MiB)
+26/12/17 19:04:34 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 2 to 172.22.0.3:47394
+26/12/17 19:04:38 INFO TaskSetManager: Starting task 1.0 in stage 9.0 (TID 37) (172.22.0.3, executor 0, partition 1, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:04:38 INFO TaskSetManager: Finished task 0.0 in stage 9.0 (TID 36) in 4399 ms on 172.22.0.3 (executor 0) (1/4)
+26/12/17 19:04:39 INFO TaskSetManager: Starting task 2.0 in stage 9.0 (TID 38) (172.22.0.3, executor 0, partition 2, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:04:39 INFO TaskSetManager: Finished task 1.0 in stage 9.0 (TID 37) in 1875 ms on 172.22.0.3 (executor 0) (2/4)
+26/12/17 19:04:40 INFO TaskSetManager: Starting task 3.0 in stage 9.0 (TID 39) (172.22.0.3, executor 0, partition 3, NODE_LOCAL, 8821 bytes) 
+26/12/17 19:04:40 INFO TaskSetManager: Finished task 2.0 in stage 9.0 (TID 38) in 892 ms on 172.22.0.3 (executor 0) (3/4)
+26/12/17 19:04:40 INFO BlockManagerInfo: Removed broadcast_13_piece0 on b23c596b25a6:45399 in memory (size: 7.6 KiB, free: 116.8 MiB)
+26/12/17 19:04:40 INFO BlockManagerInfo: Removed broadcast_13_piece0 on 172.22.0.3:32911 in memory (size: 7.6 KiB, free: 116.8 MiB)
+26/12/17 19:04:41 INFO TaskSetManager: Finished task 3.0 in stage 9.0 (TID 39) in 757 ms on 172.22.0.3 (executor 0) (4/4)
+26/12/17 19:04:41 INFO TaskSchedulerImpl: Removed TaskSet 9.0, whose tasks have all completed, from pool 
+26/12/17 19:04:41 INFO DAGScheduler: ResultStage 9 (collect at /work/app/model_demo.py:45) finished in 8.046 s
+26/12/17 19:04:41 INFO DAGScheduler: Job 6 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/17 19:04:41 INFO TaskSchedulerImpl: Killing all running tasks in stage 9: Stage finished
+26/12/17 19:04:41 INFO DAGScheduler: Job 6 finished: collect at /work/app/model_demo.py:45, took 21.355198 s
+JOB skew-groupByKey elapsed_s=23.6 RESULT ('SUM', 18000000, 'KEYS', 200)
+26/12/17 19:04:41 INFO SparkContext: SparkContext is stopping with exitCode 0.
+26/12/17 19:04:41 INFO SparkUI: Stopped Spark web UI at http://b23c596b25a6:4040
+26/12/17 19:04:41 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/12/17 19:04:41 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/12/17 19:04:41 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/12/17 19:04:42 INFO MemoryStore: MemoryStore cleared
+26/12/17 19:04:42 INFO BlockManager: BlockManager stopped
+26/12/17 19:04:42 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/12/17 19:04:42 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/12/17 19:04:42 INFO SparkContext: Successfully stopped SparkContext
+26/12/17 19:04:45 INFO ShutdownHookManager: Shutdown hook called
+26/12/17 19:04:45 INFO ShutdownHookManager: Deleting directory /tmp/spark-5d160471-c4d0-4d7a-a707-62b34d4814da/pyspark-094b25fa-11b8-41e7-9cce-b770a5a161fe
+26/12/17 19:04:45 INFO ShutdownHookManager: Deleting directory /tmp/spark-5d160471-c4d0-4d7a-a707-62b34d4814da
+26/12/17 19:04:45 INFO ShutdownHookManager: Deleting directory /tmp/spark-b82d3bde-83ea-4c17-ab21-e7734ab8346a

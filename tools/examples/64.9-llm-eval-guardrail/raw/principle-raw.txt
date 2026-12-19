@@ -1,0 +1,25 @@
+$ docker run --rm -v principle:/work -w /work golang:1.27.1-bookworm bash -c 'go version; for d in passk judge guardrail; do (cd $d && go run main.go); done'
+go version go1.27.1 linux/amd64
+
+---- passk
+=== 20 个任务 × 5 次采样 ===
+pass@1 = 0.670
+pass@5 = 0.900
+pass@1 95% CI = [0.510, 0.820]（bootstrap 2000 次，seed=42）
+
+---- judge
+=== LLM-as-judge：20 条样本 ===
+judge 通过 16/20，人工通过 18/20
+agreement = 0.90（18/20）
+随机一致率 pe = 0.74
+Cohen's kappa = 0.62
+分歧样本：第 [9 18] 条
+
+---- guardrail
+=== 护栏（5 条样例，规则版本 guardrail-rules:v1）===
+case 1: pass
+case 2: block reason=INJECTION rule=v1
+case 3: block reason=INJECTION rule=v1
+case 4: block reason=PII_PHONE rule=v1
+case 5: pass
+summary: blocked=3/5 (INJECTION=2, PII_PHONE=1)

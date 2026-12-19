@@ -1,0 +1,98 @@
+== 0. 环境 ==
+Docker version 29.10.2, build 57d3ebd
+PostgreSQL 16.16
+
+== 1. 建表并写入 5 张平衡凭证（与原理版同一组数据）==
+ vouchers | entries 
+----------+---------
+        5 |      10
+(1 row)
+
+ account_no | balance 
+------------+---------
+ ACC-1001   |   16000
+ ACC-1002   |    7000
+ ACC-1101   |   50000
+ ACC-2001   |   62700
+ ACC-2002   |     120
+ ACC-3001   |   10000
+ ACC-3002   |       0
+ ACC-4001   |     300
+ ACC-5001   |     120
+(9 rows)
+
+ debit_total | credit_total | diff 
+-------------+--------------+------
+       73120 |        73120 |    0
+(1 row)
+
+ gl_code | gl_bal | detail_bal | diff 
+---------+--------+------------+------
+ 1001    |  16000 |      16000 |    0
+ 1002    |   7000 |       7000 |    0
+ 1101    |  50000 |      50000 |    0
+ 2001    |  62700 |      62700 |    0
+ 2002    |    120 |        120 |    0
+ 3001    |  10000 |      10000 |    0
+ 3002    |      0 |          0 |    0
+ 4001    |    300 |        300 |    0
+ 5001    |    120 |        120 |    0
+(9 rows)
+
+
+== 2. 失败路径 1：借贷不平的 V006（借 500 ≠ 贷 400）==
+BEGIN
+ post_voucher 
+--------------
+ 
+(1 row)
+
+ERROR:  凭证 V006 借贷不平或为空：借 500 ≠ 贷 400
+CONTEXT:  PL/pgSQL function check_voucher_balanced() line 10 at RAISE
+(psql exit=3，事务整体回滚)
+ vouchers | entries | balance_sum 
+----------+---------+-------------
+        5 |      10 |      146240
+(1 row)
+
+
+== 3. 失败路径 2：同一业务单号 PAY-001 再提交一次 ==
+BEGIN
+ERROR:  duplicate key value violates unique constraint "voucher_biz_no_key"
+DETAIL:  Key (biz_no)=(PAY-001) already exists.
+CONTEXT:  SQL statement "INSERT INTO voucher(voucher_no, biz_no, summary)
+  VALUES (p_voucher_no, p_biz_no, p_summary)"
+PL/pgSQL function post_voucher(character varying,character varying,character varying,jsonb) line 5 at SQL statement
+(psql exit=3，事务整体回滚)
+ vouchers | entries 
+----------+---------
+        5 |      10
+(1 row)
+
+
+== 4. 失败路径 3：绕过凭证给 ACC-2001 余额 +100 → 总分核对报差；回滚后归零 ==
+BEGIN
+UPDATE 1
+ gl_code | gl_bal | detail_bal | diff_after_tamper 
+---------+--------+------------+-------------------
+ 2001    |  62700 |      62800 |              -100
+(1 row)
+
+ROLLBACK
+ gl_code | gl_bal | detail_bal | diff_after_rollback 
+---------+--------+------------+---------------------
+ 2001    |  62700 |      62700 |                   0
+(1 row)
+
+
+== 5. 限额闸门：10 个并发请求各 45000，日限额 200000 ==
+10 个并发连接返回（1=放行，0=拒绝）：1 1 0 0 0 0 0 0 1 1 
+放行 4 笔
+ customer | day_limit |  used  | within_limit 
+----------+-----------+--------+--------------
+ C001     |    200000 | 180000 | t
+(1 row)
+
+
+== 6. 收尾：容器即将被 trap 删除 ==
+container luban760-pg is running

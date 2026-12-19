@@ -1,0 +1,79 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1) 开户：同请求幂等、同证件拒绝、KYC 未过不能激活 ==
+2026-03-01T09:00 apply ACC-0001 新建 → PENDING（kyc=INIT）
+2026-03-01T09:05 apply C001 幂等：req=open-001 已处理（ACC-0001），不新建
+psql:<stdin>:6: ERROR:  开户被拒: DUPLICATE_ID，客户 C001 已有未销户账户 ACC-0001
+CONTEXT:  PL/pgSQL function apply_account(text,text,timestamp with time zone) line 11 at RAISE
+psql:<stdin>:7: ERROR:  激活被拒: ACC-0001 KYC=INIT，未通过实名不能激活
+CONTEXT:  PL/pgSQL function activate_account(text,text,timestamp with time zone) line 15 at RAISE
+2026-03-01T10:30 kyc ACC-0001 结果 VERIFIED，等级 L2
+2026-03-02T09:00 activate ACC-0001 PENDING → ACTIVE（等级 L2，单笔 50000.00，日 200000.00）
+2026-03-05T09:00 credit ACC-0001 成功 10000.00 → 余额 10000.00（state=ACTIVE，入账允许）
+2026-03-05T09:00 apply ACC-0002 新建 → PENDING（kyc=INIT）
+2026-03-05T10:00 kyc ACC-0002 结果 REJECTED（证件过期），仍为 PENDING，不能激活
+psql:<stdin>:13: ERROR:  激活被拒: ACC-0002 KYC=REJECTED，未通过实名不能激活
+CONTEXT:  PL/pgSQL function activate_account(text,text,timestamp with time zone) line 15 at RAISE
+2026-03-06T09:00 kyc ACC-0002 结果 VERIFIED，等级 L1
+2026-03-06T09:30 activate ACC-0002 PENDING → ACTIVE（等级 L1，单笔 10000.00，日 50000.00）
+2026-03-06T10:00 credit ACC-0002 成功 10000.00 → 余额 10000.00（state=ACTIVE，入账允许）
+== 2) 信息变更：验证码、24h 冷静期限额、请求幂等 ==
+psql:<stdin>:19: ERROR:  变更被拒: 短信验证码错误
+CONTEXT:  PL/pgSQL function change_phone(text,text,text,text,timestamp with time zone) line 10 at RAISE
+2026-04-01T09:00 change_info ACC-0002 CHG-0001：手机号 13800001111→13900002222，冷静期到 2026-04-02T09:00（期间单笔/日限 5000.00）
+2026-04-01T09:02 change_info 幂等：req=chg-001 已生成变更单 CHG-0001，不重复生效
+psql:<stdin>:22: ERROR:  出账被拒: 金额 6000.00 > 单笔上限 5000.00（信息变更冷静期内）
+CONTEXT:  PL/pgSQL function debit_account(text,bigint,text,timestamp with time zone) line 27 at RAISE
+2026-04-01T11:00 debit ACC-0002 成功 3000.00 → 余额 7000.00，日已用 3000.00
+2026-04-02T09:30 debit ACC-0002 成功 6000.00 → 余额 1000.00，日已用 6000.00
+== 3) 冻结：只收不付、冻结不能销户、解冻恢复 ==
+2026-04-10T14:00 freeze ACC-0002 ACTIVE → FROZEN（FZ-2026-01，司法冻结）
+2026-04-11T10:00 credit ACC-0002 成功 500.00 → 余额 1500.00（state=FROZEN，入账允许）
+psql:<stdin>:29: ERROR:  出账被拒: ACC-0002 当前 state=FROZEN，不允许出账
+CONTEXT:  PL/pgSQL function debit_account(text,bigint,text,timestamp with time zone) line 12 at RAISE
+psql:<stdin>:30: ERROR:  销户被拒: ACC-0002 当前 state=FROZEN，只有 ACTIVE / DORMANT 能销户
+CONTEXT:  PL/pgSQL function close_account(text,timestamp with time zone) line 7 at RAISE
+2026-04-15T10:00 unfreeze ACC-0002 FROZEN → ACTIVE（FZ-2026-01）
+== 4) 销户：余额必须为 0、终态拒绝复活、销户后可重开 ==
+psql:<stdin>:34: ERROR:  销户被拒: ACC-0002 余额 1500.00 ≠ 0
+CONTEXT:  PL/pgSQL function close_account(text,timestamp with time zone) line 10 at RAISE
+2026-04-20T09:30 debit ACC-0002 成功 1500.00 → 余额 0.00，日已用 1500.00
+2026-04-20T10:00 close ACC-0002 → CLOSED（终态，余额 0）
+psql:<stdin>:37: ERROR:  激活被拒: ACC-0002 当前 state=CLOSED，只有 PENDING 能激活
+CONTEXT:  PL/pgSQL function activate_account(text,text,timestamp with time zone) line 12 at RAISE
+2026-04-20T10:10 apply ACC-0003 新建 → PENDING（kyc=INIT）
+== 5) 休眠：满 365 天无交易才休眠、休眠只收不付、KYC 复核才能唤醒 ==
+2025-05-01T09:00 apply ACC-0004 新建 → PENDING（kyc=INIT）
+2025-05-01T09:30 kyc ACC-0004 结果 VERIFIED，等级 L1
+2025-05-01T10:00 activate ACC-0004 PENDING → ACTIVE（等级 L1，单笔 10000.00，日 50000.00）
+2025-05-02T10:00 credit ACC-0004 成功 100.00 → 余额 100.00（state=ACTIVE，入账允许）
+psql:<stdin>:45: ERROR:  休眠被拒: ACC-0004 距最后动账 2025-05-02 只有 364 天，未满 365 天
+CONTEXT:  PL/pgSQL function sleep_account(text,timestamp with time zone) line 11 at RAISE
+2026-05-02T09:00 sleep ACC-0004 ACTIVE → DORMANT（2025-05-02 起 365 天无交易）
+psql:<stdin>:47: ERROR:  出账被拒: ACC-0004 当前 state=DORMANT，不允许出账
+CONTEXT:  PL/pgSQL function debit_account(text,bigint,text,timestamp with time zone) line 12 at RAISE
+2026-05-03T10:00 credit ACC-0004 成功 50.00 → 余额 150.00（state=DORMANT，入账允许）
+psql:<stdin>:49: ERROR:  唤醒被拒: 账户 ACC-0004 KYC 复核未通过，不能唤醒
+CONTEXT:  PL/pgSQL function wake_account(text,boolean,timestamp with time zone) line 10 at RAISE
+2026-05-05T09:00 wake ACC-0004 DORMANT → ACTIVE（KYC 复核通过）
+== 6) 最终状态 ==
+  ACC-0001 state=ACTIVE  kyc=VERIFIED tier=L2 balance=10000.00
+  ACC-0002 state=CLOSED  kyc=VERIFIED tier=L1 balance=0.00
+  ACC-0003 state=PENDING kyc=INIT     tier=-  balance=0.00
+  ACC-0004 state=ACTIVE  kyc=VERIFIED tier=L1 balance=150.00
+== 7) 台账统计（只追加）==
+  台账共 25 条：activate=3 apply=4 change_phone=1 close=1 credit=5 debit=3 freeze=1 kyc=4 sleep=1 unfreeze=1 wake=1
+== 8) 失败路径：绕过函数直接改状态、篡改台账都被数据库拦住 ==
+psql:<stdin>:64: ERROR:  销户被拒: ACC-0001 余额 1000000 分 ≠ 0
+CONTEXT:  PL/pgSQL function account_state_guard() line 12 at RAISE
+psql:<stdin>:65: ERROR:  激活被拒: ACC-0003 KYC=INIT，未通过实名不能激活
+CONTEXT:  PL/pgSQL function account_state_guard() line 8 at RAISE
+psql:<stdin>:66: ERROR:  account_event 是只追加台账，禁止 UPDATE 操作
+CONTEXT:  PL/pgSQL function deny_account_event_change() line 3 at RAISE
+psql:<stdin>:67: ERROR:  account_event 是只追加台账，禁止 DELETE 操作
+CONTEXT:  PL/pgSQL function deny_account_event_change() line 3 at RAISE
+== 9) 可退：事务内误冻结 → ROLLBACK 回到 ACTIVE ==
+2026-04-30T09:00 freeze ACC-0001 ACTIVE → FROZEN（FZ-TMP，误操作）
+  事务内 state=FROZEN
+  回滚后 state=ACTIVE（冻结单 FZ-TMP 残留 0 条）

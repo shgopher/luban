@@ -1,0 +1,35 @@
+## input io-input.txt
+-rw-r--r-- 1 root root 7200000 Dec 17 19:13 /tmp/io-input.txt
+-rw-r--r--   1 root supergroup      6.9 M 2026-12-17 19:13 /input/io-input.txt
+## streaming wordcount (no combiner)
+2026-12-17 19:15:45 INFO  Job:1747 - Job job_1797534569731_0002 running in uber mode : false
+2026-12-17 19:18:09 INFO  Job:1765 - Job job_1797534569731_0002 completed successfully
+2026-12-17 19:18:10 INFO  Job:1772 - Counters: 54
+	File System Counters
+		FILE: Number of bytes read=24000042
+		FILE: Number of bytes written=36938711
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=7204280
+		HDFS: Number of bytes written=26
+		HDFS: Number of read operations=11
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+		Launched map tasks=2
+		Launched reduce tasks=1
+		Map input records=400000
+		Map output records=1200000
+		Map output bytes=9600000
+		Map output materialized bytes=12000012
+		Reduce input groups=2
+		Reduce input records=1200000
+		Reduce output records=2
+		Spilled Records=3600000
+		Merged Map outputs=2
+		Bytes Read=7204096
+		Bytes Written=26
+## output
+hello	800000
+spark	400000

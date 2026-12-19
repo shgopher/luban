@@ -15,6 +15,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -30,6 +31,19 @@ type Manifest struct {
 	URL      string `json:"url"`
 	NotAfter int64  `json:"not_after"`             // 清单过期时间，防多年后重放旧签名
 	Rollback string `json:"rollback_to,omitempty"` // 失败时回到哪个版本
+}
+
+// Firmware 生成确定性伪随机固件，保证每次运行的 SHA256 一致、文档里的回显可复现。
+func Firmware(n int) []byte {
+	b := make([]byte, n)
+	x := uint32(0x9e3779b9)
+	for i := range b {
+		x ^= x << 13
+		x ^= x >> 17
+		x ^= x << 5
+		b[i] = byte(x)
+	}
+	return b
 }
 
 func canonical(m Manifest) ([]byte, error) {
@@ -60,6 +74,48 @@ func Verify(pub ed25519.PublicKey, m Manifest, sigB64 string) error {
 	return nil
 }
 
+// CompareVersion 按 x.y.z 逐段比较，返回 -1 / 0 / 1。
+func CompareVersion(a, b string) int {
+	pa, pb := strings.Split(a, "."), strings.Split(b, ".")
+	for i := 0; i < 3; i++ {
+		va, vb := 0, 0
+		if i < len(pa) {
+			va, _ = strconv.Atoi(pa[i])
+		}
+		if i < len(pb) {
+			vb, _ = strconv.Atoi(pb[i])
+		}
+		if va < vb {
+			return -1
+		}
+		if va > vb {
+			return 1
+		}
+	}
+	return 0
+}
+
+// VerifyForDevice 在验签之外补上设备侧必做的三步：绑定产品/硬件版本、检查清单时效、拒绝降级。
+// Verify 只回答「签名有效」；漏了这三步，签名机制会被绕开。
+func VerifyForDevice(pub ed25519.PublicKey, m Manifest, sigB64, product, hwRev, currentVersion string, nowUnix int64) error {
+	if err := Verify(pub, m, sigB64); err != nil {
+		return err
+	}
+	if m.Product != product {
+		return fmt.Errorf("产品不匹配：清单 %s，本机 %s", m.Product, product)
+	}
+	if m.HwRev != hwRev {
+		return fmt.Errorf("硬件版本不匹配：清单 %s，本机 %s", m.HwRev, hwRev)
+	}
+	if m.NotAfter > 0 && nowUnix > m.NotAfter {
+		return fmt.Errorf("清单已过期（not_after=%d，当前=%d）", m.NotAfter, nowUnix)
+	}
+	if CompareVersion(m.Version, currentVersion) <= 0 {
+		return fmt.Errorf("拒绝降级或重装：清单版本 %s 不高于当前 %s", m.Version, currentVersion)
+	}
+	return nil
+}
+
 var ErrInterrupted = errors.New("模拟网络中断")
 
 type DownloadStat struct {
@@ -67,6 +123,9 @@ type DownloadStat struct {
 	Fetched     int64 // 本次真正从网络读到的字节
 	ResumedFrom int64 // 本次从哪个偏移续传（0 = 从头）
 	Requests    int
+	StatusCodes []int
+	Truncated   bool // 服务端返回 200 时是否截断了旧 .part 重下
+	Saw416      bool // 是否遇到 416 并从头重试
 	Elapsed     time.Duration
 }
 
@@ -103,81 +162,111 @@ func (d *Downloader) Fetch(ctx context.Context, m Manifest, dest string) (Downlo
 		offset = 0
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, m.URL, nil)
-	if err != nil {
-		return st, err
-	}
-	if offset > 0 {
-		req.Header.Set("Range", fmt.Sprintf("bytes=%d-", offset))
-	}
-	st.ResumedFrom = offset
-	resp, err := d.Client.Do(req)
-	if err != nil {
-		return st, err
-	}
-	defer resp.Body.Close()
-	st.Requests = 1
+	for attempt := 0; attempt < 2; attempt++ {
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, m.URL, nil)
+		if err != nil {
+			return st, err
+		}
+		if offset > 0 {
+			req.Header.Set("Range", fmt.Sprintf("bytes=%d-", offset))
+		}
+		st.ResumedFrom = offset
+		resp, err := d.Client.Do(req)
+		if err != nil {
+			return st, err
+		}
+		st.Requests++
+		st.StatusCodes = append(st.StatusCodes, resp.StatusCode)
 
-	var f *os.File
-	switch resp.StatusCode {
-	case http.StatusPartialContent: // 206：服务端支持断点续传
-		f, err = os.OpenFile(part, os.O_WRONLY|os.O_APPEND, 0o644)
-	case http.StatusOK: // 200：服务端忽略 Range，只能从头重下，必须截断否则文件会拼坏
-		offset = 0
-		st.ResumedFrom = 0
-		f, err = os.OpenFile(part, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
-	default:
-		return st, fmt.Errorf("下载失败：HTTP %d", resp.StatusCode)
-	}
-	if err != nil {
-		return st, err
-	}
-	defer f.Close()
+		// 416：本地 .part 比服务端文件还大（常见于服务端换了更小的旧包）。
+		// 删掉 .part 从头重试一次，不能拿越界偏移反复撞。
+		if resp.StatusCode == http.StatusRequestedRangeNotSatisfiable && offset > 0 {
+			resp.Body.Close()
+			os.Remove(part)
+			offset = 0
+			st.ResumedFrom = 0
+			st.Saw416 = true
+			continue
+		}
 
-	limit := int64(-1)
-	if d.InterruptAt > 0 {
-		limit = d.InterruptAt
-	}
-	buf := make([]byte, 64*1024)
-	var written int64
-	for {
-		n, rerr := resp.Body.Read(buf)
-		if n > 0 {
-			if limit >= 0 && written+int64(n) > limit {
-				n = int(limit - written)
+		var f *os.File
+		switch resp.StatusCode {
+		case http.StatusPartialContent: // 206：服务端支持断点续传
+			f, err = os.OpenFile(part, os.O_WRONLY|os.O_APPEND, 0o644)
+		case http.StatusOK: // 200：服务端忽略 Range，只能从头重下，必须截断否则文件会拼坏
+			if offset > 0 {
+				st.Truncated = true
 			}
+			offset = 0
+			st.ResumedFrom = 0
+			f, err = os.OpenFile(part, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o644)
+		default:
+			resp.Body.Close()
+			return st, fmt.Errorf("下载失败：HTTP %d", resp.StatusCode)
+		}
+		if err != nil {
+			resp.Body.Close()
+			return st, err
+		}
+
+		limit := int64(-1)
+		if d.InterruptAt > 0 {
+			limit = d.InterruptAt
+		}
+		buf := make([]byte, 64*1024)
+		var written int64
+		for {
+			n, rerr := resp.Body.Read(buf)
 			if n > 0 {
-				if _, err := f.Write(buf[:n]); err != nil {
-					return st, err
+				if limit >= 0 && written+int64(n) > limit {
+					n = int(limit - written)
 				}
-				written += int64(n)
+				if n > 0 {
+					if _, err := f.Write(buf[:n]); err != nil {
+						f.Close()
+						resp.Body.Close()
+						st.Fetched = written
+						return st, err
+					}
+					written += int64(n)
+				}
+				if limit >= 0 && written >= limit {
+					f.Sync()
+					f.Close()
+					resp.Body.Close()
+					st.Fetched = written
+					return st, ErrInterrupted
+				}
 			}
-			if limit >= 0 && written >= limit {
-				f.Sync()
+			if rerr == io.EOF {
+				break
+			}
+			if rerr != nil {
+				f.Close()
+				resp.Body.Close()
 				st.Fetched = written
-				return st, ErrInterrupted
+				return st, rerr
 			}
 		}
-		if rerr == io.EOF {
-			break
-		}
-		if rerr != nil {
+		if err := f.Sync(); err != nil {
+			f.Close()
+			resp.Body.Close()
 			st.Fetched = written
-			return st, rerr
+			return st, err
 		}
+		f.Close()
+		resp.Body.Close()
+		st.Fetched = written
+		if err := verifyFile(part, m.SHA256); err != nil {
+			os.Remove(part)
+			return st, err
+		}
+		if err := os.Rename(part, dest); err != nil {
+			return st, err
+		}
+		return st, nil
 	}
-	st.Fetched = written
-	if err := f.Sync(); err != nil {
-		return st, err
-	}
-	if err := verifyFile(part, m.SHA256); err != nil {
-		os.Remove(part)
-		return st, err
-	}
-	if err := os.Rename(part, dest); err != nil {
-		return st, err
-	}
-	return st, nil
+	return st, errors.New("下载失败：服务端连续返回 416")
 }
 
 func verifyFile(path, wantHex string) error {

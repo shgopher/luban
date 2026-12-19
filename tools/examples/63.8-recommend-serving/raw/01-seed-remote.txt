@@ -1,0 +1,9 @@
+=== 重新灌入 v1 / v2 两套数据 ===
+seed redis rec:v1:popular -> [i1 i2 i3]
+seed redis rec:v1:u1 -> [i2 i1]
+seed redis rec:v1:u2 -> [i1 i3]
+seed qdrant collection items_v1 -> 5 points (dim=4, distance=Dot)
+seed redis rec:v2:popular -> [i5 i4]
+seed redis rec:v2:u1 -> [i4 i5]
+seed redis rec:v2:u2 -> [i5 i4]
+seed qdrant collection items_v2 -> 5 points (dim=4, distance=Dot)

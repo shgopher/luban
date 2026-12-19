@@ -1,0 +1,31 @@
+== A. 进程模型 ==
+electron=45.8.2 chrome=156.0.8078.159 node=24.24.0
+main pid=55660 单实例锁=true
+== B. 安全隔离（contextIsolation=true / sandbox=true / nodeIntegration=false） ==
+renderer pid=55734（与 main pid=55660 不同进程）
+isolated renderer 看到：{"require":"undefined","process":"undefined","module":"undefined","api":"object","version":"1.0.0"}
+刻意配错的 renderer（nodeIntegration=true）看到：{"require":"function","process":"object","versions":"45.8.2"}
+== C. IPC 白名单 ==
+app:getVersion -> 1.0.0
+order:refund(42,19900) -> {"ok":true,"orderId":42,"amount":19900}
+order:refund(42,-1) -> {"ok":false,"error":"bad args"}
+Error occurred in handler for 'shell:exec': [Error: No handler registered for 'shell:exec']
+shell:exec -> 被拒：Error invoking remote method 'shell:exec': Error: No handler registered for 'shell:exec'
+== D. 外链白名单 ==
+https://luban.example/help -> allow（ok）
+https://evil.example/phish -> deny（来源 https://evil.example 不在白名单）
+file:///etc/passwd -> deny（协议 file: 不允许）
+javascript:alert(1) -> deny（协议 javascript: 不允许）
+http://luban.example/ -> deny（协议 http: 不允许）
+  window.open(https://evil.example/) → deny
+== E. 渲染进程崩溃隔离 ==
+render-process-gone reason=killed exitCode=2 main存活=true
+重载后 renderer pid=55777 页面可用=object
+== F. 自动更新（真 HTTP + Ed25519 + sha256 + 原子指针） ==
+清单 version=1.1.0 size=3360 sha256=2c61e539d83f… url=http://127.0.0.1:59014/payload.bin
+1.0.0 -> 1.1.0：applied=true step=switched
+current.json -> version=1.1.0 size=3360 文件存在=true
+同版本再检查：applied=false reason=1.1.0 <= 1.1.0 拒绝降级
+坏签名：verify=false
+包体被改 1 个字节：sha256 一致=false
+DATA_DIR /var/folders/n5/0h1wr18j3vv8ky74xyhgwrg80000gn/T/luban-desktop-qNIpjy

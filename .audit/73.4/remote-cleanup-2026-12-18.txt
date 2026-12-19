@@ -1,0 +1,23 @@
+spawn ssh -n -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=2 root@189.24.91.75 rm -rf /root/luban734 && docker rmi -f node:22-bookworm-slim bufbuild/buf:1.76.0 2>&1; echo "--- ps"; docker ps -a --format "{{.ID}} {{.Image}} {{.Status}}"; echo "--- images"; docker images --format "{{.Repository}}:{{.Tag}}"; echo "--- root"; ls /root
+Untagged: bufbuild/buf:1.76.0
+Deleted: sha256:d81ef436d89faaffda2f5241ebccc9e4a5a9c3aed626a2dab1a54086b01487ed
+Error response from daemon: No such image: node:22-bookworm-slim
+--- ps
+6e0acae4912c zenika/alpine-chrome:with-puppeteer Exited (0) 3 minutes ago
+--- images
+postgres:16-alpine
+node:22-bookworm
+node:24-bookworm-slim
+redis:8.10.2
+node:26.10.0-bookworm
+golang:1.27.1-bookworm
+alpine:3.20
+golang:1.24.5-alpine
+nginx:1.27.4
+zenika/alpine-chrome:with-puppeteer
+--- root
+cleanup-20261218.log
+luban-10.6-verify-20261214
+luban725c.tgz
+luban732
+EXIT=0

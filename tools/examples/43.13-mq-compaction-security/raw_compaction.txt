@@ -1,0 +1,28 @@
+=== Kafka 4.3.2 日志压缩（cleanup.policy=compact） ===
+Created topic users-compact.
+Warning: --property is deprecated and will be removed in a future version. Use --reader-property instead.
+--- 清理前（6 条：k1 两次、k2 两次、k3 删除标记） ---
+Option --property is deprecated and will be removed in a future version. Use --formatter-property instead.
+k1	v1
+k1	v2
+k2	a
+k2	b
+k3	DEL
+k3	null
+Warning: --property is deprecated and will be removed in a future version. Use --reader-property instead.
+--- 第一轮清理后（k1/k2 只保留最新，k3 墓碑仍在，新段 roll:tick） ---
+Option --property is deprecated and will be removed in a future version. Use --formatter-property instead.
+k1	v2
+k2	b
+k3	null
+roll	tick
+Warning: --property is deprecated and will be removed in a future version. Use --reader-property instead.
+--- 第二轮清理后（墓碑超过 delete.retention.ms 被移除） ---
+Option --property is deprecated and will be removed in a future version. Use --formatter-property instead.
+k1	v2
+k2	b
+roll	tick
+roll	tick2
+--- 分区日志段大小 ---
+-rw-r--r-- 1 appuser appuser 162 Dec 17 17:55 /tmp/kafka-logs/users-compact-0/00000000000000000000.log
+-rw-r--r-- 1 appuser appuser  77 Dec 17 17:55 /tmp/kafka-logs/users-compact-0/00000000000000000007.log

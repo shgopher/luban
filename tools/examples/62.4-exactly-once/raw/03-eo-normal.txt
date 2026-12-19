@@ -1,0 +1,40 @@
+# 正常 exactly-once：400 条事件、checkpoint 2s、read_uncommitted vs read_committed 采样
+=== 01-job-eo submit log tail ===
+>   -- broker 默认 transaction.max.timeout.ms=900000（15min），这里钉到 900000 对齐
+>   'properties.transaction.timeout.ms' = '900000'
+> )[34;1m[INFO] Execute statement succeed.[0m
+
+Flink SQL> [34;1m[INFO] Submitting SQL update statement to the cluster...[0m
+[34;1m[INFO] SQL update statement has been successfully submitted to the cluster:[0m
+Job ID: 72b4b8ef1fc106f6d877c51494594947
+
+
+Flink SQL> 
+Shutting down the session...
+done.
+
+=== visibility sampling (read_uncommitted vs read_committed) ===
+t=1 checkpoints=4/5 complete, failed=1 uncommitted=65 committed=0
+t=2 checkpoints=6/7 complete, failed=1 uncommitted=145 committed=85
+t=3 checkpoints=8/10 complete, failed=1 uncommitted=225 committed=165
+t=4 checkpoints=11/12 complete, failed=1 uncommitted=304 committed=284
+t=5 checkpoints=13/14 complete, failed=1 uncommitted=376 committed=356
+t=6 checkpoints=14/15 complete, failed=1 uncommitted=400 committed=400
+t=7 checkpoints=14/15 complete, failed=1 uncommitted=400 committed=400
+final read_committed=400 distinct_ids=400
+== checkpoint counts ==
+{"restored": 0, "total": 19, "in_progress": 0, "completed": 18, "failed": 1}
+== transaction states ==
+  11 CompleteCommit
+   9 Empty
+JID=72b4b8ef1fc106f6d877c51494594947
+
+=== 400 events sample (first 3 / last 3) ===
+{"id":1}
+{"id":2}
+{"id":3}
+...
+{"id":398}
+{"id":399}
+{"id":400}
+sample_count=400

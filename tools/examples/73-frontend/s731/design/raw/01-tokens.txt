@@ -1,0 +1,15 @@
+== 1. 生成 ==
+tokens.json 拍平为 21 个 CSS 变量 → out/tokens.css / out/tokens.js
+== 2. 对比度（WCAG AA 正文要求 ≥ 4.5） ==
+PASS 14.68  正文 text/bg  (#1f2937 on #ffffff, 门槛 4.5)
+PASS 4.83  次要文字 textMuted/bg  (#6b7280 on #ffffff, 门槛 4.5)
+FAIL 2.54  弱提示 textSubtle/bg  (#9ca3af on #ffffff, 门槛 4.5)
+PASS 5.17  主按钮文字 primaryText/primary  (#ffffff on #2563eb, 门槛 4.5)
+PASS 4.83  危险按钮文字 dangerText/danger  (#ffffff on #dc2626, 门槛 4.5)
+PASS 14.03  正文 text/surface  (#1f2937 on #f8fafc, 门槛 4.5)
+对比度：6 对里 1 对不达标
+== 3. 组件漂移检查 ==
+button.css: 写死色值 2 处 [L7:#d1d5db, L12:#dc2626]；未定义变量 0 处 []
+card.css: 写死色值 0 处 []；未定义变量 1 处 [L5:--radius-lg]
+modal.css: 写死色值 0 处 []；未定义变量 0 处 []
+合计：3 个组件文件，写死色值 2 处，未定义变量 1 处

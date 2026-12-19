@@ -1,0 +1,15 @@
+[1/9] 启动 PostgreSQL 16 与 Redis 7.4.12 容器
+[2/9] 原理版：计量聚合器
+[3/9] 原理版：并发配额
+[4/9] 生产版：建表 + 正常 9 条事件
+NOTICE:  table "adjustment" does not exist, skipping
+NOTICE:  table "bill_line" does not exist, skipping
+NOTICE:  table "bill" does not exist, skipping
+NOTICE:  table "usage_event" does not exist, skipping
+NOTICE:  table "billing_period" does not exist, skipping
+[5/9] 生产版：失败路径一（重复投递 + 跨租户撞号）
+[6/9] 生产版：失败路径二（封账后直接改数）
+[7/9] 生产版：可解释性三步下钻
+[8/9] 生产版：可退（反向调整单）
+[9/9] 生产版：Redis 原子预扣、幂等补偿与 fail-closed
+完成，原始回显在 raw/

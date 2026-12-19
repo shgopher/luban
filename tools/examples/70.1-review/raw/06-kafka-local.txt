@@ -1,0 +1,6 @@
+等待 Kafka 就绪（1s）
+镜像: sha256:41c20d65b0a2  分区: PartitionCount: 1
+--- 生产两条同 key 消息（模拟回调重投）---
+--- 从最早位点消费（同一 key 落同一分区，出现两条相同回调）---
+1	{"audit_id":"m-1","content_id":1,"result":"machine_pass"}
+1	{"audit_id":"m-1","content_id":1,"result":"machine_pass"}

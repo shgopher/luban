@@ -1,0 +1,15 @@
+$ docker compose start redis
+ Container production-redis-1 Starting 
+ Container production-redis-1 Started 
+# 注意：本演示给 Redis 配了 --save "" --appendonly no，重启后 key 不会保留：
+config refresh failed: redis: nil (cached=false)
+
+$ docker compose exec -T redis redis-cli SET ab:exp:63.5 \
+    '{"id":"reco-rank-v2","salt":"20261218","traffic_pct":10,"split_pct":50,"enabled":true}'
+OK
+# 约 1 秒后：
+config applied: id=reco-rank-v2 salt=20261218 traffic_pct=10 split_pct=50 enabled=true (exposure counters reset)
+$ curl -s 'http://127.0.0.1:38080/decide?uid=u000004'
+{"uid":"u000004","bucket":138,"variation":"treatment","reason":"in_experiment","experiment":"reco-rank-v2","salt":"20261218"}
+$ curl -s 'http://127.0.0.1:39090/api/v1/query?query=ALERTS'
+{"status":"success","data":{"resultType":"vector","result":[]}}

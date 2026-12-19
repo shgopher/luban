@@ -1,0 +1,20 @@
+== 1. 首次加载 ==
+sw controller = activated
+caches = v1
+cached urls = /assets/app.28b390f0.js,/index.html
+api 文本 = api: version=1 from=network
+第二次访问 controller = yes
+二次访问后 cached urls = /api/data,/assets/app.28b390f0.js,/index.html
+== 2. 断网重载 ==
+offline title = luban 离线壳 V1
+offline api = api: version=1 from=sw-cache
+offline shell = shell: 离线也能看
+== 3. 联网后重载：cache-first vs network-first ==
+online api = api: version=2 from=network
+本次重载服务器命中：/index.html +1 /assets/app.28b390f0.js +0 /api/data +1
+累计命中：/index.html 4 /assets/app.28b390f0.js 2（首次预缓存之后没再涨）
+== 4. 发布新 SW 版本 v2 ==
+title after update = luban 离线壳 V2
+caches after update = v2
+controller 存在 = true
+首次加载后服务器命中： {"/index.html":2,"/assets/app.28b390f0.js":2,"/manifest.webmanifest":1,"/api/data":1,"/sw.js":1}

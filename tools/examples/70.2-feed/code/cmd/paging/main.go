@@ -8,7 +8,9 @@ package main
 import (
 	"fmt"
 	"math/rand"
+	"runtime"
 	"sort"
+	"time"
 )
 
 type item struct {
@@ -263,7 +265,8 @@ func main() {
 		{"S3 插入 + 持续删帖 + 热度重排（每页删 2、改分 2）", 8, 2, 2, 0, 0},
 	}
 	fmt.Println("实测 A：同进程 A/B，offset 分页 vs (score,id) 双游标分页")
-	fmt.Println("环境：macOS arm64 / Apple 芯片 / Go 1.27.1 / 2026-11-21；单进程内两种方案各跑一遍，随机种子相同")
+	fmt.Printf("环境：%s/%s / Go %s / %s；单进程内两种方案各跑一遍，随机种子相同\n",
+		runtime.GOOS, runtime.GOARCH, runtime.Version(), time.Now().Format("2006-01-02"))
 	fmt.Printf("参数：初始 %d 条时间线，页大小 %d，最多翻 %d 页；score=发布毫秒时间戳（冻结），同分用 id 兜底\n\n", initN, pageSize, maxPages)
 	fmt.Println("| 场景 | 方案 | 页数 | 返回槽位 | 唯一条数 | 重复条数 | 重复的唯一条 | 漏条(仍在线) | 扫描行数 | 游标比较次数 |")
 	fmt.Println("|---|---|---|---|---|---|---|---|---|---|")

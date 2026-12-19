@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"runtime"
 	"s701/internal/geo"
+	"time"
 )
 
 type city struct {
@@ -16,7 +18,7 @@ type city struct {
 func main() {
 	out := os.Stdout
 	fmt.Fprintln(out, "# 实测 A：WGS84 -> GCJ-02 偏移量逐城市（东向/北向，米）")
-	fmt.Fprintln(out, "# 环境：macOS arm64 / Apple 芯片 / Go 1.27.1 / 2026-11-21")
+	fmt.Fprintln(out, "# 环境："+runtime.GOOS+"/"+runtime.GOARCH+" · "+runtime.Version()+" · "+time.Now().Format("2006-01-02"))
 	fmt.Fprintln(out, "# 公式：公开近似式（克拉索夫斯基椭球 a=6378245, ee=0.00669342162296594323），境外不加偏")
 	fmt.Fprintln(out, "# 分解口径：east = dLng * (N*cos(lat)*pi/180)；north = dLat * (M*pi/180)；total = haversine(WGS, GCJ)")
 	fmt.Fprintln(out)

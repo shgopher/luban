@@ -3,7 +3,7 @@
 环境：Ubuntu 24.04.1 LTS / x86_64 / 1 核 1.9 GB 内存 / Docker 29.10.2
 镜像：emqx/emqx:5.8.4（单节点）
 客户端：mosquitto_pub / mosquitto_sub 2.0.18；Go 1.24.5 + github.com/eclipse/paho.mqtt.golang v1.5.0
-日期：2026-12-12。所有命令都在本机 127.0.0.1 上执行。
+日期：2026-12-18（2026-12-12 初测，2026-12-18 在远程服务器上复测）。所有命令都在 127.0.0.1 上执行。
 
 说明：每段以「======== 步骤 ========」开头，$ 开头是执行的命令，下面是对应输出。
 第 6、7 段各自重启过一次容器，所以 uptime / current_conn 这类数字与前面不同，属正常。
@@ -12,10 +12,10 @@
 1. setup.sh —— 起一台单节点 broker（端口只绑 127.0.0.1，数据挂 mqtt690-data 卷）
 ==============================================================================
 $ docker run -d --name mqtt690 -p 127.0.0.1:1883:1883 -p 127.0.0.1:18083:18083 -e EMQX_NODE__NAME=emqx@127.0.0.1 -v mqtt690-data:/opt/emqx/data emqx/emqx:5.8.4
-ae80f54deaadff3237250a8c4f606d263fa043ae7b00b023088780462cca3b3f
+2a0c821f073f9cf6dff2c2ede50532969bbb8c02bddaf15372fe88216d447493
 
 $ docker ps --filter name=mqtt690 --format '{{.Names}} {{.Status}} {{.Ports}}'
-mqtt690 Up 26 seconds 4370/tcp, 5369/tcp, 8083-8084/tcp, 127.0.0.1:1883->1883/tcp, 127.0.0.1:18083->18083/tcp, 8883/tcp
+mqtt690 Up 27 seconds 4370/tcp, 5369/tcp, 8083-8084/tcp, 127.0.0.1:1883->1883/tcp, 127.0.0.1:18083->18083/tcp, 8883/tcp
 
 $ docker exec mqtt690 emqx_ctl status
 Node 'emqx@127.0.0.1' 5.8.4 is started
@@ -23,8 +23,6 @@ Node 'emqx@127.0.0.1' 5.8.4 is started
 ==============================================================================
 2. connect.sh —— 连：客户端看 CONNACK，broker 看 listeners 与 clients
 ==============================================================================
-
-
 ======== 连：客户端视角（-d 打印每一帧） ========
 
 $ mosquitto_pub -h 127.0.0.1 -p 1883 -i probe-1 -t home/room1/cmd -m 'hello' -q 1 -d
@@ -47,18 +45,16 @@ tcp:default
   current_conn    : 1
   max_conns       : 1024
   shutdown_count  : []
-$ docker exec mqtt690 emqx_ctl clients list | head -2
-Client(dev-001, username=undefined, peername=172.17.0.1:35702, clean_start=true, keepalive=60, session_expiry_interval=0, subscriptions=1, inflight=0, awaiting_rel=0, delivered_msgs=0, enqueued_msgs=0, dropped_msgs=0, connected=true, created_at=1797091030729, connected_at=1797091030732)
+$ docker exec mqtt690 emqx_ctl clients list | grep probe-2
+Client(probe-2, username=undefined, peername=172.17.0.1:35398, clean_start=true, keepalive=60, session_expiry_interval=0, subscriptions=1, inflight=0, awaiting_rel=0, delivered_msgs=0, enqueued_msgs=0, dropped_msgs=0, connected=true, created_at=1797589335531, connected_at=1797589335531)
 
 ==============================================================================
 3. run.sh —— 起 / 连 / 验 1–6（QoS 报文、取小、通配符、保留、遗嘱、Go 客户端）
 ==============================================================================
-
-
 ======== 起：容器在跑，节点报 started ========
 
 $ docker ps --filter name=mqtt690 --format '{{.Names}} {{.Status}} {{.Ports}}'
-mqtt690 Up About a minute 4370/tcp, 5369/tcp, 8083-8084/tcp, 127.0.0.1:1883->1883/tcp, 127.0.0.1:18083->18083/tcp, 8883/tcp
+mqtt690 Up 2 minutes 4370/tcp, 5369/tcp, 8083-8084/tcp, 127.0.0.1:1883->1883/tcp, 127.0.0.1:18083->18083/tcp, 8883/tcp
 $ docker exec mqtt690 emqx_ctl status
 Node 'emqx@127.0.0.1' 5.8.4 is started
 
@@ -68,14 +64,14 @@ Node 'emqx@127.0.0.1' 5.8.4 is started
 $ docker exec mqtt690 emqx_ctl broker | head -4
 sysdescr  : EMQX
 version   : 5.8.4
-datetime  : 2026-12-12T15:50:23.896074434+00:00
-uptime    : 2 minutes, 11 seconds
+datetime  : 2026-12-18T10:12:15.787098781+00:00
+uptime    : 2 minutes, 12 seconds
 $ curl -s --noproxy '*' -w ' http=%{http_code}\n' http://127.0.0.1:18083/status
 Node emqx@127.0.0.1 is started
 emqx is running http=200
 $ ss -lntp | grep -E '1883|18083'
-LISTEN 0      4096       127.0.0.1:1883       0.0.0.0:*    users:(("docker-proxy",pid=1328786,fd=8))   
-LISTEN 0      4096       127.0.0.1:18083      0.0.0.0:*    users:(("docker-proxy",pid=1328790,fd=8))   
+LISTEN 0      4096       127.0.0.1:1883       0.0.0.0:*    users:(("docker-proxy",pid=324101,fd=8))                     
+LISTEN 0      4096       127.0.0.1:18083      0.0.0.0:*    users:(("docker-proxy",pid=324106,fd=8))                     
 
 
 ======== 验 1：QoS 0 / 1 / 2 在报文层的差别 ========
@@ -161,9 +157,9 @@ $ mosquitto_pub -h 127.0.0.1 -p 1883 -i pub-cmd2 -t home/room10/cmd -m 'reboot' 
 $ cat /tmp/dev9.txt /tmp/dev10.txt
 home/room9/cmd reboot
 home/room10/cmd reboot
-$ kill -9 1339445
-$ kill -TERM 1339446
-run.sh: line 80: 1339445 Killed                  mosquitto_sub -h $H -p $P -i dev-room9 -t 'home/room9/cmd' -q 1 -v --will-topic 'home/room9/status' --will-payload 'offline' --will-qos 1 > /tmp/dev9.txt 2>&1
+$ kill -9 330776
+$ kill -TERM 330777
+run.sh: line 80: 330776 Killed                  mosquitto_sub -h $H -p $P -i dev-room9 -t 'home/room9/cmd' -q 1 -v --will-topic 'home/room9/status' --will-payload 'offline' --will-qos 1 > /tmp/dev9.txt 2>&1
 --- room9（kill -9 异常掉线）---
 $ cat /tmp/will9.txt
 home/room9/status offline
@@ -179,11 +175,11 @@ $ ./device/device -mode sub -id dev-keep3 -topic home/room3/cmd -idle 1s
 [dev-keep3] subscribed home/room3/cmd qos=1
 [dev-keep3] 结束，共收到 0 条
 $ ./device/device -mode pub  -id pub-go1 -topic home/room3/cmd -msg cmd-1 | tail -1
-[pub-go1] published 5 bytes to home/room3/cmd qos=1, 确认耗时 5.854ms
+[pub-go1] published 5 bytes to home/room3/cmd qos=1, 确认耗时 2.434ms
 $ ./device/device -mode pub  -id pub-go2 -topic home/room3/cmd -msg cmd-2 | tail -1
-[pub-go2] published 5 bytes to home/room3/cmd qos=1, 确认耗时 3.96ms
+[pub-go2] published 5 bytes to home/room3/cmd qos=1, 确认耗时 453µs
 $ ./device/device -mode pub  -id pub-go3 -topic home/room3/cmd -msg cmd-3 | tail -1
-[pub-go3] published 5 bytes to home/room3/cmd qos=1, 确认耗时 1.858ms
+[pub-go3] published 5 bytes to home/room3/cmd qos=1, 确认耗时 14.308ms
 --- 重连：clean=false，补发 3 条 ---
 $ ./device/device -mode sub -id dev-keep3 -topic home/room3/cmd -idle 2s
 [dev-keep3] connected, clean=false
@@ -198,17 +194,20 @@ $ ./device/device -mode sub -id dev-drop3 -topic home/room4/cmd -clean -idle 1s
 [dev-drop3] subscribed home/room4/cmd qos=1
 [dev-drop3] 结束，共收到 0 条
 $ ./device/device -mode pub -id pub-go4 -topic home/room4/cmd -msg cmd-1 | tail -1
-[pub-go4] published 5 bytes to home/room4/cmd qos=1, 确认耗时 2.94ms
+[pub-go4] published 5 bytes to home/room4/cmd qos=1, 确认耗时 1.445ms
 $ ./device/device -mode sub -id dev-drop3 -topic home/room4/cmd -clean -idle 2s
 [dev-drop3] connected, clean=true
 [dev-drop3] subscribed home/room4/cmd qos=1
 [dev-drop3] 结束，共收到 0 条
+--- EMQX 5.8 默认会话参数 ---
+$ docker exec mqtt690 emqx_ctl conf show mqtt | grep -E 'session_expiry_interval|max_mqueue_len|mqueue_store_qos0'
+  max_mqueue_len = 1000
+  mqueue_store_qos0 = true
+  session_expiry_interval = "2h"
 
 ==============================================================================
 4. fail.sh —— 五条失败路径
 ==============================================================================
-
-
 ======== 失败 1：连错端口（服务没起 / 端口写错） ========
 
 $ mosquitto_pub -h 127.0.0.1 -p 1884 -i f1 -t home/room1/cmd -m x
@@ -236,7 +235,7 @@ All subscription requests were denied.
 
 $ python3 -c "open('/tmp/big.txt','w').write('x'*1500000)"
 $ ls -l /tmp/big.txt
--rw-r--r-- 1 root root 1500000 Dec 12 15:41 /tmp/big.txt
+-rw-r--r-- 1 root root 1500000 Dec 18 10:12 /tmp/big.txt
 --- 3.1.1 客户端：发出去，然后只看到 connection lost（broker 不给原因）---
 $ mosquitto_pub -h 127.0.0.1 -p 1883 -i f4a -t home/room1/cmd -f /tmp/big.txt -q 1
 Error: The connection was lost.
@@ -255,16 +254,14 @@ $ cd device && go build -o device . && cd ..
 $ timeout 3 mosquitto_sub -h 127.0.0.1 -p 1883 -i dev-001 -t 'x/#' -q 0 > /dev/null 2>&1
 --- 先连上的那个设备的日志 ---
 $ cat /tmp/kick1.txt
-15:41:15 [dev-001] connected, clean=false
-15:41:15 [dev-001] subscribed home/room1/cmd qos=1
-15:41:16 [dev-001] connection lost: EOF
-15:41:20 [dev-001] 结束，共收到 0 条
+10:13:01 [dev-001] connected, clean=false
+10:13:01 [dev-001] subscribed home/room1/cmd qos=1
+10:13:03 [dev-001] connection lost: EOF
+10:13:06 [dev-001] 结束，共收到 0 条
 
 ==============================================================================
 5. auth.sh —— 开密码认证、错密码被拒、删认证器回退
 ==============================================================================
-
-
 ======== 0：开启认证之前的匿名连接（谁都能发） ========
 
 $ mosquitto_pub -h 127.0.0.1 -p 1883 -i anon -t home/room1/cmd -m 'no auth' -q 1
@@ -308,8 +305,6 @@ $ mosquitto_pub -h 127.0.0.1 -p 1883 -i anon2 -t home/room1/cmd -m 'anonymous ag
 ==============================================================================
 6. retained-ram.sh —— 保留消息默认存内存，重启后消失
 ==============================================================================
-
-
 ======== 存储后端是什么 ========
 
 $ docker exec mqtt690 emqx_ctl conf show retainer | grep -E 'storage_type|type ='
@@ -338,14 +333,12 @@ Timed out
 [exit=27]
 
 ==============================================================================
-7. retained-durable.sh —— 改成 storage_type=disc 后，重启仍在（另起一台容器，端口 11883）
+7. retained-durable.sh —— 改成 storage_type=disc 后，重启仍在（另起一台容器，端口 21883）
 ==============================================================================
+======== 起一台 storage_type=disc 的容器（端口用 21883，不占 1883） ========
 
-
-======== 起一台 storage_type=disc 的容器（端口用 11883，不占 1883） ========
-
-$ docker run -d --name mqtt690d -p 127.0.0.1:11883:1883 -e EMQX_NODE__NAME=emqx@127.0.0.1 -e EMQX_RETAINER__BACKEND__STORAGE_TYPE=disc -v mqtt690d-data:/opt/emqx/data emqx/emqx:5.8.4
-f81119b7eaef4fec055954d872a2b4539b15d45068880667b25ce352f629f77f
+$ docker run -d --name mqtt690d -p 127.0.0.1:21883:1883 -e EMQX_NODE__NAME=emqx@127.0.0.1 -e EMQX_RETAINER__BACKEND__STORAGE_TYPE=disc -v mqtt690d-data:/opt/emqx/data emqx/emqx:5.8.4
+b449eb2c481e85b54decb7d6ccee42954020da714888bc37c8168ac31729d8a6
 $ docker exec mqtt690d emqx_ctl conf show retainer | grep -E 'storage_type|type'
     storage_type = disc
     type = built_in_database
@@ -353,8 +346,8 @@ $ docker exec mqtt690d emqx_ctl conf show retainer | grep -E 'storage_type|type'
 
 ======== 写一条 retained，读一次确认在 ========
 
-$ mosquitto_pub -h 127.0.0.1 -p 11883 -i d-pre -t home/room1/status -m 'online-disc' -q 1 -r
-$ timeout 4 mosquitto_sub -h 127.0.0.1 -p 11883 -i d-chk1 -t 'home/room1/status' -q 1 -v -C 1
+$ mosquitto_pub -h 127.0.0.1 -p 21883 -i d-pre -t home/room1/status -m 'online-disc' -q 1 -r
+$ timeout 4 mosquitto_sub -h 127.0.0.1 -p 21883 -i d-chk1 -t 'home/room1/status' -q 1 -v -C 1
 home/room1/status online-disc
 
 
@@ -363,7 +356,7 @@ home/room1/status online-disc
 $ docker stop -t 30 mqtt690d >/dev/null; docker start mqtt690d >/dev/null
 $ docker exec mqtt690d emqx_ctl status
 Node 'emqx@127.0.0.1' 5.8.4 is started
-$ timeout 6 mosquitto_sub -h 127.0.0.1 -p 11883 -i d-chk2 -t 'home/room1/status' -q 1 -v -C 1
+$ timeout 6 mosquitto_sub -h 127.0.0.1 -p 21883 -i d-chk2 -t 'home/room1/status' -q 1 -v -C 1
 home/room1/status online-disc
 
 
@@ -371,3 +364,12 @@ home/room1/status online-disc
 
 $ docker rm -f mqtt690d >/dev/null; docker volume rm mqtt690d-data >/dev/null; echo cleaned
 cleaned
+
+==============================================================================
+8. teardown.sh —— 退：停容器、删卷、确认端口释放
+==============================================================================
+$ docker stop mqtt690 && docker rm mqtt690
+$ docker volume rm mqtt690-data
+
+$ ss -lntp | grep -E '1883|18083' || echo '1883/18083 已释放'
+1883/18083 已释放

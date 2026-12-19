@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="860" viewBox="0 0 1180 860" role="img" aria-labelledby="title desc">
+  <title id="title">第 73 章 前端与客户端架构：一次首屏穿过的八道边界</title>
+  <desc id="desc">一次首屏从用户设备走到服务端，依次经过八道边界：73.2 设备边界（App 发出去收不回来，N-2 窗口 8–12 周，6 请求串行 2775 ms vs 并发 1501 ms）；73.3 平台边界（源码复用 87.9%，两端产物 9,531 B 差 0）；73.1 渲染边界（SSR 内容 250 ms vs CSR 1291 ms，可交互 1199 vs 1294 ms，水合窗口 949 ms）；73.7 浏览器渲染流水线（HTML 2 ms 到、FCP 816 ms，left 60 次布局 vs transform 1 次）；73.4 契约边界（9007199254740993 经 JSON.parse 变 ...992，offset 插入 3 条重复 [18 17 16]）；73.8 聚合边界（GraphQL N+1：20 条订单下游 20 次 vs 1 次，成本 2300 超过上限 600）；73.5 版本边界（旧标签页请求已删 chunk 得 404，bodyTextLen=0、window.__V=undefined，保留 K = ceil(回滚窗口 / 发布间隔) + 1 个版本）；73.6 AI 辅助前端（slop lint 8/8 命中 vs fixed 0/8，真实浏览器门禁 5/5 组通过）。右侧三条纪律：能留在服务端改的不固化到客户端；发到用户手里的东西可识别版本、可共存、可回退；每个数字能在 tools/examples/73-overview 的八笔账里复算。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .side { fill: #f0fdf4; stroke: #86efac; stroke-width: 1.5; }
+      .user { fill: #fef9c3; stroke: #fde047; stroke-width: 1.5; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1180" height="860" rx="14"/>
+  <text class="t" x="24" y="40">第 73 章 前端与客户端架构：一次首屏穿过的八道边界</text>
+  <text class="st" x="24" y="64">竖看是一次首屏的生命周期；横看是同一条纪律——发到用户手里的东西，必须可识别版本、可共存、可回退</text>
+
+  <rect class="top" x="20" y="80" width="1140" height="58" rx="10"/>
+  <text class="head" x="38" y="104">一条不可逆性：服务端出问题可以回滚，客户端发出去就收不回来</text>
+  <text class="body" x="38" y="126">橙色数字都能在 tools/examples/73-overview 的「八笔账」里复算，或在该节自己的原始回显里找到；对不上以该节原始回显为准</text>
+
+  <!-- 用户设备 -->
+  <rect class="user" x="20" y="158" width="180" height="598" rx="10"/>
+  <text class="head" x="36" y="182">用户设备</text>
+  <text class="body" x="36" y="210">浏览器标签页</text>
+  <text class="body" x="36" y="232">已安装的 App</text>
+  <text class="body" x="36" y="254">缓存里的 SW</text>
+  <text class="body" x="36" y="276">离线包</text>
+  <text class="note" x="36" y="316">旧代码可能已经在</text>
+  <text class="note" x="36" y="336">用户手里活了三个月</text>
+  <text class="note" x="36" y="374">服务端改一次入口，</text>
+  <text class="note" x="36" y="394">全量生效；</text>
+  <text class="note" x="36" y="414">用户设备上的旧代码，</text>
+  <text class="note" x="36" y="434">服务端权限为零。</text>
+  <text class="numtext" x="36" y="480">白屏 · 点不动</text>
+  <text class="numtext" x="36" y="502">重复卡片 · 少一位</text>
+  <text class="numtext" x="36" y="524">回滚了还在报错</text>
+
+  <!-- 八道边界 -->
+  <rect class="card" x="228" y="158" width="700" height="70" rx="10"/>
+  <text class="num" x="244" y="180">73.2 · 设备边界</text>
+  <text class="body" x="244" y="200">客户端不可强更：N-2 窗口 + 待发队列 + 幂等键，提交成功必须由服务端确认</text>
+  <text class="numtext" x="244" y="219">窗口 8–12 周；6 请求串行 2,775 ms vs 并发 1,501 ms（1.85 倍）</text>
+
+  <rect class="card" x="228" y="236" width="700" height="70" rx="10"/>
+  <text class="num" x="244" y="258">73.3 · 平台边界</text>
+  <text class="body" x="244" y="278">一套代码铺几个平台：复用率分源码字节 / 同名函数 / 产物字节三本账</text>
+  <text class="numtext" x="244" y="297">源码复用 87.9%；两端产物都是 4,767 + 4,764 = 9,531 B，差 0</text>
+
+  <rect class="card" x="228" y="314" width="700" height="70" rx="10"/>
+  <text class="num" x="244" y="336">73.1 · 渲染边界</text>
+  <text class="body" x="244" y="356">HTML 在哪一侧生成：SSR 救「看见」，救不了「能点」，水合要跑同一份 JS</text>
+  <text class="numtext" x="244" y="375">内容 1,291 → 250 ms（5.2 倍）；可交互 1,294 → 1,199 ms（7%）；949 ms 点不动</text>
+
+  <rect class="card" x="228" y="392" width="700" height="70" rx="10"/>
+  <text class="num" x="244" y="414">73.7 · 浏览器渲染流水线</text>
+  <text class="body" x="244" y="434">六步流水线；CSS 阻塞渲染，同步脚本阻塞解析；两类预算：资源与帧</text>
+  <text class="numtext" x="244" y="453">HTML 2 ms 到、FCP 816 ms；left 60 次布局 vs transform 1 次</text>
+
+  <rect class="card" x="228" y="470" width="700" height="70" rx="10"/>
+  <text class="num" x="244" y="492">73.4 · 契约边界</text>
+  <text class="body" x="244" y="512">schema 生成类型 + CI 破坏性变更门禁；字段语义、错误码、分页写死</text>
+  <text class="numtext" x="244" y="531">9007199254740993 → ...992；插入 3 条重复 [18 17 16]，删除漏 [15 14 13]</text>
+
+  <rect class="card" x="228" y="548" width="700" height="70" rx="10"/>
+  <text class="num" x="244" y="570">73.8 · 按需取字段的聚合层</text>
+  <text class="body" x="244" y="590">GraphQL：客户端挑字段，服务端扛 N+1；深度 / 成本 / 内省 / 持久化四道护栏</text>
+  <text class="numtext" x="244" y="609">20 条订单下游 20 次 vs 1 次；成本 2300 &gt; 上限 600（HTTP 400）</text>
+
+  <rect class="card" x="228" y="626" width="700" height="70" rx="10"/>
+  <text class="num" x="244" y="648">73.5 · 版本边界</text>
+  <text class="body" x="244" y="668">入口 HTML 原子切换 + 不可变资源 + 旧资源保留 K 个；灰度用稳定键</text>
+  <text class="numtext" x="244" y="687">旧标签页 404：bodyTextLen=0、window.__V=undefined；K=ceil(窗口/间隔)+1</text>
+
+  <rect class="card" x="228" y="704" width="700" height="70" rx="10"/>
+  <text class="num" x="244" y="726">73.6 · AI 辅助前端</text>
+  <text class="body" x="244" y="746">AI Slop 禁令 + design token 管审美；真实浏览器门禁管「合格」</text>
+  <text class="numtext" x="244" y="765">slop lint 8/8 命中 vs fixed 0/8；门禁 slop 0/5 组通过 vs fixed 5/5</text>
+
+  <!-- 竖线箭头 -->
+  <path class="line" d="M 578 792 L 578 812"/>
+
+  <!-- 右侧纪律 -->
+  <rect class="side" x="952" y="158" width="208" height="616" rx="10"/>
+  <text class="head" x="968" y="184">共用的三条纪律</text>
+  <text class="body" x="968" y="214">1. 能在服务端改的，</text>
+  <text class="body" x="968" y="234">不固化到客户端</text>
+  <text class="body" x="968" y="268">2. 发到用户手里的一切</text>
+  <text class="body" x="968" y="288">都要可识别版本、</text>
+  <text class="body" x="968" y="308">可共存、可回退</text>
+  <text class="body" x="968" y="342">3. 每个数字都要</text>
+  <text class="body" x="968" y="362">能被程序对拍</text>
+  <text class="note" x="968" y="400">读图三条线：</text>
+  <text class="note" x="968" y="422">竖看是因果：</text>
+  <text class="note" x="968" y="442">前一道边界没守住，</text>
+  <text class="note" x="968" y="462">后一道的数字</text>
+  <text class="note" x="968" y="482">就没有意义。</text>
+  <text class="note" x="968" y="516">横看是纪律：</text>
+  <text class="note" x="968" y="536">八道边界共用</text>
+  <text class="note" x="968" y="556">右边这三条。</text>
+  <text class="note" x="968" y="590">看橙色数字：</text>
+  <text class="note" x="968" y="610">每一格都能在</text>
+  <text class="note" x="968" y="630">八笔账或该节</text>
+  <text class="note" x="968" y="650">原始回显里复算。</text>
+  <text class="note" x="968" y="700">边界不是墙，</text>
+  <text class="note" x="968" y="720">是必须有人</text>
+  <text class="note" x="968" y="740">签字的口子。</text>
+</svg>

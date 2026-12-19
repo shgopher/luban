@@ -1,0 +1,15 @@
+# 本地 Docker 与远程目录清理回显
+=== 本地容器/网络/自建镜像清理 ===
+luban624-kafka
+luban624-jm
+luban624-tm
+luban624-net
+Untagged: luban624-flink:1.18.1
+Deleted: sha256:fb7fc681beac15b6c6a106a4a8a59f14f3686e8898436c15ce84823a57d39efb
+=== 残留检查 ===
+$ docker ps -a --filter name=luban624
+(empty above = 0 containers)
+$ docker network ls --filter name=luban624
+(empty above = 0 networks)
+$ docker images --format "{{.Repository}}:{{.Tag}}" | grep 62.4
+(empty above = 0 self-built images)

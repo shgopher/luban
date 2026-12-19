@@ -1,0 +1,99 @@
+== 环境 ==
+Docker version 29.10.2, build 57d3ebd
+golang:1.27.1-bookworm sha256:8d48e12ec56735e9358640898b9d9b9fcca110612e
+nginx:1.26-alpine sha256:1eadbb07820339e8bbfed18c771691970baee292ec4ab25
+go version go1.27.1 linux/amd64
+nginx version: nginx/1.26.3
+
+== 编译设备端代理，并在无网络容器里跑测试 ==
+ok  	github.com/shgopher/luban/tools/examples/69.5-ota	(cached)
+?   	github.com/shgopher/luban/tools/examples/69.5-ota/principle	[no test files]
+?   	github.com/shgopher/luban/tools/examples/69.5-ota/prod	[no test files]
+
+== 生成确定性固件与签名清单（正常源 + 关闭 Range 的 /norange 源） ==
+生成固件：/state/web/fw/2.3.0/fw.bin (262144 B) sha256=3c7762a35e19754d73dfe53ef5d929c51974c32368bd59a6d725fa5da5777be3
+签发清单：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000 url=http://luban695-nginx:8080/fw/2.3.0/fw.bin
+生成固件：/state/web/norange/fw/2.3.0/fw.bin (262144 B) sha256=3c7762a35e19754d73dfe53ef5d929c51974c32368bd59a6d725fa5da5777be3
+签发清单：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000 url=http://luban695-nginx:8080/norange/fw/2.3.0/fw.bin
+
+== 启动 nginx 1.26（8080 正常 Range；/norange/ 路径关闭 Range） ==
+
+== 主流程 A：看服务端是否真的支持 Range ==
+HTTP/1.1 206 Partial Content
+Content-Length: 159744
+Content-Range: bytes 102400-262143/262144
+
+== 主流程 B：第一次下载断在 102400 B，第二次从断点续传 ==
+清单校验通过：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000
+HTTP 请求 1 次，状态码=[200]，ResumedFrom=0，本次拉取 102400/262144 B，Truncated=false，Saw416=false
+失败：下载中断：.part 已落盘 102400 B，下次从该偏移续传（模拟网络中断）
+第一次 exit=1
+第一次后 .part=102400 B
+清单校验通过：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000
+HTTP 请求 1 次，状态码=[206]，ResumedFrom=102400，本次拉取 159744/262144 B，Truncated=false，Saw416=false
+固件校验通过：SHA256 与清单一致，.part 已原子改名为正式文件
+已暂存到备用分区 B：active=A 旧版本=2.2.9 pending=B 新版本=2.3.0 attempts=0
+第一次升级后 state: {"active":"A","pending":"B","boot_attempts":0,"version":"2.3.0","prev_version":"2.2.9"}
+正式固件大小：262144 B
+
+== 失败路径 1：清单被改一个字段（version），验签必须拒绝 ==
+失败：清单校验失败：清单签名校验失败：拒绝升级
+exit=1
+
+== 失败路径 2：签名合法，但硬件版本不匹配 / 拒绝降级 ==
+失败：清单校验失败：硬件版本不匹配：清单 A，本机 B
+exit=1
+失败：清单校验失败：拒绝降级或重装：清单版本 2.3.0 不高于当前 2.3.0
+exit=1
+
+== 失败路径 3：服务端关闭 Range（返回 200）→ 截断 .part 从头重下 ==
+清单校验通过：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000
+HTTP 请求 1 次，状态码=[200]，ResumedFrom=0，本次拉取 102400/262144 B，Truncated=false，Saw416=false
+失败：下载中断：.part 已落盘 102400 B，下次从该偏移续传（模拟网络中断）
+第一次 exit=1
+第一次后 .part=102400 B
+清单校验通过：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000
+HTTP 请求 1 次，状态码=[200]，ResumedFrom=0，本次拉取 262144/262144 B，Truncated=true，Saw416=false
+固件校验通过：SHA256 与清单一致，.part 已原子改名为正式文件
+已暂存到备用分区 B：active=A 旧版本=2.2.9 pending=B 新版本=2.3.0 attempts=0
+
+== 失败路径 4：清单签名合法但 CDN 返回坏包 → SHA256 不匹配，删 .part 拒装 ==
+清单校验通过：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000
+HTTP 请求 1 次，状态码=[200]，ResumedFrom=0，本次拉取 262144/262144 B，Truncated=false，Saw416=false
+失败：下载/校验失败：固件 SHA256 不匹配：期望 3c7762a3…，实际 4399ee5d…
+exit=1
+badfw 目录内容：[]
+
+== 失败路径 5：.part 比服务端文件大 → 416 → 删 .part 从头重试 ==
+清单校验通过：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000
+HTTP 请求 2 次，状态码=[416 200]，ResumedFrom=0，本次拉取 131072/262144 B，Truncated=false，Saw416=true
+失败：下载/校验失败：固件 SHA256 不匹配：期望 3c7762a3…，实际 15db2b6e…
+exit=1
+short 目录内容：[]
+
+== 主流程 C：A/B 试启动——连续两次失败回滚，成功则提交 ==
+清单校验通过：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000
+HTTP 请求 1 次，状态码=[200]，ResumedFrom=0，本次拉取 262144/262144 B，Truncated=false，Saw416=false
+固件校验通过：SHA256 与清单一致，.part 已原子改名为正式文件
+已暂存到备用分区 B：active=A 旧版本=2.2.9 pending=B 新版本=2.3.0 attempts=0
+启动失败（1/2）：active=A pending=B attempts=1
+启动失败并回滚：active=A version=2.2.9 pending="" attempts=0
+两次失败后 state: {"active":"A","boot_attempts":0,"version":"2.2.9","prev_version":"2.2.9"}
+再次升级并启动成功：
+清单校验通过：product=gw-x1 hw_rev=A version=2.3.0 size=262144 not_after=1893456000
+HTTP 请求 1 次，状态码=[200]，ResumedFrom=0，本次拉取 262144/262144 B，Truncated=false，Saw416=false
+固件校验通过：SHA256 与清单一致，.part 已原子改名为正式文件
+已暂存到备用分区 B：active=A 旧版本=2.2.9 pending=B 新版本=2.3.0 attempts=0
+启动成功并提交：active=B version=2.3.0 pending="" attempts=0
+提交后 state: {"active":"B","boot_attempts":0,"version":"2.3.0","prev_version":"2.2.9"}
+
+== 可退 1：服务端放一个 /pause 文件，整批设备跳过升级 ==
+批次已暂停：服务端 /pause 存在，跳过本次升级
+
+== 可退 2：A/B 手动回滚，启动指针切回旧分区 ==
+手动回滚：active=B→A version=2.3.0→2.2.9
+最终 state: {"active":"A","boot_attempts":0,"version":"2.2.9","prev_version":"2.3.0"}
+
+== 清理 ==
+luban695 containers: 0
+luban695 networks: 0

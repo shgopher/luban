@@ -1,4 +1,3 @@
-== 可抄三段命令逐条真跑（Redis 8.10.2 @127.0.0.1:16392，2026-11-21）==
 + redis-cli -p 16392 ZADD outbox:u1001 1730000000123 feed:000000002987
 1
 + redis-cli -p 16392 ZADD inbox:u9001 1730000000123 feed:000000002987
@@ -16,11 +15,26 @@ feed:000000002986
 + redis-cli -p 16392 ZREVRANGEBYSCORE inbox:u9001 '(1730000000600' -inf WITHSCORES LIMIT 0 8
 feed:000000002987
 1730000000123
-+ redis-cli -p 16392 ZCARD inbox:u9001
-2
 + redis-cli -p 16392 ZREMRANGEBYRANK inbox:u9001 0 -1001
 0
 + redis-cli -p 16392 ZCARD inbox:u9001
 2
++ redis-cli -p 16392 SET feed:cfg:rec_enabled 0
+OK
++ redis-cli -p 16392 GET feed:cfg:rec_enabled
+0
++ redis-cli -p 16392 SET feed:cfg:fanout_fallback 1
+OK
++ redis-cli -p 16392 GET feed:cfg:fanout_fallback
+1
++ redis-cli -p 16392 SET feed:cfg:cursor_gray_pct 1
+OK
++ redis-cli -p 16392 GET feed:cfg:cursor_gray_pct
+1
++ redis-cli -p 16392 SET feed:page:u1001:0 页缓存标记
+OK
++ redis-cli -p 16392 DEL feed:page:u1001:0
+1
++ redis-cli -p 16392 SET feed:cfg:rec_enabled 1
+OK
 + set +x
-DONE

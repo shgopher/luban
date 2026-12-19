@@ -1,0 +1,49 @@
+== check-readability ==
+
+扫描 1 个文件，0 个有提示，共 0 处。
+提示是人工复核入口，不是判决；先改「以表格 / 代码开头」和「表格超过三分之一」的节。
+注意：这里零提示只代表形式合格；概念覆盖请另跑 check-coverage.py。
+rc=0
+== check-coverage ==
+v2/L4-组件与技术/67-交易与账务/67.1-交易流程建模.md
+概念            找到的节                                       图   代码   表  结论
+67.1 交易流程建模   67.1 交易流程建模：单据、状态机、流水三件套                   1    0   5  OK
+规则：标题点名的概念，必须有以它命名的节，且该节至少一张图或一段代码；
+rc=0
+== check-refs (67.1 相关) ==
+无 67.1 问题
+== check-examples (67.1 相关) ==
+无 67.1 问题
+== check-depth (67.1) ==
+共 6 节；通过 1；不达标 5（min-q=7, min-anti=6）
+== first-read verify ==
+✓ 首读审计合格，判定：通过
+== files ==
+tools/examples/67.1-txnstate/code/deploy_check.sh
+tools/examples/67.1-txnstate/principle/main.go
+tools/examples/67.1-txnstate/raw/00-principle-docker.txt
+tools/examples/67.1-txnstate/raw/01-prod-mysql.txt
+tools/examples/67.1-txnstate/raw/02-env.txt
+tools/examples/67.1-txnstate/raw/03-cleanup-remote.txt
+tools/examples/67.1-txnstate/README.md
+tools/examples/67.1-txnstate/run.sh
+tools/examples/67.1-txnstate/teardown.sh
+== raw outputs ==
+container luban671-mysql: 0 remaining
+temp dir: removed
+luban671 containers: none
+/dev/vda1        39G   38G  1.6G  97% /
+初始化：P1=10000分/INIT，P2=8800分/INIT，流水=0
+✓ P1: INIT -> PAYING（发起支付）
+✓ P1: PAYING -> PAID（渠道回调成功）
+✗ 拒绝 P1: PAID -> PAYING（乱序回调）
+✓ P1: PAID -> REFUNDING（用户申请退款）
+✓ P1: REFUNDING -> REFUNDED（退款回调成功）
+## 0) 版本与连通性
++---------------+-----------------+
+| mysql_version | isolation_level |
++---------------+-----------------+
+| 8.4.13        | REPEATABLE-READ |
++---------------+-----------------+
+
+## 1) 建表：单据 payments、状态白名单 txn_transitions、流水 payment_flows（只增不改）

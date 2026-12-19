@@ -1,0 +1,27 @@
+JOB 0 desc=join-broadcast stages=1
+  STAGE 0 name=$anonfun$withThreadLocalCaptured$1 at FutureTask.java:264 tasks=1 input=36890B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[10] readBytesPerTask=[0]
+JOB 1 desc=join-broadcast stages=1
+  STAGE 1 name=count at NativeMethodAccessorImpl.java:0 tasks=4 input=20196608B shuffleWrite=236B/4rec shuffleRead=0B/0rec taskRunMs=[6, 1, 1, 1] readBytesPerTask=[0, 0, 0, 0]
+JOB 2 desc=join-broadcast stages=2
+  STAGE 2 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 3 name=count at NativeMethodAccessorImpl.java:0 tasks=1 input=0B shuffleWrite=0B/0rec shuffleRead=236B/4rec taskRunMs=[2] readBytesPerTask=[236]
+JOB 3 desc=join-shuffle stages=1
+  STAGE 4 name=count at NativeMethodAccessorImpl.java:0 tasks=4 input=20196608B shuffleWrite=496006B/200000rec shuffleRead=0B/0rec taskRunMs=[1, 0, 0, 0] readBytesPerTask=[0, 0, 0, 0]
+JOB 4 desc=join-shuffle stages=1
+  STAGE 5 name=count at NativeMethodAccessorImpl.java:0 tasks=1 input=36890B shuffleWrite=10821B/2000rec shuffleRead=0B/0rec taskRunMs=[1] readBytesPerTask=[0]
+JOB 5 desc=join-shuffle stages=3
+  STAGE 6 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 7 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 8 name=count at NativeMethodAccessorImpl.java:0 tasks=1 input=0B shuffleWrite=59B/1rec shuffleRead=506827B/202000rec taskRunMs=[3] readBytesPerTask=[506827]
+JOB 6 desc=join-shuffle stages=4
+  STAGE 9 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 10 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 11 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 12 name=count at NativeMethodAccessorImpl.java:0 tasks=1 input=0B shuffleWrite=0B/0rec shuffleRead=59B/1rec taskRunMs=[0] readBytesPerTask=[59]
+JOB 7 desc=join-rollback stages=1
+  STAGE 13 name=$anonfun$withThreadLocalCaptured$1 at FutureTask.java:264 tasks=1 input=36890B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[1] readBytesPerTask=[0]
+JOB 8 desc=join-rollback stages=1
+  STAGE 14 name=count at NativeMethodAccessorImpl.java:0 tasks=4 input=20196608B shuffleWrite=236B/4rec shuffleRead=0B/0rec taskRunMs=[2, 0, 0, 0] readBytesPerTask=[0, 0, 0, 0]
+JOB 9 desc=join-rollback stages=2
+  STAGE 15 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 16 name=count at NativeMethodAccessorImpl.java:0 tasks=1 input=0B shuffleWrite=0B/0rec shuffleRead=236B/4rec taskRunMs=[0] readBytesPerTask=[236]

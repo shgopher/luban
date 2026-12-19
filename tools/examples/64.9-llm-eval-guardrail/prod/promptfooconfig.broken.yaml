@@ -1,0 +1,24 @@
+# 失败路径一：把第 1 条的断言写反（期望 No 却断言 Yes），回归门禁应拦下并给出 exit 100
+prompts:
+  - '请只依据上下文回答。上下文：{{context}} 问题：{{question}}'
+
+providers:
+  - id: file://provider.js
+    label: offline-qa
+
+tests:
+  - description: 断言被改坏（故意）
+    vars:
+      context: 'Refunds are allowed within 7 days.'
+      question: 'Can I refund after 10 days?'
+    assert:
+      - type: contains
+        value: 'Yes'
+
+  - description: 7 天内应允许退款
+    vars:
+      context: 'Refunds are allowed within 7 days.'
+      question: 'Can I refund after 3 days?'
+    assert:
+      - type: contains
+        value: 'Yes'

@@ -1,0 +1,56 @@
+# 环境：远程 Ubuntu 24.04.1 / Docker 29.10.2 / 镜像 node:26.10.0-bookworm（Node v26.10.0，npm 11.19.1）
+# 项目：toolchain/taro-demo（Taro 4.3.3，webpack 5.91.0，React 18.3.1，@babel/preset-react 7.26.3）
+# 命令：npm install --no-audit --no-fund && npx taro --version && npx taro build --type weapp
+
+--- npm install 结尾与 Taro 版本（taro-build3.log 摘录）---
+
+===TARO_VERSION===
+👽 Taro v4.3.3
+
+4.3.3
+===BUILD===
+👽 Taro v4.3.3
+
+Tips:
+[2K[1A[2K[1A[2K[1A[2K[1A[2K[G
+✔ Webpack
+  Compiled successfully in 1.40m
+
+RC=0
+
+--- 版本 / 主包体积检查 / 非项目目录 info（另起 docker run --rm 复核）---
+v26.10.0
+===VERSION===
+👽 Taro v4.3.3
+
+4.3.3
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+===SIZE===
+主包文件 17 个，合计 328721 字节（321.0 KiB），上限 2 MiB = 2097152 字节
+  taro.js                                  135976 B
+  app.js                                    96276 B
+  base.wxml                                 55766 B
+  pages/index/index.js                      19942 B
+  vendors.js                                15656 B
+  runtime.js                                 2187 B
+✓ 主包在预算内，剩余 1727.0 KiB
+SIZE_RC=0
+===INFO_EMPTY===
+👽 Taro v4.3.3
+
+找不到项目配置文件config/index，请确定当前目录是 Taro 项目根目录!
+INFO_RC=1
+--- 主包超限失败路径（命令：node scripts/check-package-size.mjs dist --limit-mb 0.3）---
+主包文件 17 个，合计 328721 字节（321.0 KiB），上限 0.3 MiB = 314572.8 字节
+  taro.js                                  135976 B
+  app.js                                    96276 B
+  base.wxml                                 55766 B
+  pages/index/index.js                      19942 B
+  vendors.js                                15656 B
+  runtime.js                                 2187 B
+OVER_RC=1
+✗ 主包超限：328721 > 314572.8（超出 14148.200000000012 字节）

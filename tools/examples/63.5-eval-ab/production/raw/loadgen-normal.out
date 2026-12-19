@@ -1,0 +1,5 @@
+$ docker compose exec -T ab-service loadgen -url http://127.0.0.1:8080 -n 20000 -concurrency 50
+requests=20000 ok=20000 fail=0
+variation=control    count=991
+variation=treatment  count=997
+variation=baseline   count=18012

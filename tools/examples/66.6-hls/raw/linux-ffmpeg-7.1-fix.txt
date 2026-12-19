@@ -1,0 +1,36 @@
+=== FIX-1. g4 关键帧对拍 ===
+关键帧数=9 间隔 min=0.167s max=2.0s 均值=1.383s
+关键帧时间: 0 2 2.7 4.2 5.96667 7.96667 8.13333 9.86667 11.0667
+ffmpeg  EXTINF: [2.0, 2.2, 3.77, 0.17, 2.93, 0.93]
+规则复算     : [2.0, 2.2, 3.77, 0.17, 2.93]
+切片数 ffmpeg/复算: 6 5
+
+=== FIX-2. 一次解码两档输出（360p 400k + 180p 150k，HLS TS 2s）===
+两档转码耗时: 10s
+--- master playlist ---
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-STREAM-INF:BANDWIDTH=576784,AVERAGE-BANDWIDTH=538181,RESOLUTION=640x360,CODECS="avc1.42c01e,mp4a.40.2"
+360p/index.m3u8
+
+#EXT-X-STREAM-INF:BANDWIDTH=291776,AVERAGE-BANDWIDTH=264954,RESOLUTION=320x180,CODECS="avc1.42c00d,mp4a.40.2"
+180p/index.m3u8
+
+360p/index.m3u8          切片数=  6 min=2.000s max=2.000s 均值=2.000s 标准差=0.000 总时长=12.0s TARGETDURATION=2
+180p/index.m3u8          切片数=  6 min=2.000s max=2.000s 均值=2.000s 标准差=0.000 总时长=12.0s TARGETDURATION=2
+--- 首片 ffprobe（360p / 180p）---
+360p: h264,640,360 aac  h264,640,360 aac 2.021333,137992,546142 
+180p: h264,320,180 aac  h264,320,180 aac 2.021333,67304,266374 
+
+=== FIX-3. 编码器预读延迟：默认 vs -tune zerolatency（160x90 veryfast，-re 8s）===
+[default] rc_lookahead=10 bframes=3 speed=1.05x 容器退出=0
+[default] 推流起点→第 1 个切片进入播放列表: 4.32s
+[default] 之后每个切片的出现间隔: [2.0, 2.0, 1.49]
+[default] 切片数=4 观测窗口=5 行
+[zerolatency] rc_lookahead=0 bframes=0 speed=1.06x 容器退出=0
+[zerolatency] 推流起点→第 1 个切片进入播放列表: 3.38s
+[zerolatency] 之后每个切片的出现间隔: [2.06, 1.97, 2.02]
+[zerolatency] 切片数=4 观测窗口=5 行
+default/index.m3u8       切片数=  4 min=2.000s max=2.000s 均值=2.000s 标准差=0.000 总时长=8.0s TARGETDURATION=2
+zerolatency/index.m3u8   切片数=  4 min=2.000s max=2.000s 均值=2.000s 标准差=0.000 总时长=8.0s TARGETDURATION=2
+=== FIX DONE 2026-12-18T07:38:49Z ===

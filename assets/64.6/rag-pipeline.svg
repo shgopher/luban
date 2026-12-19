@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 360" width="860" height="360" role="img" aria-label="RAG 六段流水线：切分、嵌入、索引、召回、重排、组装，每段下方标出该段最常见的失败表现">
+  <rect width="860" height="360" fill="#fcfbf8"/>
+  <g font-family="system-ui, -apple-system, sans-serif" fill="#1f2937">
+    <text x="24" y="30" font-size="18" font-weight="700" fill="#0f766e">RAG 是一条六段流水线：上游一错，下游救不回来</text>
+    <text x="24" y="52" font-size="12">文档 → 可检索的块 → 向量 → 索引 → top-k 候选 → 精排 → 送进模型的上下文</text>
+
+    <g>
+      <rect x="24" y="80" width="124" height="96" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="86" y="110" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">1 切分</text>
+      <text x="86" y="130" font-size="11" text-anchor="middle">chunking</text>
+      <text x="86" y="152" font-size="11" text-anchor="middle">大块噪声 / 小块不全</text>
+    </g>
+    <path d="M148 128 L168 128" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+
+    <g>
+      <rect x="170" y="80" width="124" height="96" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="232" y="110" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">2 嵌入</text>
+      <text x="232" y="130" font-size="11" text-anchor="middle">embedding</text>
+      <text x="232" y="152" font-size="11" text-anchor="middle">模型与领域不匹配</text>
+    </g>
+    <path d="M294 128 L314 128" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+
+    <g>
+      <rect x="316" y="80" width="124" height="96" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="378" y="110" font-size="14" font-weight="700" fill="#0f766e" text-anchor="middle">3 索引</text>
+      <text x="378" y="130" font-size="11" text-anchor="middle">index</text>
+      <text x="378" y="152" font-size="11" text-anchor="middle">召回低 / 内存爆</text>
+    </g>
+    <path d="M440 128 L460 128" stroke="#0f766e" stroke-width="2" marker-end="url(#a)"/>
+
+    <g>
+      <rect x="462" y="80" width="124" height="96" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+      <text x="524" y="110" font-size="14" font-weight="700" fill="#b45309" text-anchor="middle">4 召回</text>
+      <text x="524" y="130" font-size="11" text-anchor="middle">retrieve top-k</text>
+      <text x="524" y="152" font-size="11" text-anchor="middle">该有的没进来</text>
+    </g>
+    <path d="M586 128 L606 128" stroke="#b45309" stroke-width="2" marker-end="url(#b)"/>
+
+    <g>
+      <rect x="608" y="80" width="110" height="96" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+      <text x="663" y="110" font-size="14" font-weight="700" fill="#b45309" text-anchor="middle">5 重排</text>
+      <text x="663" y="130" font-size="11" text-anchor="middle">rerank</text>
+      <text x="663" y="152" font-size="11" text-anchor="middle">相关的不靠前</text>
+    </g>
+    <path d="M718 128 L730 128" stroke="#b45309" stroke-width="2" marker-end="url(#b)"/>
+
+    <g>
+      <rect x="732" y="80" width="104" height="96" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="2"/>
+      <text x="784" y="110" font-size="14" font-weight="700" fill="#b45309" text-anchor="middle">6 组装</text>
+      <text x="784" y="130" font-size="11" text-anchor="middle">prompt</text>
+      <text x="784" y="152" font-size="11" text-anchor="middle">超预算 / 丢引用</text>
+    </g>
+
+    <rect x="24" y="208" width="812" height="58" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.5"/>
+    <text x="40" y="232" font-size="13" font-weight="700" fill="#0f766e">权限过滤必须放在「4 召回」之前</text>
+    <text x="40" y="252" font-size="12">索引里带 tenant / ACL 字段，检索时先过滤：等召回回来再删，无权文档已经进了候选，还可能被送进模型上下文。</text>
+
+    <rect x="24" y="284" width="812" height="58" rx="10" fill="#fff4e5" stroke="#b45309" stroke-width="1.5"/>
+    <text x="40" y="308" font-size="13" font-weight="700" fill="#b45309">最容易被低估的两段：1 切分 与 6 组装</text>
+    <text x="40" y="328" font-size="12">换更强的 embedding 模型救不了切分错误；换向量库救不了组装错误；先量每一段的失败率，再决定花钱的方向。</text>
+  </g>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+    <marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45309"/></marker>
+  </defs>
+</svg>

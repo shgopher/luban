@@ -1,0 +1,7 @@
+环境：linux/amd64
+目标连接数 30000，实际建立 5118 条，用时 3.766s
+第 5119 条失败：dial tcp 127.0.0.1:36285: socket: too many open files
+进程 RSS：3968 KB -> 15488 KB，增量 11520 KB，平均每条连接 2.3 KB
+平均建连 735.9 µs/条
+RLIMIT_NOFILE 软限制=10240（每条连接在本进程内占 2 个 fd：客户端 + 服务端）
+再打开 1 条连接：失败 dial tcp 127.0.0.1:36285: socket: too many open files

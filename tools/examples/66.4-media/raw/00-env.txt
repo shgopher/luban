@@ -1,0 +1,24 @@
+=== 控制机（远程 Ubuntu 服务器） ===
+Linux decn2JoL49VcE 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+nproc=1
+               total        used        free      shared  buff/cache   available
+Mem:            1968        1170         349           1         626         797
+docker client=29.10.2 server=29.10.2
+=== 容器内 ===
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+go version go1.27.1 linux/amd64
+linux
+amd64
+=== 宿主运行容器 ===
+luban664 golang:1.27.1-bookworm Up 13 minutes
+=== 依赖版本（go.mod） ===
+pion/webrtc/v4 v4.2.27
+pion/turn/v4 v4.1.4
+pion/ice/v4 v4.4.9
+pion/interceptor v0.1.51
+pion/rtp v1.10.6
+pion/transport/v5 v5.1.5
+=== 代码检查 ===
+gofmt -l .  => （空）
+go vet ./... && echo go_vet=OK  => go_vet=OK

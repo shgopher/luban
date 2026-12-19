@@ -1,0 +1,89 @@
+### B1 切换前：异步流复制状态
+-[ RECORD 1 ]----+------------
+application_name | walreceiver
+state            | streaming
+sync_state       | async
+
+### B2 备库停之前：主库先记 100 笔（幂等键 1..100），等备库追平
+DO
+备库已收到 legs=200
+### B3 停掉备库（模拟备库失联），主库继续记 200 笔（101..300）
+DO
+主库已确认：
+ legs | entries |  max_idem   
+------+---------+-------------
+  600 |     300 | IDEM-000300
+(1 row)
+
+ balance  
+----------
+ 30000.00
+(1 row)
+
+### B4 主库宕机（docker kill，模拟断电）并提升备库
+upstream watermark=300
+t
+pg_is_in_recovery=f
+故障到新主可写耗时(RTO 提升段) = 3.35 秒
+### B5 提升后跑 3 项账务校验（watermark=300）
+== 1. 账务借贷平衡：借合计 - 贷合计，应为 0 ==
+ debit_credit_diff 
+-------------------
+              0.00
+(1 row)
+
+== 2. 总分核对：总账余额(1001) - 明细合计(1001) - 挂账，应为 0 ==
+ gl_vs_detail_diff 
+-------------------
+              0.00
+(1 row)
+
+== 3. 幂等键连续性：与上游发号水位线(watermark)比对，缺失应为 0 ==
+ legs | entries | min_seq | max_seq | missing_vs_watermark | gap_count | dup_pairs 
+------+---------+---------+---------+----------------------+-----------+-----------
+  200 |     100 |       1 |     100 |                  200 |         0 |         0
+(1 row)
+
+### B6 fencing：断网隔离旧主，再启动旧主（只读检查），确认 200 笔还在
+ legs | entries |  max_idem   
+------+---------+-------------
+  600 |     300 | IDEM-000300
+(1 row)
+
+ balance  
+----------
+ 30000.00
+(1 row)
+
+COPY 400
+从旧主导出差额行数: 400 (含表头=1)
+### B7 把旧主重建为新主的备库（pg_basebackup），确认回切路径可用
+39009/39009 kB (100%), 0/1 tablespace
+39009/39009 kB (100%), 1/1 tablespace
+新备库 pg_is_in_recovery=t
+-[ RECORD 1 ]----+------------
+application_name | walreceiver
+state            | streaming
+sync_state       | async
+
+### B8 从旧主导出的差额回灌新主，再跑 3 项校验
+COPY 400
+UPDATE 1
+== 1. 账务借贷平衡：借合计 - 贷合计，应为 0 ==
+ debit_credit_diff 
+-------------------
+              0.00
+(1 row)
+
+== 2. 总分核对：总账余额(1001) - 明细合计(1001) - 挂账，应为 0 ==
+ gl_vs_detail_diff 
+-------------------
+              0.00
+(1 row)
+
+== 3. 幂等键连续性：与上游发号水位线(watermark)比对，缺失应为 0 ==
+ legs | entries | min_seq | max_seq | missing_vs_watermark | gap_count | dup_pairs 
+------+---------+---------+---------+----------------------+-----------+-----------
+  600 |     300 |       1 |     300 |                    0 |         0 |         0
+(1 row)
+

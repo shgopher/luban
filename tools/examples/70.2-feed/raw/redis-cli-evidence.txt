@@ -1,8 +1,8 @@
 == 0. 环境 ==
 redis_version:8.10.2
-os:Darwin 24.6.0 arm64
+os:Linux 6.8.0-48-generic x86_64
 arch_bits:64
-process_id:45931
+process_id:1
 PING: PONG
 
 == 1. 清空本节实例（16392 只有本节的 key）==
@@ -101,6 +101,6 @@ feed:000000002979
 1700000993000
 
 == 5. redis-cli 侧单命令耗时（CONFIG RESETSTAT + INFO commandstats，服务端口径）==
-cmdstat_zrevrangebyscore:calls=4000,usec=4578,usec_per_call=1.14,rejected_calls=0,failed_calls=0
+cmdstat_zrevrangebyscore:calls=4000,usec=11859,usec_per_call=2.96,rejected_calls=0,failed_calls=0
 
 LOAD_DONE

@@ -1,0 +1,31 @@
+== 0. 环境 ==
+MySQL=8.4.3 db=ch70_1 表=author_content/content_version/publish_event
+
+== 1. 草稿、AI 标识与 10 并发乐观锁编辑 ==
+创建草稿 id=1 status=draft visibility=private v1 AI=1 label="AI生成内容"
+10 并发编辑 expectedVersion=1：成功=1 冲突=9 当前版本=v2 历史版本行数=2
+尝试清除 AI 标识：错误=AI 标识不可修改或清除 label 仍为 "AI生成内容"（AI 标识不可修改）
+
+== 2. 已发布内容编辑 -> 修改待审/私密 -> 复核通过恢复公开 ==
+先定时发布 id=2 affected=1
+已发布内容编辑后：v2 status=4(editing_review) visibility=private 公开可见=false 作者可见=true
+复核通过：affected=1 status=2(published) visibility=public 公开可见=true
+
+== 3. 定时发布：未到期 0 条，到期 10 并发扫描只有 1 条生效 ==
+未到期扫描：affected=0
+到期 10 并发扫描：成功=1 status=2(published) publish_event(publish_scheduled)=1
+
+== 4. 删除幂等与软删除可见性 ==
+删除：第一次 affected=1 第二次 affected=0 status=3(deleted) 公开可见=false
+
+== 5. 版本与发布事件汇总 ==
+version content=1 v1 title="我的旅行计划"
+version content=1 v2 title="并发修改-3"
+version content=2 v1 title="已发布文章"
+version content=2 v2 title="已发布文章（修改）"
+version content=3 v1 title="定时发布文章"
+event content=2 action=publish_scheduled
+event content=2 action=publish_reapprove
+event content=3 action=publish_scheduled
+event content=3 action=delete
+最终：author_content=3 条，带 AI 标识=1 条

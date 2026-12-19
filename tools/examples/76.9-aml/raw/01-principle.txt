@@ -1,0 +1,25 @@
+go version go1.27.1 linux/arm64
+== 1) 名单筛查（版本 WL-2026-12-18）==
+  筛查 Zhang Wei    → BLOCK  命中=SAN-001 相似度=1.000
+  筛查 Mohamed Ali  → REVIEW 命中=SAN-002 相似度=0.947
+  筛查 Wei Zhang    → REVIEW 命中=SAN-001 相似度=0.857
+  筛查 Li Na        → REVIEW 命中=PEP-001 相似度=1.000
+  筛查 Wang Fang    → PASS   命中=SAN-001 相似度=0.333
+== 2) 交易监测：阻断、人工复核、大额报告、分拆案例 ==
+submit T-001 命中制裁名单 SAN-001（相似度 1.000）→ BLOCKED，不入账、不生成大额报告
+submit T-002 筛查 REVIEW（SAN-002 相似度 0.947）→ PENDING_REVIEW，转人工复核，暂不入账
+  C002 复核前已入账金额合计 0.00（PENDING_REVIEW 不计入大额累计）
+submit T-002 筛查 PASS → POSTED 60000.00（C002→Mohamed Ali，2026-12-18）；生成大额报告 LTR-0001（C002 当日累计 ≥ 50000.00）
+submit T-003 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）
+submit T-004 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）；生成大额报告 LTR-0002（C001 当日累计 ≥ 50000.00）
+submit T-005 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）；大额报告幂等：C001 当日累计 ≥ 50000.00 已报 LTR-0002；触发分拆规则 SPLIT_THRESHOLD → 可疑案例 CASE-0001 DRAFT（待人工复核）
+submit T-006 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）；大额报告幂等：C001 当日累计 ≥ 50000.00 已报 LTR-0002；可疑案例已存在 CASE-0001（SPLIT_THRESHOLD，状态 DRAFT）
+submit T-007 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）；大额报告幂等：C001 当日累计 ≥ 50000.00 已报 LTR-0002；可疑案例已存在 CASE-0001（SPLIT_THRESHOLD，状态 DRAFT）
+== 3) 可疑报告：人工确认后才能报送，重报幂等 ==
+file_str CASE-0001 拒绝：状态 DRAFT，未经人工复核确认不能报送
+confirm CASE-0001 DRAFT → CONFIRMED（复核人 合规官C-01）
+file_str CASE-0001 CONFIRMED → FILED，生成可疑交易报告 STR-0003（不得告知客户）
+file_str CASE-0001 幂等：已报送 STR-0003
+== 4) 统计 ==
+  交易状态：BLOCKED=1 POSTED=6 
+  报告：LTR=2 STR=1，案例状态：CASE-0001=FILED，事件 13 条

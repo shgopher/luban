@@ -1,0 +1,24 @@
+{
+  "name": "read_file",
+  "description": "Read a UTF-8 text file under the workspace root",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "relative path inside the workspace root"
+      },
+      "limit": {
+        "type": "integer",
+        "description": "maximum number of lines to return (1-2000)",
+        "minimum": 1,
+        "maximum": 2000
+      }
+    },
+    "required": ["path"],
+    "additionalProperties": false
+  },
+  "annotations": {
+    "readOnlyHint": true
+  }
+}

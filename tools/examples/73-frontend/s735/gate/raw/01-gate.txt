@@ -1,0 +1,11 @@
+== 1. 单元测试 ==
+通过 3，失败 1，退出码 1
+  not ok 4 - sum 应付等于 19900 分（这条是故意挂的）
+== 2. 体积预算（gzip 后） ==
+PASS src/app.js 257 B / 预算 600 B（余 343 B）
+FAIL src/checkout.js 519 B / 预算 400 B（超 119 B）
+== 3. 禁用模式 ==
+PASS src/app.js 无禁用模式
+FAIL src/checkout.js 出现 console.log 41 处 [L3, L4, L5, L6, L7 …]
+门禁结论：不通过（3 层失败），exit=1
+gate exit=1

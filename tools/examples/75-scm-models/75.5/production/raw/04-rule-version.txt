@@ -1,0 +1,25 @@
+INSERT 0 1
+BEGIN
+UPDATE 1
+ id | paid_cents | rule_cents 
+----+------------+------------
+  1 |      30000 |      40000
+(1 row)
+
+ROLLBACK
+INSERT 0 3
+INSERT 0 1
+ id | order_no | rule_version | paid_cents | rule_cents 
+----+----------+--------------+------------+------------
+  1 | SO-2001  | v1           |      30000 |      30000
+  2 | SO-2002  | v2           |      40000 |      40000
+(2 rows)
+
+BEGIN
+UPDATE 1
+COMMIT
+ paid_tickets | paid_cents | reversed_tickets 
+--------------+------------+------------------
+            1 |      30000 |                1
+(1 row)
+

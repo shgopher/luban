@@ -1,0 +1,20 @@
+=== Redis TLS：server 强制 TLS 且要求客户端证书（--tls-auth-clients yes） ===
+redis-cli 7.4.2
+--- 1) 明文连 TLS 端口（预期失败） ---
+Error: Connection reset by peer
+--- 2) TLS 但不带客户端证书（预期握手失败/断连） ---
+Error: Server closed the connection
+--- 3) TLS 但不验证服务端证书（自签 CA 不在信任链，预期失败） ---
+Could not connect to Redis at localhost:6380: SSL_connect failed: certificate verify failed
+--- 4) 正确 cacert + 客户端证书 + 私钥（预期 PONG） ---
+PONG
+--- 5) TLS 会话里执行命令 ---
+OK
+ok
+--- 6) 证书主题/有效期检查 ---
+subject=CN=localhost
+issuer=CN=luban-redis-ca
+notBefore=Dec 17 18:06:41 2026 GMT
+notAfter=Jan 16 18:06:41 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:localhost, IP Address:127.0.0.1

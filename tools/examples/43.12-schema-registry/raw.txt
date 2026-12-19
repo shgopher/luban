@@ -1,0 +1,63 @@
+=== 1) 初始配置与注册 v1 ===
+GET /config => {"compatibilityLevel":"BACKWARD"}
+PUT /config/orders-value BACKWARD =>
+{"compatibility":"BACKWARD"}
+[register v1]
+{"id":1}
+HTTP 200
+
+=== 2) BACKWARD 兼容：加一个有默认值的字段 currency（允许） ===
+[register v2_default]
+{"id":2}
+HTTP 200
+GET /subjects/orders-value/versions => 
+[1,2]
+GET /schemas/ids/2 => 
+schema id=2 schema={"type":"record","name":"Order","namespace":"shop","fields":[{"name":"orderId","type":"string"},{"name":"amount","type":...
+
+=== 3) BACKWARD 不兼容：新增无默认值的必填字段 note（应被 409 拒绝） ===
+[compatibility check v3_required]
+{"is_compatible":false}
+HTTP 200
+[register v3_required]
+{"error_code":409,"message":"Schema being registered is incompatible with an earlier schema for subject \"orders-value\", details: [{errorType:'READER_FIELD_MISSING_DEFAULT_VALUE', description:'The field 'note' at path '/fields/3' in the new schema has no default value and is missing in the old schema', additionalInfo:'note'}, {oldSchemaVersion: 2}, {oldSchema: '{\"type\":\"record\",\"name\":\"Order\",\"namespace\":\"shop\",\"fields\":[{\"name\":\"orderId\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"long\"},{\"name\":\"currency\",\"type\":\"string\",\"default\":\"CNY\"}]}'}, {validateFields: 'false', compatibility: 'BACKWARD'}]"}
+HTTP 409
+
+=== 4) 切换到 FORWARD：同样的「新增无默认值字段 note」变成兼容 ===
+PUT /config/orders-value FORWARD =>
+{"compatibility":"FORWARD"}
+[compatibility check v3_required under FORWARD]
+{"is_compatible":true}
+HTTP 200
+[register v3_required under FORWARD]
+{"id":3}
+HTTP 200
+GET /subjects/orders-value/versions => 
+[1,2,3]
+
+=== 5) FORWARD 不兼容：删除一个旧消费者还需要且无默认值的字段 amount（应被 409 拒绝） ===
+[compatibility check v4_remove_amount under FORWARD]
+{"is_compatible":false}
+HTTP 200
+[register v4_remove_amount under FORWARD]
+{"error_code":409,"message":"Schema being registered is incompatible with an earlier schema for subject \"orders-value\", details: [{errorType:'READER_FIELD_MISSING_DEFAULT_VALUE', description:'The field 'amount' at path '/fields/1' in the old schema has no default value and is missing in the new schema', additionalInfo:'amount'}, {oldSchemaVersion: 3}, {oldSchema: '{\"type\":\"record\",\"name\":\"Order\",\"namespace\":\"shop\",\"fields\":[{\"name\":\"orderId\",\"type\":\"string\"},{\"name\":\"amount\",\"type\":\"long\"},{\"name\":\"currency\",\"type\":\"string\",\"default\":\"CNY\"},{\"name\":\"note\",\"type\":\"string\"}]}'}, {validateFields: 'false', compatibility: 'FORWARD'}]"}
+HTTP 409
+
+=== 6) 已有 schema 重复注册：返回已有 id（幂等） ===
+[register v1 again under FORWARD? 先切回 BACKWARD 再注册 v2_default]
+{"id":2}
+HTTP 200
+
+=== 7) JSON Schema 也注册一个 subject（schemaType=JSON，加可选字段兼容） ===
+[JSON v1]
+{"id":4}
+HTTP 200
+[JSON v2 add optional channel]
+{"error_code":409,"message":"Schema being registered is incompatible with an earlier schema for subject \"orders-json-value\", details: [{errorType:\"PROPERTY_ADDED_TO_OPEN_CONTENT_MODEL\", description:\"The new schema has an open content model and has a property or item at path '#/properties/channel' which is missing in the old schema'}, {oldSchemaVersion: 1}, {oldSchema: '{\"type\":\"object\",\"properties\":{\"orderId\":{\"type\":\"string\"}},\"required\":[\"orderId\"]}'}, {validateFields: 'false', compatibility: 'BACKWARD'}]"}
+HTTP 409
+[JSON 切换 FORWARD 后再加可选字段 channel]
+PUT /config/orders-json-value FORWARD => {"compatibility":"FORWARD"}
+{"id":5}
+HTTP 200
+GET /subjects => 
+["orders-json-value","orders-value"]

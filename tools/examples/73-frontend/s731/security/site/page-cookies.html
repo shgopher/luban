@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Cookie：HttpOnly 读不到，SameSite 管携带</title>
+<pre id="out">reading…</pre>
+<script src="/app.js"></script>
+<script>
+  document.getElementById('out').textContent = JSON.stringify({ cookie: document.cookie })
+  window.__cookie = document.cookie
+</script>

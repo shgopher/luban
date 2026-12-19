@@ -1,0 +1,23 @@
+export const tokens = {
+  "--color-bg": "#ffffff",
+  "--color-surface": "#f8fafc",
+  "--color-text": "#1f2937",
+  "--color-text-muted": "#6b7280",
+  "--color-text-subtle": "#9ca3af",
+  "--color-primary": "#2563eb",
+  "--color-primary-text": "#ffffff",
+  "--color-danger": "#dc2626",
+  "--color-danger-text": "#ffffff",
+  "--color-border": "#e5e7eb",
+  "--space-1": "4px",
+  "--space-2": "8px",
+  "--space-3": "12px",
+  "--space-4": "16px",
+  "--radius-sm": "4px",
+  "--radius-md": "8px",
+  "--font-size-sm": "12px",
+  "--font-size-md": "14px",
+  "--font-size-lg": "16px",
+  "--font-weight-regular": "400",
+  "--font-weight-bold": "600"
+}

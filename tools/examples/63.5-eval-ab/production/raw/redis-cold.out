@@ -1,0 +1,8 @@
+$ docker compose restart ab-service
+$ curl -s 'http://127.0.0.1:38080/decide?uid=u000004'
+{"uid":"u000004","bucket":0,"variation":"baseline","reason":"config_unavailable","experiment":"","salt":""}
+$ curl -s http://127.0.0.1:38080/metrics | grep -E 'ab_config_last_success|ab_config_errors_total|ab_fallback_total|ab_config_reloads'
+ab_config_last_success_timestamp_seconds 0
+ab_config_errors_total 4
+ab_fallback_total{reason="config_unavailable"} 1
+ab_config_reloads_total 0

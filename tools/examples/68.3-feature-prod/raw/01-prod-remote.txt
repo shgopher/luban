@@ -1,0 +1,51 @@
+# 远程 Ubuntu 24.04.1 LTS（Linux 6.8.0-48-generic x86_64）/ Docker 29.10.2
+# 命令：bash /root/luban683-20261218/68.3-feature-prod/run-remote.sh
+# 镜像：redis:7.4.12-alpine / golang:1.27.1-bookworm
+=== 启动 Redis（可抄：关持久化、限 128MB、只淘汰带 TTL 的 key）===
+redis_version:7.4.12
+
+os:Linux 6.8.0-48-generic x86_64
+
+tcp_port:6379
+
+
+=== gofmt -l . ===
+=== go vet ===
+=== go run ===
+=== 环境 ===
+Redis 7.4.12 @ luban683-redis:6379
+
+=== 可抄：流式聚合（Lua 原子维护 5 分钟事件时间窗口，结果预计算成读）===
+消费 6 条事件（5 条在 [0,300] 内 + 1 条 ts=600 未来事件）→ GET feat:nrt:v2:u1:tx300 = 5,1500,300
+  ts=600 的未来事件不在 [0,300] 内，没被算进窗口；结果只存这一份，请求内 GET 即可
+
+=== 正常决策（三档齐全，用户 u1）===
+u1：
+  nrt=5笔/1500元(updated_at=300) score=0.517 verdict=拦截 degraded=none latency=0.07ms
+
+=== 失败路径 A：Redis 卡死，读特征 10ms 超时 ===
+无降级：耗时 10.6ms，GET 返回错误 → read tcp 127.0.0.1:54456->127.0.0.1:39147: i/o timeout（请求失败）
+有降级：
+  nrt=- score=0.400 verdict=放行 degraded=timeout latency=49.31ms
+
+=== 失败路径 B：新用户特征缺失（key 不存在）===
+u_new：
+  nrt=- score=0.400 verdict=放行 degraded=missing latency=0.64ms
+  若把 nil 当 0 参与平均：score=0.267（特征分布被改写，不能这么干）
+
+=== 失败路径 C：聚合 worker 停了，特征过期（updated_at 落后 now 260 秒 > 30 秒）===
+u_stale：
+  nrt=5笔/1500元(updated_at=40) score=0.400 verdict=放行 degraded=stale latency=0.15ms
+
+=== 可退 1：cfg:nrt_enabled=0 整档关掉（只走离线+实时两档）===
+关闭后 u1：
+  nrt=- score=0.400 verdict=放行 degraded=nrt_disabled latency=0.00ms
+恢复后 u1：
+  nrt=5笔/1500元(updated_at=300) score=0.517 verdict=拦截 degraded=none latency=0.16ms
+
+=== 可退 2：cfg:nrt_dryrun=1 只读不参与打分（新特征先灰度观察）===
+dry-run u1：
+  nrt=5笔/1500元(updated_at=300) score=0.400 verdict=放行 degraded=dryrun latency=0.12ms
+  dryrun：只读不参与打分，shadow nrt=0.750
+
+已恢复：cfg:nrt_enabled=1, cfg:nrt_dryrun=0

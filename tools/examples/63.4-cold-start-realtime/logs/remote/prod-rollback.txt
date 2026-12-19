@@ -1,0 +1,9 @@
+=== 阶段 E（可退）：SET rec:cfg:explore 0 关探索，1 恢复 ===
+explore=0 时:
+requests=200 explore=0 exploit=200 explore_pct=0.0%
+app1_explore=0 app2_explore=0
+  sample={"instance":"app1","user":"u1","item":"item-02","mode":"exploit","reason":"offline_ctr","score":0.2,"degraded":false}
+explore=1 且清空配额后:
+requests=200 explore=10 exploit=190 explore_pct=5.0%
+app1_explore=5 app2_explore=5
+  sample={"instance":"app2","user":"u1","item":"item-07","mode":"explore","reason":"explore_quota","score":0,"degraded":false}

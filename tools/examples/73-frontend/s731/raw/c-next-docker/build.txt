@@ -1,0 +1,35 @@
+# 环境：Docker 容器 / Debian GNU/Linux 12 (bookworm) / Node v22.24.0 / npm 10.9.9 / 1 核
+# 命令：cd tools/examples/73-frontend/s731/next-app && npm i && npx next build
+# 时间：2026-12-18（正文里的字节数与响应头都出自这次构建）
+
+$ npx next build
+
+  ▲ Next.js 14.2.3
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/7) ...
+   Generating static pages (1/7)
+   Generating static pages (3/7)
+   Generating static pages (5/7)
+ ✓ Generating static pages (7/7)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                              Size     First Load JS
+┌ ○ /                                    148 B          87.1 kB
+├ ○ /_not-found                          871 B          87.8 kB
+├ ƒ /api/items                           0 B                0 B
+├ ○ /client                              457 B          87.4 kB
+├ ƒ /dynamic                             148 B          87.1 kB
+└ ○ /isr                                 148 B          87.1 kB
++ First Load JS shared by all            86.9 kB
+  ├ chunks/23-6de92bf77c16c86b.js        31.5 kB
+  ├ chunks/fd9d1056-62aaf4b921c84028.js  53.6 kB
+  └ other shared chunks (total)          1.84 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand

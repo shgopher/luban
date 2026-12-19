@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -19,17 +20,7 @@ import (
 )
 
 // 确定性伪随机：让每次运行的 SHA256 一致，文档里的实测输出才可复现。
-func fwData(n int) []byte {
-	b := make([]byte, n)
-	x := uint32(0x9e3779b9)
-	for i := range b {
-		x ^= x << 13
-		x ^= x >> 17
-		x ^= x << 5
-		b[i] = byte(x)
-	}
-	return b
-}
+func fwData(n int) []byte { return Firmware(n) }
 
 func sha(b []byte) string {
 	s := sha256.Sum256(b)
@@ -211,3 +202,56 @@ func TestABRollback(t *testing.T) {
 }
 
 func newReaderAt(b []byte) io.ReadSeeker { return bytes.NewReader(b) }
+
+// 用例 6：本地 .part 越界（服务端换了更小的旧包）→ 416 → 删 .part 从头重试，随后 SHA256 拦住旧包。
+func TestFetch416Retry(t *testing.T) {
+	full := fwData(128 << 10)
+	short := full[:64<<10] // 服务端实际只有 64KB（模拟 CDN 缓存了旧包）
+	m := Manifest{Product: "gw-x1", Version: "2.3.0", Size: int64(len(full)), SHA256: sha(full)}
+	srv, _ := rangeServer(t, short, false)
+	m.URL = srv.URL + "/fw.bin"
+	dest := filepath.Join(t.TempDir(), "fw.bin")
+	if err := os.WriteFile(dest+".part", make([]byte, 100<<10), 0o644); err != nil { // 残留 .part > 服务端文件
+		t.Fatal(err)
+	}
+	_, err := (&Downloader{}).Fetch(t.Context(), m, dest)
+	if err == nil {
+		t.Fatal("服务端文件比清单短，SHA256 应不匹配")
+	}
+	if !strings.Contains(err.Error(), "SHA256 不匹配") {
+		t.Fatalf("应报 SHA256 不匹配，得到 %v", err)
+	}
+	if _, err := os.Stat(dest + ".part"); !os.IsNotExist(err) {
+		t.Fatal("校验失败必须清掉 .part")
+	}
+}
+
+// 用例 7：设备侧除验签外还要比对产品/硬件版本、清单时效、拒绝降级。
+func TestVerifyForDevice(t *testing.T) {
+	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
+	m := Manifest{Product: "gw-x1", HwRev: "A", Version: "2.3.0", Size: 1024, SHA256: sha([]byte("x")), URL: "https://cdn/fw.bin", NotAfter: 1000}
+	sig, err := Sign(priv, m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := VerifyForDevice(pub, m, sig, "gw-x1", "A", "2.2.9", 500); err != nil {
+		t.Fatalf("原样清单应通过：%v", err)
+	}
+	cases := []struct {
+		name string
+		fn   func() error
+	}{
+		{"产品不匹配", func() error { return VerifyForDevice(pub, m, sig, "gw-x2", "A", "2.2.9", 500) }},
+		{"硬件版本不匹配", func() error { return VerifyForDevice(pub, m, sig, "gw-x1", "B", "2.2.9", 500) }},
+		{"清单过期", func() error { return VerifyForDevice(pub, m, sig, "gw-x1", "A", "2.2.9", 2000) }},
+		{"拒绝降级/重装", func() error { return VerifyForDevice(pub, m, sig, "gw-x1", "A", "2.3.0", 500) }},
+		{"签名被改", func() error { return VerifyForDevice(pub, m, sig[:len(sig)-4]+"AAAA", "gw-x1", "A", "2.2.9", 500) }},
+	}
+	for _, c := range cases {
+		if err := c.fn(); err == nil {
+			t.Fatalf("%s 应被拒绝", c.name)
+		} else {
+			t.Logf("%s：%v", c.name, err)
+		}
+	}
+}

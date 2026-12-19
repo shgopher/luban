@@ -1,0 +1,9 @@
+$ docker rm -f luban691-mqtt luban691-coap
+luban691-mqtt
+luban691-coap
+$ docker network rm luban691-net
+luban691-net
+$ docker ps -a --format "{{.Names}}" | grep luban691 || echo "luban691 containers: 0"
+luban691 containers: 0
+$ docker network ls --format "{{.Name}}" | grep luban691 || echo "luban691 network: 0"
+luban691 network: 0

@@ -1,0 +1,43 @@
+== -1. 重置演示数据：删掉上一轮的 t-001 id>=20001 行，并清空归档目录 ==
+DELETE 7
+archive_files=0
+== 0. 恢复前基线（生产库） ==
+t-001=12347
+t-002=1284
+== 1. pg_basebackup 基础备份 ==
+total 7.8M
+-rw------- 1 root root 184K Dec 18 06:19 backup_manifest
+-rw------- 1 root root 7.6M Dec 18 06:19 base.tar.gz
+-rw------- 1 root root  34K Dec 18 06:19 pg_wal.tar.gz
+== 2. 正常写入：t-001 新增 5 行 id=20001..20005，切 WAL，记 T1 ==
+INSERT 0 5
+0/1F002B20
+T1=2026-12-18 06:19:46.806529+00
+== 3. 误操作：t-002 整租户被 DELETE ==
+DELETE 1284
+t-002_after_mistake=0
+0/2003E400
+== 4. 误删之后，t-001 又合法写入 2 行 id=20006..20007（在 T1 之后） ==
+INSERT 0 2
+0/21000228
+prod_t-001=12354
+prod_t-002=0
+== 5. 解包基础备份 + 恢复目标 T1，起临时实例 luban652-pgrestore ==
+恢复耗时(起容器 → 可读写)= 10013 ms
+recovery_target_reached=2026-12-18 06:19:46.806529+00
+== 6. 临时实例（T1 时刻）查询 ==
+temp_t-002=1284
+temp_t-001=12352
+temp_t-001_after_T1=0
+== 7. 只把 t-002 从临时实例抽出，导回生产库（不整库回滚） ==
+COPY 1284
+COPY 1284
+抽取+导回耗时= 2864 ms
+复制文件行数= 1284
+== 8. 导回后的生产库状态 ==
+prod_t-002=1284
+prod_t-001=12354
+prod_t-001_after_T1=2
+读 t-002 id=1（来源 records）→ 成功：email=user-00001@t-002.example amount=200
+== 9. 清理临时实例与恢复目录 ==
+PITR_DONE

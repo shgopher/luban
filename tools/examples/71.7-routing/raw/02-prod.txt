@@ -1,0 +1,55 @@
+NOTICE:  table "turn_restriction" does not exist, skipping
+NOTICE:  table "road_closure" does not exist, skipping
+NOTICE:  table "road_edge" does not exist, skipping
+NOTICE:  table "road_node" does not exist, skipping
+=== 0) 版本 ===
+                                            version                                             
+------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+=== 1) 默认（禁行生效、按时间）n2 → n6 ===
+   path   | total_m | total_s 
+----------+---------+---------
+ {e2,e11} |  1603.8 |   157.6
+(1 row)
+
+=== 2) 忽略转弯禁行（按时间）→ 变回 152.6s 的中轴路线 ===
+  path   | total_m | total_s 
+---------+---------+---------
+ {e9,e4} |  1748.6 |   152.6
+(1 row)
+
+=== 3) 按距离最短（禁行生效）→ 1603.8m 的路线 ===
+   path   | total_m | total_s 
+----------+---------+---------
+ {e2,e11} |  1603.8 |   157.6
+(1 row)
+
+=== 4) 封路 e11（东三环塌方），自动改道 ===
+     path      | total_m | total_s 
+---------------+---------+---------
+ {e1,e7,e3,e4} |  3111.6 |   217.4
+(1 row)
+
+=== 5) 导航指令（封路后的路线） ===
+ seq | edge_id |  edge_name   | turn | dir | len_m | time_s 
+-----+---------+--------------+------+-----+-------+--------
+   1 | e1      | 西长安街     | 起点 | 西  |   682 |   49.1
+   2 | e7      | 西二环南     | 右转 | 北  |   556 |   33.4
+   3 | e3      | 建国门大街西 | 右转 | 东  |   682 |   49.1
+   4 | e4      | 建国门大街东 | 直行 | 东  |  1193 |   85.9
+(4 rows)
+
+=== 6) 再封 e1、e12、e4：无可用路径（返回 0 行，不死循环） ===
+ paths_found 
+-------------
+           0
+(1 row)
+
+=== 7) 可退：解除 e11 封路，路线自动恢复 ===
+   path   | total_m | total_s 
+----------+---------+---------
+ {e2,e11} |  1603.8 |   157.6
+(1 row)
+

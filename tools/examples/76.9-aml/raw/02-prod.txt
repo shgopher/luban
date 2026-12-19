@@ -1,0 +1,53 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1) 名单筛查：精确命中阻断、相似命中复核、PEP 复核、名单过期拒绝 ==
+筛查 Zhang Wei    → BLOCK  命中=SAN-001 相似度=1.000（名单 WL-2026-12-18）
+筛查 Mohamed Ali  → REVIEW 命中=SAN-002 相似度=0.947（名单 WL-2026-12-18）
+筛查 Wei Zhang    → REVIEW 命中=SAN-001 相似度=0.857（名单 WL-2026-12-18）
+筛查 Li Na        → REVIEW 命中=PEP-001 相似度=1.000（名单 WL-2026-12-18）
+筛查 Wang Fang    → PASS   命中=SAN-001 相似度=0.333（名单 WL-2026-12-18）
+== 2) 交易监测：阻断、人工复核、大额报告、分拆案例 ==
+psql:<stdin>:9: ERROR:  筛查被拒: 名单版本 WL-2026-12-18 已过期（加载于 2026-12-18 08:00:00+00，超过 24 小时），禁止自动放行
+CONTEXT:  PL/pgSQL function screen_decision(text,timestamp with time zone) line 8 at RAISE
+SQL statement "SELECT *        FROM screen_decision(p_name, p_at)"
+PL/pgSQL function screen_party(text,timestamp with time zone) line 4 at SQL statement
+2026-12-18 11:00:00+00 submit T-001 命中制裁名单 SAN-001（相似度 1.000）→ BLOCKED，不入账、不生成大额报告
+2026-12-18 11:10:00+00 submit T-002 筛查 REVIEW（SAN-002 相似度 0.947）→ PENDING_REVIEW，转人工复核，暂不入账
+  C002 复核前已入账金额合计 0.00
+2026-12-18 11:20:00+00 approve T-002 复核人 复核员B-01 放行 → POSTED 60000.00（C002→Mohamed Ali，2026-12-18）；生成大额报告 RPT-0001（C002 当日累计 60000.00 ≥ 50000.00）
+2026-12-18 11:30:00+00 submit T-003 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）
+2026-12-18 11:31:00+00 submit T-004 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）；生成大额报告 RPT-0002（C001 当日累计 98000.00 ≥ 50000.00）
+2026-12-18 11:32:00+00 submit T-005 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）；大额报告幂等：C001 当日累计已达阈值，已报 RPT-0002；触发分拆规则 SPLIT_THRESHOLD → 可疑案例 CASE-0001 DRAFT（待人工复核）
+2026-12-18 11:33:00+00 submit T-006 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）；大额报告幂等：C001 当日累计已达阈值，已报 RPT-0002；可疑案例已存在 CASE-0001（SPLIT_THRESHOLD，状态 DRAFT）
+2026-12-18 11:34:00+00 submit T-007 筛查 PASS → POSTED 49000.00（C001→Wang Fang，2026-12-18）；大额报告幂等：C001 当日累计已达阈值，已报 RPT-0002；可疑案例已存在 CASE-0001（SPLIT_THRESHOLD，状态 DRAFT）
+2026-12-18 11:35:00+00 submit T-003 幂等：交易已受理（POSTED）
+== 3) 可疑报告：人工确认后才能报送，重报幂等 ==
+psql:<stdin>:25: ERROR:  报送被拒: 案例 CASE-0001 状态 DRAFT，未经人工复核确认不能报送
+CONTEXT:  PL/pgSQL function file_str(text,timestamp with time zone) line 11 at RAISE
+2026-12-18 12:10:00+00 confirm CASE-0001 DRAFT → CONFIRMED（复核人 合规官C-01）
+2026-12-18 12:20:00+00 file_str CASE-0001 CONFIRMED → FILED，生成可疑交易报告 RPT-0003（不得告知客户）
+2026-12-18 12:25:00+00 file_str CASE-0001 幂等：已报送 RPT-0003
+== 4) 汇总与留痕 ==
+  交易状态：POSTED=6 BLOCKED=1 PENDING_REVIEW=0
+  报告：LTR=2 STR=1；CASE-0001 状态 FILED
+  筛查留痕 7 条（每条带名单版本与分数）
+    T-001 | Zhang Wei | WL-2026-12-18 | BLOCK | SAN-001 | 1.000
+    T-002 | Mohamed Ali | WL-2026-12-18 | REVIEW | SAN-002 | 0.947
+    T-003 | Wang Fang | WL-2026-12-18 | PASS | SAN-001 | 0.333
+    T-004 | Wang Fang | WL-2026-12-18 | PASS | SAN-001 | 0.333
+    T-005 | Wang Fang | WL-2026-12-18 | PASS | SAN-001 | 0.333
+    T-006 | Wang Fang | WL-2026-12-18 | PASS | SAN-001 | 0.333
+    T-007 | Wang Fang | WL-2026-12-18 | PASS | SAN-001 | 0.333
+== 5) 名单版本过期后重载新版本 ==
+筛查 Wang Fang    → PASS   命中=SAN-001 相似度=0.333（名单 WL-2026-12-19）
+== 6) 失败路径与回滚 ==
+psql:<stdin>:50: ERROR:  非法案例状态迁移: FILED -> DRAFT (case CASE-0001)
+CONTEXT:  PL/pgSQL function aml_case_guard() line 5 at RAISE
+psql:<stdin>:51: ERROR:  aml_event 是只追加台账，禁止 UPDATE 操作
+CONTEXT:  PL/pgSQL function deny_aml_event_change() line 3 at RAISE
+psql:<stdin>:52: ERROR:  aml_event 是只追加台账，禁止 DELETE 操作
+CONTEXT:  PL/pgSQL function deny_aml_event_change() line 3 at RAISE
+2026-12-18 13:00:00+00 submit T-ROLLBACK 筛查 PASS → POSTED 1000.00（C003→Wang Fang，2026-12-18）
+  事务内 T-ROLLBACK 存在 1 条
+  回滚后 T-ROLLBACK 残留 0 条

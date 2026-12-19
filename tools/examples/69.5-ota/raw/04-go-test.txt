@@ -1,0 +1,29 @@
+=== RUN   TestResumeDownload
+    ota_test.go:85: 第一次：下载 102400 B 后中断（ResumedFrom=0），.part=102400 B
+    ota_test.go:92: 第二次：ResumedFrom=102400，本次拉取 159744 B / 总 262144 B，耗时 0s
+    ota_test.go:93: 服务端：2 次请求，Range 头=["" "bytes=102400-"]，共写出 421888 B（固件 262144 B）
+--- PASS: TestResumeDownload (0.20s)
+=== RUN   TestTamperRejected
+    ota_test.go:122: 拒绝原因：固件 SHA256 不匹配：期望 653f5cec…，实际 19bbf3a7…
+--- PASS: TestTamperRejected (0.02s)
+=== RUN   TestManifestSignature
+--- PASS: TestManifestSignature (0.01s)
+=== RUN   TestServerIgnoresRange
+    ota_test.go:175: 服务端忽略 Range：ResumedFrom=0（应被重置为 0），共写出 262144 B
+--- PASS: TestServerIgnoresRange (0.11s)
+=== RUN   TestABRollback
+    ota_test.go:201: 回滚后状态={Active:A Pending: BootAttempts:0 Version:2.2.9 PrevVersion:}；提交后状态={Active:B Pending: BootAttempts:0 Version:2.3.0 PrevVersion:2.2.9}
+--- PASS: TestABRollback (0.00s)
+=== RUN   TestFetch416Retry
+--- PASS: TestFetch416Retry (0.14s)
+=== RUN   TestVerifyForDevice
+    ota_test.go:254: 产品不匹配：产品不匹配：清单 gw-x1，本机 gw-x2
+    ota_test.go:254: 硬件版本不匹配：硬件版本不匹配：清单 A，本机 B
+    ota_test.go:254: 清单过期：清单已过期（not_after=1000，当前=2000）
+    ota_test.go:254: 拒绝降级/重装：拒绝降级或重装：清单版本 2.3.0 不高于当前 2.3.0
+    ota_test.go:254: 签名被改：清单签名校验失败：拒绝升级
+--- PASS: TestVerifyForDevice (0.00s)
+PASS
+ok  	github.com/shgopher/luban/tools/examples/69.5-ota	(cached)
+?   	github.com/shgopher/luban/tools/examples/69.5-ota/principle	[no test files]
+?   	github.com/shgopher/luban/tools/examples/69.5-ota/prod	[no test files]

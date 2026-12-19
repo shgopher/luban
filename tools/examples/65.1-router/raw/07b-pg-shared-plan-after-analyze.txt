@@ -1,0 +1,22 @@
+                      QUERY PLAN                      
+------------------------------------------------------
+ Finalize Aggregate
+   ->  Gather
+         Workers Planned: 2
+         ->  Partial Aggregate
+               ->  Parallel Seq Scan on shared_orders
+                     Filter: (tenant_id = 1)
+(6 rows)
+
+                           QUERY PLAN                            
+-----------------------------------------------------------------
+ Aggregate
+   ->  Index Only Scan using shared_orders_pkey on shared_orders
+         Index Cond: (tenant_id = 7)
+(3 rows)
+
+ pg_class_reltuples 
+--------------------
+            2000000
+(1 row)
+

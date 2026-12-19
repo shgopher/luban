@@ -1,0 +1,53 @@
+### 4.1 开启动态批处理：MAX_BATCH=16 MAX_LATENCY_MS=200
+--- 单条请求（curl）:
+[0.95]
+HTTP 200 time_total=0.106808s
+[0.95]
+HTTP 200 time_total=0.030349s
+[0.95]
+HTTP 200 time_total=0.064854s
+--- 压测（80 个请求，并发 4/8/16）:
+requests=80 concurrency=4 ok=80 failed=0 codes={200: 80}
+latency_ms p50=78.7 p95=133.8 p99=168.2 max=169.2
+requests=80 concurrency=8 ok=80 failed=0 codes={200: 80}
+latency_ms p50=99.9 p95=150.2 p99=151.6 max=197.0
+requests=80 concurrency=16 ok=78 failed=2 codes={200: 78, 503: 2}
+latency_ms p50=196.6 p95=231.6 p99=257.4 max=260.6
+--- 服务端实际批大小（docker logs）:
+     36 [batch] size=1 version=v1
+      4 [batch] size=13 version=v1
+      1 [batch] size=15 version=v1
+      1 [batch] size=2 version=v1
+     22 [batch] size=3 version=v1
+     10 [batch] size=7 version=v1
+
+### 4.2 对照组：关掉批处理（BATCHABLE=0）
+requests=80 concurrency=4 ok=80 failed=0 codes={200: 80}
+latency_ms p50=127.8 p95=150.6 p99=189.6 max=236.8
+requests=80 concurrency=8 ok=80 failed=0 codes={200: 80}
+latency_ms p50=273.9 p95=424.3 p99=484.1 max=498.6
+requests=80 concurrency=16 ok=80 failed=0 codes={200: 80}
+latency_ms p50=526.9 p95=601.3 p99=604.9 max=605.0
+
+### 4.3 失败路径一：输入少一列（没有 schema 校验）
+{"error":"An unexpected error has occurred, please check the server log."}
+HTTP 500
+ValueError: matmul: Input operand 1 has a mismatch in its core dimension 0, with gufunc signature (n?,k),(k,m?)->(n?,m?) (size 2 is different from 1)
+
+### 4.4 失败路径二：MAX_LATENCY_MS=20 小于模型耗时 20ms → 503 过载
+requests=40 concurrency=4 ok=28 failed=12 codes={200: 28, 503: 12}
+latency_ms p50=70.8 p95=116.4 p99=118.7 max=118.7
+bentoml.exceptions.ServiceUnavailable: process is overloaded
+
+### 4.5 失败路径三：模型 tag 打错（MODEL_TAG=v9）
+FileNotFoundError: model tag 'v9' not found: /work/models/v9.json
+
+2026-12-17T22:57:44+0000 [ERROR] [entry_service:ChurnService:1] Application startup failed. Exiting.
+2026-12-17T22:57:44+0000 [ERROR] [entry_service:ChurnService:1] Application startup failed. Exiting.
+
+### 4.6 可退：v2 上线后切回 v1
+[1.1]
+HTTP 200
+切回 MODEL_TAG=v1：
+[0.95]
+HTTP 200

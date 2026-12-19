@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="860" viewBox="0 0 1000 860" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0369a1"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1000" height="860" fill="#f8fafc"/>
+  <text x="500" y="32" text-anchor="middle" font-size="21" font-weight="700" fill="#0f172a">73.2 移动端架构：客户端装出去就收不回来</text>
+  <text x="500" y="54" text-anchor="middle" font-size="13" fill="#64748b">四条约束 → 三个决定：分层（业务离开 UI）、本地优先（写路径先落 outbox）、可回退（版本闸门 + 开关 + 灰度）</text>
+
+  <!-- ============ 四条约束 ============ -->
+  <rect x="20" y="68" width="960" height="118" rx="10" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.2"/>
+  <text x="36" y="90" font-size="14" font-weight="700" fill="#991b1b">四条约束（为什么移动端不能照搬服务端套路）</text>
+
+  <rect x="36" y="102" width="222" height="70" rx="8" fill="#fff" stroke="#f87171" stroke-width="1.2"/>
+  <text x="147" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">① 无法强更</text>
+  <text x="147" y="143" text-anchor="middle" font-size="11.5" fill="#475569">iOS 版本不可替换；Android 灰度</text>
+  <text x="147" y="160" text-anchor="middle" font-size="11.5" fill="#475569">只能暂停，旧包不会回滚</text>
+
+  <rect x="270" y="102" width="222" height="70" rx="8" fill="#fff" stroke="#f87171" stroke-width="1.2"/>
+  <text x="381" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">② 网络是概率事件</text>
+  <text x="381" y="143" text-anchor="middle" font-size="11.5" fill="#475569">超时、半途中断、切网是常态</text>
+  <text x="381" y="160" text-anchor="middle" font-size="11.5" fill="#475569">写操作不能只靠一次 fetch</text>
+
+  <rect x="504" y="102" width="222" height="70" rx="8" fill="#fff" stroke="#f87171" stroke-width="1.2"/>
+  <text x="615" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">③ 内存 / 电量 / 存储有限</text>
+  <text x="615" y="143" text-anchor="middle" font-size="11.5" fill="#475569">进程随时被系统杀（jetsam/LMK）</text>
+  <text x="615" y="160" text-anchor="middle" font-size="11.5" fill="#475569">内存队列不靠谱，必须落盘</text>
+
+  <rect x="738" y="102" width="226" height="70" rx="8" fill="#fff" stroke="#f87171" stroke-width="1.2"/>
+  <text x="851" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#7f1d1d">④ 多版本长期共存</text>
+  <text x="851" y="143" text-anchor="middle" font-size="11.5" fill="#475569">线上同时有 N / N-1 / N-2</text>
+  <text x="851" y="160" text-anchor="middle" font-size="11.5" fill="#475569">服务端不能删字段、改语义</text>
+
+  <!-- ============ 四层依赖（左） ============ -->
+  <rect x="20" y="200" width="470" height="360" rx="10" fill="#f0f9ff" stroke="#7dd3fc" stroke-width="1.2"/>
+  <text x="36" y="224" font-size="14" font-weight="700" fill="#0c4a6e">决定一：分层（依赖单向，domain 在中间）</text>
+
+  <rect x="60" y="240" width="150" height="52" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="135" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="#0c4a6e">presentation</text>
+  <text x="135" y="280" text-anchor="middle" font-size="11.5" fill="#475569">页面 / 组件 / state</text>
+
+  <rect x="60" y="326" width="150" height="52" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+  <text x="135" y="348" text-anchor="middle" font-size="13" font-weight="700" fill="#14532d">domain</text>
+  <text x="135" y="366" text-anchor="middle" font-size="11.5" fill="#475569">entity / usecase / 幂等键</text>
+
+  <rect x="380" y="326" width="90" height="52" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="425" y="348" text-anchor="middle" font-size="13" font-weight="700" fill="#0c4a6e">data</text>
+  <text x="425" y="366" text-anchor="middle" font-size="11" fill="#475569">repo / cache</text>
+
+  <rect x="60" y="420" width="410" height="50" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.4"/>
+  <text x="265" y="442" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">platform（net / storage / telemetry / config）</text>
+  <text x="265" y="459" text-anchor="middle" font-size="11.5" fill="#64748b">无业务语义，可整体替换</text>
+
+  <!-- arrows -->
+  <line x1="135" y1="292" x2="135" y2="322" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="145" y="312" font-size="11" fill="#475569">依赖</text>
+
+  <line x1="380" y1="352" x2="214" y2="352" stroke="#0369a1" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+  <text x="250" y="344" text-anchor="middle" font-size="11" fill="#0369a1">实现接口（data → domain）</text>
+
+  <line x1="425" y1="380" x2="425" y2="416" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="435" y="402" font-size="11" fill="#475569">使用</text>
+
+  <line x1="135" y1="382" x2="135" y2="416" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="5 4"/>
+  <text x="145" y="404" font-size="11" fill="#dc2626">domain 不许依赖 data / 框架</text>
+
+  <!-- gate -->
+  <rect x="40" y="486" width="430" height="60" rx="8" fill="#fff" stroke="#0369a1" stroke-width="1.2"/>
+  <text x="54" y="506" font-size="12" font-weight="700" fill="#0c4a6e">一行门禁（真跑）：</text>
+  <text x="54" y="524" font-size="11" fill="#334155" font-family="ui-monospace, Menlo, Consolas, monospace">grep -rnE '^import (androidx\.|android\.|okhttp3|retrofit2)' domain/</text>
+  <text x="54" y="540" font-size="11" fill="#64748b">干净 = 0 行；命中 = CI 失败（反例：import okhttp3.OkHttpClient）</text>
+
+  <!-- ============ 三条主线（右） ============ -->
+  <rect x="510" y="200" width="470" height="360" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+  <text x="526" y="224" font-size="14" font-weight="700" fill="#14532d">决定二、三：本地优先的写路径 + 可回退</text>
+
+  <!-- write path -->
+  <rect x="526" y="240" width="132" height="44" rx="8" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+  <text x="592" y="258" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14532d">用户点「赞」</text>
+  <text x="592" y="274" text-anchor="middle" font-size="10.5" fill="#475569">生成幂等键</text>
+
+  <rect x="676" y="240" width="132" height="44" rx="8" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+  <text x="742" y="258" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14532d">outbox 事务</text>
+  <text x="742" y="274" text-anchor="middle" font-size="10.5" fill="#475569">SQLite 落盘 pending</text>
+
+  <rect x="826" y="240" width="132" height="44" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.4"/>
+  <text x="892" y="258" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14532d">UI 立即成功</text>
+  <text x="892" y="274" text-anchor="middle" font-size="10.5" fill="#475569">不等网络</text>
+
+  <line x1="658" y1="262" x2="672" y2="262" stroke="#15803d" stroke-width="1.6" marker-end="url(#arrowGreen)"/>
+  <line x1="808" y1="262" x2="822" y2="262" stroke="#15803d" stroke-width="1.6" marker-end="url(#arrowGreen)"/>
+
+  <rect x="526" y="306" width="432" height="64" rx="8" fill="#fff" stroke="#15803d" stroke-width="1.4"/>
+  <text x="742" y="326" text-anchor="middle" font-size="12.5" font-weight="700" fill="#14532d">后台按 seq 批量发送（同一聚合有序，聚合间并行）</text>
+  <text x="742" y="344" text-anchor="middle" font-size="11" fill="#475569">2xx → sent　｜　5xx / 超时 → 指数退避重试，复用同一幂等键</text>
+  <text x="742" y="360" text-anchor="middle" font-size="11" fill="#475569">400 / 422 → dead（不重试）　｜　409 → 拉最新合并，换新 key 重放</text>
+
+  <line x1="742" y1="284" x2="742" y2="302" stroke="#15803d" stroke-width="1.6" marker-end="url(#arrowGreen)"/>
+  <text x="752" y="298" font-size="10.5" fill="#15803d">进程被杀 / 断网 → 重启后从磁盘恢复</text>
+
+  <!-- rollback -->
+  <rect x="526" y="386" width="432" height="158" rx="8" fill="#fff" stroke="#0369a1" stroke-width="1.4"/>
+  <text x="742" y="408" text-anchor="middle" font-size="13" font-weight="700" fill="#0c4a6e">版本闸门与可退：装出去的那版只能靠这三样收回来</text>
+  <text x="542" y="432" font-size="11.5" fill="#334155">① 版本策略：min_supported / latest / force / store_url（&lt; 1 KB JSON）</text>
+  <text x="542" y="454" font-size="11.5" fill="#334155">② 灰度与开关：rollout_percent=0 停量；outbox.enabled=false 退回直连</text>
+  <text x="542" y="476" font-size="11.5" fill="#334155">③ 强制升级兜底：v &lt; min_supported → 关键接口 426 + 升级页</text>
+  <text x="542" y="498" font-size="11.5" fill="#334155">④ 热修只改方法体 / 文案；改不了 Manifest、权限、新增组件</text>
+  <text x="542" y="522" font-size="11" fill="#64748b">强制升级 = 唯一合法「收回」手段，代价是掉活跃，只在安全/资损时用</text>
+  <text x="542" y="538" font-size="11" fill="#64748b">服务端向下兼容：旧版本还要活 N-2 / 约 8–12 周</text>
+
+  <!-- ============ 底部：三条判据 ============ -->
+  <rect x="20" y="576" width="960" height="264" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+  <text x="36" y="600" font-size="14" font-weight="700" fill="#92400e">三条可以当场验的判据（本节的四条主线都落在这三句话上）</text>
+
+  <rect x="36" y="614" width="300" height="102" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="186" y="636" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">判据 1：分层能不能换数据源</text>
+  <text x="186" y="658" text-anchor="middle" font-size="11.5" fill="#475569">不碰 UI 就能换数据源（mock → 真实）</text>
+  <text x="186" y="676" text-anchor="middle" font-size="11.5" fill="#475569">domain 单测不需要网络与数据库</text>
+  <text x="186" y="698" text-anchor="middle" font-size="11" fill="#64748b">门禁：domain 0 条违规 import</text>
+
+  <rect x="350" y="614" width="300" height="102" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="500" y="636" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">判据 2：杀进程后还能不能重建</text>
+  <text x="500" y="658" text-anchor="middle" font-size="11.5" fill="#475569">能重建的才是缓存（内存、Caches、LRU）</text>
+  <text x="500" y="676" text-anchor="middle" font-size="11.5" fill="#475569">不能重建的必须落 SQLite / Keychain</text>
+  <text x="500" y="698" text-anchor="middle" font-size="11" fill="#64748b">待发队列属于后者：重启后 pending 还在</text>
+
+  <rect x="664" y="614" width="300" height="102" rx="8" fill="#fff" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="814" y="636" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">判据 3：能不能不发版关掉它</text>
+  <text x="814" y="658" text-anchor="middle" font-size="11.5" fill="#475569">决策点在 usecase → 开关是一个参数</text>
+  <text x="814" y="676" text-anchor="middle" font-size="11.5" fill="#475569">散在 200 个页面 → 灰度退化成发版</text>
+  <text x="814" y="698" text-anchor="middle" font-size="11" fill="#64748b">开关、版本、灰度都在配置中心在线改</text>
+
+  <text x="36" y="742" font-size="12.5" font-weight="700" fill="#92400e">一张选型表把五种本地介质钉死（容量 × 读写频率 × 是否加密）：</text>
+  <text x="36" y="762" font-size="11.5" fill="#475569">内存缓存（LruCache / NSCache）→ KV（MMKV / SharedPreferences / UserDefaults，明文不放令牌）→</text>
+  <text x="36" y="780" font-size="11.5" fill="#475569">文件（Documents / Caches，Caches 可被系统清）→ SQLite（Room / GRDB，事务 + 索引 + 幂等键）→ 安全存储（Keychain / Keystore）</text>
+  <text x="36" y="804" font-size="11.5" fill="#64748b">实测（远程 Linux 容器，SQLite 3.54.1，WAL）：10,000 条单事务 633 ms；单条提交 980.5 µs/行 vs 每 50 条提交 120.75 µs/行（约 8 倍）</text>
+  <text x="36" y="822" font-size="11.5" fill="#64748b">首屏 JS 每多 1 MB 解析执行线性增长：CPU 4× 下本机 277 ms/MB、远程共享 1 核主机 3.4–4.1 s/MB（绝对值随机器变，比例不变）</text>
+  <text x="500" y="596" text-anchor="middle" font-size="0" fill="#fffbeb"> </text>
+</svg>

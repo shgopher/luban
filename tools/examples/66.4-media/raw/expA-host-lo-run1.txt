@@ -1,32 +1,32 @@
 === expA mode=host pings=1000 ===
-create_offer               1.55 ms
-set_local_offer            1.60 ms
-b_set_remote_offer         1.71 ms
-b_set_local_answer         5.36 ms
-a_set_remote_answer        5.45 ms
-ice_connected_a            6.04 ms
-connected_a                8.57 ms
-datachannel_open           9.24 ms
+create_offer             166.90 ms
+set_local_offer          169.58 ms
+b_set_remote_offer       169.70 ms
+b_set_local_answer       170.83 ms
+a_set_remote_answer      170.86 ms
+ice_connected_a          174.59 ms
+connected_a              177.36 ms
+datachannel_open         177.96 ms
 candidates A=map[host:1] B=map[host:1]
-selected  local=host/udp 127.0.0.1:13509 remote=host/udp 127.0.0.1:13500
-RTT seq   count=1000 fail=0 p50=0.181ms p99=5.508ms max=17.934ms avg=0.399ms
-RTT burst count=1000 fail=0 p50=25.068ms p99=25.446ms max=25.449ms avg=19.124ms
+selected  local=host/udp 127.0.0.1:13501 remote=host/udp 127.0.0.1:13508
+RTT seq   count=1000 fail=0 p50=0.086ms p99=9.221ms max=193.150ms avg=0.999ms
+RTT burst count=1000 fail=0 p50=43.096ms p99=110.121ms max=110.122ms avg=50.670ms
 --- timeline ---
-[+    1.58ms] A ice-gathering -> gathering
-[+    2.00ms] A candidate host 127.0.0.1:13509
-[+    2.04ms] A ice-gathering -> complete
-[+    2.05ms] A ICE gathering complete
-[+    5.25ms] B peer-conn -> connecting
-[+    5.34ms] B ice-gathering -> gathering
-[+    5.53ms] A ice-conn -> checking
-[+    5.56ms] A peer-conn -> connecting
-[+    5.64ms] B candidate host 127.0.0.1:13500
-[+    5.67ms] B ice-gathering -> complete
-[+    5.67ms] B ICE gathering complete
-[+    6.03ms] A ice-conn -> connected
-[+    8.54ms] A peer-conn -> connected
-[+    8.63ms] B peer-conn -> connected
-[+    9.16ms] B got datachannel "ping"
-[+    9.23ms] A datachannel open
-[+  111.43ms] selected pair: host/udp 127.0.0.1:13509 -> host/udp 127.0.0.1:13500
-json written: raw/expA-host-lo-run1.json
+[+  166.97ms] A ice-gathering -> gathering
+[+  170.83ms] B ice-gathering -> gathering
+[+  172.54ms] A ice-conn -> checking
+[+  173.52ms] A peer-conn -> connecting
+[+  173.67ms] B peer-conn -> connecting
+[+  174.03ms] A candidate host 127.0.0.1:13501
+[+  174.06ms] A ice-gathering -> complete
+[+  174.06ms] A ICE gathering complete
+[+  174.20ms] B candidate host 127.0.0.1:13508
+[+  174.21ms] B ice-gathering -> complete
+[+  174.21ms] B ICE gathering complete
+[+  174.59ms] A ice-conn -> connected
+[+  177.35ms] A peer-conn -> connected
+[+  177.52ms] B peer-conn -> connected
+[+  177.89ms] B got datachannel "ping"
+[+  177.95ms] A datachannel open
+[+  278.69ms] selected pair: host/udp 127.0.0.1:13501 -> host/udp 127.0.0.1:13508
+json written: /w/expA-host-lo-run1.json

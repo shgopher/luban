@@ -1,0 +1,26 @@
+=== MySQL 8.4.13（mysql:8 镜像，端口 13306）===
+$ mysql -uroot -N -e "SELECT VERSION()"
+8.4.13
+$ mysql -uroot im < code/mysql/schema.sql
+conv_id	last_seq	total
+c1	42	2
+c2	41	1
+conv_id	seq	msg_id	body
+c1	41	m_c1_0041	hello-sync
+c1	42	m_c1_0042	hello-sync-2
+$ mysql -uroot im -e "INSERT INTO messages VALUES (\"c1\", 41, \"m_c1_0041\", \"u1002\", \"hello-sync\", 1797579071391)"
+ERROR 1062 (23000) at line 1: Duplicate entry 'c1-41' for key 'messages.PRIMARY'
+$ mysql -uroot im -e "EXPLAIN SELECT * FROM messages WHERE conv_id=\"c1\" AND seq=41\G"
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: messages
+   partitions: p0
+         type: const
+possible_keys: PRIMARY,uk_conv_msg
+          key: PRIMARY
+      key_len: 138
+          ref: const,const
+         rows: 1
+     filtered: 100.00
+        Extra: NULL

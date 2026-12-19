@@ -1,0 +1,238 @@
+================ 0. 建库建表 ================
+SQL> INSERT INTO party_account(party) VALUES ('商户'),('推广员'),('供应商');
+
+SQL> INSERT INTO split_rule(rule_id,party,bps) VALUES
+  ('R1','商户',8000),('R1','推广员',1000),('R1','供应商',1000),
+  ('R2','商户',8000),('R2','推广员',2000),('R2','供应商',1000);
+
+================ 1. 分账：两笔订单，含余数补齐 ================
+SQL> CALL sp_post_split('O1','R1',100000,200,'2026-12-18');
++----------+------+---------------+-----------+
+| order_no | fee  | distributable | split_sum |
++----------+------+---------------+-----------+
+| O1       | 2000 |         98000 |     98000 |
++----------+------+---------------+-----------+
+
+SQL> CALL sp_post_split('O2','R1',10001,200,'2026-12-19');
++----------+------+---------------+-----------+
+| order_no | fee  | distributable | split_sum |
++----------+------+---------------+-----------+
+| O2       |  200 |          9801 |      9801 |
++----------+------+---------------+-----------+
+
+SQL> SELECT order_no, amount, fee, amount-fee AS distributable, settle_date, status FROM split_order ORDER BY order_no;
++----------+--------+------+---------------+-------------+--------+
+| order_no | amount | fee  | distributable | settle_date | status |
++----------+--------+------+---------------+-------------+--------+
+| O1       | 100000 | 2000 |         98000 | 2026-12-19  | SPLIT  |
+| O2       |  10001 |  200 |          9801 | 2026-12-20  | SPLIT  |
++----------+--------+------+---------------+-------------+--------+
+
+SQL> SELECT order_no, party, bps, amount FROM split_detail ORDER BY order_no, amount DESC;
++----------+-----------+------+--------+
+| order_no | party     | bps  | amount |
++----------+-----------+------+--------+
+| O1       | 商户      | 8000 |  78400 |
+| O1       | 供应商    | 1000 |   9800 |
+| O1       | 推广员    | 1000 |   9800 |
+| O2       | 商户      | 8000 |   7841 |
+| O2       | 供应商    | 1000 |    980 |
+| O2       | 推广员    | 1000 |    980 |
++----------+-----------+------+--------+
+
+SQL> SELECT SUM(amount) AS split_sum FROM split_detail;
++-----------+
+| split_sum |
++-----------+
+|    107801 |
++-----------+
+
+SQL> SELECT party, pending, available, frozen FROM party_account ORDER BY party;
++-----------+---------+-----------+--------+
+| party     | pending | available | frozen |
++-----------+---------+-----------+--------+
+| 供应商    |   10780 |         0 |      0 |
+| 商户      |   86241 |         0 |      0 |
+| 推广员    |   10780 |         0 |      0 |
++-----------+---------+-----------+--------+
+
+================ 2. 结算：T+1 只结到期的 O1 ================
+SQL> CALL sp_settle('2026-12-19');
++-------------+----------------+
+| settle_date | settled_orders |
++-------------+----------------+
+| 2026-12-19  |              1 |
++-------------+----------------+
+
+SQL> SELECT order_no, settle_date, status FROM split_order ORDER BY order_no;
++----------+-------------+---------+
+| order_no | settle_date | status  |
++----------+-------------+---------+
+| O1       | 2026-12-19  | SETTLED |
+| O2       | 2026-12-20  | SPLIT   |
++----------+-------------+---------+
+
+SQL> SELECT party, pending, available, frozen FROM party_account ORDER BY party;
++-----------+---------+-----------+--------+
+| party     | pending | available | frozen |
++-----------+---------+-----------+--------+
+| 供应商    |     980 |      9800 |      0 |
+| 商户      |    7841 |     78400 |      0 |
+| 推广员    |     980 |      9800 |      0 |
++-----------+---------+-----------+--------+
+
+-- O2 未到结算日（2026-12-20），商户待结算 7841 还在 pending，不可提现 --
+================ 3. 提现：复核通过、驳回可退、幂等与余额不足 ================
+SQL> CALL sp_withdraw('W1','WD-1','商户',50000);
++------------------------+
+| result                 |
++------------------------+
+| REVIEW 已冻结 50000    |
++------------------------+
+
+SQL> SELECT party, pending, available, frozen FROM party_account WHERE party='商户';
++--------+---------+-----------+--------+
+| party  | pending | available | frozen |
++--------+---------+-----------+--------+
+| 商户   |    7841 |     28400 |  50000 |
++--------+---------+-----------+--------+
+
+SQL> CALL sp_review_withdraw('W1', 0);
++-----------------------------+
+| result                      |
++-----------------------------+
+| REJECTED 已退回可提现       |
++-----------------------------+
+
+SQL> SELECT withdraw_no, status, amount FROM withdraw_order WHERE withdraw_no='W1';
++-------------+----------+--------+
+| withdraw_no | status   | amount |
++-------------+----------+--------+
+| W1          | REJECTED |  50000 |
++-------------+----------+--------+
+
+SQL> SELECT party, pending, available, frozen FROM party_account WHERE party='商户';
++--------+---------+-----------+--------+
+| party  | pending | available | frozen |
++--------+---------+-----------+--------+
+| 商户   |    7841 |     78400 |      0 |
++--------+---------+-----------+--------+
+
+-- 可退：复核驳回后冻结 50000 已退回 available --
+SQL> CALL sp_withdraw('W1-RETRY','WD-1','商户',50000);
++------------------------------------------------+
+| result                                         |
++------------------------------------------------+
+| DUPLICATE 返回首次结果 W1 REJECTED 50000       |
++------------------------------------------------+
+
+SQL> CALL sp_withdraw('W2','WD-2','商户',50000);
++------------------------+
+| result                 |
++------------------------+
+| REVIEW 已冻结 50000    |
++------------------------+
+
+SQL> CALL sp_review_withdraw('W2', 1);
++-------------------+
+| result            |
++-------------------+
+| PAID 复核通过     |
++-------------------+
+
+SQL> SELECT party, pending, available, frozen FROM party_account WHERE party='商户';
++--------+---------+-----------+--------+
+| party  | pending | available | frozen |
++--------+---------+-----------+--------+
+| 商户   |    7841 |     28400 |      0 |
++--------+---------+-----------+--------+
+
+SQL> CALL sp_review_withdraw('W2', 1);  -- 重复复核
+ERROR 1644 (45000) at line 1: 提现单不是待复核状态，不能重复处理
+退出码=1（预期非 0）
+
+SQL> CALL sp_withdraw('W3','WD-3','商户',30000);  -- 余额不足（可用 28400）
+ERROR 1644 (45000) at line 1: 可提现余额不足
+退出码=1（预期非 0）
+
+SQL> CALL sp_withdraw('W4','WD-4','商户',20000);
++-------------------------+
+| result                  |
++-------------------------+
+| PAID 自动打款 20000     |
++-------------------------+
+
+SQL> SELECT withdraw_no, idem_key, amount, status FROM withdraw_order ORDER BY created_at, withdraw_no;
++-------------+----------+--------+----------+
+| withdraw_no | idem_key | amount | status   |
++-------------+----------+--------+----------+
+| W1          | WD-1     |  50000 | REJECTED |
+| W2          | WD-2     |  50000 | PAID     |
+| W4          | WD-4     |  20000 | PAID     |
++-------------+----------+--------+----------+
+
+SQL> SELECT party, pending, available, frozen FROM party_account ORDER BY party;
++-----------+---------+-----------+--------+
+| party     | pending | available | frozen |
++-----------+---------+-----------+--------+
+| 供应商    |     980 |      9800 |      0 |
+| 商户      |    7841 |      8400 |      0 |
+| 推广员    |     980 |      9800 |      0 |
++-----------+---------+-----------+--------+
+
+================ 4. 失败路径：分账比例超过 100% ================
+SQL> CALL sp_post_split('O3','R2',100000,200,'2026-12-19');  -- 80%+20%+10%=110%
+ERROR 1644 (45000) at line 1: 分账比例合计必须大于 0 且不超过 100%
+退出码=1（预期非 0）
+
+SQL> SELECT COUNT(*) AS o3_orders FROM split_order WHERE order_no='O3';
++-----------+
+| o3_orders |
++-----------+
+|         0 |
++-----------+
+
+================ 5. 汇总核对 ================
+SQL> SELECT SUM(amount) AS order_amount, SUM(fee) AS fee_sum FROM split_order;
++--------------+---------+
+| order_amount | fee_sum |
++--------------+---------+
+|       110001 |    2200 |
++--------------+---------+
+
+SQL> SELECT SUM(amount) AS split_sum FROM split_detail;
++-----------+
+| split_sum |
++-----------+
+|    107801 |
++-----------+
+
+SQL> SELECT SUM(pending+available+frozen) AS account_total FROM party_account;
++---------------+
+| account_total |
++---------------+
+|         37801 |
++---------------+
+
+SQL> SELECT SUM(amount) AS total_assets,
+       (SELECT SUM(amount) FROM withdraw_order WHERE status='PAID') AS paid_withdraw,
+       SUM(amount) - (SELECT SUM(amount) FROM withdraw_order WHERE status='PAID') AS expected_left
+     FROM split_detail;
++--------------+---------------+---------------+
+| total_assets | paid_withdraw | expected_left |
++--------------+---------------+---------------+
+|       107801 |         70000 |         37801 |
++--------------+---------------+---------------+
+
+SQL> SELECT p.party, COALESCE(a.pending,0) AS pending, COALESCE(a.available,0) AS available
+     FROM (SELECT DISTINCT party FROM split_detail) p
+     LEFT JOIN party_account a ON a.party=p.party ORDER BY p.party;
++-----------+---------+-----------+
+| party     | pending | available |
++-----------+---------+-----------+
+| 供应商    |     980 |      9800 |
+| 商户      |    7841 |      8400 |
+| 推广员    |     980 |      9800 |
++-----------+---------+-----------+
+
+ALL CHECKS PASSED

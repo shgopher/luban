@@ -7,7 +7,7 @@ import (
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Println("usage: exp_a|exp_b|exp_d|exp_c")
+		fmt.Println("usage: exp_a|exp_b|exp_c|exp_d|exp_e")
 		return
 	}
 	switch os.Args[1] {
@@ -17,6 +17,8 @@ func main() {
 		expB()
 	case "exp_d":
 		expD()
+	case "exp_e":
+		expE()
 	case "st":
 		stTest()
 	case "dbg":

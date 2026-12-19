@@ -1,0 +1,55 @@
+== 2. 生产版：redis:7.4.12-alpine ==
+== 环境 ==
+Docker version 29.10.2, build 57d3ebd
+sha256:7f7d30b7fdd0
+== 起一个开启 AOF 的 Redis 7.4.12 容器 ==
+redis_version:7.4.12
+== 主流程：同一指纹 fp:9f2c，10 分钟内来了 4 个账号（阈值 3，enforce） ==
+action=pass n=1 accounts=[u1] drift=none
+action=pass n=2 accounts=[u1,u2] drift=none
+action=pass n=3 accounts=[u1,u2,u3] drift=none
+action=gray n=4 accounts=[u1,u2,u3,u4] drift=none
+u1 在窗口内再来一次（同一账号只刷新时间，不重复计数）：
+action=gray n=4 accounts=[u2,u3,u4,u1] drift=none
+窗口滑到 T0+15 分钟（10 分钟前的 4 条记录都过期了）：
+action=pass n=1 accounts=[u1] drift=none
+此时 ZCARD=1 TTL=659
+== 可退：总开关切到 observe 只记 would_gray，不处置 ==
+action=pass n=1 accounts=[u1] drift=none
+action=pass n=2 accounts=[u1,u2] drift=none
+action=pass n=3 accounts=[u1,u2,u3] drift=none
+action=would_gray n=4 accounts=[u1,u2,u3,u4] drift=none
+切回 enforce，同一指纹再来第 5 个账号：
+action=gray n=5 accounts=[u1,u2,u3,u4,u5] drift=none
+== 失败路径 1：只拿“机型+系统”当指纹，4 台正常设备被并成一个团伙 ==
+action=pass n=1 accounts=[u10] drift=none
+action=pass n=2 accounts=[u10,u11] drift=none
+action=pass n=3 accounts=[u10,u11,u12] drift=none
+action=gray n=4 accounts=[u10,u11,u12,u13] drift=none
+切换指纹规则前清掉 lastfp（否则老设备都会报一次漂移）：
+补上 Canvas 与传感器后（4 台设备各自一个指纹）：
+action=pass n=1 accounts=[u10] drift=none
+action=pass n=1 accounts=[u11] drift=none
+action=pass n=1 accounts=[u12] drift=none
+action=pass n=1 accounts=[u13] drift=none
+== 失败路径 2：改机/刷机后指纹变了，同一账号看起来像新设备 ==
+action=pass n=1 accounts=[u1] drift=fp:9f2c->fp:77aa
+新指纹窗口里只有 u1 自己：ZCARD=1
+== 失败路径 3：不开 AOF，Redis 重启后窗口计数清零 ==
+开启了 AOF 的 luban685-redis，重启前记 3 个账号：
+action=pass n=1 accounts=[u21] drift=none
+action=pass n=2 accounts=[u21,u22] drift=none
+action=pass n=3 accounts=[u21,u22,u23] drift=none
+重启前 ZCARD=3
+重启后 ZCARD=3
+没开 AOF 的 luban685-ephemeral，重启前记 3 个账号：
+action=pass n=1 accounts=[u31] drift=none
+action=pass n=2 accounts=[u31,u32] drift=none
+action=pass n=3 accounts=[u31,u32,u33] drift=none
+重启前 ZCARD=3
+重启后 ZCARD=0
+== 可退：清掉一条被误判的指纹窗口 ==
+误判指纹 EXISTS=0 当前模式 mode=enforce
+== 清理 ==
+luban685 containers: 0
+luban685 volumes: 0

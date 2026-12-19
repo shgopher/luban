@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" role="img" aria-labelledby="title desc">
+  <title id="title">第 62 章 实时计算与流处理：七节关系图</title>
+  <desc id="desc">实时计算与流处理从 Flink 上手到实时数仓的七节关系：62.0 Flink 上手、62.1 流处理模型与时间语义、62.2 窗口与水位线、62.3 状态管理与容错、62.4 Exactly-once 语义、62.5 Flink 与 Kafka Streams、62.6 实时数仓，每个框列出该节一个可复算的关键数字。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 16px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 23px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="660" rx="14"/>
+  <text class="t" x="24" y="42">第 62 章 实时计算与流处理：七节如何连成一条可信链路</text>
+  <text class="st" x="24" y="68">跑通引擎 → 定时间语义 → 切窗口、推水位 → 存状态、扛崩溃 → 输出对齐 → 选引擎 → 拼数仓；每格给出该节一个可复算的数</text>
+
+  <!-- Row 1: 62.0 -> 62.1 -> 62.2 -> 62.3 -->
+  <g>
+    <rect class="card" x="20" y="96" width="222" height="182"/>
+    <text class="num" x="36" y="122">62.0</text>
+    <text class="head" x="36" y="148">Flink 上手</text>
+    <text class="body" x="36" y="174">24 个词，每 5 条存一次档</text>
+    <text class="body" x="36" y="196">崩在第 15 条 → 从 10 恢复</text>
+    <text class="body" x="36" y="218">两轮共处理 29 次</text>
+    <text class="numtext" x="36" y="246">重放 14 条，多算 5 次</text>
+  </g>
+  <path class="line" d="M 242 187 L 256 187"/>
+
+  <g>
+    <rect class="card" x="260" y="96" width="222" height="182"/>
+    <text class="num" x="276" y="122">62.1</text>
+    <text class="head" x="276" y="148">流处理模型与时间语义</text>
+    <text class="body" x="276" y="174">10 条订单事件</text>
+    <text class="body" x="276" y="196">处理时间 2/2/2/2/2</text>
+    <text class="body" x="276" y="218">事件时间 +30s 3/1/1/1/1</text>
+    <text class="numtext" x="276" y="246">+300s 5/2/1/1/1（全进）</text>
+  </g>
+  <path class="line" d="M 482 187 L 496 187"/>
+
+  <g>
+    <rect class="card" x="500" y="96" width="222" height="182"/>
+    <text class="num" x="516" y="122">62.2</text>
+    <text class="head" x="516" y="148">窗口与水位线</text>
+    <text class="body" x="516" y="174">12 条事件 / 10s 滚动窗</text>
+    <text class="body" x="516" y="196">delay=0 2/4/2/2（丢 2）</text>
+    <text class="body" x="516" y="218">delay=5 3/4/2/2（丢 1）</text>
+    <text class="numtext" x="516" y="246">delay=20 4/4/2/2（丢 0）</text>
+  </g>
+  <path class="line" d="M 722 187 L 736 187"/>
+
+  <g>
+    <rect class="card" x="740" y="96" width="240" height="182"/>
+    <text class="num" x="756" y="122">62.3</text>
+    <text class="head" x="756" y="148">状态管理与容错</text>
+    <text class="body" x="756" y="174">两条通道各 8 条，barrier 在第 4 条后</text>
+    <text class="body" x="756" y="196">对齐 A=5 B=3，缓冲 2 条</text>
+    <text class="body" x="756" y="218">非对齐 A=3 B=1 + 在途 4 条</text>
+    <text class="numtext" x="756" y="246">两条路都重放 8 条 → A=8 B=8</text>
+  </g>
+
+  <!-- connector down to row 2 -->
+  <path class="line" d="M 860 278 L 860 316 L 131 316 L 131 352"/>
+
+  <!-- Row 2: 62.4 -> 62.5 -> 62.6 -->
+  <g>
+    <rect class="card" x="20" y="354" width="300" height="182"/>
+    <text class="num" x="36" y="380">62.4</text>
+    <text class="head" x="36" y="406">Exactly-once 语义</text>
+    <text class="body" x="36" y="432">20 条事件，每 5 条一个 checkpoint</text>
+    <text class="body" x="36" y="454">at-least-once 崩在 7 → 22（+2）</text>
+    <text class="body" x="36" y="476">2PC 三种正确时机 → 20/20/20</text>
+    <text class="numtext" x="36" y="504">commit 早于 checkpoint → 25（+5）</text>
+  </g>
+  <path class="line" d="M 320 445 L 344 445"/>
+
+  <g>
+    <rect class="card" x="348" y="354" width="300" height="182"/>
+    <text class="num" x="364" y="380">62.5</text>
+    <text class="head" x="364" y="406">Flink 与 Kafka Streams</text>
+    <text class="body" x="364" y="432">10 个 key / 1000 事件，K1=601</text>
+    <text class="body" x="364" y="454">Flink P=2：932/68；P=4：798/134/34/34</text>
+    <text class="body" x="364" y="476">Kafka P=2：231/769</text>
+    <text class="numtext" x="364" y="504">2→4 迁移 7/10 key，热 key 不拆</text>
+  </g>
+  <path class="line" d="M 648 445 L 672 445"/>
+
+  <g>
+    <rect class="card" x="676" y="354" width="304" height="182"/>
+    <text class="num" x="692" y="380">62.6</text>
+    <text class="head" x="692" y="406">实时数仓</text>
+    <text class="body" x="692" y="432">9 条事件 → 7 个窗口</text>
+    <text class="body" x="692" y="454">upsert：gross 920 / net 720</text>
+    <text class="body" x="692" y="476">append-only：8 行 1120 / 920</text>
+    <text class="numtext" x="692" y="504">差 200 = 旧版本被重复相加</text>
+  </g>
+
+  <text class="note" x="24" y="580">上行是「跑通引擎 → 定时间 → 切窗口 → 存状态」，下行是「输出对齐 → 选引擎 → 拼数仓」。</text>
+  <text class="note" x="24" y="604">62.1 / 62.2 量「何时算完」，62.3 / 62.4 量「崩了还算不算数」，62.6 量「实时与离线对不对得上」。</text>
+  <text class="note" x="24" y="628">七组数字都在 tools/examples/62-overview/main.go 里用固定输入重算一遍，不读文件、不联网、不用随机数。</text>
+</svg>

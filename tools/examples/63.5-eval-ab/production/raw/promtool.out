@@ -1,0 +1,11 @@
+$ docker run --rm --entrypoint promtool -v /tmp/luban635-promtool:/etc/prometheus:ro prom/prometheus:v2.55.1 check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alert.rules.yml
+  SUCCESS: 2 rules found
+
+$ docker run --rm --entrypoint promtool -v /tmp/luban635-promtool:/etc/prometheus:ro prom/prometheus:v2.55.1 check rules /etc/prometheus/alert.rules.yml
+Checking /etc/prometheus/alert.rules.yml
+  SUCCESS: 2 rules found

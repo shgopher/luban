@@ -1,0 +1,52 @@
+## hadoop version
+Hadoop 3.4.1
+Source code repository https://github.com/apache/hadoop.git -r 4d7825309348956336b8f06a08322b78422849b1
+## hdfs put + ls
+Found 1 items
+-rw-r--r--   1 root supergroup         67 2026-12-17 19:10 /input/words.txt
+## fsck
+/input/words.txt 67 bytes, replicated: replication=1, 1 block(s):  OK
+Status: HEALTHY
+ Total blocks (validated):	1 (avg. block size 67 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	1
+## wordcount small
+2026-12-17 19:11:36 INFO  Job:1747 - Job job_1797534569731_0001 running in uber mode : false
+2026-12-17 19:12:10 INFO  Job:1765 - Job job_1797534569731_0001 completed successfully
+2026-12-17 19:12:11 INFO  Job:1772 - Counters: 54
+	File System Counters
+		FILE: Number of bytes read=62
+		FILE: Number of bytes written=619041
+		FILE: Number of read operations=0
+		FILE: Number of large read operations=0
+		FILE: Number of write operations=0
+		HDFS: Number of bytes read=169
+		HDFS: Number of bytes written=36
+		HDFS: Number of read operations=8
+		HDFS: Number of large read operations=0
+		HDFS: Number of write operations=2
+		HDFS: Number of bytes read erasure-coded=0
+		Launched map tasks=1
+		Launched reduce tasks=1
+		Map input records=4
+		Map output records=12
+		Map output bytes=116
+		Map output materialized bytes=62
+		Combine input records=12
+		Combine output records=5
+		Reduce input groups=5
+		Reduce input records=5
+		Reduce output records=5
+		Spilled Records=10
+		Merged Map outputs=1
+		Bytes Read=67
+		Bytes Written=36
+## output
+fast	1
+hello	4
+is	1
+spark	5
+world	1

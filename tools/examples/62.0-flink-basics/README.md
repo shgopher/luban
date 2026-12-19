@@ -2,7 +2,7 @@
 
 [62.0 Flink 上手：DataStream 与 checkpoint](../../../v2/L4-组件与技术/62-实时计算与流处理/62.0-Flink上手.md) 的两层演示。
 
-## 环境（2026-12-12 远程实测）
+## 环境（2026-12-12 远程实测；2026-12-18 本地 Docker 复验）
 
 - 服务器：Ubuntu 24.04.1 LTS（内核 6.8.0-48-generic），x86_64，1 核 / 1.9G 内存
 - Docker 29.10.2
@@ -12,10 +12,11 @@
 - checkpoint / savepoint 落在命名卷 `flink-ckp` 的 `/ckp` 下，两个容器共享
 - 端口只绑回环：`127.0.0.1:8081`（Web UI + REST）；6123 不映射
 - 原理版：Go 1.27.1（标准库，零依赖），macOS 本机 `go build` 通过
+- 2026-12-18 复验：本地 macOS arm64 / Docker Desktop（8 核 / 4G）用同一脚本跑通：`checkpoints` 回显 `completed: 4, failed: 0`，`chk-4/_metadata` 5843 B，恢复日志 `dataBytes=3910`，savepoint 恢复与三条失败路径原文一致（JobID、计数、checkpoint 编号随运行变化）
 
 ## 为什么作业用 Java 而不是 Go
 
-Flink **没有 Go API**，官方接口只有 Java/Scala、Python（PyFlink）、SQL 四套。按全书「Go 优先、宿主语言例外」的约定，这里用 Flink 的主语言 Java：作业 35 行，正文逐行解释；Go 只用来写原理版，把「状态 + 位点一起存档」的骨架手写一遍。
+Flink **没有 Go API**，官方接口只有 Java/Scala、Python（PyFlink）、SQL 四套。按全书「Go 优先、宿主语言例外」的约定，这里用 Flink 的主语言 Java：作业 53 行（含注释），正文逐行解释；Go 只用来写原理版（135 行，含注释），把「状态 + 位点一起存档」的骨架手写一遍。
 
 试过 PyFlink（Python 那套），没采用：官方镜像不带 Python，要自己装 `apache-flink` 一整包依赖（镜像大一圈），每个 TaskManager 还要额外起一个 Python worker；这台 1 核 1.9G 的机器上它把 TaskManager 拖到心跳超时。Java 作业的运行时开销小得多，也更接近生产写法。
 
@@ -31,7 +32,7 @@ Flink **没有 Go API**，官方接口只有 Java/Scala、Python（PyFlink）、
 | `principle/main.go` + `go.mod` | 原理版：Go 手写「状态 + 位点」快照与恢复，含崩溃与无快照对照 |
 | `principle-raw.txt` | 原理版四段真实输出 |
 | `data/words.txt` | 24 行输入（四个词各 6 次），原理版读它 |
-| `raw.txt` | 生产版真实回显（五步 + 三条失败路径原文） |
+| `raw.txt` | 生产版一次完整跑的真实回显（五步 + 三条失败路径原文）；正文引用的是 `logs/raw-all.log` 里同脚本另一次运行（JobID、计数、checkpoint 编号每次都会变） |
 | `logs/` | 远端拉回来的原始日志，`raw.txt` 由它摘录 |
 
 ## 原理版怎么跑

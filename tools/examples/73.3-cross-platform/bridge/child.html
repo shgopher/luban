@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>channel child</title>
+<script>
+// 子页面：收到父页面的 ping，就把同样的 seq 回传；业务载荷原样回显
+window.addEventListener('message', (ev) => {
+  const d = ev.data;
+  if (d && typeof d === 'object' && 'seq' in d) {
+    ev.source.postMessage({ ack: d.seq, payload: d.payload }, '*');
+  }
+});
+</script>

@@ -1,0 +1,150 @@
+== 0. 环境 ==
+PostgreSQL 16.16
+
+== 1. 建表并写入 5 张凭证（与原理版同一组数据）==
+ voucher_no | debit | credit 
+------------+-------+--------
+ V001       | 10000 |  10000
+ V002       | 50000 |  50000
+ V003       |   300 |    300
+ V004       |   120 |    120
+ V005       |  2000 |   2000
+(5 rows)
+
+
+== 2. 期末余额表（与原理版同一组数字）==
+ account_no |     name     | kind | balance 
+------------+--------------+------+---------
+ ACC-1001   | 库存现金     | 资产 |   16000
+ ACC-1002   | 存放央行款项 | 资产 |    7000
+ ACC-1101   | 客户贷款     | 资产 |   50000
+ ACC-2001   | 客户存款     | 负债 |   62700
+ ACC-2002   | 应付结算款   | 负债 |     120
+ ACC-3001   | 实收资本     | 权益 |   10000
+ ACC-3002   | 未分配利润   | 权益 |       0
+ ACC-4001   | 手续费收入   | 收入 |     300
+ ACC-5001   | 利息支出     | 费用 |     120
+(9 rows)
+
+
+== 3. 科目树汇总（父 = 子之和）==
+ code |    name    | rollup | children_sum | ok 
+------+------------+--------+--------------+----
+ 1000 | 资产       |  73000 |        73000 | t
+ 2000 | 负债       |  62820 |        62820 | t
+ 3000 | 所有者权益 |  10000 |        10000 | t
+ 4000 | 收入       |    300 |          300 | t
+ 5000 | 费用       |    120 |          120 | t
+(5 rows)
+
+
+== 4. 试算平衡（期末余额口径）==
+ debit_total | credit_total | diff 
+-------------+--------------+------
+       73120 |        73120 |    0
+(1 row)
+
+
+== 5. 失败路径 1：不平衡凭证 V006 被延迟约束拒绝 ==
+ERROR:  凭证 V006 借贷不平或为空：借 500 ≠ 贷 400
+CONTEXT:  PL/pgSQL function check_voucher_balanced() line 10 at RAISE
+退出码=1（预期非 0）
+ vouchers | entries | acc_2001 
+----------+---------+----------
+        5 |      10 |    62700
+(1 row)
+
+
+== 6. 失败路径 2：同一业务单号 PAY-001 重复提交 ==
+ERROR:  duplicate key value violates unique constraint "voucher_biz_no_key"
+DETAIL:  Key (biz_no)=(PAY-001) already exists.
+CONTEXT:  SQL statement "INSERT INTO voucher(voucher_no, biz_no, biz_date, summary)
+  VALUES (p_voucher_no, p_biz_no, p_biz_date, p_summary)"
+PL/pgSQL function post_voucher(character varying,character varying,date,character varying,jsonb) line 5 at SQL statement
+退出码=1（预期非 0）
+ vouchers | entries 
+----------+---------
+        5 |      10
+(1 row)
+
+
+== 7. 日终批量：在 2_trial 中断，重跑从检查点续跑（幂等）==
+ERROR:  注入故障：2_trial 试算平衡 中断（检查点留在 running）
+CONTEXT:  PL/pgSQL function run_eod(date) line 27 at RAISE
+退出码=1（预期非 0）
+-- 中断后的检查点 --
+   step    | status  
+-----------+---------
+ 1_gl_post | done
+ 2_trial   | running
+(2 rows)
+
+ gl_daily_rows 
+---------------
+             7
+(1 row)
+
+
+-- 重跑（跳过已完成步骤，继续剩余步骤）--
+NOTICE:  跳过 1_gl_post（上次已完成）
+CALL
+-- 再跑一遍（全部跳过；总账不发生翻倍）--
+NOTICE:  跳过 1_gl_post（上次已完成）
+NOTICE:  跳过 2_trial（上次已完成）
+NOTICE:  跳过 3_tree（上次已完成）
+NOTICE:  跳过 4_recon（上次已完成）
+NOTICE:  跳过 5_report（上次已完成）
+CALL
+ gl_daily_rows |  dr   |  cr   
+---------------+-------+-------
+             7 | 62420 | 62420
+(1 row)
+
+   step    | status 
+-----------+--------
+ 1_gl_post | done
+ 2_trial   | done
+ 3_tree    | done
+ 4_recon   | done
+ 5_report  | done
+(5 rows)
+
+  biz_date  | debit_total | credit_total | diff 
+------------+-------------+--------------+------
+ 2026-12-18 |       73120 |        73120 |    0
+(1 row)
+
+
+== 8. 失败路径 3：偷偷改余额 100 元，总分核对报差额 ==
+ gl_code | gl_bal | detail_bal | diff 
+---------+--------+------------+------
+ 2001    |  62700 |      62800 | -100
+(1 row)
+
+
+
+== 9. 可退：冲正一张错账（不删不改原凭证） ==
+ account_no | balance 
+------------+---------
+ ACC-2001   |   62700
+ ACC-4001   |     300
+(2 rows)
+
+ post_voucher 
+--------------
+ 
+(1 row)
+
+ account_no | balance 
+------------+---------
+ ACC-2001   |   62800
+ ACC-4001   |     200
+(2 rows)
+
+ vouchers | entries 
+----------+---------
+        6 |      12
+(1 row)
+
+
+done

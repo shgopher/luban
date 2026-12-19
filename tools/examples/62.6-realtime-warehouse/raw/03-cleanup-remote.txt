@@ -1,0 +1,16 @@
+spawn ssh -o StrictHostKeyChecking=no -o ConnectTimeout=20 root@189.24.91.75 docker rm -f luban626-ch; rm -rf /root/luban626-20261218; echo "===AFTER==="; docker ps -a --filter name=luban626 --format "{{.Names}}"; echo "CONTAINER_LEFT_CHECK=$?"; test -e /root/luban626-20261218 && echo DIR_LEFT || echo DIR_GONE; echo "===ALL_CONTAINERS==="; docker ps -a --format "{{.Names}}"
+luban626-ch
+===AFTER===
+CONTAINER_LEFT_CHECK=0
+DIR_GONE
+===ALL_CONTAINERS===
+luban621-tm
+luban621-jm
+optimistic_banzai
+luban622-jobmanager
+v62-taskmanager
+v62-jobmanager
+luban622-taskmanager
+luban623-tm
+luban623-jm
+EXIT=0

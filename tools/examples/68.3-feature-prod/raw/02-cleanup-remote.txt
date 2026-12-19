@@ -1,0 +1,14 @@
+# 远程环境与清理回显（只删本轮创建的 luban683-* 资源，未触碰其他任务容器/网络）
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+Linux 6.8.0-48-generic
+Docker version 29.10.2, build 57d3ebd
+--- before ---
+luban683-redis luban-68.4-redis elated_wu stupefied_kapitsa 
+bridge flink-net host luban11-net-20261216 luban33-net luban551-net luban683-net luban5353-net luban-68.4-net none 
+--- remove ---
+luban683-redis
+luban683-net
+--- after ---
+luban-68.4-redis elated_wu stupefied_kapitsa 
+bridge flink-net host luban11-net-20261216 luban33-net luban551-net luban5353-net luban-68.4-net none 
+ls: cannot access '/root/luban683-20261218': No such file or directory

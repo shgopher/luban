@@ -1,0 +1,28 @@
+go version go1.27.1 linux/arm64
+== 1. 区域内容准入：6 个判定 ==
+  C-100 region=DE age=15 consent=false parental=false → deny (minor_age:16)
+  C-100 region=DE age=17 consent=false parental=false → allow (ok)
+  C-200 region=US-UT age=25 consent=false parental=false → deny (region_block:gambling)
+  C-200 region=US-NY age=25 consent=false parental=false → allow (ok)
+  C-300 region=SAN-01 age=25 consent=false parental=false → deny (sanctions:SAN-01)
+  C-400 region=US age=25 consent=false parental=false → deny (data_localization)
+  C-400 region=US age=25 consent=true parental=false → allow (ok)
+  C-500 region=US age=11 consent=false parental=false → deny (minor_age:13)
+  C-500 region=US age=11 consent=false parental=true → allow (ok)
+== 2. 下架流程：收到 → 核验 → 存证 → 限制 → 通知 → 申诉 → 恢复 ==
+  收到 TK-001 due=12-19 10:00
+  12-18 11:00 TK-001 validated（validate）
+  12-18 12:00 TK-001 evidence_preserved（preserve_evidence）
+  12-18 16:00 TK-001 restricted（restrict）
+  12-18 16:05 TK-001 notified（notify）
+  17:00 TK-001 拒：状态 notified 不允许事件 validated
+  限制期间 C-600/DE 判定：deny (takedown)
+  12-19 10:00 TK-001 appeal_open（appeal）
+  12-19 11:00 TK-001 under_review（start_review）
+  12-19 16:00 TK-001 restored（restore）
+  恢复后 C-600/DE 判定：allow (ok)
+  历史：[received->validated validated->evidence_preserved evidence_preserved->restricted restricted->notified notified->appeal_open appeal_open->under_review under_review->restored]
+== 3. SLA：超过 24 小时仍未处置 → overdue ==
+  TK-002 在 12-19 16:00 检查 overdue=true
+== 4. 可退开关：policy mode enforce → observe（只记不拦）==
+  C-100/DE age=15 observe → allow (observe: would deny (minor_age:16))

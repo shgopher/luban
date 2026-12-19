@@ -1,0 +1,20 @@
+=== Kafka 4.3.2：SASL/PLAIN + StandardAuthorizer ACL 实测 ===
+Created topic secure-orders.
+--- 无凭据访问（预期超时/无法完成 SASL 握手） ---
+Error while executing topic command : Timed out waiting for a node assignment. Call: listTopics
+[2026-12-17 17:59:36,298] ERROR org.apache.kafka.common.errors.TimeoutException: Timed out waiting for a node assignment. Call: listTopics
+--- 错误密码（预期 SaslAuthenticationException） ---
+org.apache.kafka.common.errors.SaslAuthenticationException: Authentication failed: Invalid username or password
+[2026-12-17 17:59:38,091] ERROR org.apache.kafka.common.errors.SaslAuthenticationException: Authentication failed: Invalid username or password
+--- admin 写入一条消息 ---
+--- 仅授予 alice 对 secure-orders 的 Read 和 group 的 Read ---
+Acl (pattern=ResourcePattern(resourceType=TOPIC, name=secure-orders, patternType=LITERAL), entry=(principal=User:alice, host=*, operation=READ, permissionType=ALLOW)) already exists.
+Acl (pattern=ResourcePattern(resourceType=GROUP, name=*, patternType=LITERAL), entry=(principal=User:alice, host=*, operation=READ, permissionType=ALLOW)) already exists.
+--- alice 消费（预期成功读到 hello-secure） ---
+hello-secure
+Processed a total of 1 messages
+--- alice 生产（预期被拒绝：无 Write 权限） ---
+org.apache.kafka.common.errors.ClusterAuthorizationException: Cluster authorization failed.
+org.apache.kafka.common.errors.ClusterAuthorizationException: Cluster authorization failed.
+--- bob 消费（预期被拒绝：无 Read 权限） ---
+org.apache.kafka.common.errors.TopicAuthorizationException: Not authorized to access topics: [secure-orders]

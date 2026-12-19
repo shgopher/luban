@@ -1,0 +1,12 @@
+== 阶段 B：quota=on（t-001 并发 2 / 10 rps，t-002 t-003 并发 3 / 50 rps），同样 15s 压测，取第 10s 的 10s 窗口 ==
+  QPS（成功请求/秒）: t-001=8.888  t-002=4.888  t-003=4.777
+  错误率（非200占比）: t-001=0.981  t-002=0.000  t-003=0.000
+  P99 延迟（秒，成功请求）: t-001=0.080  t-002=0.095  t-003=0.064
+  阶段成本（分，10s 增量）: t-001=26.664  t-002=14.665  t-003=14.332
+  成本占比: t-001=0.479  t-002=0.263  t-003=0.257
+  -- 告警规则状态（/api/v1/rules）--
+    TenantP99TooHigh state=inactive
+    TenantErrorRateHigh state=inactive
+    TenantCostShareHigh state=inactive
+  -- 429 拒绝计数（t-001 被限流，其他租户没有被限流）--
+http_requests_total{tenant="t-001",status="429"} 7254

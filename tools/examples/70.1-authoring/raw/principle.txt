@@ -1,0 +1,11 @@
+创建草稿 id=1 status=draft visibility=private v1 AI=true label="AI生成内容"
+10 并发编辑 expectedVersion=1：成功=1 冲突=9 当前版本=v2 版本数=2
+尝试清除 AI 标识：被拒绝（AI 标识不可修改或清除），label 仍为 "AI生成内容"
+已发布内容编辑后：status=editing_review visibility=private v2 公开可见=false 作者可见=true
+复核通过：affected=1 status=published visibility=public 公开可见=true
+定时发布：未到期扫描=0 到期 10 并发成功=1 status=published 事件=3
+删除：第一次 affected=1 第二次 affected=0 status=deleted 公开可见=false
+发布事件：
+  publish_scheduled content=2 v1
+  publish_reapprove content=2 v2
+  publish_scheduled content=3 v1

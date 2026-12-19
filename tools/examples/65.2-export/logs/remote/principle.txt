@@ -1,0 +1,12 @@
+$ go version
+go version go1.27.1 darwin/arm64
+$ go run ./export
+offset 跳过前 10 行取 5 行：[9 10 11 12]
+keyset id>10 且 id<=12：    [11 12]
+$ go run ./shred
+shred 后读 t-002（含备份副本）：cipher: message authentication failed
+t-001 DEK 指纹=c9f8fc19 照常解密：alice@a.example err=<nil>（t-002 包裹记录已删=true）
+$ go run ./nonce
+C1 xor C2 = 00000000000000080909
+P1 xor P2 = 00000000000000080909
+两者相等 = true（GCM 不报错）

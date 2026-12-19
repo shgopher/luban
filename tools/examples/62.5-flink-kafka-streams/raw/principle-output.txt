@@ -1,0 +1,33 @@
+go version go1.27.1 linux/amd64
+总事件 1000；Flink maxParallelism=8；Kafka 分区数 = 并行度
+
+key  events hash        kg  flink-p2 flink-p4 kafka-p2 kafka-p4
+K1   601    401512545   1   0        0        1        1       
+K2   180    351179688   0   0        0        0        0       
+K3   100    367957307   3   0        1        1        3       
+K4   17     451845402   2   0        1        0        2       
+K5   17     468623021   5   1        2        1        1       
+K6   17     418290164   4   1        2        0        0       
+K7   17     435067783   7   1        3        1        3       
+K8   17     250513974   6   1        3        0        2       
+K9   17     267291593   1   0        0        1        1       
+K10  17     4254713731  3   0        1        1        3       
+
+=== 每个 task 的负载（事件数） ===
+并行度 2（Flink）：task0=932  task1=68  
+并行度 2（Kafka）：task0=231  task1=769  
+并行度 4（Flink）：task0=798  task1=134  task2=34  task3=34  
+并行度 4（Kafka）：task0=197  task1=635  task2=34  task3=134  
+
+=== 从 2 扩到 4：哪些 key 换了 task（Flink 公式） ===
+  K3: task0 -> task1（100 条）
+  K4: task0 -> task1（17 条）
+  K5: task1 -> task2（17 条）
+  K6: task1 -> task2（17 条）
+  K7: task1 -> task3（17 条）
+  K8: task1 -> task3（17 条）
+  K10: task0 -> task1（17 条）
+共 7/10 个 key 迁移；K1 仍是单 task 热点（601 条）
+
+结论：keyBy/分区决定状态归属；扩容只搬 key group/partition，不拆单个热 key。
+      热点 key 的吞吐上限 = 单个 task/partition 的上限，只能靠加盐/两阶段聚合解决。

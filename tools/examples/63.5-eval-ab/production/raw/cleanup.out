@@ -1,0 +1,19 @@
+$ docker compose down --remove-orphans
+ Container production-prometheus-1 Stopping 
+ Container production-prometheus-1 Stopped 
+ Container production-prometheus-1 Removing 
+ Container production-prometheus-1 Removed 
+ Container production-ab-service-1 Stopping 
+ Container production-ab-service-1 Stopped 
+ Container production-ab-service-1 Removing 
+ Container production-ab-service-1 Removed 
+ Container production-redis-1 Stopping 
+ Container production-redis-1 Stopped 
+ Container production-redis-1 Removing 
+ Container production-redis-1 Removed 
+ Network production_default Removing 
+ Network production_default Removed 
+$ ls -d /root/luban635-eval-20261218
+ls: cannot access '/root/luban635-eval-20261218': No such file or directory
+$ docker ps --format '{{.Names}}' | grep -E 'production-|635' || echo 'no 63.5 containers left'
+no 63.5 containers left

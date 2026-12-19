@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="780" viewBox="0 0 1120 780" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="780" fill="#ffffff"/>
+  <text x="560" y="38" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a">70.4 互动计数：状态是真相，计数是派生</text>
+  <text x="560" y="64" text-anchor="middle" font-size="14" fill="#475569">点赞走「状态幂等 → 计数派生」，评论走「两级树 + 游标分页 + 软删 + 审核态」，计数丢失或漂移都能从状态重建</text>
+
+  <!-- Row 1: write path -->
+  <rect x="24" y="96" width="170" height="92" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="109" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">用户点赞 / 取消赞</text>
+  <text x="109" y="152" text-anchor="middle" font-size="12.5" fill="#334155">连点、重复取消、并发</text>
+  <text x="109" y="172" text-anchor="middle" font-size="12.5" fill="#334155">同一请求可能来很多次</text>
+
+  <rect x="228" y="96" width="180" height="92" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="318" y="126" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">API 入口</text>
+  <text x="318" y="150" text-anchor="middle" font-size="12.5" fill="#334155">单用户 / 单 IP 限流防刷</text>
+  <text x="318" y="170" text-anchor="middle" font-size="12.5" fill="#334155">超限 429 或人机校验</text>
+
+  <rect x="446" y="88" width="300" height="108" rx="10" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+  <text x="596" y="116" text-anchor="middle" font-size="16" font-weight="700" fill="#713f12">MySQL：like_state（状态 · 真相）</text>
+  <text x="596" y="140" text-anchor="middle" font-size="12.5" fill="#334155">UNIQUE (user_id, object_id, object_type, action)</text>
+  <text x="596" y="159" text-anchor="middle" font-size="12.5" fill="#334155">state=1 已赞 / state=0 已取消（不删行）</text>
+  <text x="596" y="178" text-anchor="middle" font-size="12.5" fill="#334155">upsert 的 affected rows = 1 / 2 才算新赞</text>
+
+  <rect x="820" y="88" width="276" height="108" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="958" y="116" text-anchor="middle" font-size="15" font-weight="700" fill="#14532d">MySQL：like_counter（计数 · 派生）</text>
+  <text x="958" y="140" text-anchor="middle" font-size="12.5" fill="#334155">object_id, object_type → cnt</text>
+  <text x="958" y="159" text-anchor="middle" font-size="12.5" fill="#334155">低 QPS 与状态同事务 +1</text>
+  <text x="958" y="178" text-anchor="middle" font-size="12.5" fill="#334155">热点改为异步合批，可近似展示</text>
+
+  <line x1="194" y1="142" x2="224" y2="142" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="408" y1="142" x2="442" y2="142" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="746" y1="142" x2="816" y2="142" stroke="#16a34a" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <text x="781" y="128" text-anchor="middle" font-size="11" fill="#166534">affected=1/2</text>
+  <text x="781" y="160" text-anchor="middle" font-size="11" fill="#166534">才 +1 / -1</text>
+
+  <!-- Row 2: read path -->
+  <rect x="446" y="244" width="300" height="96" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+  <text x="596" y="272" text-anchor="middle" font-size="16" font-weight="700" fill="#0c4a6e">Redis：like:bitmap（热内容缓存）</text>
+  <text x="596" y="296" text-anchor="middle" font-size="12.5" fill="#334155">1 用户 1 bit，SETBIT / GETBIT / BITCOUNT</text>
+  <text x="596" y="315" text-anchor="middle" font-size="12.5" fill="#334155">按用户分片抗热 key；只给 top 内容建</text>
+
+  <rect x="836" y="244" width="260" height="96" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="966" y="272" text-anchor="middle" font-size="16" font-weight="700" fill="#1e3a8a">一屏 Feed / 后台列表</text>
+  <text x="966" y="296" text-anchor="middle" font-size="12.5" fill="#334155">20 ~ 1000 个「我赞过吗」</text>
+  <text x="966" y="315" text-anchor="middle" font-size="12.5" fill="#334155">pipeline 批量判定 + MGET 取计数</text>
+
+  <line x1="832" y1="292" x2="750" y2="292" stroke="#2563eb" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <text x="791" y="281" text-anchor="middle" font-size="12" fill="#1d4ed8">批量读</text>
+  <path d="M 446 306 L 368 306 L 368 202" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="380" y="214" text-anchor="start" font-size="12" fill="#334155">冷内容 / 未命中</text>
+  <text x="380" y="231" text-anchor="start" font-size="12" fill="#334155">回源 like_state</text>
+
+  <!-- Rebuild arrows -->
+  <path d="M 596 196 C 596 222, 596 222, 596 244" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrowGreen)"/>
+  <text x="706" y="226" text-anchor="middle" font-size="12" fill="#047857">重建：按状态表重放 / BITCOUNT</text>
+  <path d="M 520 196 C 450 226, 420 226, 420 196" fill="none" stroke="none"/>
+  <path d="M 966 196 L 966 240" stroke="#059669" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrowGreen)"/>
+  <text x="1020" y="223" text-anchor="middle" font-size="12" fill="#047857">重建：COUNT(*)</text>
+
+  <!-- Row 3: comments -->
+  <rect x="24" y="398" width="250" height="112" rx="10" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="149" y="426" text-anchor="middle" font-size="16" font-weight="700" fill="#4c1d95">评论写入：审核态 + 软删</text>
+  <text x="149" y="450" text-anchor="middle" font-size="12.5" fill="#334155">state：1 待审 2 通过 3 拒绝 4 软删</text>
+  <text x="149" y="469" text-anchor="middle" font-size="12.5" fill="#334155">只把 state 置 4，不物理删行</text>
+  <text x="149" y="488" text-anchor="middle" font-size="12.5" fill="#334155">列表永远只差 state=2</text>
+
+  <rect x="322" y="398" width="230" height="112" rx="10" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="437" y="426" text-anchor="middle" font-size="16" font-weight="700" fill="#4c1d95">两级树：root_id / parent_id</text>
+  <text x="437" y="450" text-anchor="middle" font-size="12.5" fill="#334155">顶级评论 root_id=0</text>
+  <text x="437" y="469" text-anchor="middle" font-size="12.5" fill="#334155">回复挂到所属顶级评论下</text>
+  <text x="437" y="488" text-anchor="middle" font-size="12.5" fill="#334155">更深层同 root_id 内翻页</text>
+
+  <rect x="600" y="398" width="300" height="112" rx="10" fill="#faf5ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="750" y="426" text-anchor="middle" font-size="14.5" font-weight="700" fill="#4c1d95">游标分页：(created_at DESC, seq DESC)</text>
+  <text x="750" y="450" text-anchor="middle" font-size="12.5" fill="#334155">下一页带上一页最后一条的游标</text>
+  <text x="750" y="469" text-anchor="middle" font-size="12.5" fill="#334155">seq 是同毫秒的 tiebreaker</text>
+  <text x="750" y="488" text-anchor="middle" font-size="12.5" fill="#334155">索引：idx_object_cursor</text>
+
+  <line x1="274" y1="454" x2="318" y2="454" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="552" y1="454" x2="596" y2="454" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Bottom: operations -->
+  <rect x="24" y="572" width="336" height="112" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="192" y="600" text-anchor="middle" font-size="16" font-weight="700" fill="#7c2d12">失败路径 1：重复或重赞被吃掉</text>
+  <text x="192" y="624" text-anchor="middle" font-size="12.5" fill="#334155">check-then-act 并发重复行（SELECT 再 INSERT）</text>
+  <text x="192" y="643" text-anchor="middle" font-size="12.5" fill="#334155">取消后重赞走 INSERT IGNORE：affected=0</text>
+  <text x="192" y="662" text-anchor="middle" font-size="12.5" fill="#334155">修法：唯一键 + upsert，affected=1/2 才动计数</text>
+
+  <rect x="392" y="572" width="336" height="112" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="560" y="600" text-anchor="middle" font-size="16" font-weight="700" fill="#7c2d12">失败路径 2：计数漂移 / 缓存丢失</text>
+  <text x="560" y="624" text-anchor="middle" font-size="12.5" fill="#334155">like_counter.cnt 与 COUNT(*) 差值超一个窗口</text>
+  <text x="560" y="643" text-anchor="middle" font-size="12.5" fill="#334155">→ 先冻结展示，再按 like_state 重建</text>
+  <text x="560" y="662" text-anchor="middle" font-size="12.5" fill="#334155">Redis bitmap / cnt 同理可重放</text>
+
+  <rect x="760" y="572" width="336" height="112" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="928" y="600" text-anchor="middle" font-size="16" font-weight="700" fill="#064e3b">可退：三条退路，数据不动</text>
+  <text x="928" y="624" text-anchor="middle" font-size="12.5" fill="#334155">① 隐藏点赞数：只显示已赞 / 未赞</text>
+  <text x="928" y="643" text-anchor="middle" font-size="12.5" fill="#334155">② 计数回落 DB：counter_mode=db</text>
+  <text x="928" y="662" text-anchor="middle" font-size="12.5" fill="#334155">③ 特性开关关闭点赞入口</text>
+
+  <text x="560" y="726" text-anchor="middle" font-size="12.5" fill="#64748b">虚线箭头表示「从状态重建派生数据」：状态表永远在，计数与缓存丢了都能重算；状态写入失败宁可让点赞失败</text>
+  <text x="560" y="748" text-anchor="middle" font-size="12.5" fill="#64748b">配套实测与命令：tools/examples/70.4-counter/（principle + production + raw）</text>
+</svg>

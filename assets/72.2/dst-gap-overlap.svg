@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="420" viewBox="0 0 820 420" role="img" aria-labelledby="t d">
+  <title id="t">DST 的两类畸形时间：纽约 2026-03-08 的 gap 与 2026-11-01 的 overlap</title>
+  <desc id="d">上排：2026-03-08 春季拨快，UTC 从 06:30Z 走到 07:00Z 时，纽约本地钟面从 01:30 直接跳到 03:00，02:00 到 03:00 这段墙钟不存在。下排：2026-11-01 秋季拨回，UTC 05:00Z 到 07:00Z 这两小时里，本地钟面 01:00 到 02:00 出现了两次，一次是 EDT，一次是 EST。</desc>
+  <style>
+    .lbl{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:12px;fill:#24292f}
+    .small{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:11px;fill:#57606a}
+    .h{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;font-weight:600;fill:#1f2328}
+    .axis{stroke:#57606a;stroke-width:1.5}
+    .tick{stroke:#8c959f;stroke-width:1}
+    .box{fill:#f6f8fa;stroke:#afb8c1;stroke-width:1}
+    .gap{fill:#ffebe9;stroke:#cf222e;stroke-width:1.5}
+    .dup{fill:#fff8c5;stroke:#9a6700;stroke-width:1.5}
+  </style>
+
+  <rect x="0" y="0" width="820" height="420" fill="#ffffff"/>
+  <text class="h" x="24" y="26">同一条 UTC 轴上，本地钟面怎么跳、怎么重复</text>
+
+  <!-- ================= 上排：春季 gap ================= -->
+  <text class="lbl" x="24" y="58">2026-03-08 春季拨快（这天 23 小时）：本地 02:00 → 03:00，02:00–03:00 不存在</text>
+
+  <!-- 本地读数条 -->
+  <g class="box">
+    <rect x="76" y="72" width="84" height="26"/>
+    <rect x="176" y="72" width="84" height="26"/>
+    <rect x="276" y="72" width="84" height="26"/>
+    <rect x="376" y="72" width="84" height="26"/>
+    <rect x="476" y="72" width="84" height="26"/>
+    <rect x="576" y="72" width="84" height="26"/>
+    <rect x="676" y="72" width="84" height="26"/>
+  </g>
+  <g class="lbl" text-anchor="middle">
+    <text x="118" y="90">01:00</text>
+    <text x="218" y="90">01:30</text>
+    <text x="318" y="90">03:00</text>
+    <text x="418" y="90">03:30</text>
+    <text x="518" y="90">04:00</text>
+    <text x="618" y="90">04:30</text>
+    <text x="718" y="90">05:00</text>
+  </g>
+
+  <!-- 跳跃标记 -->
+  <rect class="gap" x="262" y="70" width="112" height="30" fill="none"/>
+  <text class="small" x="268" y="118" fill="#cf222e">01:30 之后直接跳到 03:00</text>
+
+  <!-- UTC 轴 -->
+  <line class="axis" x1="76" y1="150" x2="760" y2="150"/>
+  <g class="tick">
+    <line x1="118" y1="144" x2="118" y2="156"/>
+    <line x1="218" y1="144" x2="218" y2="156"/>
+    <line x1="318" y1="144" x2="318" y2="156"/>
+    <line x1="418" y1="144" x2="418" y2="156"/>
+    <line x1="518" y1="144" x2="518" y2="156"/>
+    <line x1="618" y1="144" x2="618" y2="156"/>
+    <line x1="718" y1="144" x2="718" y2="156"/>
+  </g>
+  <g class="small" text-anchor="middle">
+    <text x="118" y="170">06:00Z</text>
+    <text x="218" y="170">06:30Z</text>
+    <text x="318" y="170">07:00Z</text>
+    <text x="418" y="170">07:30Z</text>
+    <text x="518" y="170">08:00Z</text>
+    <text x="618" y="170">08:30Z</text>
+    <text x="718" y="170">09:00Z</text>
+  </g>
+  <text class="small" x="76" y="140">UTC</text>
+
+  <line x1="24" y1="196" x2="796" y2="196" stroke="#d8dee4" stroke-width="1"/>
+
+  <!-- ================= 下排：秋季 overlap ================= -->
+  <text class="lbl" x="24" y="228">2026-11-01 秋季拨回（这天 25 小时）：本地 02:00 → 01:00，01:00–02:00 出现两次</text>
+
+  <!-- 重复区底纹：UTC 05:00Z–06:00Z 与 06:00Z–07:00Z 各走一遍本地 01:00–02:00 -->
+  <rect class="dup" x="282" y="242" width="200" height="96" fill="#fff8c5" opacity="0.55"/>
+
+  <g class="box">
+    <rect x="76" y="246" width="84" height="26"/>
+    <rect x="176" y="246" width="84" height="26"/>
+    <rect x="276" y="246" width="84" height="26"/>
+    <rect x="376" y="246" width="84" height="26"/>
+    <rect x="476" y="246" width="84" height="26"/>
+    <rect x="576" y="246" width="84" height="26"/>
+    <rect x="676" y="246" width="84" height="26"/>
+  </g>
+  <g class="lbl" text-anchor="middle">
+    <text x="118" y="264">00:00</text>
+    <text x="218" y="264">00:30</text>
+    <text x="318" y="264">01:00</text>
+    <text x="418" y="264">01:30</text>
+    <text x="518" y="264">01:00</text>
+    <text x="618" y="264">01:30</text>
+    <text x="718" y="264">02:00</text>
+  </g>
+  <g class="small" text-anchor="middle">
+    <text x="318" y="288">EDT −04:00</text>
+    <text x="418" y="288">EDT −04:00</text>
+    <text x="518" y="288">EST −05:00</text>
+    <text x="618" y="288">EST −05:00</text>
+  </g>
+
+  <!-- UTC 轴 -->
+  <line class="axis" x1="76" y1="330" x2="760" y2="330"/>
+  <g class="tick">
+    <line x1="118" y1="324" x2="118" y2="336"/>
+    <line x1="218" y1="324" x2="218" y2="336"/>
+    <line x1="318" y1="324" x2="318" y2="336"/>
+    <line x1="418" y1="324" x2="418" y2="336"/>
+    <line x1="518" y1="324" x2="518" y2="336"/>
+    <line x1="618" y1="324" x2="618" y2="336"/>
+    <line x1="718" y1="324" x2="718" y2="336"/>
+  </g>
+  <g class="small" text-anchor="middle">
+    <text x="118" y="350">04:00Z</text>
+    <text x="218" y="350">04:30Z</text>
+    <text x="318" y="350">05:00Z</text>
+    <text x="418" y="350">05:30Z</text>
+    <text x="518" y="350">06:00Z</text>
+    <text x="618" y="350">06:30Z</text>
+    <text x="718" y="350">07:00Z</text>
+  </g>
+  <text class="small" x="76" y="320">UTC</text>
+
+  <text class="small" x="24" y="392">读法：上面一排是本地钟面读数，下面一排是 UTC 刻度。UTC 一直连续，会跳、会重复的只有本地读数。</text>
+  <text class="small" x="24" y="408">所以瞬时存 UTC 不丢信息，墙钟单独存才会丢：gap 里没有读数，overlap 里一个读数有两个瞬时。</text>
+</svg>

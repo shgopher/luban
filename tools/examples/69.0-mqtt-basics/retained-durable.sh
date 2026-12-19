@@ -5,7 +5,7 @@ set -u
 NAME=mqtt690d
 VOL=mqtt690d-data
 H=127.0.0.1
-P=11883
+P=21883
 
 step() { printf '\n\n======== %s ========\n\n' "$*"; }
 cmd()  { printf '$ %s\n' "$*"; eval "$@" 2>&1; }
@@ -13,7 +13,7 @@ cmd()  { printf '$ %s\n' "$*"; eval "$@" 2>&1; }
 docker rm -f "$NAME" >/dev/null 2>&1
 docker volume rm "$VOL" >/dev/null 2>&1
 
-step "起一台 storage_type=disc 的容器（端口用 11883，不占 1883）"
+step "起一台 storage_type=disc 的容器（端口用 21883，不占 1883）"
 cmd "docker run -d --name $NAME -p $H:$P:1883 -e EMQX_NODE__NAME=emqx@127.0.0.1 -e EMQX_RETAINER__BACKEND__STORAGE_TYPE=disc -v $VOL:/opt/emqx/data emqx/emqx:5.8.4"
 for _ in $(seq 1 90); do docker exec "$NAME" emqx_ctl status >/dev/null 2>&1 && break; sleep 1; done
 cmd "docker exec $NAME emqx_ctl conf show retainer | grep -E 'storage_type|type'"

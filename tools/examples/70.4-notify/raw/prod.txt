@@ -1,0 +1,27 @@
+== 0. 环境 ==
+MySQL=8.4.3 db=ch70_4 表=notification_event_dedup/aggregate/aggregate_actor/inbox/unread_counter/delivery_log
+
+== 1. 事件去重 + 窗口聚合（点赞 / 评论 / 关注） ==
+9 条原始事件 + 1 条重放：接受=9 去重=1
+聚合 type=like events=5 演员数(按人去重)=3 title="u1 等 3 人赞了你的帖子" status=0
+聚合 type=comment events=3 演员数(按人去重)=1 title="u4 评论了你的帖子（3 条）" status=0
+聚合 type=follow events=1 演员数(按人去重)=1 title="u5 关注了你" status=0
+同一人 u1 点赞 3 个事件：actor 行只 1 行，event_cnt=3，演员数仍按 3 人算
+
+== 2. 窗口结束前不送达；到点 10 个 worker 并发只送达一次 ==
+窗口结束前送达=0 到点 10 并发扫描送达=3
+聚合已送达=3 收件箱=3 推送日志=3 未读=3
+inbox#1 u1 等 3 人赞了你的帖子
+inbox#2 u4 评论了你的帖子（3 条）
+inbox#3 u5 关注了你
+
+== 3. 拉取列表后标记已读：未读只减一次 ==
+第一次已读 affected=1 第二次已读 affected=0 未读=2
+
+== 4. 静默时段 23:00-08:00：合并到次日 08:00 送达 ==
+静默事件 deliver_at=2026-12-20 08:00
+23:41 送达=0 次日 08:00 送达=1 未读=3 推送日志总数=4
+
+== 5. 汇总：原始 10 条事件（含重放），实际推送 4 次 ==
+去重表事件=10 接受事件=9 聚合行=4 推送=4
+演员明细 [comment:u4(3) follow:u5(1) follow:u6(1) like:u1(3) like:u2(1) like:u3(1)]

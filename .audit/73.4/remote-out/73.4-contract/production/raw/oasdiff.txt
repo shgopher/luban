@@ -1,0 +1,68 @@
+INSTALL_OK
+oasdiff version 1.46.0
+===breaking
+10 changes: 9 error, 1 warning, 0 info
+error	[request-parameter-became-required] at openapi/v2-breaking.json
+	in API GET /orders
+		the `query` request parameter `limit` became required
+
+error	[response-property-type-changed] at openapi/v2-breaking.json
+	in API GET /orders
+		the `items/items/amount` response's property `type/format` changed from `integer/int64` to `string` for status `200`
+
+error	[response-property-type-changed] at openapi/v2-breaking.json
+	in API GET /orders
+		the `items/items/total` response's property `format` changed from `int32` to `int64` for status `200`
+
+error	[new-required-request-property] at openapi/v2-breaking.json
+	in API POST /orders
+		added the new required request property `idempotency_key`
+
+error	[request-property-enum-value-removed] at openapi/v1.json
+	in API POST /orders
+		removed the enum value `shipped` of the request property `status`
+
+error	[request-property-type-changed] at openapi/v2-breaking.json
+	in API POST /orders
+		the `amount` request property `type/format` changed from `integer/int64` to `string`
+
+error	[response-property-type-changed] at openapi/v2-breaking.json
+	in API GET /orders/{id}
+		the `amount` response's property `type/format` changed from `integer/int64` to `string` for status `200`
+
+error	[response-property-type-changed] at openapi/v2-breaking.json
+	in API GET /orders/{id}
+		the `total` response's property `format` changed from `int32` to `int64` for status `200`
+
+error	[api-path-removed-without-deprecation] at openapi/v1.json
+	in API POST /orders/{id}/cancel
+		API path removed without deprecation
+
+warning	[request-property-removed] at openapi/v1.json
+	in API POST /orders
+		removed the request property `remark`
+
+
+EXIT=0
+===compatible
+4 changes: 4 error, 0 warning, 0 info
+error	[response-property-enum-value-added] at openapi/v2-compatible.json
+	in API GET /orders
+		added the new `refunded` enum value to the `items/items/status` response property for the response status `200`
+		The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+
+error	[response-property-type-changed] at openapi/v2-compatible.json
+	in API GET /orders
+		the `items/items/total` response's property `format` changed from `int32` to `int64` for status `200`
+
+error	[response-property-enum-value-added] at openapi/v2-compatible.json
+	in API GET /orders/{id}
+		added the new `refunded` enum value to the `status` response property for the response status `200`
+		The server may now return a value the previous contract excluded, so a client written against it may not handle the response. If the value set is meant to grow, declare it with x-extensible-enum.
+
+error	[response-property-type-changed] at openapi/v2-compatible.json
+	in API GET /orders/{id}
+		the `total` response's property `format` changed from `int32` to `int64` for status `200`
+
+
+EXIT=0

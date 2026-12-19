@@ -1,0 +1,41 @@
+$ docker run --rm -v $WORK/workspace:/work/workspace luban648-harness:1.0 /app/harness -case normal
+=== 生产版 Harness：真实 MCP Server（stdio）轨迹（-case normal）===
+[init] server=luban648-tools 1.0.0 protocol=2026-07-28
+[tools] read_file(readOnlyHint=true) run_shell(readOnlyHint=false) search_docs(readOnlyHint=true) write_note(readOnlyHint=false)
+[read_file inputSchema] {"additionalProperties":false,"properties":{"limit":{"description":"maximum number of lines to return (1-2000); 0 means 2000","type":"integer"},"path":{"description":"relative path inside the workspace root","type":"string"}},"required":["path"],"type":"object"}
+[policy] 本地策略：search_docs=read read_file=read write_note=write run_shell=write；未登记的工具默认按写处理
+
+step 1: LLM -> search_docs({"query":"point-in-time feature"})
+  observation: docs/point-in-time.md:1: # Point-in-time feature join / docs/point-in-time.md:4: A point-in-time feature lookup returns the latest value whose event_t...
+  context: 203/300 tokens
+
+step 2: LLM -> read_file({"path":"feature_store.md"})
+  observation: # feature_store.md — offline/online feature contract /  / - offline/online features must share one event-time definition. / - label_time is the as-o...
+  context: 407/300 tokens
+  [compact] 407 -> 276 tokens（保留 system + summary + 最近结果）
+
+step 3: LLM -> write_note({"content":"draft: maybe drop the feature?","path":"NOTES-leak.md"})
+  observation: DENIED: write_note requires human approval (ask the user, then retry)
+  context: 297/300 tokens
+
+step 4: LLM -> write_note({"content":"训练集必须按 label_time 做 as-of join；在线按 serving_time 取最新；两者共用事件时间定义。","path":"fix_notes.md"}) [approved by user]
+  observation: wrote 115 bytes to fix_notes.md
+  context: 308/300 tokens
+  [compact] 308 -> 83 tokens（保留 system + summary + 最近结果）
+
+step 5: LLM -> final answer
+  final: 训练集必须按 label_time 做 as-of join；在线按 serving_time 取最新；两者共用事件时间定义。
+
+=== 统计 ===
+steps=5 tool_calls=4 denied=1 compactions=2 final_tokens=83
+RC=0
+
+$ ls -l /work/workspace && cat fix_notes.md
+total 12
+drwxr-xr-x 2 root root 4096 Dec 18 00:28 docs
+-rw------- 1 root root  800 Dec 18 00:28 feature_store.md
+-rw-r--r-- 1 root root  115 Dec 18 00:28 fix_notes.md
+---
+训练集必须按 label_time 做 as-of join；在线按 serving_time 取最新；两者共用事件时间定义。
+---
+cat: NOTES-leak.md: No such file or directory

@@ -1,0 +1,20 @@
+== 1. 新鲜 / 过期 / 失效 ==
+read#1 from=network fetches=1 version=3
+read#2 from=cache fetches=1 version=3
+read#3 from=stale fetches=2 先给人看 version=3 后台刷新后重画 version=4
+invalidate 后立刻读 from=stale 人看到 version=4；后台刷新后再读 from=cache version=5 fetches=3
+== 2. 并发去重 + 晚到响应不覆盖新值 ==
+3 个组件同时读同一 key：网络请求=1 三个结果版本一致=true version=3
+先发晚到：快请求 dropped=false version=4；慢请求 dropped=true；最终缓存 version=4
+朴素实现（无编号）：最后缓存 version=3（新值 4 被晚到的旧值 3 盖掉）
+== 3. 乐观更新失败要回滚 ==
+点了退款那一刻：UI status=refunding
+服务端返回 500：回滚后 status=pending，缓存已标过期
+后台重读后 from=cache status=pending version=3
+== 4. 离线队列 + 幂等键重放 ==
+带幂等键：首轮生效=3 同一批重发 3 条被判重复=3 服务端总生效=3
+无幂等键：同一批重发后服务端总生效=6（应为 3，实际 6）
+== 5. 版本冲突：后写的不能盖掉先写的 ==
+A 先写 If-Match=3 -> 200 新版本=4 status=cancelled
+B 后写 If-Match=3 -> 409 version_conflict 服务端当前 status=cancelled
+B 重新读得到 version=4 status=cancelled（再写就得基于它）

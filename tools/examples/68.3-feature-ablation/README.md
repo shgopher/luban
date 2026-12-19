@@ -7,6 +7,8 @@ cd tools/examples/68.3-feature-ablation
 go run .
 ```
 
+远程验证环境：Ubuntu 24.04.1 LTS（Linux 6.8.0-48-generic x86_64）/ Docker 29.10.2 / `golang:1.27.1-bookworm`（`go1.27.1 linux/amd64`），`--network none` 断网运行；`gofmt -l .` 无输出、`go vet ./...` 通过。完整回显见 [raw/01-remote-go1271.txt](raw/01-remote-go1271.txt)。
+
 输出节选：
 
 ```text

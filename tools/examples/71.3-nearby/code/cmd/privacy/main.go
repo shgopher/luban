@@ -10,7 +10,9 @@ import (
 	"math"
 	"math/rand"
 
+	"runtime"
 	"s703/internal/geoform"
+	"time"
 )
 
 const (
@@ -211,7 +213,7 @@ func trilaterate(kLat, kLng, dist []float64) (float64, float64) {
 
 func main() {
 	fmt.Println("# 实测 C：位置隐私的三角定位量化")
-	fmt.Println("# 环境：macOS arm64 / Apple M1 / Go 1.27.1 / 2026-11-21（纯计算，无外部服务）")
+	fmt.Printf("# 环境：%s/%s / %s / %s（纯计算，无外部服务）\n", runtime.GOOS, runtime.GOARCH, runtime.Version(), time.Now().Format("2006-01-02"))
 	fmt.Printf("# 目标真实位置：北京 (%.6f, %.6f)（WGS84）；距离公式 haversine R=6371 km\n", targetLat, targetLng)
 	fmt.Println()
 
@@ -282,7 +284,10 @@ func main() {
 	fmt.Println("\n## ③ 距离分档 + 坐标抖动（同一抖动 epoch，三个「朋友」看到同一抖动位置）")
 	fmt.Println("| 抖动半径 r | 平均定位面积 | 平均质心误差 | 平均最近可行距离 | 最大质心误差 | 空解次数 |")
 	fmt.Println("|---|---|---|---|---|---|")
-	type jr struct{ area, err, nearest, maxErr float64; empty int }
+	type jr struct {
+		area, err, nearest, maxErr float64
+		empty                      int
+	}
 	var jitters []struct {
 		r  float64
 		jr jr

@@ -1,0 +1,59 @@
+# 两条失败路径的原始回显（Next.js 14.2.3）
+#
+# 环境：Docker 容器 luban731-node / Debian 12 / Node v22.24.0 / npm 10.9.9 / 1 核 1968 MB
+# 命令都在容器内执行：docker exec -it luban731-node bash -lc 'cd /app/next-app && ...'
+# 做法：改一处 -> npx next build -> 抄回显 -> 用备份还原（cp /root/client.bak、/root/isr.bak）
+
+## 失败路径 A：在 'use client' 组件里 import 'node:fs'
+#
+# 改动（app/client/page.js 第 3 行加一行）：
+#   import { useEffect, useState } from 'react';
+# + import fs from 'node:fs';   // 失败路径 A：在客户端组件里碰 Node 内置模块
+#
+# $ npx next build 2>&1 | tail -20
+
+Module build failed: UnhandledSchemeError: Reading from "node:fs" is not handled by plugins (Unhandled scheme).
+Webpack supports "data:" and "file:" URIs by default.
+You may need an additional plugin to handle "node:" URIs.
+    at /app/next-app/node_modules/next/dist/compiled/webpack/bundle5.js:28:401757
+    at Hook.eval [as callAsync] (eval at create (/app/next-app/node_modules/next/dist/compiled/webpack/bundle5.js:13:28858), <anonymous>:6:1)
+    at Hook.CALL_ASYNC_DELEGATE [as _callAsync] (/app/next-app/node_modules/next/dist/compiled/webpack/bundle5.js:13:26012)
+    at Object.processResource (/app/next-app/node_modules/next/dist/compiled/webpack/bundle5.js:28:401682)
+    at processResource (/app/next-app/node_modules/next/dist/compiled/webpack/loader-runner/LoaderRunner.js:1:5308)
+    at iteratePitchingLoaders (/app/next-app/node_modules/next/dist/compiled/webpack/loader-runner/LoaderRunner.js:1:4667)
+    at runLoaders (/app/next-app/node_modules/next/dist/compiled/webpack/loader-runner/LoaderRunner.js:1:8590)
+    at NormalModule._doBuild (/app/next-app/node_modules/next/dist/compiled/webpack/bundle5.js:28:401544)
+    at NormalModule.build (/app/next-app/node_modules/next/dist/compiled/webpack/bundle5.js:28:403572)
+
+Import trace for requested module:
+node:fs
+./app/client/page.js
+
+> Build failed because of webpack errors
+
+## 失败路径 B：在 ISR 页面里读 Cookie（不报错，但模式变了）
+#
+# 改动（app/isr/page.js）：
+#   import { makeItems, ItemList } from '../items.js';
+# + import { cookies } from 'next/headers';   // 失败路径 B：读请求头
+#   export const revalidate = 60;              // 这行还在，但已经不起作用
+#   export default function Page() {
+# +   const sid = cookies().get('sid')?.value ?? '-';
+#     const items = makeItems(100);
+#
+# $ npx next build（改之前，同样四个路由）
+
+├ ○ /client                              457 B          87.4 kB
+├ ƒ /dynamic                             148 B          87.1 kB
+└ ○ /isr                                 148 B          87.1 kB
+
+# $ npx next build（改之后，只多了那一行 cookies()）
+
+├ ○ /client                              457 B          87.4 kB
+├ ƒ /dynamic                             148 B          87.1 kB
+└ ƒ /isr                                 148 B          87.1 kB
+
+# 结论：○ 变 ƒ。`revalidate = 60` 还写在文件里，但这一页已经是「每次请求现算」，
+# 静态缓存与 ISR 的 60 秒窗口都不再生效——读 Cookie 意味着同一 URL 对不同人给不同内容。
+#
+# 还原：cp /root/isr.bak /app/isr/page.js && npx next build（回到 7 个静态页、/isr 为 ○）

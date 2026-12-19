@@ -1,0 +1,75 @@
+=== 1) MULTI / EXEC：命令排队后按顺序执行，但不支持回滚 ===
+--- MULTI 后 INCR 两次（QUEUED，EXEC 返回两项结果）---
+OK
+QUEUED
+QUEUED
+2
+3
+--- MULTI 入队后 DISCARD 取消 ---
+OK
+QUEUED
+OK
+0
+--- 运行时错误：SET 成功、INCR 对非整数报错、后面的 SET 仍执行（不回滚）---
+OK
+QUEUED
+QUEUED
+QUEUED
+OK
+ERR value is not an integer or out of range
+
+OK
+yes
+
+=== 2) WATCH + MULTI：被其他客户端改动则 EXEC 返回 nil（乐观锁） ===
+--- A 先 WATCH balance，B 在 EXEC 前把 balance 改成 999 ---
+B SET balance 999 -> OK
+A WATCH 会话输出（WATCH=OK，MULTI=OK，INCR=QUEUED，EXEC 空行=nil）：
+OK
+OK
+QUEUED
+
+最终 balance=999（A 的 INCR 未生效）
+
+=== 3) Lua EVAL：单线程内原子执行，用于幂等/比较后扣减 ===
+--- 第一次带请求 id 执行 ---
+CREATED:req1-value
+--- 同一个 id 重放（不同参数）：返回已有值，不覆盖 ---
+EXISTING:req1-value
+--- 秒杀式比较并扣减：库存 10，连续扣 3、扣 2 ---
+EVAL 扣 3 -> 7
+EVAL 扣 2 -> 5
+stock=5
+--- SCRIPT LOAD + EVALSHA 复用脚本缓存 ---
+sha=d3c21d0c2b9c...
+EVALSHA stock -> 5
+
+=== 4) ACL：按用户限制命令与 key 前缀 ===
+app ACL WHOAMI -> app
+app GET cache:user:1 -> alice
+app SET cache:user:2 -> OK
+app GET secret:pay:1 -> NOPERM No permissions to access a key
+
+app DEL cache:user:1 -> NOPERM User app has no permissions to run the 'del' command
+
+错误密码 AUTH -> AUTH failed: WRONGPASS invalid username-password pair or user is disabled.
+NOAUTH Authentication required.
+
+未认证默认用户 -> NOAUTH Authentication required.
+
+--- ACL LIST app 规则 ---
+user app on sanitize-payload #46400f642c99584e51b14031f875ca9b7b33ccf94ff8d7657197a5bac06f4ffb ~cache:* resetchannels -@all +acl|whoami +get +set -del
+--- ACL GETUSER app ---
+flags
+on
+sanitize-payload
+passwords
+46400f642c99584e51b14031f875ca9b7b33ccf94ff8d7657197a5bac06f4ffb
+commands
+-@all +acl|whoami +get +set -del
+keys
+~cache:*
+channels
+
+selectors
+

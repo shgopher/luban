@@ -1,0 +1,18 @@
+## dfs.blocksize
+134217728
+## fsck io-input
+/input/io-input.txt 7200000 bytes, replicated: replication=1, 1 block(s):  OK
+Status: HEALTHY
+ Total blocks (validated):	1 (avg. block size 7200000 B)
+ Minimally replicated blocks:	1 (100.0 %)
+ Over-replicated blocks:	0 (0.0 %)
+ Under-replicated blocks:	0 (0.0 %)
+ Mis-replicated blocks:		0 (0.0 %)
+ Default replication factor:	1
+## failure 1: output dir exists
+org.apache.hadoop.mapred.FileAlreadyExistsException: Output directory hdfs://localhost:9000/output/words already exists
+EXIT=255
+## failure 2: input missing
+org.apache.hadoop.mapreduce.lib.input.InvalidInputException: Input path does not exist: hdfs://localhost:9000/input/no-such-file
+Caused by: java.io.IOException: Input path does not exist: hdfs://localhost:9000/input/no-such-file
+EXIT=255

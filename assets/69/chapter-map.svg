@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="820" viewBox="0 0 1000 820" role="img" aria-labelledby="title desc">
+  <title id="title">第 69 章 物联网：五节如何连成一条从设备接入到固件升级的链路</title>
+  <desc id="desc">链路顺序：先连上（69.0 工具节：装、起、连、验、退），再由 69.1 设备接入协议决定这台设备凭什么被信任、掉线消息补不补（离线 2 条 qos1 命令 + 1 条保留：持久会话补 2 + 保留 1，clean session 0，订阅 QoS 0 拿不到；qos2 发布遇订阅 0/1/2 取小为 qos0/qos1/qos2）；69.2 设备影子与物模型解决离线时下的命令还算不算（写 desired 后 version=1、delta 两项，设备上报后 delta 只剩 target_temp，拿旧 version 再写报版本冲突）；69.3 海量连接与消息讲连接是存量、消息是流量（100 万设备 30s 上报 33,333 条每秒；裸连接 886 B 乘 100 万约 886 MB；全量群控 100 万条投递；fan-out 50 放大 50 倍；上行合并 54,000 B 变 18,464 B 省 65.8%；共享订阅 8 条均分 4/4）；69.4 边缘计算与断网续传讲断网时怎么一条不丢（fsync 21.2 毫秒对比页缓存 26.0 微秒差 815 倍；1000 条组提交 47.2 毫秒约 21,186 条每秒；断网 3 天 WAL 41.3 GB 对比 SQLite 35.6 GB）；69.5 固件升级 OTA 讲变砖率（30 MB 固件在 100 kbps 下 2400 秒即 40 分钟；首批 1 万设备 1% 是 100 台、100 万设备 0.1% 是 1000 台；A/B 试启动失败 2 次回滚到 A 版本 2.2.9，改 1 字节 SHA256 摘要不一致）。答案：数据上得来、命令下得去、状态对得上、版本升得动。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #fcfbf8; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .goal { fill: #ecfdf5; stroke: #6ee7b7; stroke-width: 1.5; }
+      .num { fill: #0f766e; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="820" rx="14"/>
+  <text class="t" x="24" y="40">第 69 章 物联网：五节如何连成一条链路</text>
+  <text class="st" x="24" y="64">从「设备连上」到「固件升得动」：每格给一个可在五笔账里复算的数（与 69.0–69.5 原理版同一组输入）</text>
+
+  <!-- 约束 -->
+  <rect class="top" x="20" y="82" width="960" height="62" rx="10"/>
+  <text class="head" x="38" y="106">约束：设备便宜 · 网络很差 · 数量很大 · 离线是常态</text>
+  <text class="body" x="38" y="128">先走一遍 69.0 工具节（装 → 起 → 连 → 验 → 退），再按五节顺序往业务链路上走；越往后，主角从协议换到状态、消息、磁盘与发布</text>
+
+  <!-- 第一行：69.1 -> 69.2 -> 69.3 -->
+  <g>
+    <rect class="card" x="20" y="164" width="300" height="256" rx="10"/>
+    <text class="num" x="36" y="188">69.1 · 设备接入协议</text>
+    <text class="head" x="36" y="212">这台设备凭什么被信任</text>
+    <text class="body" x="36" y="238">连上、认证、订阅；会话保留 + QoS</text>
+    <text class="body" x="36" y="260">持久会话保留掉线期间的消息</text>
+    <text class="body" x="36" y="282">clean session 断开即清空</text>
+    <text class="body" x="36" y="304">QoS 按发布与订阅取小</text>
+    <text class="numtext" x="36" y="334">离线 2 条 qos1 命令 + 1 条保留：</text>
+    <text class="numtext" x="36" y="354">gw-persist 补 2 + 保留 1（3 条）</text>
+    <text class="numtext" x="36" y="374">gw-clean 0 + 保留 1；gw-q0 同样 0</text>
+    <text class="numtext" x="36" y="394">qos2 × 订阅 0/1/2 → qos0/qos1/qos2</text>
+  </g>
+
+  <line class="line" x1="322" y1="292" x2="344" y2="292"/>
+
+  <g>
+    <rect class="card" x="350" y="164" width="300" height="256" rx="10"/>
+    <text class="num" x="366" y="188">69.2 · 设备影子与物模型</text>
+    <text class="head" x="366" y="212">离线时下的命令还算不算</text>
+    <text class="body" x="366" y="238">物模型定「能说什么」</text>
+    <text class="body" x="366" y="260">影子记 desired / reported / delta</text>
+    <text class="body" x="366" y="282">version 单调递增，写入要带旧版本</text>
+    <text class="body" x="366" y="304">版本对不上就拒绝，冲突方读新重试</text>
+    <text class="numtext" x="366" y="334">写 desired(power=true,target_temp=26)</text>
+    <text class="numtext" x="366" y="354">→ version=1，delta 2 项</text>
+    <text class="numtext" x="366" y="374">设备上报 → delta 只剩 target_temp=26</text>
+    <text class="numtext" x="366" y="394">拿旧 version=1 再写 → 版本冲突</text>
+  </g>
+
+  <line class="line" x1="652" y1="292" x2="674" y2="292"/>
+
+  <g>
+    <rect class="card" x="680" y="164" width="300" height="256" rx="10"/>
+    <text class="num" x="696" y="188">69.3 · 海量连接与消息</text>
+    <text class="head" x="696" y="212">连接是存量，消息是流量</text>
+    <text class="body" x="696" y="238">遥测 / 事件 / 命令分通道走</text>
+    <text class="body" x="696" y="260">fan-out 是 CPU 的放大器</text>
+    <text class="body" x="696" y="282">上行合并、共享订阅、分批限速</text>
+    <text class="body" x="696" y="304">先算容量，再谈扩容</text>
+    <text class="numtext" x="696" y="334">100 万设备 30s 上报=33,333 条/s</text>
+    <text class="numtext" x="696" y="354">886 B × 100 万=886 MB（裸连接）</text>
+    <text class="numtext" x="696" y="374">fan-out 50 → 放大 50×；合并省 65.8%</text>
+    <text class="numtext" x="696" y="394">全量群控 100 万条投递，每分钟最多 12 次</text>
+  </g>
+
+  <!-- 第二行：69.4 -> 69.5 -> 目标 -->
+  <line class="line" x1="170" y1="422" x2="170" y2="454"/>
+  <line class="line" x1="500" y1="422" x2="500" y2="454"/>
+  <line class="line" x1="830" y1="422" x2="830" y2="454"/>
+
+  <g>
+    <rect class="card" x="20" y="460" width="300" height="246" rx="10"/>
+    <text class="num" x="36" y="484">69.4 · 边缘计算与断网续传</text>
+    <text class="head" x="36" y="508">断网 3 天怎么一条不丢</text>
+    <text class="body" x="36" y="534">本地 WAL 追加写，水位只增不减</text>
+    <text class="body" x="36" y="556">deviceID + seq 做幂等键</text>
+    <text class="body" x="36" y="578">逐条 fsync 太慢，按类别组提交</text>
+    <text class="body" x="36" y="600">断网期间边缘按带版本号的规则自治</text>
+    <text class="numtext" x="36" y="630">fsync 21.2 ms vs 页缓存 26.0 µs → 815×</text>
+    <text class="numtext" x="36" y="650">1000 条组提交 47.2 ms → 约 21,186 条/s</text>
+    <text class="numtext" x="36" y="670">3 天账：WAL 41.3 GB vs SQLite 35.6 GB</text>
+  </g>
+
+  <line class="line" x1="322" y1="582" x2="344" y2="582"/>
+
+  <g>
+    <rect class="card" x="350" y="460" width="300" height="246" rx="10"/>
+    <text class="num" x="366" y="484">69.5 · 固件升级 OTA</text>
+    <text class="head" x="366" y="508">变砖率才是核心指标</text>
+    <text class="body" x="366" y="534">签清单、锁固件 SHA256</text>
+    <text class="body" x="366" y="556">.part + Range 断点续传，校验后才写</text>
+    <text class="body" x="366" y="578">A/B 分区试启动，失败回滚</text>
+    <text class="body" x="366" y="600">灰度分批 + 失败率熔断</text>
+    <text class="numtext" x="366" y="630">30 MB @100 kbps → 2400 s（40 分钟）</text>
+    <text class="numtext" x="366" y="650">首批：1 万×1%=100 台；100 万×0.1%=1000 台</text>
+    <text class="numtext" x="366" y="670">失败 2 次回滚 A；改 1 字节 SHA256 不一致</text>
+  </g>
+
+  <line class="line" x1="652" y1="582" x2="674" y2="582"/>
+
+  <g>
+    <rect class="goal" x="680" y="460" width="300" height="246" rx="10"/>
+    <text class="head" x="696" y="492">答案：四条链路</text>
+    <text class="body" x="696" y="524">数据上得来（69.1 / 69.3）</text>
+    <text class="body" x="696" y="552">命令下得去（69.1 会话 / 69.3 群控）</text>
+    <text class="body" x="696" y="580">状态对得上（69.2 影子与物模型）</text>
+    <text class="body" x="696" y="608">版本升得动（69.4 续传 / 69.5 OTA）</text>
+    <text class="numtext" x="696" y="646">五笔账程序：tools/examples/69-overview</text>
+    <text class="note" x="696" y="678">数字与 69.0–69.5 原理版同一组输入，可逐字复跑</text>
+  </g>
+
+  <text class="note" x="24" y="748">读图顺序：先连上（69.0） → 信任并接入（69.1） → 设备离线时状态怎么对齐（69.2） → 量大之后消息怎么不炸（69.3）</text>
+  <text class="note" x="24" y="770">异常是常态：断网靠本地续传（69.4），升级靠 A/B 回滚（69.5）；上半段讲「怎么走」，下半段讲「怎么兜」。</text>
+  <text class="note" x="24" y="792">数字口径：全部取自各节原理版与五笔账程序（远程 Ubuntu 24.04 + Docker golang:1.24.5-alpine 实跑），不是生产阈值。</text>
+</svg>

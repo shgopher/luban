@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 840" width="1240" height="840" role="img" aria-labelledby="title desc">
+  <title id="title">第九篇 技术·应用层之二：领域架构 骨架图</title>
+  <desc id="desc">三列从左到右：边界账回答谁和谁不能混，挂 65 多租户 SaaS（3000 家 vs 1 家、198/200 租户被切开）、71 地理位置服务（537.88 米偏移、950 米圈选漏 8/8）、72 国际化与多地域（09:00 落成 3 个瞬时、100.4999… 变成 1.00 元）、73 前端与客户端架构（N-2 共存 8 到 12 周、旧入口 404）；预算账回答最先耗尽什么，挂 66 即时通信与音视频（2.74 到 14.87 GiB）、68 风控（100.7 到 78.7 毫秒）、69 物联网（33,333 条/秒、41.3 GB）、70 内容与社交（125 人、100 万元/月、位图 246.2 倍）、71 地理位置服务（25 格 100% 召回、2.33 倍候选）、73 前端与客户端架构（SSR 5.2 倍但可交互只省 7%、重复 JS 49.8%）；对账账回答重复、乱序、离线、跨区、旧版本之后还对不对得上，挂 67 交易与账务（4 次支付请求扣 1 次、对账 6 类）、66 即时通信与音视频（游标 0 到 2 到 3、72 小时增量 206.31% 改快照）、69 物联网（影子版本期望 1 实际 2 冲突）、70 内容与社交（offset 分页重复 65.6%、双游标 0）、65 多租户 SaaS（漏租户少收 58.8%、超卖 900 到 0）、72 国际化与多地域（0.01 元差、replay_lag 1.89 倍）。底部主线：先找领域里不能商量的硬约束，再算边界画在哪、预算最先耗尽什么、对账靠什么收敛，最后才选组件。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="840" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="25" font-weight="bold" fill="#0f766e">第九篇 · 先划边界，再算预算，最后对账</text>
+  <text x="40" y="74" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="15" fill="#6b7280">同一套组件，九种业务领域；每章都同时过三把尺子，图里只挂它最响的那笔账（同一章可出现在多列）</text>
+
+  <!-- 第一列：边界账 -->
+  <rect x="40" y="96" width="360" height="72" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="220" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">① 边界账 · 谁和谁不能混</text>
+  <text x="220" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="15" fill="#134e4a">切在哪一层？越界会波及谁？</text>
+
+  <rect x="40" y="186" width="360" height="74" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="220" y="214" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="bold" fill="#b45309">537.88 m 判「不在 500 m 围栏内」</text>
+  <text x="220" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="13" fill="#5b431f">GCJ-02 当 WGS84 用；漏 tenant_id 波及 3000 家</text>
+
+  <rect x="40" y="276" width="360" height="62" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="58" y="300" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#134e4a">65 多租户 SaaS · tenant_id / 爆炸半径</text>
+  <text x="58" y="322" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">共享表漏 WHERE → 3000 家 vs 1 家；198/200 租户被切开</text>
+
+  <rect x="40" y="346" width="360" height="62" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="58" y="370" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#134e4a">71 地理位置服务 · 坐标系 / fix</text>
+  <text x="58" y="392" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">537.88 m 偏移；平面 950 m 圈选漏 8/8 → 球面 8/8 中</text>
+
+  <rect x="40" y="416" width="360" height="62" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="58" y="440" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#134e4a">72 国际化与多地域 · 时区 / 币种</text>
+  <text x="58" y="462" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">09:00 落成 3 个瞬时；100.4999… → 1.00 元；2/0/3 位</text>
+
+  <rect x="40" y="486" width="360" height="62" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="58" y="510" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#134e4a">73 前端与客户端架构 · 版本共存</text>
+  <text x="58" y="532" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">N-2 = 8–12 周；旧入口 404、bodyTextLen=0</text>
+
+  <rect x="40" y="560" width="360" height="132" rx="12" fill="#f6fefc" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="58" y="588" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#0f766e">边界账只问两句</text>
+  <text x="58" y="614" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="13" fill="#134e4a">① 这条线切在哪一层（库 / 表 / 会话 / 版本）？</text>
+  <text x="58" y="640" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="13" fill="#134e4a">② 漏一个条件，会波及谁、波及多少？</text>
+  <text x="58" y="670" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">回滚只能整租户切路由，切不回已经写坏的数据。</text>
+
+  <!-- 第二列：预算账 -->
+  <rect x="440" y="96" width="360" height="72" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="620" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="bold" fill="#1d4ed8">② 预算账 · 最先耗尽什么</text>
+  <text x="620" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="15" fill="#1e3a8a">乘上规模是多少？上限留给谁？</text>
+
+  <rect x="440" y="186" width="360" height="74" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="620" y="214" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="bold" fill="#b45309">100 ms 风控：100.7 → 78.7 ms</text>
+  <text x="620" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="13" fill="#5b431f">10 万连接 2.74 → 14.87 GiB；审核 125 人 · 100 万元/月</text>
+
+  <rect x="440" y="276" width="360" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="458" y="300" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">66 即时通信与音视频 · 连接内存</text>
+  <text x="458" y="322" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">每条 4KB → 64KB：2.74 → 14.87 GiB（5.4×）</text>
+
+  <rect x="440" y="346" width="360" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="458" y="370" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">68 风控 · 时延预算</text>
+  <text x="458" y="392" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">无分段 100.7 ms → 分段 78.7 ms；静态 P99 合计 47 ms</text>
+
+  <rect x="440" y="416" width="360" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="458" y="440" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">69 物联网 · 百万设备 / 断网续传</text>
+  <text x="458" y="462" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">33,333 条/s；500 条/s × 3 天 = 41.3 GB</text>
+
+  <rect x="440" y="486" width="360" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="458" y="510" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">70 内容与社交 · 审核 / 位图</text>
+  <text x="458" y="532" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">125 人、100 万元/月；位图 125000 B 对集合 246.2×</text>
+
+  <rect x="440" y="556" width="360" height="62" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="458" y="580" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">71 地理位置服务 · 空间索引</text>
+  <text x="458" y="602" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">25 格 100% 召回；候选放大 2.33×（宁可多算，不许漏）</text>
+
+  <rect x="440" y="626" width="360" height="66" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="458" y="650" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#1e3a8a">73 前端与客户端架构 · 首屏预算</text>
+  <text x="458" y="672" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">SSR 内容 5.2× 但可交互只省 7%；重复 JS 49.8%、+715 ms</text>
+
+  <!-- 第三列：对账账 -->
+  <rect x="840" y="96" width="360" height="72" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="1020" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="20" font-weight="bold" fill="#b45309">③ 对账账 · 还对不对得上</text>
+  <text x="1020" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="15" fill="#5b431f">重复 / 乱序 / 离线 / 跨区 / 旧版本之后</text>
+
+  <rect x="840" y="186" width="360" height="74" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="1020" y="214" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">4 次支付请求 → 扣款 1 次</text>
+  <text x="1020" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="13" fill="#134e4a">对账 6 类；offset 分页重复 65.6%；影子 v1/v2 冲突</text>
+
+  <rect x="840" y="276" width="360" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="858" y="300" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#5b431f">67 交易与账务 · 幂等 / 对账 / 复式</text>
+  <text x="858" y="322" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">4→1；平/金额/状态/短/长/时间差；借=贷 240000 分</text>
+
+  <rect x="840" y="346" width="360" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="858" y="370" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#5b431f">66 即时通信与音视频 · 游标 / 增量</text>
+  <text x="858" y="392" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">到达 2,1,3 → 游标 0→2→3；72 h 增量 206.31% → 改快照</text>
+
+  <rect x="840" y="416" width="360" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="858" y="440" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#5b431f">69 物联网 · 设备影子 CAS</text>
+  <text x="858" y="462" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">期望 v1、实际 v2 → 版本冲突；delta 2 项 → 1 项</text>
+
+  <rect x="840" y="486" width="360" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="858" y="510" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#5b431f">70 内容与社交 · 分页 / 计数</text>
+  <text x="858" y="532" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">offset 65.6% 重复 → 双游标 0；状态先落库再计数</text>
+
+  <rect x="840" y="556" width="360" height="62" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="858" y="580" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#5b431f">65 多租户 SaaS · 计费 / 配额</text>
+  <text x="858" y="602" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">漏租户少收 58.8%；迟到并账差 16.7%；超卖 900 → 0</text>
+
+  <rect x="840" y="626" width="360" height="66" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="858" y="650" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="14" font-weight="bold" fill="#5b431f">72 国际化与多地域 · 舍入 / 跨区</text>
+  <text x="858" y="672" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#4b5563">两处舍入差 0.01 元；replay_lag 1.89× 可见窗口</text>
+
+  <!-- 列间箭头 -->
+  <line x1="404" y1="132" x2="434" y2="132" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="804" y1="132" x2="834" y2="132" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 底部主线 -->
+  <rect x="40" y="716" width="1160" height="92" rx="14" fill="#0f766e"/>
+  <text x="620" y="748" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="17" font-weight="bold" fill="#ffffff">九章 = 同一条方法的九次代入：先找这个领域不能商量的硬约束</text>
+  <text x="620" y="774" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="15" fill="#ccfbf1">再算边界画在哪 → 预算最先耗尽什么 → 对账靠什么收敛 → 最后才选组件</text>
+  <text x="620" y="796" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif" font-size="12" fill="#99f6e4">三把尺子任何一笔算不清，另外两笔都会被拿去当替罪羊</text>
+</svg>

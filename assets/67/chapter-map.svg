@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760" role="img" aria-labelledby="title desc">
+  <title id="title">第 67 章 交易与账务：六节如何连成一条守钱线</title>
+  <desc id="desc">六节关系：67.1 交易流程建模给出单据、状态机、流水；67.2 幂等与防重挡重复；67.4 复式记账与账务模型记清钱从哪来到哪去；67.3 对账与差异处理逐笔对齐平台账和渠道账单；67.5 资金安全与风控联动守住权限、限额与复核；67.6 秒杀与抢购面对极端流量。每格标出一个可在六笔账程序里复算的数字：8 次迁移 5 过 3 拒；4 次请求扣 1 次；5 凭证 10 分录借=贷=240000；平 1 与五类差异各 1；6 组用例；stock=5 buyers=20 超卖 15 / 0 / 少卖 1 回补后 0。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="760" rx="14"/>
+  <text class="t" x="24" y="40">第 67 章 交易与账务：六节如何连成一条守钱线</text>
+  <text class="st" x="24" y="64">先记清楚（67.1 → 67.2 → 67.4 → 67.3），再守得住（67.5 → 67.6）；每格给一个可在六笔账里复算的数</text>
+
+  <rect class="top" x="20" y="82" width="960" height="56" rx="10"/>
+  <text class="head" x="38" y="106">主线：一笔钱从用户到商户，回答三个问题——现在在哪 · 重复来一次会不会多扣 · 极端流量或自己人乱来时怎么挡</text>
+  <text class="body" x="38" y="126">六节各留一行可对拍的账（与 67.1–67.6 每节原理版同一组输入）；对不上以该节原理版原始回显为准</text>
+
+  <!-- Row 1: 67.1 -> 67.2 -> 67.4 -->
+  <g>
+    <rect class="card" x="20" y="162" width="300" height="230" rx="10"/>
+    <text class="num" x="36" y="186">67.1 · 交易流程建模</text>
+    <text class="head" x="36" y="210">单据 + 状态机 + 流水</text>
+    <text class="body" x="36" y="234">P1=10000 分、P2=8800 分；P1 从 INIT 走到 REFUNDED</text>
+    <text class="body" x="36" y="256">P2 超时关单 CLOSED，之后支付通知被拒</text>
+    <text class="body" x="36" y="278">白名单外迁移直接拒绝并留痕</text>
+    <text class="numtext" x="36" y="304">8 次迁移：通过 5、拒绝 3；流水=5（只增不改）</text>
+    <text class="body" x="36" y="330">流水回放 P1=REFUNDED、P2=CLOSED 一致=true</text>
+    <text class="body" x="36" y="352">任何时刻都能回答「这笔钱现在在哪」</text>
+    <text class="body" x="36" y="374">状态机记进度，流水记事实</text>
+  </g>
+  <path class="line" d="M 320 277 L 338 277"/>
+
+  <g>
+    <rect class="card" x="342" y="162" width="300" height="230" rx="10"/>
+    <text class="num" x="358" y="186">67.2 · 幂等与防重</text>
+    <text class="head" x="358" y="210">同一笔业务只扣一次</text>
+    <text class="body" x="358" y="234">入口：幂等键 PAY:order-1001</text>
+    <text class="body" x="358" y="256">状态机：条件更新只让 PAYING→PAID 成功一次</text>
+    <text class="body" x="358" y="278">出口：渠道流水号唯一约束兜底（1062 报错）</text>
+    <text class="numtext" x="358" y="304">4 次支付请求 → 实际扣款次数=1，状态=PAID</text>
+    <text class="body" x="358" y="330">第 2/4 次同键返回首次结果 T20261031001</text>
+    <text class="body" x="358" y="352">第 3 次换键被状态机拒绝（当前 PAID）</text>
+    <text class="body" x="358" y="374">超时是「未知」，不是失败</text>
+  </g>
+  <path class="line" d="M 642 277 L 660 277"/>
+
+  <g>
+    <rect class="card" x="664" y="162" width="316" height="230" rx="10"/>
+    <text class="num" x="680" y="186">67.4 · 复式记账与账务模型</text>
+    <text class="head" x="680" y="210">有借必有贷，借贷必相等</text>
+    <text class="body" x="680" y="234">V1 收款 1000 元拆两条分录；V2 结算 980 元</text>
+    <text class="body" x="680" y="256">V3 错记 200 元 → V4 反向冲正 → V5 重记 20 元</text>
+    <text class="body" x="680" y="278">金额按分存整数；凭证不可改</text>
+    <text class="numtext" x="680" y="304">凭证=5 分录=10 借=贷=240000 差额=0</text>
+    <text class="body" x="680" y="330">余额：备付金 98000 / 待结算 2000 / 可提现 98000</text>
+    <text class="body" x="680" y="352">V6 借 100000 贷 99000 差 1000 → 整张拒绝</text>
+    <text class="body" x="680" y="374">日终试算 + 总分核对，自证账本没漏腿</text>
+  </g>
+
+  <!-- 67.4 down-left to 67.3 -->
+  <path class="line" d="M 822 392 C 822 410, 170 398, 170 430"/>
+
+  <!-- Row 2: 67.3 -> 67.5 -> 67.6 -->
+  <g>
+    <rect class="card" x="20" y="436" width="300" height="230" rx="10"/>
+    <text class="num" x="36" y="460">67.3 · 对账与差异处理</text>
+    <text class="head" x="36" y="484">两个事实源逐笔对齐</text>
+    <text class="body" x="36" y="508">4 笔平台账 vs 5 笔渠道账单，按单号 T1–T6 比</text>
+    <text class="body" x="36" y="530">T2 2000/1800 金额不一致；T3 状态不一致</text>
+    <text class="body" x="36" y="552">T4 短款；T5 长款；T6 23:59:55 距日切 5s 时间差</text>
+    <text class="numtext" x="36" y="578">平=1；金额/状态/短款/长款/时间差各=1</text>
+    <text class="body" x="36" y="604">挂账池记 OPEN/CLOSED，逐笔闭环</text>
+    <text class="body" x="36" y="626">总额相同不代表平：一多一少会互相抵消</text>
+    <text class="body" x="36" y="648">重复对账幂等，账单重投被主键拦住</text>
+  </g>
+  <path class="line" d="M 320 551 L 338 551"/>
+
+  <g>
+    <rect class="card" x="342" y="436" width="300" height="230" rx="10"/>
+    <text class="num" x="358" y="460">67.5 · 资金安全与风控联动</text>
+    <text class="head" x="358" y="484">谁能动钱、能动多少</text>
+    <text class="body" x="358" y="508">最小权限 + 双人复核 + 操作留痕</text>
+    <text class="body" x="358" y="530">顺序：名单 → 硬上限 20 万 → 矩阵 → 限额升档</text>
+    <text class="body" x="358" y="552">超限只升一档；复核超时按金额兜底</text>
+    <text class="numtext" x="358" y="578">6 组用例：500 放行；6000 二次验证；20000 复核</text>
+    <text class="body" x="358" y="604">300000 超硬上限拦截；名单命中 100 拦截</text>
+    <text class="body" x="358" y="626">20000 复核超时→拦截；6000 复核超时→放行</text>
+    <text class="body" x="358" y="648">只升档不降档；风控超时按金额降级</text>
+  </g>
+  <path class="line" d="M 642 551 L 660 551"/>
+
+  <g>
+    <rect class="card" x="664" y="436" width="316" height="230" rx="10"/>
+    <text class="num" x="680" y="460">67.6 · 秒杀与抢购</text>
+    <text class="head" x="680" y="484">最挤的那一秒也不超卖</text>
+    <text class="body" x="680" y="508">库存 / 限购 / 防刷 / 削峰四道关卡</text>
+    <text class="body" x="680" y="530">A 先查后扣：20 个请求都读到 5，超卖 15</text>
+    <text class="body" x="680" y="552">B 原子条件扣减：成功 5、剩余 0、超卖 0</text>
+    <text class="body" x="680" y="574">C 预扣 5 落库 4：DB 剩 1、少卖 1</text>
+    <text class="numtext" x="680" y="600">超时回补 1 件后：可售 1 / DB 剩 1 / 少卖 0</text>
+    <text class="body" x="680" y="626">Redis 8.10.2 + Lua 原子脚本；热点 key 拆片</text>
+    <text class="body" x="680" y="648">回补要幂等；降级开关可切 normal/degrade</text>
+  </g>
+
+  <text class="note" x="20" y="706">读法：图上箭头是建议阅读顺序（67.3 编号在 67.4 前，先读 67.4 的账本再看 67.3 对账更容易懂）；每一格里的数都能在 tools/examples/67-overview/main.go 里复算。</text>
+  <text class="note" x="20" y="730">边界：六笔账只是原理版对拍，不替代 67.1–67.6 各节的生产版（真实 MySQL、Redis、失败路径与回退命令见各节文章与示例区）。</text>
+</svg>

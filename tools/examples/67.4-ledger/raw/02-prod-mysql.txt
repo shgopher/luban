@@ -1,0 +1,149 @@
+luban674-mysql
+================ 0. 建库建表 ================
+SQL> INSERT INTO account (account_no,name,kind,normal_side) VALUES
+  ('A1001','渠道备付金','asset','D'),
+  ('L2001','商户待结算','liability','C'),
+  ('L2002','商户可提现','liability','C'),
+  ('E5001','手续费支出','expense','D');
+
+SQL> SELECT account_no, name, kind, normal_side, balance FROM account ORDER BY account_no;
++------------+-----------------+-----------+-------------+---------+
+| account_no | name            | kind      | normal_side | balance |
++------------+-----------------+-----------+-------------+---------+
+| A1001      | 渠道备付金      | asset     | D           |       0 |
+| E5001      | 手续费支出      | expense   | D           |       0 |
+| L2001      | 商户待结算      | liability | C           |       0 |
+| L2002      | 商户可提现      | liability | C           |       0 |
++------------+-----------------+-----------+-------------+---------+
+
+================ 1. 正常入账 V1–V3（V3 是错记手续费）================
+SQL> CALL sp_post_voucher('V1','PAY-001','用户支付 1000 元', <2 条分录 JSON>);
+
+SQL> CALL sp_post_voucher('V2','SETTLE-001','结算 980 元给商户', <2 条分录 JSON>);
+
+SQL> CALL sp_post_voucher('V3','FEE-WRONG','手续费错记成 200 元', <2 条分录 JSON>);
+
+-- V3 之后的余额：手续费支出已经多了 180 元，但借贷仍然平衡 --
+SQL> SELECT account_no, name, balance FROM account ORDER BY account_no;
++------------+-----------------+---------+
+| account_no | name            | balance |
++------------+-----------------+---------+
+| A1001      | 渠道备付金      |   80000 |
+| E5001      | 手续费支出      |   20000 |
+| L2001      | 商户待结算      |    2000 |
+| L2002      | 商户可提现      |   98000 |
++------------+-----------------+---------+
+
+================ 2. 冲正 V4 + 重记 V5 ================
+SQL> CALL sp_post_voucher('V4','REV-V3','冲正 V3：把 200 元反向记回', <2 条分录 JSON>);
+
+SQL> CALL sp_post_voucher('V5','FEE-OK','重记正确手续费 20 元', <2 条分录 JSON>);
+
+-- 每张凭证借贷核对 --
+SQL> SELECT voucher_no, SUM(debit) AS debit, SUM(credit) AS credit, SUM(debit)-SUM(credit) AS diff
+     FROM entry GROUP BY voucher_no ORDER BY voucher_no;
++------------+--------+--------+------+
+| voucher_no | debit  | credit | diff |
++------------+--------+--------+------+
+| V1         | 100000 | 100000 |    0 |
+| V2         |  98000 |  98000 |    0 |
+| V3         |  20000 |  20000 |    0 |
+| V4         |  20000 |  20000 |    0 |
+| V5         |   2000 |   2000 |    0 |
++------------+--------+--------+------+
+
+-- 日终试算平衡 --
+SQL> SELECT SUM(debit) AS debit_total, SUM(credit) AS credit_total, SUM(debit)-SUM(credit) AS diff FROM entry;
++-------------+--------------+------+
+| debit_total | credit_total | diff |
++-------------+--------------+------+
+|      240000 |       240000 |    0 |
++-------------+--------------+------+
+
+-- 账户余额（派生表）--
+SQL> SELECT account_no, name, normal_side, balance FROM account ORDER BY account_no;
++------------+-----------------+-------------+---------+
+| account_no | name            | normal_side | balance |
++------------+-----------------+-------------+---------+
+| A1001      | 渠道备付金      | D           |   98000 |
+| E5001      | 手续费支出      | D           |    2000 |
+| L2001      | 商户待结算      | C           |    2000 |
+| L2002      | 商户可提现      | C           |   98000 |
++------------+-----------------+-------------+---------+
+
+-- 总分核对：余额表 vs 分录累加 --
+SQL> SELECT a.account_no, a.balance,
+       SUM(IF(a.normal_side='D', e.debit-e.credit, e.credit-e.debit)) AS derived,
+       a.balance - SUM(IF(a.normal_side='D', e.debit-e.credit, e.credit-e.debit)) AS diff
+     FROM account a JOIN entry e ON e.account_no=a.account_no
+     GROUP BY a.account_no, a.balance, a.normal_side ORDER BY a.account_no;
++------------+---------+---------+------+
+| account_no | balance | derived | diff |
++------------+---------+---------+------+
+| A1001      |   98000 |   98000 |    0 |
+| E5001      |    2000 |    2000 |    0 |
+| L2001      |    2000 |    2000 |    0 |
+| L2002      |   98000 |   98000 |    0 |
++------------+---------+---------+------+
+
+SQL> SELECT (SELECT COUNT(*) FROM voucher) AS vouchers, (SELECT COUNT(*) FROM entry) AS entries;
++----------+---------+
+| vouchers | entries |
++----------+---------+
+|        5 |      10 |
++----------+---------+
+
+================ 3. 失败路径 1：借贷不平整张回滚 ================
+SQL> CALL ... V6 借贷不平（借 100000 / 贷 99000）
+ERROR 1644 (45000) at line 1: 借贷不平衡，整张凭证回滚
+退出码=1（预期非 0）
+
+SQL> SELECT voucher_no, debit, credit FROM entry WHERE voucher_no='V6';
+SELECT COUNT(*) AS vouchers, (SELECT COUNT(*) FROM entry) AS entries FROM voucher;
++----------+---------+
+| vouchers | entries |
++----------+---------+
+|        5 |      10 |
++----------+---------+
+
+================ 4. 失败路径 2：改已记账分录被触发器拒绝 ================
+SQL> UPDATE entry SET debit=1999 WHERE voucher_no='V5' AND debit>0
+ERROR 1644 (45000) at line 1: 分录已记账，不可修改；请用冲正凭证
+退出码=1（预期非 0）
+
+SQL> SELECT voucher_no, account_no, debit, credit FROM entry WHERE voucher_no='V5';
++------------+------------+-------+--------+
+| voucher_no | account_no | debit | credit |
++------------+------------+-------+--------+
+| V5         | E5001      |  2000 |      0 |
+| V5         | A1001      |     0 |   2000 |
++------------+------------+-------+--------+
+
+================ 5. 失败路径 3：同一个业务单号重复提交 ================
+SQL> CALL ... V1-RETRY 复用 biz_no=PAY-001
+ERROR 1062 (23000) at line 1: Duplicate entry 'PAY-001' for key 'voucher.uk_biz_no'
+退出码=1（预期非 0）
+
+SQL> SELECT COUNT(*) AS vouchers, (SELECT COUNT(*) FROM entry) AS entries FROM voucher;
++----------+---------+
+| vouchers | entries |
++----------+---------+
+|        5 |      10 |
++----------+---------+
+
+================ 6. 可退：备份恢复到新库核对 ================
+mysqldump 备份字节数=11512
++-------------+--------------+------+
+| debit_total | credit_total | diff |
++-------------+--------------+------+
+|      240000 |       240000 |    0 |
++-------------+--------------+------+
++------------+---------+
+| account_no | balance |
++------------+---------+
+| A1001      |   98000 |
+| E5001      |    2000 |
+| L2001      |    2000 |
+| L2002      |   98000 |
++------------+---------+
+ALL CHECKS PASSED

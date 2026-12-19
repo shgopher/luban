@@ -18,7 +18,6 @@ import (
 )
 
 const (
-	dsn        = "root:@tcp(127.0.0.1:13390)/"
 	dbName     = "ch70_3"
 	shards     = 8
 	totalEdges = 200000
@@ -43,14 +42,22 @@ type scenario struct {
 	rows    int
 }
 
+func envOr(k, def string) string {
+	if v := os.Getenv(k); v != "" {
+		return v
+	}
+	return def
+}
+
 func main() {
 	ctx := context.Background()
+	dsn := envOr("LUBAN703_MYSQL_DSN", "root:@tcp(127.0.0.1:13390)/")
 	admin, err := sql.Open("mysql", dsn)
 	must(err)
 	defer admin.Close()
 	must(admin.PingContext(ctx))
 
-	fmt.Printf("# env: macOS arm64, Go %s, NumCPU=%d, MySQL ", runtime.Version(), runtime.NumCPU())
+	fmt.Printf("# env: %s/%s, Go %s, NumCPU=%d, MySQL ", runtime.GOOS, runtime.GOARCH, runtime.Version(), runtime.NumCPU())
 	var ver string
 	must(admin.QueryRowContext(ctx, "select version()").Scan(&ver))
 	fmt.Printf("%s, date=%s\n", ver, time.Now().Format("2006-01-02 15:04:05"))

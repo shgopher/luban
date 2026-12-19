@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="700" viewBox="0 0 1180 700" role="img" aria-labelledby="title desc">
+  <title id="title">第 72 章 国际化与多地域：一条请求穿过的五道边界</title>
+  <desc id="desc">一条请求从用户出发，依次穿过五道边界：72.1 展示边界（按 locale 渲染，字节 +48.39%、rune +12.90%）；72.2 时间边界（instant 存 UTC，展示与日切按 IANA 时区名，同一字面量在三个会话落成 09:00Z/14:00Z/01:00Z，纽约 2026-03-08 是 23 小时、11-01 是 25 小时）；72.3 金额边界（整数最小单位加币种 exponent，1.005 元按 float64 舍成 1.00，100 万日元跨周末差 15.7161 美元）；72.4 入口边界（解析那一刻决定进哪个门，换解析器建连从 8.3 ms 变 198.3 ms）；72.5 数据边界（路由决定读到哪个副本，84 ms 链路上陈旧窗口 p50 42.9 ms，监控 replay_lag 83.55 ms 是它的 1.95 倍）。右侧一列是五道边界共用的四条纪律：内部只有一种标准表示、转换只发生在边界一次、每次转换可版本化、每条都能回退。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .side { fill: #f0fdf4; stroke: #86efac; stroke-width: 1.5; }
+      .user { fill: #fef9c3; stroke: #fde047; stroke-width: 1.5; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1180" height="700" rx="14"/>
+  <text class="t" x="24" y="40">第 72 章 国际化与多地域：一条请求穿过的五道边界</text>
+  <text class="st" x="24" y="64">竖看是一条请求的生命周期；横看是同一个动作——把默认值从代码里拽出来，放到边界上显式转换一次</text>
+
+  <rect class="top" x="20" y="80" width="1140" height="58" rx="10"/>
+  <text class="head" x="38" y="104">四条隐性假设：语言、时区、币种、地域。任何一条留在默认值里，都会以「差 8 小时 / 少 1 分钱 / 慢 190 ms / 读到旧值」的形式潜伏很久</text>
+  <text class="body" x="38" y="126">图中每个数字都能在 tools/examples/72-overview 的四笔账里复算，或在该节自己的实测回显里找到；对不上以该节原始回显为准</text>
+
+  <!-- 用户 -->
+  <rect class="user" x="20" y="158" width="196" height="228" rx="10"/>
+  <text class="head" x="36" y="182">用户</text>
+  <text class="body" x="36" y="206">语言：zh-Hant-HK</text>
+  <text class="body" x="36" y="228">钟面：本地时间读数</text>
+  <text class="body" x="36" y="250">钱包：本币金额</text>
+  <text class="body" x="36" y="272">归属：注册地 / 合同</text>
+  <text class="note" x="36" y="300">四样东西都在请求里，</text>
+  <text class="note" x="36" y="318">但代码默认值只认一样：</text>
+  <text class="note" x="36" y="336">「我们这台机器怎么配的」</text>
+  <text class="numtext" x="36" y="366">差 8 小时 · 少 1 分钱</text>
+
+  <!-- 五道边界 -->
+  <rect class="card" x="248" y="158" width="700" height="104" rx="10"/>
+  <text class="num" x="264" y="181">72.1 · 第一道：展示边界</text>
+  <text class="head" x="264" y="204">语言不当字符串，句子才是单位</text>
+  <text class="body" x="264" y="226">内部：文案 id + 参数；边界：按 locale（语言-文字-地区）整句渲染，长度按字素截断、按显示格留宽</text>
+  <text class="numtext" x="264" y="248">伪本地化：字节 +48.39%，rune 只 +12.90%；家庭 emoji 25 字节 / 7 码位 / 1 字素</text>
+
+  <rect class="card" x="248" y="282" width="700" height="104" rx="10"/>
+  <text class="num" x="264" y="305">72.2 · 第二道：时间边界</text>
+  <text class="head" x="264" y="328">存瞬时，show 墙钟，偏移只是结果</text>
+  <text class="body" x="264" y="350">内部：instant 一律存 UTC；边界：展示与「按天」的日切按 IANA 时区名 + 业务时区定义</text>
+  <text class="numtext" x="264" y="372">同一字面量三个会话 → 09:00Z / 14:00Z / 01:00Z；纽约 03-08 是 23 h、11-01 是 25 h</text>
+
+  <rect class="card" x="248" y="406" width="700" height="104" rx="10"/>
+  <text class="num" x="264" y="429">72.3 · 第三道：金额边界</text>
+  <text class="head" x="264" y="452">金额是整数加币种，汇率是带时间戳的价格</text>
+  <text class="body" x="264" y="474">内部：int64 最小单位 + exponent（CNY 2 / JPY 0 / KWD 3）；边界：只在对外出具时换算一次，带 as_of 快照</text>
+  <text class="numtext" x="264" y="496">1.005 元 → 1.00（真值 1.00499999999999989）；100 万 JPY 跨周末差 15.7161 USD</text>
+
+  <rect class="card" x="248" y="530" width="700" height="72" rx="10"/>
+  <text class="num" x="264" y="553">72.4 · 第四道：入口边界</text>
+  <text class="body" x="264" y="576">内部：部署单元 + 不可 rehash 的 home_region；边界：解析那一刻决定用户进哪个门（ECS / GeoDNS / Anycast）</text>
+  <text class="numtext" x="264" y="596">换一个解析器，建连中位数 8.3 ms → 198.3 ms（23.9 倍）</text>
+
+  <rect class="card" x="248" y="622" width="700" height="58" rx="10"/>
+  <text class="num" x="264" y="645">72.5 · 第五道：数据边界</text>
+  <text class="body" x="264" y="667">写路径按冲突后果、读路径按「允许多旧」；光速给的下限，中间件改不了</text>
+
+  <!-- 箭头 -->
+  <path class="line" d="M 216 272 L 244 272"/>
+  <path class="line" d="M 598 262 L 598 278"/>
+  <path class="line" d="M 598 386 L 598 402"/>
+  <path class="line" d="M 598 510 L 598 526"/>
+  <path class="line" d="M 598 602 L 598 618"/>
+
+  <!-- 右侧纪律 -->
+  <rect class="side" x="972" y="158" width="188" height="522" rx="10"/>
+  <text class="head" x="988" y="184">五道边界共用的</text>
+  <text class="head" x="988" y="204">四条纪律</text>
+  <text class="body" x="988" y="234">① 内部只有一种</text>
+  <text class="body" x="988" y="252">标准表示</text>
+  <text class="note" x="988" y="274">UTC / 最小单位 /</text>
+  <text class="note" x="988" y="292">文案 id / 地域归属</text>
+  <text class="body" x="988" y="322">② 转换只在边界</text>
+  <text class="body" x="988" y="340">发生一次</text>
+  <text class="note" x="988" y="362">两侧都转 = 转两次</text>
+  <text class="body" x="988" y="392">③ 每次转换可</text>
+  <text class="body" x="988" y="410">版本化</text>
+  <text class="note" x="988" y="432">tzdata / 文案包 /</text>
+  <text class="note" x="988" y="450">汇率快照 / 归属表</text>
+  <text class="body" x="988" y="480">④ 每条都能回退</text>
+  <text class="note" x="988" y="502">灰度开关 / 改回旧包 /</text>
+  <text class="note" x="988" y="520">按快照重算 / 路由回切</text>
+  <text class="note" x="988" y="560">少一条，前面那道</text>
+  <text class="note" x="988" y="578">边界就只对了一半：</text>
+  <text class="note" x="988" y="596">能算对，但改不回。</text>
+
+  <text class="note" x="24" y="674">读图提示：从上往下读是「一条请求的生命周期」；每一格左边的编号就是它所在的那一节；行尾橙色数字是那一节能被复算的证据。</text>
+</svg>

@@ -1,0 +1,42 @@
+{
+ "rounds": [
+  {
+   "round": 1,
+   "log": [
+    "seq1 -> 500 pending（下轮用同一 key 重试）",
+    "seq2 -> 200 sent"
+   ]
+  },
+  {
+   "round": 2,
+   "log": [
+    "seq1 -> 200 sent",
+    "seq3 -> 200 sent",
+    "seq4 -> 200 sent"
+   ]
+  }
+ ],
+ "attempts": 6,
+ "resend": {
+  "status": 200,
+  "duplicate": true
+ },
+ "serverApplied": 4,
+ "serverDuplicates": 1,
+ "serverByAgg": [
+  {
+   "agg_id": "post-7",
+   "c": 2
+  },
+  {
+   "agg_id": "post-8",
+   "c": 2
+  }
+ ],
+ "clientStatus": [
+  {
+   "status": "sent",
+   "c": 4
+  }
+ ]
+}

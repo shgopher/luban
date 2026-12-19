@@ -1,0 +1,124 @@
+$ docker build -t luban648-harness:1.0 prod
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 324B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/golang:1.27.1-bookworm
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B 0.0s done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/golang:1.27.1-bookworm@sha256:8d48e12ec56735e9358640898b9d9b9fcca110612ed8a5567438c0a1baa24e66
+#5 resolve docker.io/library/golang:1.27.1-bookworm@sha256:8d48e12ec56735e9358640898b9d9b9fcca110612ed8a5567438c0a1baa24e66 0.1s done
+#5 DONE 0.1s
+
+#5 [1/6] FROM docker.io/library/golang:1.27.1-bookworm@sha256:8d48e12ec56735e9358640898b9d9b9fcca110612ed8a5567438c0a1baa24e66
+#5 CACHED
+
+#6 [2/6] WORKDIR /app
+#6 DONE 0.1s
+
+#4 [internal] load build context
+#4 transferring context: 18.14kB done
+#4 DONE 0.2s
+
+#7 [3/6] COPY go.mod go.sum ./
+#7 DONE 0.1s
+
+#8 [4/6] RUN go mod download
+#8 DONE 5.8s
+
+#9 [5/6] COPY cmd ./cmd
+#9 DONE 0.2s
+
+#10 [6/6] RUN CGO_ENABLED=0 go build -o /app/mcp-server ./cmd/server  && CGO_ENABLED=0 go build -o /app/harness ./cmd/harness
+#10 DONE 268.8s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 39.6s done
+#11 exporting manifest sha256:5ccda4977d874ad546c07302da9f7a828e5b837fd0cf48c1febc943654b8b77e
+#11 exporting manifest sha256:5ccda4977d874ad546c07302da9f7a828e5b837fd0cf48c1febc943654b8b77e 0.0s done
+#11 exporting config sha256:e52a305b5b4fdf059b96f852c89d0608c6b0d26f2a8c846483987eb220d34eae 0.0s done
+#11 exporting attestation manifest sha256:770a5981bd71b94f80d85cef2632beba96fd410e16aa8662176f90d44e520a1e 0.1s done
+#11 exporting manifest list sha256:9f2a34d9aa16944b978a85b19d6074c36f20dee4c900cb0704c6de5ca6b419b0
+#11 exporting manifest list sha256:9f2a34d9aa16944b978a85b19d6074c36f20dee4c900cb0704c6de5ca6b419b0 0.0s done
+#11 naming to docker.io/library/luban648-harness:1.0 done
+#11 unpacking to docker.io/library/luban648-harness:1.0
+#11 unpacking to docker.io/library/luban648-harness:1.0 10.9s done
+#11 DONE 51.1s
+$ docker build -t luban648-py:1.0 prod/schema
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 108B 0.2s done
+#1 DONE 0.4s
+
+#2 [internal] load metadata for docker.io/library/python:3.11-slim
+#2 DONE 0.2s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 2B 0.1s done
+#3 DONE 0.8s
+
+#4 [1/2] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#4 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#4 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.2s done
+#4 DONE 0.2s
+
+#4 [1/2] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#4 CACHED
+
+#5 [2/2] RUN pip install --no-cache-dir jsonschema==4.26.0
+#5 11.82 Collecting jsonschema==4.26.0
+#5 11.88   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+#5 11.97 Collecting attrs>=22.2.0 (from jsonschema==4.26.0)
+#5 11.98   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+#5 12.01 Collecting jsonschema-specifications>=2023.03.6 (from jsonschema==4.26.0)
+#5 12.02   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+#5 12.10 Collecting referencing>=0.28.4 (from jsonschema==4.26.0)
+#5 12.10   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+#5 13.01 Collecting rpds-py>=0.25.0 (from jsonschema==4.26.0)
+#5 13.02   Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+#5 13.22 Collecting typing-extensions>=4.4.0 (from referencing>=0.28.4->jsonschema==4.26.0)
+#5 13.23   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#5 13.24 Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+#5 13.31    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 90.6/90.6 kB 223.8 MB/s eta 0:00:00
+#5 13.31 Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+#5 13.32    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 67.5/67.5 kB 309.0 MB/s eta 0:00:00
+#5 13.32 Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+#5 13.33 Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+#5 13.33 Downloading rpds_py-2026.9.1-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (375 kB)
+#5 13.41    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 375.4/375.4 kB 4.8 MB/s eta 0:00:00
+#5 13.42 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#5 13.42    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 291.3 MB/s eta 0:00:00
+#5 13.57 Installing collected packages: typing-extensions, rpds-py, attrs, referencing, jsonschema-specifications, jsonschema
+#5 14.10 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+#5 14.10 Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 referencing-0.37.0 rpds-py-2026.9.1 typing-extensions-4.16.0
+#5 14.28 
+#5 14.28 [notice] A new release of pip is available: 24.0 -> 26.3.1
+#5 14.28 [notice] To update, run: pip install --upgrade pip
+#5 DONE 15.1s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 2.0s done
+#6 exporting manifest sha256:1f297866d4c684aa90eface90c89b79375e2c445167b041f9eada79ed6ba0ee1
+#6 exporting manifest sha256:1f297866d4c684aa90eface90c89b79375e2c445167b041f9eada79ed6ba0ee1 done
+#6 exporting config sha256:77b0cec4c954c0ad88c8a0138f464ce02caf39ab4ac958652e55ddf6ec910e24 0.1s done
+#6 exporting attestation manifest sha256:ad3596a14373440f1d2e91b88625a4244fbc12fc1ded5d675265b67ecb1742c0 0.0s done
+#6 exporting manifest list sha256:dafef2702c381e039c6b39ba7e5ac2c95bf275a594e02ffbebacb57a3b8378f1 0.0s done
+#6 naming to docker.io/library/luban648-py:1.0
+#6 naming to docker.io/library/luban648-py:1.0 0.1s done
+#6 unpacking to docker.io/library/luban648-py:1.0
+#6 unpacking to docker.io/library/luban648-py:1.0 0.8s done
+#6 DONE 3.1s

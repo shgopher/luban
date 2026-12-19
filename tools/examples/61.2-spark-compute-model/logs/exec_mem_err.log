@@ -1,0 +1,73 @@
+26/12/17 19:00:40 INFO SparkContext: Running Spark version 3.5.10
+26/12/17 19:00:40 INFO SparkContext: OS info Linux, 6.8.0-48-generic, amd64
+26/12/17 19:00:40 INFO SparkContext: Java version 11.0.33
+26/12/17 19:00:41 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/17 19:00:41 INFO ResourceUtils: ==============================================================
+26/12/17 19:00:41 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/17 19:00:41 INFO ResourceUtils: ==============================================================
+26/12/17 19:00:41 INFO SparkContext: Submitted application: 61.2-collect-oom
+26/12/17 19:00:41 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 256, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/17 19:00:41 INFO ResourceProfile: Limiting resource is cpus at 1 tasks per executor
+26/12/17 19:00:41 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/17 19:00:41 INFO SecurityManager: Changing view acls to: spark
+26/12/17 19:00:41 INFO SecurityManager: Changing modify acls to: spark
+26/12/17 19:00:41 INFO SecurityManager: Changing view acls groups to: 
+26/12/17 19:00:41 INFO SecurityManager: Changing modify acls groups to: 
+26/12/17 19:00:41 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: spark; groups with view permissions: EMPTY; users with modify permissions: spark; groups with modify permissions: EMPTY
+26/12/17 19:00:43 INFO Utils: Successfully started service 'sparkDriver' on port 41333.
+26/12/17 19:00:43 INFO SparkEnv: Registering MapOutputTracker
+26/12/17 19:00:46 ERROR SparkContext: Error initializing SparkContext.
+org.apache.spark.SparkIllegalArgumentException: [INVALID_EXECUTOR_MEMORY] Executor memory 268435456 must be at least 471859200. Please increase executor memory using the --executor-memory option or "spark.executor.memory" in Spark configuration.
+	at org.apache.spark.memory.UnifiedMemoryManager$.getMaxMemory(UnifiedMemoryManager.scala:230)
+	at org.apache.spark.memory.UnifiedMemoryManager$.apply(UnifiedMemoryManager.scala:201)
+	at org.apache.spark.SparkEnv$.create(SparkEnv.scala:320)
+	at org.apache.spark.SparkEnv$.createDriverEnv(SparkEnv.scala:194)
+	at org.apache.spark.SparkContext.createSparkEnv(SparkContext.scala:284)
+	at org.apache.spark.SparkContext.<init>(SparkContext.scala:478)
+	at org.apache.spark.api.java.JavaSparkContext.<init>(JavaSparkContext.scala:58)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:490)
+	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:247)
+	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+	at py4j.Gateway.invoke(Gateway.java:238)
+	at py4j.commands.ConstructorCommand.invokeConstructor(ConstructorCommand.java:80)
+	at py4j.commands.ConstructorCommand.execute(ConstructorCommand.java:69)
+	at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+	at py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+26/12/17 19:00:46 INFO SparkContext: SparkContext is stopping with exitCode 0.
+26/12/17 19:00:46 INFO SparkContext: Successfully stopped SparkContext
+Traceback (most recent call last):
+  File "/work/app/collect_oom.py", line 5, in <module>
+    sc = SparkContext(conf=conf)
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/context.py", line 203, in __init__
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/context.py", line 296, in _do_init
+  File "/opt/spark/python/lib/pyspark.zip/pyspark/context.py", line 421, in _initialize_context
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/java_gateway.py", line 1587, in __call__
+  File "/opt/spark/python/lib/py4j-0.10.9.7-src.zip/py4j/protocol.py", line 326, in get_return_value
+py4j.protocol.Py4JJavaError: An error occurred while calling None.org.apache.spark.api.java.JavaSparkContext.
+: org.apache.spark.SparkIllegalArgumentException: [INVALID_EXECUTOR_MEMORY] Executor memory 268435456 must be at least 471859200. Please increase executor memory using the --executor-memory option or "spark.executor.memory" in Spark configuration.
+	at org.apache.spark.memory.UnifiedMemoryManager$.getMaxMemory(UnifiedMemoryManager.scala:230)
+	at org.apache.spark.memory.UnifiedMemoryManager$.apply(UnifiedMemoryManager.scala:201)
+	at org.apache.spark.SparkEnv$.create(SparkEnv.scala:320)
+	at org.apache.spark.SparkEnv$.createDriverEnv(SparkEnv.scala:194)
+	at org.apache.spark.SparkContext.createSparkEnv(SparkContext.scala:284)
+	at org.apache.spark.SparkContext.<init>(SparkContext.scala:478)
+	at org.apache.spark.api.java.JavaSparkContext.<init>(JavaSparkContext.scala:58)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance0(Native Method)
+	at java.base/jdk.internal.reflect.NativeConstructorAccessorImpl.newInstance(NativeConstructorAccessorImpl.java:62)
+	at java.base/jdk.internal.reflect.DelegatingConstructorAccessorImpl.newInstance(DelegatingConstructorAccessorImpl.java:45)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:490)
+	at py4j.reflection.MethodInvoker.invoke(MethodInvoker.java:247)
+	at py4j.reflection.ReflectionEngine.invoke(ReflectionEngine.java:374)
+	at py4j.Gateway.invoke(Gateway.java:238)
+	at py4j.commands.ConstructorCommand.invokeConstructor(ConstructorCommand.java:80)
+	at py4j.commands.ConstructorCommand.execute(ConstructorCommand.java:69)
+	at py4j.ClientServerConnection.waitForCommands(ClientServerConnection.java:182)
+	at py4j.ClientServerConnection.run(ClientServerConnection.java:106)
+	at java.base/java.lang.Thread.run(Thread.java:829)
+
+26/12/17 19:00:47 INFO ShutdownHookManager: Shutdown hook called
+26/12/17 19:00:47 INFO ShutdownHookManager: Deleting directory /tmp/spark-71a19284-fb94-4e0c-a524-ed95a97a9249

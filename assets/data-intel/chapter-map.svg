@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 780" width="1240" height="780" role="img" aria-labelledby="title desc">
+  <title id="title">第八篇 应用层之一：数据与智能 骨架图</title>
+  <desc id="desc">三把尺子从左到右：口径账回答数对不对，挂 60 数据平台与数仓、61 大数据处理、62 实时计算与流处理、64.1 特征平台；代价账回答算不算得动，挂 61 大数据处理、62 实时计算与流处理、63 推荐系统、64.5 分布式训练、64.6 向量检索与 RAG、64.7 Transformer 与大模型推理；上线账回答线上认不认、退不退得回，挂 63 推荐系统、64.2 训练与推理架构、64.3 模型服务与 A/B、64.4 模型版本与回滚、64.8 Agent Harness、64.9 大模型评测与护栏、64.10 多 Agent 编排。底部主线：先让数对得上，再让算得动，最后让线上认、退得回。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1240" height="780" fill="#fcfbf8"/>
+  <text x="40" y="46" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="25" font-weight="bold" fill="#0f766e">第八篇 · 先让数对得上，再让算得动，最后让线上认、退得回</text>
+  <text x="40" y="74" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#6b7280">三把尺子量的是同一条链路：从业务库到看板、推荐页、模型回答与 Agent 动作</text>
+
+  <!-- 第一列：口径账 -->
+  <rect x="40" y="96" width="360" height="72" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="220" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#0f766e">① 口径账 · 数对不对</text>
+  <text x="220" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">同一笔成交，为什么三个数对不上</text>
+
+  <rect x="40" y="186" width="360" height="70" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="220" y="214" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">看板 1206 − 财务 984 = 222 万元</text>
+  <text x="220" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#5b431f">直查 ODS 虚高 93.1%；水位丢 3/10 条</text>
+
+  <rect x="40" y="268" width="360" height="54" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="292" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">60 数据平台与数仓 · 分层 / 血缘 / 质量 / 权限</text>
+  <text x="60" y="312" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">ODS → DWD → DWS → ADS；口径决定同一批数的结果</text>
+  <rect x="40" y="328" width="360" height="54" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="352" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">61 大数据处理 · 分区裁剪 / 列存 / 批流一致</text>
+  <text x="60" y="372" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">全表 8.20 MB → 列裁剪 41.9 KB；批流差 0.40%</text>
+  <rect x="40" y="388" width="360" height="54" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="412" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">62 实时计算与流处理 · 事件时间 / 水位线 / 状态</text>
+  <text x="60" y="432" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">10 条事件：水位 30s 得 7 条（丢 3）→ 300s 得 10 条</text>
+  <rect x="40" y="448" width="360" height="54" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+  <text x="60" y="472" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#134e4a">64.1 特征平台 · 时点正确 / 离线在线同值</text>
+  <text x="60" y="492" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">latest 3/5 穿越 → 只截事件时间 1/5 → asOf 0/5</text>
+
+  <!-- 第二列：代价账 -->
+  <rect x="440" y="96" width="360" height="72" rx="12" fill="#eef2ff" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="620" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#1d4ed8">② 代价账 · 算不算得动</text>
+  <text x="620" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#1e3a8a">搬多少字节、等多少毫秒、显存塞不塞得进</text>
+
+  <rect x="440" y="186" width="360" height="70" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="620" y="214" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="bold" fill="#b45309">groupByKey 对 reduceByKey = 465.3× 字节</text>
+  <text x="620" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#5b431f">200ms 预算余量 50 → 0 → 40；KV 7.0 / 70.0ms</text>
+
+  <rect x="440" y="268" width="360" height="54" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="292" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#1e3a8a">61 大数据处理 · shuffle / 倾斜 / 关键路径</text>
+  <text x="460" y="312" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">20 万条 对 8000 条；关键路径 20，P=4 后不再降</text>
+  <rect x="440" y="328" width="360" height="54" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="352" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#1e3a8a">62 实时计算与流处理 · 状态 / 容错 / 并行度</text>
+  <text x="460" y="372" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">checkpoint 与两阶段提交；K1 占总流量 60.1%</text>
+  <rect x="440" y="388" width="360" height="54" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="412" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#1e3a8a">63 推荐系统 · 召回 / 排序 / 重排 / 特征取数</text>
+  <text x="460" y="432" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">200 万 → 600 → 50 → 10；特征 116.5 → 80.0 → 8.0ms</text>
+  <rect x="440" y="448" width="360" height="80" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+  <text x="460" y="470" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#1e3a8a">64.5 分布式训练 / 64.6 RAG / 64.7 大模型推理</text>
+  <text x="460" y="490" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">all-reduce / ZeRO / IVF 的 nprobe / KV Cache</text>
+  <text x="460" y="510" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">nprobe=1 recall@10 0.598 → nprobe=50 1.000</text>
+
+  <!-- 第三列：上线账 -->
+  <rect x="840" y="96" width="360" height="72" rx="12" fill="#fdf1e3" stroke="#b45309" stroke-width="2"/>
+  <text x="1020" y="126" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="bold" fill="#b45309">③ 上线账 · 线上认不认、退不退得回</text>
+  <text x="1020" y="152" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">离线涨了不算数，线上兑现且能切回才算</text>
+
+  <rect x="840" y="186" width="360" height="70" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+  <text x="1020" y="214" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" font-weight="bold" fill="#0f766e">每组 314,847 人；偷看把 5.1% 抬到 17.6%</text>
+  <text x="1020" y="240" text-anchor="middle" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" fill="#134e4a">金丝雀 2.55% → 全量 21.25% → 回滚 0.80%</text>
+
+  <rect x="840" y="268" width="360" height="54" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="292" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">63 推荐系统 · A/B / 延迟转化 / 反馈回路</text>
+  <text x="860" y="312" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">第 1 天 lift −0.51，第 7 天 +0.20；IPS 把 23.0% 拉到 66.2%</text>
+  <rect x="840" y="328" width="360" height="54" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="352" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">64.2 训练与推理架构 · 训练服务一致 / 批处理</text>
+  <text x="860" y="372" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">offline/online 偏斜 40% 翻转；p99 129.2ms 估算</text>
+  <rect x="840" y="388" width="360" height="54" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="412" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">64.3 模型服务与 A/B / 64.4 版本与回滚</text>
+  <text x="860" y="432" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">流量切分、错误率护栏、注册表别名 25.80ms 切回</text>
+  <rect x="840" y="448" width="360" height="80" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="860" y="470" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" fill="#5b431f">64.8 Agent Harness / 64.9 评测与护栏 / 64.10 多 Agent</text>
+  <text x="860" y="490" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">工具审批、沙箱越界、上下文压缩；pass@1 0.670 → pass@5 0.900</text>
+  <text x="860" y="510" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4b5563">judge 一致率 0.90、kappa 0.62；护栏拦 3/5</text>
+
+  <!-- 横向箭头 -->
+  <path d="M 404 132 L 434 132" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M 804 132 L 834 132" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- 底部主线 -->
+  <rect x="40" y="560" width="1160" height="180" rx="12" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="60" y="594" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="18" font-weight="bold" fill="#334155">读法：三把尺子量的是同一条数据到智能的交付链，不是五章并列的名词</text>
+  <text x="60" y="626" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#334155">先让数对得上（60/61/62/64.1）：分层与口径、时间语义与水位、特征时点，先把「同一笔成交」对齐。</text>
+  <text x="60" y="654" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#334155">再让算得动（61/62/63/64.5–64.7）：字节与 shuffle、关键路径、200ms 漏斗、向量检索与 KV Cache。</text>
+  <text x="60" y="682" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#334155">最后让线上认、退得回（63/64.2–64.10）：A/B 样本与偏差、金丝雀与护栏、模型版本与别名回滚。</text>
+  <text x="60" y="716" font-family="PingFang SC, Noto Sans CJK SC, sans-serif" font-size="16" fill="#0f766e" font-weight="bold">三笔账任何一笔算不清，另一笔都会被拿去当替罪羊；回到口径、代价、上线三把尺子重算。</text>
+</svg>

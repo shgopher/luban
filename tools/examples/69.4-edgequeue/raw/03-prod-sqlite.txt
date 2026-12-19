@@ -1,0 +1,41 @@
+
+=== 0 环境 ===
+sqlite3: 3.45.3 2024-04-15 13:34:05 8653b758870e6ef0c98d46b3ace27849054af85da891eb121e9aaa537f1e8355 (64-bit)
+kernel:  Linux 6.8.0-48-generic x86_64
+
+=== 1 建表与 WAL 模式（可抄） ===
+wal
+journal_mode=wal synchronous=2
+gw-1001|1001|dev/1/temp|10
+gw-1001|1000
+
+=== 2 失败路径 A：重复上报同一个 seq（幂等键挡住） ===
+-- 直接 INSERT，主键冲突报错：
+Error: stepping, UNIQUE constraint failed: outbox.device_id, outbox.seq (19)
+naive_insert_rc=19
+-- 改成 ON CONFLICT DO NOTHING，重复写入不报错也不多行：
+changes=0
+rows_for_1001=1
+
+=== 3 失败路径 B：kill -9（已提交保留、未提交回滚） ===
+Killed
+kill9_wait_rc=137
+ok
+rows=11 max_seq=1011
+ack=1005
+replay=6 first=1006 last=1011
+
+=== 4 可退：备份、误改、恢复、幂等重放 ===
+backup_bytes=20480
+after_bad_upgrade: rows=8 max_seq=1008 ack=1000 
+after_restore: rows=11 max_seq=1011 ack=1005 
+重放时重复写 1001：changes=0
+
+=== 5 ack 之后清理旧记录 + checkpoint ===
+0|0|0
+remaining=6 min_seq=1006 max_seq=1011
+
+=== 6 空间账：SQLite outbox 1000 条 × 200B 载荷 ===
+wal
+0|0|0
+db_bytes=274432 page_count=67 page_size=4096 rows=1000

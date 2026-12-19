@@ -1,0 +1,49 @@
+=== expA mode=host pings=100 ===
+create_offer               5.55 ms
+set_local_offer            7.51 ms
+b_set_remote_offer         7.61 ms
+b_set_local_answer        15.47 ms
+a_set_remote_answer       16.51 ms
+ice_connected_a          522.86 ms
+connected_a              578.42 ms
+datachannel_open         578.89 ms
+candidates A=map[host:10] B=map[host:10]
+selected  local=host/udp 127.0.0.1:13501 remote=host/udp 172.18.0.1:13503
+RTT seq   count=100 fail=0 p50=0.085ms p99=3.861ms max=7.872ms avg=0.423ms
+RTT burst count=100 fail=0 p50=5.249ms p99=5.261ms max=5.261ms avg=5.242ms
+--- timeline ---
+[+    7.45ms] A ice-gathering -> gathering
+[+   11.63ms] A candidate host 127.0.0.1:13501
+[+   11.70ms] A candidate host 189.24.91.75:13507
+[+   11.71ms] A candidate host 172.19.0.1:13501
+[+   11.71ms] A candidate host 172.17.0.1:13504
+[+   11.72ms] A candidate host 172.21.0.1:13505
+[+   11.73ms] A candidate host 172.20.0.1:13508
+[+   11.77ms] A candidate host 10.99.0.1:13503
+[+   11.78ms] A candidate host 172.24.0.1:13505
+[+   11.78ms] A candidate host 10.99.80.1:13501
+[+   11.79ms] A candidate host 172.18.0.1:13508
+[+   11.79ms] A ice-gathering -> complete
+[+   11.79ms] A ICE gathering complete
+[+   15.46ms] B ice-gathering -> gathering
+[+   16.61ms] B peer-conn -> connecting
+[+   16.75ms] A ice-conn -> checking
+[+   16.79ms] A peer-conn -> connecting
+[+   34.16ms] B candidate host 127.0.0.1:13509
+[+   34.19ms] B candidate host 189.24.91.75:13502
+[+   34.19ms] B candidate host 172.19.0.1:13507
+[+   34.20ms] B candidate host 172.17.0.1:13501
+[+   34.20ms] B candidate host 172.21.0.1:13507
+[+   34.20ms] B candidate host 172.20.0.1:13506
+[+   34.21ms] B candidate host 10.99.0.1:13509
+[+   34.21ms] B candidate host 172.24.0.1:13500
+[+   34.21ms] B candidate host 10.99.80.1:13507
+[+   34.22ms] B candidate host 172.18.0.1:13503
+[+   34.24ms] B ice-gathering -> complete
+[+   34.24ms] B ICE gathering complete
+[+  522.83ms] A ice-conn -> connected
+[+  578.40ms] A peer-conn -> connected
+[+  578.53ms] B peer-conn -> connected
+[+  578.84ms] B got datachannel "ping"
+[+  578.89ms] A datachannel open
+[+  679.35ms] selected pair: host/udp 127.0.0.1:13501 -> host/udp 172.18.0.1:13503

@@ -1,0 +1,36 @@
+INSERT 0 1
+BEGIN
+INSERT 0 1
+INSERT 0 1
+COMMIT
+UPDATE 1
+ grade | inspection_recovery | ledger_recovery 
+-------+---------------------+-----------------
+ SCRAP |                3000 |            5700
+(1 row)
+
+BEGIN
+UPDATE 1
+INSERT 0 1
+INSERT 0 1
+COMMIT
+ grade | inspection_recovery | ledger_recovery | reversals 
+-------+---------------------+-----------------+-----------
+ SCRAP |                3000 |            3000 |         1
+(1 row)
+
+ERROR:  new row for relation "ledger" violates check constraint "ledger_check"
+DETAIL:  Failing row contains (9, 4, reversal, 5700, reversal:bad:SO-1004, v1, 错误的正数冲正, 2026-12-18 15:59:08.190663+00).
+BEGIN
+UPDATE 1
+ROLLBACK
+ grade | inspector | recovery_cents 
+-------+-----------+----------------
+ SCRAP | 质检员-王 |           3000
+(1 row)
+
+ bad_rows 
+----------
+        0
+(1 row)
+

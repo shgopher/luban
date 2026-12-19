@@ -1,0 +1,22 @@
+$ docker run --rm -v $WORK/workspace:/work/workspace luban648-harness:1.0 /app/harness -case schema
+=== 生产版 Harness：真实 MCP Server（stdio）轨迹（-case schema）===
+[init] server=luban648-tools 1.0.0 protocol=2026-07-28
+[tools] read_file(readOnlyHint=true) run_shell(readOnlyHint=false) search_docs(readOnlyHint=true) write_note(readOnlyHint=false)
+[read_file inputSchema] {"additionalProperties":false,"properties":{"limit":{"description":"maximum number of lines to return (1-2000); 0 means 2000","type":"integer"},"path":{"description":"relative path inside the workspace root","type":"string"}},"required":["path"],"type":"object"}
+[policy] 本地策略：search_docs=read read_file=read write_note=write run_shell=write；未登记的工具默认按写处理
+
+step 1: LLM -> read_file({"limit":2000})
+  observation: TOOL_ERROR: validating "arguments": validating root: required: missing properties: ["path"]
+  context: 72/300 tokens
+
+step 2: LLM -> read_file({"path":123})
+  observation: TOOL_ERROR: validating "arguments": validating root: validating /properties/path: type: 123 has type "integer", want "string"
+  context: 107/300 tokens
+
+step 3: LLM -> read_file({"limit":5000,"path":"feature_store.md"})
+  observation: TOOL_ERROR: ERROR: limit must be between 1 and 2000, got 5000
+  context: 126/300 tokens
+
+=== 统计 ===
+steps=3 tool_calls=3 denied=0 compactions=0 final_tokens=126
+RC=0

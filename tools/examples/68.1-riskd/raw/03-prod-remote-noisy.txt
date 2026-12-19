@@ -1,0 +1,292 @@
+=== 00 环境 ===
+redis_version=8.10.2
+alpine:3.20
+redis:8.10.2
+
+=== 01 正常决策（model_delay_ms=25，switch=normal） ===
+[pay amount=680 user=u_good device=d_good]
+{
+  "point": "pay",
+  "user": "u_good",
+  "device": "d_good",
+  "amount": 680,
+  "decision": "allow",
+  "reason": "model_low_score",
+  "mode": "normal",
+  "model_used": true,
+  "model_score": 0.19,
+  "degraded": false,
+  "features": {
+    "tx_count_10m": 1
+  },
+  "elapsed_ms": 105.82,
+  "log_stored": true,
+  "at": "2026-12-18T09:05:27Z"
+}
+[pay amount=680 user=u_black_1 device=d_good]
+{
+  "point": "pay",
+  "user": "u_black_1",
+  "device": "d_good",
+  "amount": 680,
+  "decision": "deny",
+  "reason": "blacklist_hit",
+  "rule_hit": "BLACKLIST",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": false,
+  "features": {},
+  "elapsed_ms": 106.025,
+  "log_stored": true,
+  "at": "2026-12-18T09:05:27Z"
+}
+[login user=u_good device=d_good]
+{
+  "point": "login",
+  "user": "u_good",
+  "device": "d_good",
+  "amount": 0,
+  "decision": "allow",
+  "reason": "rules_only",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": false,
+  "features": {
+    "tx_count_10m": 2
+  },
+  "elapsed_ms": 43.834,
+  "log_stored": true,
+  "at": "2026-12-18T09:05:27Z"
+}
+[pay amount=6800 user=u_rich device=d_new（规则 R2 + 模型高分）]
+{
+  "point": "pay",
+  "user": "u_rich",
+  "device": "d_new",
+  "amount": 6800,
+  "decision": "review",
+  "reason": "model_high_score",
+  "rule_hit": "R2_AMOUNT_GT_5000",
+  "mode": "normal",
+  "model_used": true,
+  "model_score": 0.8,
+  "degraded": false,
+  "features": {
+    "tx_count_10m": 1
+  },
+  "elapsed_ms": 78.073,
+  "log_stored": true,
+  "at": "2026-12-18T09:05:28Z"
+}
+[coupon user=u_coupon 连续 3 次（限 2 次）]
+{
+  "point": "coupon",
+  "user": "u_coupon",
+  "device": "d_good",
+  "amount": 0,
+  "decision": "allow",
+  "reason": "rules_only",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": false,
+  "features": {
+    "tx_count_10m": 1
+  },
+  "elapsed_ms": 72.909,
+  "log_stored": true,
+  "at": "2026-12-18T09:05:28Z"
+}
+{
+  "point": "coupon",
+  "user": "u_coupon",
+  "device": "d_good",
+  "amount": 0,
+  "decision": "allow",
+  "reason": "rules_only",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": false,
+  "features": {
+    "tx_count_10m": 2
+  },
+  "elapsed_ms": 246.921,
+  "log_stored": true,
+  "at": "2026-12-18T09:05:28Z"
+}
+{
+  "point": "coupon",
+  "user": "u_coupon",
+  "device": "d_good",
+  "amount": 0,
+  "decision": "deny",
+  "reason": "rules_only",
+  "rule_hit": "R3_COUPON_LIMIT_10M",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": false,
+  "features": {
+    "tx_count_10m": 3
+  },
+  "elapsed_ms": 49.617,
+  "log_stored": true,
+  "at": "2026-12-18T09:05:28Z"
+}
+
+=== 02 最小决策日志（Redis risk:log:decision） ===
+{"point":"coupon","user":"u_coupon","device":"d_good","amount":0,"decision":"deny","reason":"rules_only","rule_hit":"R3_COUPON_LIMIT_10M","mode":"normal","model_used":false,"model_score":0,"degraded":false,"features":{"tx_count_10m":3},"elapsed_ms":49.617,"log_stored":true,"at":"2026-12-18T09:05:28Z"}
+{"point":"coupon","user":"u_coupon","device":"d_good","amount":0,"decision":"allow","reason":"rules_only","mode":"normal","model_used":false,"model_score":0,"degraded":false,"features":{"tx_count_10m":2},"elapsed_ms":246.921,"log_stored":true,"at":"2026-12-18T09:05:28Z"}
+
+=== 03 失败路径 1：模型劣化 250ms（> 60ms deadline） ===
+{
+  "point": "pay",
+  "user": "u_timeout",
+  "device": "d_new",
+  "amount": 6800,
+  "decision": "review",
+  "reason": "redis_unavailable_large_amount_review",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": true,
+  "alert": true,
+  "features": {},
+  "elapsed_ms": 579.492,
+  "log_stored": false,
+  "at": "2026-12-18T09:05:32Z"
+}
+
+=== 04 失败路径 2：Redis 暂停响应（CLIENT PAUSE 3000） ===
+[login（fail-open 放行 + 告警）]
+{
+  "point": "login",
+  "user": "u_good",
+  "device": "d_good",
+  "amount": 0,
+  "decision": "allow",
+  "reason": "redis_unavailable_fail_open",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": true,
+  "alert": true,
+  "features": {},
+  "elapsed_ms": 118.121,
+  "log_stored": false,
+  "at": "2026-12-18T09:05:38Z"
+}
+[pay amount=6800（大额转人工复核）]
+{
+  "point": "pay",
+  "user": "u_rich",
+  "device": "d_new",
+  "amount": 6800,
+  "decision": "review",
+  "reason": "redis_unavailable_large_amount_review",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": true,
+  "alert": true,
+  "features": {},
+  "elapsed_ms": 141.033,
+  "log_stored": false,
+  "at": "2026-12-18T09:05:38Z"
+}
+[pay amount=680（小额放行）]
+{
+  "point": "pay",
+  "user": "u_good",
+  "device": "d_good",
+  "amount": 680,
+  "decision": "allow",
+  "reason": "redis_unavailable_small_amount_allow",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": true,
+  "features": {},
+  "elapsed_ms": 19.906,
+  "log_stored": false,
+  "at": "2026-12-18T09:05:39Z"
+}
+[coupon（fail-close 拒绝）]
+{
+  "point": "coupon",
+  "user": "u_coupon",
+  "device": "d_good",
+  "amount": 0,
+  "decision": "deny",
+  "reason": "redis_unavailable_fail_close",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": true,
+  "features": {},
+  "elapsed_ms": 25.637,
+  "log_stored": false,
+  "at": "2026-12-18T09:05:39Z"
+}
+
+=== 05 可退：开关 degrade / dryrun / normal ===
+[switch=degrade：跳过模型，规则直出]
+{
+  "point": "pay",
+  "user": "u_rich",
+  "device": "d_new",
+  "amount": 6800,
+  "decision": "review",
+  "reason": "redis_unavailable_large_amount_review",
+  "mode": "degrade",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": true,
+  "alert": true,
+  "features": {},
+  "elapsed_ms": 229.918,
+  "log_stored": false,
+  "at": "2026-12-18T09:05:46Z"
+}
+[switch=dryrun：只记录 WouldBe=review，实际仍放行]
+{
+  "point": "pay",
+  "user": "u_rich",
+  "device": "d_new",
+  "amount": 6800,
+  "decision": "allow",
+  "would_be": "review",
+  "reason": "dryrun_would_review",
+  "rule_hit": "R2_AMOUNT_GT_5000",
+  "mode": "dryrun",
+  "model_used": true,
+  "model_score": 0.82,
+  "degraded": false,
+  "features": {
+    "tx_count_10m": 2
+  },
+  "elapsed_ms": 81.26,
+  "log_stored": false,
+  "at": "2026-12-18T09:05:49Z"
+}
+[switch=normal：恢复模型打分]
+{
+  "point": "pay",
+  "user": "u_rich",
+  "device": "d_new",
+  "amount": 6800,
+  "decision": "review",
+  "reason": "redis_unavailable_large_amount_review",
+  "mode": "normal",
+  "model_used": false,
+  "model_score": 0,
+  "degraded": true,
+  "alert": true,
+  "features": {},
+  "elapsed_ms": 177.372,
+  "log_stored": false,
+  "at": "2026-12-18T09:05:51Z"
+}

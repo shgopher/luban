@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+  external_labels:
+    cluster: obs50
+    replica: prom2
+remote_write:
+  - url: http://vm50:8428/api/v1/write
+scrape_configs:
+  - job_name: prom-self
+    static_configs:
+      - targets: ["prom1:9090", "prom2:9090"]

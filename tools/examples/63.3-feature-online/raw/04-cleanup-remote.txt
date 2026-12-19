@@ -1,0 +1,24 @@
+# 远程清理回显（2026-12-18，Ubuntu 24.04.1 / Docker 29.10.2，189.24.91.75）
+# 命令按顺序执行：删本轮容器 → 删本轮网络 → 复核剩余容器/网络 → 删本轮目录 → 复核
+
+$ docker rm -f luban633-redis luban633-go 2>&1
+luban633-redis
+(luban633-go 为 --rm 容器，运行结束已自动删除)
+
+$ docker network rm luban633-net 2>&1
+luban633-net
+
+$ docker ps -a --format '{{.Names}} {{.Status}}' | grep luban633 || echo NO_633_CONTAINERS
+NO_633_CONTAINERS
+
+$ docker network ls --format '{{.Name}}' | grep luban633 || echo NO_633_NETWORK
+NO_633_NETWORK
+
+$ rm -rf /root/luban633-20261218
+$ test -e /root/luban633-20261218 && echo STILL_EXISTS || echo DIR_GONE
+DIR_GONE
+
+$ docker images --format '{{.Repository}}:{{.Tag}}' | grep -E '^(redis:7-alpine|golang:1.27.1-bookworm)$'
+redis:7-alpine
+golang:1.27.1-bookworm
+(两个镜像为本轮之前服务器已有的公共镜像，按约定保留，未删)

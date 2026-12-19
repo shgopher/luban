@@ -1,0 +1,38 @@
+$ go version && gofmt -l . && go vet ./... && go run ./principle
+go version go1.27.1 linux/arm64
+[69.2-remoteops] 设备远程运维与诊断 · 原理版（纯 Go，固定输入）
+
+== 1) 远程配置 v2 下发到 3 台在线设备 + 重复请求幂等 ==
+  D-1001 -> cfg_ack version=v2
+  D-1002 -> cfg_ack version=v2
+  D-1003 -> cfg_ack version=v2
+  D-1001 重复 cfg2-D-1001 -> cfg_ack version=v2（duplicate=true，未重复应用）
+  D-1001 下发非法版本 stale -> rejected: 版本号倒退且未声明回滚
+
+== 2) 远程诊断：在线分 2 片上传并校验，离线设备超时重试仍失败 ==
+  D-1001 -> diag_done chunks=2 bytes=59 sha256=35619b2a94f9… ok
+  D-1004 -> timeout（重试 1 次仍超时）
+
+== 3) 远程重启：幂等 + 忙时拒绝 ==
+  D-1001 rb-1 第一次 -> reboot_ack executed=true（该设备累计重启 1 次）
+  D-1001 rb-1 第二次 -> duplicate（executed=false，同一 req 只执行一次）
+  D-1002 rb-2（升级中）-> rejected: busy_ota（正在升级，拒绝重启）
+
+== 4) 批量灰度 v3 到 4 台：1 台离线 → 失败率 25% > 20% → 熔断回滚 v2 ==
+  批次下发 v3 → 设备 [D-1001 D-1002 D-1003 D-1004]（失败率阈值 20%）
+    D-1001 -> cfg_ack version=v3 [ok]
+    D-1002 -> cfg_ack version=v3 [ok]
+    D-1003 -> cfg_ack version=v3 [ok]
+    D-1004 -> timeout [FAIL]
+  批次结果：失败 1/4=25% > 阈值 → 熔断，回滚已成功的 3 台到 v2
+    rollback D-1001 -> cfg_ack version=v2
+    rollback D-1002 -> cfg_ack version=v2
+    rollback D-1003 -> cfg_ack version=v2
+  回滚完成：3/3 台回到 v2
+
+== 5) 最终配置版本 ==
+  D-1001 online=true cfg=v2 reboots=1
+  D-1002 online=true cfg=v2 reboots=0
+  D-1003 online=true cfg=v2 reboots=0
+  D-1004 online=false cfg=v1 reboots=0
+rc=0

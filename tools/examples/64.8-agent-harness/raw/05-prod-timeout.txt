@@ -1,0 +1,18 @@
+$ docker run --rm -e SHELL_TIMEOUT_MS=1000 -v $WORK/workspace:/work/workspace luban648-harness:1.0 /app/harness -case timeout
+=== 生产版 Harness：真实 MCP Server（stdio）轨迹（-case timeout）===
+[init] server=luban648-tools 1.0.0 protocol=2026-07-28
+[tools] read_file(readOnlyHint=true) run_shell(readOnlyHint=false) search_docs(readOnlyHint=true) write_note(readOnlyHint=false)
+[read_file inputSchema] {"additionalProperties":false,"properties":{"limit":{"description":"maximum number of lines to return (1-2000); 0 means 2000","type":"integer"},"path":{"description":"relative path inside the workspace root","type":"string"}},"required":["path"],"type":"object"}
+[policy] 本地策略：search_docs=read read_file=read write_note=write run_shell=write；未登记的工具默认按写处理
+
+step 1: LLM -> run_shell({"command":"sleep 5"}) [approved by user]
+  observation: TOOL_ERROR: TIMEOUT: command exceeded 1s and was killed; output so far: ""
+  context: 68/300 tokens
+
+step 2: LLM -> run_shell({"command":"echo sandbox-ok"}) [approved by user]
+  observation: sandbox-ok
+  context: 74/300 tokens
+
+=== 统计 ===
+steps=2 tool_calls=2 denied=0 compactions=0 final_tokens=74
+RC=0

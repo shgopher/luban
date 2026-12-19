@@ -1,0 +1,25 @@
+# env: Docker golang:1.27.1-bookworm / linux/arm64 / 2026-12-18
+# cmd: go run ./cmd/principle
+## 第 1 步：头 -> 内容包（按 q 降序，文字不匹配退语言，最后 en）
+"zh-Hant-HK,zh;q=0.8" -> tags=[zh-Hant zh] q=[1 0.8] -> bundle=zh-Hant
+"zh-TW" -> tags=[zh] q=[1] -> bundle=en
+"zh-CN,zh;q=0.9,en;q=0.8" -> tags=[zh zh en] q=[1 0.9 0.8] -> bundle=en
+"sr-Cyrl-RS" -> tags=[sr-Cyrl] q=[1] -> bundle=en
+"en-US;q=0,fr;q=0.9" -> tags=[fr] q=[0.9] -> bundle=fr
+"xx-YY,zh-Hans;q=0.5" -> tags=[xx zh-Hans] q=[1 0.5] -> bundle=zh-Hans
+";;;,q=0.9" -> tags=[] q=[] -> bundle=en
+
+## 第 2 步：数字 -> 复数类别 -> 整句渲染（同一组 n=1,2,5,11,21）
+n= 1  ru=1 файл удалён  [ru/one]      en=1 file deleted  [en/one]
+n= 2  ru=2 файла удалено  [ru/few]    en=2 files deleted  [en/other]
+n= 5  ru=5 файлов удалено  [ru/many]  en=5 files deleted  [en/other]
+n=11  ru=11 файлов удалено  [ru/many] en=11 files deleted  [en/other]
+n=21  ru=21 файл удалён  [ru/one]     en=21 files deleted  [en/other]
+
+## 第 3 步：阿拉伯语六类（0,1,2,3,11,100）
+n=  0  لم يُحذف أي ملف  [ar/zero]
+n=  1  حُذف ملف واحد  [ar/one]
+n=  2  حُذف ملفان  [ar/two]
+n=  3  حُذفت 3 ملفات  [ar/few]
+n= 11  حُذف 11 ملفًا  [ar/many]
+n=100  حُذف 100 ملف  [ar/other]

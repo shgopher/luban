@@ -1,0 +1,188 @@
+NOTICE:  table "push_outbox" does not exist, skipping
+NOTICE:  table "fence_event" does not exist, skipping
+NOTICE:  table "fence_state" does not exist, skipping
+NOTICE:  table "device_cursor" does not exist, skipping
+NOTICE:  table "device_pos" does not exist, skipping
+NOTICE:  table "geofence" does not exist, skipping
+NOTICE:  table "geofence_mode" does not exist, skipping
+=== 0) 版本 ===
+                                            version                                             
+------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+=== 1) 原理版同一组 15 个点，逐点灌入（d1） ===
+  ingest_pos   
+---------------
+ ts=0 no event
+(1 row)
+
+   ingest_pos   
+----------------
+ ts=10 no event
+(1 row)
+
+                   ingest_pos                   
+------------------------------------------------
+ ts=20 [C1-门店200m enter ts=20: 连续 2 点确认]
+(1 row)
+
+                   ingest_pos                    
+-------------------------------------------------
+ ts=55 [C1-门店200m dwell ts=55: 已在栏内 35 秒]
+(1 row)
+
+   ingest_pos   
+----------------
+ ts=65 no event
+(1 row)
+
+   ingest_pos   
+----------------
+ ts=75 no event
+(1 row)
+
+                     ingest_pos                     
+----------------------------------------------------
+ ts=85 [C1-门店200m leave ts=85: 连续 2 点确认离开]
+(1 row)
+
+        ingest_pos         
+---------------------------
+ duplicate ignored (ts=85)
+(1 row)
+
+   ingest_pos   
+----------------
+ ts=90 no event
+(1 row)
+
+                  ingest_pos                  
+----------------------------------------------
+ ts=100 [P1-园区 enter ts=100: 连续 2 点确认]
+(1 row)
+
+                  ingest_pos                   
+-----------------------------------------------
+ ts=140 [P1-园区 dwell ts=140: 已在栏内 40 秒]
+(1 row)
+
+   ingest_pos    
+-----------------
+ ts=150 no event
+(1 row)
+
+             ingest_pos              
+-------------------------------------
+ late ignored (ts=70 <= last_ts=150)
+(1 row)
+
+   ingest_pos    
+-----------------
+ ts=160 no event
+(1 row)
+
+                    ingest_pos                    
+--------------------------------------------------
+ ts=170 [P1-园区 leave ts=170: 连续 2 点确认离开]
+(1 row)
+
+=== 2) 事件表（应 6 条，与原理版一致） ===
+ kind  |  fence_id   | ts  |      detail       
+-------+-------------+-----+-------------------
+ enter | C1-门店200m |  20 | 连续 2 点确认
+ dwell | C1-门店200m |  55 | 已在栏内 35 秒
+ leave | C1-门店200m |  85 | 连续 2 点确认离开
+ enter | P1-园区     | 100 | 连续 2 点确认
+ dwell | P1-园区     | 140 | 已在栏内 40 秒
+ leave | P1-园区     | 170 | 连续 2 点确认离开
+(6 rows)
+
+=== 3) 失败路径 A：整批回放（同 ts 再来一遍）不产生新事件 ===
+        ingest_pos         
+---------------------------
+ duplicate ignored (ts=20)
+(1 row)
+
+ events_after_replay 
+---------------------
+                   6
+(1 row)
+
+ outbox_pending 
+----------------
+              6
+(1 row)
+
+=== 4) 失败路径 B：推送失败 → 退避重试 → 成功 ===
+ out_id | out_attempts | out_status | out_next 
+--------+--------------+------------+----------
+      1 |            1 | pending    |     1060
+      2 |            1 | pending    |     1060
+      3 |            1 | pending    |     1060
+      4 |            1 | pending    |     1060
+      5 |            1 | pending    |     1060
+      6 |            1 | pending    |     1060
+(6 rows)
+
+ out_id | out_attempts | out_status | out_next 
+--------+--------------+------------+----------
+(0 rows)
+
+ out_id | out_attempts | out_status | out_next 
+--------+--------------+------------+----------
+      1 |            2 | pending    |     1180
+      2 |            2 | pending    |     1180
+      3 |            2 | pending    |     1180
+      4 |            2 | pending    |     1180
+      5 |            2 | pending    |     1180
+      6 |            2 | pending    |     1180
+(6 rows)
+
+ out_id | out_attempts | out_status | out_next 
+--------+--------------+------------+----------
+      1 |            2 | sent       |     1180
+      2 |            2 | sent       |     1180
+      3 |            2 | sent       |     1180
+      4 |            2 | sent       |     1180
+      5 |            2 | sent       |     1180
+      6 |            2 | sent       |     1180
+(6 rows)
+
+ status | attempts | count 
+--------+----------+-------
+ sent   |        2 |     6
+(1 row)
+
+=== 5) 可退：切 shadow 模式，新事件仍落库但不进推送 outbox ===
+   ingest_pos   
+----------------
+ ts=10 no event
+(1 row)
+
+                   ingest_pos                   
+------------------------------------------------
+ ts=20 [C1-门店200m enter ts=20: 连续 2 点确认]
+(1 row)
+
+ outbox_total_after_shadow 
+---------------------------
+                         6
+(1 row)
+
+ device_id | kind  | ts 
+-----------+-------+----
+ d2        | enter | 20
+(1 row)
+
+=== 6) 停用某条围栏（灰度下线，不删数据） ===
+   ingest_pos   
+----------------
+ ts=10 no event
+(1 row)
+
+ d3_events 
+-----------
+         0
+(1 row)
+

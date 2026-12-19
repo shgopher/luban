@@ -1,0 +1,28 @@
+v22.24.0
+===precision
+Number.MAX_SAFE_INTEGER       = 9007199254740991
+Number.MAX_SAFE_INTEGER + 2   = 9007199254740992
+9007199254740993 === 9007199254740992 ? true
+JSON.parse id                 = 9007199254740992
+parsed.id === 9007199254740993 ? true
+雪花 ID 解析后                = 1234567890123456800
+BigInt(parsed.id)             = 9007199254740992
+JSON.stringify({id:1n})       = TypeError: Do not know how to serialize a BigInt
+===time-UTC
+TZ = UTC
++08:00 => 2026-11-21T11:00:00.000Z | ms = 1795258800000
+Z      => 2026-11-21T19:00:00.000Z | ms = 1795287600000
+无偏移 => 2026-11-21T19:00:00.000Z | ms = 1795287600000
+秒号   => 1970-01-21T18:40:58.800Z | ms = 1795258800
+===time-Shanghai
+TZ = Asia/Shanghai
++08:00 => 2026-11-21T11:00:00.000Z | ms = 1795258800000
+Z      => 2026-11-21T19:00:00.000Z | ms = 1795287600000
+无偏移 => 2026-11-21T11:00:00.000Z | ms = 1795258800000
+秒号   => 1970-01-21T18:40:58.800Z | ms = 1795258800
+===errors
+网络失败       -> { category: 'network', retryable: true }
+401 token 过期 -> { category: 'reauth', retryable: true }
+429 限流       -> { category: 'throttled', retryable: true, retryAfter: 2 }
+418 契约外码   -> { category: 'business', retryable: false }
+500 服务端     -> { category: 'unknown', retryable: false }

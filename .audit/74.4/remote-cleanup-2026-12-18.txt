@@ -1,0 +1,15 @@
+spawn ssh -o StrictHostKeyChecking=no -o ConnectTimeout=20 root@189.24.91.75 echo "== BEFORE =="; docker ps -a --format "{{.Names}} {{.Status}}" | grep -E "luban744" || echo "no luban744 containers"; ls -ld /root/luban744 /root/luban744*.tgz 2>/dev/null || true; echo "== CLEAN =="; docker rm -f luban744pg luban744ver 2>/dev/null || true; rm -rf /root/luban744 /root/luban744-examples.tgz /root/luban744-out.tgz /root/luban744-raw.tgz; echo "== AFTER =="; docker ps -a --format "{{.Names}} {{.Status}}" | grep -E "luban744" || echo "no luban744 containers"; ls -ld /root/luban744 /root/luban744*.tgz 2>/dev/null || echo "no luban744 files"; echo "== OTHER TASK DIRS KEPT =="; ls -d /root/luban* 2>/dev/null | head -20
+== BEFORE ==
+no luban744 containers
+drwxr-xr-x 3 root root  4096 Dec 18 15:22 /root/luban744
+-rw-r--r-- 1 root root 38840 Dec 18 15:21 /root/luban744-examples.tgz
+-rw-r--r-- 1 root root  1851 Dec 18 15:07 /root/luban744-out.tgz
+-rw-r--r-- 1 root root  1658 Dec 18 15:22 /root/luban744-raw.tgz
+== CLEAN ==
+== AFTER ==
+no luban744 containers
+no luban744 files
+== OTHER TASK DIRS KEPT ==
+/root/luban-10.6-verify-20261214
+/root/luban725c.tgz
+EXIT=0

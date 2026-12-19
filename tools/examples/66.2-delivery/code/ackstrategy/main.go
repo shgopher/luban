@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"math/rand"
+	"os"
 	"sort"
 	"strings"
 	"time"
@@ -58,7 +59,11 @@ func countCmd(info, cmd string) int {
 }
 
 func realAckCost() {
-	rdb := redis.NewClient(&redis.Options{Addr: "127.0.0.1:16382"})
+	addr := os.Getenv("REDIS_ADDR")
+	if addr == "" {
+		addr = "127.0.0.1:16382"
+	}
+	rdb := redis.NewClient(&redis.Options{Addr: addr})
 	defer rdb.Close()
 	rdb.Del(ctx, "s662:ack:permsg", "s662:ack:cum")
 	before, _ := rdb.Info(ctx, "commandstats").Result()

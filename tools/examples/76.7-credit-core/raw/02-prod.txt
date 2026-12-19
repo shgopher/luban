@@ -1,0 +1,56 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1) 授信与放款：超额拒绝、放款扣额度、重复放款拒绝 ==
+psql:<stdin>:4: ERROR:  申请被拒: EXCEED_LIMIT，金额 120000.00 > 可用额度 100000.00
+CONTEXT:  PL/pgSQL function apply_loan(text,bigint,integer,integer,date) line 7 at RAISE
+2026-01-05 apply L-2026-001 APPLIED：申请 100000.00 元，12 期，月利率 1.00%
+2026-01-06 approve L-2026-001 APPLIED → APPROVED（审批人 审批人A-01）
+2026-01-07 disburse L-2026-001 APPROVED → DISBURSED：放款 100000.00，生成 12 期计划，月供 8884.88，总利息 6618.53（尾期 8884.85）
+psql:<stdin>:8: ERROR:  放款被拒: L-2026-001 当前状态 DISBURSED，只有 APPROVED 能放款
+CONTEXT:  PL/pgSQL function disburse_loan(text,text,date) line 10 at RAISE
+  授信额度 100000.00，已用 100000.00，剩余 0.00
+== 2) 还款、罚息与逾期分类 ==
+2026-02-07 repay L-2026-001（流水 rp-001，金额 8884.88）：第 1 期 PAID，逾期 0 天，罚息 0.00，冲利息 1000.00、本金 7884.88，剩余本金 92115.12，该期还差 0.00
+2026-03-15 repay L-2026-001（流水 rp-002，金额 8920.42）：第 2 期 PAID，逾期 8 天，罚息 35.54，冲利息 921.15、本金 7963.73，剩余本金 84151.39，该期还差 0.00
+2026-03-15 repay L-2026-001 幂等：流水 rp-002 已处理（第2期，金额 8920.42）
+2026-04-08 classify L-2026-001：第 3 期逾期 1 天 → 五级分类「关注」（演示阈值：1–30 关注 / 31–90 次级 / 91–180 可疑 / >180 损失）
+2026-05-08 classify L-2026-001：第 3 期逾期 31 天 → 五级分类「次级」（演示阈值：1–30 关注 / 31–90 次级 / 91–180 可疑 / >180 损失）
+2026-06-10 repay L-2026-001（流水 rp-003，金额 5000.00）：第 3 期 PARTIAL，逾期 64 天，罚息 284.32，冲利息 841.51、本金 3874.17，剩余本金 80277.22，该期还差 4169.20
+2026-06-10 classify L-2026-001：第 3 期逾期 64 天 → 五级分类「次级」（演示阈值：1–30 关注 / 31–90 次级 / 91–180 可疑 / >180 损失）
+== 3) 还款计划（前 3 期 + 尾期，验证尾期调平）==
+  第 1期 到期 2026-02-07 本金   7884.88 利息 1000.00 应还   8884.88 已还   8884.88 罚息   0.00
+  第 2期 到期 2026-03-07 本金   7963.73 利息  921.15 应还   8884.88 已还   8884.88 罚息  35.54
+  第 3期 到期 2026-04-07 本金   8043.37 利息  841.51 应还   8884.88 已还   4715.68 罚息 284.32
+  第12期 到期 2027-01-07 本金   8796.88 利息   87.97 应还   8884.85 已还      0.00 罚息   0.00
+== 4) 征信报送：按借据+账期幂等 ==
+2026-06-05 credit_report L-2026-001 period=2026-05 报送批次 CR-2026-05（截至当日逾期 59 天）
+2026-06-05 credit_report L-2026-001 2026-05 幂等：本期已由批次 CR-2026-05 报送
+== 5) 核销：未满 180 天拒绝、满 180 天核销、核销后不再走正常还款 ==
+psql:<stdin>:31: ERROR:  核销被拒: 逾期 161 天，未满 180 天，不满足核销条件
+CONTEXT:  PL/pgSQL function write_off_loan(text,text,date) line 13 at RAISE
+2026-09-15 classify L-2026-001：第 3 期逾期 161 天 → 五级分类「可疑」（演示阈值：1–30 关注 / 31–90 次级 / 91–180 可疑 / >180 损失）
+2026-12-31 write_off L-2026-001 DISBURSED → WRITTEN_OFF（审批 WO-2026-01，核销本金 80277.22，账销案存：债权不灭失，后续走追索）
+psql:<stdin>:34: ERROR:  还款被拒: 借据状态 WRITTEN_OFF，不走正常还款
+CONTEXT:  PL/pgSQL function repay_loan(text,bigint,text,date) line 16 at RAISE
+== 6) 最终状态与台账 ==
+  借据 L-2026-001 状态 WRITTEN_OFF，剩余本金 80277.22，计划 12 期，台账 8 条
+    2026-01-05 apply cust=C001 amount=100000.00 term=12 rate=100 bps/月
+    2026-01-06 approve approver=审批人A-01
+    2026-01-07 disburse req=disb-001 amount=100000.00 balance=100000.00
+    2026-02-07 repay rp-001 seq=1 amt=8884.88 penalty=0.00 principal=7884.88 balance=92115.12
+    2026-03-15 repay rp-002 seq=2 amt=8920.42 penalty=35.54 principal=7963.73 balance=84151.39
+    2026-06-10 repay rp-003 seq=3 amt=5000.00 penalty=284.32 principal=3874.17 balance=80277.22
+    2026-06-05 credit_report period=2026-05 batch=CR-2026-05 overdue_days=59
+    2026-12-31 write_off approval=WO-2026-01 principal_loss=80277.22 note=账销案存
+== 7) 失败路径：非法状态迁移、篡改台账都被数据库拦住 ==
+psql:<stdin>:44: ERROR:  非法借据状态迁移: WRITTEN_OFF -> DISBURSED (loan L-2026-001)
+CONTEXT:  PL/pgSQL function loan_status_guard() line 5 at RAISE
+psql:<stdin>:45: ERROR:  loan_event 是只追加台账，禁止 UPDATE 操作
+CONTEXT:  PL/pgSQL function deny_loan_event_change() line 3 at RAISE
+== 8) 可退：错报账期在事务内回滚 ==
+psql:<stdin>:46: ERROR:  loan_event 是只追加台账，禁止 DELETE 操作
+CONTEXT:  PL/pgSQL function deny_loan_event_change() line 3 at RAISE
+2026-07-05 credit_report L-2026-001 period=2026-06 报送批次 CR-2026-06（截至当日逾期 89 天）
+  事务内 2026-06 批次=CR-2026-06
+  回滚后 2026-06 批次残留 0 条

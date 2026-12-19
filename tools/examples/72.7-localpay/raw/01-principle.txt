@@ -1,0 +1,25 @@
+go version go1.27.1 linux/arm64
+== 1. 通道选择与手续费：荷兰 €49.90 ==
+  ideal → nl_ideal：fee=44 分 net=4946 分
+  card → nl_card_a：fee=95 分 net=4895 分
+== 2. 本地通道停用：巴西 card 不可用，pix 可用 ==
+  card 路由失败：没有可用通道: BR/card/BRL/12000
+  pix → br_pix：fee=119 分（0.99%）net=11881 分
+== 3. 限额：印度 UPI 单笔上限 100000 派萨（₹1000）==
+  ₹1500.00 走 upi 被拒：没有可用通道: IN/upi/INR/150000
+  ₹1500.00 改走 in_card：fee=3000 net=147000
+  ₹500.00 走 in_upi：fee=0 net=50000（UPI 零费率）
+== 4. 跨境结算：BRL 11881 分按 1 USD=5.432100 BRL 换 USD ==
+  net=11881 BRL 分 ÷ 5.432100 → 2187 USD 分（$21.87）
+== 5. 幂等创建 + 重复回调去重 + 非法状态迁移 ==
+  第一次 create(idem-001) → 新建 pi-001
+  第二次 create(idem-001) → 返回已有 pi-001，不新建
+  evt-1 authorized：created → authorized
+  evt-2 captured：authorized → captured
+  重复回调 evt-2:captured → 已忽略，状态仍是 captured
+  越界事件 authorized 落在 captured 上 → 拒绝（当前状态 captured）
+== 6. 拒付扣回：商户余额 1000.00 USD，拒付 120.00 + 手续费 15.00 ==
+  拒付后余额=86500 分（$865.00），已拒付的意图不能再拒付一次
+== 7. 可退开关：停用 nl_card_a 后 card 自动落到 nl_card_b ==
+  停用 nl_card_a → 路由到 nl_card_b：fee=100 net=4890
+  恢复 nl_card_a → 路由回 nl_card_a：fee=95

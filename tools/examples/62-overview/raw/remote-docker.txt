@@ -1,0 +1,21 @@
+$ uname -srm
+Linux 6.8.0-48-generic x86_64
+$ docker --version
+Docker version 29.10.2, build 57d3ebd
+GO=gofmt:[]
+go version go1.27.1 linux/amd64
+VET_RC=0
+RUN1_RC=0
+RUN2_RC=0
+Files /tmp/run1.txt and /tmp/run2.txt are identical
+[1] Flink 上手：24 个词（hello/spark/flink/world 各 6）；快照 offset=5 hello=2 spark=1 flink=1 world=1；offset=10 hello=3 spark=3 flink=2 world=2；第 15 条崩溃 → 从 offset=10 恢复，重放 14 条，两轮共处理 29 次（多 5 次）
+[2] 时间语义：10 条事件；按处理时间 2/2/2/2/2；事件时间+30s 3/1/1/1/1（7 条，丢 3 条）；+300s 5/2/1/1/1（10 条，丢 0 条）
+[3] 窗口与水位线：12 条事件 / 10s 滚动窗；delay=0 → 2/4/2/2（丢 2 条）；delay=5 → 3/4/2/2（丢 1 条）；delay=20 → 4/4/2/2（丢 0 条）
+[4] 状态与容错：两条通道各 8 条、barrier 在第 4 条后；对齐快照 A=5 B=3（缓冲 2 条），非对齐快照 A=3 B=1 + 在途 4 条；两条路都重放 8 条、最终 A=8 B=8
+[5] Exactly-once：20 条 / 每 5 条一个 checkpoint；at-least-once 崩在 7 → 22（+2）；2PC 三种正确时机 → 20/20/20；commit 早于 checkpoint → 25（+5）
+[6] 引擎选型：10 key / 1000 事件，K1=601（60.1%）；Flink P=2 负载 932/68，P=4 负载 798/134/34/34；Kafka P=2 负载 231/769；2→4 迁移 7/10 个 key
+[7] 实时数仓：9 条事件 → 7 个窗口，gross=920 net=720；append-only 反例写入 8 行，gross=1120 net=920（多 200）
+PRETTY_NAME="Ubuntu 24.04.1 LTS"
+NAME="Ubuntu"
+0
+ls: cannot access '/tmp/luban62-overview': No such file or directory

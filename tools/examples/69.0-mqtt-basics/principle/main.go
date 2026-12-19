@@ -27,11 +27,11 @@ func matchFilter(filter, topic string) bool {
 	return len(f) == len(t)
 }
 
-func qosMin(a, b byte) (byte, bool) { // 第二个返回值表示是否被订阅端降级
+func qosMin(a, b byte) (byte, bool) { // 第二个返回值表示是否被订阅端降级（订阅 QoS 比发布 QoS 低）
 	if a < b {
-		return a, b > a
+		return a, false
 	}
-	return b, false
+	return b, b < a
 }
 
 type msg struct {
@@ -85,9 +85,9 @@ func (b *broker) publish(m msg, dropAck bool) {
 		}
 		s.deliver(m2, pid, false)
 		switch d {
-		case 1: // PUBACK 没回来：broker 带 DUP=1 重发，订阅端无法去重 → 执行两次
+		case 1: // PUBACK 没回来：broker 带同一个包号 + DUP=1 重发；QoS 1 订阅端不按包号去重 → 执行两次
 			if dropAck {
-				s.deliver(m2, pid+1, true)
+				s.deliver(m2, pid, true)
 			}
 		case 2: // PUBREC 没回来：broker 用同一个包号重发，订阅端按包号丢弃
 			if dropAck {

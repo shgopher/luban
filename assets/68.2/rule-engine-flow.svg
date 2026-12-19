@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="680" viewBox="0 0 960 680" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="680" fill="#f8fafc"/>
+  <text x="480" y="36" text-anchor="middle" font-size="21" font-weight="700" fill="#0f172a">68.2 规则引擎：一条规则从文件到决策的全过程</text>
+  <text x="480" y="58" text-anchor="middle" font-size="13" fill="#64748b">规则是数据；加载校验 → 不可变快照 → 按优先级匹配并短路 → 决策与日志；失败整份拒绝，可随时回滚</text>
+
+  <!-- 规则文件 -->
+  <rect x="90" y="82" width="780" height="66" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="1.5"/>
+  <text x="110" y="108" font-size="15" font-weight="700" fill="#0c4a6e">规则文件 rulesets/v1.json · v2.json · bad_v3.json</text>
+  <text x="110" y="132" font-size="13" fill="#1e3a5f">每条规则：id · priority（数字越小越先）· when（表达式字符串）· action（pass / reject / verify），版本号写在 version 字段</text>
+
+  <line x1="480" y1="148" x2="480" y2="176" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- 加载校验 -->
+  <rect x="90" y="178" width="780" height="70" rx="8" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+  <text x="110" y="204" font-size="15" font-weight="700" fill="#4c1d95">① 加载并校验 load()</text>
+  <text x="110" y="228" font-size="13" fill="#3b1d6e">解析 JSON → 检查 version / 动作 / 重复 id / 重复优先级 → expr.Compile 编译每条 when 表达式 → 按 priority 排序</text>
+
+  <!-- 分支箭头 -->
+  <path d="M 330 248 L 330 276 L 245 276 L 245 300" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#arrowRed)"/>
+  <text x="252" y="270" font-size="12" font-weight="700" fill="#b91c1c">任一校验失败</text>
+  <path d="M 640 248 L 640 276 L 700 276 L 700 300" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#arrowGreen)"/>
+  <text x="648" y="270" font-size="12" font-weight="700" fill="#15803d">全部通过</text>
+
+  <!-- 失败分支 -->
+  <rect x="90" y="302" width="370" height="84" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.5"/>
+  <text x="110" y="328" font-size="14" font-weight="700" fill="#7f1d1d">整份拒绝（HTTP 400）</text>
+  <text x="110" y="350" font-size="12.5" fill="#7f1d1d">错误指出规则 id 与字符位置，例如「规则 R4 表达式编译失败」</text>
+  <text x="110" y="370" font-size="12.5" fill="#7f1d1d">旧快照原样保留，绝不加载半套规则</text>
+
+  <!-- 成功分支 -->
+  <rect x="500" y="302" width="370" height="84" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+  <text x="520" y="328" font-size="14" font-weight="700" fill="#14532d">生成不可变快照</text>
+  <text x="520" y="350" font-size="12.5" fill="#14532d">active = 新版本，previous = 上一版</text>
+  <text x="520" y="370" font-size="12.5" fill="#14532d">切回上一版：POST /admin/rollback（秒级）</text>
+
+  <line x1="680" y1="386" x2="680" y2="416" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- 匹配 -->
+  <rect x="90" y="418" width="780" height="86" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+  <text x="110" y="444" font-size="15" font-weight="700" fill="#78350f">② 顺序匹配 + 命中短路 evaluate()</text>
+  <text x="110" y="468" font-size="13" fill="#78350f">R1 黑名单(10) → R2 白名单(20) → R3 单笔超限(30) → R4 新设备大额(40) → … → R10 模型高分(100)</text>
+  <text x="110" y="490" font-size="13" fill="#78350f">命中第一条就返回 action 与 hit_rule，后面的不再检查；求值报错（如缺字段）→ 按 on_error 兜底（默认 reject）</text>
+
+  <line x1="480" y1="504" x2="480" y2="530" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- 决策日志 -->
+  <rect x="90" y="532" width="780" height="84" rx="8" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>
+  <text x="110" y="558" font-size="15" font-weight="700" fill="#0f172a">③ 返回决策并写决策日志 decisions.jsonl</text>
+  <text x="110" y="580" font-size="12.5" fill="#1e293b" font-family="Menlo, Consolas, monospace">{"ruleset_version":"v1","action":"reject","hit_rule":"R3","features":{…}}</text>
+  <text x="110" y="602" font-size="12.5" fill="#1e293b">同一请求同时用影子规则集 v2 算一遍（只记录、不生效）→ 对比 shadow 结果；回滚后按 ruleset_version 筛出受影响请求</text>
+
+  <!-- 底部注释 -->
+  <text x="90" y="646" font-size="12.5" fill="#475569">图注：实线为正常路径，红色为加载失败路径，绿色为生成快照后的可退路径；原理版只包含 ② 中「排序 + 循环匹配 + 命中 return」三件事。</text>
+  <text x="90" y="664" font-size="12.5" fill="#475569">数据来源：tools/examples/68.2-ruleengine/production/ 的真实运行输出（raw/prod-demo.txt）。</text>
+</svg>

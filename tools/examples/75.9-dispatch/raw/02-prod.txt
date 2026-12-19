@@ -1,0 +1,67 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 0. 种子：站点 S1、4 名在线骑手 R1~R4 + 1 名请假 R5、8 张即配订单 ==
+O1|2|0|40|pending
+O2|2|10|50|pending
+O3|1|15|60|pending
+O4|2|20|70|pending
+O5|1|0|45|pending
+O6|2|25|75|pending
+O7|1|5|25|pending
+O8|2|30|90|pending
+== 1. 反例：无约束派单草稿表，把 6 单全塞给 R1（重量 10 箱 > 容量 6 箱）==
+R1|6|10|6|超容量照收
+== 2. 派单函数的四道关：离线被拦、容量被拦、超时被拦、正常通过 ==
+psql:<stdin>:30: NOTICE:  被拦截: 骑手 R5 不在线（状态 offline），不能接单
+已派 O1 → R1，预计 ETA 11.4 分钟
+已派 O2 → R1，预计 ETA 22.8 分钟
+已派 O3 → R1，预计 ETA 39.3 分钟
+psql:<stdin>:36: NOTICE:  被拦截: 超时：O7 接到 R1 号骑手预计 51.6 分钟到达 > 时间窗截止 25 分钟
+psql:<stdin>:39: NOTICE:  被拦截: 超容量：骑手 R1 已载 5 箱 + 本单 2 箱 > 容量 6 箱
+== 3. 批量派单：剩余待派订单按时间窗截止升序，逐单试派（容量最轻的在线骑手先试），接不住的转第三方 ==
+5|0
+R1|1|O1|11.4|40|f
+R1|2|O2|22.8|50|f
+R1|3|O3|39.3|60|f
+R2|1|O7|9.2|25|f
+R2|2|O6|29.6|75|f
+R3|1|O5|18.9|45|f
+R3|2|O8|37.1|90|f
+R4|1|O4|30.1|70|f
+assigned|8
+== 4. 异常：骑手 R2 临时请假下线，名下订单回池，再派 ==
+2
+O6|pending
+O7|pending
+1|1
+R1|1|O1|11.4|40|f
+R1|2|O2|22.8|50|f
+R1|3|O3|39.3|60|f
+R3|1|O5|18.9|45|f
+R3|2|O8|37.1|90|f
+R4|1|O4|30.1|70|f
+R4|2|O6|44.9|75|f
+O7|transferred
+== 5. 改派：把 O8 改派给 R5（离线）与 R1（已满 6 箱），都被拦且原分配保持不变 ==
+psql:<stdin>:60: NOTICE:  被拦截: 骑手 R5 不在线（状态 offline），不能接单
+R3
+psql:<stdin>:64: NOTICE:  被拦截: 超容量：骑手 R1 已载 5 箱 + 本单 2 箱 > 容量 6 箱
+R3
+== 6. 终态：骑手工作台与派单日志 ==
+R1|online|6|3|5|10.1
+R2|offline|6|0|0|0
+R3|online|6|2|3|10.4
+R4|online|6|2|4|13.0
+R5|offline|6|0|0|0
+1|assign|O1|R1|ETA 11.4 分钟，seq 1
+2|assign|O2|R1|ETA 22.8 分钟，seq 2
+3|assign|O3|R1|ETA 39.3 分钟，seq 3
+4|assign|O7|R2|ETA 9.2 分钟，seq 1
+5|assign|O5|R3|ETA 18.9 分钟，seq 1
+6|assign|O4|R4|ETA 30.1 分钟，seq 1
+7|assign|O6|R2|ETA 29.6 分钟，seq 2
+8|assign|O8|R3|ETA 37.1 分钟，seq 2
+9|offline||R2|回池 2 单
+10|transfer|O7||无骑手可接，转第三方
+11|assign|O6|R4|ETA 44.9 分钟，seq 2

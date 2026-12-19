@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>s735 oldtab</title>
+<div id="app"></div>
+<script>window.__BUILD__=1</script>
+<script>
+window.__reloads = Number(sessionStorage.getItem('t73_reloads') || 0);
+addEventListener('error', e => {
+  const t = e.target;
+  if (!t || t.tagName !== 'SCRIPT') return;
+  if (window.__reloads >= 1) return;
+  sessionStorage.setItem('t73_reloads', String(window.__reloads + 1));
+  location.replace('/?recovered=' + Date.now());
+}, true);
+</script>
+<script src="/assets/app.28b390f0.js"></script>

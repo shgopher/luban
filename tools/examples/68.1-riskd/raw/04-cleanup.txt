@@ -1,0 +1,8 @@
+spawn ssh -o StrictHostKeyChecking=no -o ConnectTimeout=20 root@189.24.91.75 echo '=== before cleanup ==='; docker ps -a --filter name=luban681 --format '{{.Names}} {{.Status}}'; docker network ls --filter name=luban681-net --format '{{.Name}}'; echo '=== cleanup ==='; docker rm -f luban681-riskd luban681-redis 2>/dev/null || true; docker network rm luban681-net 2>/dev/null || true; rm -rf /tmp/luban681 /tmp/luban681-src.tgz /tmp/luban681-bin.tgz; echo '=== after cleanup ==='; docker ps -a --filter name=luban681 --format '{{.Names}} {{.Status}}'; docker network ls --filter name=luban681-net --format '{{.Name}}'; test ! -e /tmp/luban681 && echo 'tmp=/tmp/luban681 removed'; ls -d /tmp/luban681* 2>/dev/null || echo 'no /tmp/luban681* left'
+=== before cleanup ===
+=== cleanup ===
+=== after cleanup ===
+tmp=/tmp/luban681 removed
+no /tmp/luban681* left
+
+EXIT=0

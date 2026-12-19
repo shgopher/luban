@@ -1,0 +1,17 @@
+== 1. 无 CSP ==
+inline ran = inline-ok | external = executed
+== 2. CSP: script-src 'self' ==
+inline ran = undefined | external = executed
+violations = ["script-src-elem blocked=inline"]
+== 3. CSP: script-src 'self' 'nonce-9f3a2c' ==
+nonce inline = inline-with-nonce-ok | no-nonce inline = undefined
+violations = ["script-src-elem blocked=inline"]
+== 4. SRI ==
+坏哈希页面 external = undefined
+好哈希页面 external = executed
+== 5. Cookie: HttpOnly / SameSite ==
+document.cookie = theme=dark
+浏览器里真实存在的 cookie = sid(httpOnly=true,sameSite=Lax), theme(httpOnly=false,sameSite=Lax)
+== 6. postMessage: 只认同源 ==
+accepted = [{"origin":"http://localhost:51257","data":{"tag":"same","secret":"from-http://localhost:51257"}}]
+top origin = http://localhost:51257 | cross iframe origin = http://127.0.0.1:51257/frame.html?tag=cross

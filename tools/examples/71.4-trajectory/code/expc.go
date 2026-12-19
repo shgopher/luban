@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 	"math/rand"
+	"os"
 	"sort"
 	"strings"
 	"time"
@@ -63,7 +64,12 @@ func avgInt(rs []qres, f func(qres) int) float64 {
 func ms(d time.Duration) float64 { return float64(d.Microseconds()) / 1000 }
 
 func expC() {
-	db, err := sql.Open("mysql", "root:@tcp(127.0.0.1:16306)/?charset=utf8mb4")
+	// DSN 可用环境变量覆盖，默认连本机 16306 的 MySQL；版本号一律从服务端读，不写死。
+	dsn := os.Getenv("CH71_DSN")
+	if dsn == "" {
+		dsn = "root:@tcp(127.0.0.1:16306)/?charset=utf8mb4"
+	}
+	db, err := sql.Open("mysql", dsn)
 	if err != nil {
 		panic(err)
 	}
@@ -97,7 +103,9 @@ func expC() {
 
 	var bp int
 	_ = db.QueryRow("SELECT @@innodb_buffer_pool_size").Scan(&bp)
-	fmt.Printf("C env: MySQL 26.7.0 @127.0.0.1:16306, innodb_buffer_pool_size=%d MiB\n", bp/1024/1024)
+	var ver string
+	_ = db.QueryRow("SELECT VERSION()").Scan(&ver)
+	fmt.Printf("C env: MySQL %s via %s, innodb_buffer_pool_size=%d MiB\n", ver, dsn, bp/1024/1024)
 
 	const users, perUser = 100, 10000
 	r := rand.New(rand.NewSource(2026))
@@ -178,18 +186,34 @@ func expC() {
 	}
 	tx2, _ := db.Begin()
 	nCells := 0
+	// 派生行按 500 行一批写：252k 行逐条 INSERT 要 180 s 量级，批量后十几秒
+	cellVals := make([]string, 0, segSize)
+	cellArgs := make([]any, 0, segSize*5)
+	flushCells := func() {
+		if len(cellVals) == 0 {
+			return
+		}
+		q := "INSERT INTO seg_cells (gh6,uid,seg_id,start_ts,end_ts) VALUES " + strings.Join(cellVals, ",")
+		if _, err := tx2.Exec(q, cellArgs...); err != nil {
+			panic(err)
+		}
+		cellVals, cellArgs = cellVals[:0], cellArgs[:0]
+	}
 	for _, s := range segs {
 		if _, err := tx2.Exec(`INSERT INTO track_seg VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
 			s.UID, s.SegID, s.StartTS, s.EndTS, s.Count, s.MinLng, s.MaxLng, s.MinLat, s.MaxLat, s.GH6, int(s.DistanceM), s.Blob); err != nil {
 			panic(err)
 		}
 		for _, cell := range bboxCells(s) {
-			if _, err := tx2.Exec(`INSERT INTO seg_cells VALUES (?,?,?,?,?)`, cell, s.UID, s.SegID, s.StartTS, s.EndTS); err != nil {
-				panic(err)
-			}
+			cellVals = append(cellVals, "(?,?,?,?,?)")
+			cellArgs = append(cellArgs, cell, s.UID, s.SegID, s.StartTS, s.EndTS)
 			nCells++
+			if len(cellVals) == segSize {
+				flushCells()
+			}
 		}
 	}
+	flushCells()
 	if err := tx2.Commit(); err != nil {
 		panic(err)
 	}

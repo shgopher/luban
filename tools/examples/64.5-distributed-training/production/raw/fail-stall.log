@@ -1,0 +1,76 @@
+/usr/local/lib/python3.11/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+W1217 23:24:41.308000 7 site-packages/torch/distributed/run.py:982] 
+W1217 23:24:41.308000 7 site-packages/torch/distributed/run.py:982] *****************************************
+W1217 23:24:41.308000 7 site-packages/torch/distributed/run.py:982] Setting OMP_NUM_THREADS environment variable for each process to be 1 in default, to avoid your system being overloaded, please further tune the variable for optimal performance in your application as needed. 
+W1217 23:24:41.308000 7 site-packages/torch/distributed/run.py:982] *****************************************
+/usr/local/lib/python3.11/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+/usr/local/lib/python3.11/site-packages/torch/_subclasses/functional_tensor.py:377: UserWarning: Failed to initialize NumPy: No module named 'numpy' (Triggered internally at /__w/pytorch/pytorch/torch/csrc/utils/tensor_numpy.cpp:82.)
+  cpu = _conversion_method_template(device=torch.device("cpu"))
+[rank0] pid=9 mode=stall backend=gloo WORLD_SIZE=2 RANK=0 LOCAL_RANK=0 torch=2.15.0+cpu cuda_available=False threads=1[rank1] pid=10 mode=stall backend=gloo WORLD_SIZE=2 RANK=1 LOCAL_RANK=1 torch=2.15.0+cpu cuda_available=False threads=1
+
+[rank1] dataset_total=64 samples_on_this_rank=32 steps=8 batch_size=4
+[rank0] dataset_total=64 samples_on_this_rank=32 steps=8 batch_size=4
+[rank1] step=0 samples=[0, 35, 58, 37] loss=5.703061 loss_allreduce_mean=3.712408 grad_l2=8.066802 grad_head=[-0.096562, 0.064380, 0.517505] step_time_ms=8.4
+[rank0] step=0 samples=[17, 6, 39, 59] loss=1.721755 loss_allreduce_mean=3.712408 grad_l2=8.066802 grad_head=[-0.096562, 0.064380, 0.517505] step_time_ms=9.1
+[rank1] simulating stalled rank: sleep 30s before step 1
+[rank0]: Traceback (most recent call last):
+[rank0]:   File "/work/train.py", line 245, in <module>
+[rank0]:     main()
+[rank0]:   File "/work/train.py", line 169, in main
+[rank0]:     pred = train_model(x)
+[rank0]:            ^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1787, in _wrapped_call_impl
+[rank0]:     return self._call_impl(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.11/site-packages/torch/nn/modules/module.py", line 1798, in _call_impl
+[rank0]:     return forward_call(*args, **kwargs)
+[rank0]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1908, in forward
+[rank0]:     inputs, kwargs = self._pre_forward(*inputs, **kwargs)
+[rank0]:                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]:   File "/usr/local/lib/python3.11/site-packages/torch/nn/parallel/distributed.py", line 1797, in _pre_forward
+[rank0]:     if torch.is_grad_enabled() and self.reducer._rebuild_buckets():
+[rank0]:                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[rank0]: RuntimeError: [/__w/pytorch/pytorch/third_party/gloo/gloo/transport/tcp/unbound_buffer.cc:129] Timed out waiting 5000ms for send operation to complete
+W1217 23:24:49.003000 7 site-packages/torch/distributed/elastic/multiprocessing/api.py:1028] Sending process 10 closing signal SIGTERM
+E1217 23:24:49.028000 7 site-packages/torch/distributed/elastic/multiprocessing/api.py:1002] failed (exitcode: 1) local_rank: 0 (pid: 9) of binary: /usr/local/bin/python3.11
+Traceback (most recent call last):
+  File "/usr/local/bin/torchrun", line 8, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/torch/distributed/elastic/multiprocessing/errors/__init__.py", line 384, in wrapper
+    result = f(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/torch/distributed/run.py", line 1138, in main
+    run(args)
+  File "/usr/local/lib/python3.11/site-packages/torch/distributed/run.py", line 1129, in run
+    elastic_launch(
+  File "/usr/local/lib/python3.11/site-packages/torch/distributed/launcher/api.py", line 197, in __call__
+    return launch_agent(
+           ^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/torch/distributed/launcher/api.py", line 386, in launch_agent
+    raise ChildFailedError(
+torch.distributed.elastic.multiprocessing.errors.ChildFailedError: 
+============================================================
+train.py FAILED
+------------------------------------------------------------
+Failures:
+[1]:
+  time      : 2026-12-17_23:24:49
+  host      : f14f1b27a2d7
+  rank      : 1 (local_rank: 1)
+  exitcode  : -15 (pid: 10)  (SIGTERM)
+  error_file: <N/A>
+  traceback : Signal 15 (SIGTERM) received by PID 10
+------------------------------------------------------------
+Root Cause (first observed failure):
+[0]:
+  time      : 2026-12-17_23:24:49
+  host      : f14f1b27a2d7
+  rank      : 0 (local_rank: 0)
+  exitcode  : 1 (pid: 9) 
+  error_file: <N/A>
+  traceback : To enable traceback see: https://pytorch.org/docs/stable/elastic/errors.html
+============================================================

@@ -1,0 +1,22 @@
+$ docker compose exec -T redis redis-cli SET ab:exp:63.5 \
+    '{"id":"reco-rank-v2","salt":"20261218","traffic_pct":10,"split_pct":40,"enabled":true}'
+OK
+# ab-service 日志：
+config applied: id=reco-rank-v2 salt=20261218 traffic_pct=10 split_pct=40 enabled=true (exposure counters reset)
+
+$ docker compose exec -T ab-service loadgen -url http://127.0.0.1:8080 -n 20000 -concurrency 50
+requests=20000 ok=20000 fail=0
+variation=control    count=1186
+variation=treatment  count=802
+variation=baseline   count=18012
+
+$ curl -s http://127.0.0.1:38080/metrics | grep -E 'ab_exposure|ab_config_info'
+ab_exposure_count{variation="control"} 1186
+ab_exposure_count{variation="treatment"} 802
+ab_config_info{enabled="true",traffic_pct="10",split_pct="40"} 1
+
+$ curl -s 'http://127.0.0.1:39090/api/v1/query?query=ALERTS'
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"__name__":"ALERTS","alertname":"SRMTrafficMismatch","alertstate":"firing","severity":"page"},"value":[1797544195.675,"1"]}]}}
+$ curl -s --get 'http://127.0.0.1:39090/api/v1/query' \
+    --data-urlencode 'query=((sum(ab_exposure_count{variation="treatment"}) - sum(ab_exposure_count{variation="control"})) ^ 2) / (sum(ab_exposure_count{variation="treatment"}) + sum(ab_exposure_count{variation="control"}) + 1)'
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797544195.695,"74.13574660633485"]}]}}

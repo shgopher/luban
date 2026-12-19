@@ -1,0 +1,29 @@
+# 环境：远程 Ubuntu 24.04.1 / Docker 29.10.2 / node:26.10.0-bookworm / npm 11.19.1
+# 命令：npx taro build --type weapp（package.json 里 webpack 误设为 5.97.1）
+# 结果：依赖解析失败，退出码 1；把 webpack 钉回 5.91.0 后安装通过
+
+npm error code ERESOLVE
+npm error ERESOLVE unable to resolve dependency tree
+npm error
+npm error While resolving: taro-demo@0.1.0
+npm error Found: webpack@5.97.1
+npm error node_modules/webpack
+npm error   dev webpack@"5.97.1" from the root project
+npm error
+npm error Could not resolve dependency:
+npm error peer webpack@"5.91.0" from @tarojs/webpack5-runner@4.3.3
+npm error node_modules/@tarojs/webpack5-runner
+npm error   dev @tarojs/webpack5-runner@"4.3.3" from the root project
+npm error
+npm error Fix the upstream dependency conflict, or retry this command with --force or --legacy-peer-deps to accept an incorrect (and potentially broken) dependency resolution.
+npm error
+npm error
+npm error For a full report see:
+npm error /root/.npm/_logs/2026-12-18T13_56_14_370Z-eresolve-report.txt
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-12-18T13_56_14_370Z-debug-0.log
+BUILD_RC=1

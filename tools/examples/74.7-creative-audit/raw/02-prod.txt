@@ -1,0 +1,66 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1. 建两个广告主和创意草稿 ==
+== 2. C-1001 v1：机审通过 → 人工通过 → active=v1 ==
+C-1001 v1
+machine_pass
+approved
+C-1001|1|running
+== 3. 失败路径一：改已通过 v1 的文案被触发器拦下（必须提交新版本）==
+psql:<stdin>:18: NOTICE:  不可改被拒: 已审过版本内容不可改: C-1001 v1
+== 4. C-1001 v2：文案「全网最好用的手机」机审驳回，线上仍是 v1 ==
+C-1001 v2
+rejected
+1|approved|
+2|rejected|敏感词[最好]
+1
+== 5. 失败路径二：对已驳回的 v2 做人工审核被拒 ==
+psql:<stdin>:31: NOTICE:  非法状态迁移被拒: 只有 machine_pass 可进入人工审核: C-1001 v2 当前 rejected
+== 6. C-1001 v3：新素材机审通过 → 人工通过 → active=v3，v1 变 superseded ==
+C-1001 v3
+machine_pass
+approved
+1|superseded
+2|rejected
+3|approved
+C-1001|3|running
+== 7. 失败路径三：C-1002 复用 C-1001 v1 素材指纹 → 重复被拒 ==
+psql:<stdin>:45: NOTICE:  素材重复被拒: 素材重复: sha=a1f3c9e2 已被其他版本使用
+== 8. 失败路径四：C-1002 医疗行业先无资质被机审驳回；补资质后同一素材重提通过 ==
+C-1002 v1
+rejected
+1|rejected|缺少行业资质:医疗广告审查证明
+C-1002 v2
+machine_pass
+approved
+== 9. 回滚与可退：C-1001 回滚到 v1 成功；回滚到已驳回的 v2 被拒 ==
+C-1001 active=v1
+psql:<stdin>:63: NOTICE:  回滚到驳回版本被拒: 只能回滚到已通过版本: C-1001 v2 当前 rejected
+1|running
+== 10. 线上违规处置：暂停 → 申诉恢复 ==
+paused
+running
+== 11. 最终版本表与审核流水条数 ==
+C-1001|1|approved|
+C-1001|2|rejected|敏感词[最好]
+C-1001|3|superseded|
+C-1002|1|rejected|缺少行业资质:医疗广告审查证明
+C-1002|2|approved|
+C-1001|1|submit|adverser|hash=a1f3c9e2
+C-1001|1|machine_audit|machine|pass
+C-1001|1|manual_audit|reviewer-1|approve -> active
+C-1001|2|submit|adverser|hash=c3d4e5f6
+C-1001|2|machine_audit|machine|reject: 敏感词[最好]
+C-1001|3|submit|adverser|hash=b2c7a9d1
+C-1001|3|machine_audit|machine|pass
+C-1001|3|manual_audit|reviewer-1|approve -> active
+C-1002|1|submit|adverser|hash=d4e5f6a7
+C-1002|1|machine_audit|machine|reject: 缺少行业资质:医疗广告审查证明
+C-1002|2|submit|adverser|hash=d4e5f6a7
+C-1002|2|machine_audit|machine|pass
+C-1002|2|manual_audit|reviewer-2|approve -> active
+C-1001|1|rollback|ops|from v3
+C-1001|1|state|ops|paused: 落地页违规
+C-1001|1|state|ops|running: 申诉复核通过
+16

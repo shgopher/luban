@@ -1,0 +1,19 @@
+===ENV===
+Linux caee3f4f0f7d 6.8.0-48-generic #48-Ubuntu SMP PREEMPT_DYNAMIC Fri Sep 27 14:04:52 UTC 2024 x86_64 GNU/Linux
+go version go1.27.1 linux/amd64
+gofmt_rc=0
+vet=OK
+===TEST===
+=== RUN   TestCrashResumeExactlyOnce
+    queue_test.go:28: 崩溃前：lastSeq=1000 ack=500
+--- PASS: TestCrashResumeExactlyOnce (3.03s)
+=== RUN   TestTornTail
+    queue_test.go:82: 半帧恢复：valid=6129 字节，可重放 99 条，lastSeq=99
+--- PASS: TestTornTail (0.34s)
+=== RUN   TestAckMonotonic
+--- PASS: TestAckMonotonic (0.01s)
+=== RUN   TestCompact
+    queue_test.go:128: 压缩：318893 B → 31901 B（10.0%），剩余未确认 100 条
+--- PASS: TestCompact (0.34s)
+PASS
+ok  	github.com/shgopher/luban/tools/examples/69.4-edgequeue	4.796s

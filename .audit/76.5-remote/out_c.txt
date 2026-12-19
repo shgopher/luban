@@ -1,0 +1,99 @@
+### C1 应用账号追加 5 条审计记录（双时间戳 + 自动接链）
+INSERT 0 5
+ seq |  actor   |  action  |      prev16      |      hash16      
+-----+----------+----------+------------------+------------------
+   1 | ops-li   | 开户     | 0000000000000000 | 80943acef0085557
+   2 | ops-li   | 限额变更 | 80943acef0085557 | b42b6dd3d9448317
+   3 | ops-wang | 手工调账 | b42b6dd3d9448317 | 865f5e29d7adeacb
+   4 | ops-zhao | 复核     | 865f5e29d7adeacb | a85dc0441999c133
+   5 | ops-li   | 导出     | a85dc0441999c133 | 85cfc6ca7e808f85
+(5 rows)
+
+### C2 校验：整链有效
+== 逐条校验：prev_ok 看前序哈希是否接上，hash_ok 看本条内容是否被改 ==
+ seq | prev_ok | hash_ok 
+-----+---------+---------
+   1 | t       | t
+   2 | t       | t
+   3 | t       | t
+   4 | t       | t
+   5 | t       | t
+(5 rows)
+
+== 汇总：chain_ok 为 true 才算整链通过 ==
+ chain_ok | broken_rows |                            tail_hash                             
+----------+-------------+------------------------------------------------------------------
+ t        |           0 | 85cfc6ca7e808f85f59e59a8c6228498ca344945f2560262b8ddf6d36b694314
+(1 row)
+
+### C3 失败路径1：应用账号改/删审计记录
+ERROR:  permission denied for table audit_log
+ERROR:  permission denied for table audit_log
+### C4 失败路径2：DBA 直接用超级用户改（触发器拦截）
+ERROR:  audit_log is append-only: UPDATE denied
+CONTEXT:  PL/pgSQL function audit_append_only() line 3 at RAISE
+ERROR:  audit_log is append-only: DELETE denied
+CONTEXT:  PL/pgSQL function audit_append_only() line 3 at RAISE
+### C5 恶意 DBA：先禁用触发器，再改第 3 条（只改内容不改哈希）
+篡改前链尾摘要(锚点) = 85cfc6ca7e808f85f59e59a8c6228498ca344945f2560262b8ddf6d36b694314
+ALTER TABLE
+UPDATE 1
+== 逐条校验：prev_ok 看前序哈希是否接上，hash_ok 看本条内容是否被改 ==
+ seq | prev_ok | hash_ok 
+-----+---------+---------
+   1 | t       | t
+   2 | t       | t
+   3 | t       | f
+   4 | t       | t
+   5 | t       | t
+(5 rows)
+
+== 汇总：chain_ok 为 true 才算整链通过 ==
+ chain_ok | broken_rows |                            tail_hash                             
+----------+-------------+------------------------------------------------------------------
+ f        |           1 | 85cfc6ca7e808f85f59e59a8c6228498ca344945f2560262b8ddf6d36b694314
+(1 row)
+
+### C6 恶意 DBA 接着重算第 3 条哈希（想让本条也通过）
+UPDATE 1
+== 逐条校验：prev_ok 看前序哈希是否接上，hash_ok 看本条内容是否被改 ==
+ seq | prev_ok | hash_ok 
+-----+---------+---------
+   1 | t       | t
+   2 | t       | t
+   3 | t       | t
+   4 | f       | f
+   5 | t       | t
+(5 rows)
+
+== 汇总：chain_ok 为 true 才算整链通过 ==
+ chain_ok | broken_rows |                            tail_hash                             
+----------+-------------+------------------------------------------------------------------
+ f        |           1 | 85cfc6ca7e808f85f59e59a8c6228498ca344945f2560262b8ddf6d36b694314
+(1 row)
+
+### C7 恶意 DBA 重算第 3..5 条整条链（内部校验全绿），但链尾锚点变了
+DO
+== 逐条校验：prev_ok 看前序哈希是否接上，hash_ok 看本条内容是否被改 ==
+ seq | prev_ok | hash_ok 
+-----+---------+---------
+   1 | t       | t
+   2 | t       | t
+   3 | t       | t
+   4 | t       | t
+   5 | t       | t
+(5 rows)
+
+== 汇总：chain_ok 为 true 才算整链通过 ==
+ chain_ok | broken_rows |                            tail_hash                             
+----------+-------------+------------------------------------------------------------------
+ t        |           0 | 7907e70f09ecb49fd22fc7b83eb7a5031f8bd140a80ec98bc39267e11e85f37a
+(1 row)
+
+现在链尾摘要 = 7907e70f09ecb49fd22fc7b83eb7a5031f8bd140a80ec98bc39267e11e85f37a
+锚点比对：不一致 → 整链被重算，外部锚点检出篡改
+### C8 恢复触发器 + 备份（可退的两件事）
+ALTER TABLE
+ERROR:  audit_log is append-only: UPDATE denied
+CONTEXT:  PL/pgSQL function audit_append_only() line 3 at RAISE
+pg_dump 行数: 139

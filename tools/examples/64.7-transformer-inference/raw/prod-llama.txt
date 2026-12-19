@@ -1,0 +1,56 @@
+== 环境 ==
+镜像: ghcr.io/ggml-org/llama.cpp:server-v1.2.0
+image_id=sha256:e3f7294ef852457f7eaebcd34bf021e26a5d3433d5f8f01183787debd3e109ca size=1248017022
+version: 1.2.0-dev (build 13368, commit 7b923e60a)
+built with GNU 15.2.0 for Linux x86_64
+模型: qwen2.5-0.5b-instruct-q4_k_m.gguf (469M, sha256=74a4da8c9fdbcd15...)
+主机: Linux 6.8.0-48-generic x86_64, 1 vCPU, 1968 MiB RAM, 无 GPU
+
+== 启动命令（ctx=1024）：llama-server CPU 单线程 ==
+docker run -d --name luban647-llama -p 127.0.0.1:8064:8080 -v /root/luban647-work/models:/models:ro ghcr.io/ggml-org/llama.cpp:server-v1.2.0 -m /models/qwen2.5-0.5b-instruct-q4_k_m.gguf --host 0.0.0.0 --port 8080 -c 1024 -t 1 -np 1 --metrics
+health=200 after 3 tries ({"status":"ok"})
+0.00.251.199 I srv    load_model: loading model '/models/qwen2.5-0.5b-instruct-q4_k_m.gguf'
+0.03.468.258 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 1024, kv_unified = 'false'
+0.03.483.948 I srv  server_on_li: listening on http://0.0.0.0:8080
+
+== 1. 短请求，第一次（冷，无前缀缓存） ==
+mode=short http=200 wall=2.76s
+content: "KV Cache，即键值对缓" finish=length
+usage: prompt_tokens=36 completion_tokens=8 cached_tokens=0
+timings: cache_n=0 prompt_n=36 prompt_ms=1723.7 prompt_per_second=20.885 predicted_n=8 predicted_ms=986.9 predicted_per_second=7.093
+
+== 2. 同一 prompt 第二次（命中 KV/前缀缓存） ==
+mode=short http=200 wall=1.16s
+content: "KV Cache，即键值对缓" finish=length
+usage: prompt_tokens=36 completion_tokens=8 cached_tokens=35
+timings: cache_n=35 prompt_n=1 prompt_ms=182.9 prompt_per_second=5.466 predicted_n=8 predicted_ms=971.9 predicted_per_second=7.202
+
+== 3. 失败路径一：prompt 超过上下文（2429 tokens > 1024） ==
+mode=long http=400 wall=0.04s
+error: code=400 type=exceed_context_size_error message=request (2429 tokens) exceeds the available context size (1024 tokens), try increasing it
+
+== 4. 错误配置 ctx=128：同一中等长度请求失败 ==
+health=200 after 2 tries ({"status":"ok"})
+mode=medium http=400 wall=0.00s
+error: code=400 type=exceed_context_size_error message=request (309 tokens) exceeds the available context size (256 tokens), try increasing it
+
+== 5. 回滚到 ctx=1024：同一请求恢复成功 ==
+health=200 after 2 tries ({"status":"ok"})
+mode=medium http=200 wall=14.80s
+content: "对不起，我无法" finish=length
+usage: prompt_tokens=309 completion_tokens=4 cached_tokens=0
+timings: cache_n=0 prompt_n=309 prompt_ms=14214.3 prompt_per_second=21.739 predicted_n=4 predicted_ms=573.0 predicted_per_second=5.236
+
+== 6. 失败路径二：模型文件不存在 ==
+0.00.040.227 E common_fit_params: encountered an error while trying to fit params to free device memory: failed to load model
+0.00.040.384 E gguf_init_from_file: failed to open GGUF file '/models/missing.gguf' (No such file or directory)
+0.00.040.467 E llama_model_load: error loading model: llama_model_loader: failed to load model from /models/missing.gguf
+0.00.040.539 E llama_model_load_from_file_impl: failed to load model
+0.00.040.566 E cmn  common_init_: failed to load model '/models/missing.gguf'
+0.00.040.705 E srv    load_model: failed to load model, '/models/missing.gguf'
+0.00.041.460 I srv    operator(): operator(): cleaning up before exit...
+0.00.042.089 E srv  server_run_i: exiting due to model loading error
+EXIT=1
+
+== 7. 收掉本次容器 ==
+removed luban647-llama

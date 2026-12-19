@@ -1,0 +1,16 @@
+# 环境：Docker 29.9.2 / redis:7.4.1-alpine（2026-12-18）
+# redis-server --save '' --appendonly no；先执行完实验 A/B/C 后 SAVE，再 docker restart luban662-redis
+$ docker exec luban662-redis redis-cli save
+OK
+$ docker exec luban662-redis redis-cli dbsize      # 重启前
+10049
+$ docker restart luban662-redis && docker exec luban662-redis redis-cli ping
+PONG
+$ docker exec luban662-redis redis-cli dbsize      # 重启后
+10049
+$ docker exec luban662-redis redis-cli hlen 's662:off:grp:0'
+5000
+$ docker exec luban662-redis redis-cli hget 's662:off:grp:0' 5000
+{"body":"群0第5000条","ts":1763005000}
+$ docker exec luban662-redis redis-cli info persistence | grep rdb_last_load_keys_loaded
+rdb_last_load_keys_loaded:10049

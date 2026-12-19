@@ -44,7 +44,7 @@ func main() {
 	preload := flag.Bool("preload", false, "true=orders resolver 批量取下单人（1 次下游）；false=字段级 resolver 逐条取（N+1）")
 	latency := flag.Int("latency", 3, "每次模拟下游调用的延迟（毫秒）")
 	persisted := flag.Bool("persisted", false, "true=只放行已登记的查询（persisted query 白名单）")
-	fallback := flag.Bool("fallback", false, "true=GraphQL 离线模式：一律 501，让网关把流量切回 REST")
+	fallback := flag.Bool("fallback", false, "true=GraphQL 离线模式：一律 503，让网关把流量切回 REST")
 	addr := flag.String("addr", "127.0.0.1:18090", "监听地址")
 	flag.Parse()
 

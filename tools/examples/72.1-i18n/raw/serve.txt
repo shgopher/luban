@@ -1,0 +1,34 @@
+# env: Docker golang:1.27.1-bookworm linux/arm64 / 2026-12-18T13:13:49Z
+# cmd: go run ./cmd/serve  +  curl
+### header: zh-Hant-HK,zh;q=0.8
+  修复版 /msg        : {"bundle":"zh-Hant","matched_tag":"zh-Hant-u-rg-hkzzzz","category":"other","text":"已刪除 3 個檔案"}
+  朴素版 /msg-naive  : {"bundle":"zh-Hans","matched_tag":"zh-Hans","category":"other","text":"已删除 3 个文件"}
+### header: sr-Cyrl-RS
+  修复版 /msg        : {"bundle":"en","matched_tag":"en","category":"other","text":"3 files deleted"}
+  朴素版 /msg-naive  : {"bundle":"sr-Latn","matched_tag":"sr-Latn-u-rg-rszzzz","category":"few","text":"3 files deleted"}
+### header: pt-PT
+  修复版 /msg        : {"bundle":"pt-BR","matched_tag":"pt-BR-u-rg-ptzzzz","category":"other","text":"3 files deleted"}
+  朴素版 /msg-naive  : {"bundle":"pt-BR","matched_tag":"pt-BR-u-rg-ptzzzz","category":"other","text":"3 files deleted"}
+### header: xx-YY,zh-Hans;q=0.5
+  修复版 /msg        : {"bundle":"en","matched_tag":"en","category":"other","text":"3 files deleted"}
+  朴素版 /msg-naive  : {"bundle":"en","matched_tag":"en","category":"other","text":"3 files deleted"}
+
+lang=ru&n=1      {"bundle":"ru","matched_tag":"ru","category":"one","text":"удалён 1 файл"}
+lang=ru&n=2      {"bundle":"ru","matched_tag":"ru","category":"few","text":"удалено 2 файла"}
+lang=ru&n=5      {"bundle":"ru","matched_tag":"ru","category":"many","text":"удалено 5 файлов"}
+lang=ru&n=11     {"bundle":"ru","matched_tag":"ru","category":"many","text":"удалено 11 файлов"}
+lang=ru&n=21     {"bundle":"ru","matched_tag":"ru","category":"one","text":"удалён 21 файл"}
+lang=ar&n=0      {"bundle":"ar","matched_tag":"ar","category":"zero","text":"لم يُحذف أي ملف"}
+lang=ar&n=1      {"bundle":"ar","matched_tag":"ar","category":"one","text":"حُذف ملف واحد"}
+lang=ar&n=2      {"bundle":"ar","matched_tag":"ar","category":"two","text":"حُذف ملفان"}
+lang=ar&n=3      {"bundle":"ar","matched_tag":"ar","category":"few","text":"حُذفت ٣ ملفات"}
+lang=ar&n=11     {"bundle":"ar","matched_tag":"ar","category":"many","text":"حُذف ١١ ملفًا"}
+lang=ar&n=100    {"bundle":"ar","matched_tag":"ar","category":"other","text":"حُذف ١٠٠ ملف"}
+### 响应头（Accept-Language: zh-Hant-HK,zh;q=0.8）
+HTTP/1.1 200 OK
+Content-Language: zh-Hant
+Vary: Accept-Language
+X-Locale: zh-Hant
+### /len
+{"bytes":25,"runes":7,"graphemes":1,"cells":2}
+{"bytes":33,"runes":11,"graphemes":11,"cells":22}

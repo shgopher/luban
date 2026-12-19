@@ -1,0 +1,5 @@
+== 失败路径二：封账后的迟到事件与直接改数 ==
+psql:<stdin>:3: ERROR:  bill 1 is closed: issue an adjustment instead of UPDATE
+CONTEXT:  PL/pgSQL function forbid_closed_bill_update() line 4 at RAISE
+重复写入同一补记：rows=0（调整单也幂等）
+已发账单金额仍为 300 分；账单 + 调整单净额 = 350 分（3.50 元）

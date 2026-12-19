@@ -1,0 +1,73 @@
+# 2026-12-18T12:21:23Z Linux 6.8.0-48-generic
+
+## 原理版：最长前缀匹配（不需要任何组件）
+看到的地址 1.2.3.4          命中 1.2.3.0/24   → 区域 cn-north  代价   8.3 ms（同省）
+看到的地址 1.2.3.9          命中 1.2.3.0/24   → 区域 cn-north  代价   8.3 ms（同省）
+看到的地址 5.6.7.8          命中 5.6.7.0/24   → 区域 cn-east   代价   8.3 ms（同省）
+看到的地址 8.8.8.8          命中 0.0.0.0/0    → 区域 global    代价 198.3 ms（跨洲）
+看到的地址 114.114.114.114  命中 0.0.0.0/0    → 区域 global    代价 198.3 ms（跨洲）
+
+## 准备：三个区域入口 + nginx 1.26
+
+## 1 nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+## 2 四个已知网段 + 三个未知名（fail-open）
+XFF=1.2.3.4          -> status=200 backend=cn-north
+XFF=5.6.7.8          -> status=200 backend=cn-east
+XFF=8.8.8.8          -> status=200 backend=global
+XFF=114.114.114.114  -> status=200 backend=global
+XFF=10.0.0.5         -> status=200 backend=global
+XFF=172.16.3.9       -> status=200 backend=global
+XFF=203.0.113.7      -> status=200 backend=global
+
+## 3 日志：geo 判成什么，up 实际转到哪
+1.2.3.4 geo=cn-north zone=zone_cn_north up=127.0.0.1:28281 status=200 rt=0.144
+5.6.7.8 geo=cn-east zone=zone_cn_east up=127.0.0.1:28282 status=200 rt=0.205
+8.8.8.8 geo=global zone=zone_global up=127.0.0.1:28283 status=200 rt=0.001
+114.114.114.114 geo=global zone=zone_global up=127.0.0.1:28283 status=200 rt=0.001
+10.0.0.5 geo=global zone=zone_global up=127.0.0.1:28283 status=200 rt=0.079
+172.16.3.9 geo=global zone=zone_global up=127.0.0.1:28283 status=200 rt=0.024
+203.0.113.7 geo=global zone=zone_global up=127.0.0.1:28283 status=200 rt=0.001
+
+## 4 失败路径一：cn-north 后端挂了
+XFF=1.2.3.4          -> status=200 backend=global
+XFF=1.2.3.4          -> status=200 backend=global
+XFF=1.2.3.4          -> status=200 backend=global
+203.0.113.7 geo=global zone=zone_global up=127.0.0.1:28283 status=200 rt=0.001
+1.2.3.4 geo=cn-north zone=zone_cn_north up=127.0.0.1:28281, 127.0.0.1:28283 status=200 rt=0.094
+1.2.3.4 geo=cn-north zone=zone_cn_north up=127.0.0.1:28283 status=200 rt=0.065
+1.2.3.4 geo=cn-north zone=zone_cn_north up=127.0.0.1:28283 status=200 rt=0.126
+
+## 5 失败路径二：global 是单成员 upstream，挂了没有 backup 可退
+XFF=8.8.8.8          -> status=502 <html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.26.3</center>
+</body>
+</html>
+XFF=1.2.3.4          -> status=502 <html>
+<head><title>502 Bad Gateway</title></head>
+<body>
+<center><h1>502 Bad Gateway</h1></center>
+<hr><center>nginx/1.26.3</center>
+</body>
+</html>
+1.2.3.4 geo=cn-north zone=zone_cn_north up=127.0.0.1:28283 status=200 rt=0.126
+8.8.8.8 geo=global zone=zone_global up=127.0.0.1:28283 status=502 rt=0.000
+1.2.3.4 geo=cn-north zone=zone_cn_north up=127.0.0.1:28283, zone_cn_north status=502 rt=0.000
+
+## 6 可退：把两条区域线路都指回 global，一条配置关掉就近
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+XFF=1.2.3.4          -> status=200 backend=global
+XFF=5.6.7.8          -> status=200 backend=global
+XFF=8.8.8.8          -> status=200 backend=global
+
+## 7 换回正常配置，确认就近恢复
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+XFF=1.2.3.4          -> status=200 backend=cn-north
+XFF=5.6.7.8          -> status=200 backend=cn-east

@@ -1,6 +1,7 @@
 // 实测 D：位置排序抖动（30 s 刷新间隔下 top20 的重合与翻页重复/丢失）
 // 场景：观察者在固定点，附近 1 000 个用户随机移动 30 s（0-10 m/s），比较
-//   ① 按精确距离排序 ② 按距离分档 + uid tie-break（100 m / 500 m / 1000 m 档）
+//
+//	① 按精确距离排序 ② 按距离分档 + uid tie-break（100 m / 500 m / 1000 m 档）
 package main
 
 import (
@@ -10,6 +11,7 @@ import (
 	"sort"
 	"time"
 
+	"runtime"
 	"s703/internal/geoform"
 )
 
@@ -69,7 +71,7 @@ func rank(items []item, scheme string) []int {
 
 func main() {
 	fmt.Println("# 实测 D：位置排序抖动（30 s 刷新）")
-	fmt.Println("# 环境：macOS arm64 / Apple M1 / Go 1.27.1 / 2026-11-21（纯计算）")
+	fmt.Printf("# 环境：%s/%s / %s / %s（纯计算）\n", runtime.GOOS, runtime.GOARCH, runtime.Version(), time.Now().Format("2006-01-02"))
 	fmt.Println("# 观察者固定在北京 (39.996794, 116.48105)；1 000 个用户初始均匀分布在半径 10 km 圆盘内")
 	fmt.Println("# 30 s 内每人以 0-10 m/s 随机方向直线移动（位移 0-300 m）；500 轮独立试验")
 	fmt.Println()
@@ -85,15 +87,15 @@ func main() {
 	}
 
 	type agg struct {
-		overlap    float64 // top20 集合重合条数（0-20）
-		rankMoved  float64 // top20 内共同成员的平均名次位移
-		identical  float64 // top20 顺序完全一致的比例
-		dup        float64 // 第 2 屏（t30 的第 21-40 名）中上一屏出现过的条数
-		lost       float64 // t0 第 21-40 名中，在 t30 前 40 名里彻底消失的条数
-		pageShift  float64 // 第 2 屏与 t0 第 21-40 名的集合重合条数
-		trueTop20  float64 // 该方案 top20 与「真实最近 20 人」的重合条数
-		dist20     float64 // 该方案第 20 名的距离（m）
-		trueD20    float64 // 真实第 20 近的距离（m）
+		overlap   float64 // top20 集合重合条数（0-20）
+		rankMoved float64 // top20 内共同成员的平均名次位移
+		identical float64 // top20 顺序完全一致的比例
+		dup       float64 // 第 2 屏（t30 的第 21-40 名）中上一屏出现过的条数
+		lost      float64 // t0 第 21-40 名中，在 t30 前 40 名里彻底消失的条数
+		pageShift float64 // 第 2 屏与 t0 第 21-40 名的集合重合条数
+		trueTop20 float64 // 该方案 top20 与「真实最近 20 人」的重合条数
+		dist20    float64 // 该方案第 20 名的距离（m）
+		trueD20   float64 // 真实第 20 近的距离（m）
 	}
 	stats := make(map[string]*agg)
 

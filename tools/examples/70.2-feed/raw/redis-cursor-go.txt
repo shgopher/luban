@@ -19,11 +19,12 @@ C 同分兜底 + member 字典序比较                             0漏/0重   
 
 == 4. 单页耗时 A/B：3 次 RTT/页 vs 2 次 RTT/页（200 轮 × 150 页）==
 方案                                                  单页P50      单页P99        整轮P50        整轮P99
-慢版：2 次 ZREVRANGEBYSCORE + ZSCORE 回查（3 次 RTT）    232.208µs  540.792µs  36.763125ms  48.003209ms
-快版：2 次 ZREVRANGEBYSCORE ... WITHSCORES（2 次 RTT）  159.833µs  674.708µs  25.653542ms  93.196916ms
+慢版：2 次 ZREVRANGEBYSCORE + ZSCORE 回查（3 次 RTT）    149.411µs 1.641668ms  54.706533ms  136.36981ms
+快版：2 次 ZREVRANGEBYSCORE ... WITHSCORES（2 次 RTT）  108.916µs 1.427376ms  35.857528ms  95.096686ms
    单页样本数=30200，整轮样本数=200（整轮=150 页翻完 3000 条）
 
 == 5. 游标编码 + HMAC 签名防篡改 ==
    编码后：AAABkswJF-hmZWVkOjAwMDAwMDAwMjk4NzZogK70N4CV（44 字节）
    解码：&{score:1730000001000 member:feed:000000002987} err=<nil>
    篡改 1 个字符后：err=游标签名校验失败（被篡改或跨环境复用）
+rc=0

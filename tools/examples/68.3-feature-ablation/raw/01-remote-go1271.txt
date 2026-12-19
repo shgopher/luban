@@ -1,0 +1,21 @@
+# 远程 Ubuntu 24.04.1 LTS（Linux 6.8.0-48-generic x86_64）/ Docker 29.10.2 / golang:1.27.1-bookworm
+# 命令：docker run --rm --network none -v <dir>:/work -w /work golang:1.27.1-bookworm sh -c 'go version; gofmt -l .; go vet ./...; go run .'
+=== 68.3-feature-ablation ===
+go version go1.27.1 linux/amd64
+gofmt:
+VET_OK
+=== 消融：三档特征对排序质量的影响（100000 条，欺诈率 2.02%；本机仿真） ===
+特征集合                        AUC      拦截率@FPR1%
+仅离线(off)                  0.827          11.0%
+离线+实时(off+rt)             0.841          12.8%   (ΔAUC=+0.014, Δ拦截=+1.8pp)
+全量(off+rt+nrt)            0.852          13.9%   (ΔAUC=+0.011, Δ拦截=+1.1pp)
+
+=== 决策等待预算 W：覆盖率 / 有效 AUC / 拦截率 / 端到端延迟 ===
+W               覆盖率     有效AUC      拦截率@FPR1%      P50      P99
+W=10          41.0%     0.847          12.9%    17.0     17.0
+W=30          87.3%     0.851          13.5%    19.0     37.0
+W=80          99.1%     0.851          13.9%    19.0     84.4
+预计算          100.0%     0.852          13.9%     9.0     12.0  ← 预计算：准实时特征按“读”处理
+
+(时间单位 ms；覆盖率 = 准实时特征在 W 内就绪的比例；欺诈样本 2016 条/100000)
+

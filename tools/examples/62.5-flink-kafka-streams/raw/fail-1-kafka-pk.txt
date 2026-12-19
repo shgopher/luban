@@ -1,0 +1,4 @@
+> FROM TABLE(TUMBLE(TABLE orders, DESCRIPTOR(ts), INTERVAL '1' MINUTE))[31;1m[ERROR] Could not execute SQL statement. Reason:
+org.apache.flink.table.api.ValidationException: The Kafka table 'default_catalog.default_database.gmv_sink_bad' with 'json' format doesn't support defining PRIMARY KEY constraint on the table, because it can't guarantee the semantic of primary key.[0m
+
+Shutting down the session...

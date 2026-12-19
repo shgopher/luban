@@ -1,0 +1,51 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1. 登录路由：从美国登录仍回 home=eu ==
+eu|1
+== 2. 区域权限：EU 账号读 US 资源被拒 ==
+psql:<stdin>:8: ERROR:  区域权限拒绝: 账号 A-EU 归属 eu，不能访问 us 资源
+CONTEXT:  PL/pgSQL function authorize_region(text,text) line 9 at RAISE
+
+== 3. 迁移：冻结 → 写入被拒 → 校验失败保持原归属 → 校验通过 ==
+copying
+psql:<stdin>:13: ERROR:  迁移冻结期间拒绝写: 账号 A-EU
+CONTEXT:  PL/pgSQL function write_account(text) line 9 at RAISE
+aborted: 复制校验失败 行数 1198/1200 checksumOK=t，保持原归属
+M1|aborted
+eu|1|f
+copying
+verified
+== 4. 切换 + 挡旧缓存 + 可回滚 ==
+2
+psql:<stdin>:22: ERROR:  stale generation: 客户端 gen=1 已是旧值，当前 2
+CONTEXT:  PL/pgSQL function request_route(text,integer) line 9 at RAISE
+us|2
+3
+eu|3
+A-EU|eu|3|f
+== 5. 再迁移一次：新区域写入后不可回滚 ==
+copying
+verified
+4
+
+psql:<stdin>:33: ERROR:  不能回滚: 新区域已有 1 次写入，只能向前修
+CONTEXT:  PL/pgSQL function rollback_move(text) line 11 at RAISE
+A-EU|us|4|f|1
+== 6. 失败路径：未校验就切换 / 未知账号 ==
+copying
+psql:<stdin>:38: ERROR:  不能切换: 迁移单 M3 当前 state=copyings（必须先校验通过）
+CONTEXT:  PL/pgSQL function cutover_move(text) line 7 at RAISE
+aborted: 复制校验失败 行数 1200/1200 checksumOK=f，保持原归属
+f
+psql:<stdin>:41: ERROR:  账号不存在: NO-SUCH
+CONTEXT:  PL/pgSQL function request_route(text,integer) line 6 at RAISE
+== 最终表 ==
+A-EU|us|4|f|1
+B-JP|jp|1|f|0
+A-EU|us|4
+B-JP|jp|1
+M1|A-EU|eu|us|aborted|
+M1R|A-EU|eu|us|rolled_back|2
+M2|A-EU|eu|us|done|4
+M3|B-JP|jp|us|aborted|

@@ -1,0 +1,10 @@
+[1] Tool 对象 vs MCP 2025-06-18 schema: 通过
+[2] inputSchema 2020-12 元校验: 通过
+[3] 参数样例:
+    {"path": "notes.md"} -> OK
+    {"path": "notes.md", "limit": 2000} -> OK
+    {"path": 123} -> 123 is not of type 'string'
+    {"path": "notes.md", "limit": 0} -> 0 is less than the minimum of 1
+    {"path": "notes.md", "limit": 2001} -> 2001 is greater than the maximum of 2000
+    {} -> 'path' is a required property
+[4] 把 input_schema 直接当 MCP Tool 用: 失败 -> 'inputSchema' is a required property

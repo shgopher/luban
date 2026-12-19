@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="760" viewBox="0 0 1180 760" role="img" aria-labelledby="title desc">
+  <title id="title">第 74 章 广告与营销架构：一笔广告费要过的五道账</title>
+  <desc id="desc">一笔广告费依次经过五道账：74.1 广告系统全景（10 万请求→6 万曝光=60% 填充→1,200 点击→60 转化；CPM 12 元与 CPC 0.60 元各收 720 元，CPA 30 元收 1,800 元；P99 预算 87/100 ms）；74.2 定向与人群（可投放=（标签∪上传）−排除，再乘匹配率；100 万台仿真可投放 170,384；手机号哈希 55%→93,711、OAID 70%→119,268、IDFA 15%→25,557）；74.3 竞价与计费（四种出价折成 eCPM：A 18.00、B 30.00、C 29.40、D 50.40，D 胜；一价 45.00、二价 26.79 元/次转化；预算平滑尽快第 15 小时耗尽 vs 按流量比例第 24 小时）；74.4 归因与反作弊（last-click 搜索 ROAS 0.00，first-click 0.80、linear 1.13；999 号设备 60 次点击全部 3 秒内安装，扣回 36 元）；74.5 预算频控与效果衡量（频控 1/2/3/不限 CPA 4.04/5.35/6.04/6.41，边际 CPA 9.58/14.43/27.75；holdout 上限 2 次每 10 万人 +269 单，95% 下限 220；预算 2 万元尽快第 19 小时花完 vs 按流量比例第 24 小时）。右侧三条纪律：先统一口径再比较；每一笔钱都有账本且可退；每个橙色数字都能在 tools/examples/74-overview 的五笔账里复算。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .side { fill: #f0fdf4; stroke: #86efac; stroke-width: 1.5; }
+      .user { fill: #fef9c3; stroke: #fde047; stroke-width: 1.5; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1180" height="760" rx="14"/>
+  <text class="t" x="24" y="40">第 74 章 广告与营销架构：一笔广告费要过的五道账</text>
+  <text class="st" x="24" y="64">竖看是因果：投放 → 竞价 → 计费 → 归因 → 预算与效果；横看是同一条纪律——同一份口径跨段传递，每个数字能复算</text>
+
+  <rect class="top" x="20" y="80" width="1140" height="58" rx="10"/>
+  <text class="head" x="38" y="104">一条主线：投得出去、卖得上价、收得回钱、算得清账</text>
+  <text class="body" x="38" y="126">橙色数字都能在 tools/examples/74-overview 的「五笔账」里复算，或在该节自己的原始回显里找到；对不上以该节原始回显为准</text>
+
+  <!-- 一笔广告费 -->
+  <rect class="user" x="20" y="150" width="180" height="480" rx="10"/>
+  <text class="head" x="36" y="174">一笔广告费</text>
+  <text class="body" x="36" y="202">10 万次广告请求</text>
+  <text class="body" x="36" y="224">6 万次曝光</text>
+  <text class="body" x="36" y="246">1,200 次点击</text>
+  <text class="body" x="36" y="268">60 笔转化</text>
+  <text class="body" x="36" y="290">19 万人的人群包</text>
+  <text class="body" x="36" y="312">日预算 2 万元</text>
+  <text class="body" x="36" y="334">6 笔归因订单</text>
+  <text class="note" x="36" y="374">同一批流量，</text>
+  <text class="note" x="36" y="394">四段各说一套口径；</text>
+  <text class="note" x="36" y="414">数字对不上时，</text>
+  <text class="note" x="36" y="434">先查口径，</text>
+  <text class="note" x="36" y="454">再查代码。</text>
+  <text class="numtext" x="36" y="500">6 万 / 10 万 = 60%</text>
+  <text class="numtext" x="36" y="522">720 · 720 · 1,800 元</text>
+  <text class="numtext" x="36" y="544">170,384 可投放</text>
+  <text class="numtext" x="36" y="566">26.79 元 / 次转化</text>
+
+  <!-- 五道账 -->
+  <rect class="card" x="228" y="150" width="700" height="88" rx="10"/>
+  <text class="num" x="244" y="172">74.1 · 广告系统全景</text>
+  <text class="body" x="244" y="192">投放 → 竞价 → 计费 → 归因：四段闭环，任何一段口径对不齐，收入、账单和续费一起对不上</text>
+  <text class="numtext" x="244" y="212">10 万请求 → 6 万曝光（60%）→ 1,200 点击 → 60 转化；CPM / CPC 各 720 元，CPA 1,800 元</text>
+  <text class="numtext" x="244" y="230">P99 预算 87 / 100 ms；转化率跌半，CPA 收入 1,800 → 900 元，CPM 仍 720 元</text>
+
+  <line class="line" x1="578" y1="240" x2="578" y2="246"/>
+
+  <rect class="card" x="228" y="252" width="700" height="82" rx="10"/>
+  <text class="num" x="244" y="274">74.2 · 定向与人群</text>
+  <text class="body" x="244" y="294">可投放 =（标签包 ∪ 上传包）− 排除包，再乘匹配率；标签还要看覆盖率与时效</text>
+  <text class="numtext" x="244" y="314">100 万台 → 可投放 170,384；匹配 55% → 93,711、70% → 119,268、15% → 25,557</text>
+
+  <line class="line" x1="578" y1="336" x2="578" y2="342"/>
+
+  <rect class="card" x="228" y="348" width="700" height="82" rx="10"/>
+  <text class="num" x="244" y="370">74.3 · 竞价与计费</text>
+  <text class="body" x="244" y="390">四种出价折成同一个 eCPM 再排序；只为可验证的事件收钱，赢家按二价结算</text>
+  <text class="numtext" x="244" y="410">A 18.00 / B 30.00 / C 29.40 / D 50.40，D 胜；一价 45.00、二价 26.79 元/次转化</text>
+  <text class="numtext" x="244" y="426">预算平滑：尽快第 15 小时耗尽 vs 按流量比例第 24 小时；无效点击 20% 收入 3,600 → 2,880 元</text>
+
+  <line class="line" x1="578" y1="432" x2="578" y2="438"/>
+
+  <rect class="card" x="228" y="444" width="700" height="82" rx="10"/>
+  <text class="num" x="244" y="466">74.4 · 归因与反作弊</text>
+  <text class="body" x="244" y="486">归因窗口 + 五种模型分功劳；可疑点击按规则扣量，误判能退回并留审计痕迹</text>
+  <text class="numtext" x="244" y="506">last-click 搜索 ROAS 0.00 → first-click 0.80、linear 1.13；窗口 1h 1/6 → 72h 6/6</text>
+  <text class="numtext" x="244" y="522">999 号设备 60 次点击全在 3 秒内安装，扣 60 次、扣回 36 元</text>
+
+  <line class="line" x1="578" y1="528" x2="578" y2="534"/>
+
+  <rect class="card" x="228" y="540" width="700" height="90" rx="10"/>
+  <text class="num" x="244" y="562">74.5 · 预算频控与效果衡量</text>
+  <text class="body" x="244" y="582">边际 CPA 定频控上限，holdout 实验测增量，按结果重新分配下一轮预算</text>
+  <text class="numtext" x="244" y="602">频控 1/2/3/不限：CPA 4.04 / 5.35 / 6.04 / 6.41；边际 CPA 9.58 / 14.43 / 27.75</text>
+  <text class="numtext" x="244" y="620">用上限 2 次时每 10 万人 +269 单（95% 下限 220）；2 万元预算尽快第 19 小时花完</text>
+
+  <!-- 三条纪律 -->
+  <rect class="side" x="948" y="150" width="212" height="480" rx="10"/>
+  <text class="head" x="964" y="176">三条纪律</text>
+  <text class="body" x="964" y="206">① 先统一口径</text>
+  <text class="note" x="964" y="226">再比较：</text>
+  <text class="note" x="964" y="246">出价先折成 eCPM；</text>
+  <text class="note" x="964" y="266">人群先减排除包</text>
+  <text class="note" x="964" y="286">再乘匹配率；</text>
+  <text class="note" x="964" y="306">窗口写进合同。</text>
+  <text class="body" x="964" y="346">② 每一笔钱有账本</text>
+  <text class="note" x="964" y="366">幂等键防重复扣费；</text>
+  <text class="note" x="964" y="386">扣量留审计痕迹；</text>
+  <text class="note" x="964" y="406">降级开关可退。</text>
+  <text class="body" x="964" y="446">③ 每个数字能复算</text>
+  <text class="note" x="964" y="466">橙色数字都来自</text>
+  <text class="note" x="964" y="486">tools/examples/</text>
+  <text class="note" x="964" y="506">74-overview 的</text>
+  <text class="note" x="964" y="526">五笔账程序，</text>
+  <text class="note" x="964" y="546">或各节原始回显。</text>
+
+  <text class="note" x="24" y="670">读图：第一道账把量卖出去，第二、三道账把钱收对，第四、五道账把钱分对、把下一轮预算分对。</text>
+  <text class="note" x="24" y="694">图里每个数字都对应 <tspan class="numtext">74-overview</tspan> 五笔账的一行输出；改参数就重跑，断言失败先回原节对账。</text>
+</svg>

@@ -1,0 +1,43 @@
+// 结算页逻辑（故意超预算、带调试输出、有一条单测会挂）
+export function sum(items) { return items.reduce((a, b) => a + b.price * b.qty, 0) }
+console.log('checkout module loaded')
+export function rule0(x) { if (x < 0) { console.log('neg', x) } return x * 2 + ' padding padding padding padding padding' }
+export function rule1(x) { if (x < 0) { console.log('neg', x) } return x * 3 + ' padding padding padding padding padding' }
+export function rule2(x) { if (x < 0) { console.log('neg', x) } return x * 4 + ' padding padding padding padding padding' }
+export function rule3(x) { if (x < 0) { console.log('neg', x) } return x * 5 + ' padding padding padding padding padding' }
+export function rule4(x) { if (x < 0) { console.log('neg', x) } return x * 6 + ' padding padding padding padding padding' }
+export function rule5(x) { if (x < 0) { console.log('neg', x) } return x * 7 + ' padding padding padding padding padding' }
+export function rule6(x) { if (x < 0) { console.log('neg', x) } return x * 8 + ' padding padding padding padding padding' }
+export function rule7(x) { if (x < 0) { console.log('neg', x) } return x * 9 + ' padding padding padding padding padding' }
+export function rule8(x) { if (x < 0) { console.log('neg', x) } return x * 10 + ' padding padding padding padding padding' }
+export function rule9(x) { if (x < 0) { console.log('neg', x) } return x * 11 + ' padding padding padding padding padding' }
+export function rule10(x) { if (x < 0) { console.log('neg', x) } return x * 12 + ' padding padding padding padding padding' }
+export function rule11(x) { if (x < 0) { console.log('neg', x) } return x * 13 + ' padding padding padding padding padding' }
+export function rule12(x) { if (x < 0) { console.log('neg', x) } return x * 14 + ' padding padding padding padding padding' }
+export function rule13(x) { if (x < 0) { console.log('neg', x) } return x * 15 + ' padding padding padding padding padding' }
+export function rule14(x) { if (x < 0) { console.log('neg', x) } return x * 16 + ' padding padding padding padding padding' }
+export function rule15(x) { if (x < 0) { console.log('neg', x) } return x * 17 + ' padding padding padding padding padding' }
+export function rule16(x) { if (x < 0) { console.log('neg', x) } return x * 18 + ' padding padding padding padding padding' }
+export function rule17(x) { if (x < 0) { console.log('neg', x) } return x * 19 + ' padding padding padding padding padding' }
+export function rule18(x) { if (x < 0) { console.log('neg', x) } return x * 20 + ' padding padding padding padding padding' }
+export function rule19(x) { if (x < 0) { console.log('neg', x) } return x * 21 + ' padding padding padding padding padding' }
+export function rule20(x) { if (x < 0) { console.log('neg', x) } return x * 22 + ' padding padding padding padding padding' }
+export function rule21(x) { if (x < 0) { console.log('neg', x) } return x * 23 + ' padding padding padding padding padding' }
+export function rule22(x) { if (x < 0) { console.log('neg', x) } return x * 24 + ' padding padding padding padding padding' }
+export function rule23(x) { if (x < 0) { console.log('neg', x) } return x * 25 + ' padding padding padding padding padding' }
+export function rule24(x) { if (x < 0) { console.log('neg', x) } return x * 26 + ' padding padding padding padding padding' }
+export function rule25(x) { if (x < 0) { console.log('neg', x) } return x * 27 + ' padding padding padding padding padding' }
+export function rule26(x) { if (x < 0) { console.log('neg', x) } return x * 28 + ' padding padding padding padding padding' }
+export function rule27(x) { if (x < 0) { console.log('neg', x) } return x * 29 + ' padding padding padding padding padding' }
+export function rule28(x) { if (x < 0) { console.log('neg', x) } return x * 30 + ' padding padding padding padding padding' }
+export function rule29(x) { if (x < 0) { console.log('neg', x) } return x * 31 + ' padding padding padding padding padding' }
+export function rule30(x) { if (x < 0) { console.log('neg', x) } return x * 32 + ' padding padding padding padding padding' }
+export function rule31(x) { if (x < 0) { console.log('neg', x) } return x * 33 + ' padding padding padding padding padding' }
+export function rule32(x) { if (x < 0) { console.log('neg', x) } return x * 34 + ' padding padding padding padding padding' }
+export function rule33(x) { if (x < 0) { console.log('neg', x) } return x * 35 + ' padding padding padding padding padding' }
+export function rule34(x) { if (x < 0) { console.log('neg', x) } return x * 36 + ' padding padding padding padding padding' }
+export function rule35(x) { if (x < 0) { console.log('neg', x) } return x * 37 + ' padding padding padding padding padding' }
+export function rule36(x) { if (x < 0) { console.log('neg', x) } return x * 38 + ' padding padding padding padding padding' }
+export function rule37(x) { if (x < 0) { console.log('neg', x) } return x * 39 + ' padding padding padding padding padding' }
+export function rule38(x) { if (x < 0) { console.log('neg', x) } return x * 40 + ' padding padding padding padding padding' }
+export function rule39(x) { if (x < 0) { console.log('neg', x) } return x * 41 + ' padding padding padding padding padding' }

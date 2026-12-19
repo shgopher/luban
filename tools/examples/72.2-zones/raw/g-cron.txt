@@ -1,6 +1,8 @@
-TZ=America/New_York date -> Sat Nov 21 05:44:54 EST 2026
-crond started at 2026-11-21T10:44:54Z
-=== cron.log ===
-2026-11-21T05:45:00 EST
-2026-11-21T05:46:00 EST
-2026-11-21T05:47:00 EST
+# 容器: alpine:3.20 / busybox crond / /etc/localtime = America/New_York
+# 同一刻的 UTC 与本地时间：
+Fri Dec 18 11:59:14 UTC 2026
+Fri Dec 18 06:59:14 EST 2026
+# crontab: * * * * * date >> /tmp/cron.log
+# /tmp/cron.log:
+Fri Dec 18 06:58:00 EST 2026
+Fri Dec 18 06:59:00 EST 2026

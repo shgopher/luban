@@ -1,0 +1,27 @@
+groups:
+  - name: tenant-slo
+    rules:
+      - alert: TenantP99TooHigh
+        expr: histogram_quantile(0.99, sum by (le, tenant) (rate(http_request_duration_seconds_bucket[10s]))) > 0.15
+        labels:
+          severity: page
+        annotations:
+          summary: "租户 {{ $labels.tenant }} P99 超过 150ms"
+      - alert: TenantErrorRateHigh
+        expr: |
+          sum by (tenant) (rate(http_requests_total{status=~"5.."}[10s]))
+          /
+          clamp_min(sum by (tenant) (rate(http_requests_total[10s])), 0.001) > 0.05
+        labels:
+          severity: page
+        annotations:
+          summary: "租户 {{ $labels.tenant }} 5xx 错误率超过 5%"
+      - alert: TenantCostShareHigh
+        expr: |
+          sum by (tenant) (increase(tenant_cost_cents_total[10s]))
+          /
+          scalar(sum(increase(tenant_cost_cents_total[10s]))) > 0.8
+        labels:
+          severity: ticket
+        annotations:
+          summary: "租户 {{ $labels.tenant }} 占整体成本超过 80%"

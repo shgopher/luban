@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"os"
 	"fmt"
 	"strings"
 	"time"
@@ -28,7 +29,11 @@ func must(err error) {
 }
 
 func main() {
-	rdb := redis.NewClient(&redis.Options{Addr: "127.0.0.1:16382"})
+	addr := os.Getenv("REDIS_ADDR")
+	if addr == "" {
+		addr = "127.0.0.1:16382"
+	}
+	rdb := redis.NewClient(&redis.Options{Addr: addr})
 	defer rdb.Close()
 	must(rdb.Ping(ctx).Err())
 	keys, _ := rdb.Keys(ctx, "s662:off:*").Result()

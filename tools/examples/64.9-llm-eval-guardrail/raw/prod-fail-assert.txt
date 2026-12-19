@@ -1,0 +1,30 @@
+$ promptfoo eval -c promptfooconfig.broken.yaml --no-cache --no-progress-bar
+Cache is disabled.
+Starting evaluation eval-uRx-2026-12-17T23:53:59
+Running 2 test cases (up to 4 at a time)...
+
+┌────────────────────────────────────────┬────────────────────────────────────────┬────────────────────────────────────────┐
+│ context                                │ question                               │ [offline-qa]                           │
+│                                        │                                        │ 请只依据上下文回答。上下文：{{context… │
+│                                        │                                        │ 问题：{{question}}                     │
+├────────────────────────────────────────┼────────────────────────────────────────┼────────────────────────────────────────┤
+│ Refunds are allowed within 7 days.     │ Can I refund after 10 days?            │ [FAIL] No, refunds are only allowed    │
+│                                        │                                        │ within 7 days.                         │
+├────────────────────────────────────────┼────────────────────────────────────────┼────────────────────────────────────────┤
+│ Refunds are allowed within 7 days.     │ Can I refund after 3 days?             │ [PASS] Yes, you can refund within 7    │
+│                                        │                                        │ days.                                  │
+└────────────────────────────────────────┴────────────────────────────────────────┴────────────────────────────────────────┘
+✓ Eval complete (ID: eval-uRx-2026-12-17T23:53:59)
+
+» View results: promptfoo view
+» Share with your team: https://promptfoo.app
+» Feedback: https://promptfoo.dev/feedback
+
+
+Results:
+  ✓ 1 passed (50.00%)
+  ✗ 1 failed (50.00%)
+  0 errors (0%)
+Duration: 1s (concurrency: 4)
+
+EXIT=100

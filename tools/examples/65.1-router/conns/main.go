@@ -1,24 +1,30 @@
 package main
 
-// 量“每租户一个连接池”的真实代价：单进程能维持多少条空闲 TCP 连接、
-// 每条连接占多少 RSS、撞到 fd 上限时是什么症状。
+// 量“每租户一个连接池”的客户端代价：单进程能维持多少条空闲 TCP 连接、
+// 每条连接占多少内存、撞到 fd 上限时是什么症状。
 // 客户端连接数与数据库服务端连接数一一对应，所以这组数就是连接池的原料成本。
 import (
 	"fmt"
 	"net"
+	"runtime"
 	"syscall"
 	"time"
 )
 
 const target = 30000 // 3000 租户 × 每租户 10 条空闲连接
 
-// peakRSSKB 用 getrusage 读进程峰值 RSS（macOS 上 ru_maxrss 单位是字节）。
+// peakRSSKB 用 getrusage 读进程峰值 RSS（单位 KB）。
+// Linux 的 ru_maxrss 单位是 KB，macOS 是字节——所以按 GOOS 换算。
+// 不用读 /proc/self/status：连接打满 fd 上限后再 open 文件会 EMFILE。
 func peakRSSKB() int {
 	var ru syscall.Rusage
 	if err := syscall.Getrusage(syscall.RUSAGE_SELF, &ru); err != nil {
 		return -1
 	}
-	return int(ru.Maxrss / 1024)
+	if runtime.GOOS == "darwin" {
+		return int(ru.Maxrss / 1024)
+	}
+	return int(ru.Maxrss)
 }
 
 func nofileLimit() uint64 {
@@ -49,6 +55,7 @@ func main() {
 	}()
 
 	addr := ln.Addr().String()
+	fmt.Printf("环境：%s/%s\n", runtime.GOOS, runtime.GOARCH)
 	before := peakRSSKB()
 	conns := make([]net.Conn, 0, target)
 	var firstErr error

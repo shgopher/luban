@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" role="img" aria-labelledby="title desc">
+  <title id="title">第 61 章 大数据处理：七节关系图</title>
+  <desc id="desc">大数据处理从四层分工到批流一体的七节关系：61.0 Spark 上手、61.1 Hadoop 生态、61.2 Spark 计算模型、61.3 批处理与调度、61.4 数据倾斜与调优、61.5 Hive 与 SQL-on-Hadoop、61.6 批流一体，每个框列出该节一个可复算的关键数字。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 17px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 24px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="640" rx="14"/>
+  <text class="t" x="24" y="42">第 61 章 大数据处理：七节如何连成一条处理链路</text>
+  <text class="st" x="24" y="68">单机装不下 → 四层分工 → 算清搬运代价 → 对齐关键路径 → 治倾斜 → 少读数据 → 批流对账；每格给出该节一个可复算的数</text>
+
+  <!-- Row 1: 61.0 -> 61.1 -> 61.2 -> 61.3 -->
+  <g>
+    <rect class="card" x="20" y="96" width="222" height="166"/>
+    <text class="num" x="36" y="122">61.0</text>
+    <text class="head" x="36" y="148">Spark 上手</text>
+    <text class="body" x="36" y="174">第一个作业：WordCount</text>
+    <text class="body" x="36" y="196">12 个词：hello 4 / spark 5</text>
+    <text class="body" x="36" y="218">driver 下限 450 MiB</text>
+    <text class="numtext" x="36" y="242">900m worker 申请 2g → 137</text>
+  </g>
+  <path class="line" d="M 242 179 L 258 179"/>
+
+  <g>
+    <rect class="card" x="260" y="96" width="222" height="166"/>
+    <text class="num" x="276" y="122">61.1</text>
+    <text class="head" x="276" y="148">Hadoop 生态</text>
+    <text class="body" x="276" y="174">存 / 调 / 算 / 查 四层</text>
+    <text class="body" x="276" y="196">67 B → 471 B（7.03×）</text>
+    <text class="body" x="276" y="218">生产 7.2 MB → 68.1 MB</text>
+    <text class="numtext" x="276" y="242">约 9.5 倍 IO 放大</text>
+  </g>
+  <path class="line" d="M 482 179 L 498 179"/>
+
+  <g>
+    <rect class="card" x="500" y="96" width="222" height="166"/>
+    <text class="num" x="516" y="122">61.2</text>
+    <text class="head" x="516" y="148">Spark 计算模型</text>
+    <text class="body" x="516" y="174">200000 条 / 2000 key / 4 分区</text>
+    <text class="body" x="516" y="196">groupByKey 200000 条</text>
+    <text class="body" x="516" y="218">reduceByKey 8000 条（25×）</text>
+    <text class="numtext" x="516" y="242">实测字节 465.3×</text>
+  </g>
+  <path class="line" d="M 722 179 L 738 179"/>
+
+  <g>
+    <rect class="card" x="740" y="96" width="240" height="166"/>
+    <text class="num" x="756" y="122">61.3</text>
+    <text class="head" x="756" y="148">批处理与调度</text>
+    <text class="body" x="756" y="174">10 个任务，关键路径 20</text>
+    <text class="body" x="756" y="196">P=1/2/4/8 → 30/22/20/20</text>
+    <text class="body" x="756" y="218">P=4 贴到下界</text>
+    <text class="numtext" x="756" y="242">P=8 一分钟也不快</text>
+  </g>
+
+  <!-- connector down to row 2 -->
+  <path class="line" d="M 860 262 L 860 302 L 131 302 L 131 342"/>
+
+  <!-- Row 2: 61.4 -> 61.5 -> 61.6 -->
+  <g>
+    <rect class="card" x="20" y="344" width="300" height="176"/>
+    <text class="num" x="36" y="370">61.4</text>
+    <text class="head" x="36" y="396">数据倾斜与调优</text>
+    <text class="body" x="36" y="422">9 个 task 3 分钟，1 个 2 小时</text>
+    <text class="body" x="36" y="444">最高频 key 27.6%，3.32×</text>
+    <text class="body" x="36" y="466">预聚合 200000 → 2842 条</text>
+    <text class="numtext" x="36" y="490">加盐 10 个 1.27×，100 个 1.07×</text>
+  </g>
+  <path class="line" d="M 320 432 L 346 432"/>
+
+  <g>
+    <rect class="card" x="348" y="344" width="300" height="176"/>
+    <text class="num" x="364" y="370">61.5</text>
+    <text class="head" x="364" y="396">Hive 与查询</text>
+    <text class="body" x="364" y="422">8.20 MB → 分区 1.37 MB（6×）</text>
+    <text class="body" x="364" y="444">统计 175.9 KB（47.7×）</text>
+    <text class="body" x="364" y="466">列裁剪 41.9 KB（200.4×）</text>
+    <text class="numtext" x="364" y="490">同结果 8,640 行；EXPLAIN 30 对 150 行</text>
+  </g>
+  <path class="line" d="M 648 432 L 674 432"/>
+
+  <g>
+    <rect class="card" x="676" y="344" width="304" height="176"/>
+    <text class="num" x="692" y="370">61.6</text>
+    <text class="head" x="692" y="396">批流一体</text>
+    <text class="body" x="692" y="422">GMV 3.5856 亿 vs 3.6 亿</text>
+    <text class="body" x="692" y="444">差 144 万（0.40%）</text>
+    <text class="body" x="692" y="466">增量 176.8 GB vs 全量 15,552 GB</text>
+    <text class="numtext" x="692" y="490">月成本 9,511→603 元（省 93.7%）</text>
+  </g>
+
+  <text class="note" x="24" y="560">上行是「先跑通 → 分工 → 算代价 → 排工期」，下行是「治倾斜 → 少读数据 → 批流对账」。</text>
+  <text class="note" x="24" y="584">61.2 量「搬多少字节」，61.3 量「串行链多长」，61.5 量「实际读多少字节」，三把尺子不能互替。</text>
+  <text class="note" x="24" y="608">七组数字都在 tools/examples/61-overview/main.go 里用固定输入重算一遍，不读文件、不联网、不用随机数。</text>
+</svg>

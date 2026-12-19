@@ -1,0 +1,68 @@
+===== 环境 =====
+MySQL:   8.4.3
+Redis:   redis_version:8.10.2
+Go:      go version go1.27.1 linux/arm64
+schema:  audit_callback_dedup content_outbox content_state 
+
+===== 1. 正常发布：事务写 content + outbox，机审 pass，回调 applied =====
+POST /content -> {"audit_id":"m-1-1797591896059505001","callback":"{\"affected\":1,\"status\":\"applied\",\"to\":\"published\",\"visibility\":\"public\"}","content_id":1,"machine_result":"pass","note":"","status":"published","visibility":"public"}
+content_state: 1 published/public v2
+content_outbox: 1 audit sent
+GET /content/1?viewer=public -> {"content_id":1,"status":"published","viewer":"public","visibility":"public","visible":true}
+
+
+===== 2. 失败路径 A：回调重复（Redis 短窗口 + MySQL 唯一键两层） =====
+同 audit_id 重投（Redis 挡） -> {"status":"redis_duplicate"}
+
+删掉 Redis 键再重投（MySQL 唯一键挡） -> {"status":"mysql_duplicate"}
+
+状态未变 -> published/public v2
+
+===== 3. 失败路径 B：伪造签名 / 时间戳越界 =====
+伪造签名 -> {"status":"bad_signature"}
+
+时间戳越界 -> {"status":"stale_timestamp"}
+
+状态未变 -> published/public v2
+
+===== 4. 乱序旧回调：复审驳回先到，另一路旧 machine_pass 迟到 =====
+post_review_reject -> {"affected":1,"status":"applied","to":"rejected","visibility":"private"}
+
+旧 machine_pass（新 audit_id） -> {"affected":0,"current":"rejected","status":"stale"}
+
+终态 -> rejected/private v3
+
+===== 5. 失败路径 C：机审 500 / 超时 -> 保守转人审，再走 human_pass =====
+fault=500 -> {"audit_id":"m-2-1797591897018511126","callback":"{\"affected\":1,\"status\":\"applied\",\"to\":\"human_reviewing\",\"visibility\":\"private\"}","content_id":2,"machine_result":"uncertain","note":"机审返回 HTTP 500，保守转人审","status":"human_reviewing","visibility":"private"}
+fault=timeout -> {"audit_id":"m-3-1797591897953807752","callback":"{\"affected\":1,\"status\":\"applied\",\"to\":\"human_reviewing\",\"visibility\":\"private\"}","content_id":3,"machine_result":"uncertain","note":"机审超时/不可达，保守转人审：Get \"http://127.0.0.1:9091/audit?content_id=3\u0026fault=timeout\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)","status":"human_reviewing","visibility":"private"}
+人审通过（2） -> {"affected":1,"status":"applied","to":"published","visibility":"public"}
+
+人审后状态 -> published/public v3
+私密态出流校验（3）：public={"content_id":3,"status":"human_reviewing","viewer":"public","visibility":"private","visible":false}
+
+私密态出流校验（3）：author={"content_id":3,"status":"human_reviewing","viewer":"author","visibility":"private","visible":true}
+
+
+===== 6. 可退开关：safe 时通过也先转人审，切回 normal 恢复 =====
+切 safe -> {"mode":"safe","status":"ok"}
+
+safe 下发布 -> {"audit_id":"m-4-1797591898525423502","callback":"{\"affected\":1,\"status\":\"applied\",\"to\":\"human_reviewing\",\"visibility\":\"private\"}","content_id":4,"machine_result":"uncertain","note":"开关 safe：通过也先转人审","status":"human_reviewing","visibility":"private"}
+切 normal -> {"mode":"normal","status":"ok"}
+
+normal 下发布 -> {"audit_id":"m-5-1797591898697156294","callback":"{\"affected\":1,\"status\":\"applied\",\"to\":\"published\",\"visibility\":\"public\"}","content_id":5,"machine_result":"pass","note":"","status":"published","visibility":"public"}
+
+===== 7. 失败路径 D：Redis 停掉，回退 MySQL 唯一键继续工作 =====
+Redis 停后发布 -> {"audit_id":"m-6-1797591899795590294","callback":"{\"affected\":1,\"status\":\"applied\",\"to\":\"published\",\"visibility\":\"public\"}","content_id":6,"machine_result":"pass","note":"","status":"published","visibility":"public"}
+Redis 停后同 audit_id 重投 -> {"status":"mysql_duplicate"}
+
+状态 -> published/public v2
+Redis 恢复 -> PONG
+
+===== 8. 开关越界参数校验 =====
+mode=bad -> {"status":"mode 只能是 normal 或 safe"}
+
+
+===== 9. DB 汇总 =====
+content_state rows=6
+audit_callback_dedup rows=9
+outbox pending=0 sent=6

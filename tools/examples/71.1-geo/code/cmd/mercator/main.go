@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"runtime"
 	"s701/internal/geo"
+	"time"
 )
 
 const Rsphere = 6371000.0
@@ -14,7 +16,7 @@ const Rmerc = 6378137.0
 func main() {
 	out := os.Stdout
 	fmt.Fprintln(out, "# 实测 D：投影坐标算距离的误差（EPSG:3857 平面 vs haversine 球面）")
-	fmt.Fprintln(out, "# 环境：macOS arm64 / Apple 芯片 / Go 1.27.1 / 2026-11-21")
+	fmt.Fprintln(out, "# 环境："+runtime.GOOS+"/"+runtime.GOARCH+" · "+runtime.Version()+" · "+time.Now().Format("2006-01-02"))
 	fmt.Fprintln(out, "# 构造：同一纬度上取一对点，球面距离约 1000 m（东西向）与约 1000 m（南北向）")
 	fmt.Fprintln(out, "# 3857 平面距离 = hypot(x2-x1, y2-y1)，x=Rm*lng_rad，y=Rm*ln(tan(pi/4+lat_rad/2))，Rm=6378137")
 	fmt.Fprintln(out)
@@ -28,7 +30,7 @@ func main() {
 		// 求使球面距离约 1000m 的经度差：d = 2R*asin(cos(lat)*sin(dlng/2))
 		target := 1000.0
 		cosLat := math.Cos(lat * math.Pi / 180)
-		val := math.Sin(target / (2 * Rsphere)) / cosLat
+		val := math.Sin(target/(2*Rsphere)) / cosLat
 		if val > 1 {
 			val = 1
 		}

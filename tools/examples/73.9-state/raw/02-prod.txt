@@ -1,0 +1,22 @@
+== 1. 缓存命中与失效 ==
+首次 fetchQuery version=3 服务端 GET=1；300ms 内再读 version=3 服务端 GET=1（命中缓存）
+invalidateQueries 之后再读 version=3 服务端 GET=2（多 1 次网络）
+== 2. stale-while-revalidate：先给旧的，再重画 ==
+重拉中途：data.version=3 isFetching=true isStale=true
+重拉结束：data.version=4 isFetching=false；订阅回调看到的状态序列=v3 -> v3(fetching) -> v4
+== 3. 并发去重 ==
+3 个组件同时 fetchQuery 同一 key：服务端 GET 增加=1 三次拿到同版本=true
+== 4. 竞态：先发晚到的响应不能覆盖新值 ==
+慢请求（200ms 后才回 v4）被顶掉：p1 结果版本=5 p2 结果版本=5；最终缓存 version=5（旧值 4 没有盖掉新值 5）
+== 5. 乐观更新与回滚 ==
+读到 version=4 status=pending etag="v4"
+乐观改 UI：status=refunding
+写成功（HTTP 200）重读：version=5 status=refunded
+拿旧版本写 → HTTP 409 version_conflict；回滚并重读：version=5 status=refunded
+== 6. 实时同步：SSE 推的是「变化」，不是「数据」 ==
+收到 SSE：id=42 version=6 → invalidate(1) → 重读 version=6（5.1 ms）
+SSE 收到并触发失效次数=1 缓存版本=6 status=approved
+== 7. 离线队列 + 幂等键 ==
+同一幂等键发两次：第一次 HTTP 200 duplicate=false；第二次 HTTP 200 duplicate=true；服务端写次数 +1 判重复 +1
+不带幂等键的同一请求发两次：服务端写次数 +2（重发了就该 1 次，实际 2 次）
+服务端统计：GET=13 写=5 409 冲突=1 幂等去重=1 SSE 事件=5

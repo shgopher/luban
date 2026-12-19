@@ -1,0 +1,166 @@
+===== 0. 环境 =====
+PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+max_connections=100
+superuser_reserved_connections=3
+max_locks_per_transaction=64
+===== 1. 建库 =====
+===== 2. db_small：1 个租户 schema（3 张表）=====
+===== 3. db_big：3000 个租户 schema，分 30 批（每批 100 个 schema + 300 张表）=====
+-- 批 01（t_0000..t_0099）
+Time: 58825.115 ms (00:58.825)
+-- 批 02（t_0100..t_0199）
+Time: 39893.751 ms (00:39.894)
+-- 批 03（t_0200..t_0299）
+Time: 32835.549 ms (00:32.836)
+-- 批 04（t_0300..t_0399）
+Time: 37629.854 ms (00:37.630)
+-- 批 05（t_0400..t_0499）
+Time: 24633.053 ms (00:24.633)
+-- 批 06（t_0500..t_0599）
+Time: 19421.939 ms (00:19.422)
+-- 批 07（t_0600..t_0699）
+Time: 14903.976 ms (00:14.904)
+-- 批 08（t_0700..t_0799）
+Time: 8186.119 ms (00:08.186)
+-- 批 09（t_0800..t_0899）
+Time: 5858.661 ms (00:05.859)
+-- 批 10（t_0900..t_0999）
+Time: 5983.011 ms (00:05.983)
+-- 批 11（t_1000..t_1099）
+Time: 5712.341 ms (00:05.712)
+-- 批 12（t_1100..t_1199）
+Time: 5966.744 ms (00:05.967)
+-- 批 13（t_1200..t_1299）
+Time: 6412.438 ms (00:06.412)
+-- 批 14（t_1300..t_1399）
+Time: 11299.925 ms (00:11.300)
+-- 批 15（t_1400..t_1499）
+Time: 9035.988 ms (00:09.036)
+-- 批 16（t_1500..t_1599）
+Time: 5696.776 ms (00:05.697)
+-- 批 17（t_1600..t_1699）
+Time: 6101.268 ms (00:06.101)
+-- 批 18（t_1700..t_1799）
+Time: 6206.363 ms (00:06.206)
+-- 批 19（t_1800..t_1899）
+Time: 10546.726 ms (00:10.547)
+-- 批 20（t_1900..t_1999）
+Time: 11933.107 ms (00:11.933)
+-- 批 21（t_2000..t_2099）
+Time: 7319.963 ms (00:07.320)
+-- 批 22（t_2100..t_2199）
+Time: 6522.751 ms (00:06.523)
+-- 批 23（t_2200..t_2299）
+Time: 8016.468 ms (00:08.016)
+-- 批 24（t_2300..t_2399）
+Time: 6876.381 ms (00:06.876)
+-- 批 25（t_2400..t_2499）
+Time: 11496.995 ms (00:11.497)
+-- 批 26（t_2500..t_2599）
+Time: 18292.521 ms (00:18.293)
+-- 批 27（t_2600..t_2699）
+Time: 16300.326 ms (00:16.300)
+-- 批 28（t_2700..t_2799）
+Time: 20476.521 ms (00:20.477)
+-- 批 29（t_2800..t_2899）
+Time: 8197.488 ms (00:08.197)
+-- 批 30（t_2900..t_2999）
+Time: 7920.291 ms (00:07.920)
+===== 4. 规模指标对比 =====
+--- db_small
+pg_class_rows=423
+info_schema_tables=212
+user_schemas=1
+db_size=7679 kB
+--- db_big
+pg_class_rows=30413
+info_schema_tables=9209
+user_schemas=3000
+db_size=185 MB
+===== 5. 同一批查询在 db_small / db_big 上各跑 5 次 =====
+--- db_small information_schema.tables 全量扫描
+  run1: 4.354 ms
+  run2: 1.965 ms
+  run3: 0.924 ms
+  run4: 2.369 ms
+  run5: 1.923 ms
+  中位数: 1.965 ms（5 次中位）
+--- db_big   information_schema.tables 全量扫描
+  run1: 572.546 ms
+  run2: 481.874 ms
+  run3: 856.809 ms
+  run4: 468.790 ms
+  run5: 595.803 ms
+  中位数: 572.546 ms（5 次中位）
+--- db_small information_schema.tables 精确到单 schema
+  run1: 3.074 ms
+  run2: 0.844 ms
+  run3: 0.926 ms
+  run4: 5.206 ms
+  run5: 3.524 ms
+  中位数: 3.074 ms（5 次中位）
+--- db_big   information_schema.tables 精确到单 schema
+  run1: 36.706 ms
+  run2: 2.894 ms
+  run3: 3.231 ms
+  run4: 4.314 ms
+  run5: 5.320 ms
+  中位数: 4.314 ms（5 次中位）
+--- db_small pg_class 按 schema 点查
+  run1: 0.242 ms
+  run2: 0.571 ms
+  run3: 0.850 ms
+  run4: 0.237 ms
+  run5: 0.216 ms
+  中位数: 0.242 ms（5 次中位）
+--- db_big   pg_class 按 schema 点查
+  run1: 10.046 ms
+  run2: 4.871 ms
+  run3: 4.195 ms
+  run4: 2.446 ms
+  run5: 2.010 ms
+  中位数: 4.195 ms（5 次中位）
+--- db_small 单租户业务查询（空表 count）
+  run1: 0.069 ms
+  run2: 0.075 ms
+  run3: 0.116 ms
+  run4: 0.087 ms
+  run5: 0.070 ms
+  中位数: 0.075 ms（5 次中位）
+--- db_big   单租户业务查询（空表 count）
+  run1: 0.059 ms
+  run2: 0.276 ms
+  run3: 0.533 ms
+  run4: 0.059 ms
+  run5: 1.144 ms
+  中位数: 0.276 ms（5 次中位）
+===== 6. 无授权普通角色 app 在 db_big 上查询 information_schema.tables =====
+--- app 角色返回行数
+189
+--- db_big app 角色 information_schema.tables 全量扫描
+  run1: 2684.157 ms
+  run2: 4007.067 ms
+  run3: 3707.289 ms
+  run4: 2397.590 ms
+  run5: 2889.645 ms
+  中位数: 2889.645 ms（5 次中位）
+===== 7. 失败路径：一个事务里建 3000 个 schema =====
+Timing is on.
+ERROR:  failed at schema index 755 (t_0755): out of shared memory
+CONTEXT:  PL/pgSQL function inline_code_block line 11 at RAISE
+Time: 92817.680 ms (01:32.818)
+--- 失败后残留的租户 schema 数（事务整体回滚应为 0）
+0
+===== 8. pg_dump：单租户 schema-only vs 全库 schema-only =====
+  单 schema 第 1 次:
+  bytes=1972
+  单 schema 第 2 次:
+  bytes=1972
+  单 schema 第 3 次:
+  bytes=1972
+  全库 第 1 次:
+  bytes=3774714
+  全库 第 2 次:
+  bytes=3774714
+  全库 第 3 次:
+  bytes=3774714

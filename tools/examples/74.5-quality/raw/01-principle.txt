@@ -1,0 +1,39 @@
+go version go1.27.1 linux/arm64
+=== 74.5 广告质量与用户体验：密度、负反馈与质量分 ===
+默认策略：mode=enforce 密度上限=25% 质量分 normal≥0.70 throttle≥0.60 连续低分暂停=3 天 负反馈暂停>5.0%
+
+1. 密度检查：10 条内容请求 3 条广告（30% > 25%，上限 2 条）
+  allowed=2 dropped=1 | enforce:丢弃 1 条（密度 30% > 25%，上限 2 条）
+
+2. 开关可退：切 shadow 只记录不丢；切 off 完全不检查；未知模式被拒
+  shadow: allowed=3 dropped=0 | shadow:放行 3 条，本应丢弃 1 条（密度 30% > 25%，上限 2 条）
+  off:    allowed=3 dropped=0 | off:不检查，放行 3 条
+  失败路径·未知模式被拒: 未知策略模式: bogus（只允许 enforce/shadow/off）
+
+3. 第 1 天质量核算：ad1 正常；ad2 低分限流；ad3 质量分高但负反馈 6% 一票暂停
+  2026-12-01 ad1 Q=0.80 → normal（low_days 归零）
+  2026-12-01 ad2 Q=0.57 → 低分第 1 天，throttled 50%
+  2026-12-01 ad3 Q=0.90 → paused（负反馈率 6.0% > 5.0%）
+
+4. 连续低分：ad2 第 2 天仍 0.57，第 3 天触发暂停
+  2026-12-02 ad2 Q=0.57 → 低分第 2 天，throttled 50%
+  2026-12-03 ad2 Q=0.57 → 低分第 3 天，paused（连续 3 天低分）
+
+5. 整改恢复：ad2 落地页与相关性改善到 0.73；ad3 负反馈降到 2.1% 且质量 0.88，均恢复 normal
+  2026-12-04 ad2 Q=0.73 → normal（low_days 归零）
+  2026-12-04 ad3 Q=0.88 → normal（low_days 归零）
+
+=== 最终状态 ===
+  ad1 status=normal    Q=0.80 low_days=0 reason=质量分达标
+  ad2 status=normal    Q=0.73 low_days=0 reason=质量分达标
+  ad3 status=normal    Q=0.88 low_days=0 reason=质量分达标
+  策略日志 9 条：
+   - enforce_drop 1 条（密度 30% > 25%）
+   - shadow_would_drop 1 条（密度 30% > 25%）
+   - 2026-12-01 ad1 Q=0.80 → normal（low_days 归零）
+   - 2026-12-01 ad2 Q=0.57 → 低分第 1 天，throttled 50%
+   - 2026-12-01 ad3 Q=0.90 → paused（负反馈率 6.0% > 5.0%）
+   - 2026-12-02 ad2 Q=0.57 → 低分第 2 天，throttled 50%
+   - 2026-12-03 ad2 Q=0.57 → 低分第 3 天，paused（连续 3 天低分）
+   - 2026-12-04 ad2 Q=0.73 → normal（low_days 归零）
+   - 2026-12-04 ad3 Q=0.88 → normal（low_days 归零）

@@ -1,0 +1,42 @@
+### 1. CON GET /time：协议行与收发的字节数（-v 9 的 DEBG 行只摘 netif/协议行）
+$ coap-client -m get -v 9 coap://127.0.0.1:5683/time 2>&1 | grep -E "v:1 |netif: (sent|recv)"
+Dec 18 10:09:21.279 DEBG *  127.0.0.1:37850 <-> 127.0.0.1:5683 UDP : netif: sent   17 bytes
+v:1 t:CON c:GET i:4e71 {01} [ Uri-Path:time, Request-Tag:0x2f11e909 ]
+Dec 18 10:09:21.279 DEBG *  127.0.0.1:37850 <-> 127.0.0.1:5683 UDP : netif: recv   24 bytes
+v:1 t:ACK c:2.05 i:4e71 {01} [ Content-Format:text/plain, Max-Age:1 ] :: 'Dec 18 10:09:21'
+
+### 2. 不存在的资源：4.04 Not Found
+$ docker exec luban691-coap sh -c coap-client -m get -v 6 coap://127.0.0.1:5683/nope
+4.04 Not Found
+v:1 t:CON c:GET i:9d81 {01} [ Uri-Path:nope ]
+v:1 t:ACK c:4.04 i:9d81 {01} [ ] :: 'Not Found'
+rc=0
+
+### 3. 对端没起服务（UDP 5684）：ICMP refused 与客户端 timeout
+$ docker exec luban691-coap sh -c coap-client -m get -B 3 -v 6 coap://127.0.0.1:5684/time
+v:1 t:CON c:GET i:b5a1 {01} [ Uri-Port:5684, Uri-Path:time ]
+Dec 18 10:09:23.966 WARN ** 127.0.0.1:48824 <-> 127.0.0.1:5684 UDP : coap_socket_recv: ICMP: Connection refused
+Dec 18 10:09:26.210 WARN ** 127.0.0.1:48824 <-> 127.0.0.1:5684 UDP : coap_socket_recv: ICMP: Connection refused
+Dec 18 10:09:26.968 INFO timeout
+rc=0
+
+### 4. Observe 订阅 2 秒：通知为 CON，客户端回 ACK；结束时发 Observe:1 退订
+$ timeout 4 coap-client -m get -s 2 -v 9 coap://127.0.0.1:5683/time 2>&1 | grep -E "v:1 |netif: (sent|recv)|timeout"
+Dec 18 10:09:28.396 DEBG timeout is set to 90 seconds
+Dec 18 10:09:28.396 DEBG *  127.0.0.1:40678 <-> 127.0.0.1:5683 UDP : netif: sent   18 bytes
+v:1 t:CON c:GET i:1348 {01} [ Observe:, Uri-Path:time, Request-Tag:0x6aee6cc3 ]
+Dec 18 10:09:28.397 DEBG *  127.0.0.1:40678 <-> 127.0.0.1:5683 UDP : netif: recv   26 bytes
+v:1 t:ACK c:2.05 i:1348 {01} [ Observe:2, Content-Format:text/plain, Max-Age:1 ] :: 'Dec 18 10:09:28'
+Dec 18 10:09:28.397 DEBG observation relationship established, set timeout to 2
+Dec 18 10:09:28Dec 18 10:09:29.001 DEBG *  127.0.0.1:40678 <-> 127.0.0.1:5683 UDP : netif: recv   26 bytes
+v:1 t:CON c:2.05 i:4fa2 {01} [ Observe:3, Content-Format:text/plain, Max-Age:1 ] :: 'Dec 18 10:09:29'
+Dec 18 10:09:29Dec 18 10:09:29.001 DEBG *  127.0.0.1:40678 <-> 127.0.0.1:5683 UDP : netif: sent    4 bytes
+v:1 t:ACK c:0.00 i:4fa2 {} [ ]
+Dec 18 10:09:30.002 DEBG *  127.0.0.1:40678 <-> 127.0.0.1:5683 UDP : netif: recv   26 bytes
+v:1 t:CON c:2.05 i:4fa3 {01} [ Observe:4, Content-Format:text/plain, Max-Age:1 ] :: 'Dec 18 10:09:30'
+Dec 18 10:09:30Dec 18 10:09:30.004 DEBG *  127.0.0.1:40678 <-> 127.0.0.1:5683 UDP : netif: sent    4 bytes
+v:1 t:ACK c:0.00 i:4fa3 {} [ ]
+Dec 18 10:09:30.398 DEBG *  127.0.0.1:40678 <-> 127.0.0.1:5683 UDP : netif: sent   19 bytes
+v:1 t:CON c:GET i:1349 {01} [ Observe:1, Uri-Path:time, Request-Tag:0x6aee6cc3 ]
+Dec 18 10:09:30.399 DEBG *  127.0.0.1:40678 <-> 127.0.0.1:5683 UDP : netif: recv   24 bytes
+v:1 t:ACK c:2.05 i:1349 {01} [ Content-Format:text/plain, Max-Age:1 ] :: 'Dec 18 10:09:30'

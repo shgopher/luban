@@ -1,0 +1,57 @@
+== 1. dry-run 删除计划 ==
+[shred-plan] tenant=t-002 dry-run=true status=active（不改任何数据）
+  asset=audit_log          store=postgresql-audit             delete_rule=retain       encrypted=false rows=4
+  asset=records            store=postgresql-16                delete_rule=hard         encrypted=true  rows=1284
+  asset=records_backup     store=postgresql-records_backup    delete_rule=crypto_shred encrypted=true  rows=1284
+  asset=records_index      store=postgresql-records_index     delete_rule=hard         encrypted=false rows=1284
+  asset=warehouse_dim_user store=postgresql-warehouse         delete_rule=hard         encrypted=false rows=1284
+  L4 records_backup：不逐行删，finalize 时销毁 Vault Transit 密钥让历史密文不可解（保留期 35 天）
+== 2. 申请删除（冷静期 60s）：pending_shred 冻结读写 ==
+shred-request 已受理：task=del-20261218-t-002-1 tenant=t-002 status=pending_shred scheduled_at=2026-12-18T06:25:53Z approved_by=ops-b
+读 t-002 id=1 → 失败：租户 t-002 处于 pending_shred（任务 del-20261218-t-002-1，计划 2026-12-18T06:25:53Z）：读写已冻结，可 cancel 或等 finalize
+== 3. 冷静期内取消 ==
+shred-cancel 成功：task=del-20261218-t-002-1 tenant=t-002 status=cancelled，租户状态恢复 active
+读 t-002 id=1（来源 records）→ 成功：email=user-00001@t-002.example amount=200
+== 4. 重新申请删除（冷静期 60s） ==
+shred-request 已受理：task=del-20261218-t-002-2 tenant=t-002 status=pending_shred scheduled_at=2026-12-18T06:26:01Z approved_by=ops-b
+== 5. 执行 L1-L3 删除 ==
+delete-execute task=del-20261218-t-002-2 tenant=t-002
+  L1 records             hard_delete    rows=1284 evidence=xid=807
+  L2 records_index       delete_by_tenant rows=1284
+  L3 warehouse_dim_user  delete_by_tenant rows=1284
+  L4 records_backup      retained rows=1284 → 等 finalize 销毁密钥（备份保留期 35 天）
+== 6. 删除后状态：主库/索引/数仓=0，备份仍 1284 行 ==
+租户      状态             DEK指纹      包裹长度     主库       索引       数仓       备份       密钥已销毁
+t-001   active         464f6a86ae64f2fe 89       12354    12347    12347    12347    false
+t-002   pending_shred  0899815575654505 89       0        0        0        1284     false
+t-003   active         3dd5b47a93869bd7 89       4002     4002     4002     4002     false
+t-404   active         -          0        0        0        0        0        false
+== 7. 备份副本仍可解密（证明只删主库不够） ==
+检查备份 t-002 id=1 → 主库删了，但备份副本仍可解密：email=user-00001@t-002.example amount=200（52 字节密文）
+== 8. 删除执行后尝试取消：被拒 ==
+shred-cancel 拒绝：task del-20261218-t-002-2 状态为 deleted_pending_key（只有 pending_shred 且尚未执行删除的任务能取消）
+== 9. 冷静期未到就 finalize：被拒 ==
+shred-finalize 拒绝：冷静期还剩 51 秒，可以 cancel；到点后再执行
+== 10. 等冷静期到点（查库 scheduled_at <= now()） ==
+等待了 38s，scheduled_at 已到
+shred-finalize 完成：task=del-20261218-t-002-2 tenant=t-002
+  Vault DELETE /v1/transit/keys/tenant-dek-t-002 → HTTP 204
+  dek_meta.wrapped_dek = NULL, shredded_at = now()；tenant.status = shredded
+== 11. 销毁后状态 ==
+租户      状态             DEK指纹      包裹长度     主库       索引       数仓       备份       密钥已销毁
+t-001   active         464f6a86ae64f2fe 89       12354    12347    12347    12347    false
+t-002   shredded       0899815575654505 0        0        0        0        1284     true
+t-003   active         3dd5b47a93869bd7 89       4002     4002     4002     4002     false
+t-404   active         -          0        0        0        0        0        false
+== 12. 读 t-002：拒绝 ==
+读 t-002 id=1 → 失败：租户 t-002 已 shredded，DEK 已销毁，密文永久不可解
+== 13. 检查备份副本：密文还在但解不开 ==
+检查备份 t-002 id=1 → 密文仍在（52 字节），但 wrapped_dek 为 NULL：DEK 已销毁，解不开
+== 14. Vault 里 t-002 的密钥已不存在，t-001/t-003 仍在 ==
+Keys
+----
+tenant-dek-t-001
+tenant-dek-t-003
+== 15. 隔壁租户 t-001 不受影响 ==
+读 t-001 id=1（来源 records）→ 成功：email=user-00001@t-001.example amount=200
+SHRED_DONE

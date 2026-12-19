@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>墨记 · 落地页（加约束后的对照页）</title>
+<style>
+  :root {
+    --font-brand: "Noto Serif SC", Georgia, serif;
+    --color-bg: #0b1020;
+    --color-fg: #f8fafc;
+    --color-muted: #cbd5e1;
+    --color-accent: #f59e0b;
+    --radius: 10px;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-brand); }
+  .hero { max-width: 960px; margin: 0 auto; padding: 96px 24px 48px; text-align: left; }
+  .hero h1 { font-size: 48px; line-height: 1.15; margin: 0 0 16px; text-wrap: balance; }
+  .hero p { color: var(--color-muted); margin: 0 0 24px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px;
+    padding: 0 18px; margin: 0 8px 8px 0; border: 1px solid var(--color-accent); border-radius: var(--radius);
+    background: var(--color-accent); color: #111827; font: inherit; cursor: pointer;
+    transition: transform .2s var(--ease-out); }
+  .btn.secondary { background: transparent; color: var(--color-fg); }
+  .btn:active { transform: scale(0.97); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;
+    max-width: 960px; margin: 0 auto; padding: 0 24px 48px; }
+  .card { border: 1px solid #334155; border-radius: var(--radius); padding: 24px; }
+  .card h2 { margin: 0 0 8px; font-size: 20px; }
+  .card p { color: var(--color-muted); margin: 0; }
+  .icon { width: 24px; height: 24px; stroke: var(--color-accent); fill: none; stroke-width: 2; }
+  .modal[hidden] { display: none; }
+  .modal { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: flex; align-items: center; justify-content: center; }
+  .panel { width: min(360px, calc(100vw - 32px)); background: #111827; padding: 24px; border-radius: var(--radius); border: 1px solid #334155; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .panel h2 { margin: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>会议结束，纪要已经写好</h1>
+  <p>本地记录 · 自动分段 · 导出 Markdown</p>
+  <button class="btn" id="open">预约演示</button>
+  <a class="btn secondary" href="#more">看功能</a>
+</header>
+<main id="more" class="grid">
+  <article class="card">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M5 10l7-7 7 7"/></svg>
+    <h2>本地记录</h2><p>音频只留在本机。</p>
+  </article>
+  <article class="card">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
+    <h2>导出 Markdown</h2><p>一键复制到仓库。</p>
+  </article>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="dlg-title" hidden>
+  <div class="panel">
+    <div class="panel-head">
+      <h2 id="dlg-title">预约演示</h2>
+      <button class="btn" id="close" aria-label="关闭弹层">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p>留下邮箱，我们发演示链接。</p>
+    <form>
+      <label for="email">邮箱</label>
+      <input id="email" name="email" type="email" autocomplete="email" inputmode="email" aria-label="邮箱">
+    </form>
+  </div>
+</div>
+<script>
+  const modal = document.getElementById('modal');
+  const openBtn = document.getElementById('open');
+  const closeBtn = document.getElementById('close');
+  let lastFocus = null;
+  function focusables() {
+    return [...modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+      .filter((el) => !el.disabled);
+  }
+  function openModal() {
+    lastFocus = document.activeElement;
+    modal.hidden = false;
+    closeBtn.focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    if (lastFocus) lastFocus.focus();
+  }
+  openBtn.addEventListener('click', openModal);
+  closeBtn.addEventListener('click', closeModal);
+  document.addEventListener('keydown_disabled', (e) => {
+    if (modal.hidden) return;
+    if (e.key === 'Escape') { closeModal(); return; }
+    if (e.key === 'Tab') {
+      const f = focusables();
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+</script>
+</body>
+</html>

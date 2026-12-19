@@ -1,0 +1,15 @@
+luban642-bento
+luban642-bento-off
+luban642-bento-over
+luban642-bento-v1
+Untagged: luban642-py:1.0
+Deleted: sha256:321d3c38057eae7ec7aeaa9521f9967a5a978c70ef4acc996d4c3880a25cb271
+--- 剩余 luban642 容器（应为空）:
+--- 剩余 luban642 镜像（应为空）:
+
+--- 最终清理（远程 /root/luban642 与 luban642-pip volume） ---
+$ ssh root@189.24.91.75 'docker volume rm luban642-pip; rm -rf /root/luban642; docker ps -a --filter name=luban642; docker images | grep luban642; docker volume ls | grep luban642'
+remaining luban642 containers: (none)
+remaining luban642 images: (none)
+remaining luban642 volumes: (none)
+/root/luban642: No such file or directory

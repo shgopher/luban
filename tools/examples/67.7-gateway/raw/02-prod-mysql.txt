@@ -1,0 +1,222 @@
+================ 0. 建库建表与通道配置 ================
+SQL> INSERT INTO channel(code,name,fee_bps,single_limit,day_limit,status,cert_expire,secret) VALUES
+  ('wechat','微信支付',38,50000,80000,'UP','2027-06-30','ch-wechat-secret'),
+  ('alipay','支付宝',45,100000,500000,'UP','2027-03-31','ch-alipay-secret'),
+  ('unionpay','银联',55,500000,1000000,'UP','2027-12-31','ch-unionpay-secret');
+
+SQL> SELECT code, fee_bps, single_limit, day_limit, day_used, status, cert_expire FROM channel ORDER BY fee_bps;
++----------+---------+--------------+-----------+----------+--------+-------------+
+| code     | fee_bps | single_limit | day_limit | day_used | status | cert_expire |
++----------+---------+--------------+-----------+----------+--------+-------------+
+| wechat   |      38 |        50000 |     80000 |        0 | UP     | 2027-06-30  |
+| alipay   |      45 |       100000 |    500000 |        0 | UP     | 2027-03-31  |
+| unionpay |      55 |       500000 |   1000000 |        0 | UP     | 2027-12-31  |
++----------+---------+--------------+-----------+----------+--------+-------------+
+
+================ 1. 路由与七笔支付（同原理版同一组输入）================
+SQL> CALL sp_pay('O1','IDEM-O1',30000,1,'2026-12-19','SUCCESS');
++---------------------+
+| result              |
++---------------------+
+| PAID wechat fee=114 |
++---------------------+
+
+SQL> CALL sp_pay('O2','IDEM-O2',30000,2,'2026-12-19','SUCCESS');
++---------------------+
+| result              |
++---------------------+
+| PAID wechat fee=114 |
++---------------------+
+
+SQL> CALL sp_pay('O3','IDEM-O3',30000,3,'2026-12-19','SUCCESS');
++---------------------+
+| result              |
++---------------------+
+| PAID alipay fee=135 |
++---------------------+
+
+SQL> CALL sp_pay('O4','IDEM-O4',60000,4,'2026-12-19','TIMEOUT_NOT_FOUND');
++------------------------------------------------------------------+
+| result                                                           |
++------------------------------------------------------------------+
+| PAY_FAILED alipay 查单=NOT_FOUND，不重复扣款 failCount=1         |
++------------------------------------------------------------------+
+
+SQL> CALL sp_pay('O5','IDEM-O5',60000,5,'2026-12-19','TIMEOUT_FOUND');
++--------------------------------------------------------------+
+| result                                                       |
++--------------------------------------------------------------+
+| PAID(查单为准) alipay fee=270 failCount=2 circuitUntil=8     |
++--------------------------------------------------------------+
+
+SQL> CALL sp_pay('O6','IDEM-O6',60000,6,'2026-12-19','SUCCESS');
++-----------------------+
+| result                |
++-----------------------+
+| PAID unionpay fee=330 |
++-----------------------+
+
+SQL> CALL sp_pay('O7','IDEM-O7',400000,7,'2026-12-19','SUCCESS');
++------------------------+
+| result                 |
++------------------------+
+| PAID unionpay fee=2200 |
++------------------------+
+
+SQL> SELECT order_no, amount, channel_code, status, fee, attempt_no FROM payment_order ORDER BY order_no;
++----------+--------+--------------+------------+------+------------+
+| order_no | amount | channel_code | status     | fee  | attempt_no |
++----------+--------+--------------+------------+------+------------+
+| O1       |  30000 | wechat       | PAID       |  114 |          1 |
+| O2       |  30000 | wechat       | PAID       |  114 |          1 |
+| O3       |  30000 | alipay       | PAID       |  135 |          1 |
+| O4       |  60000 | alipay       | PAY_FAILED |    0 |          1 |
+| O5       |  60000 | alipay       | PAID       |  270 |          1 |
+| O6       |  60000 | unionpay     | PAID       |  330 |          1 |
+| O7       | 400000 | unionpay     | PAID       | 2200 |          1 |
++----------+--------+--------------+------------+------+------------+
+
+SQL> SELECT code, fee_bps, day_used, fail_count, circuit_until, status FROM channel ORDER BY fee_bps;
++----------+---------+----------+------------+---------------+--------+
+| code     | fee_bps | day_used | fail_count | circuit_until | status |
++----------+---------+----------+------------+---------------+--------+
+| wechat   |      38 |    60000 |          0 |             0 | UP     |
+| alipay   |      45 |    90000 |          2 |             8 | UP     |
+| unionpay |      55 |   460000 |          0 |             0 | UP     |
++----------+---------+----------+------------+---------------+--------+
+
+SQL> SELECT COUNT(*) AS paid_orders, SUM(fee) AS fee_sum FROM payment_order WHERE status='PAID';
++-------------+---------+
+| paid_orders | fee_sum |
++-------------+---------+
+|           6 |    3163 |
++-------------+---------+
+
+================ 2. 失败路径 1：同一幂等键重复提交 ================
+SQL> CALL sp_pay('O1-COPY','IDEM-O1',30000,8,'2026-12-19','SUCCESS');
++--------------------------------------+
+| result                               |
++--------------------------------------+
+| DUPLICATE 返回首次结果 O1 PAID       |
++--------------------------------------+
+
+================ 3. 失败路径 2：渠道证书过期 ================
+SQL> UPDATE channel SET cert_expire='2026-12-01' WHERE code='unionpay';
+
+SQL> CALL sp_pay('O8','IDEM-O8',400000,8,'2026-12-19','SUCCESS');  -- 银联证书过期，微信超单笔、支付宝熔断
+ERROR 1644 (45000) at line 1: 无可用通道
+退出码=1（预期非 0）
+
+SQL> UPDATE channel SET cert_expire='2027-12-31' WHERE code='unionpay';
+
+SQL> SELECT COUNT(*) AS o8_orders FROM payment_order WHERE order_no='O8';
++-----------+
+| o8_orders |
++-----------+
+|         0 |
++-----------+
+
+================ 4. 失败路径 3：通道下线自动切换 ================
+SQL> UPDATE channel SET status='DOWN' WHERE code='wechat';
+
+SQL> CALL sp_pay('O9','IDEM-O9',30000,9,'2026-12-19','SUCCESS');
++---------------------+
+| result              |
++---------------------+
+| PAID alipay fee=135 |
++---------------------+
+
+SQL> SELECT order_no, channel_code, status, fee FROM payment_order WHERE order_no='O9';
++----------+--------------+--------+-----+
+| order_no | channel_code | status | fee |
++----------+--------------+--------+-----+
+| O9       | alipay       | PAID   | 135 |
++----------+--------------+--------+-----+
+
+SQL> UPDATE channel SET status='UP' WHERE code='wechat';
+
+================ 5. 可退：解除熔断恢复放量 ================
+SQL> UPDATE channel SET fail_count=0, circuit_until=0 WHERE code='alipay';
+
+SQL> CALL sp_pay('O10','IDEM-O10',30000,10,'2026-12-19','SUCCESS');
++---------------------+
+| result              |
++---------------------+
+| PAID alipay fee=135 |
++---------------------+
+
+SQL> SELECT order_no, channel_code, status, fee FROM payment_order WHERE order_no='O10';
++----------+--------------+--------+-----+
+| order_no | channel_code | status | fee |
++----------+--------------+--------+-----+
+| O10      | alipay       | PAID   | 135 |
++----------+--------------+--------+-----+
+
+SQL> SELECT code, day_used, fail_count, circuit_until, status FROM channel ORDER BY fee_bps;
++----------+----------+------------+---------------+--------+
+| code     | day_used | fail_count | circuit_until | status |
++----------+----------+------------+---------------+--------+
+| wechat   |    60000 |          0 |             0 | UP     |
+| alipay   |   150000 |          0 |             0 | UP     |
+| unionpay |   460000 |          0 |             0 | UP     |
++----------+----------+------------+---------------+--------+
+
+================ 6. 回调验签：正确、重放、篡改、过期 ================
+SQL> CALL sp_callback('n1','O1',30000,1797580800,'a00d28703084f713...',1797580800,1);
++---------------+
+| verify_result |
++---------------+
+| ACCEPT        |
++---------------+
+
+SQL> CALL sp_callback('n1','O1',30000,1797580800,'a00d28703084f713...',1797580800,1);
++---------------+
+| verify_result |
++---------------+
+| REPLAY        |
++---------------+
+
+SQL> CALL sp_callback('n1','O1',29900,1797580800,'a00d28703084f713...',1797580800,0);
++---------------+
+| verify_result |
++---------------+
+| BAD_SIGN      |
++---------------+
+
+SQL> CALL sp_callback('n4','O2',30000,1797580200,'4d5308d3ce31103d...',1797580800,1);
++---------------+
+| verify_result |
++---------------+
+| EXPIRED       |
++---------------+
+
+SQL> SELECT nonce, order_no, amount, verify_result FROM callback_audit ORDER BY id;
++-------+----------+--------+---------------+
+| nonce | order_no | amount | verify_result |
++-------+----------+--------+---------------+
+| n1    | O1       |  30000 | ACCEPT        |
+| n1    | O1       |  30000 | REPLAY        |
+| n1    | O1       |  29900 | BAD_SIGN      |
+| n4    | O2       |  30000 | EXPIRED       |
++-------+----------+--------+---------------+
+
+================ 7. 汇总 ================
+SQL> SELECT (SELECT COUNT(*) FROM payment_order WHERE status='PAID') AS paid_orders,
+            (SELECT SUM(fee) FROM payment_order WHERE status='PAID') AS fee_sum;
++-------------+---------+
+| paid_orders | fee_sum |
++-------------+---------+
+|           8 |    3433 |
++-------------+---------+
+
+SQL> SELECT channel_code, COUNT(*) AS orders_cnt, SUM(amount) AS amount_sum
+     FROM payment_order WHERE status='PAID' GROUP BY channel_code ORDER BY channel_code;
++--------------+------------+------------+
+| channel_code | orders_cnt | amount_sum |
++--------------+------------+------------+
+| alipay       |          4 |     150000 |
+| unionpay     |          2 |     460000 |
+| wechat       |          2 |      60000 |
++--------------+------------+------------+
+
+ALL CHECKS PASSED

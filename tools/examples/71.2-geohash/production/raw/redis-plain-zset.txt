@@ -1,0 +1,14 @@
+$ redis-cli DEL z:plain
+0
+$ redis-cli ZADD z:plain 0 a 1 b 2 c
+3
+$ redis-cli ZRANGE z:plain 0 -1 WITHSCORES
+a
+0
+b
+1
+c
+2
+$ redis-cli GEOSEARCH z:plain FROMLONLAT 116.4 39.9 BYRADIUS 1 km
+
+(空)

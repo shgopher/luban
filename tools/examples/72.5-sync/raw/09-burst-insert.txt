@@ -1,0 +1,29 @@
+--- 空闲（突发前）pg_stat_replication ---
+-[ RECORD 1 ]---------------
+state      | streaming
+sync_state | async
+write_lag  | 00:00:00.080447
+flush_lag  | 00:00:00.080495
+replay_lag | 00:00:00.080555
+
+--- 插入本身 ---
+Timing is on.
+INSERT 0 200000
+Time: 2195.024 ms (00:02.195)
+replica caught up: n=200000 after 303 ms（含 docker exec 轮询开销 20–40ms/次）
+--- 突发期间主库 pg_stat_replication ---
+-[ RECORD 1 ]---------------
+state      | streaming
+sync_state | async
+write_lag  | 00:00:00.255373
+flush_lag  | 00:00:00.255932
+replay_lag | 00:00:00.279908
+
+--- 空闲后 pg_stat_replication ---
+-[ RECORD 1 ]---------------
+state      | streaming
+sync_state | async
+write_lag  | 00:00:00.255373
+flush_lag  | 00:00:00.255932
+replay_lag | 00:00:00.279908
+

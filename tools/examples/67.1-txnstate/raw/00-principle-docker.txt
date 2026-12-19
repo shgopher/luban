@@ -1,0 +1,12 @@
+初始化：P1=10000分/INIT，P2=8800分/INIT，流水=0
+✓ P1: INIT -> PAYING（发起支付）
+✓ P1: PAYING -> PAID（渠道回调成功）
+✗ 拒绝 P1: PAID -> PAYING（乱序回调）
+✓ P1: PAID -> REFUNDING（用户申请退款）
+✓ P1: REFUNDING -> REFUNDED（退款回调成功）
+✗ 拒绝 P1: REFUNDED -> PAID（已退款又支付）
+✓ P2: INIT -> CLOSED（超时关单）
+✗ 拒绝 P2: CLOSED -> PAID（已关单又支付）
+对账 P1：单据=REFUNDED 流水回放=REFUNDED 一致=true
+对账 P2：单据=CLOSED 流水回放=CLOSED 一致=true
+流水总条数=5（只增不改）

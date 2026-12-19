@@ -1,0 +1,16 @@
+== 失败路径与可退演练（MySQL 8.4 / Redis 8.10 / db=ch70_4）==
+
+[失败路径 1] 取消赞后用 INSERT IGNORE 重新点赞，object=4001，user=7
+  like     state=1 cnt=1
+  unlike   state=0 cnt=0
+  re-like  INSERT IGNORE affected=0 → state=0 cnt=0（用户看到「点了没反应」）
+  修复：ON DUPLICATE KEY UPDATE affected=2 → state=1 cnt=1
+
+[失败路径 2] 计数漂移与重建，object=4002（5 个真实点赞）
+  漂移后：like_counter.cnt=8  状态表 COUNT(*)=5  差=3  Redis cnt=99
+  重建后：like_counter.cnt=5  状态表 COUNT(*)=5  差=0  Redis BITCOUNT=5 cnt=5
+
+[可退] feature:like:enabled=0 → POST /like 返回 403「点赞暂时关闭」；状态保留
+  enabled=0  like_state.state=1  like_counter.cnt=5（数据不动）
+  feature:like:counter_mode=db（Redis 计数缺失）→ 读 like_counter.cnt=5
+  feature:like:counter_visible=0 → API 返回 {"liked":true,"count":null}（只显示已赞/未赞）

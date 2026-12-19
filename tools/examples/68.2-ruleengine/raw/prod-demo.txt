@@ -1,0 +1,39 @@
+规则引擎已启动: addr=127.0.0.1:18082 ruleset=v1 rules=10
+== 0 初始状态 ==
+{"active":"v1"}
+
+== 1 正常决策：金额 60000、新设备 → 命中 R3 单笔超限，短路掉 R4 ==
+{"request_id":"req-1","ts":"2026-12-18T09:12:42Z","ruleset_version":"v1","action":"reject","hit_rule":"R3","features":{"age_days":365,"amount":60000,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1}}
+
+== 2 影子模式：载入 v2，只记录不生效（金额 8000、新设备）==
+{"active":"v1","shadow":"v2"}
+
+{"request_id":"req-2","ts":"2026-12-18T09:12:42Z","ruleset_version":"v1","action":"pass","features":{"age_days":365,"amount":8000,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1},"shadow":{"version":"v2","action":"verify","hit_rule":"R4"}}
+
+== 3 热更新到 v2：同一请求从 pass 变成 verify ==
+{"active":"v1"}
+
+{"active":"v2","previous":"v1"}
+
+{"request_id":"req-3","ts":"2026-12-18T09:12:42Z","ruleset_version":"v2","action":"verify","hit_rule":"R4","features":{"age_days":365,"amount":8000,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1}}
+
+== 4 失败路径一：坏规则集 v3（表达式写坏了）被拒绝，v2 继续生效 ==
+{"active":"v2","error":"规则 R4 表达式编译失败: unexpected token EOF (1:30)\n | new_device == true && amount >\n | .............................^"}
+
+HTTP 400
+{"active":"v2","previous":"v1"}
+
+== 5 失败路径二：请求缺 amount 字段 → 求值报错 → fail-closed 拒绝 ==
+{"request_id":"req-4","ts":"2026-12-18T09:12:43Z","ruleset_version":"v2","action":"reject","hit_rule":"ERR","error":"规则 R3: invalid operation: <nil> > int (1:8)\n | amount > 50000\n | .......^","features":{"age_days":365,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1}}
+
+== 6 可退：回滚到上一版 v1，同一请求恢复 pass ==
+{"active":"v1","previous":"v2"}
+
+{"request_id":"req-5","ts":"2026-12-18T09:12:43Z","ruleset_version":"v1","action":"pass","features":{"age_days":365,"amount":8000,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1}}
+
+== 7 决策日志 decisions.jsonl（全部决策）==
+{"request_id":"req-1","ts":"2026-12-18T09:12:42Z","ruleset_version":"v1","action":"reject","hit_rule":"R3","features":{"age_days":365,"amount":60000,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1}}
+{"request_id":"req-2","ts":"2026-12-18T09:12:42Z","ruleset_version":"v1","action":"pass","features":{"age_days":365,"amount":8000,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1},"shadow":{"version":"v2","action":"verify","hit_rule":"R4"}}
+{"request_id":"req-3","ts":"2026-12-18T09:12:42Z","ruleset_version":"v2","action":"verify","hit_rule":"R4","features":{"age_days":365,"amount":8000,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1}}
+{"request_id":"req-4","ts":"2026-12-18T09:12:43Z","ruleset_version":"v2","action":"reject","hit_rule":"ERR","error":"规则 R3: invalid operation: <nil> > int (1:8)\n | amount > 50000\n | .......^","features":{"age_days":365,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1}}
+{"request_id":"req-5","ts":"2026-12-18T09:12:43Z","ruleset_version":"v1","action":"pass","features":{"age_days":365,"amount":8000,"amt_1h":0,"cnt_1h":0,"foreign_ip":false,"is_black":false,"is_white":false,"new_device":true,"night":false,"score":0.1}}

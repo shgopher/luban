@@ -1,0 +1,14 @@
+== 1. 年龄分档与内容分级过滤 ==
+  user=301 age=11 youth=true maxRating=7 可见=2 条
+  user=302 age=16 youth=true maxRating=12 可见=3 条
+  user=303 age=26 youth=false maxRating=18 可见=6 条
+  未填评级的新帖 id=99 默认 rating=18，teen 可见仍为 3 条
+
+== 2. 时长额度：并发下先 GET 后 INCRBY 会超用 ==
+  naive：20 个并发请求放行 20 次，已用 20 分钟（配置上限 5）
+  Lua 原子：20 个并发请求放行 5 次，拒绝 15 次，已用 5/5 分钟，TTL=78250 秒
+  再请求 1 分钟：allowed=false msg=今日可用时长不足（5 分钟上限已到）
+  跨天：明日 key=youth:usage:301:20261220 已用=0 分钟（日期进入 key，跨天自动换新 key）
+
+== 3. 消费上限：并发先查后插会超买 ==
+  naive：10 个并发各消费 30 元，成功 10 次，已用 300 元（上限 80）

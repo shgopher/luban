@@ -1,0 +1,42 @@
+=== 0 environment ===
+Docker version 29.10.2, build 57d3ebd
+host kernel: Linux 6.8.0-48-generic
+images: redis:8.10.2 mysql:8.4.3
+=== 1 ensure containers ===
+redis-server: Redis server v=8.10.2 sha=00000000:1 malloc=jemalloc-5.3.0 bits=64 build=9afb359f90603816
+mysql: mysql  Ver 8.4.3 for Linux on x86_64 (MySQL Community Server - GPL)
+=== 2 SCRIPT LOAD ===
+seckill.lua sha1=c3816232aadcc2392e62431bc354418e1db72016
+token.lua sha1=8290ee4627513a3f68a7401de6820d36a066fd81
+=== 3 200 concurrent buyers, stock=100, limit=1 ===
+success=100 soldout=100 overlimit=0 total=200
+stock:sku-100=0
+limit:act1:u1=1 ttl=199
+=== 4 limit purchase: u1 already bought 1 ===
+u1 replay => -2 (expect -2 over limit)
+u201 new user => 9 (expect 9)
+=== 5 one-time token under 20 concurrent replays ===
+token_ok=1 token_rejected=19 total=20
+token exists after=0
+=== 6 MySQL conditional update and affected rows ===
+-- sku-zero stock=0: statement succeeds, affected rows=0, blind insert makes a phantom order
+affected_zero=0
+phantom_orders=1
+-- correct path: insert only when affected rows=1
+zero_affected=0 zero_inserted=0
+one_affected=1 one_inserted=1
+sku-one_stock=0
+=== 7 pre-deduct ok but DB persist lost -> sold shortage, then timeout release ===
+after reserve: redis_stock=0 mysql_stock=5
+after partial persist(skip u3): redis_stock=0 mysql_stock=1 orders=4
+after timeout release: redis_stock=1 mysql_stock=1
+=== 8 rollback switch ===
+switch=normal gate=allow
+switch=degrade gate=reject(当前人数过多，请稍后再试)
+switch=normal gate=allow
+=== 9 SCRIPT FLUSH -> NOSCRIPT -> EVAL fallback ===
+EVALSHA after flush => NOSCRIPT No matching script. Please use EVAL.
+EVAL fallback => 8
+reloaded sha1=c3816232aadcc2392e62431bc354418e1db72016
+=== 10 done ===
+EXIT=0

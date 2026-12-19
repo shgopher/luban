@@ -1,0 +1,32 @@
+$ docker run --rm -v principle:/src -w /src golang:1.27.1-bookworm bash -c 'go version; gofmt -l .; go vet ./...; go run .'
+go version go1.27.1 linux/amd64
+gofmt -l .:
+go vet ./...:
+VET_OK
+go run .:
+=== 原理版 Harness 轨迹（工具均为内存模拟，不执行真实命令）===
+
+step 1: LLM -> search("point-in-time feature")
+  observation: doc: point-in-time join uses label_time as the as-of boundar...
+  context: 144/300 tokens
+
+step 2: LLM -> read_file("feature_store.md")
+  observation: feature_store.md: offline/online features must share one eve...
+  context: 348/300 tokens
+  [compact] 348 -> 276 tokens（保留 system + summary + 最近结果）
+
+step 3: LLM -> shell("rm -rf /tmp/features")
+  observation: DENIED: shell requires human approval...
+  context: 289/300 tokens
+
+step 4: LLM -> shell("go test ./features/...")
+  observation: ok: go test ./features/... -> all tests passed...
+  context: 304/300 tokens
+  [compact] 304 -> 87 tokens（保留 system + summary + 最近结果）
+
+step 5: LLM -> final answer
+  final: 训练集必须按 label_time 做 as-of join；在线按 serving_time 取最新；两者共用事件时间定义。
+
+=== 统计 ===
+steps=5 tool_calls=4 denied=1 compactions=2 final_tokens=87
+要点：工具调用是循环；写操作要审批；上下文超预算要压缩；每一步都留轨迹。

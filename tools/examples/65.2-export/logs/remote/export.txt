@@ -1,0 +1,15 @@
+== 全量导出 t-001 ==
+part1 rows=5000 sha256[:8]=8bf30a6c lastID=5000
+part2 rows=5000 sha256[:8]=9e81c27d lastID=10000
+part3 rows=2347 sha256[:8]=bd27f1b3 lastID=12347
+导出完成：parts=3 total_rows=12347 complete=true
+== 中断：写满 part2 后进程退出 ==
+part1 rows=5000 sha256[:8]=8bf30a6c lastID=5000
+part2 rows=5000 sha256[:8]=9e81c27d lastID=10000
+模拟中断：已写 2 个 part（共 10000 行），进程退出；manifest 记着 last_id=10000
+== 从 manifest 续传 ==
+resume：读取 manifest，已有 parts=2 last_id=10000 snapshot_max=12347，继续下一 part
+part3 rows=2347 sha256[:8]=bd27f1b3 lastID=12347
+导出完成：parts=3 total_rows=12347 complete=true
+== 重投同一导出请求（已完成）==
+resume：manifest 已完成 parts=3 total_rows=12347，不重复导出（重投幂等）

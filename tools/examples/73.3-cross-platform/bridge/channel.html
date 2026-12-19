@@ -1,0 +1,106 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>channel bench</title>
+<iframe id="f" src="child.html" style="display:none"></iframe>
+<script>
+const f = document.getElementById('f');
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const pct = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+
+function onceIframe(seq, payload) {
+  return new Promise((res) => {
+    const h = (ev) => {
+      if (ev.source === f.contentWindow && ev.data && ev.data.ack === seq) {
+        window.removeEventListener('message', h);
+        res(performance.now());
+      }
+    };
+    window.addEventListener('message', h);
+    f.contentWindow.postMessage({ seq, payload }, '*');
+  });
+}
+
+let mc;
+function ensureMC() {
+  if (mc) return mc;
+  const ch = new MessageChannel();
+  // port1 收请求 -> 立刻回 ack 到 port2；port2 收到回执就把这一轮 Promise 结束
+  ch.port1.onmessage = (ev) => ch.port1.postMessage({ ack: ev.data.seq, payload: ev.data.payload });
+  mc = {
+    ping(seq, payload) {
+      return new Promise((res) => {
+        ch.port2.onmessage = (ev) => { if (ev.data && ev.data.ack === seq) res(performance.now()); };
+        ch.port2.postMessage({ seq, payload });
+      });
+    },
+  };
+  return mc;
+}
+
+async function pingPong(kind, n, payload) {
+  const fn = kind === 'iframe' ? onceIframe : ensureMC().ping;
+  const deltas = [];
+  const t0 = performance.now();
+  for (let i = 1; i <= n; i++) {
+    const a = performance.now();
+    await fn(i, payload);
+    deltas.push(performance.now() - a);
+  }
+  const total = performance.now() - t0;
+  const sorted = [...deltas].sort((x, y) => x - y);
+  return {
+    total_ms: Number(total.toFixed(3)),
+    mean_us: Number((total / n * 1000).toFixed(1)),
+    p50_ms: Number(pct(sorted, 0.5).toFixed(3)),
+    p90_ms: Number(pct(sorted, 0.9).toFixed(3)),
+    p99_ms: Number(pct(sorted, 0.99).toFixed(3)),
+    max_ms: Number(sorted[sorted.length - 1].toFixed(3)),
+    zeros: deltas.filter(x => x === 0).length,
+    n,
+  };
+}
+
+(async () => {
+  await sleep(300); // 等 iframe 就绪
+  for (let i = 0; i < 50; i++) await onceIframe(-i, ''); // 预热，丢弃
+
+  const small = 'x'.repeat(1024);
+  const chRounds = [], ifRounds = [];
+  for (let r = 0; r < 3; r++) {
+    chRounds.push(await pingPong('messagechannel', 1000, small));
+    ifRounds.push(await pingPong('iframe', 1000, small));
+  }
+  const medianRound = (rs, k) => { const s = rs.map(x => x[k]).sort((a, b) => a - b); return s[1]; };
+
+  const payloads = [0, 4096, 65536, 262144, 1048576];
+  const sweep = [];
+  for (const bytes of payloads) {
+    const p = 'x'.repeat(bytes);
+    const rs = [];
+    for (let r = 0; r < 3; r++) rs.push(await pingPong('iframe', 200, p));
+    const pick = (k) => { const s = rs.map(x => x[k]).sort((a, b) => a - b); return s[1]; };
+    sweep.push({ bytes, total_ms: pick('total_ms'), mean_us: pick('mean_us'), p50_ms: pick('p50_ms'), p90_ms: pick('p90_ms'), p99_ms: pick('p99_ms'), rounds: rs });
+  }
+
+  window.__result = {
+    ua: navigator.userAgent,
+    iframe_1000: {
+      mean_us: medianRound(ifRounds, 'mean_us'),
+      total_ms: medianRound(ifRounds, 'total_ms'),
+      p90_ms: medianRound(ifRounds, 'p90_ms'),
+      p99_ms: medianRound(ifRounds, 'p99_ms'),
+      zeros: medianRound(ifRounds, 'zeros'),
+      rounds: ifRounds,
+    },
+    messagechannel_1000: {
+      mean_us: medianRound(chRounds, 'mean_us'),
+      total_ms: medianRound(chRounds, 'total_ms'),
+      p90_ms: medianRound(chRounds, 'p90_ms'),
+      p99_ms: medianRound(chRounds, 'p99_ms'),
+      zeros: medianRound(chRounds, 'zeros'),
+      rounds: chRounds,
+    },
+    payload_sweep: sweep,
+  };
+})().catch(e => { window.__result = { error: String(e && e.stack || e) }; });
+</script>

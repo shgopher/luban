@@ -1,0 +1,24 @@
+groups:
+  - name: ab-63.5
+    rules:
+      # 两组时 df=1 的卡方：χ² = (a-b)² / (a+b)；p<0.001 对应 χ² > 10.828
+      - alert: SRMTrafficMismatch
+        expr: |
+          (
+            (sum(ab_exposure_count{variation="treatment"}) - sum(ab_exposure_count{variation="control"})) ^ 2
+            / (sum(ab_exposure_count{variation="treatment"}) + sum(ab_exposure_count{variation="control"}) + 1)
+          ) > 10.828
+          and
+          (sum(ab_exposure_count{variation="treatment"}) + sum(ab_exposure_count{variation="control"})) >= 1000
+        labels:
+          severity: page
+        annotations:
+          summary: "SRM：实验组与对照组人数偏离 50:50（χ² > 10.828，约 p < 0.001）"
+
+      - alert: ABConfigStale
+        expr: time() - ab_config_last_success_timestamp_seconds > 3
+        for: 2s
+        labels:
+          severity: warning
+        annotations:
+          summary: "实验配置超过 3 秒没刷新成功（Redis 不可用？）"

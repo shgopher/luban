@@ -1,0 +1,80 @@
+##### NORMAL
+--- bid1
+HTTP/1.1 200 OK
+Content-Type: application/json
+X-Ad-Source: adserver
+{"bid_id":"bid-1797608118023054693","bid_type":"CPA","budget_left":60,"campaign":"camp_cpa","currency":"CNY","ecpm":15}
+--- impression_not_billable
+{"bid_type":"CPA","billed":false,"campaign":"camp_cpa","reason":"not_billable"}
+--- conversion_evt1
+{"bid_type":"CPA","billed":true,"budget_left":30,"campaign":"camp_cpa","cost":30}
+--- duplicate_evt1
+{"billed":false,"event_id":"evt-1","reason":"duplicate_event"}
+--- conversion_evt2
+{"bid_type":"CPA","billed":true,"budget_left":0,"campaign":"camp_cpa","cost":30}
+--- bid2_after_budget_zero
+HTTP/1.1 200 OK
+X-Ad-Source: adserver
+{"bid_id":"bid-1797608118910003560","bid_type":"CPC","budget_left":100,"campaign":"camp_cpc","currency":"CNY","ecpm":12}
+--- click_bid2
+{"bid_type":"CPC","billed":true,"budget_left":99.4,"campaign":"camp_cpc","cost":0.6}
+--- redis_state
+0
+99.4
+##### TIMEOUT
+HTTP/1.1 200 OK
+Server: nginx/1.27.4
+Date: Fri, 18 Dec 2026 15:35:26 GMT
+Content-Type: application/json
+Content-Length: 40
+Connection: keep-alive
+X-Ad-Source: fallback
+{"ad":"house_promo","source":"fallback"}
+2026/12/18 15:35:26 [error] 22#22: *1 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 172.20.0.1, server: , request: "GET /bid?slot=home&user=u3 HTTP/1.1", upstream: "http://172.20.0.3:8081/bid?slot=home&user=u3", host: "127.0.0.1:18081"
+--- restore
+HTTP/1.1 200 OK
+Server: nginx/1.27.4
+Date: Fri, 18 Dec 2026 15:35:31 GMT
+Content-Type: application/json
+Content-Length: 122
+Connection: keep-alive
+X-Ad-Source: adserver
+{"bid_id":"bid-1797608131533050485","bid_type":"CPC","budget_left":99.4,"campaign":"camp_cpc","currency":"CNY","ecpm":12}
+##### REDIS DOWN
+HTTP/1.1 200 OK
+Server: nginx/1.27.4
+Date: Fri, 18 Dec 2026 15:35:32 GMT
+Content-Type: application/json
+Content-Length: 40
+Connection: keep-alive
+X-Ad-Source: fallback
+{"ad":"house_promo","source":"fallback"}
+HTTP/1.1 503 Service Unavailable
+Server: nginx/1.27.4
+Date: Fri, 18 Dec 2026 15:35:32 GMT
+Content-Type: application/json
+Content-Length: 30
+Connection: keep-alive
+X-Ad-Source: adserver
+{"error":"redis_unavailable"}
+--- after_restore
+HTTP/1.1 200 OK
+Server: nginx/1.27.4
+Date: Fri, 18 Dec 2026 15:35:34 GMT
+Content-Type: application/json
+Content-Length: 120
+Connection: keep-alive
+X-Ad-Source: adserver
+{"bid_id":"bid-1797608134965076776","bid_type":"CPA","budget_left":60,"campaign":"camp_cpa","currency":"CNY","ecpm":15}
+##### NO BID
+HTTP/1.1 200 OK
+Server: nginx/1.27.4
+Date: Fri, 18 Dec 2026 15:35:35 GMT
+Content-Type: application/json
+Content-Length: 40
+Connection: keep-alive
+X-Ad-Source: fallback
+{"ad":"house_promo","source":"fallback"}
+--- adserver direct no_bid
+  HTTP/1.1 503 Service Unavailable
+wget: server returned error: HTTP/1.1 503 Service Unavailable

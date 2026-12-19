@@ -1,0 +1,23 @@
+global:
+  resolve_timeout: 5s
+
+route:
+  receiver: webhook
+  group_by: ["alertname", "gateway"]
+  group_wait: 1s
+  group_interval: 2s
+  repeat_interval: 1h
+
+receivers:
+  - name: webhook
+    webhook_configs:
+      - url: "http://luban697-svc:16972/webhook"
+        send_resolved: true
+
+inhibit_rules:
+  - source_matchers:
+      - alertname="GatewayDown"
+      - severity="critical"
+    target_matchers:
+      - alertname="HighTemp"
+    equal: ["gateway"]

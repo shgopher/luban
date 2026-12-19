@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="760" viewBox="0 0 1000 760" role="img" aria-labelledby="title desc">
+  <title id="title">第 65 章 多租户 SaaS：五节如何连成一条多租户底线</title>
+  <desc id="desc">五节关系：一个约束（一套程序一套底座服务互不信任的多家客户）依次引出 65.1 租户隔离模型、65.2 数据隔离与合规、65.3 计费与配额、65.4 定制化与版本管理、65.5 租户级灰度发布；每格标出一个可在五笔账程序里复算的数字：路由 3/5 与 fail-closed 2/5；offset 第 3 页 9、10 重复，crypto-shred 后 52 字节密文解不开；9 条事件归期 300/420/170，先查再扣超卖 900；版本矩阵 540 名义 / 92 可达，38.3h 降到 16.7h；按用户切 198/200 租户被切开，按租户切 0/200。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eff6ff; stroke: #93c5fd; stroke-width: 1.5; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="760" rx="14"/>
+  <text class="t" x="24" y="40">第 65 章 多租户 SaaS：五节如何连成一条多租户底线</text>
+  <text class="st" x="24" y="64">一个约束贯穿五节：一套程序、一套数据底座，同时服务互不信任的多家客户；每格给一个可在五笔账里复算的数</text>
+
+  <!-- 约束 -->
+  <rect class="top" x="20" y="82" width="960" height="56" rx="10"/>
+  <text class="head" x="38" y="106">约束：3000 家客户 = 3000 个租户，共用一套程序；出错时会被一起拖下水的租户数，就是这一节的「爆炸半径」</text>
+  <text class="body" x="38" y="126">每个结论都要回答三件事：炸多大 · 怎么退 · 谁能证明（五笔账程序与 65.1–65.5 原理版同一组输入）</text>
+
+  <!-- Row 1: 65.1 -> 65.2 -> 65.3 -->
+  <g>
+    <rect class="card" x="20" y="162" width="300" height="230" rx="10"/>
+    <text class="num" x="36" y="186">65.1 · 租户隔离模型</text>
+    <text class="head" x="36" y="210">数据放在哪一层</text>
+    <text class="body" x="36" y="234">独立库：每实例 97 个普通槽位、2.7 MB/条</text>
+    <text class="body" x="36" y="256">每租户 schema：pg_class 423 → 30,413（71.9×）</text>
+    <text class="body" x="36" y="278">共享表：大租户 count 1016.6ms vs 小租户 5.9ms</text>
+    <text class="numtext" x="36" y="304">路由 3/5 放行、2/5 fail-closed；变更后 t-003→pool-b</text>
+    <text class="body" x="36" y="330">按租户分层：爆炸半径 × 合规等级 × 单位成本</text>
+    <text class="body" x="36" y="352">路由缓存命中 1.236µs，回源 11.18ms（≈9000×）</text>
+    <text class="body" x="36" y="374">漏一个 WHERE tenant_id=? 改到两家</text>
+  </g>
+  <path class="line" d="M 320 277 L 338 277"/>
+
+  <g>
+    <rect class="card" x="342" y="162" width="300" height="230" rx="10"/>
+    <text class="num" x="358" y="186">65.2 · 数据隔离与合规</text>
+    <text class="head" x="358" y="210">删得掉、导得出吗</text>
+    <text class="body" x="358" y="234">导出：offset 第 3 页 [9 10 11 12]（9、10 重复）</text>
+    <text class="body" x="358" y="256">keyset 第 3 页 [11 12]，按 last_id 续传</text>
+    <text class="body" x="358" y="278">四层删除：主库 / 审计 / 会话 / 索引各 1284 行</text>
+    <text class="numtext" x="358" y="304">crypto-shred：52 字节密文仍在、解不开</text>
+    <text class="body" x="358" y="330">nonce 复用：C1⊕C2=P1⊕P2=…080909</text>
+    <text class="body" x="358" y="352">PITR 整库回退会带走别家 2 行合法写入</text>
+    <text class="body" x="358" y="374">数据驻留：未配 region → fail-closed</text>
+  </g>
+  <path class="line" d="M 642 277 L 660 277"/>
+
+  <g>
+    <rect class="card" x="664" y="162" width="316" height="230" rx="10"/>
+    <text class="num" x="680" y="186">65.3 · 计费与配额</text>
+    <text class="head" x="680" y="210">账算得准吗</text>
+    <text class="body" x="680" y="234">9 条事件 → t-001 300/420、t-002 170、补记 50</text>
+    <text class="body" x="680" y="256">重复丢弃 2、迟到 1、乱序 3、计入 6；重放一致</text>
+    <text class="body" x="680" y="278">幂等键漏租户：170 → 70（少收 58.8%）</text>
+    <text class="numtext" x="680" y="304">封账后直接改数：350 差 16.7%</text>
+    <text class="body" x="680" y="330">先查再扣：放行 1000、超卖 900</text>
+    <text class="body" x="680" y="352">CAS：放行 100、超卖 0；忘退配额多收 25%</text>
+    <text class="body" x="680" y="374">已发账单不可变，迟到走调整单</text>
+  </g>
+
+  <!-- 下行箭头 -->
+  <path class="line" d="M 500 392 L 500 414"/>
+
+  <!-- Row 2: 65.4 && 65.5 -->
+  <g>
+    <rect class="card" x="20" y="420" width="470" height="214" rx="10"/>
+    <text class="num" x="36" y="444">65.4 · 定制化与版本管理</text>
+    <text class="head" x="36" y="468">差异放在哪，版本怎么算</text>
+    <text class="body" x="36" y="492">四级继承：平台默认 → 套餐 → 租户 → 用户</text>
+    <text class="body" x="36" y="514">校验 fail-closed：3 条坏配置全被拒（3/3）</text>
+    <text class="body" x="36" y="536">版本矩阵：|P|×|C|×|D| = 3×30×6 = 540 名义</text>
+    <text class="numtext" x="36" y="562">可达组合 92（17.0%），全测 38.3h</text>
+    <text class="body" x="36" y="588">配置 30→8：92→40，38.3h→16.7h（省 2.7 人日）</text>
+    <text class="body" x="36" y="610">回归：全测 6 个 2.5h + 抽样 28 个 11.7h = 14.2h</text>
+  </g>
+  <path class="line" d="M 490 527 L 510 527"/>
+
+  <g>
+    <rect class="card" x="514" y="420" width="466" height="214" rx="10"/>
+    <text class="num" x="530" y="444">65.5 · 租户级灰度发布</text>
+    <text class="head" x="530" y="468">新版本先给谁</text>
+    <text class="body" x="530" y="492">分桶：FNV-1a 取模 100，桶号 &lt; 20 走 v2</text>
+    <text class="body" x="530" y="514">4 租户：nova 03(v2)、acme 31、pulse 34、quartz 58</text>
+    <text class="body" x="530" y="536">按用户切：acme alice=08(v2)/bob=95(v1)</text>
+    <text class="numtext" x="530" y="562">200×40：按用户 198/200 租户被切开</text>
+    <text class="body" x="530" y="588">按租户切：被切开的租户 0/200，v2 10.0%</text>
+    <text class="body" x="530" y="610">回滚只切路由，救不回已写的 v2 数据</text>
+  </g>
+
+  <!-- 底部说明 -->
+  <text class="note" x="20" y="672">读图两条：越往下走，可退回的空间越小（隔离选错还能迁，密钥毁了回不来）；越往右走，影响面越大（配置错只坏一家，灰度选错单元坏一批）。</text>
+  <text class="note" x="20" y="696">数字来源：65.1–65.5 各节 2026-12-18 的实测回显；五行汇总见本章「五笔账：让机器算一遍」（tools/examples/65-overview/main.go）。</text>
+  <text class="note" x="20" y="720">复现：cd tools/examples/65-overview &amp;&amp; go run main.go（或在 Ubuntu + Docker 里用 golang:1.27.1-bookworm，--network none 断网跑）。</text>
+</svg>

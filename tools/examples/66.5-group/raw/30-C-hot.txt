@@ -1,9 +1,9 @@
-### 06:21:52 C hot
+### 07:35:53 C hot
 C1 read_hotspot concurrency=200
-  hot  key(1 x 200k entries): p50=17.379459ms p99=23.607083ms max=23.7705ms
-  cold keys(200 x 1k entries): p50=20.281542ms p99=22.910791ms max=23.333375ms
+  hot  key(1 x 200k entries): p50=273.161074ms p99=395.687103ms max=401.025127ms
+  cold keys(200 x 1k entries): p50=312.117417ms p99=432.269305ms max=433.418147ms
 C2 hot_mixed_baseline hotgroup(1w members,all online,100 msgs)
-  alone: p50=55.534541ms p99=140.830292ms max=144.799167ms
-  mixed with 100 small groups: p50=66.922041ms p99=1.095955542s max=2.111619833s
-  small groups under mix: p50=31.6735ms p99=48.823791ms max=119.615875ms (n=9924 samples)
-# wall=19.935s
+  alone: p50=129.30102ms p99=389.207967ms max=654.013958ms
+  mixed with 100 small groups: p50=156.822134ms p99=2.144855088s max=2.745277341s
+  small groups under mix: p50=144.380934ms p99=487.690974ms max=658.860574ms (n=10000 samples)
+# wall=56.169s

@@ -1,0 +1,33 @@
+## 1) init：上传会话写元数据，24h 过期
+status=uploading total_parts=3 ttl=86400
+## 2) 上传片 1：Lua 返回 1（新分片）
+put part1 -> 1
+hlen -> 1
+## 3) 断线续传：先查已传分片，只补缺的 2 片
+hkeys -> 1 
+补传 2 片后 hlen -> 3
+## 4) 幂等与冲突：同片同 sha 返回 0，同片不同 sha 返回 -1
+重传片 2（同 sha）-> 0
+片 2 换一个 sha -> -1
+## 5) 合并闸门：分片数齐了才置 merged，并写对象文件供 nginx 分发
+merge 后 status -> merged
+## 6) 分发层：nginx 206 Range、缓存头、nosniff 与 416
+range 0-3 -> HTTP 206 type=image/jpeg bytes=4
+HTTP/1.1 200 OK
+Content-Type: image/jpeg
+Content-Length: 4100
+Cache-Control: public, max-age=31536000, immutable
+X-Content-Type-Options: nosniff
+Accept-Ranges: bytes
+越界 Range -> HTTP 416
+## 7) 失败路径 1：扩展名是 .jpg、魔数是 MZ 的可执行文件
+魔数 4d5a（不是 ffd8）→ 拒收 415，对象不登记
+## 8) 失败路径 2：上传会话过期后续传
+过期会话 exists -> 0（续传按 404 处理，重新 init 拿新 upload_id）
+## 9) 失败路径 3：超过单文件上限（100 MiB = 104857600 B）
+size=209715200 > 104857600 → 413 拒绝，不分配 upload_id
+## 10) 可退开关：upload_mode multipart → 回滚 direct
+当前模式 -> multipart
+回滚后模式 -> direct
+== cleanup check ==
+no luban668 containers

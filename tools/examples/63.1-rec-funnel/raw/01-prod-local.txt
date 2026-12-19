@@ -1,0 +1,318 @@
+
+===== 00 env =====
+Darwin shgopher-mac-air-2020.local 24.6.0 Darwin Kernel Version 24.6.0: Mon Jul 14 11:30:34 PDT 2025; root:xnu-11417.140.69~1/RELEASE_ARM64_T8103 arm64
+cpus=8
+Mach Virtual Memory Statistics: (page size of 16384 bytes)
+Pages free:                                4301.
+Pages active:                             86101.
+ 5:36  up 8 days, 16:47, 1 user, load averages: 10.45 6.95 5.25
+docker=29.9.2
+golang:1.27.1-bookworm
+redis:7.4.1-alpine
+redis:7.4.2-alpine
+redis_image_version=Redis server v=7.4.2 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=e3436508b9b6fcbb
+redis_image=redis:7.4.2-alpine
+existing_luban631=
+
+===== 01 build image =====
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 386B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/golang:1.27.1-bookworm
+#2 DONE 0.1s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [stage-1 1/2] WORKDIR /app
+#4 DONE 0.0s
+
+#5 [build 1/4] FROM docker.io/library/golang:1.27.1-bookworm@sha256:8d48e12ec56735e9358640898b9d9b9fcca110612ed8a5567438c0a1baa24e66
+#5 resolve docker.io/library/golang:1.27.1-bookworm@sha256:8d48e12ec56735e9358640898b9d9b9fcca110612ed8a5567438c0a1baa24e66 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 6.80kB done
+#6 DONE 0.0s
+
+#7 [build 2/4] WORKDIR /src
+#7 CACHED
+
+#8 [build 3/4] COPY . .
+#8 DONE 0.0s
+
+#9 [build 4/4] RUN go vet ./...  && go build -o /out/rec ./cmd/rec  && go build -o /out/feature ./cmd/feature  && go build -o /out/seed ./cmd/seed  && go build -o /out/bench ./cmd/bench
+#9 DONE 11.6s
+
+#10 [stage-1 2/2] COPY --from=build /out/ /app/
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:218571b27ac7b17fa734de8c2e19ee662bb8c34c966766fc90ba554b64c2d2f4 done
+#11 exporting config sha256:cbedd963ec8af0e244f3ebdaec23f8935721e337163f4c5dfc4215b561a488d7 done
+#11 exporting attestation manifest sha256:cd63b0bbe0f0c18f58a5cb28873b7baddc1d32f5859719cd5b8f72c59aed1688 0.0s done
+#11 exporting manifest list sha256:0f6aa83ee45677480efec93c4c17b0b77a9b06455f23952bac85d7c770ca9e8e done
+#11 naming to docker.io/library/luban631-app:1.0 done
+#11 unpacking to docker.io/library/luban631-app:1.0
+#11 unpacking to docker.io/library/luban631-app:1.0 0.3s done
+#11 DONE 0.4s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/ogdwji7o48mx36il6o3fzpfyw
+image=luban631-app:1.0 size=50.6MB id=0f6aa83ee456
+
+===== 02 redis + seed =====
+redis_ping=PONG
+seed ok: items=2000 hot=600 fresh=400 tags=5 user_tags=u1:数码,运动 mode=full
+dbsize=2009 hot=600 fresh=400 tag_digital=400 mode=full
+
+===== 03 start feature + rec =====
+rec_health=ok
+--- feature log
+feature: listen=:8081 redis=luban631-redis:6379 top_n=20 fault_delay_ms=0
+--- rec log
+[rec] listen=:8080 redis=luban631-redis:6379 feature=http://luban631-feature:8081/score budget_ms=140 reserve_ms=20 recall_timeout_ms=25 fine_timeout_ms=35
+
+===== 04 normal single request =====
+{
+  "uid": "u1",
+  "items": [
+    {
+      "id": "1239",
+      "cat": "运动",
+      "score": 0.9285999999999999
+    },
+    {
+      "id": "1509",
+      "cat": "运动",
+      "score": 0.9263499999999999
+    },
+    {
+      "id": "1059",
+      "cat": "运动",
+      "score": 0.9250999999999999
+    },
+    {
+      "id": "1329",
+      "cat": "运动",
+      "score": 0.92285
+    },
+    {
+      "id": "1526",
+      "cat": "数码",
+      "score": 0.92055
+    },
+    {
+      "id": "1599",
+      "cat": "运动",
+      "score": 0.9202999999999999
+    },
+    {
+      "id": "1076",
+      "cat": "数码",
+      "score": 0.9192999999999999
+    },
+    {
+      "id": "1346",
+      "cat": "数码",
+      "score": 0.9170499999999999
+    },
+    {
+      "id": "1166",
+      "cat": "数码",
+      "score": 0.91355
+    },
+    {
+      "id": "1436",
+      "cat": "数码",
+      "score": 0.9113
+    }
+  ],
+  "degraded": false,
+  "mode": "full",
+  "stages_ms": {
+    "coarse": 0.257,
+    "fine": 9.925,
+    "recall": 2.443,
+    "rerank": 0.003,
+    "total": 15.143
+  },
+  "elapsed_ms": 15.143
+}
+--- rec log tail
+[rec] uid=u1 mode=full degraded=false candidates=1400 recall=2.4ms coarse=0.3ms fine=9.9ms rerank=0.0ms diversity_cap=5 items=10 total=15.1ms
+
+===== 05 normal bench n=100 c=2 (先 warmup 20 个请求把连接池热起来) =====
+requests=20 concurrency=2 status_ok=20 failed=0 degraded=0 (0.0%) items_min=10
+latency_ms p50=10.7 p95=18.9 p99=18.9 max=19.3
+requests=100 concurrency=2 status_ok=100 failed=0 degraded=0 (0.0%) items_min=10
+latency_ms p50=6.2 p95=18.0 p99=24.9 max=36.0
+
+===== 06 failure A: feature service delayed 300ms (fine timeout 35ms) =====
+{
+  "uid": "u1",
+  "items": [
+    {
+      "id": "1565"
+    },
+    {
+      "id": "1475"
+    },
+    {
+      "id": "1385"
+    },
+    {
+      "id": "1295"
+    },
+    {
+      "id": "1205"
+    },
+    {
+      "id": "1115"
+    },
+    {
+      "id": "1025"
+    },
+    {
+      "id": "1582"
+    },
+    {
+      "id": "1492"
+    },
+    {
+      "id": "1402"
+    }
+  ],
+  "degraded": true,
+  "reason": "fine_timeout",
+  "fallback_source": "redis:rec:hot",
+  "mode": "full",
+  "elapsed_ms": 51.59
+}
+requests=40 concurrency=2 status_ok=40 failed=0 degraded=40 (100.0%) items_min=10
+latency_ms p50=39.4 p95=49.5 p99=58.5 max=67.3
+degraded_reasons=fine_timeout:40 
+--- rec log tail
+[rec] uid=u1 mode=full degraded=true reason=fine_timeout fallback_source=redis:rec:hot items=10 total=39.8ms
+[rec] uid=u1 mode=full degraded=true reason=fine_timeout fallback_source=redis:rec:hot items=10 total=39.9ms
+--- feature log
+feature: listen=:8081 redis=luban631-redis:6379 top_n=20 fault_delay_ms=300
+
+===== 07 recover: feature back to normal =====
+degraded=False mode=full reason=- fallback_source=- items=10 elapsed_ms=17.3
+
+===== 08 failure B: redis stopped (recall + fallback redis both fail -> memory snapshot) =====
+{
+  "uid": "u1",
+  "items": [
+    {
+      "id": "1565"
+    },
+    {
+      "id": "1475"
+    },
+    {
+      "id": "1385"
+    },
+    {
+      "id": "1295"
+    },
+    {
+      "id": "1205"
+    },
+    {
+      "id": "1115"
+    },
+    {
+      "id": "1025"
+    },
+    {
+      "id": "1582"
+    },
+    {
+      "id": "1492"
+    },
+    {
+      "id": "1402"
+    }
+  ],
+  "degraded": true,
+  "reason": "recall_failed",
+  "fallback_source": "memory:last_good",
+  "mode": "full",
+  "elapsed_ms": 0.471
+}
+requests=20 concurrency=2 status_ok=20 failed=0 degraded=20 (100.0%) items_min=10
+latency_ms p50=17.0 p95=50.6 p99=50.6 max=50.7
+degraded_reasons=recall_failed:20 
+--- rec log tail
+[rec] uid=u1 mode=full degraded=true reason=recall_failed fallback_source=memory:last_good items=10 total=16.3ms
+[rec] uid=u1 mode=full degraded=true reason=recall_failed fallback_source=memory:last_good items=10 total=16.3ms
+
+===== 09 recover: redis started =====
+first request after redis restart (pool has stale connections):
+degraded=True mode=full reason=fine_http_502 fallback_source=redis:rec:hot items=10 elapsed_ms=5.1
+second request after redis restart:
+degraded=False mode=full reason=- fallback_source=- items=10 elapsed_ms=5.2
+
+===== 10 rollback switch: rec:cfg:mode=hot_only =====
+{
+  "uid": "u1",
+  "items": [
+    {
+      "id": "1565"
+    },
+    {
+      "id": "1475"
+    },
+    {
+      "id": "1385"
+    },
+    {
+      "id": "1295"
+    },
+    {
+      "id": "1205"
+    },
+    {
+      "id": "1115"
+    },
+    {
+      "id": "1025"
+    },
+    {
+      "id": "1582"
+    },
+    {
+      "id": "1492"
+    },
+    {
+      "id": "1402"
+    }
+  ],
+  "degraded": true,
+  "reason": "mode_hot_only",
+  "fallback_source": "redis:rec:hot",
+  "mode": "hot_only",
+  "elapsed_ms": 0.356
+}
+requests=20 concurrency=2 status_ok=20 failed=0 degraded=20 (100.0%) items_min=10
+latency_ms p50=1.5 p95=22.0 p99=22.0 max=23.6
+degraded_reasons=mode_hot_only:20 
+--- rec log tail
+[rec] uid=u1 mode=hot_only degraded=true reason=mode_hot_only fallback_source=redis:rec:hot items=10 total=0.4ms
+
+===== 11 rollback: rec:cfg:mode=full =====
+degraded=False mode=full reason=- fallback_source=- items=10 elapsed_ms=21.6
+--- rec log tail
+[rec] uid=u1 mode=full degraded=false candidates=1400 recall=11.4ms coarse=1.8ms fine=7.8ms rerank=0.0ms diversity_cap=5 items=10 total=21.6ms
+
+===== 12 cleanup =====
+containers_left=       0
+networks_left=       0
+images_left=       0

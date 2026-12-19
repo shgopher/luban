@@ -1,0 +1,13 @@
+$ docker run --rm -v /root/luban642/work:/work -v prod:/app -w /app luban642-py:1.0 python /app/mlflow_train.py
+2026/12/17 22:56:39 INFO mlflow.tracking.fluent: Experiment with name 'churn-training' does not exist. Creating a new experiment.
+logged run=seed=42-a  run_id=3d2c67db seed=42 auc=0.6406
+logged run=seed=42-b  run_id=1de83576 seed=42 auc=0.6406
+logged run=seed=7     run_id=aa8c83a4 seed=7 auc=0.7318
+alias champion -> version 2 (source_run=aa8c83a4)
+rollback champion -> version 1 (source_run=3d2c67db)
+
+=== MLflow runs（同一份数据快照 / 同一份代码）===
+run_name    seed  auc     data_snapshot   run_id
+seed=42-a   42    0.6406  09d6b76d4a0f    3d2c67db
+seed=42-b   42    0.6406  09d6b76d4a0f    1de83576
+seed=7      7     0.7318  09d6b76d4a0f    aa8c83a4

@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/rand"
+	"runtime"
 	"sort"
 	"strings"
 )
@@ -368,7 +369,7 @@ func pct(v []int64, p float64) int64 {
 }
 
 func main() {
-	fmt.Println("环境: macOS 15.6 / Apple M1 / Go 1.27.1")
+	fmt.Printf("环境: %s/%s / %s\n", runtime.GOOS, runtime.GOARCH, runtime.Version())
 	fmt.Printf("负载: 1 用户 × 3 设备, %d 秒, %d 条消息(每 %dms 一条), %s 在 120–150s 断线 30s\n",
 		durationMs/1000, msgTotal, publishEvery, deviceNames[offlineDev])
 	fmt.Printf("网络: 推送丢包 %.0f%%, 通道重复 %.0f%%, 推送延迟 5–25ms; 只拉轮询 %dms; 推叫醒兜底 %dms\n\n",

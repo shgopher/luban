@@ -1,0 +1,51 @@
+redis_version:8.10.2
+os:Linux 6.8.0-48-generic x86_64
+
+### 可验：Lua 原子脚本（8 批 × 25 并发，上限 3 次）
+go: downloading github.com/redis/go-redis/v9 v9.24.1
+go: downloading golang.org/x/sys v0.50.0
+go: downloading github.com/cespare/xxhash/v2 v2.3.0
+go: downloading go.uber.org/atomic v1.12.0
+Lua 原子脚本（EVALSHA）：8 批 × 25 并发，上限 3 次
+放行 3；超频拒绝 197；预算不足 0；异常 0
+频控计数=3；预算余额=99997 分；频控 key TTL=48h0m0s
+
+### 失败路径一：非原子 GET →（2ms 业务）→ INCR
+非原子 GET→(2ms 业务)→INCR：8 批 × 25 并发，上限 3 次
+放行 19 次（应≤3，超发 16 次）；频控计数=19；预算余额=99981 分
+
+### 可验 + 失败路径二：100 元预算 × 15000 次并发请求
+非原子 GET→(1ms)→DECRBY：预算 10000 分（100 元）、每次 1 分、15000 次请求（100 并发）
+放行 10074；预算不足拒绝 4926；异常 0；预算余额 -74 分（超支 74 分）
+Lua 原子脚本：预算 10000 分（100 元）、每次 1 分、15000 次请求（100 并发）
+放行 10000；预算不足拒绝 5000；异常 0；预算余额 0 分（超支 0 分）
+
+### 失败路径三：TTL 的三种写法
+写法 A 只 INCR 不设过期：TTL=-1（没有过期时间） → 永远不过期，第二天同一批用户继续被限
+写法 B EXPIRE 7（以为 7 天）：TTL=7 秒；8 秒后 key 存在=0 → 频控归零，上限形同虚设
+写法 C 日期后缀 + EXPIRE 172800（48 小时兜底）：TTL=172800 秒
+
+### 失败路径四：SCRIPT FLUSH 后 EVALSHA 报 NOSCRIPT
+SCRIPT LOAD → sha1=8c7de876d0a5…
+第一次 EVALSHA：code=2（放行） err=<nil>
+执行 SCRIPT FLUSH（模拟 Redis 重启 / 主从切换后脚本缓存丢失）
+再次 EVALSHA：err=NOSCRIPT No matching script. Please use EVAL.
+回退 EVAL：code=2（放行） err=<nil>
+
+### 可退：降级开关 fc:degrade
+正常：连发 3 次：2(放行) 2(放行) 2(放行) 
+SET fc:degrade 1 后连发 2 次：2(放行) 2(放行) 
+DEL fc:degrade 后发 1 次：0(超频) 
+结束时频控计数=3（降级期间没涨）；预算余额=99995 分（降级期间照样扣钱）
+
+### 失败路径五：Redis 被 docker pause，客户端 200ms 超时
+Redis 暂停时调用：耗时 217ms，err=i/o timeout
+fail-open  （放行并打降级日志）：可能超频，但流量不丢
+fail-closed（拒绝并返回空广告）：不超频，但这一段流量白丢
+
+### 效果衡量：FNV-1a 哈希做 holdout 分流
+holdout 分流：1000000 个 uid，盐=exp-745-01，mod 100 < 10 → 对照组 100156（10.02%），实验组 899844
+u5：盐 exp-745-01 → 对照组=false（实验组）；换盐 exp-745-02 → 对照组=true（改盐=重新洗牌）
+
+### 清理
+done

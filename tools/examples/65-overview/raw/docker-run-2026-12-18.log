@@ -1,0 +1,21 @@
+GOFMT_DONE
+FMT_CHECK_DONE
+VET_OK
+第 65 章 多租户 SaaS · 五笔账（与 65.1–65.5 每节的原理版同一组输入）
+
+[1]  租户隔离：t-001→pool-a、t-002→pool-a、t-003→dedicated-9、t-004→拒绝(fail closed: t-004 state=migrating)、t-005→拒绝(fail closed: t-005)（路由 3/5、fail-closed 2/5）；变更通知后 t-003→pool-b
+[2]  数据合规：offset 第 3 页=[9 10 11 12]（9、10 重复）、keyset 第 3 页=[11 12]；crypto-shred 后 t-002 密文 52 字节仍在、解密=cipher: message authentication failed，t-001 ok；nonce 复用 C1 xor C2 = P1 xor P2 = 00000000000000080909（相等=true）
+[3]  计费与配额：9 条事件 → t-001 2026-10=300、t-001 2026-11=420、t-002 2026-10=170、迟到补记=50（重复 2、迟到 1、乱序 3、计入 6）；重放一致=true；幂等键漏租户 t-002=70（少收 100 次，58.8%）；迟到并进已发账单=350（差 16.7%）；配额 100/1000 并发：先查再扣放行 1000（超卖 900）、CAS 放行 100（拒绝 900、超卖 0）、预扣 100 成功 80 忘了退→计费 100（多收 25%）退后→计费 80
+[4]  定制与版本：四级继承 region=eu(租户(T1042))、retention_days=90(平台默认)、sso=true(套餐(pro))、sso_meta=https://idp.example.com(套餐(pro))、timeout_s=120(用户(u7))；坏配置 3/3 被拒；版本矩阵 540 名义/92 可达（17.0%，38.3h） [N=1 180/60(33.3%,25.0h)；N=2 360/84(23.3%,35.0h)；N=3 540/92(17.0%,38.3h)；N=4 720/96(13.3%,40.0h)]；配置 30→8 后 92→40（16.7h，省 21.7h≈2.7 人日）；回归 全测 6 个 2.5h + 抽样 28 个 11.7h = 14.2h
+[5]  租户级灰度：nova 租户桶=03(v2=true) 用户桶 alice=80(v2=false) bob=39(v2=false) | acme 租户桶=31(v2=false) 用户桶 alice=08(v2=true) bob=95(v2=false) | pulse 租户桶=34(v2=false) 用户桶 alice=31(v2=false) bob=12(v2=true) | quartz 租户桶=58(v2=false) 用户桶 alice=97(v2=false) bob=94(v2=false)（按用户切切开的租户 2/4）；200×40 按用户 v2 9.9%（790/8000）、租户内分裂 198/200；按租户 v2 10.0%（800/8000）、分裂 0/200
+
+五行都来自同一套输入：把它们连起来读，就是从「数据放哪」到「变更怎么放」的一条多租户底线。
+GO_RUN_RC=0
+
+---
+# 环境：远程 Ubuntu 24.04.1 LTS（1 核 / 1968 MB / Docker 29.10.2）
+# 命令：
+#   docker run --rm --network none -v /root/luban65/65-overview:/w -w /w \
+#     golang:1.27.1-bookworm sh -c \
+#     "gofmt -w main.go; gofmt -l main.go; go vet main.go && echo VET_OK; go run main.go; echo GO_RUN_RC=$?"
+# 结果：gofmt -l 无输出；VET_OK；GO_RUN_RC=0；2026-12-18

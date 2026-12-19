@@ -1,0 +1,20 @@
+<!-- 关键渲染路径的可粘贴骨架（73.7 正文「三条阻塞规则」一节的完整片段） -->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!-- 1) 关键 CSS 内联，避免 CSSOM 阻塞首屏渲染 -->
+<style>/* 首屏所需的样式，控制在几 KB */</style>
+<!-- 2) 非关键 CSS 异步加载，别让它进关键渲染路径 -->
+<link rel="stylesheet" href="/app.css" media="print" onload="this.media='all'">
+<!-- 3) 字体预连接 + 预加载 -->
+<link rel="preconnect" href="https://fonts.example.com" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/font.woff2" crossorigin>
+<!-- 4) 入口脚本用 defer：不阻塞解析，按顺序执行 -->
+<script src="/app.js" defer></script>
+</head>
+<body>
+<!-- 5) 首屏图片给尺寸，避免布局抖动 -->
+<img src="/hero.avif" width="1200" height="630" alt="" fetchpriority="high">
+</body>
+</html>

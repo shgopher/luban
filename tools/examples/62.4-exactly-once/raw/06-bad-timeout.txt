@@ -1,0 +1,16 @@
+# 失败路径 C：未设 transaction.timeout.ms，沿用 KafkaSink 默认 1h，超过 broker 上限 15min
+=== broker 实际配置（kafka-configs.sh --describe --all）===
+  transaction.max.timeout.ms=900000 sensitive=false synonyms={DEFAULT_CONFIG:transaction.max.timeout.ms=900000}
+  transactional.id.expiration.ms=604800000 sensitive=false synonyms={DEFAULT_CONFIG:transactional.id.expiration.ms=604800000}
+
+=== TaskManager 内真实异常 ===
+2026-12-17 20:18:49,420 INFO  org.apache.flink.kafka.shaded.org.apache.kafka.clients.producer.internals.TransactionManager [] - [Producer clientId=producer-flink-eo-badtimeout-0-1, transactionalId=flink-eo-badtimeout-0-1] Transiting to fatal error state due to org.apache.flink.kafka.shaded.org.apache.kafka.common.KafkaException: Unexpected error in InitProducerIdResponse; The transaction timeout is larger than the maximum value allowed by the broker (as configured by transaction.max.timeout.ms).
+2026-12-17 20:18:52,657 INFO  org.apache.flink.kafka.shaded.org.apache.kafka.clients.producer.internals.TransactionManager [] - [Producer clientId=producer-flink-eo-badtimeout-0-1, transactionalId=flink-eo-badtimeout-0-1] Transiting to fatal error state due to org.apache.flink.kafka.shaded.org.apache.kafka.common.KafkaException: Unexpected error in InitProducerIdResponse; The transaction timeout is larger than the maximum value allowed by the broker (as configured by transaction.max.timeout.ms).
+
+=== Job eo-kafka-sink-badtimeout 状态反复（RUNNING -> RESTARTING -> RUNNING）===
+2026-12-17 20:18:49,001 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-badtimeout (10ef7d64e52e92b5e4c0f9efff271a3f) switched from state CREATED to RUNNING.
+2026-12-17 20:18:49,494 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-badtimeout (10ef7d64e52e92b5e4c0f9efff271a3f) switched from state RUNNING to RESTARTING.
+2026-12-17 20:18:52,497 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-badtimeout (10ef7d64e52e92b5e4c0f9efff271a3f) switched from state RESTARTING to RUNNING.
+2026-12-17 20:18:52,685 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-badtimeout (10ef7d64e52e92b5e4c0f9efff271a3f) switched from state RUNNING to RESTARTING.
+2026-12-17 20:18:55,696 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-badtimeout (10ef7d64e52e92b5e4c0f9efff271a3f) switched from state RESTARTING to RUNNING.
+2026-12-17 20:18:55,915 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-badtimeout (10ef7d64e52e92b5e4c0f9efff271a3f) switched from state RUNNING to RESTARTING.

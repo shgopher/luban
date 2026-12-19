@@ -12,7 +12,10 @@ step "连：客户端视角（-d 打印每一帧）"
 cmd "mosquitto_pub -h $H -p $P -i probe-1 -t home/room1/cmd -m 'hello' -q 1 -d"
 
 step "连：broker 视角（谁连着、用什么协议版本）"
+# 起一个临时订阅端，等 2 秒让它完成 CONNECT/SUBSCRIBE（1 核机器上给足时间）
+timeout 30 mosquitto_sub -h $H -p $P -i probe-2 -t 'home/+/temp' -q 1 -d > /tmp/probe2.txt 2>&1 &
+P2=$!
+sleep 2
 cmd "docker exec $NAME emqx_ctl listeners | head -9"
-( timeout 4 mosquitto_sub -h $H -p $P -i probe-2 -t 'home/+/temp' -q 1 > /dev/null 2>&1 & )
-sleep 0.6
-cmd "docker exec $NAME emqx_ctl clients list | head -2"
+cmd "docker exec $NAME emqx_ctl clients list | grep probe-2"
+kill "$P2" 2>/dev/null || true

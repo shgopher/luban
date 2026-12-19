@@ -1,0 +1,70 @@
+NOTICE:  table "track_raw" does not exist, skipping
+NOTICE:  table "road_edge" does not exist, skipping
+NOTICE:  table "spikes" does not exist, skipping
+NOTICE:  table "matched_naive" does not exist, skipping
+NOTICE:  table "viterbi_result" does not exist, skipping
+NOTICE:  table "match_param" does not exist, skipping
+NOTICE:  function dist_m(float8,float8,float8,float8) does not exist, skipping
+NOTICE:  function project_edge(float8,float8,text) does not exist, skipping
+NOTICE:  function nearest_edge(float8,float8) does not exist, skipping
+NOTICE:  function adjacent(text,text) does not exist, skipping
+NOTICE:  function run_viterbi() does not exist, skipping
+NOTICE:  function detect_stay(pg_catalog.int4,float8,pg_catalog.int4) does not exist, skipping
+=== 0) 环境与数据量 ===
+PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by 
+road_edge=12
+track_raw=31（移动18+停留13）
+=== 1) 速度尖峰剔除跳点（前后两段都 >150 km/h） ===
+ seq | flag  
+-----+-------
+  12 | spike
+(1 row)
+
+参与匹配的移动点=17
+=== 2) 逐点最近投影：准确率与偏移 ===
+ correct | total | avg_offset_m 
+---------+-------+--------------
+      15 |    16 |         26.7
+(1 row)
+
+ seq | truth | nearest | offset_m | res 
+-----+-------+---------+----------+-----
+   8 | h1m   | h2m     |    237.7 | 错
+  10 | h1m   | h1m     |     21.2 | 对
+  11 | v3b   | v3b     |      3.3 | 对
+  13 | v3b   | v3b     |      2.4 | 对
+(4 rows)
+
+=== 3) Viterbi 匹配（邻接切换 80m / 非邻接 1500m） ===
+ correct | total 
+---------+-------
+      16 |    16
+(1 row)
+
+ seq | truth | nearest | viterbi | offset_m | cost  
+-----+-------+---------+---------+----------+-------
+   8 | h1m   | h2m     | h1m     |    318.9 | 504.1
+  11 | v3b   | v3b     | v3b     |      3.3 | 617.3
+  13 | v3b   | v3b     | v3b     |      2.4 | 619.7
+  14 | v3m   | v3m     | v3m     |     21.4 | 721.1
+(4 rows)
+
+    viterbi_road_sequence    
+-----------------------------
+ h1w → h1m → v3b → v3m
+(1 row)
+
+=== 4) 停留识别（R=30m，最短 60s） ===
+ start_ts | end_ts | dur_s | anchor_lat |  anchor_lng  | n  
+----------+--------+-------+------------+--------------+----
+     1170 |   1300 |   130 |         40 | 116.48984891 | 14
+(1 row)
+
+ raw_move_m_with_spike | stay_jitter_m 
+-----------------------+---------------
+                3886.4 |         160.0
+(1 row)
+
+=== 5) 可退开关：把切换惩罚调 0 → Viterbi 退化成逐点最近；恢复参数后回到 100% ===
+penalty=0 时正确率: 15/16
+penalty 恢复后正确率: 16/16

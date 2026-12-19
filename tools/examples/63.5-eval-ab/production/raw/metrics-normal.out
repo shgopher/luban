@@ -1,0 +1,26 @@
+$ curl -s http://127.0.0.1:38080/metrics
+# HELP ab_exposure_count 当前配置窗口内进入实验的用户数（control/treatment）
+# TYPE ab_exposure_count gauge
+ab_exposure_count{variation="control"} 991
+ab_exposure_count{variation="treatment"} 997
+# HELP ab_config_last_success_timestamp_seconds 最近一次成功从 Redis 读配置的 Unix 秒
+# TYPE ab_config_last_success_timestamp_seconds gauge
+ab_config_last_success_timestamp_seconds 1797544176
+# HELP ab_config_info 当前生效的配置摘要（值恒为 1）
+# TYPE ab_config_info gauge
+ab_config_info{enabled="true",traffic_pct="10",split_pct="50"} 1
+# HELP ab_config_errors_total 读取配置失败累计次数
+# TYPE ab_config_errors_total counter
+ab_config_errors_total 0
+# HELP ab_fallback_total 无可用配置时退回旧策略的请求数
+# TYPE ab_fallback_total counter
+ab_fallback_total{reason="config_unavailable"} 0
+# HELP ab_config_reloads_total 配置变更生效次数
+# TYPE ab_config_reloads_total counter
+ab_config_reloads_total 1
+
+$ curl -s 'http://127.0.0.1:39090/api/v1/query?query=ALERTS'
+{"status":"success","data":{"resultType":"vector","result":[]}}
+$ curl -s --get 'http://127.0.0.1:39090/api/v1/query' \
+    --data-urlencode 'query=((sum(ab_exposure_count{variation="treatment"}) - sum(ab_exposure_count{variation="control"})) ^ 2) / (sum(ab_exposure_count{variation="treatment"}) + sum(ab_exposure_count{variation="control"}) + 1)'
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{},"value":[1797544178.676,"0.01809954751131222"]}]}}

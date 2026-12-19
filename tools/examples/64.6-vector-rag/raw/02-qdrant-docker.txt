@@ -1,0 +1,57 @@
+=== [1] 版本与健康 ===
+{"title":"qdrant - vector search engine","version":"1.12.4","commit":"5b578c4f34188f0474f901e49d4726213596433d"}
+healthz check passed
+=== [2] 建集合 docs_v1：2 维、Euclid 距离 ===
+HTTP 200
+{"result":true,"status":"ok","time":1.5478590840000002}
+=== [3] 给 tenant 建 keyword payload 索引 ===
+HTTP 200
+{"result":{"operation_id":1,"status":"completed"},"status":"ok","time":0.460513254}
+=== [4] 写入 6 条文档（与原理版同一组数据）===
+HTTP 200
+{"result":{"operation_id":2,"status":"completed"},"status":"ok","time":0.022114197}
+=== [5] 不过滤检索 top-2（对应原理版暴力真值）===
+[{"id":1,"version":2,"score":0.5,"payload":{"tenant":"t1","text":"手机电池不耐用，想买充电宝"}},{"id":5,"version":2,"score":2.0,"payload":{"tenant":"t2","text":"咖啡豆 中度烘焙"}}]
+=== [6] 召回前按 tenant=t1 过滤（权限隔离）===
+[{"id":1,"version":2,"score":0.5,"payload":{"tenant":"t1","text":"手机电池不耐用，想买充电宝"}},{"id":3,"version":2,"score":2.0615528,"payload":{"tenant":"t1","text":"双人露营帐篷"}}]
+=== [7] 失败路径 1：向量维度写错（2 维集合灌 3 维）===
+HTTP 400
+{"status":{"error":"Wrong input: Vector dimension error: expected dim: 2, got 3"},"time":0.003294058}
+=== [8] 失败路径 2：集合名写错 ===
+HTTP 404
+{"status":{"error":"Not found: Collection `docs_missing` doesn't exist!"},"time":5.871e-6}
+=== [9] 可退 1：误灌坏批次 → 按过滤条件删除回滚 ===
+-- 误灌 id=7/8（tenant=t1 的草稿）
+HTTP 200
+{"result":{"operation_id":4,"status":"completed"},"status":"ok","time":0.007586894}
+-- 灌入后 count=8，top-2 被草稿占满
+HTTP 200
+{"result":{"count":8},"status":"ok","time":0.000588467}
+[{"id":7,"version":4,"score":0.100000024,"payload":{"tenant":"t1","text":"误灌草稿 A"}},{"id":8,"version":4,"score":0.100000024,"payload":{"tenant":"t1","text":"误灌草稿 B"}}]
+-- 按 has_id 过滤删除坏批次
+HTTP 200
+{"result":{"operation_id":5,"status":"completed"},"status":"ok","time":0.006512182}
+-- 回滚后 count=6，top-2 恢复
+HTTP 200
+{"result":{"count":6},"status":"ok","time":0.000666745}
+[{"id":1,"version":2,"score":0.5,"payload":{"tenant":"t1","text":"手机电池不耐用，想买充电宝"}},{"id":5,"version":2,"score":2.0,"payload":{"tenant":"t2","text":"咖啡豆 中度烘焙"}}]
+=== [10] 可退 2：索引换版用别名切换，异常时切回 ===
+-- 新建 docs_v2（模拟新版 embedding + 新增 id=9）
+HTTP 200
+{"result":true,"status":"ok","time":4.10288504}
+HTTP 200
+{"result":{"operation_id":0,"status":"completed"},"status":"ok","time":0.008003218}
+-- 别名 docs_current 指向 docs_v1
+HTTP 200
+{"result":true,"status":"ok","time":0.174207405}
+[{"id":1,"version":2,"score":0.5,"payload":{"tenant":"t1","text":"手机电池不耐用，想买充电宝"}},{"id":5,"version":2,"score":2.0,"payload":{"tenant":"t2","text":"咖啡豆 中度烘焙"}}]
+-- 切到 docs_v2：top-1 变成 id=9
+HTTP 200
+{"result":true,"status":"ok","time":0.135901113}
+[{"id":9,"version":0,"score":0.100000024,"payload":{"tenant":"t1","text":"新版补充：快充规格"}},{"id":1,"version":0,"score":0.5,"payload":{"tenant":"t1","text":"手机电池不耐用，想买充电宝"}}]
+-- 发现异常，别名切回 docs_v1：top-1 恢复 id=1
+HTTP 200
+{"result":true,"status":"ok","time":0.017478955}
+[{"id":1,"version":2,"score":0.5,"payload":{"tenant":"t1","text":"手机电池不耐用，想买充电宝"}},{"id":5,"version":2,"score":2.0,"payload":{"tenant":"t2","text":"咖啡豆 中度烘焙"}}]
+-- 当前别名指向
+[{"alias_name":"docs_current","collection_name":"docs_v1"}]

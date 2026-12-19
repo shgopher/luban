@@ -1,0 +1,20 @@
+gofmt_remaining=0
+VET_OK
+===breaking
+[破坏级] GET /orders -> 200.items[].amount（另 2 处同源） | 字段类型变更 integer -> string | 前端（读取方）
+[破坏级] GET /orders -> 200.items[].remark（另 2 处同源） | 删除字段 remark | 前端（读取方）
+[破坏级] GET /orders -> 200.items[].status.enum（另 2 处同源） | 枚举收窄：删除 "shipped" | 前端（读取方）
+[破坏级] GET /orders param:limit | 参数从可选变必填 limit | 前端（调用方）
+[破坏级] GET /orders/{id} -> 404 | 删除响应码 404 | 前端（分支逻辑）
+[破坏级] POST /orders body.idempotency_key | 新增必填字段 idempotency_key | 前端（提交方）
+[破坏级] paths /orders/{id}/cancel | 删除路径 /orders/{id}/cancel | 前端（调用方）
+[提示] GET /orders -> 200.items[].total（另 1 处同源） | 类型放宽 int32 -> int64 | 前端（读取方）
+汇总: 破坏级=7 警告=0 提示=1
+exit status 1
+EXIT=1
+===compatible
+[警告] GET /orders -> 200.items[].status.enum（另 2 处同源） | 枚举新增："refunded" | 前端（穷举 switch 需有 default）
+[提示] GET /orders -> 200.items[].note（另 2 处同源） | 新增可选字段 note | 前端（读取方）
+[提示] GET /orders -> 200.items[].total（另 1 处同源） | 类型放宽 int32 -> int64 | 前端（读取方）
+汇总: 破坏级=0 警告=1 提示=2
+EXIT=0

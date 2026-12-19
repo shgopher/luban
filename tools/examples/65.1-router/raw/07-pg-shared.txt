@@ -1,0 +1,116 @@
+===== 1. 建库与 200 万行倾斜表 =====
+Pager usage is off.
+Timing is on.
+NOTICE:  table "shared_orders" does not exist, skipping
+DROP TABLE
+Time: 1.744 ms
+CREATE TABLE
+Time: 105.116 ms
+INSERT 0 2000000
+Time: 114597.024 ms (01:54.597)
+Timing is off.
+-- 表与索引体积
+ total  | pkey  
+--------+-------
+ 187 MB | 73 MB
+(1 row)
+
+-- 每个租户的行数分布（前 3 / 后 3）
+ tenant_id |  rows   
+-----------+---------
+         1 | 1001001
+         2 |    1002
+         3 |    1001
+(3 rows)
+
+ tenant_id | rows 
+-----------+------
+         4 | 1001
+         3 | 1001
+         5 | 1001
+(3 rows)
+
+===== 2. ANALYZE 之前：EXPLAIN ANALYZE（估算行数 vs 实际行数）=====
+Aggregate  (cost=13990.38..13990.39 rows=1 width=8) (actual time=3187.949..3187.951 rows=1 loops=1)
+  ->  Bitmap Heap Scan on shared_orders  (cost=260.80..13967.03 rows=9338 width=0) (actual time=554.103..2682.693 rows=1001001 loops=1)
+        ->  Bitmap Index Scan on shared_orders_pkey  (cost=0.00..258.46 rows=9338 width=0) (actual time=515.089..515.089 rows=1001001 loops=1)
+              Index Cond: (tenant_id = 1)
+Execution Time: 3188.156 ms
+---
+Aggregate  (cost=13990.38..13990.39 rows=1 width=8) (actual time=9.785..9.787 rows=1 loops=1)
+  ->  Bitmap Heap Scan on shared_orders  (cost=260.80..13967.03 rows=9338 width=0) (actual time=0.706..9.716 rows=1001 loops=1)
+        ->  Bitmap Index Scan on shared_orders_pkey  (cost=0.00..258.46 rows=9338 width=0) (actual time=0.390..0.390 rows=1001 loops=1)
+              Index Cond: (tenant_id = 7)
+Execution Time: 9.892 ms
+===== 3. 点查：大租户(1) vs 小租户(7) =====
+--- 大租户点查 tenant_id=1,id=2000000（5 次）
+  run1: 0.112 ms
+  run2: 0.100 ms
+  run3: 0.126 ms
+  run4: 0.120 ms
+  run5: 0.097 ms
+  中位数: 0.112 ms
+--- 小租户点查 tenant_id=7,id=1999999（5 次）
+  run1: 0.111 ms
+  run2: 0.102 ms
+  run3: 0.113 ms
+  run4: 0.135 ms
+  run5: 0.109 ms
+  中位数: 0.111 ms
+===== 4. 聚合：大租户 count(*) vs 小租户 count(*)（各 5 次）=====
+--- 按 tenant_id=1 全量 count(*)，ANALYZE 之前
+  run1: 1251.403 ms
+  run2: 717.329 ms
+  run3: 906.503 ms
+  run4: 2386.046 ms
+  run5: 1016.563 ms
+  中位数: 1016.563 ms
+--- 按 tenant_id=7 全量 count(*)，ANALYZE 之前
+  run1: 4.965 ms
+  run2: 4.247 ms
+  run3: 10.554 ms
+  run4: 10.099 ms
+  run5: 5.904 ms
+  中位数: 5.904 ms
+===== 5. 显式 ANALYZE 后：规划器估算与聚合耗时 =====
+Finalize Aggregate  (cost=27178.85..27178.86 rows=1 width=8) (actual time=1404.466..1405.033 rows=1 loops=1)
+        ->  Partial Aggregate  (cost=26178.64..26178.65 rows=1 width=8) (actual time=1223.725..1223.726 rows=1 loops=3)
+Execution Time: 1405.148 ms
+--- 按 tenant_id=1 全量 count(*)，ANALYZE 之后
+  run1: 1945.254 ms
+  run2: 1710.807 ms
+  run3: 2084.598 ms
+  run4: 1972.050 ms
+  run5: 2012.705 ms
+  中位数: 1972.050 ms
+--- 按 tenant_id=7 全量 count(*)，ANALYZE 之后
+  run1: 11.404 ms
+  run2: 30.517 ms
+  run3: 11.231 ms
+  run4: 15.697 ms
+  run5: 17.879 ms
+  中位数: 15.697 ms
+===== 6. 失败路径：共享表漏写 tenant_id（跨租户更新），事务内演示后 ROLLBACK =====
+NOTICE:  table "orders_demo" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+INSERT 0 2
+-- 正确写法：带 tenant_id，只改到 1 行
+UPDATE 1
+-- 错误写法：漏了 tenant_id（同名单号在两个租户都存在）
+BEGIN
+ tenant_id | order_no | amount 
+-----------+----------+--------
+         2 | A-001    |   0.00
+         1 | A-001    |   0.00
+(2 rows)
+
+UPDATE 2
+ROLLBACK
+-- ROLLBACK 之后表里的原值（两行都没被改）
+ tenant_id | order_no | amount 
+-----------+----------+--------
+         1 | A-001    |   0.00
+         2 | A-001    | 200.00
+(2 rows)
+

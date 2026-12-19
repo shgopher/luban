@@ -1,0 +1,83 @@
+== 生产版环境 ==
+2.10.5
+Python 3.11.18
+postgres (PostgreSQL) 16.16
+
+== 全部运行记录（batch_orders）==
+     ds     |                run_id                | run_type  |  state  |    st    |    et    
+------------+--------------------------------------+-----------+---------+----------+----------
+ 2026-12-12 | manual__2026-12-12T00:00:00+00:00    | manual    | failed  | 19:08:50 | 19:09:12
+ 2026-12-13 | manual__2026-12-13T00:00:00+00:00    | manual    | failed  | 19:07:30 | 19:07:46
+ 2026-12-14 | backfill__2026-12-14T00:00:00+00:00  | backfill  | success | 19:11:06 | 19:11:12
+ 2026-12-15 | manual__2026-12-15T00:00:00+00:00    | manual    | success | 19:03:19 | 19:03:24
+ 2026-12-16 | scheduled__2026-12-16T00:00:00+00:00 | scheduled | success | 19:10:14 | 19:10:24
+ 2026-12-17 | manual__2026-12-17T00:00:00+00:00    | manual    | success | 19:10:35 | 19:10:45
+(6 rows)
+
+== 12-16 正常成功：任务状态与关键日志 ==
+     task_id     |  state  | try_number |    st    |    et    
+-----------------+---------+------------+----------+----------
+ wait_ods_orders | success |          1 | 19:10:17 | 19:10:18
+ dwd_orders      | success |          1 | 19:10:20 | 19:10:21
+ dws_orders      | success |          1 | 19:10:22 | 19:10:23
+ ads_orders      | success |          1 | 19:10:23 | 19:10:24
+(4 rows)
+
+DWD_WRITE ds=2026-12-16 rows=5
+DWS_WRITE ds=2026-12-16 cities=3 total=450
+ADS_PUBLISH ds=2026-12-16 total=450 current=2026-12-16
+== 12-17 首次失败后重试成功 ==
+     task_id     |  state  | try_number 
+-----------------+---------+------------
+ ads_orders      | success |          1
+ dwd_orders      | success |          2
+ dws_orders      | success |          1
+ wait_ods_orders | success |          1
+(4 rows)
+
+INJECTED FAILURE ds=2026-12-17 attempt=1
+Marking task as UP_FOR_RETRY. dag_id=batch_orders, task_id=dwd_orders, run_id=manual__2026-12-17T00:00:00+00:00, execution_date=20261217T000000, start_date=20261217T191037, end_date=20261217T191037
+RETRY_OK ds=2026-12-17 attempt=2
+DWD_WRITE ds=2026-12-17 rows=3
+== 12-13 ODS 缺 _SUCCESS：传感器超时，下游 upstream_failed ==
+     task_id     |      state      | try_number 
+-----------------+-----------------+------------
+ ads_orders      | upstream_failed |          0
+ dwd_orders      | upstream_failed |          0
+ dws_orders      | upstream_failed |          0
+ wait_ods_orders | failed          |          1
+(4 rows)
+
+Poking for file /work/data/ods/orders/2026-12-13/_SUCCESS
+    raise AirflowSensorTimeout(message)
+airflow.exceptions.AirflowSensorTimeout: Sensor has timed out; run duration of 12.311191 seconds exceeds the specified timeout of 10.0.
+Failed to execute job 23 for task wait_ods_orders (Sensor has timed out; run duration of 12.311191 seconds exceeds the specified timeout of 10.0.; 451)
+== 12-12 ADS 校验失败：不覆盖当前版本 ==
+     task_id     |  state  | try_number 
+-----------------+---------+------------
+ ads_orders      | failed  |          3
+ dwd_orders      | success |          1
+ dws_orders      | success |          1
+ wait_ods_orders | success |          1
+(4 rows)
+
+ADS_VALIDATE_FAIL ds=2026-12-12 total=0; keep current=2026-12-17
+Marking task as FAILED. dag_id=batch_orders, task_id=ads_orders, run_id=manual__2026-12-12T00:00:00+00:00, execution_date=20261212T000000, start_date=20261217T190909, end_date=20261217T190911
+== 12-14 补数（backfill）：历史分区不回拨 current ==
+               run_id                | run_type |  state  
+-------------------------------------+----------+---------
+ backfill__2026-12-14T00:00:00+00:00 | backfill | success
+(1 row)
+
+ADS_PUBLISH ds=2026-12-14 total=150 current=2026-12-17 history=1
+== priority_demo：槽位 1，优先级高者先启动 ==
+    task_id    |  state  | priority_weight |      st      |      et      
+---------------+---------+-----------------+--------------+--------------
+ hold_slot     | success |            1000 | 19:12:16.961 | 19:12:29.719
+ high_priority | success |             100 | 19:12:31.563 | 19:12:32.154
+ low_priority  | success |               1 | 19:12:33.971 | 19:12:36.325
+(3 rows)
+
+== 回滚：current 恢复到上一个成功版本 ==
+ROLLBACK OK current=2026-12-16 label=rollback
+回滚后指针: current=2026-12-16 prev=2026-12-16

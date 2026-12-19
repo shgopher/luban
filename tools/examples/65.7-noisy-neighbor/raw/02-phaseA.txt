@@ -1,0 +1,10 @@
+== 阶段 A：quota=off（无租户隔离），15s 压测，取第 10s 的 10s 窗口 ==
+  QPS（成功请求/秒）: t-001=189.197  t-002=2.962  t-003=2.962
+  错误率（非200占比）: t-001=0.088  t-002=0.139  t-003=0.195
+  P99 延迟（秒，成功请求）: t-001=0.299  t-002=0.299  t-003=0.299
+  阶段成本（分，10s 增量）: t-001=564.129  t-002=9.217  t-003=9.217
+  成本占比: t-001=0.968  t-002=0.016  t-003=0.016
+  -- 告警规则状态（/api/v1/rules）--
+    TenantP99TooHigh state=firing
+    TenantErrorRateHigh state=firing
+    TenantCostShareHigh state=firing

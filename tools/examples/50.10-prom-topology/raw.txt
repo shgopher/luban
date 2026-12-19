@@ -1,0 +1,33 @@
+=== 1) HA 两个 Prometheus 各自抓取同一组目标（2s 一次） ===
+--- prom1 up ---
+status=success series=2
+  {'__name__': 'up', 'instance': 'prom1:9090', 'job': 'prom-self'} => 1
+  {'__name__': 'up', 'instance': 'prom2:9090', 'job': 'prom-self'} => 1
+--- prom2 up ---
+status=success series=2
+  {'__name__': 'up', 'instance': 'prom1:9090', 'job': 'prom-self'} => 1
+  {'__name__': 'up', 'instance': 'prom2:9090', 'job': 'prom-self'} => 1
+
+=== 2) remote_write：VictoriaMetrics 收到来自两个副本的样本 ===
+status=success series=4
+  {'__name__': 'up', 'cluster': 'obs50', 'instance': 'prom1:9090', 'job': 'prom-self', 'replica': 'prom1'} => 1
+  {'__name__': 'up', 'cluster': 'obs50', 'instance': 'prom1:9090', 'job': 'prom-self', 'replica': 'prom2'} => 1
+  {'__name__': 'up', 'cluster': 'obs50', 'instance': 'prom2:9090', 'job': 'prom-self', 'replica': 'prom1'} => 1
+  {'__name__': 'up', 'cluster': 'obs50', 'instance': 'prom2:9090', 'job': 'prom-self', 'replica': 'prom2'} => 1
+--- prom1 远端写队列状态 ---
+  prometheus_remote_storage_samples_total http://vm50:8428/api/v1/write 26000
+  prometheus_remote_storage_samples_total http://vm50:8428/api/v1/write 26000
+
+=== 3) federation：promfed 从 prom1/prom2 /federate 拉取匹配序列 ===
+status=success series=4
+  {'__name__': 'prometheus_build_info', 'branch': 'HEAD', 'cluster': 'obs50', 'goarch': 'arm64', 'goos': 'linux', 'goversion': 'go1.24.5', 'instance': 'prom1:9090', 'job': 'prom-self', 'replica': 'prom2', 'revision': '8be3a9560fbdd18a94dedec4b747c35178177202', 'tags': 'netgo,builtinassets', 'version': '3.5.0'} => 1
+  {'__name__': 'prometheus_build_info', 'branch': 'HEAD', 'cluster': 'obs50', 'goarch': 'arm64', 'goos': 'linux', 'goversion': 'go1.24.5', 'instance': 'prom2:9090', 'job': 'prom-self', 'replica': 'prom2', 'revision': '8be3a9560fbdd18a94dedec4b747c35178177202', 'tags': 'netgo,builtinassets', 'version': '3.5.0'} => 1
+  {'__name__': 'prometheus_build_info', 'branch': 'HEAD', 'cluster': 'obs50', 'goarch': 'arm64', 'goos': 'linux', 'goversion': 'go1.24.5', 'instance': 'prom1:9090', 'job': 'prom-self', 'replica': 'prom1', 'revision': '8be3a9560fbdd18a94dedec4b747c35178177202', 'tags': 'netgo,builtinassets', 'version': '3.5.0'} => 1
+  {'__name__': 'prometheus_build_info', 'branch': 'HEAD', 'cluster': 'obs50', 'goarch': 'arm64', 'goos': 'linux', 'goversion': 'go1.24.5', 'instance': 'prom2:9090', 'job': 'prom-self', 'replica': 'prom1', 'revision': '8be3a9560fbdd18a94dedec4b747c35178177202', 'tags': 'netgo,builtinassets', 'version': '3.5.0'} => 1
+status=success series=6
+  {'__name__': 'up', 'cluster': 'obs50', 'instance': 'prom1:9090', 'job': 'prom-self', 'replica': 'prom2'} => 1
+  {'__name__': 'up', 'cluster': 'obs50', 'instance': 'prom2:9090', 'job': 'prom-self', 'replica': 'prom2'} => 1
+  {'__name__': 'up', 'instance': 'prom2:9090', 'job': 'federate'} => 1
+  {'__name__': 'up', 'cluster': 'obs50', 'instance': 'prom1:9090', 'job': 'prom-self', 'replica': 'prom1'} => 1
+  {'__name__': 'up', 'cluster': 'obs50', 'instance': 'prom2:9090', 'job': 'prom-self', 'replica': 'prom1'} => 1
+  {'__name__': 'up', 'instance': 'prom1:9090', 'job': 'federate'} => 1

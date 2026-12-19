@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="660" viewBox="0 0 1000 660" role="img" aria-labelledby="title desc">
+  <title id="title">第 63 章 推荐系统：八节如何连成一次刷新</title>
+  <desc id="desc">推荐系统的八节关系：63.1 推荐系统架构、63.2 召回/排序/重排、63.3 特征与在线服务、63.4 冷启动与实时性、63.5 推荐效果评估与 A/B、63.6 偏差与反馈回路、63.7 信息流、63.8 推荐模型谱系与上线方式；每格列出该节一个可在概论八笔账里复算的数字。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 16px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 23px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .loop { stroke: #b45309; stroke-width: 2; fill: none; stroke-dasharray: 6 5; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="660" rx="14"/>
+  <text class="t" x="24" y="42">第 63 章 推荐系统：八节如何连成一次刷新</text>
+  <text class="st" x="24" y="68">一次刷新：召回 → 粗排 → 精排 → 重排 → 线上 A/B → 曝光点击回流；每格给出该节一个可在八笔账里复算的数</text>
+
+  <!-- Row 1: 63.1 -> 63.2 -> 63.3 -> 63.4 -->
+  <g>
+    <rect class="card" x="20" y="92" width="222" height="196"/>
+    <text class="num" x="36" y="118">63.1</text>
+    <text class="head" x="36" y="144">推荐系统架构</text>
+    <text class="body" x="36" y="170">端到端 200ms = 10+20+30+20+120</text>
+    <text class="body" x="36" y="192">链路 25+10+30+5 = 70ms，余 50</text>
+    <text class="body" x="36" y="214">精排 30→80ms → 余量 0，超支</text>
+    <text class="numtext" x="36" y="240">候选 200→100 条 40ms → 余 40 闭合</text>
+    <text class="body" x="36" y="264">五路召回串行 78ms 破预算，并行 25ms</text>
+  </g>
+  <path class="line" d="M 242 190 L 256 190"/>
+
+  <g>
+    <rect class="card" x="260" y="92" width="222" height="196"/>
+    <text class="num" x="276" y="118">63.2</text>
+    <text class="head" x="276" y="144">召回 / 排序 / 重排</text>
+    <text class="body" x="276" y="170">200 万 → 600 → 50 → 10</text>
+    <text class="body" x="276" y="192">RRF(k=60) i1=0.048139</text>
+    <text class="body" x="276" y="214">λ=1.0：前 3 位只有 1 类</text>
+    <text class="numtext" x="276" y="240">λ=0.7：前 3 位 手机/耳机/配件</text>
+    <text class="body" x="276" y="264">前 4 位全是手机 → 靠 MMR 打散</text>
+  </g>
+  <path class="line" d="M 482 190 L 496 190"/>
+
+  <g>
+    <rect class="card" x="500" y="92" width="222" height="196"/>
+    <text class="num" x="516" y="118">63.3</text>
+    <text class="head" x="516" y="144">特征与在线服务</text>
+    <text class="body" x="516" y="170">50 个特征串行 116.5ms（50 次）</text>
+    <text class="body" x="516" y="192">按源并行 + 批量 80.0ms（12 次）</text>
+    <text class="body" x="516" y="214">合并下游 8.0ms（3 次）</text>
+    <text class="numtext" x="516" y="240">AUC 0.8125 / 泄漏 1.0000 / 线上 0.5000</text>
+    <text class="body" x="516" y="264">缺失填 0.10 → 0.18 vs 填 0 → 0.10</text>
+  </g>
+  <path class="line" d="M 722 190 L 736 190"/>
+
+  <g>
+    <rect class="card" x="740" y="92" width="240" height="196"/>
+    <text class="num" x="756" y="118">63.4</text>
+    <text class="head" x="756" y="144">冷启动与实时性</text>
+    <text class="body" x="756" y="170">2 万次曝光，10 个新物品</text>
+    <text class="body" x="756" y="192">ε-greedy 3013（91.6%）</text>
+    <text class="body" x="756" y="214">UCB1 2501（76.1%）</text>
+    <text class="numtext" x="756" y="240">随机 1632（49.6%）</text>
+    <text class="body" x="756" y="264">100 个新物品：3700 / 2524 / 2139</text>
+  </g>
+
+  <!-- connector down to row 2 -->
+  <path class="line" d="M 860 288 L 860 322 L 131 322 L 131 356"/>
+
+  <!-- Row 2: 63.5 -> 63.6 -> 63.7 -> 63.8 -->
+  <g>
+    <rect class="card" x="20" y="358" width="222" height="196"/>
+    <text class="num" x="36" y="384">63.5</text>
+    <text class="head" x="36" y="410">推荐效果评估与 A/B</text>
+    <text class="body" x="36" y="436">NDCG@5 1.000 / 0.861 / 0.582</text>
+    <text class="body" x="36" y="458">5% 提升每组 314847 人</text>
+    <text class="body" x="36" y="480">10% 流量要跑 6.3 天</text>
+    <text class="numtext" x="36" y="506">偷看：假阳性 5.1% → 17.6%</text>
+    <text class="body" x="36" y="530">SRM：1186:802 卡方 74.14 → firing</text>
+  </g>
+  <path class="line" d="M 242 456 L 256 456"/>
+
+  <g>
+    <rect class="card" x="260" y="358" width="222" height="196"/>
+    <text class="num" x="276" y="384">63.6</text>
+    <text class="head" x="276" y="410">偏差与反馈回路</text>
+    <text class="body" x="276" y="436">5 轮 × 1 万次曝光，A 真 10%</text>
+    <text class="body" x="276" y="458">纯日志：A 曝光 20.0%</text>
+    <text class="body" x="276" y="480">5% 探索不校正：23.0%</text>
+    <text class="numtext" x="276" y="506">5% 探索 + IPS：66.2%（10.00%）</text>
+    <text class="body" x="276" y="530">第 2 位倾向 0.3：3% ÷ 0.3 = 10%</text>
+  </g>
+  <path class="line" d="M 482 456 L 496 456"/>
+
+  <g>
+    <rect class="card" x="500" y="358" width="222" height="196"/>
+    <text class="num" x="516" y="384">63.7</text>
+    <text class="head" x="516" y="410">信息流</text>
+    <text class="body" x="516" y="436">5000 万粉 × 24 B = 1.2 GB</text>
+    <text class="body" x="516" y="458">1.2 亿行 × 24 B = 2.9 GB</text>
+    <text class="body" x="516" y="480">10 万 QPS × 1 kB = 102.4 MB/s</text>
+    <text class="numtext" x="516" y="506">2000 路归并 20µs：CPU 不是瓶颈</text>
+    <text class="body" x="516" y="530">100 万粉扇出 2.26s，切拉写 1 行 595µs</text>
+  </g>
+  <path class="line" d="M 722 456 L 736 456"/>
+
+  <g>
+    <rect class="card" x="740" y="358" width="240" height="196"/>
+    <text class="num" x="756" y="384">63.8</text>
+    <text class="head" x="756" y="410">推荐模型谱系与上线</text>
+    <text class="body" x="756" y="436">A 预存 381 MiB</text>
+    <text class="body" x="756" y="458">B 向量 269 MiB，1.28ms</text>
+    <text class="body" x="756" y="480">C 端到端 24.5 MiB / 67.7 KFLOP</text>
+    <text class="numtext" x="756" y="506">注意力 0.665 / 0.245 / 0.090</text>
+    <text class="body" x="756" y="530">生产 Redis 7.4 + Qdrant 1.12.5 可退</text>
+  </g>
+
+  <text class="note" x="24" y="584">上行是「一次请求怎么被筛出来」：架构 → 三段 → 特征 → 冷启动；下行是「上线之后怎么判断和回流」：A/B → 偏差回路 → 信息流 → 模型与上线方式。</text>
+  <text class="note" x="24" y="608">63.1 量时间、63.3 量口径、63.4 量探索、63.5 量样本量、63.6 量位置红利，63.7 与 63.8 把同一笔账搬到关注流与模型服务。</text>
+  <text class="note" x="24" y="632">八组数字都在 tools/examples/63-overview/main.go 里用固定输入重算一遍（[4][5] 用固定种子 math/rand，钉死 Go 1.27.1）。</text>
+</svg>

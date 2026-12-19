@@ -1,0 +1,20 @@
+[34;1m[INFO] Executing SQL from file.[0m
+
+Command history file path: /root/.flink-sql-history
+Flink SQL> [34;1m[INFO] Execute statement succeeded.[0m
+
+Flink SQL> 
+> CREATE TABLE events (
+>   id STRING,
+>   ts TIMESTAMP(3),
+>   WATERMARK FOR ts AS ts - INTERVAL '300' SECOND
+> ) WITH (
+>   'connector' = 'filesystem',
+>   'path' = '/data/events-30',
+>   'format' = 'csv',
+>   'source.monitor-interval' = '200 ms'
+> )[31;1m[ERROR] Could not execute SQL statement. Reason:
+org.apache.calcite.sql.validate.SqlValidatorException: Interval field value 300 exceeds precision of SECOND(2) field[0m
+
+Shutting down the session...
+done.

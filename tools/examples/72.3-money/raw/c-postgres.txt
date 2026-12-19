@@ -1,9 +1,9 @@
 Pager usage is off.
 SET
 === 环境
-                                                      version                                                       
---------------------------------------------------------------------------------------------------------------------
- PostgreSQL 16.14 on aarch64-alpine-linux-musl, compiled by gcc (Alpine 13.2.1_git20240309) 13.2.1 20240309, 64-bit
+                                            version                                             
+------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
 
  max_parallel_workers_per_gather 
 ---------------------------------
@@ -12,6 +12,8 @@ SET
 
 ### C1 float8 vs numeric：100 万行 0.01 累加与累加后乘税率
 DROP TABLE
+psql:<stdin>:11: NOTICE:  table "t_f" does not exist, skipping
+psql:<stdin>:11: NOTICE:  table "t_n" does not exist, skipping
 SELECT 1000000
 SELECT 1000000
                     metric                     |       total        
@@ -50,6 +52,7 @@ SELECT 1000000
 
 ### C4 numeric(19,4) 的精度、舍入与溢出
 DROP TABLE
+psql:<stdin>:52: NOTICE:  table "amt" does not exist, skipping
 CREATE TABLE
 INSERT 0 3
  id |          a           
@@ -59,7 +62,7 @@ INSERT 0 3
   3 |               0.0000
 
 -- 插入 10^15（超出 numeric(19,4) 整数位 15 位上限）:
-psql:/w/code/c-postgres.sql:57: ERROR:  numeric field overflow
+psql:<stdin>:57: ERROR:  numeric field overflow
 DETAIL:  A field with precision 19, scale 4 must round to an absolute value less than 10^15.
 -- 插入 10^-5 级别的值（第 5 位小数）:
 INSERT 0 1
@@ -101,8 +104,8 @@ INSERT 0 1
 
 
 ### C6b 订单金额 numeric(19,4) × 汇率，写回列时隐式按 half-up 落 4 位
+psql:<stdin>:78: NOTICE:  table "fx_order" does not exist, skipping
 DROP TABLE
-psql:/w/code/c-postgres.sql:78: NOTICE:  table "fx_order" does not exist, skipping
 CREATE TABLE
 INSERT 0 1
 UPDATE 1

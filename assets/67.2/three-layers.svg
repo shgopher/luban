@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 640" width="980" height="640" role="img" aria-label="交易防重的三层防线：入口用幂等键插入去重表拦住重复请求，状态机用条件更新只在 status 为 PAYING 时改成 PAID，出口用渠道流水号唯一约束拦住同一笔流水重复入账；三件事在同一个事务里提交，任一步失败或 affected rows 为 0 就整体回滚，超时视为未知而不是失败">
+  <rect width="980" height="640" fill="#fcfbf8"/>
+  <defs>
+    <marker id="arrow-teal" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#0f766e"/></marker>
+    <marker id="arrow-amber" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#b45309"/></marker>
+    <marker id="arrow-slate" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#475569"/></marker>
+  </defs>
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" fill="#1f2937">
+    <text x="28" y="36" font-size="21" font-weight="700">交易防重的三层防线：同一笔业务，重试多少次，资金只动一次</text>
+    <text x="28" y="60" font-size="13" fill="#475569">请求从左上进入；三层各守一段，前一层漏了，后一层接着挡</text>
+
+    <!-- 入口 -->
+    <g>
+      <rect x="28" y="86" width="292" height="176" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.8"/>
+      <text x="44" y="114" font-size="15" font-weight="700" fill="#0f766e">① 入口：幂等键 + 去重表</text>
+      <text x="44" y="140" font-size="12">INSERT INTO idem_records(idem_key)</text>
+      <text x="44" y="160" font-size="12">VALUES ('PAY:order-1001', 结果)</text>
+      <text x="44" y="188" font-size="12" fill="#b45309">拦住：用户连点 / 网关重发 / 上游重试</text>
+      <text x="44" y="212" font-size="12" fill="#0f766e">命中：主键冲突 → 返回首次结果</text>
+      <text x="44" y="236" font-size="12" fill="#0f766e">漏了：重复请求进入 ②</text>
+    </g>
+    <path d="M320 174 L352 174" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+
+    <!-- 状态机 -->
+    <g>
+      <rect x="356" y="86" width="292" height="176" rx="10" fill="#eaf0fb" stroke="#1d4ed8" stroke-width="1.8"/>
+      <text x="372" y="114" font-size="15" font-weight="700" fill="#1d4ed8">② 状态机：条件更新</text>
+      <text x="372" y="140" font-size="12">UPDATE orders SET status='PAID'</text>
+      <text x="372" y="160" font-size="12">WHERE order_id=? AND status='PAYING'</text>
+      <text x="372" y="188" font-size="12" fill="#b45309">拦住：已支付再支付 / 换键重放</text>
+      <text x="372" y="212" font-size="12" fill="#1d4ed8">判据：affected rows = 1 才继续</text>
+      <text x="372" y="236" font-size="12" fill="#1d4ed8">为 0：状态不对 → 整体回滚</text>
+    </g>
+    <path d="M648 174 L680 174" fill="none" stroke="#0f766e" stroke-width="2.2" marker-end="url(#arrow-teal)"/>
+
+    <!-- 出口 -->
+    <g>
+      <rect x="684" y="86" width="268" height="176" rx="10" fill="#fff5e6" stroke="#b45309" stroke-width="1.8"/>
+      <text x="700" y="114" font-size="15" font-weight="700" fill="#b45309">③ 出口：唯一约束</text>
+      <text x="700" y="140" font-size="12">INSERT INTO ledger_entries</text>
+      <text x="700" y="160" font-size="12">UNIQUE KEY (channel_txn_no)</text>
+      <text x="700" y="188" font-size="12" fill="#b45309">拦住：同一渠道流水重复入账</text>
+      <text x="700" y="212" font-size="12" fill="#b45309">冲突：报 1062，事务回滚</text>
+      <text x="700" y="236" font-size="12" fill="#b45309">边界：同一订单多次扣款靠 ②，不靠 ③</text>
+    </g>
+
+    <!-- 三条 SQL 在同一个事务里 -->
+    <rect x="28" y="302" width="924" height="130" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+    <text x="44" y="330" font-size="14" font-weight="700" fill="#1f2937">一个事务（transaction）里的三件事：要么全成，要么全不成</text>
+    <g>
+      <rect x="44" y="346" width="268" height="66" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.4"/>
+      <text x="58" y="370" font-size="12" font-weight="700" fill="#0f766e">去重记录 idem_records</text>
+      <text x="58" y="392" font-size="11">主键 idem_key，存首次结果</text>
+    </g>
+    <text x="326" y="384" font-size="16" fill="#475569">+</text>
+    <g>
+      <rect x="354" y="346" width="268" height="66" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.4"/>
+      <text x="368" y="370" font-size="12" font-weight="700" fill="#1d4ed8">订单状态 orders</text>
+      <text x="368" y="392" font-size="11">PAYING → PAID，affected rows = 1</text>
+    </g>
+    <text x="636" y="384" font-size="16" fill="#475569">+</text>
+    <g>
+      <rect x="664" y="346" width="272" height="66" rx="8" fill="#ffffff" stroke="#b45309" stroke-width="1.4"/>
+      <text x="678" y="370" font-size="12" font-weight="700" fill="#b45309">账本流水 ledger_entries</text>
+      <text x="678" y="392" font-size="11">唯一键 channel_txn_no，只增不改</text>
+    </g>
+    <text x="44" y="424" font-size="12" fill="#475569">任何一步报错或 affected rows = 0 → ROLLBACK，事务里已经写下的去重记录也一起撤销，不会“记了没做”</text>
+
+    <!-- 超时分支 -->
+    <rect x="28" y="456" width="448" height="150" rx="10" fill="#fff5e6" stroke="#b45309" stroke-width="1.6"/>
+    <text x="44" y="484" font-size="14" font-weight="700" fill="#b45309">请求超时了怎么办：未知 ≠ 失败</text>
+    <text x="44" y="510" font-size="12">超时只说明“没收到响应”，下游可能已经成功。</text>
+    <text x="44" y="532" font-size="12">正确做法：查订单状态 / 等渠道回调 / 落“处理中”并补偿。</text>
+    <text x="44" y="556" font-size="12" fill="#b45309">错误做法：当失败处理，用户换新键再点一次。</text>
+    <text x="44" y="580" font-size="12" fill="#b45309">结果：② 的状态机拿到 affected rows = 0，回滚。</text>
+
+    <!-- 可退 -->
+    <rect x="500" y="456" width="452" height="150" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="1.6"/>
+    <text x="516" y="484" font-size="14" font-weight="700" fill="#0f766e">可退：降级与补偿命令</text>
+    <text x="516" y="510" font-size="12">降级开关 idem_mode = degrade：跳过 ①，只靠 ② + ③ 兜底。</text>
+    <text x="516" y="532" font-size="12">触发条件：去重表写入超时 / P99 飙升，先保资金安全。</text>
+    <text x="516" y="556" font-size="12">回滚误写的去重记录：</text>
+    <text x="516" y="578" font-size="12">DELETE FROM idem_records WHERE idem_key = ?（仅业务未执行时）</text>
+
+    <!-- 底部结论 -->
+    <rect x="28" y="618" width="924" height="14" rx="4" fill="#e6f4f1" stroke="none"/>
+  </g>
+</svg>

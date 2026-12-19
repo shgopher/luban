@@ -1,5 +1,5 @@
 # 实测 A：WGS84 -> GCJ-02 偏移量逐城市（东向/北向，米）
-# 环境：macOS arm64 / Apple 芯片 / Go 1.27.1 / 2026-11-21
+# 环境：linux/amd64 · go1.27.1 · 2026-12-18
 # 公式：公开近似式（克拉索夫斯基椭球 a=6378245, ee=0.00669342162296594323），境外不加偏
 # 分解口径：east = dLng * (N*cos(lat)*pi/180)；north = dLat * (M*pi/180)；total = haversine(WGS, GCJ)
 

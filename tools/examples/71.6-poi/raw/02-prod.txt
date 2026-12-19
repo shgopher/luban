@@ -1,0 +1,143 @@
+NOTICE:  table "poi_redirect" does not exist, skipping
+NOTICE:  table "merge_log" does not exist, skipping
+NOTICE:  table "poi_source" does not exist, skipping
+NOTICE:  table "poi" does not exist, skipping
+NOTICE:  table "category_alias" does not exist, skipping
+NOTICE:  table "category" does not exist, skipping
+NOTICE:  table "admin_div" does not exist, skipping
+=== 0) 版本 ===
+                                            version                                             
+------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+=== 1) 8 条多源 P0I 进库（与原理版同一组数据） ===
+ upsert_poi 
+------------
+ new POI-1
+(1 row)
+
+                   upsert_poi                   
+------------------------------------------------
+ attached to POI-1 (same name/phone within 50m)
+(1 row)
+
+ upsert_poi 
+------------
+ new POI-2
+(1 row)
+
+ upsert_poi 
+------------
+ new POI-3
+(1 row)
+
+ upsert_poi 
+------------
+ new POI-4
+(1 row)
+
+ upsert_poi 
+------------
+ new POI-5
+(1 row)
+
+ upsert_poi 
+------------
+ new POI-6
+(1 row)
+
+                   upsert_poi                   
+------------------------------------------------
+ attached to POI-6 (same name/phone within 50m)
+(1 row)
+
+=== 2) 主 POI 与来源挂靠（应 6 个 active） ===
+ id |        name        | norm_name  | category_code | status | sources 
+----+--------------------+------------+---------------+--------+---------
+  1 | 老张牛肉面(万达店) | 老张牛肉面 | F00101        | active |       2
+  2 | 蜜雪冰城(万达店)   | 蜜雪冰城   | F0010202      | active |       1
+  3 | 蜜雪冰城(万达店)   | 蜜雪冰城   | F0010202      | active |       1
+  4 | 库迪咖啡(万达店)   | 库迪咖啡   | F0010201      | active |       1
+  5 | 瑞幸咖啡(万达店)   | 瑞幸咖啡   | F0010201      | active |       1
+  6 | 星巴克(万达店)     | 星巴克     | F0010201      | active |       2
+(6 rows)
+
+=== 3) 失败路径 A：来源重发旧版本 → stale ignored ===
+                         upsert_poi                         
+------------------------------------------------------------
+ stale ignored: A/r1 src_ts=2026-11-20 <= stored 2026-12-01
+(1 row)
+
+=== 4) 英文名变体没自动并：new POI-7，需人工合并 ===
+ upsert_poi 
+------------
+ new POI-7
+(1 row)
+
+      issue      | poi_id |      detail      
+-----------------+--------+------------------
+ missing_address |      5 | 瑞幸咖啡(万达店)
+(1 row)
+
+=== 5) 人工合并 + 老 id 仍可解析 + 体检重复项归零 ===
+                   merge_pois                   
+------------------------------------------------
+ merged POI-7 -> POI-4 (same store: Cotti/库迪)
+(1 row)
+
+ resolve_7 | resolve_5 
+-----------+-----------
+         4 |         5
+(1 row)
+
+ duplicate_issues_after 
+------------------------
+                      0
+(1 row)
+
+ id |       name       | sources 
+----+------------------+---------
+  4 | 库迪咖啡(万达店) |       2
+(1 row)
+
+ old_id | new_id |         method         
+--------+--------+------------------------
+      7 |      4 | same store: Cotti/库迪
+(1 row)
+
+=== 5b) 质量缺口样例：未知类目+过旧 POI（来源 D） ===
+ upsert_poi 
+------------
+ new POI-8
+(1 row)
+
+=== 6) 失败路径 B：脏坐标 (0,0) 被 CHECK 拒绝 ===
+=== 7) 地址库：行政区划解析 3 个地址 ===
+NOTICE:  rejected: new row for relation "poi" violates check constraint "poi_check"
+              addr              | province |  city  | district 
+--------------------------------+----------+--------+----------
+ 北京市朝阳区建国路88号         | 北京市   | 朝阳区 | 
+ 北京市朝阳区建外街道建国路88号 | 北京市   | 朝阳区 | 建外街道
+ 上海市黄浦区南京东路100号      | 上海市   | 黄浦区 | 
+(3 rows)
+
+=== 8) 质量体检总览（2026-12-19） ===
+      issue       | count 
+------------------+-------
+ missing_address  |     1
+ missing_category |     1
+ stale_180d       |     1
+(3 rows)
+
+=== 9) 可退：单条 POI 下线（disabled）不进服务侧查询 ===
+ active_pois 
+-------------
+           6
+(1 row)
+
+ active_pois_after_rollback 
+----------------------------
+                          7
+(1 row)
+

@@ -1,0 +1,66 @@
+
+########## 01 原理版（纯 Go 15 个时间片） ##########
+[69.7-alerts] 告警规则、去重抑制与处置闭环 · 原理版（纯 Go，15 个时间片）
+规则：HighTemp(温度>80 连续 3 片) / OverheatRisk(温度>70 且电量<20 连续 2 片) / GatewayDown(网关离线连续 2 片)
+策略：同指纹 firing 期间只通知一次（去重）；网关离线时抑制该网关下设备告警；同片新告警 >3 条合批为 1 条（风暴收敛）
+
+== t01 ==
+== t02 ==
+== t03 ==
+== t04 ==
+  t04 [确认] A01 由 老周 确认（state 仍为 firing）
+== t05 ==
+== t06 ==
+== t07 ==
+== t08 ==
+  t08 [抑制] 网关 gw-01 离线，抑制其下所有设备告警的通知
+== t09 ==
+  t09 [恢复] A02 OverheatRisk/s-02 → resolved
+  t09 [抑制] A04 HighTemp/s-06 被 GatewayDown/gw-01 抑制，不通知
+== t10 ==
+  t10 [恢复] A03 GatewayDown/gw-01 → resolved
+  t10 [解除抑制] 网关 gw-01 恢复
+  t10 [恢复] A01 HighTemp/s-01 → resolved
+  t10 [拒绝] 关闭 A04 失败：当前 state=firing，必须 resolved 后才能关闭
+== t11 ==
+  t11 [关闭] A01 已关闭（复盘：持续 7 片，通知 2 次，确认人 老周，备注 已复测温度）
+  t11 [拒绝] 关闭 A02 失败：还没有人确认过
+== t12 ==
+  t12 [恢复] A04 HighTemp/s-06 → resolved
+  t12 [拒绝] 确认 A05 失败：告警不存在
+== t13 ==
+  t13 [确认] A06 由 阿敏 确认（state 仍为 firing）
+== t14 ==
+== t15 ==
+  t15 [恢复] A05 HighTemp/s-05 → resolved
+  t15 [恢复] A06 HighTemp/s-07 → resolved
+  t15 [恢复] A07 HighTemp/s-08 → resolved
+  t15 [恢复] A08 HighTemp/s-09 → resolved
+
+== 通知流水（真正发出去的）==
+  t03 通知: A01 HighTemp/s-01 firing
+  t06 通知: A02 OverheatRisk/s-02 firing
+  t08 通知: A03 GatewayDown/gw-01 firing
+  t09 通知: A02 OverheatRisk/s-02 resolved
+  t10 通知: A03 GatewayDown/gw-01 resolved
+  t10 通知: A01 HighTemp/s-01 resolved
+  t10 通知: A04 HighTemp/s-06 firing（解除抑制后补发）
+  t12 通知: A04 HighTemp/s-06 resolved
+  t13 通知: 风暴合批 4 条 → 1 条: A05(HighTemp/s-05) A06(HighTemp/s-07) A07(HighTemp/s-08) A08(HighTemp/s-09)
+  t15 通知: A05 HighTemp/s-05 resolved
+  t15 通知: A06 HighTemp/s-07 resolved
+  t15 通知: A07 HighTemp/s-08 resolved
+  t15 通知: A08 HighTemp/s-09 resolved
+
+== 告警台账 ==
+  A01 HighTemp     s-01  state=closed   fired=t03 resolved=t10 ack=老周@t04 通知=2 命中评估=8
+  A02 OverheatRisk s-02  state=resolved fired=t06 resolved=t09 ack=- 通知=2 命中评估=4
+  A03 GatewayDown  gw-01 state=resolved fired=t08 resolved=t10 ack=- 通知=2 命中评估=0
+  A04 HighTemp     s-06  state=resolved fired=t09 resolved=t12 ack=- 通知=2 命中评估=4
+  A05 HighTemp     s-05  state=resolved fired=t13 resolved=t15 ack=- 通知=2 命中评估=3
+  A06 HighTemp     s-07  state=resolved fired=t13 resolved=t15 ack=阿敏@t13 通知=2 命中评估=3
+  A07 HighTemp     s-08  state=resolved fired=t13 resolved=t15 ack=- 通知=2 命中评估=3
+  A08 HighTemp     s-09  state=resolved fired=t13 resolved=t15 ack=- 通知=2 命中评估=3
+
+== 汇总 ==
+  告警 8 条；通知 13 条（其中风暴合批 1 条，省掉 3 条）；去重吞掉重复评估 8 次；抑制 1 次；人工操作被拒 3 次

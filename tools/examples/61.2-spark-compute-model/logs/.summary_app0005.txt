@@ -1,0 +1,44 @@
+JOB 0 desc=groupByKey stages=2
+  STAGE 0 name=groupByKey at /work/app/model_demo.py:22 tasks=4 input=20335424B shuffleWrite=17551278B/144rec shuffleRead=0B/0rec taskRunMs=[14, 3, 2, 2] readBytesPerTask=[0, 0, 0, 0]
+  STAGE 1 name=collect at /work/app/model_demo.py:22 tasks=4 input=0B shuffleWrite=0B/0rec shuffleRead=17551278B/144rec taskRunMs=[2, 1, 1, 1] readBytesPerTask=[4554041, 4281757, 4485269, 4230211]
+JOB 1 desc=reduceByKey stages=2
+  STAGE 2 name=reduceByKey at /work/app/model_demo.py:30 tasks=4 input=20335424B shuffleWrite=37723B/144rec shuffleRead=0B/0rec taskRunMs=[6, 3, 3, 2] readBytesPerTask=[0, 0, 0, 0]
+  STAGE 3 name=collect at /work/app/model_demo.py:30 tasks=4 input=0B shuffleWrite=0B/0rec shuffleRead=37723B/144rec taskRunMs=[1, 1, 1, 1] readBytesPerTask=[9704, 9272, 9616, 9131]
+JOB 2 desc=join-broadcast stages=1
+  STAGE 4 name=count at NativeMethodAccessorImpl.java:0 tasks=4 input=20196608B shuffleWrite=496006B/200000rec shuffleRead=0B/0rec taskRunMs=[14, 2, 1, 0] readBytesPerTask=[0, 0, 0, 0]
+JOB 3 desc=join-broadcast stages=1
+  STAGE 5 name=count at NativeMethodAccessorImpl.java:0 tasks=2 input=0B shuffleWrite=10911B/2000rec shuffleRead=0B/0rec taskRunMs=[3, 2] readBytesPerTask=[0, 0]
+JOB 4 desc=join-broadcast stages=2
+  STAGE 6 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 7 name=$anonfun$withThreadLocalCaptured$1 at FutureTask.java:264 tasks=1 input=0B shuffleWrite=0B/0rec shuffleRead=496006B/200000rec taskRunMs=[1] readBytesPerTask=[496006]
+JOB 5 desc=join-broadcast stages=2
+  STAGE 8 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 9 name=count at NativeMethodAccessorImpl.java:0 tasks=1 input=0B shuffleWrite=59B/1rec shuffleRead=10911B/2000rec taskRunMs=[3] readBytesPerTask=[10911]
+JOB 6 desc=join-broadcast stages=3
+  STAGE 10 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 11 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 12 name=count at NativeMethodAccessorImpl.java:0 tasks=1 input=0B shuffleWrite=0B/0rec shuffleRead=59B/1rec taskRunMs=[0] readBytesPerTask=[59]
+JOB 7 desc=join-shuffle stages=1
+  STAGE 13 name=count at NativeMethodAccessorImpl.java:0 tasks=4 input=20196608B shuffleWrite=496006B/200000rec shuffleRead=0B/0rec taskRunMs=[1, 1, 1, 1] readBytesPerTask=[0, 0, 0, 0]
+JOB 8 desc=join-shuffle stages=1
+  STAGE 14 name=count at NativeMethodAccessorImpl.java:0 tasks=2 input=0B shuffleWrite=10911B/2000rec shuffleRead=0B/0rec taskRunMs=[1, 1] readBytesPerTask=[0, 0]
+JOB 9 desc=join-shuffle stages=3
+  STAGE 15 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 16 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 17 name=count at NativeMethodAccessorImpl.java:0 tasks=1 input=0B shuffleWrite=59B/1rec shuffleRead=506917B/202000rec taskRunMs=[5] readBytesPerTask=[506917]
+JOB 10 desc=join-shuffle stages=4
+  STAGE 18 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 19 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 20 name=? tasks=0 input=0B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[] readBytesPerTask=[]
+  STAGE 21 name=count at NativeMethodAccessorImpl.java:0 tasks=1 input=0B shuffleWrite=0B/0rec shuffleRead=59B/1rec taskRunMs=[0] readBytesPerTask=[59]
+JOB 11 desc=cache-off-1 stages=1
+  STAGE 22 name=count at /work/app/model_demo.py:47 tasks=4 input=20335424B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[3, 2, 1, 1] readBytesPerTask=[0, 0, 0, 0]
+JOB 12 desc=cache-off-2 stages=1
+  STAGE 23 name=count at /work/app/model_demo.py:48 tasks=4 input=20335424B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[1, 1, 2, 1] readBytesPerTask=[0, 0, 0, 0]
+JOB 13 desc=cache-on-1 stages=1
+  STAGE 24 name=count at /work/app/model_demo.py:51 tasks=4 input=20335424B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[3, 2, 3, 2] readBytesPerTask=[0, 0, 0, 0]
+JOB 14 desc=cache-on-2 stages=1
+  STAGE 25 name=count at /work/app/model_demo.py:52 tasks=4 input=759460B shuffleWrite=0B/0rec shuffleRead=0B/0rec taskRunMs=[0, 0, 0, 1] readBytesPerTask=[0, 0, 0, 0]
+JOB 15 desc=skew-groupByKey stages=2
+  STAGE 26 name=groupByKey at /work/app/model_demo.py:59 tasks=4 input=19318992B shuffleWrite=17493301B/64rec shuffleRead=0B/0rec taskRunMs=[2, 3, 1, 2] readBytesPerTask=[0, 0, 0, 0]
+  STAGE 27 name=collect at /work/app/model_demo.py:59 tasks=4 input=0B shuffleWrite=0B/0rec shuffleRead=17493301B/64rec taskRunMs=[3, 1, 1, 1] readBytesPerTask=[16186029, 344500, 494459, 468313]

@@ -1,0 +1,41 @@
+=== 清理前 ===
+luban666-transcode-copy	Up 53 seconds	mwader/static-ffmpeg:7.1
+luban666-transcode	Exited (255) About a minute ago	mwader/static-ffmpeg:7.1
+luban666-push	Up About a minute	mwader/static-ffmpeg:7.1
+luban666-nginx	Up About a minute	nginx:1.26-alpine
+luban666-mtx	Up About a minute	bluenviron/mediamtx:1.22.1
+bluenviron/mediamtx:1.22.1	6f34ff2cb70d	86.4MB
+nginx:1.26-alpine	1eadbb078203	73MB
+mwader/static-ffmpeg:7.1	a8090df5f560	418MB
+/dev/vda1        39G   37G  2.6G  94% /
+
+=== 删除本轮容器与网络 ===
+removed container c4ba9ed8d18c
+removed container a2027696e922
+removed container b36f1a45b86e
+removed container 30d8697c1c40
+removed container 0b2471329580
+luban666-net
+
+=== 删除本轮拉取镜像（保留原有 golang/nginx 镜像） ===
+Untagged: mwader/static-ffmpeg:7.1
+Deleted: sha256:a8090df5f5608daef387e1b2e93b98aaacb4d92153ad904e7d715c725724fca4
+Untagged: bluenviron/mediamtx:1.22.1
+Deleted: sha256:6f34ff2cb70de9822abf090b51e9a99cebf90f763b764e2364931df9cc27219a
+
+=== 删除本轮数据目录 /root/luban666 ===
+11M	/root/luban666
+ls: cannot access '/root/luban666': No such file or directory
+
+=== 清理后 ===
+剩余 luban666-* 容器: 0
+docker: 'docker images' requires at most 1 argument
+
+Usage:  docker images [OPTIONS] [REPOSITORY[:TAG]]
+
+Run 'docker images --help' for more information
+本轮镜像是否存在: 0 个（应为 0）
+golang:1.27.1-bookworm
+nginx:1.26-alpine
+/dev/vda1        39G   36G  2.7G  94% /
+=== TEARDOWN DONE 2026-12-18T07:46:23Z ===

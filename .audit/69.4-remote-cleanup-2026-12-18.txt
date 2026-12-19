@@ -1,0 +1,23 @@
+== before ==
+63M	/root/luban694
+total 32
+drwxr-xr-x   5 root root 4096 Dec 18 10:03 .
+drwxr-xr-x  13 root root 4096 Dec 18 10:15 ..
+drwxr-xr-x   2 root root 4096 Dec 18 09:48 edgequeue
+drwxr-xr-x 258 root root 4096 Dec 18 10:08 gocache
+-rw-r--r--   1 root root  846 Dec 18 10:01 outbox.sql
+drwxr-xr-x   2 root root 4096 Dec 18 10:10 raw
+-rwxr-xr-x   1 root root 4782 Dec 18 10:02 verify.sh
+== cleanup ==
+removed_luban694
+== after ==
+ls: cannot access '/root/luban694': No such file or directory
+docker_containers:
+emqx/emqx:5.8.4 mqtt690 Up About a minute
+golang:1.27.1-bookworm luban693-build Up 3 minutes
+alpine:3.20 luban693 Up 32 minutes
+golang:1.24.5-alpine elated_wu Up 11 hours
+envoyproxy/envoy:v1.33.0 competent_cori Created
+golang:1.24.5-alpine stupefied_kapitsa Up 11 hours
+disk:
+/dev/vda1        39G   38G  817M  98% /

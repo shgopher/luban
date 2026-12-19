@@ -1,0 +1,12 @@
+=== 失败路径 1：hot_score 未建 range 索引，scroll order_by 报错 ===
+{"status":{"error":"Wrong input: No range index for `order_by` key: `hot_score`. Please create one to use `order_by`. Check https://qdrant.tech/documentation/concepts/indexing/#payload-index to see which payload schemas support Range conditions"},"time":0.002818863}
+HTTP 400
+=== 失败路径 2：upsert 向量维度写错（集合定义 2 维，传了 3 维） ===
+{"status":{"error":"Wrong input: Vector dimension error: expected dim: 2, got 3"},"time":0.094235122}
+HTTP 400
+=== 失败路径 3：查询不存在的集合 ===
+{"status":{"error":"Not found: Collection `items_missing` doesn't exist!"},"time":9.418e-6}
+HTTP 404
+=== 失败路径 4：向量名写错 ===
+{"status":{"error":"Wrong input: Vector with name `semantic_v2` is not configured in this collection, available names: collab, semantic"},"time":0.007671444}
+HTTP 400

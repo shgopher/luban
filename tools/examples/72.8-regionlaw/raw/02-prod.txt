@@ -1,0 +1,54 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 初始资料（地区代码与名单为虚构示例；真实上线以官方清单为准）==
+== 1. 区域内容准入：6 类判定 ==
+C-100 DE age15|deny|minor_age:16|v3
+C-100 DE age17|allow|ok|v3
+C-200 US-UT|deny|region_block:gambling|v3
+C-200 US-NY|allow|ok|v3
+C-300 SAN-01|deny|sanctions:SAN-01|v3
+C-400 US no-consent|deny|data_localization|v3
+C-400 US consent|allow|ok|v3
+C-500 US age11 no-parental|deny|minor_age:13|v3
+C-500 US age11 parental|allow|ok|v3
+== 2. 下架流程：24h 内完成 通知 → 限制 → 通知；限制期间拦截 ==
+TK-001
+validated
+evidence_preserved
+restricted
+notified
+C-600 DE restricted|deny|takedown:TK-001|v3
+TK-001|notified|sha256:ab12cd34|2026-12-19 10:00:00+00
+== 3. 非法迁移被拒：notified 不能直接回 validated ==
+psql:<stdin>:35: ERROR:  非法下架状态迁移: notified -> validated（工单 TK-001）
+CONTEXT:  PL/pgSQL function takedown_guard() line 5 at RAISE
+== 4. 申诉复核：appeal → start_review → restore，限制解除 ==
+appeal_open
+under_review
+restored
+C-600 DE restored|allow|ok|v3
+TK-001|restored|复核认定误判
+== 5. SLA 超时：TK-002 超 24h 未处置 ==
+TK-002
+validated
+TK-002|validated|2026-12-19 10:00:00+00|24.00
+== 6. 可退开关：enforce → observe，只记不拦 ==
+
+C-100 DE age15 observe|allow|observe: would deny (minor_age:16)|v3
+
+C-100 DE age15 enforce|deny|minor_age:16|v3
+== 7. 审计日志（append-only 证据链）==
+12-18 10:00|system|takedown:open|TK-001 C-600/DE
+12-18 11:00|trust-safety|takedown:validate|TK-001 received -> validated 
+12-18 12:00|trust-safety|takedown:preserve_evidence|TK-001 validated -> evidence_preserved sha256:ab12cd34
+12-18 16:00|trust-safety|takedown:restrict|TK-001 evidence_preserved -> restricted 法院临时禁令
+12-18 16:05|trust-safety|takedown:notify|TK-001 restricted -> notified 
+12-19 10:00|publisher|takedown:appeal|TK-001 notified -> appeal_open 提交反通知
+12-19 11:00|trust-safety|takedown:start_review|TK-001 appeal_open -> under_review 
+12-19 16:00|legal-review|takedown:restore|TK-001 under_review -> restored 复核认定误判
+12-18 10:00|system|takedown:open|TK-002 C-600/FR
+12-18 11:00|trust-safety|takedown:validate|TK-002 received -> validated 
+== 最终工单表 ==
+TK-001|C-600|DE|restored|sha256:ab12cd34|复核认定误判
+TK-002|C-600|FR|validated||

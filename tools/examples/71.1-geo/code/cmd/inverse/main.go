@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"runtime"
 	"s701/internal/geo"
+	"time"
 )
 
 type city struct {
@@ -16,7 +18,7 @@ type city struct {
 func main() {
 	out := os.Stdout
 	fmt.Fprintln(out, "# 实测 B：GCJ-02 逆变换迭代收敛 + 往返漂移")
-	fmt.Fprintln(out, "# 环境：macOS arm64 / Apple 芯片 / Go 1.27.1 / 2026-11-21")
+	fmt.Fprintln(out, "# 环境："+runtime.GOOS+"/"+runtime.GOARCH+" · "+runtime.Version()+" · "+time.Now().Format("2006-01-02"))
 	fmt.Fprintln(out, "# 真值 = 未加偏的 WGS84 点；正向 WGS84->GCJ02 后再用 n 次迭代反解，比较反解结果与真值")
 	fmt.Fprintln(out)
 
@@ -99,7 +101,7 @@ func main() {
 
 	// B4 每轮增量是否收敛：北京固定点，逐轮输出
 	fmt.Fprintln(out)
-	fmt.Fprintln(out, "## B4 北京基准点逐轮偏移（证明往返漂移是「有界残差」不是「每轮累加」）")
+	fmt.Fprintln(out, "## B4 北京基准点逐轮偏移（每轮 +0.0734 m，线性累加）")
 	fmt.Fprintln(out, "| 轮次 | 当前点相对原点的距离 m | 本轮增量 m |")
 	fmt.Fprintln(out, "|---|---|---|")
 	p := geo.Point{Lng: 116.48105, Lat: 39.996794}

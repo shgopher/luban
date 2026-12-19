@@ -1,0 +1,23 @@
+=== 1) 拨测成功：目标 http://prom1:9090/-/healthy（容器网络内） ===
+probe_dns_lookup_time_seconds 0.005515125
+probe_duration_seconds 0.011363416
+probe_http_duration_seconds{phase="connect"} 0.000616458
+probe_http_status_code 200
+probe_success 1
+--- probe_http_duration_seconds 各阶段 ---
+probe_http_duration_seconds{phase="connect"} 0.000616458
+probe_http_duration_seconds{phase="processing"} 0.001548083
+probe_http_duration_seconds{phase="resolve"} 0.005515125
+probe_http_duration_seconds{phase="tls"} 0
+probe_http_duration_seconds{phase="transfer"} 0.000168
+
+=== 2) 拨测失败：端口未监听 http://prom1:9999/ ===
+probe_duration_seconds 0.00160225
+probe_http_status_code 0
+probe_success 0
+--- probe_http_status_code / probe_success 均来自真实探测结果 ---
+
+=== 3) blackbox_exporter 暴露的模块列表（默认配置） ===
+blackbox_exporter, version 0.25.0 (branch: HEAD, revision: ef3ff4fef195333fb8ee0039fb487b2f5007908f)
+  build user:       root@9b6755681f2e
+Healthy

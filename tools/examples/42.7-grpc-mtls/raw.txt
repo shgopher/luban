@@ -1,0 +1,18 @@
+=== gRPC mTLS 实测（grpc-go v1.76.0，server RequireAndVerifyClientCert） ===
+--- 1) 合法客户端证书（CN=order-service, URI=spiffe://shop.example.com/service/order）+ 正确 CA/ServerName ---
+OK health=SERVING
+--- 2) 不带客户端证书 ---
+ERROR code=Unavailable message=connection error: desc = "error reading server preface: remote error: tls: certificate required"
+--- 3) 合法证书但 ServerName 不匹配（wrong.example.com） ---
+ERROR code=Unavailable message=connection error: desc = "transport: authentication handshake failed: tls: failed to verify certificate: x509: certificate is valid for localhost, not wrong.example.com"
+--- 4) 不传 CA（用系统信任库，自签 CA 不受信） ---
+ERROR code=Unavailable message=connection error: desc = "transport: authentication handshake failed: tls: failed to verify certificate: x509: “localhost” certificate is not trusted"
+--- 5) 伪造的客户端证书（同 CN/同 SPIFFE URI，但由 rogue-ca 签发） ---
+ERROR code=Unavailable message=connection error: desc = "error reading server preface: remote error: tls: certificate required"
+--- 6) 合法 CA 签发的 intern 证书（认证通过、但应用授权拦截） ---
+ERROR code=PermissionDenied message=peer identity is not authorized: CN="intern" URIs=[]
+
+=== server 端看到的对端身份与授权日志 ===
+2026/12/18 02:09:43 gRPC mTLS server listening on 127.0.0.1:50051 (RequireAndVerifyClientCert)
+2026/12/18 02:09:43 RPC /grpc.health.v1.Health/Check peerCN="order-service" peerURIs=[spiffe://shop.example.com/service/order] allowed=true
+2026/12/18 02:09:43 RPC /grpc.health.v1.Health/Check peerCN="intern" peerURIs=[] allowed=false

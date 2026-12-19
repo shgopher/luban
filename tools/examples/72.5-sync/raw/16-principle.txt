@@ -1,0 +1,10 @@
+main.go
+VET_OK
+拓扑: leader --单向 40ms--> replica --单向 40ms--> leader
+每次写间隔 10ms，共 200 次
+
+mode            ack_p50    ack_p95    stale_p50   stale_p95   stale_max
+async               1.21ms     1.49ms      40.51ms      41.19ms      43.66ms
+sync-on            82.15ms    83.38ms      40.53ms      41.21ms      47.93ms
+remote-apply       81.66ms    83.17ms      40.32ms      41.10ms      43.93ms
+lsn-wait           40.43ms    41.97ms      40.43ms      41.97ms      62.60ms   # 这里量的是读侧等待

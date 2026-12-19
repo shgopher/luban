@@ -1,0 +1,40 @@
+# standalone 产物与容量实测（Next.js 14.2.3）
+#
+# 环境：Docker 容器 luban731-node / Debian 12 / Node v22.24.0 / 1 核 1968 MB + 4 G swap
+# next.config.mjs 里设了 output: 'standalone'
+
+## 1. 构建产物里多了什么
+
+$ ls .next/standalone
+node_modules
+package.json
+server.js
+
+$ du -sh .next/standalone
+24M	.next/standalone
+
+$ ls .next/standalone/.next | grep -c static
+0
+$ ls .next/standalone/.next | grep -c static || echo NO_STATIC_DIR
+NO_STATIC_DIR
+
+# 也就是说：standalone 自带 server.js 与 node_modules（部署不需要 npm i），
+# 但 .next/static 与 public 不在里面，必须手动复制，否则页面里 /_next/static/... 全部 404。
+
+## 2. 拉起服务
+
+$ npx next start -p 3123      # 生产模式，等价于 node .next/standalone/server.js（后者不用 npx）
+$ curl -s -o /dev/null -w 'warm=%{http_code}\n' http://127.0.0.1:3123/isr
+warm=200
+
+## 3. 容量：静态命中 vs 逐请求（同一台 1 核机器）
+
+# 每个路由 120 个请求、并发 20，量墙钟时间
+$ for r in /isr /dynamic; do s=$(date +%s%N); seq 120 | xargs -P 20 -I{} curl -s -o /dev/null http://127.0.0.1:3123$r; e=$(date +%s%N); echo "$r 120req_conc20 wall_ms=$(( (e-s)/1000000 ))"; done
+
+/isr 120req_conc20 wall_ms=4459
+/dynamic 120req_conc20 wall_ms=7603
+
+# 读法：同一台 1 核机器上，静态命中的 /isr 比逐请求的 /dynamic 快 1.7 倍（4459 vs 7603 ms）。
+# 两个数都含 shell 起 curl 进程的开销（120 个新进程），所以只用来比相对差，不要当绝对 QPS 引用。
+# 换成真实压测工具（hey / wrk）时，/dynamic 的劣势通常更大：它每次都要跑一遍渲染。

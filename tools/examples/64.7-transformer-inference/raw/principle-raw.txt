@@ -1,0 +1,20 @@
+== 环境 ==
+go version go1.27.1 linux/amd64
+
+== 原理版一：因果自注意力 ==
+seq=4, d=4, 因果自注意力权重（每行和为 1）：
+token0: 1.000 0.000 0.000 0.000
+token1: 0.500 0.500 0.000 0.000
+token2: 0.333 0.333 0.333 0.000
+token3: 0.250 0.250 0.250 0.250
+
+== 原理版二：KV Cache 与 decode 下界 ==
+模型                   KV/token    8k        32k        权重(fp16)
+7B                       0.50 MiB    4.0 GiB   16.0 GiB  14 GB
+70B                      2.50 MiB   20.0 GiB   80.0 GiB  140 GB
+70B-GQA(8 KV heads)      0.31 MiB    2.5 GiB   10.0 GiB  140 GB
+
+decode 单 token 下界 = 权重字节 / 显存带宽（这里按 2 TB/s）：
+  7B fp16      14 GB ->   7.0 ms
+  70B fp16    140 GB ->  70.0 ms
+  70B int4     35 GB ->  17.5 ms

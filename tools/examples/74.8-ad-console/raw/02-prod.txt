@@ -1,0 +1,51 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 1. 初始化：A1 日预算 1000 万分（10 万元），camp1 500 万 + camp2 400 万 ==
+== 2. 失败路径一：新建 camp3 日预算 200 万，账户合计 1100 万 > 1000 万被触发器拦下 ==
+psql:<stdin>:18: NOTICE:  层级预算被拒: 计划日预算之和 11000000 分超过账户日预算 10000000 分
+psql:<stdin>:23: NOTICE:  单元预算被拒: 单元日预算之和 7000000 分超过计划日预算 5000000 分
+== 3. 批量提价 10%（批次 B-9001）：g1/g2 成功，g3 480→528 超过上限 500 失败 ==
+g1|ok v2 bid=220
+g2|ok v2 bid=330
+g3|失败: g3 出价 528 分超过上限 500 分
+== 4. 同一批次 B-9001 重放：成功过的 g1/g2 幂等跳过，g3 仍失败 ==
+g1|duplicate_skipped
+g2|duplicate_skipped
+g3|失败: g3 出价 528 分超过上限 500 分
+== 5. 乐观锁：两位操作人都基于 v2 改 g1，第一位成功，第二位版本冲突 ==
+ok v3 bid=250
+psql:<stdin>:37: NOTICE:  第二位被拒: g1 版本冲突: 期望 v2，当前 v3
+== 6. 权限：代理商 agency_x 未绑定 A1 被拒；viewer_v 只读被拒 ==
+psql:<stdin>:44: NOTICE:  代理商被拒: 代理商 agency_x 未绑定广告主 A1，无权操作
+psql:<stdin>:49: NOTICE:  只读被拒: 只读角色 viewer_v（viewer）不能修改
+== 7. 预算变更审批：camp2 400 万 → 500 万（+25% > 20%）申请 REQ-1 ==
+REQ-1 pending 25%
+psql:<stdin>:57: NOTICE:  非 owner 审批被拒: 只有 owner 可以审批预算变更: op_u
+REQ-1 approved → camp2 5000000 分
+camp2|5000000|2
+== 8. 失败路径二：再申请 camp2 → 650 万（+30%），owner 同意时撞层级约束 1100 万 > 1000 万被拒 ==
+REQ-2 pending 30%
+psql:<stdin>:67: NOTICE:  审批通过时撞层级约束被拒: 计划日预算之和 11500000 分超过账户日预算 10000000 分
+2|pending
+== 9. 驳回路径：再申请 camp2 → 620 万（+24%），owner 驳回，预算不变 ==
+REQ-3 pending 24%
+REQ-3 rejected
+camp2|5000000
+== 10. 可退：回滚 B-9001 对 g1 的提价，第二次回滚同一条被拒 ==
+reverted #1 → g1 bid=200 v4
+psql:<stdin>:81: NOTICE:  重复回滚被拒: 变更记录 #1 已经回滚过
+== 11. 最终状态 ==
+camp1|5000000|1
+camp2|5000000|2
+g1|200|4
+g2|330|2
+g3|480|1
+1|camp2|approved|owner_u
+2|camp2|pending|
+3|camp2|rejected|owner_u
+1|ad_group|g1|B-9001|200|220|op_u|t
+2|ad_group|g2|B-9001|300|330|op_u|f
+3|ad_group|g1||220|250|op_u|f
+4|campaign|camp2||4000000|5000000|owner_u|f
+5|ad_group|g1||250|200|owner_u|f

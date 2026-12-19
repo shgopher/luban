@@ -1,0 +1,38 @@
+# 失败路径 A：TaskManager 被 kill 后恢复（04-job-eo-recovery.sql，exactly-once sink）
+
+JID=6a44aeadcfcc1b660479fa6b082cd957
+ready state=RUNNING completed=3
+kill TM at 1797538569
+restart TM at 1797538572
+poll=1 state=RUNNING committed=133
+poll=2 state=RUNNING committed=133
+poll=3 state=RUNNING committed=133
+poll=4 state=RESTARTING committed=133
+poll=5 state=RUNNING committed=400
+poll=6 state=RUNNING committed=400
+poll=7 state=RUNNING committed=400
+poll=8 state=RUNNING committed=400
+poll=9 state=RUNNING committed=400
+poll=10 state=RUNNING committed=400
+poll=11 state=RUNNING committed=400
+poll=12 state=RUNNING committed=400
+== final ==
+read_committed=400 distinct_ids=400
+== job ==
+state RUNNING restarts 0
+== checkpoints ==
+{"restored": 1, "total": 38, "in_progress": 0, "completed": 29, "failed": 9}
+== transactions ==
+   4 CompleteCommit
+  36 Empty
+JID=6a44aeadcfcc1b660479fa6b082cd957
+
+=== JobManager 日志：恢复起点与状态迁移 ===
+2026-12-17 20:15:56,187 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-recover (6a44aeadcfcc1b660479fa6b082cd957) switched from state CREATED to RUNNING.
+2026-12-17 20:16:12,282 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Triggering Checkpoint 8 for job 6a44aeadcfcc1b660479fa6b082cd957 failed due to org.apache.flink.runtime.rpc.exceptions.RecipientUnreachableException: Could not send message [RemoteRpcInvocation(TaskExecutorGateway.triggerCheckpoint(ExecutionAttemptID, long, long, CheckpointOptions))] from sender [Actor[pekko://flink/temp/taskmanager_0$cd]] to recipient [Actor[pekko.tcp://flink@172.18.0.4:46583/user/rpc/taskmanager_0#1203574929]], because the recipient is unreachable. This can either mean that the recipient has been terminated or that the remote RpcService is currently not reachable.
+2026-12-17 20:16:26,265 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-recover (6a44aeadcfcc1b660479fa6b082cd957) switched from state RUNNING to RESTARTING.
+2026-12-17 20:16:29,289 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-recover (6a44aeadcfcc1b660479fa6b082cd957) switched from state RESTARTING to RUNNING.
+2026-12-17 20:16:29,293 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Restoring job 6a44aeadcfcc1b660479fa6b082cd957 from Checkpoint 7 @ 1797538569113 for 6a44aeadcfcc1b660479fa6b082cd957 located at file:/opt/flink/checkpoints/6a44aeadcfcc1b660479fa6b082cd957/chk-7.
+2026-12-17 20:18:16,285 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-recover (6a44aeadcfcc1b660479fa6b082cd957) switched from state RUNNING to RESTARTING.
+2026-12-17 20:18:19,289 INFO  org.apache.flink.runtime.executiongraph.ExecutionGraph       [] - Job eo-kafka-sink-recover (6a44aeadcfcc1b660479fa6b082cd957) switched from state RESTARTING to RUNNING.
+2026-12-17 20:18:19,290 INFO  org.apache.flink.runtime.checkpoint.CheckpointCoordinator    [] - Restoring job 6a44aeadcfcc1b660479fa6b082cd957 from Checkpoint 62 @ 1797538683438 for 6a44aeadcfcc1b660479fa6b082cd957 located at file:/opt/flink/checkpoints/6a44aeadcfcc1b660479fa6b082cd957/chk-62.

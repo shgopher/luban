@@ -1,0 +1,49 @@
+# 环境：Docker 容器 / Debian GNU/Linux 12 (bookworm) / Node v22.24.0 / 1 核
+# 命令：cd next-app && npx next start -p 3123，然后按下面的顺序 curl
+# 时间：2026-12-18
+
+=== node/os
+v22.24.0
+PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+--- route /
+html_bytes=51530 has_item=1 has_loading=0
+x-nextjs-cache: HIT
+Cache-Control: s-maxage=31536000, stale-while-revalidate
+--- route /client
+html_bytes=4185 has_item=0 has_loading=1
+x-nextjs-cache: HIT
+Cache-Control: s-maxage=31536000, stale-while-revalidate
+--- route /isr
+html_bytes=51960 has_item=1 has_loading=0
+x-nextjs-cache: STALE
+Cache-Control: s-maxage=60, stale-while-revalidate
+--- route /dynamic
+html_bytes=51996 has_item=1 has_loading=0
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+=== dynamic: two requests
+<p id="built">2026-12-18T12:55:30.725Z
+<p id="built">2026-12-18T12:55:33.803Z
+=== isr: before expiry
+<p id="built">2026-12-18T12:55:29.861Z
+x-nextjs-cache: HIT
+=== sleep 65
+req1:
+<p id="built">2026-12-18T12:55:29.861Z
+x-nextjs-cache: STALE
+req2:
+<p id="built">2026-12-18T12:55:29.861Z
+x-nextjs-cache: HIT
+req3:
+<p id="built">2026-12-18T12:56:39.095Z
+=== api json bytes
+18595
+=== /client html head
+<!DOCTYPE html><html lang="zh-CN"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="script" fetchPriority="low" href="/_next/static/chunks/webpack-100b9e646d9c912e.js"/><script src="/_next/static/chunks/fd9d1056-62aaf4b921c84028.js" async=""></script><script src="/_next/static/chunks/23-6de92bf77c16c86b.js" async=""></script><
+
+# 说明：
+# 1) has_item 是 `grep -c 条目.001` 的结果：0 = HTML 里没有数据（空壳），1 = 有。
+# 2) /client 的 HTML 只有 4,185 B，里面一个 <li> 都没有，只有一个 loading 占位。
+# 3) /isr 的三次请求演示了「先给旧内容、后台重建、重建完才换」：
+#    过期后第 1 次仍返回 12:55:29.861Z（STALE），第 2 次还是旧的（HIT），第 3 次才变成 12:56:39.095Z。
+# 4) /dynamic 每次请求都会重新渲染，两次请求的时间戳不同（12:55:30.725Z → 12:55:33.803Z）。
+# 5) /api/items 的 JSON 是 18,595 B，与 /dynamic 的 51,996 B 差在 HTML 标签与 RSC 载荷。

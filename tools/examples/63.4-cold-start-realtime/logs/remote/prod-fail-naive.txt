@@ -1,0 +1,6 @@
+=== 阶段 B（失败路径一）：GET 再 SET 非原子（QUOTA_MODE=naive，220 个探索候选并发，超时临时放宽到 500ms 防止 1 核机器误降级）===
+naive: requests=220 explore=150 exploit=70 failed=0
+naive: quota_key=rec:quota:29959108 GET=10
+--- 修复后（默认 Lua 原子，同样 500ms 超时）：同一批 220 个候选并发 ---
+lua:   requests=220 explore=10 exploit=210 failed=0
+lua:   quota_key=rec:quota:29959108 GET=10

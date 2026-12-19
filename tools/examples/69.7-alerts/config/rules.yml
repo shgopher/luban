@@ -1,0 +1,18 @@
+groups:
+  - name: iot-alerts
+    rules:
+      - alert: HighTemp
+        expr: iot_device_temp_celsius > 80
+        for: 2s
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.device }} 温度 {{ $value }}℃ 持续 2s"
+
+      - alert: GatewayDown
+        expr: iot_gateway_up == 0
+        for: 1s
+        labels:
+          severity: critical
+        annotations:
+          summary: "网关 {{ $labels.gateway }} 离线"

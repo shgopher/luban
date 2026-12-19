@@ -1,0 +1,11 @@
+审核 5 条消息：pass=1 review=3 reject=1（封禁发送者 1 人）
+  m1 pass（无规则命中）
+  m2 review（命中词:日赚,加我微信）
+  m3 review（命中词:日赚,加我微信）
+  m4 reject（60s 内同文重复 3 次 → 防骚扰拦截并封禁发送者）
+  m5 review（密文不扫明文，仅按举报进入人审）
+举报工单：report-1(m2) → reviewed → 处置=删除内容+禁言24h → 申诉=upheld
+证据链 3 条：h1=4ce3f9c269a9 h2=37e3bf3775e6 h3=4b58d236b39f
+篡改第 2 条记录后校验：在 index=2 发现不一致（链断即证据失效）
+留存 5 条（阈值 180 天）：过期清理 4 条，legal_hold 保留 1 条
+E2EE：ciphertext 消息 1 条，明文扫描跳过 1 条，只保留元数据 hash 与举报入口

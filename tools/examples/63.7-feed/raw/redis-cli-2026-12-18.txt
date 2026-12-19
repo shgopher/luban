@@ -1,0 +1,24 @@
+$ docker exec luban637-redis redis-cli ZADD inbox:u1001 1730000000000 feed:9001
+1
+$ docker exec luban637-redis redis-cli ZADD inbox:u1001 1730000000123 feed:9002
+1
+$ docker exec luban637-redis redis-cli ZREVRANGE inbox:u1001 0 19
+feed:9002
+feed:9001
+$ docker exec luban637-redis redis-cli ZCARD inbox:u1001
+2
+# 再灌 1005 条，看裁剪：
+errors: 0, replies: 1005
+$ docker exec luban637-redis redis-cli ZCARD inbox:u1001
+1005
+$ docker exec luban637-redis redis-cli ZREMRANGEBYRANK inbox:u1001 0 -1001
+5
+$ docker exec luban637-redis redis-cli ZCARD inbox:u1001
+1000
+$ docker exec luban637-redis redis-cli ZRANGE inbox:u1001 0 1 WITHSCORES
+feed:t6
+6
+feed:t7
+7
+$ docker exec luban637-redis redis-cli DEL inbox:u1001
+1

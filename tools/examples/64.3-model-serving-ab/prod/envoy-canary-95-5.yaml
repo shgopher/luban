@@ -1,0 +1,66 @@
+admin:
+  address:
+    socket_address: { address: 0.0.0.0, port_value: 9901 }
+
+static_resources:
+  listeners:
+  - name: model_listener
+    address:
+      socket_address: { address: 0.0.0.0, port_value: 10000 }
+    filter_chains:
+    - filters:
+      - name: envoy.filters.network.http_connection_manager
+        typed_config:
+          "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
+          stat_prefix: model_http
+          route_config:
+            name: model_route
+            virtual_hosts:
+            - name: model
+              domains: ["*"]
+              routes:
+              # 带 x-canary: true 的请求强制进 v2，用于内部验证/定向灰度
+              - match:
+                  prefix: "/"
+                  headers:
+                  - name: x-canary
+                    string_match: { exact: "true" }
+                route:
+                  cluster: model_v2
+              # 默认按权重分流：v1 95%，v2 5%
+              - match: { prefix: "/" }
+                route:
+                  weighted_clusters:
+                    clusters:
+                    - name: model_v1
+                      weight: 95
+                    - name: model_v2
+                      weight: 5
+          http_filters:
+          - name: envoy.filters.http.router
+            typed_config:
+              "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
+
+  clusters:
+  - name: model_v1
+    connect_timeout: 1s
+    type: STRICT_DNS
+    lb_policy: ROUND_ROBIN
+    load_assignment:
+      cluster_name: model_v1
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: model-v1, port_value: 8080 }
+  - name: model_v2
+    connect_timeout: 1s
+    type: STRICT_DNS
+    lb_policy: ROUND_ROBIN
+    load_assignment:
+      cluster_name: model_v2
+      endpoints:
+      - lb_endpoints:
+        - endpoint:
+            address:
+              socket_address: { address: model-v2, port_value: 8080 }

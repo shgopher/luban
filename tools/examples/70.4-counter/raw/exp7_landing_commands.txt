@@ -1,0 +1,32 @@
+# 落地命令真跑（2026-12-18，远程 Ubuntu 24.04 Docker：redis:8.10.2 / mysql:8.4.13 / go1.27.1）
+
+$ redis-cli SETBIT like:bitmap:1:1001 42 1
+0
+$ redis-cli SETBIT like:bitmap:1:1001 43 1
+0
+$ redis-cli GETBIT like:bitmap:1:1001 42
+1
+$ redis-cli BITCOUNT like:bitmap:1:1001
+2
+$ redis-cli MEMORY USAGE like:bitmap:1:1001
+45
+$ redis-cli DEL like:bitmap:1:1001
+1
+
+$ mysql -uroot -proot ch70_4 -e "<DDL like_state + like_counter>"
+--- SHOW CREATE TABLE like_state ---
+*************************** 1. row ***************************
+       Table: like_state
+Create Table: CREATE TABLE `like_state` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `object_id` bigint unsigned NOT NULL,
+  `object_type` tinyint NOT NULL DEFAULT '1',
+  `action` tinyint NOT NULL DEFAULT '1',
+  `state` tinyint NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_object_action` (`user_id`,`object_id`,`object_type`,`action`),
+  KEY `idx_object_state` (`object_id`,`object_type`,`state`)
+) ENGINE=InnoDB AUTO_INCREMENT=2313 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci

@@ -1,0 +1,14 @@
+/* 业务组件：按钮。大部分用 token，但有两处写死色值（治理脚本会数出来） */
+.btn {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid #d1d5db;      /* 写死 #d1d5db：不在 tokens 里 */
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+}
+.btn--danger {
+  background: #dc2626;            /* 写死 #dc2626：明明有 --color-danger */
+  color: var(--color-danger-text);
+}

@@ -12,6 +12,7 @@ import (
 	"math/rand"
 	"net/http"
 	"net/http/httptest"
+	"runtime"
 	"sort"
 	"time"
 )
@@ -145,8 +146,8 @@ func httpRoundtrip(payload []byte) (ms int64, recvBytes int) {
 
 func main() {
 	msgs, convList := buildMsgs()
-	fmt.Printf("环境: macOS 15.6 / Apple M1 / Go 1.27.1; 历史 %d 条消息, %d 个会话; 消息正文 %d 字符\n\n",
-		len(msgs), convs, msgBodyLen)
+	fmt.Printf("环境: %s/%s / %s; 历史 %d 条消息, %d 个会话; 消息正文 %d 字符\n\n",
+		runtime.GOOS, runtime.GOARCH, runtime.Version(), len(msgs), convs, msgBodyLen)
 
 	// ---------- 1) 全量快照：新设备首登 ----------
 	fullBytes, fullEncUs := measure("full", func() any {

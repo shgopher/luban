@@ -14,7 +14,7 @@
 | `fail.sh` | 五条失败路径：端口、通配符、`$SYS` 被拒、报文超限、clientId 互踢 |
 | `auth.sh` | 开密码认证 → 错密码被拒 → 删认证器回退 |
 | `retained-ram.sh` | 保留消息默认 `storage_type=ram`，重启后消失 |
-| `retained-durable.sh` | 另起一台 `storage_type=disc` 的容器（端口 11883），同样动作重启后仍在 |
+| `retained-durable.sh` | 另起一台 `storage_type=disc` 的容器（端口 21883），同样动作重启后仍在 |
 | `teardown.sh` | 停容器、删卷、确认 1883/18083 释放 |
 | `principle/main.go` | 原理版：内存版 broker，`go run .` 即可，不依赖真 broker |
 | `device/main.go` | 生产版 Go 客户端：连接、遗嘱、订阅、发布、持久会话 |
@@ -60,14 +60,14 @@ bash teardown.sh
 ## 会漂的数
 
 - **启动时长**：冷启动到 `emqx_ctl status` 报 started，本机 40 秒左右；1 核机器上首次拉镜像还要另算一分钟。
-- **确认耗时**：`device` 打印的 `确认耗时` 是回环上的 PUBACK 往返，2–6 ms 之间跳；它只用来证明「确实等了一次确认」，不是性能基准。
+- **确认耗时**：`device` 打印的 `确认耗时` 是回环上的 PUBACK 往返，从几百微秒到十几毫秒都会跳（1 核机器忙时更高）；它只用来证明「确实等了一次确认」，不是性能基准。
 - **`uptime` / `current_conn` / `clients list`**：随重启和残留会话变化。`retained-ram.sh` 与 `retained-durable.sh` 各重启一次容器，所以第 6、7 段的数字与前面不同。
-- **端口**：主容器用 1883 / 18083，`retained-durable.sh` 的对照容器用 11883，两者不冲突。
+- **端口**：主容器用 1883 / 18083，`retained-durable.sh` 的对照容器用 21883，两者不冲突。
 
 ## 两个环境注意
 
 1. **共享服务器上的容器可能被外部脚本停掉。** 本次实测期间遇到过容器被 `docker stop`、其他实验容器被 `SIGKILL`（`Exited (137)`）的情况；脚本都按「先 `docker start` 再跑」设计，重跑即可。自己的机器上不会有这个问题。
-2. **`emqx ctl`（空格）在容器里会报 `Node ... not responding to pings`**，同一台机器改用 `emqx_ctl`（下划线）正常。脚本统一用后者。
+2. **容器里 `emqx_ctl` 与 `emqx ctl` 都可正常执行 `status`**（2026-12-18 在 EMQX 5.8.4 上复测）；脚本统一用 `emqx_ctl`（下划线）。
 
 ## 与 43.11 的分工
 

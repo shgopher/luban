@@ -103,13 +103,23 @@ func main() {
 		}
 		fmt.Printf("%-3s 净额 %12s 元\n", m, yuan(net[m]))
 	}
+	payersCnt, recvCnt := 0, 0
+	for _, m := range []string{"A", "B", "C", "D"} {
+		if net[m] < 0 {
+			payersCnt++
+		} else if net[m] > 0 {
+			recvCnt++
+		}
+	}
+	transferCnt := payersCnt + recvCnt
 	fmt.Printf("Σ净额 = %d（清算守恒，必须为 0）\n", sum)
-	fmt.Printf("多边净额：%d 笔划拨，应付合计 %s 元\n\n", multiCnt, yuan(multiAmt))
+	fmt.Printf("多边净额：非零净额账户 %d 个，划拨指令 %d 笔（净付方 %d 笔到清算机构，清算机构 %d 笔给净收方），应付合计 %s 元\n\n",
+		multiCnt, transferCnt, payersCnt, recvCnt, yuan(multiAmt))
 
 	fmt.Println("== 4. 划拨笔数对比（净额结算的价值）==")
 	fmt.Printf("逐笔全额  %2d 笔，资金流 %s 元\n", len(txns), yuan(totalAmt+totalFee))
 	fmt.Printf("双边轧差  %2d 笔，资金流 %s 元\n", bilateralCnt, yuan(bilateralAmt))
-	fmt.Printf("多边净额  %2d 笔，资金流 %s 元\n\n", multiCnt, yuan(multiAmt))
+	fmt.Printf("多边净额  %2d 笔划拨（%d 个非零净额账户），资金流 %s 元\n\n", transferCnt, multiCnt, yuan(multiAmt))
 
 	// 头寸检查：净付方在结算窗口开盘前必须有足额头寸
 	pos := map[string]int64{"A": 800000, "B": 300000, "C": 2000000, "D": 100000}

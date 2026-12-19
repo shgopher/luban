@@ -1,0 +1,13 @@
+=== go version ===
+go version go1.27.1 linux/amd64
+=== gofmt -l . ===
+=== go vet ===
+go vet OK
+=== go run ===
+离线·正常特征 histCTR             AUC = 0.8125
+离线·泄漏特征 finalAmount         AUC = 1.0000
+线上·finalAmount 预测时刻恒为 0    AUC = 0.5000
+
+缺失值口径：某物品 ctr7d 缺失，score = 0.8*ctr + 0.2*price（price=0.5，阈值 0.15）
+  离线填训练均值 0.10 → score=0.18（≥0.15，展示）
+  线上误填 0        → score=0.10（<0.15，不展示）

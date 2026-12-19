@@ -1,0 +1,90 @@
+== 环境 ==
+postgres (PostgreSQL) 16.16
+
+== 通道表（真实本地支付方式与费率样例）==
+br_card|card|BR|BRL|450|30|500000|f
+br_pix|pix|BR|BRL|99|0|1000000|t
+in_card|card|IN|INR|200|0|500000|t
+in_upi|upi|IN|INR|0|0|100000|t
+nl_card_a|card|NL|EUR|140|25|500000|t
+nl_card_b|card|NL|EUR|160|20|500000|t
+nl_ideal|ideal|NL|EUR|30|29|50000|t
+us_card|card|US|USD|290|30|9999999|t
+== 1. 通道选择与费率：荷兰 €49.90 走 iDEAL vs card ==
+nl_ideal
+nl_ideal|44|4946
+nl_card_a
+nl_card_a|95|4895
+== 2. 创建支付单 + 幂等 ==
+pi-nl-1
+psql:<stdin>:22: NOTICE:  幂等命中：idem_key idem-nl-1 已对应 pi-nl-1，不新建
+pi-nl-1
+pi-nl-1|nl_ideal|4990|created
+== 3. 回调：authorized → captured；重复回调忽略；越界迁移被拒 ==
+authorized
+captured
+psql:<stdin>:28: NOTICE:  重复回调已忽略: evt-2
+captured
+psql:<stdin>:29: ERROR:  非法状态迁移: captured 收到 authorized（nl_ideal 单 pi-nl-1）
+CONTEXT:  PL/pgSQL function pay_callback(text,text,text,text) line 25 at RAISE
+== 4. 本地通道停用：巴西 card 无可用通道，pix 可路由 ==
+psql:<stdin>:32: ERROR:  没有可用通道: BR/card/BRL/12000
+CONTEXT:  PL/pgSQL function route_channel(text,text,text,bigint) line 11 at RAISE
+br_pix
+pi-br-1
+authorized
+captured
+== 5. 限额：印度 UPI ₹1500 超单笔上限；₹500 可走 ==
+psql:<stdin>:39: ERROR:  没有可用通道: IN/upi/INR/150000
+CONTEXT:  PL/pgSQL function route_channel(text,text,text,bigint) line 11 at RAISE
+in_upi
+pi-in-1
+authorized
+captured
+== 6. 美国卡支付 + 拒付（结算前登记）==
+pi-us-1
+authorized
+captured
+cb-us-1
+psql:<stdin>:50: ERROR:  duplicate key value violates unique constraint "chargeback_one_open_per_intent"
+DETAIL:  Key (intent_id)=(pi-us-1) already exists.
+CONTEXT:  SQL statement "INSERT INTO chargeback (cb_id, intent_id, amount_cents, fee_cents, status, opened_on)
+  VALUES (p_cb_id, p_intent_id, p_amount, p_fee, 'open', p_on)"
+PL/pgSQL function open_chargeback(text,text,bigint,bigint,date) line 11 at SQL statement
+pi-us-1|cb-us-1|12000|1500|open
+== 7. 结算：BRL → USD（dry-run 然后提交）==
+psql:<stdin>:54: NOTICE:  dry-run: pi-br-1 gross=12000 fee=119 cb=0 net=11881 settle=2187
+1
+1
+
+B-BRL-001|pi-br-1|12000|119|0|11881|2187
+B-BRL-001|BRL|USD|5432100|posted
+== 8. 结算：USD → USD，拒付 13500 抵扣净额 ==
+1
+
+B-USD-001|pi-us-1|25000|755|13500|10745|10745
+== 9. 回滚批次：B-USD-001 reversed，释放支付单后重结 ==
+
+B-USD-001|reversed
+0
+1
+B-USD-002|pi-us-1|10745|10745
+
+== 10. 通道开关可退：停用 nl_card_a → 落 nl_card_b；恢复 → 回 nl_card_a ==
+
+nl_card_b
+
+nl_card_a
+== 11. 失败路径：未 captured 不能拒付 ==
+pi-nl-2
+psql:<stdin>:84: ERROR:  拒付被拒: 支付单 pi-nl-2 当前状态 created，只有 captured 才能拒付
+CONTEXT:  PL/pgSQL function open_chargeback(text,text,bigint,bigint,date) line 9 at RAISE
+== 最终：支付单与结算批次 ==
+pi-br-1|BR|pix|BRL|12000|br_pix|captured
+pi-in-1|IN|upi|INR|50000|in_upi|captured
+pi-nl-1|NL|ideal|EUR|4990|nl_ideal|captured
+pi-nl-2|NL|ideal|EUR|1990|nl_ideal|created
+pi-us-1|US|card|USD|25000|us_card|captured
+B-BRL-001|BRL|USD|5432100|posted
+B-USD-001|USD|USD|1000000|reversed
+B-USD-002|USD|USD|1000000|posted

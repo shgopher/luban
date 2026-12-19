@@ -1,0 +1,55 @@
+### 0. 切到认证配置：allow_anonymous false + password_file + acl_file
+
+### 1. 失败路径一：匿名连接被拒（CONNACK 5）
+$ docker exec luban691-mqtt mosquitto_pub -d -h 127.0.0.1 -t dev/1001/cmd -m x
+Client null sending CONNECT
+Client null received CONNACK (5)
+Connection error: Connection Refused: not authorised.
+Error: The connection was refused.
+rc=5
+
+### 2. 失败路径二：密码错误同样被拒（CONNACK 5）
+$ docker exec luban691-mqtt mosquitto_pub -d -h 127.0.0.1 -u dev1001 -P wrong -t dev/1001/cmd -m x
+Connection error: Connection Refused: not authorised.
+Error: The connection was refused.
+Client null sending CONNECT
+Client null received CONNACK (5)
+rc=5
+
+### 3. 正确凭据可以发布
+$ docker exec luban691-mqtt mosquitto_pub -d -h 127.0.0.1 -u dev1001 -P s3cret -t dev/1001/cmd -m ok
+Client null sending CONNECT
+Client null received CONNACK (0)
+Client null sending PUBLISH (d0, q0, r0, m1, 'dev/1001/cmd', ... (2 bytes))
+Client null sending DISCONNECT
+rc=0
+
+### 4. 失败路径三：ACL 允许 dev/1001/#，但向 dev/2002/cmd 发布，客户端仍拿到 PUBACK（rc=0）
+$ mosquitto_pub -h 127.0.0.1 -u dev1001 -P s3cret -t dev/2002/cmd -m denied -q 1
+rc=0
+$ grep "Denied PUBLISH" /tmp/broker.log | tail -1
+1797588667: Denied PUBLISH from auto-5FCA7B67-BAE0-3EC8-75D2-21885F403D4E (d0, q1, r0, m1, 'dev/2002/cmd', ... (6 bytes))
+
+### 5. 日志对照：同一凭据发到允许的主题，日志里是 Received PUBLISH
+$ mosquitto_pub -h 127.0.0.1 -u dev1001 -P s3cret -t dev/1001/cmd -m allowed -q 1
+rc=0
+$ grep "Received PUBLISH.*dev/1001/cmd" /tmp/broker.log | tail -1
+1797588669: Received PUBLISH from auto-FC7D1D41-E651-E9AE-1EE2-B217E862D389 (d0, q1, r0, m1, 'dev/1001/cmd', ... (7 bytes))
+
+### 6. 失败路径四：ACL 没给 dev1001 读 dev/2002/cmd 的权限——订阅看起来成功，却一条也收不到
+# dev1001 凭据订 dev/2002/cmd，随后 dev2002 往该主题发一条
+$ mosquitto_pub -h 127.0.0.1 -u dev2002 -P s3cret2 -t dev/2002/cmd -m allowed-for-2002 -q 1
+rc=0
+$ cat /tmp/denysub.out
+Timed out
+rc=27
+# 对照：换 dev2002 凭据订阅同一主题，就能收到
+$ cat /tmp/allow.out
+dev/2002/cmd control-ok
+
+### 7. 失败路径五：两台设备用同一个 clientId，后连的触发踢下线
+$ docker exec luban691-mqtt sh -c mosquitto_sub -h 127.0.0.1 -u dev1001 -P s3cret -i dev1001 -t dev/1001/cmd -v -W 2
+Timed out
+rc=27
+$ grep "already connected" /tmp/broker.log | tail -1
+1797588690: Client dev1001 already connected, closing old connection.

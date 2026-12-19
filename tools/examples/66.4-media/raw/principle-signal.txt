@@ -1,0 +1,14 @@
+== 信令输入（按服务端收到顺序）==
+#1  c_1  invite  seq=1  -> CALLING 新通话已创建
+#2  c_1  invite  seq=2  -> CALLING 幂等：返回已有状态，不新建
+#3  c_1  ringing seq=3  -> RINGING 被叫开始振铃
+#4  c_1  answer  seq=4  -> CONNECTING 设备 dev-A 抢答成功
+#5  c_1  answer  seq=5  -> CONNECTING 409 已被 dev-A 接听
+#6  c_1  answer  seq=2  -> CONNECTING 旧 seq 丢弃（已处理 seq=5）
+#7  c_1  hangup  seq=6  -> ENDED 归档，封口
+#8  c_2  invite  seq=1  -> CALLING 新通话已创建
+#9  c_2  ringing seq=2  -> RINGING 被叫开始振铃
+#10 c_2  timeout seq=3  -> ENDED RINGING 超时，自动 cancel
+
+== 最终状态 ==
+通话数=2  c_1=ENDED(hangup, answered_by=dev-A)  c_2=ENDED(ring_timeout)

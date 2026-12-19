@@ -1,0 +1,43 @@
+=== 0) 版本 ===
+go version go1.27.1 linux/arm64
+nginx version: nginx/1.26.3
+=== 1) 首次请求瓦片 z=12 x=3373 y=1550（MISS，回源生成） ===
+HTTP/1.1 200 OK
+Content-Type: image/png
+Cache-Control: public, max-age=86400
+Etag: "4f4cc8b27478fbd5"
+X-Map-Approval-No: GS(2026)1234号
+X-Cache-Status: MISS
+body_bytes=1514 png_magic=89504e470d0a1a0a
+=== 2) 第二次请求同一瓦片（HIT，不回源） ===
+HTTP/1.1 200 OK
+X-Cache-Status: HIT
+stats_after_two={"origin_hits":1,"tiles_generated":1}
+=== 3) 条件请求 If-None-Match → 304 ===
+etag="4f4cc8b27478fbd5"
+HTTP/1.1 304 Not Modified
+X-Cache-Status: HIT
+=== 4) 缓存击穿保护：新瓦片 T2 并发 10 个请求（proxy_cache_lock） ===
+stats_after_10_concurrent={"origin_hits":2,"tiles_generated":2}
+=== 5) 源站宕机：已缓存瓦片仍 HIT（use_stale），未缓存瓦片报错 ===
+stats_before_stop={"origin_hits":2,"tiles_generated":2}
+HTTP/1.1 200 OK
+X-Cache-Status: HIT
+--- 未缓存 T3 请求（无缓存可兜底，返回 5xx，502/504 视上游超时）：
+http_code=504
+=== 6) 源站恢复后，新瓦片重新回源并缓存 ===
+HTTP/1.1 200 OK
+X-Cache-Status: MISS
+HTTP/1.1 200 OK
+X-Cache-Status: HIT
+=== 7) 可退开关：?nocache=1 绕过缓存（BYPASS，用于紧急刷新/回滚） ===
+HTTP/1.1 200 OK
+X-Cache-Status: BYPASS
+=== 8) 矢量瓦片（简化版 JSON，extent=4096） ===
+{"approval_no":"GS(2026)1234号","bbox":[116.455078125,39.97712009843963,116.54296875,40.044437584608566],"extent":4096,"layers":[{"features":[{"coords":[[0,2048],[4096,2048]],"id":1,"type":"LineString"},{"coords":[[2048,0],[2048,4096]],"id":2,"type":"LineString"}],"name":"roads"}],"x":3373,"y":1550,"z":12}
+=== 9) 非法瓦片坐标 → 404 明确错误 ===
+http_code=404
+{"detail":"z须0-22且x,y在0..2^z-1内","error":"invalid tile"}
+
+=== 10) 重启后源站计数（T3 新瓦片 + BYPASS 刷新 T1 + JSON 矢量瓦片 = 3 次回源） ===
+{"origin_hits":3,"tiles_generated":2}

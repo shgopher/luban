@@ -1,0 +1,32 @@
+=== 1) 基本缓存：相同 URL 第一次 MISS，第二次 HIT ===
+GET /data?x=1 (第 1 次)              status=MISS       body=backend-ok /data?x=1 
+GET /data?x=1 (第 2 次)              status=HIT        body=backend-ok /data?x=1 
+=== 2) cache key 含 query string：不同参数是不同缓存对象 ===
+GET /data?x=2                          status=MISS       body=backend-ok /data?x=2 
+=== 3) proxy_cache_bypass：带 X-Bypass 头绕过缓存直连后端 ===
+GET /data?x=1 X-Bypass: 1              status=BYPASS     body=backend-ok /data?x=1 
+=== 4) 后端响应 Cache-Control: no-store：默认不缓存 ===
+GET /no-store (第 1 次)              status=MISS       body=no-store-ok 
+GET /no-store (第 2 次)              status=MISS       body=no-store-ok 
+=== 5) 默认配置下的 Authorization 缓存陷阱 ===
+GET /auth Authorization=Bearer alice   status=MISS       body=auth=Bearer alice 
+GET /auth 无 Authorization（从缓存拿） status=HIT        body=auth=Bearer alice 
+=== 6) proxy_cache_bypass + proxy_no_cache $http_authorization 修复 ===
+GET /sensitive/auth (alice)            status=BYPASS     body=auth=Bearer alice 
+GET /sensitive/auth (bob)              status=BYPASS     body=auth=Bearer bob 
+GET /sensitive/auth (匿名)           status=MISS       body=auth= 
+=== 7) 并发回源：proxy_cache_lock on，8 个并发请求同时 MISS /slow（后端限速约 3s） ===
+8 个并发请求的 X-Cache-Status：
+   7 HIT
+   1 MISS
+--- 后端访问日志统计（截至此刻）---
+   4 /auth
+   2 /data?x=1
+   1 /data?x=2
+   2 /no-store
+   1 /slow?lock=1
+=== 8) 匿名 /sensitive/auth 第二次 HIT（未登录可缓存） ===
+GET /sensitive/auth 匿名第 2 次    status=HIT        body=auth= 
+=== 9) 后端宕机 + 缓存过期：proxy_cache_use_stale 返回 STALE ===
+GET /data?x=3 预热                   status=MISS       body=backend-ok /data?x=3 
+后端停止后、缓存已过期 GET /data?x=3 status=STALE      body=backend-ok /data?x=3 

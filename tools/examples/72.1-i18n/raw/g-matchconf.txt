@@ -1,0 +1,24 @@
+# env: Docker golang:1.27.1-bookworm / linux/arm64 / 2026-12-18
+# cmd: go run ./cmd/matchconf
+## 朴素写法：matcher.Match(tags...) 一次判完
+header	parsed	q	matched	idx	confidence	supported[idx]
+"zh-Hant-HK"	[zh-Hant-HK]	[1]	zh-Hant-u-rg-hkzzzz	2	High	zh-Hant
+"zh-Hant-HK,zh;q=0.8"	[zh-Hant-HK zh]	[1 0.8]	zh-Hans	1	Exact	zh-Hans
+"zh-TW,zh;q=0.8"	[zh-TW zh]	[1 0.8]	zh-Hant-u-rg-twzzzz	2	Exact	zh-Hant
+"zh-CN,zh;q=0.9,en;q=0.8"	[zh-CN zh en]	[1 0.9 0.8]	zh-Hans-u-rg-cnzzzz	1	Exact	zh-Hans
+"sr-Cyrl-RS"	[sr-Cyrl-RS]	[1]	sr-Latn-u-rg-rszzzz	3	Low	sr-Latn
+"pt-PT"	[pt-PT]	[1]	pt-BR-u-rg-ptzzzz	12	High	pt-BR
+"es-ES,es;q=0.9"	[es-ES es]	[1 0.9]	es-419-u-rg-eszzzz	4	High	es-419
+"en-US;q=0,fr;q=0.9"	[fr]	[0.9]	fr	6	Exact	fr
+"xx-YY,zh-Hans;q=0.5"	[]	[]	en	0	No	en
+
+## 修法：逐条 Match，只认 Exact / High；都不认就回落默认包
+"zh-Hant-HK"	-> zh-Hant (置信度 High)
+"zh-Hant-HK,zh;q=0.8"	-> zh-Hant (置信度 High)
+"zh-TW,zh;q=0.8"	-> zh-Hant (置信度 Exact)
+"zh-CN,zh;q=0.9,en;q=0.8"	-> zh-Hans (置信度 Exact)
+"sr-Cyrl-RS"	-> en (置信度 No)
+"pt-PT"	-> pt-BR (置信度 High)
+"es-ES,es;q=0.9"	-> es-419 (置信度 High)
+"en-US;q=0,fr;q=0.9"	-> fr (置信度 Exact)
+"xx-YY,zh-Hans;q=0.5"	-> en (置信度 No)

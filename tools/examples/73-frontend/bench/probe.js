@@ -5,10 +5,13 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+// Linux / 容器里把 T73_CHROME 指向 chrome 可执行文件即可，其余不用改
+const CHROME = process.env.T73_CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const PORT = Number(process.env.T73_PORT || 9400 + Math.floor(Math.random()*200));
 const HTTP_PORT = Number(process.env.T73_HTTP || 18000 + Math.floor(Math.random()*500));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 慢机器（1 核容器）上 CDP 单条命令可能超过 20 s，可用 T73_RPC_TIMEOUT 放大
+const RPC_TIMEOUT = Number(process.env.T73_RPC_TIMEOUT || 20000);
 
 function startServer(root) {
   const types = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.css': 'text/css' };
@@ -54,14 +57,15 @@ async function connect() {
   });
   const send = (method, params = {}) => new Promise((res, rej) => {
     const i = ++id;
-    const t = setTimeout(() => { pending.delete(i); rej(new Error(method + ' 超时')); }, 20000);
+    const t = setTimeout(() => { pending.delete(i); rej(new Error(method + ' 超时')); }, RPC_TIMEOUT);
     pending.set(i, m => { clearTimeout(t); m.error ? rej(new Error(method + ': ' + m.error.message)) : res(m.result); });
     ws.send(JSON.stringify({ id: i, method, params }));
   });
   return { ws, send };
 }
 
-async function measureOnce(send, url, { throttle, cpu = 1, waitMs = 2000 }) {
+const WAIT_MS = Number(process.env.T73_WAIT || 2000);   // 慢机器/慢网络下要等更久才有 mark
+async function measureOnce(send, url, { throttle, cpu = 1, waitMs = WAIT_MS }) {
   await send('Network.setCacheDisabled', { cacheDisabled: true });
   if (throttle) {
     await send('Network.emulateNetworkConditions', {

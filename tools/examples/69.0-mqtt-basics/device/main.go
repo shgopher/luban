@@ -66,9 +66,11 @@ func main() {
 			*id, len(*payload), *topic, *qos, time.Since(start).Round(time.Microsecond))
 
 	case "sub":
+		// 回调可能在 Subscribe 返回前就被触发，先放进 channel，
+		// 等 SUBACK 打印完再按顺序消费，保证不同重跑的输出顺序一致。
+		msgs := make(chan mqtt.Message, 128)
 		t := c.Subscribe(*topic, byte(*qos), func(_ mqtt.Client, m mqtt.Message) {
-			got++
-			fmt.Printf("[%s] recv %s = %q (qos=%d dup=%v)\n", *id, m.Topic(), m.Payload(), m.Qos(), m.Duplicate())
+			msgs <- m
 		})
 		t.Wait()
 		if err := t.Error(); err != nil {
@@ -76,7 +78,17 @@ func main() {
 			os.Exit(1)
 		}
 		fmt.Printf("[%s] subscribed %s qos=%d\n", *id, *topic, *qos)
-		time.Sleep(*idle)
+		deadline := time.After(*idle)
+	loop:
+		for {
+			select {
+			case m := <-msgs:
+				got++
+				fmt.Printf("[%s] recv %s = %q (qos=%d dup=%v)\n", *id, m.Topic(), m.Payload(), m.Qos(), m.Duplicate())
+			case <-deadline:
+				break loop
+			}
+		}
 		fmt.Printf("[%s] 结束，共收到 %d 条\n", *id, got)
 	}
 }

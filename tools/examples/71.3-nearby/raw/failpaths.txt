@@ -1,0 +1,54 @@
+# 失败路径实测：内存写满（OOM）与实例不可达（降级）
+# 环境：linux/arm64 / go1.27.1 / Redis 8.10.2 @127.0.0.1:16393（Docker Desktop，宿主 8 核 arm64）
+# 日期：2026-12-18
+
+## 0. 准备：geo:demo 四个点（与生产版同一批数据）
+4
+
+## 1. 正常路径：cmd/degrade 打真 Redis
+① GEO 查询成功（耗时 2ms），返回 3 条
+   第 1 名 u:1001  0.1 m
+   第 2 名 u:1002  598.9 m
+   第 3 名 u:1003  1102.4 m
+② 本次结果刷新快照，供降级时使用
+
+## 2. 失败路径一：maxmemory 调到 1 MB + noeviction，写满后 GEOADD 的回显
+OK
+OK
+-- 用 --pipe 灌 200000 个点，直到 OOM（redis-cli 自己统计错误数）
+-- 报 OOM 的条数：200000
+-- 报错原文（每一条都一样）：OOM command not allowed when used memory > 'maxmemory'.
+Last reply received from server.
+errors: 200000, replies: 200000
+-- 单条 GEOADD 的回显（应用要认的就是这一句）：
+OOM command not allowed when used memory > 'maxmemory'.
+
+-- 同一时刻的读路径：GEOSEARCH 照常返回（maxmemory 只拒写，不拒读）：
+u:1001
+0.0570
+u:1002
+598.9367
+u:1003
+1102.4359
+-- INFO memory 关键行：
+used_memory_human:1.66M
+maxmemory_human:1.00M
+maxmemory_policy:noeviction
+-- 清理并恢复 maxmemory=0：
+0
+
+## 3. 失败路径二：实例不可达（docker pause 模拟网络分区），cmd/degrade 走降级
+-- 已 pause redis713local（连接建得上但读不回）
+① GEO 查询失败（耗时 422ms）：i/o timeout
+② 降级：返回上次快照 3 条，标记 degraded=true（快照龄 42 s）
+   第 1 名 u:1001  0.0 m
+   第 2 名 u:1002  767.5 m
+   第 3 名 u:1003  1311.4 m
+③ 同时上报告警：geo_unavailable=1，并把「附近暂时不可用」透传给客户端
+-- 已 unpause redis713local
+-- 恢复后再跑一次，快照被新结果覆盖：
+① GEO 查询成功（耗时 2ms），返回 3 条
+   第 1 名 u:1001  0.1 m
+   第 2 名 u:1002  598.9 m
+   第 3 名 u:1003  1102.4 m
+② 本次结果刷新快照，供降级时使用

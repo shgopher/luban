@@ -1,0 +1,6 @@
+# 62.4 生产版镜像：官方 Flink 1.18.1 + Kafka SQL 连接器 3.0.2-1.18
+# 构建前先在同一目录下载连接器：
+#   curl -fSL -O https://repo1.maven.org/maven2/org/apache/flink/flink-sql-connector-kafka/3.0.2-1.18/flink-sql-connector-kafka-3.0.2-1.18.jar
+#   docker build -f Dockerfile.flink -t luban624-flink:1.18.1 .
+FROM flink:1.18.1-scala_2.12-java11
+COPY flink-sql-connector-kafka-3.0.2-1.18.jar /opt/flink/lib/

@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="780" viewBox="0 0 1000 780" role="img" aria-labelledby="title desc">
+  <title id="title">第 68 章 风控：六节如何连成一条决策线</title>
+  <desc id="desc">六节关系：68.1 风控系统架构给出六段流水线、时延预算与失败策略；68.2 规则引擎把规则从代码里拆出，按优先级短路并支持版本回滚；68.3 实时特征与决策管住窗口口径、特征穿越与训练线上一致；68.4 名单与画像区分确定事实与概率标签；68.5 设备指纹用相似度把设备连成团伙线索；68.6 误杀与漏杀的权衡按成本选阈值与处置档位。每格标出可在六道决策程序里复算的数字：手算 100.7→78.7ms、检查 R1→R3 命中 reject、窗口 5 笔 1500 元、4 条名单请求、4 台设备聚成 2 簇、4 档阈值最低成本 0.50 为 80 元。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; }
+      .top { fill: #eef2ff; stroke: #a5b4fc; stroke-width: 1.5; }
+      .num { fill: #4338ca; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 22px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="780" rx="14"/>
+  <text class="t" x="24" y="40">第 68 章 风控：六节如何连成一条决策线</text>
+  <text class="st" x="24" y="64">先判得动（68.1 → 68.2 → 68.3），再判得准（68.4 → 68.5 → 68.6）；每格一个可在“六道决策”里复算的数</text>
+
+  <rect class="top" x="20" y="82" width="960" height="56" rx="10"/>
+  <text class="head" x="38" y="106">主线：一笔操作来了，在时延预算内决定放行、拒绝还是转人工复核；错了要算得清代价</text>
+  <text class="body" x="38" y="126">六节各留一行可对拍的结果（与 68.1–68.6 每节原理版同一组输入）；对不上以该节原理版原始回显为准</text>
+
+  <!-- Row 1：怎么判 -->
+  <g>
+    <rect class="card" x="20" y="160" width="300" height="236" rx="10"/>
+    <text class="num" x="36" y="184">68.1 · 风控系统架构</text>
+    <text class="head" x="36" y="208">六段流水线 + 时延预算</text>
+    <text class="body" x="36" y="232">采集 → 名单 → 特征 → 规则 → 模型 → 处置</text>
+    <text class="body" x="36" y="254">登录挂了 fail-open，交易按金额分级</text>
+    <text class="body" x="36" y="276">每段设 deadline，超时走降级路径</text>
+    <text class="numtext" x="36" y="304">手算：无 deadline 100.7ms → 分段 78.7ms</text>
+    <text class="body" x="36" y="330">固定 7.0 + 3.1 + 1.4 + 4.2 + (60.0 + 3.0)</text>
+    <text class="body" x="36" y="356">六段静态 P99 合计 47ms ≤ 100ms 预算</text>
+  </g>
+  <line class="line" x1="324" y1="278" x2="352" y2="278"/>
+
+  <g>
+    <rect class="card" x="360" y="160" width="280" height="236" rx="10"/>
+    <text class="num" x="376" y="184">68.2 · 规则引擎</text>
+    <text class="head" x="376" y="208">优先级 + 短路 + 版本</text>
+    <text class="body" x="376" y="232">规则是数据，按优先级排序再匹配</text>
+    <text class="body" x="376" y="254">命中即短路，并留下命中记录</text>
+    <text class="body" x="376" y="276">热更新、影子、灰度、回滚</text>
+    <text class="numtext" x="376" y="304">请求 60000 元新设备：检查 R1 → R3</text>
+    <text class="body" x="376" y="330">R3 单笔超限命中 → reject，短路</text>
+    <text class="body" x="376" y="356">R4 条件也成立，但不再检查</text>
+  </g>
+  <line class="line" x1="644" y1="278" x2="672" y2="278"/>
+
+  <g>
+    <rect class="card" x="680" y="160" width="300" height="236" rx="10"/>
+    <text class="num" x="696" y="184">68.3 · 实时特征与决策</text>
+    <text class="head" x="696" y="208">窗口口径 + 训练线上一致</text>
+    <text class="body" x="696" y="232">离线 / 近线 / 实时三档特征</text>
+    <text class="body" x="696" y="254">事件时间，不能把未来事件算进窗口</text>
+    <text class="body" x="696" y="276">离线 AUC 0.88 → 上线拦截率掉一半</text>
+    <text class="numtext" x="696" y="304">窗口 [0,300]：笔数 5、金额 1500</text>
+    <text class="body" x="696" y="330">漏 ts≤now：6 笔 2400；左开区间：4 笔 1400</text>
+    <text class="body" x="696" y="356">消融：实时档 +0.014 AUC / +1.8pp 拦截</text>
+  </g>
+
+  <line class="line" x1="830" y1="400" x2="830" y2="436"/>
+
+  <!-- Row 2：判得准不准 -->
+  <g>
+    <rect class="card" x="20" y="440" width="300" height="240" rx="10"/>
+    <text class="num" x="36" y="464">68.6 · 误杀与漏杀的权衡</text>
+    <text class="head" x="36" y="488">按成本选阈值，再调处置</text>
+    <text class="body" x="36" y="512">成本 = 误杀数×20 + 漏杀数×300</text>
+    <text class="body" x="36" y="534">准确率更高不等于总成本更低</text>
+    <text class="body" x="36" y="556">拒绝可改成验证 / 降额 / 复核</text>
+    <text class="numtext" x="36" y="584">10 样本：t=0.50 成本 80 最低</text>
+    <text class="body" x="36" y="610">t=0.90 通过率 100% 但成本 600</text>
+    <text class="body" x="36" y="636">生产：Redis 存版本化阈值，一条 SET 回滚</text>
+  </g>
+  <line class="line" x1="324" y1="560" x2="352" y2="560"/>
+
+  <g>
+    <rect class="card" x="360" y="440" width="280" height="240" rx="10"/>
+    <text class="num" x="376" y="464">68.5 · 设备指纹</text>
+    <text class="head" x="376" y="488">相似度 + 团伙线索</text>
+    <text class="body" x="376" y="512">稳定性 vs 区分度，指纹不是身份证</text>
+    <text class="body" x="376" y="534">信号两两 Jaccard 相似度 ≥ 0.60 连边</text>
+    <text class="body" x="376" y="556">并查集把连通的设备归成一簇</text>
+    <text class="numtext" x="376" y="584">4 台设备 6 对：d1-d2 0.83、d2-d4 0.67</text>
+    <text class="body" x="376" y="610">聚簇：簇1 = d1 d2 d4，簇2 = d3</text>
+    <text class="body" x="376" y="636">生产：同指纹 10 分钟 4 账号转灰名单</text>
+  </g>
+  <line class="line" x1="644" y1="560" x2="672" y2="560"/>
+
+  <g>
+    <rect class="card" x="680" y="440" width="300" height="240" rx="10"/>
+    <text class="num" x="696" y="464">68.4 · 名单与画像</text>
+    <text class="head" x="696" y="488">名单怕错，画像怕旧</text>
+    <text class="body" x="696" y="512">黑 / 白 / 灰名单，命中短路，到期退场</text>
+    <text class="body" x="696" y="534">画像带口径、更新时间与过期机制</text>
+    <text class="body" x="696" y="556">布隆过滤器省内存，但会假阳性</text>
+    <text class="numtext" x="696" y="584">4 条请求：黑拒、白放、灰降额、过期进规则</text>
+    <text class="body" x="696" y="610">10 万名单：布隆 117KB、假阳性 89 次</text>
+    <text class="body" x="696" y="636">布隆命中只能当“可能”，必须回源确认</text>
+  </g>
+
+  <text class="note" x="24" y="716">读法：六节里每节都先给一个现场，再给一组手算 / 可跑代码，最后交代它的代价和边界；</text>
+  <text class="note" x="24" y="738">这六格不是并列的六个工具，而是一条从“怎么判”到“判得准不准”的决策线。</text>
+</svg>

@@ -12,7 +12,9 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
+	"runtime"
 	"s703/internal/geoform"
+	"strings"
 )
 
 type trackUser struct {
@@ -24,9 +26,25 @@ type trackUser struct {
 	segmentStart int
 }
 
+// serverVersion 读目标实例的 redis_version，让 raw 里的环境行自证来源。
+func serverVersion() string {
+	rdb := redis.NewClient(&redis.Options{Addr: "127.0.0.1:16393", MaxRetries: 0})
+	defer rdb.Close()
+	info, err := rdb.Do(context.Background(), "INFO", "server").Text()
+	if err != nil {
+		return "unavailable"
+	}
+	for _, line := range strings.Split(info, "\n") {
+		if strings.HasPrefix(line, "redis_version:") {
+			return strings.TrimSpace(strings.TrimPrefix(line, "redis_version:"))
+		}
+	}
+	return "unknown"
+}
+
 func main() {
 	fmt.Println("# 实测 E：位置写放大与降频（5 s 前台 / 30 s 后台）")
-	fmt.Println("# 环境：macOS arm64 / Apple M1 / Go 1.27.1 / Redis 8.10.2 @127.0.0.1:16393 / 2026-11-21")
+	fmt.Printf("# 环境：%s/%s / %s / Redis %s @127.0.0.1:16393 / %s\n", runtime.GOOS, runtime.GOARCH, runtime.Version(), serverVersion(), time.Now().Format("2006-01-02"))
 	fmt.Println()
 
 	// ---------- 写入轨迹仿真 ----------
@@ -153,31 +171,56 @@ func main() {
 	}
 
 	// ---------- Redis GEOADD 吞吐实测 ----------
-	fmt.Println("\n## 本机 Redis GEOADD 吞吐（单连接、pipeline 批量 5 000）")
-	for _, batch := range []int{1000, 5000} {
+	// 三种写法都测：pipeline 批量 1000 / 5000，以及不 pipeline（一条一个 RTT）。
+	// 外推只用本程序当场测出的数字，不引用别的程序的结论，避免两次运行混着算。
+	fmt.Println("\n## 本机 Redis GEOADD 吞吐（单连接）")
+	tp := map[string]float64{}
+	for _, c := range []struct {
+		name  string
+		batch int // 0 表示不 pipeline
+		n     int
+	}{
+		{"pipeline 批量 1 000", 1000, 200000},
+		{"pipeline 批量 5 000", 5000, 200000},
+		{"不 pipeline（一条一个 RTT）", 0, 2000},
+	} {
 		rdb := redis.NewClient(&redis.Options{Addr: "127.0.0.1:16393", PoolSize: 4})
 		ctx := context.Background()
 		_ = rdb.Del(ctx, "wa:bench").Err()
-		const n = 200000
+		loc := func(k int) *redis.GeoLocation {
+			return &redis.GeoLocation{
+				Name:      fmt.Sprintf("b%07d", k),
+				Latitude:  39.9 + float64(k%1000)*0.0001,
+				Longitude: 116.4 + float64(k%997)*0.0001,
+			}
+		}
 		start := time.Now()
-		for i := 0; i < n; i += batch {
-			j := i + batch
-			if j > n {
-				j = n
+		if c.batch == 0 {
+			for k := 0; k < c.n; k++ {
+				if err := rdb.GeoAdd(ctx, "wa:bench", loc(k)).Err(); err != nil {
+					panic(err)
+				}
 			}
-			pipe := rdb.Pipeline()
-			for k := i; k < j; k++ {
-				lat := 39.9 + float64(k%1000)*0.0001
-				lng := 116.4 + float64(k%997)*0.0001
-				pipe.GeoAdd(ctx, "wa:bench", &redis.GeoLocation{Name: fmt.Sprintf("b%07d", k), Longitude: lng, Latitude: lat})
-			}
-			if _, err := pipe.Exec(ctx); err != nil {
-				panic(err)
+		} else {
+			for i := 0; i < c.n; i += c.batch {
+				j := i + c.batch
+				if j > c.n {
+					j = c.n
+				}
+				pipe := rdb.Pipeline()
+				for k := i; k < j; k++ {
+					pipe.GeoAdd(ctx, "wa:bench", loc(k))
+				}
+				if _, err := pipe.Exec(ctx); err != nil {
+					panic(err)
+				}
 			}
 		}
 		d := time.Since(start)
-		fmt.Printf("- batch=%d：%d 条 GEOADD 用时 %v → %.0f 条/秒（%.2f µs/条）\n",
-			batch, n, d.Round(time.Millisecond), float64(n)/d.Seconds(), d.Seconds()*1e6/float64(n))
+		per := float64(c.n) / d.Seconds()
+		tp[c.name] = per
+		fmt.Printf("- %s：%d 条 GEOADD 用时 %v → %.0f 条/秒（%.2f µs/条）\n",
+			c.name, c.n, d.Round(time.Millisecond), per, d.Seconds()*1e6/float64(c.n))
 		_ = rdb.Del(ctx, "wa:bench").Err()
 		rdb.Close()
 	}
@@ -188,15 +231,10 @@ func main() {
 	reducedQPS := fullQPS * float64(totalW5) / float64(totalFixes)
 	fmt.Printf("推导链：100 万在线 ÷ 5 s = %s 次/s（全量）→ × %.2f%%（5 m 降频后）= %s 写/s\n",
 		fmtInt(int64(fullQPS)), float64(totalW5)/float64(totalFixes)*100, fmtInt(int64(reducedQPS)))
-	for _, c := range []struct {
-		label string
-		per   float64
-	}{
-		{"1M 单 key 写入时实测 247,705 条/s", 247705},
-		{"200k 条空载 pipeline(5000) 实测 431,680 条/s", 431680},
-	} {
-		fmt.Printf("按「%s」外推：全量 %.2f 个实例、降频后 %.2f 个实例（未计查询/网络/主从/CPU 竞争，属下限）\n",
-			c.label, fullQPS/c.per, reducedQPS/c.per)
+	for _, name := range []string{"pipeline 批量 5 000", "pipeline 批量 1 000", "不 pipeline（一条一个 RTT）"} {
+		per := tp[name]
+		fmt.Printf("按「本机 %s：%s 条/秒」外推：全量 %.2f 个实例、降频后 %.2f 个实例（未计查询/网络/主从/CPU 竞争，属下限）\n",
+			name, fmtInt(int64(per)), fullQPS/per, reducedQPS/per)
 	}
 }
 
@@ -215,9 +253,9 @@ func pickSpeed(rng *rand.Rand) float64 {
 }
 
 type band struct {
-	name       string
-	minKmh     float64
-	maxKmh     float64
+	name      string
+	minKmh    float64
+	maxKmh    float64
 	fixes, w5 int
 }
 

@@ -1,30 +1,145 @@
-== 1. 逐笔比对（内部账 vs 渠道账单）==
-P01 一致：100.00 元 SUCCESS
-P02 状态不一致：内部 SUCCESS、渠道 REFUND → 以渠道为准补状态
-P03 金额不一致：内部 2000.00、渠道 1800.00（内部多记 200.00）→ 差额入损溢
-P04 一致：50.00 元 SUCCESS
-P05 短款：内部 88.00 元、渠道无此笔 → 查渠道状态，未受理则冲正
-P06 长款：渠道 300.00 元、内部无此笔 → 按渠道流水补单
-差异合计：长款 1、短款 1、金额 1、状态 1
+== 0. 环境 ==
+PostgreSQL: 16.16
+Go: go version go1.27.1 linux/amd64
 
-== 2. 系统自动生成的差错处理凭证（每张都必须借贷相等）==
-CZ101 退款补记 P02         借 2001 / 贷 1002  250.00 元
-CZ102 金额差冲正 P03        借 2001 / 贷 1002  200.00 元
-CZ103 短款冲正 P05         借 2001 / 贷 1002  88.00 元
-CZ104 长款补单 P06         借 1002 / 贷 2002  300.00 元
-凭证合计：借 838.00 = 贷 838.00 → 差异 0.00
+== 1. 建表并灌入 2026-12-17 数据 ==
+NOTICE:  table "voucher_entry" does not exist, skipping
+NOTICE:  table "voucher" does not exist, skipping
+NOTICE:  table "suspense_task" does not exist, skipping
+NOTICE:  table "recon_run" does not exist, skipping
+NOTICE:  table "gl_check" does not exist, skipping
+NOTICE:  table "channel_bill" does not exist, skipping
+NOTICE:  table "platform_txn" does not exist, skipping
+platform_txn=5
+channel_bill=5
 
-== 3. 总分核对（总账 2001 客户存款 vs 明细账户合计）==
-总账余额 1000.00 元
-明细合计 999.99 元
-差额     0.01 元
-差额挂账：借 2001 0.01 / 贷 5002 待处理损益 0.01（次日核销）
-挂账后校验：明细 999.99 + 挂账 0.01 = 总账 1000.00 → true
+== 2. 原理版（Go 标准库，不连数据库）==
+== 1. 逐笔判定（内部账 vs 渠道账单）==
+P01 一致
+P02 状态不一致：内部 SUCCESS、渠道 REFUND → 退款冲正
+P03 金额不一致：内部多记 200.00 → 差额冲正
+P04 一致
+P05 短款：内部 88.00、渠道无此笔 → 先查渠道，未受理再冲正（待核查）
+P06 长款：渠道 300.00、内部无此笔 → 按渠道流水补账
 
-== 4. 差错处理时限（经验值）==
-T+1 03:00 日终对账完成，差异写入挂账池（带原流水号与差异类型）
-T+1 06:00 自动核查：查渠道单、查回调日志、查计费规则
-T+1 12:00 自动核查不通过的转人工，双人复核
-T+1 18:00 账务动作完成：补单/冲正/确认无差异
-T+3       核销完成：差异清零或转入已批准挂账
-T+7       复盘：同类差异是否重复出现，修上游根因
+== 2. 总分核对（总账 2001 vs 明细合计）==
+总账 1000.00，明细 999.99，差额 0.01 → 挂账：借 2001 / 贷 5002
+
+== 3. 自动生成的差错凭证（每张借贷相等）==
+CZ-P02-STATUS STATUS_REFUND    借 2001 / 贷 1002  250.00 元
+CZ-P03-AMT AMT_OVER         借 2001 / 贷 1002  200.00 元
+CZ-P06-LONG LONG_MISSING     借 1002 / 贷 2002  300.00 元
+CZ-GL2001 GL_SUBLEDGER_DIFF 借 2001 / 贷 5002  0.01 元
+凭证合计：借 750.01 = 贷 750.01 → 差异 0.00
+
+== 3. 生产版 dry-run（DRY_RUN=1，只打印计划）==
+== 逐笔与总分比对计划 ==
+逐笔：一致 2，差异 4；总分差异 1
+  CZ-P02-STATUS    STATUS_REFUND    借 2001 250.00；贷 1002 250.00
+  CZ-P03-AMT       AMT_OVER         借 2001 200.00；贷 1002 200.00
+  CZ-P06-LONG      LONG_MISSING     借 1002 300.00；贷 2002 300.00
+  CZ-GL2001        GL_SUBLEDGER_DIFF 借 2001 0.01；贷 5002 0.01
+  TASK-P05         SHORT_CHECK      88.00 元，责任人 clearing-oncall，到期 2026-12-18
+  TASK-GL2001      GL_DIFF          0.01 元，责任人 finance-ops，到期 2026-12-18
+
+DRY-RUN：计划新增凭证 4（已存在 0），计划新增工单 2（已存在 0）；未写库
+
+库内状态：voucher=0 voucher_entry=0 suspense_task=0 recon_run=0
+借贷校验：借 0.00 = 贷 0.00 → 差异 0.00
+dry-run 后 voucher=0
+dry-run 后 voucher_entry=0
+dry-run 后 suspense_task=0
+
+== 4. 生产版正式运行：窗口 2026-12-17 ==
+== 逐笔与总分比对计划 ==
+逐笔：一致 2，差异 4；总分差异 1
+  CZ-P02-STATUS    STATUS_REFUND    借 2001 250.00；贷 1002 250.00
+  CZ-P03-AMT       AMT_OVER         借 2001 200.00；贷 1002 200.00
+  CZ-P06-LONG      LONG_MISSING     借 1002 300.00；贷 2002 300.00
+  CZ-GL2001        GL_SUBLEDGER_DIFF 借 2001 0.01；贷 5002 0.01
+  TASK-P05         SHORT_CHECK      88.00 元，责任人 clearing-oncall，到期 2026-12-18
+  TASK-GL2001      GL_DIFF          0.01 元，责任人 finance-ops，到期 2026-12-18
+
+本次运行：新增凭证 4，已存在 0；新增工单 2，已存在 0
+
+库内状态：voucher=4 voucher_entry=8 suspense_task=2 recon_run=1
+借贷校验：借 750.01 = 贷 750.01 → 差异 0.00
+  CZ-GL2001 GL_SUBLEDGER_DIFF 原凭证 GL-2001-2026-12-17
+    借 2001 0.01
+    贷 5002 0.01
+  CZ-P02-STATUS STATUS_REFUND    原凭证 ORIG-P02
+    借 2001 250.00
+    贷 1002 250.00
+  CZ-P03-AMT AMT_OVER         原凭证 ORIG-P03
+    借 2001 200.00
+    贷 1002 200.00
+  CZ-P06-LONG LONG_MISSING     原凭证 -
+    借 1002 300.00
+    贷 2002 300.00
+
+== 5. 同一窗口重跑（幂等）==
+== 逐笔与总分比对计划 ==
+逐笔：一致 2，差异 4；总分差异 1
+  CZ-P02-STATUS    STATUS_REFUND    借 2001 250.00；贷 1002 250.00
+  CZ-P03-AMT       AMT_OVER         借 2001 200.00；贷 1002 200.00
+  CZ-P06-LONG      LONG_MISSING     借 1002 300.00；贷 2002 300.00
+  CZ-GL2001        GL_SUBLEDGER_DIFF 借 2001 0.01；贷 5002 0.01
+  TASK-P05         SHORT_CHECK      88.00 元，责任人 clearing-oncall，到期 2026-12-18
+  TASK-GL2001      GL_DIFF          0.01 元，责任人 finance-ops，到期 2026-12-18
+
+本次运行：新增凭证 0，已存在 4；新增工单 0，已存在 2
+
+库内状态：voucher=4 voucher_entry=8 suspense_task=2 recon_run=2
+借贷校验：借 750.01 = 贷 750.01 → 差异 0.00
+  CZ-GL2001 GL_SUBLEDGER_DIFF 原凭证 GL-2001-2026-12-17
+    借 2001 0.01
+    贷 5002 0.01
+  CZ-P02-STATUS STATUS_REFUND    原凭证 ORIG-P02
+    借 2001 250.00
+    贷 1002 250.00
+  CZ-P03-AMT AMT_OVER         原凭证 ORIG-P03
+    借 2001 200.00
+    贷 1002 200.00
+  CZ-P06-LONG LONG_MISSING     原凭证 -
+    借 1002 300.00
+    贷 2002 300.00
+
+== 6. 失败路径 1：渠道账单重复投递 ==
+ERROR:  duplicate key value violates unique constraint "channel_bill_pkey"
+DETAIL:  Key (trade_no)=(P06) already exists.
+直接插入退出码=1（预期非 0）
+重投后 channel_bill=5
+
+== 7. 失败路径 2：借贷不平衡凭证在 COMMIT 被拒 ==
+BEGIN
+INSERT 0 1
+INSERT 0 1
+ERROR:  voucher CZ-BAD unbalanced: debit=100 credit=0
+CONTEXT:  PL/pgSQL function check_voucher_balanced() line 13 at RAISE
+COMMIT 退出码=3（预期非 0）
+CZ-BAD 残留凭证=0
+凭证总行数=8
+
+== 8. 收尾状态 ==
+  voucher_no   |    cause_code     |   origin_voucher   
+---------------+-------------------+--------------------
+ CZ-GL2001     | GL_SUBLEDGER_DIFF | GL-2001-2026-12-17
+ CZ-P02-STATUS | STATUS_REFUND     | ORIG-P02
+ CZ-P03-AMT    | AMT_OVER          | ORIG-P03
+ CZ-P06-LONG   | LONG_MISSING      | 
+(4 rows)
+
+   task_id   | trade_no |    kind     | amount_cents |      owner      |  due_date  | status 
+-------------+----------+-------------+--------------+-----------------+------------+--------
+ TASK-GL2001 | 2001     | GL_DIFF     |            1 | finance-ops     | 2026-12-18 | OPEN
+ TASK-P05    | P05      | SHORT_CHECK |         8800 | clearing-oncall | 2026-12-18 | OPEN
+(2 rows)
+
+ run_id | window_date | matched_cnt | diff_cnt | new_voucher_cnt | existing_voucher_cnt | new_task_cnt | existing_task_cnt 
+--------+-------------+-------------+----------+-----------------+----------------------+--------------+-------------------
+      1 | 2026-12-17  |           2 |        5 |               4 |                    0 |            2 |                 0
+      2 | 2026-12-17  |           2 |        5 |               0 |                    4 |            0 |                 2
+(2 rows)
+
+
+容器 luban763-pg 已在退出时清理。

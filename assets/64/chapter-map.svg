@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" viewBox="0 0 1000 900" role="img" aria-labelledby="title desc">
+  <title id="title">第 64 章 机器学习系统：十一节如何连成一条模型上线链路</title>
+  <desc id="desc">第 64 章十一节的关系：64.0 向量库上手、64.1 特征平台、64.2 训练与推理架构、64.3 模型服务与 A/B、64.4 模型版本与回滚、64.5 分布式训练、64.6 向量检索与 RAG、64.7 Transformer 与大模型推理、64.8 Agent Harness、64.9 大模型评测与护栏、64.10 多 Agent 编排；每格列出该节一个可在概论十笔账里复算的数字。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .bg { fill: #f8fafc; }
+      .card { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 10; }
+      .num { fill: #1d4ed8; font: 700 13px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .head { fill: #0f172a; font: 700 15px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .body { fill: #334155; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .numtext { fill: #b45309; font: 700 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .t { fill: #0f172a; font: 700 23px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .st { fill: #64748b; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+      .line { stroke: #475569; stroke-width: 2; fill: none; marker-end: url(#arrow); }
+      .note { fill: #475569; font: 12px "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1000" height="900" rx="14"/>
+  <text class="t" x="24" y="42">第 64 章 机器学习系统：十一节如何连成一条模型上线链路</text>
+  <text class="st" x="24" y="66">一次上线：装向量库 → 造特征 → 训练 → 服务与 A/B → 版本与回滚；再往上接并行训练、RAG、大模型推理、Agent 与评测护栏；每格给一个可在十笔账里复算的数</text>
+
+  <!-- Row 1: 64.0 -> 64.1 -> 64.2 -> 64.3 -->
+  <g>
+    <rect class="card" x="20" y="86" width="222" height="184"/>
+    <text class="num" x="36" y="110">64.0</text>
+    <text class="head" x="36" y="134">向量库上手（工具节）</text>
+    <text class="body" x="36" y="158">2 万条 768 维：全表扫 189.0ms</text>
+    <text class="body" x="36" y="180">ivfflat probes=1 p50 4.36ms</text>
+    <text class="body" x="36" y="202">recall@10 0.864 → 0.996 → 1.000</text>
+    <text class="numtext" x="36" y="228">probes=20 → 183.3ms 退化全表扫</text>
+    <text class="body" x="36" y="252">HNSW 同等召回 29.7ms，贵在内存</text>
+  </g>
+  <path class="line" d="M 242 178 L 256 178"/>
+
+  <g>
+    <rect class="card" x="260" y="86" width="222" height="184"/>
+    <text class="num" x="276" y="110">64.1</text>
+    <text class="head" x="276" y="134">特征平台</text>
+    <text class="body" x="276" y="158">label_time=100 天：latest 3/5 穿越</text>
+    <text class="body" x="276" y="180">event&lt;=100 1/5（20%）</text>
+    <text class="body" x="276" y="202">as-of 0/5，one definition</text>
+    <text class="numtext" x="276" y="228">重放一致 5/5，跨时刻直比 4/5</text>
+    <text class="body" x="276" y="252">EventTime + AvailableAt 双截断</text>
+  </g>
+  <path class="line" d="M 482 178 L 496 178"/>
+
+  <g>
+    <rect class="card" x="500" y="86" width="222" height="184"/>
+    <text class="num" x="516" y="110">64.2</text>
+    <text class="head" x="516" y="134">训练与推理架构</text>
+    <text class="body" x="516" y="158">同序两次 w=2.3920 mse=0.5819</text>
+    <text class="body" x="516" y="180">种子 8 → 2.3216；种子 2 → 2.2552</text>
+    <text class="body" x="516" y="202">batch 32 p99 129.2ms / 容量 2424/s</text>
+    <text class="numtext" x="516" y="228">batch 64 p99 52.4ms；偏斜翻转 2/5</text>
+    <text class="body" x="516" y="252">种子、顺序、预处理都是版本的一部分</text>
+  </g>
+  <path class="line" d="M 722 178 L 736 178"/>
+
+  <g>
+    <rect class="card" x="740" y="86" width="240" height="184"/>
+    <text class="num" x="756" y="110">64.3</text>
+    <text class="head" x="756" y="134">模型服务与 A/B</text>
+    <text class="body" x="756" y="158">第 1 天 A 1.44% 对 B 0.70%</text>
+    <text class="body" x="756" y="180">第 7 天 A 10.00% 对 B 12.00%</text>
+    <text class="body" x="756" y="202">lift 0.20，p=0.0014</text>
+    <text class="numtext" x="756" y="228">护栏 B 0.50% &gt; 0.30% → 停量回滚</text>
+    <text class="body" x="756" y="252">延迟反馈让第 1 天结论反号</text>
+  </g>
+
+  <!-- connector down to row 2 -->
+  <path class="line" d="M 860 270 L 860 302 L 131 302 L 131 336"/>
+
+  <!-- Row 2: 64.4 -> 64.5 -> 64.6 -> 64.7 -->
+  <g>
+    <rect class="card" x="20" y="340" width="222" height="184"/>
+    <text class="num" x="36" y="364">64.4</text>
+    <text class="head" x="36" y="388">模型版本与回滚</text>
+    <text class="body" x="36" y="412">金丝雀 10%：2000 次 51 错（2.55%）</text>
+    <text class="body" x="36" y="434">全量 v3：425 错（21.25%）</text>
+    <text class="body" x="36" y="456">切回 v2：500 次 4 错（0.80%）</text>
+    <text class="numtext" x="36" y="482">回滚只切别名：stable v3 → v2</text>
+    <text class="body" x="36" y="506">模型 hash + 特征 spec 同一版本单元</text>
+  </g>
+  <path class="line" d="M 242 432 L 256 432"/>
+
+  <g>
+    <rect class="card" x="260" y="340" width="222" height="184"/>
+    <text class="num" x="276" y="364">64.5</text>
+    <text class="head" x="276" y="388">分布式训练</text>
+    <text class="body" x="276" y="412">8 卡 ring 175.1ms，加速 2.91x</text>
+    <text class="body" x="276" y="434">效率 36.3%；下界 2P/B=200.0ms</text>
+    <text class="body" x="276" y="456">效率上限 33.3%；ZeRO 14.0 GB/卡</text>
+    <text class="numtext" x="276" y="482">4 stage×4 micro 气泡 42.9%</text>
+    <text class="body" x="276" y="506">ring all-reduce 得 [28 32 36 40]</text>
+  </g>
+  <path class="line" d="M 482 432 L 496 432"/>
+
+  <g>
+    <rect class="card" x="500" y="340" width="222" height="184"/>
+    <text class="num" x="516" y="364">64.6</text>
+    <text class="head" x="516" y="388">向量检索与 RAG</text>
+    <text class="body" x="516" y="412">nprobe=1：扫 3 条，recall@2 0.500</text>
+    <text class="body" x="516" y="434">nprobe=2：扫 6 条，recall@2 1.000</text>
+    <text class="body" x="516" y="456">5000 条 32 维 50 簇：0.598 → 1.000</text>
+    <text class="numtext" x="516" y="482">nprobe 1/5/10/20/50 换召回</text>
+    <text class="body" x="516" y="506">六段流水线：切/嵌/索引/召回/重排/组装</text>
+  </g>
+  <path class="line" d="M 722 432 L 736 432"/>
+
+  <g>
+    <rect class="card" x="740" y="340" width="240" height="184"/>
+    <text class="num" x="756" y="364">64.7</text>
+    <text class="head" x="756" y="388">Transformer 与大模型推理</text>
+    <text class="body" x="756" y="412">KV/token 7B 0.50 MiB（32k 16 GiB）</text>
+    <text class="body" x="756" y="434">70B 2.50 MiB（32k 80 GiB）</text>
+    <text class="body" x="756" y="456">decode 下界 70B fp16 70.0ms</text>
+    <text class="numtext" x="756" y="482">GQA 0.31 MiB → 10 GiB，int4 17.5ms</text>
+    <text class="body" x="756" y="506">prefill 吃算力，decode 吃带宽</text>
+  </g>
+
+  <!-- connector down to row 3 -->
+  <path class="line" d="M 860 524 L 860 556 L 170 556 L 170 590"/>
+
+  <!-- Row 3: 64.8 -> 64.9 -> 64.10 -->
+  <g>
+    <rect class="card" x="20" y="594" width="300" height="178"/>
+    <text class="num" x="36" y="618">64.8</text>
+    <text class="head" x="36" y="642">Agent Harness</text>
+    <text class="body" x="36" y="666">step1 144/300 → step2 348 → 压缩 276</text>
+    <text class="body" x="36" y="688">step3 289 → step4 304 → 压缩 87</text>
+    <text class="body" x="36" y="710">steps=5 tool_calls=4 denied=1</text>
+    <text class="numtext" x="36" y="736">compactions=2，写操作要人工审批</text>
+    <text class="body" x="36" y="758">循环 + 权限门 + 预算压缩 + 轨迹</text>
+  </g>
+  <path class="line" d="M 320 682 L 340 682"/>
+
+  <g>
+    <rect class="card" x="344" y="594" width="312" height="178"/>
+    <text class="num" x="360" y="618">64.9</text>
+    <text class="head" x="360" y="642">大模型评测与护栏</text>
+    <text class="body" x="360" y="666">20 任务 × 5 采样：pass@1 0.670</text>
+    <text class="body" x="360" y="688">pass@5 0.900，95% CI [0.510, 0.820]</text>
+    <text class="body" x="360" y="710">judge 16/20，kappa 0.62（agreement 0.90）</text>
+    <text class="numtext" x="360" y="736">护栏 5 条拦 3 条：INJECTION=2，PII=1</text>
+    <text class="body" x="360" y="758">先归一化再匹配：空格拆开的注入也拦</text>
+  </g>
+  <path class="line" d="M 656 682 L 676 682"/>
+
+  <g>
+    <rect class="card" x="680" y="594" width="300" height="178"/>
+    <text class="num" x="696" y="618">64.10</text>
+    <text class="head" x="696" y="642">多 Agent 编排</text>
+    <text class="body" x="696" y="666">3 个 worker：a 10 / b 8 / c 4 处 TODO</text>
+    <text class="body" x="696" y="688">主会话只收 3 行结论</text>
+    <text class="body" x="696" y="710">共享记录 6 行（claim ×3 + done ×3）</text>
+    <text class="numtext" x="696" y="736">worktree 隔离，一个任务一份目录</text>
+    <text class="body" x="696" y="758">窗口装不下就拆，拆完靠记录合</text>
+  </g>
+
+  <text class="note" x="24" y="806">上行是「先把一个模型造出来、放上线」：向量库 → 特征 → 训练 → 服务与 A/B；中行是「上线之后靠什么守住」：版本回滚、并行训练、检索、大模型推理；下行是「模型变成 Agent 之后」：Harness → 评测护栏 → 多 Agent 编排。</text>
+  <text class="note" x="24" y="832">64.1 量口径、64.2 量复现与偏斜、64.3 量样本窗口、64.4 量回滚、64.5 量通信、64.6 量召回、64.7 量显存、64.8 量预算、64.9 量置信区间、64.10 量隔离。</text>
+  <text class="note" x="24" y="858">64.0 是第零组工具节：先把向量库装上、连上、跑通一遍，再读原理。十组数字都在 tools/examples/64-overview/main.go 里用固定输入重算一遍（固定种子 math/rand，钉死 Go 1.27.1）。</text>
+</svg>

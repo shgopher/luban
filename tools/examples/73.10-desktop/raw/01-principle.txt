@@ -1,0 +1,12 @@
+== 1. 正常升级 1.0.0 -> 1.1.0 ==
+applied=true reason=ok current=1.1.0 包体=442 B sha256=8c95200bc523…
+== 2. 降级 1.1.0 -> 1.0.9（旧但版本号更小？这里拿 1.0.9 试） ==
+applied=false reason=版本不更新（1.0.9 <= 1.1.0），拒绝降级/重装 current=1.1.0
+== 3. 清单被篡改（签名对不上） ==
+applied=false reason=manifest 签名无效，拒绝 current=1.1.0
+== 4. 下载到的包被篡改（哈希对不上） ==
+applied=false reason=哈希不符（期望 8c95200b… 实得 49d407cb…），拒绝 current=1.1.0
+== 5. 新版本起不来（健康检查失败）→ 回滚 ==
+升级 applied=true current=1.2.0
+健康检查通过=false → 回滚后 current=1.1.0 指针切换总次数=3
+最终状态：current=1.1.0 指针切换次数=3 轨迹=switch 1.0.0 -> 1.1.0 | switch 1.1.0 -> 1.2.0 | rollback -> 1.1.0

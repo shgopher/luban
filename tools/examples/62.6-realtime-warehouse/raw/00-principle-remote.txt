@@ -1,0 +1,35 @@
+go version go1.27.1 linux/amd64
+GOFMT_OUTPUT_BEGIN
+GOFMT_OUTPUT_END
+VET_OK
+
+=== 迟到退款前（o5 刚写入，[0,60) 已按水位关闭） ===
+window     region  gross   refund  net     ver   first  last   closed
+[00,60)    east    100     0       100     1      12    12     132   
+[00,60)    west    200     0       200     1      16    16     132   
+[60,120)    east    50      0       50      1      70    70     0     
+[60,120)    west    300     0       300     1      82    82     0     
+[120,180)    east    120     0       120     1      132   132    0     
+
+=== 迟到退款后（o2 从 paid 改为 refunded，upsert 覆盖旧版本） ===
+window     region  gross   refund  net     ver   first  last   closed
+[00,60)    east    100     0       100     1      12    12     132   
+[00,60)    west    200     200     0       2      16    150    132   
+[60,120)    east    50      0       50      1      70    70     0     
+[60,120)    west    300     0       300     1      82    82     0     
+[120,180)    east    120     0       120     1      132   132    0     
+
+=== 最终结果（与批处理重算对比） ===
+window     region  gross   refund  net     ver   first  last   closed
+[00,60)    east    100     0       100     1      12    12     132   
+[00,60)    west    200     200     0       2      16    150    132   
+[60,120)    east    50      0       50      1      70    70     195   
+[60,120)    west    300     0       300     1      82    82     195   
+[120,180)    east    120     0       120     1      132   132    252   
+[180,240)    west    80      0       80      1      195   195    252   
+[240,300)    east    70      0       70      1      252   252    252   
+
+批处理重算：7 个窗口，与实时 OLAP 差异 0 个；实时总 gross=920 net=720
+append-only 反例：写入 8 行，按行求和 gross=1120 net=920（重复计算旧版本）
+去重：跳过 1 条重复投递；若不跳过，gross 还会多 100
+迟到修正：o2 的事件时间是 15s，但直到 150s 才到；[0,60) west 的版本从 v1 升到 v2。

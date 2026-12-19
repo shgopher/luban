@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/redis/go-redis/v9"
+	"runtime"
 )
 
 type city struct {
@@ -148,6 +149,22 @@ func benchmark(ctx context.Context, rdb *redis.Client, keyOf func(cityIdx int) s
 	return percentile(sorted, 50), percentile(sorted, 99)
 }
 
+// serverVersion 读目标实例的 redis_version，让 raw 里的环境行自证来源。
+func serverVersion() string {
+	rdb := redis.NewClient(&redis.Options{Addr: "127.0.0.1:16393", MaxRetries: 0})
+	defer rdb.Close()
+	info, err := rdb.Do(context.Background(), "INFO", "server").Text()
+	if err != nil {
+		return "unavailable"
+	}
+	for _, line := range strings.Split(info, "\n") {
+		if strings.HasPrefix(line, "redis_version:") {
+			return strings.TrimSpace(strings.TrimPrefix(line, "redis_version:"))
+		}
+	}
+	return "unknown"
+}
+
 func main() {
 	ctx := context.Background()
 	rdb := redis.NewClient(&redis.Options{Addr: "127.0.0.1:16393", PoolSize: 8})
@@ -156,7 +173,7 @@ func main() {
 		panic(err)
 	}
 	fmt.Println("# 实测 A：Redis GEO 规模实验")
-	fmt.Println("# 环境：macOS arm64 / Apple M1 / Go 1.27.1 / Redis 8.10.2 @127.0.0.1:16393 / 2026-11-21")
+	fmt.Printf("# 环境：%s/%s / %s / Redis %s @127.0.0.1:16393 / %s\n", runtime.GOOS, runtime.GOARCH, runtime.Version(), serverVersion(), time.Now().Format("2006-01-02"))
 	fmt.Println("# 数据：20 个城市中心各生成半径 20 km 圆盘均匀点；查询点=城市中心 3 km 内随机")
 	fmt.Println("# 查询：GEOSEARCH key FROMLONLAT <lng> <lat> BYRADIUS 5 km ASC COUNT 50；每个规模 500 次（前 20 次预热不计）")
 	fmt.Println()

@@ -1,0 +1,16 @@
+{
+  "version": "v3",
+  "on_error": "reject",
+  "rules": [
+    {"id": "R1",  "name": "黑名单",     "priority": 10,  "when": "is_black == true",                       "action": "reject"},
+    {"id": "R2",  "name": "白名单",     "priority": 20,  "when": "is_white == true",                       "action": "pass"},
+    {"id": "R3",  "name": "单笔超限",   "priority": 30,  "when": "amount > 50000",                         "action": "reject"},
+    {"id": "R4",  "name": "新设备大额", "priority": 40,  "when": "new_device == true && amount >",         "action": "verify"},
+    {"id": "R5",  "name": "频次超限",   "priority": 50,  "when": "cnt_1h > 20",                            "action": "reject"},
+    {"id": "R6",  "name": "小时累计",   "priority": 60,  "when": "amt_1h > 100000",                        "action": "verify"},
+    {"id": "R7",  "name": "境外 IP",    "priority": 70,  "when": "foreign_ip == true",                     "action": "verify"},
+    {"id": "R8",  "name": "夜间大额",   "priority": 80,  "when": "night == true && amount > 5000",         "action": "verify"},
+    {"id": "R9",  "name": "新户大额",   "priority": 90,  "when": "age_days < 1 && amount > 500",           "action": "verify"},
+    {"id": "R10", "name": "模型高分",   "priority": 100, "when": "score > 0.8",                            "action": "verify"}
+  ]
+}

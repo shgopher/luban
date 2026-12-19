@@ -1,0 +1,240 @@
+=== 生产版正常路径：v1（Redis 预存 Top-K + Qdrant 向量召回 + 线上轻量打分）===
+--- GET /recommend?u=u1 ---
+{
+  "version": "v1",
+  "collection": "items_v1",
+  "model_version": "v1",
+  "user": "u1",
+  "candidate_source": "precomputed",
+  "candidates": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "vector_top": [
+    "i1",
+    "i2",
+    "i3"
+  ],
+  "ranked": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "scores": {
+    "i1": 0.4,
+    "i2": 0.21,
+    "i3": 0.54
+  }
+}
+
+--- Redis 里的预存键 ---
+i2
+i1
+--- Qdrant collections ---
+{"result":{"collections":[{"name":"items_v2"},{"name":"items_v1"}]},"status":"ok","time":6.544e-6}
+
+=== 失败路径 A：预存 key 缺失（新用户 u999）===
+--- GET /recommend?u=u999 ---
+{
+  "version": "v1",
+  "collection": "items_v1",
+  "model_version": "v1",
+  "user": "u999",
+  "candidate_source": "fallback_popular",
+  "candidates": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "vector_top": [
+    "i1",
+    "i2",
+    "i3"
+  ],
+  "ranked": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "scores": {
+    "i1": 0.4,
+    "i2": 0.21,
+    "i3": 0.54
+  },
+  "degraded": [
+    "precomputed_miss"
+  ]
+}
+
+
+=== 失败路径 B：Qdrant 查询向量维度不匹配（3 维对 4 维）===
+--- GET /recommend?u=u1&qv=1,0,0 ---
+{
+  "version": "v1",
+  "collection": "items_v1",
+  "model_version": "v1",
+  "user": "u1",
+  "candidate_source": "precomputed",
+  "candidates": [
+    "i1",
+    "i2"
+  ],
+  "ranked": [
+    "i1",
+    "i2"
+  ],
+  "scores": {
+    "i1": 0.4,
+    "i2": 0.21
+  },
+  "degraded": [
+    "vector_search"
+  ],
+  "errors": [
+    "qdrant search: HTTP 400: {\"status\":{\"error\":\"Wrong input: Vector dimension error: expected dim: 4, got 3\"},\"time\":0.000129584}"
+  ]
+}
+
+
+=== 失败路径 C：实时特征服务超时（delay=300ms，网关预算 100ms）===
+--- GET /recommend?u=u1&delay=300 ---
+{
+  "version": "v1",
+  "collection": "items_v1",
+  "model_version": "v1",
+  "user": "u1",
+  "candidate_source": "precomputed",
+  "candidates": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "vector_top": [
+    "i1",
+    "i2",
+    "i3"
+  ],
+  "ranked": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "scores": {
+    "i1": 0.3,
+    "i2": 0.26,
+    "i3": 0.34
+  },
+  "degraded": [
+    "feature_timeout"
+  ],
+  "errors": [
+    "feature i2: Get \"http://127.0.0.1:26384/feature?item=i2&delay=300\": context deadline exceeded",
+    "feature i1: Get \"http://127.0.0.1:26384/feature?item=i1&delay=300\": context deadline exceeded",
+    "feature i3: Get \"http://127.0.0.1:26384/feature?item=i3&delay=300\": context deadline exceeded"
+  ]
+}
+
+
+=== 可退验证：切到 v2（新 key 前缀 + 新集合 + 新模型权重）===
+--- GET /recommend?u=u1 (version=v2) ---
+{
+  "version": "v2",
+  "collection": "items_v2",
+  "model_version": "v2",
+  "user": "u1",
+  "candidate_source": "precomputed",
+  "candidates": [
+    "i5",
+    "i4",
+    "i2"
+  ],
+  "vector_top": [
+    "i4",
+    "i5",
+    "i2"
+  ],
+  "ranked": [
+    "i5",
+    "i4",
+    "i2"
+  ],
+  "scores": {
+    "i2": 0.18,
+    "i4": 0.75,
+    "i5": 0.84
+  }
+}
+
+=== 回滚回 v1 ===
+--- GET /recommend?u=u1 (version=v1) ---
+{
+  "version": "v1",
+  "collection": "items_v1",
+  "model_version": "v1",
+  "user": "u1",
+  "candidate_source": "precomputed",
+  "candidates": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "vector_top": [
+    "i1",
+    "i2",
+    "i3"
+  ],
+  "ranked": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "scores": {
+    "i1": 0.4,
+    "i2": 0.21,
+    "i3": 0.54
+  }
+}
+
+
+=== 失败路径 D：Redis 容器停掉（候选退到进程内热门榜）===
+--- GET /recommend?u=u1 (redis down) ---
+{
+  "version": "v1",
+  "collection": "items_v1",
+  "model_version": "v1",
+  "user": "u1",
+  "candidate_source": "local_popular",
+  "candidates": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "vector_top": [
+    "i1",
+    "i2",
+    "i3"
+  ],
+  "ranked": [
+    "i3",
+    "i1",
+    "i2"
+  ],
+  "scores": {
+    "i1": 0.4,
+    "i2": 0.21,
+    "i3": 0.54
+  },
+  "degraded": [
+    "redis_unavailable"
+  ],
+  "errors": [
+    "redis: dial tcp: lookup luban638-redis on 127.0.0.11:53: server misbehaving"
+  ]
+}
+
+
+=== 网关容器最近日志 ===
+2026/12/17 21:36:38 feature server listening on 127.0.0.1:26384
+2026/12/17 21:36:38 gateway listening on :8080 (version=v1 collection=items_v1 model=v1)
+2026/12/17 21:36:46 user=u1 redis error: dial tcp: lookup luban638-redis on 127.0.0.11:53: server misbehaving

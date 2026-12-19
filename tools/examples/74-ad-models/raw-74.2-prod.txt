@@ -1,0 +1,18 @@
+连接 Redis 127.0.0.1:16379：PING=PONG，redis_version=8.10.2
+SETBIT 写入 220204 个 bit（pipeline 每批 10000 条）
+EXISTS 3 个源 key = 3
+排除包 ⊆ 并集校验：20099 == 20099
+BITCOUNT aud:74.2:tag         =  120044  OK
+BITCOUNT aud:74.2:upload      =   80061  OK
+BITCOUNT aud:74.2:inter       =    9622  OK
+BITCOUNT aud:74.2:union       =  190483  OK
+BITCOUNT aud:74.2:exclude     =   20099  OK
+BITCOUNT aud:74.2:deliver     =  170384  OK
+校验：生产版 6 项计数与原理版一致（17.0% = 170384 / 1000000）
+STRLEN aud:74.2:union = 125000 字节（约 122.1 KiB）；TTL aud:74.2:tag = 720h0m0s
+
+=== 匹配率：以可投放人数为基数（量级以官方文档为准）===
+手机号哈希                  匹配率 55% → 最终可投   93711 人
+OAID / Android         匹配率 70% → 最终可投  119268 人
+IDFA / iOS（ATT 后）      匹配率 15% → 最终可投   25557 人
+设备号 + IP 兜底            匹配率 35% → 最终可投   59634 人

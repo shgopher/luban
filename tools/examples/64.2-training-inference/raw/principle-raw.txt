@@ -1,0 +1,34 @@
+$ docker run --rm -v principle:/work -w /work golang:1.27.1-bookworm go run ...
+go version go1.27.1 linux/amd64
+
+---- batch
+=== 动态批处理的容量与尾延迟（解析模型，offered=2000 req/s）===
+batch  service(ms) latency(ms)  capacity/s util      queue(ms)  p99(ms) stable
+1      5.1        10.1         99         20.20     0.0        0.0        unstable
+8      5.8        10.8         741        2.70      0.0        0.0        unstable
+16     6.6        11.6         1379       1.45      0.0        0.0        unstable
+32     8.2        13.2         2424       0.82      38.7       129.2      stable
+64     11.4       16.4         3902       0.51      12.0       52.4       stable
+
+=== 结论 ===
+batch 从 8 加到 32：容量 741/s → 2424/s，但 2000/s 下只有 batch ≥ 32 才稳定；
+batch 32 的 p99 估算约 129ms；batch 64 把利用率降到 0.51，p99 回落到约 52ms。
+代价是显存与首包延迟：批越大，单批耗时和攒批等待都越长，显存里同时放的数据也越多。
+
+---- repro
+固定顺序 [0 1 2]：run1 w=2.3920 mse=0.5819  run2 w=2.3920 mse=0.5819  identical=true
+种子 8    打乱顺序 [1 0 2]：w=2.3216 mse=0.3897
+种子 2    打乱顺序 [2 0 1]：w=2.2552 mse=0.2508
+
+结论：同序同配置两次结果逐位相同；顺序或种子一变，w 与 MSE 都变——所以要记录种子与数据顺序。
+
+---- skew
+=== 同一批请求、两条预处理：离线补均值 30 vs 线上误补 0 ===
+user age  clicks offline      online       skew?  label变化
+u1   25   10     0.95         0.95         false  true → true
+u2   0    10     1.10         0.20         true   true → false
+u3   31   20     1.33         1.33         false  true → true
+u4   0    5      1.00         0.10         true   true → false
+u5   40   2      1.24         1.24         false  true → true
+
+5 条请求中 2 条判定翻转（40%）：离线看模型没问题，线上已经悄悄换了个模型。

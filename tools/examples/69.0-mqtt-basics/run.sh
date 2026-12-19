@@ -95,3 +95,5 @@ echo '--- 对照：clean=true，同样离线发 1 条，重连 0 条 ---'
 cmd "$DEV -mode sub -id dev-drop3 -topic home/room4/cmd -clean -idle 1s"
 cmd "$DEV -mode pub -id pub-go4 -topic home/room4/cmd -msg cmd-1 | tail -1"
 cmd "$DEV -mode sub -id dev-drop3 -topic home/room4/cmd -clean -idle 2s"
+echo '--- EMQX 5.8 默认会话参数 ---'
+cmd "docker exec $NAME emqx_ctl conf show mqtt | grep -E 'session_expiry_interval|max_mqueue_len|mqueue_store_qos0'"

@@ -1,0 +1,12 @@
+# 原理版真实输出（远程 Ubuntu 24.04.1 / Docker 29.10.2 / golang:1.27.1-bookworm）
+# 命令：docker run --rm -v <src>:/src -w /src golang:1.27.1-bookworm sh -c 'gofmt -l . && go vet ./... && go run .'
+# gofmt -l . 无输出；go vet 退出码 0；go run 退出码 0
+
+=== 20 条 +1 事件，每 5 条一个 checkpoint ===
+scenario                             sink   expect  dup  lost
+at-least-once crash@7                22     20      2    0
+2PC crash before CP done             20     20      0    0
+2PC crash after CP, before commit    20     20      0    0
+2PC crash after commit               20     20      0    0
+2PC commit before CP done            25     20      5    0
+恢复规则：1) 按 checkpoint 里的 tx 补提交（幂等）2) 未进 checkpoint 的 staged 丢弃 3) 从位点后重放

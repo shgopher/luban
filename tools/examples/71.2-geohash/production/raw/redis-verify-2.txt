@@ -1,0 +1,131 @@
+===== A. 52 位分数：GEO 键底层就是一个 ZSET =====
+$ redis-cli ZRANGE geo:live 0 1 WITHSCORES
+u95275
+3578169969982569
+u95082
+3578209692549457
+
+$ redis-cli ZSCORE geo:live uBeijing
+4069885372147137
+
+GC 后每个 member 的字节数：7,756,275 / 100,001 = 77.6 B
+===== B. 参数错误：缺 BY* 家族 =====
+$ redis-cli GEOSEARCH geo:live FROMLONLAT 116.4 39.9
+ERR wrong number of arguments for 'geosearch' command
+
+
+===== C. 参数错误：半径不是数字 =====
+$ redis-cli GEOSEARCH geo:live FROMLONLAT 116.4 39.9 BYRADIUS abc km
+ERR need numeric radius
+
+
+===== D. 把 (lat,lng) 写成 (lng,lat)：经纬度顺序反了会怎样 =====
+$ redis-cli GEOADD geo:swapped 39.9042 116.4074 beijing
+ERR invalid longitude,latitude pair 39.904200,116.407400
+
+
+$ redis-cli GEOADD geo:swapped 31.2304 121.4737 shanghai
+ERR invalid longitude,latitude pair 31.230400,121.473700
+
+
+===== E. 普通 ZSET 当 GEO 用：静默返回空，比报错更危险 =====
+$ redis-cli DEL z:plain
+0
+
+$ redis-cli ZADD z:plain 0 a 100 0 b 200 0 c 300
+ERR syntax error
+
+
+$ redis-cli ZRANGE z:plain 0 -1 WITHSCORES
+
+
+$ redis-cli GEOSEARCH z:plain FROMLONLAT 116.4 39.9 BYRADIUS 1 km
+
+
+（上面这个空结果不代表本地没有数据，只代表分数不是 geohash）
+===== F. 先加后删 / 先删后加：中间态有没有重复候选 =====
+$ redis-cli DEL c:old c:new dup
+0
+
+$ redis-cli ZADD c:old 0 u1 0 u2
+2
+
+-- 正确顺序：先把 u1 从旧格删掉，再加进新格 --
+$ redis-cli ZREM c:old u1
+1
+
+$ redis-cli ZADD c:new 0 u1
+1
+
+$ redis-cli ZINTERSTORE dup 2 c:old c:new
+0
+
+$ redis-cli ZCARD dup
+0
+
+-- 错误顺序：先把 u2 加进新格，再删旧格；查询正好落在中间态 --
+$ redis-cli ZADD c:new 0 u2
+1
+
+$ redis-cli ZINTERSTORE dup 2 c:old c:new
+1
+
+$ redis-cli ZCARD dup
+1
+
+-- 若进程在 ZREM 前被杀，u2 就永久留在两个格里 --
+$ redis-cli ZSCORE c:old u2
+0
+
+$ redis-cli ZSCORE c:new u2
+0
+
+===== G. 影子切换与回滚（带标签）=====
+$ redis-cli DEL geo:shadow geo:bak geo:bad
+0
+
+$ redis-cli ZCARD geo:live
+100001
+
+$ redis-cli --pipe < geo-shadow.txt
+All data transferred. Waiting for the last reply...
+Last reply received from server.
+errors: 0, replies: 100001
+$ redis-cli ZCARD geo:shadow
+100001
+
+$ redis-cli ZREM geo:shadow u0
+1
+
+-- 切换前：live 里有 u0，shadow 里没有 --
+$ redis-cli ZSCORE geo:live u0
+4069885348993720
+
+$ redis-cli ZSCORE geo:shadow u0
+
+
+$ redis-cli RENAME geo:shadow geo:live
+OK
+
+-- 切换后：u0 消失、总数少 1，说明换成影子的那一份 --
+$ redis-cli ZSCORE geo:live u0
+
+
+$ redis-cli ZCARD geo:live
+100000
+
+-- 回滚：先把新键挪开，再把备份改回原名 --
+$ redis-cli COPY geo:bad geo:keep REPLACE
+0
+
+$ redis-cli RENAME geo:live geo:bad2
+OK
+
+$ redis-cli ZCARD geo:bad2
+100000
+
+$ redis-cli RENAME geo:nope geo:live
+ERR no such key
+
+
+===== DONE =====

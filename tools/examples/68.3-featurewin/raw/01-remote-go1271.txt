@@ -1,0 +1,9 @@
+# 远程 Ubuntu 24.04.1 LTS（Linux 6.8.0-48-generic x86_64）/ Docker 29.10.2 / golang:1.27.1-bookworm
+# 命令：docker run --rm --network none -v <dir>:/work -w /work golang:1.27.1-bookworm sh -c 'go version; echo gofmt: $(gofmt -l .); go vet ./... && echo VET_OK; go run .'
+go version go1.27.1 linux/amd64
+gofmt:
+VET_OK
+事件时间窗口 [0,300]：笔数=5 金额=1500
+判据：窗口内笔数 > 5 或金额 > 1000 → 触发频次规则
+少了 ts<=now：笔数=6 金额=2400（把 600 秒的未来事件也算进来了）
+左边界改为 <：笔数=4 金额=1400（0 秒那笔落在边界上被丢掉）

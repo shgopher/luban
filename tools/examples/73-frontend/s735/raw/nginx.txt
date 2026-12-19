@@ -1,0 +1,59 @@
+# 73.5 nginx 1.27.4（远程 Ubuntu 24.04 Docker，nginx:1.27.4 官方镜像）
+
+$ nginx -v
+nginx version: nginx/1.27.4
+$ nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+# 正例 nginx-good.conf（18701）
+$ curl -sI http://127.0.0.1:18701/
+HTTP/1.1 200 OK
+Server: nginx/1.27.4
+Date: Fri, 18 Dec 2026 14:00:05 GMT
+Content-Type: text/html
+Content-Length: 163
+Last-Modified: Fri, 18 Dec 2026 14:00:03 GMT
+Connection: keep-alive
+ETag: "6b253c63-a3"
+Cache-Control: no-store
+Accept-Ranges: bytes
+
+$ curl -sI http://127.0.0.1:18701/assets/app.dfad9627.js
+HTTP/1.1 200 OK
+Server: nginx/1.27.4
+Date: Fri, 18 Dec 2026 14:00:05 GMT
+Content-Type: application/javascript
+Content-Length: 74
+Last-Modified: Fri, 18 Dec 2026 13:57:27 GMT
+Connection: keep-alive
+ETag: "6b253bc7-4a"
+Cache-Control: public, max-age=31536000, immutable
+Accept-Ranges: bytes
+
+$ curl -sI http://127.0.0.1:18701/assets/app.00000000.js
+HTTP/1.1 404 Not Found
+Server: nginx/1.27.4
+Date: Fri, 18 Dec 2026 14:00:05 GMT
+Content-Type: text/html
+Content-Length: 153
+Connection: keep-alive
+Cache-Control: no-store
+
+$ curl -sI http://127.0.0.1:18701/sw.js | grep -i cache-control
+Cache-Control: no-cache
+$ curl -sI http://127.0.0.1:18701/version.json | grep -i cache-control
+Cache-Control: no-store
+$ curl -s http://127.0.0.1:18701/version.json
+{"build_id":"20261121-1","entry":"/index.html"}
+
+# 反例 nginx-buggy.conf（18703）：404 也带 immutable
+$ curl -sI http://127.0.0.1:18703/assets/app.00000000.js | grep -iE "^(HTTP|cache-control)"
+HTTP/1.1 404 Not Found
+Cache-Control: public, max-age=31536000, immutable
+
+# 反例 nginx-spa.conf（18702）：缺失 chunk 兜底到 index.html
+$ curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" http://127.0.0.1:18702/assets/app.00000000.js
+200 text/html 163
+$ curl -s -o /dev/null -w "%{http_code} %{content_type} %{size_download}\n" http://127.0.0.1:18701/assets/app.00000000.js
+404 text/html 153
